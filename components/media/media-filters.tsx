@@ -1,17 +1,23 @@
-"use client"
+'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { MapPin, DollarSign, Monitor } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { MapPin, DollarSign, Monitor } from 'lucide-react';
 
 interface MediaFiltersProps {
   filters: {
-    location: string
-    priceRange: string
-    mediaType: string
-  }
-  onFiltersChange: (filters: any) => void
+    location: string;
+    priceRange: string;
+    mediaType: string;
+  };
+  onFiltersChange: (filters: MediaFiltersProps['filters']) => void;
 }
 
 export function MediaFilters({ filters, onFiltersChange }: MediaFiltersProps) {
@@ -19,22 +25,24 @@ export function MediaFilters({ filters, onFiltersChange }: MediaFiltersProps) {
     onFiltersChange({
       ...filters,
       [key]: value,
-    })
-  }
+    });
+  };
 
   const clearFilters = () => {
     onFiltersChange({
-      location: "",
-      priceRange: "",
-      mediaType: "",
-    })
-  }
+      location: '',
+      priceRange: '',
+      mediaType: '',
+    });
+  };
 
   return (
     <div className="space-y-6">
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-semibold text-[#1c1b1d]">필터</CardTitle>
+          <CardTitle className="text-lg font-semibold text-[#1c1b1d]">
+            필터
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Location Filter */}
@@ -43,7 +51,10 @@ export function MediaFilters({ filters, onFiltersChange }: MediaFiltersProps) {
               <MapPin className="w-4 h-4" />
               지역
             </label>
-            <Select value={filters.location} onValueChange={(value) => updateFilter("location", value)}>
+            <Select
+              value={filters.location}
+              onValueChange={(value) => updateFilter('location', value)}
+            >
               <SelectTrigger className="rounded-xl border-gray-200">
                 <SelectValue placeholder="지역 선택" />
               </SelectTrigger>
@@ -63,7 +74,10 @@ export function MediaFilters({ filters, onFiltersChange }: MediaFiltersProps) {
               <Monitor className="w-4 h-4" />
               매체 유형
             </label>
-            <Select value={filters.mediaType} onValueChange={(value) => updateFilter("mediaType", value)}>
+            <Select
+              value={filters.mediaType}
+              onValueChange={(value) => updateFilter('mediaType', value)}
+            >
               <SelectTrigger className="rounded-xl border-gray-200">
                 <SelectValue placeholder="매체 유형 선택" />
               </SelectTrigger>
@@ -83,7 +97,10 @@ export function MediaFilters({ filters, onFiltersChange }: MediaFiltersProps) {
               <DollarSign className="w-4 h-4" />
               가격 범위 (월)
             </label>
-            <Select value={filters.priceRange} onValueChange={(value) => updateFilter("priceRange", value)}>
+            <Select
+              value={filters.priceRange}
+              onValueChange={(value) => updateFilter('priceRange', value)}
+            >
               <SelectTrigger className="rounded-xl border-gray-200">
                 <SelectValue placeholder="가격 범위 선택" />
               </SelectTrigger>
@@ -111,16 +128,18 @@ export function MediaFilters({ filters, onFiltersChange }: MediaFiltersProps) {
       {/* Popular Locations */}
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-semibold text-[#1c1b1d]">인기 지역</CardTitle>
+          <CardTitle className="text-lg font-semibold text-[#1c1b1d]">
+            인기 지역
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
-            {["강남역", "홍대입구", "명동", "잠실", "신촌"].map((location) => (
+            {['강남역', '홍대입구', '명동', '잠실', '신촌'].map((location) => (
               <Button
                 key={location}
                 variant="ghost"
                 className="w-full justify-start h-10 text-[#625b71] hover:text-[#4f378a] hover:bg-[#f8f1f6]"
-                onClick={() => updateFilter("location", location)}
+                onClick={() => updateFilter('location', location)}
               >
                 {location}
               </Button>
@@ -129,5 +148,5 @@ export function MediaFilters({ filters, onFiltersChange }: MediaFiltersProps) {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

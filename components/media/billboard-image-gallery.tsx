@@ -1,24 +1,28 @@
-"use client"
+'use client';
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react"
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import Image from 'next/image';
 
 interface BillboardImageGalleryProps {
-  images: string[]
-  title: string
+  images: string[];
+  title: string;
 }
 
-export function BillboardImageGallery({ images, title }: BillboardImageGalleryProps) {
-  const [currentImage, setCurrentImage] = useState(0)
+export function BillboardImageGallery({
+  images,
+  title,
+}: BillboardImageGalleryProps) {
+  const [currentImage, setCurrentImage] = useState(0);
 
   const nextImage = () => {
-    setCurrentImage((prev) => (prev + 1) % images.length)
-  }
+    setCurrentImage((prev) => (prev + 1) % images.length);
+  };
 
   const prevImage = () => {
-    setCurrentImage((prev) => (prev - 1 + images.length) % images.length)
-  }
+    setCurrentImage((prev) => (prev - 1 + images.length) % images.length);
+  };
 
   return (
     <div className="space-y-4">
@@ -26,9 +30,11 @@ export function BillboardImageGallery({ images, title }: BillboardImageGalleryPr
 
       {/* Main Image */}
       <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100">
-        <img
-          src={images[currentImage] || "/placeholder.svg"}
+        <Image
+          src={images[currentImage] || '/placeholder.svg'}
           alt={`${title} - ${currentImage + 1}`}
+          width={800}
+          height={600}
           className="w-full h-full object-cover"
         />
 
@@ -79,12 +85,16 @@ export function BillboardImageGallery({ images, title }: BillboardImageGalleryPr
               key={index}
               onClick={() => setCurrentImage(index)}
               className={`flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-all ${
-                index === currentImage ? "border-[#4f378a]" : "border-transparent hover:border-gray-300"
+                index === currentImage
+                  ? 'border-[#4f378a]'
+                  : 'border-transparent hover:border-gray-300'
               }`}
             >
-              <img
-                src={image || "/placeholder.svg"}
+              <Image
+                src={image || '/placeholder.svg'}
                 alt={`${title} thumbnail ${index + 1}`}
+                width={400}
+                height={300}
                 className="w-full h-full object-cover"
               />
             </button>
@@ -92,5 +102,5 @@ export function BillboardImageGallery({ images, title }: BillboardImageGalleryPr
         </div>
       )}
     </div>
-  )
+  );
 }
