@@ -9,6 +9,8 @@ export interface MapMarker {
   lng: number
   title?: string
   content?: string
+  exposureInfo?: string
+  price?: string
   imageUrl?: string
 }
 
@@ -104,23 +106,107 @@ export function NaverMap({
         })
       }
 
-      // 정보창 추가 (컨텐츠가 있는 경우)
-      if (markerData.content) {
-        const infoWindow = new naver.maps.InfoWindow({
-          content: `
-            <div style="padding: 10px; min-width: 200px;">
-              ${markerData.imageUrl ? `<img src="${markerData.imageUrl}" alt="${markerData.title}" style="width: 100%; max-width: 200px; margin-bottom: 10px;" />` : ''}
-              ${markerData.title ? `<h4 style="margin: 0 0 5px 0;">${markerData.title}</h4>` : ''}
-              ${markerData.content ? `<p style="margin: 0; font-size: 14px;">${markerData.content}</p>` : ''}
-            </div>
-          `,
-        })
+      // 커스텀 오버레이로 정보창 구현
+      if (markerData.imageUrl || markerData.title) {
+        // CustomOverlay를 위한 HTML 컨텐츠 생성
+        const overlayContent = `
+          <div style="
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            width: 280px;
+            cursor: pointer;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+          ">
+            ${markerData.imageUrl ? `
+              <div style="
+                width: 100%;
+                height: 160px;
+                overflow: hidden;
+                position: relative;
+              ">
+                <img src="${markerData.imageUrl}" alt="${markerData.title}" style="
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                " />
+              </div>
+            ` : ''}
 
+            <div style="padding: 16px;">
+              ${markerData.title ? `
+                <h3 style="
+                  margin: 0 0 0 0;
+                  font-size: 16px;
+                  font-weight: 600;
+                  color: #111111;
+                  line-height: 1.4;
+                ">${markerData.title}</h3>
+              ` : ''}
+
+              ${markerData.exposureInfo ? `
+                <div style="
+                  font-size: 14px;
+                  color: #666666;
+                  line-height: 1.5;
+                ">${markerData.exposureInfo}</div>
+              ` : ''}
+
+              ${markerData.price ? `
+                <div style="
+                  font-size: 15px;
+                  font-weight: 500;
+                  color: #111111;
+                  line-height: 1.5;
+                ">${markerData.price}</div>
+              ` : ''}
+            </div>
+
+            <!-- 말풍선 꼬리 -->
+            <div style="
+              position: absolute;
+              bottom: -8px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 0;
+              height: 0;
+              border-left: 10px solid transparent;
+              border-right: 10px solid transparent;
+              border-top: 8px solid white;
+            "></div>
+          </div>
+        `
+
+        let customOverlay: naver.maps.InfoWindow | null = null
+
+        // 마커 클릭 시 CustomOverlay 표시
         naver.maps.Event.addListener(marker, 'click', () => {
-          if (infoWindow.getMap()) {
-            infoWindow.close()
+          // 이미 열려있으면 닫기
+          if (customOverlay && customOverlay.getMap()) {
+            customOverlay.setMap(null)
+            customOverlay = null
           } else {
-            infoWindow.open(mapInstance, marker)
+            // 새로운 CustomOverlay 생성
+            customOverlay = new naver.maps.InfoWindow({
+              content: overlayContent,
+              borderWidth: 0,
+              disableAnchor: true,
+              backgroundColor: 'transparent',
+              pixelOffset: new naver.maps.Point(0, -10),
+              maxWidth: 300,
+            })
+
+            customOverlay.open(mapInstance, marker)
+
+            // 오버레이 외부 클릭 시 닫기
+            naver.maps.Event.addListener(mapInstance, 'click', () => {
+              if (customOverlay) {
+                customOverlay.close()
+                customOverlay = null
+              }
+            })
           }
         })
       }

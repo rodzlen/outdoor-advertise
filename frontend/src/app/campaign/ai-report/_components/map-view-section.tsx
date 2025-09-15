@@ -43,20 +43,21 @@ export function MapViewSection({ report }: MapViewSectionProps) {
   })
 
   // 네이버 지도용 마커 데이터 변환
-  const mapMarkers: MapMarker[] = filteredMedia.map((media) => ({
-    id: media.id,
-    lat: media.location.lat,
-    lng: media.location.lng,
-    title: media.name,
-    content: `
-      <div>
-        <p><strong>가격:</strong> ${media.price.toLocaleString()}원/${media.priceUnit === 'month' ? '월' : media.priceUnit}</p>
-        <p><strong>주소:</strong> ${media.location.address}</p>
-        ${media.exposureInfo ? `<p><strong>노출:</strong> ${media.exposureInfo}</p>` : ''}
-      </div>
-    `,
-    imageUrl: media.imageUrl,
-  }))
+  const mapMarkers: MapMarker[] = filteredMedia.map((media) => {
+    // 가격을 백만원 단위로 변환
+    const priceInMillion = Math.round(media.price / 1000000)
+    const priceText = priceInMillion > 0 ? `${priceInMillion}백만원` : `${media.price.toLocaleString()}원`
+
+    return {
+      id: media.id,
+      lat: media.location.lat,
+      lng: media.location.lng,
+      title: media.name,
+      exposureInfo: media.exposureInfo || '20초 (1일 100회)', // 노출 정보
+      price: `${priceText}/${media.priceUnit === 'month' ? '월' : media.priceUnit}`, // 가격 정보
+      imageUrl: media.imageUrl,
+    }
+  })
 
   // 지도 중심점 계산 (추천 미디어들의 평균 위치)
   const mapCenter = mapMarkers.length > 0
