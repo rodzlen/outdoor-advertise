@@ -1,0 +1,101 @@
+import { db, mockLatency, Media } from '../mockDb'
+
+export const mediaRepository = {
+  list: async (filters?: {
+    type?: Media['type']
+    availability?: Media['availability']
+    minPrice?: number
+    maxPrice?: number
+    district?: string
+    tags?: string[]
+    page?: number
+    limit?: number
+  }) => {
+    await mockLatency()
+    let media = [...db.media]
+
+    // 필터링
+    if (filters?.type) {
+      media = media.filter(m => m.type === filters.type)
+    }
+    if (filters?.availability) {
+      media = media.filter(m => m.availability === filters.availability)
+    }
+    if (filters?.minPrice !== undefined) {
+      media = media.filter(m => m.price >= filters.minPrice!)
+    }
+    if (filters?.maxPrice !== undefined) {
+      media = media.filter(m => m.price <= filters.maxPrice!)
+    }
+    if (filters?.district) {
+      media = media.filter(m => m.location.district === filters.district)
+    }
+    if (filters?.tags && filters.tags.length > 0) {
+      media = media.filter(m =>
+        filters.tags!.some(tag => m.tags?.includes(tag))
+      )
+    }
+
+    // 페이지네이션
+    const page = filters?.page || 1
+    const limit = filters?.limit || 10
+    const start = (page - 1) * limit
+    const end = start + limit
+
+    return {
+      data: media.slice(start, end),
+      total: media.length,
+      page,
+      limit,
+      totalPages: Math.ceil(media.length / limit),
+    }
+  },
+
+  get: async (id: string) => {
+    await mockLatency()
+    const media = db.media.find(m => m.id === id)
+    if (!media) throw new Error('Media not found')
+    return media
+  },
+
+  search: async (query: string) => {
+    await mockLatency()
+    const lowercaseQuery = query.toLowerCase()
+
+    const results = db.media.filter(m =>
+      m.name.toLowerCase().includes(lowercaseQuery) ||
+      m.location.address.toLowerCase().includes(lowercaseQuery) ||
+      m.location.district?.toLowerCase().includes(lowercaseQuery) ||
+      m.tags?.some(tag => tag.toLowerCase().includes(lowercaseQuery))
+    )
+
+    return results
+  },
+
+  getByIds: async (ids: string[]) => {
+    await mockLatency()
+    return db.media.filter(m => ids.includes(m.id))
+  },
+
+  getNearby: async (lat: number, lng: number, radiusKm: number = 5) => {
+    await mockLatency()
+
+    // 간단한 거리 계산 (Haversine formula 간소화)
+    const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+      const R = 6371 // 지구 반경 (km)
+      const dLat = (lat2 - lat1) * Math.PI / 180
+      const dLon = (lon2 - lon1) * Math.PI / 180
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2)
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+      return R * c
+    }
+
+    return db.media.filter(m => {
+      const distance = getDistance(lat, lng, m.location.lat, m.location.lng)
+      return distance <= radiusKm
+    })
+  },
+}

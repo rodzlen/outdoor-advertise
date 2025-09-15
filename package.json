@@ -1,0 +1,31 @@
+{
+  "name": "helloooh-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Helloooh advertising platform monorepo",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:frontend": "pnpm --filter outsourcing_helloooh_frontend dev",
+    "dev:backend": "pnpm --filter helloooh-backend dev",
+    "build:frontend": "pnpm --filter outsourcing_helloooh_frontend build",
+    "build:backend": "pnpm --filter helloooh-backend build",
+    "test": "pnpm -r test",
+    "migrate": "pnpm --filter helloooh-backend migrate",
+    "makemigrations": "pnpm --filter helloooh-backend makemigrations"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/demodev-lab/helloooh.git"
+  },
+  "keywords": ["advertising", "platform", "monorepo"],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/demodev-lab/helloooh/issues"
+  },
+  "homepage": "https://github.com/demodev-lab/helloooh#readme",
+  "packageManager": "pnpm@8.15.0"
+}
