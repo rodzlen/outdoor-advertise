@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
+import { ModalVariants, useModal } from '@/components/ui/modal'
 
 interface FloatingActionBarProps {
   report: AICampaignReport
@@ -13,8 +14,10 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
   const { mediaQuantities, isEditMode, deletedMediaIds } = useAICampaignReportStore()
   const [totalAmount, setTotalAmount] = useState(0)
   const [mediaList, setMediaList] = useState<Media[]>([])
-  const [showConfirmModal, setShowConfirmModal] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // Modal hook
+  const confirmModal = useModal()
 
   useEffect(() => {
     fetchMediaData()
@@ -22,6 +25,7 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
 
   useEffect(() => {
     calculateTotal()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mediaQuantities, mediaList, deletedMediaIds])
 
   const fetchMediaData = async () => {
@@ -82,7 +86,7 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
     try {
       setIsSubmitting(true)
       await aiCampaignReportService.submitInquiry(report.id)
-      setShowConfirmModal(true)
+      confirmModal.open()
     } catch (error) {
       console.error('Failed to submit inquiry:', error)
       alert('문의 접수에 실패했습니다.')
@@ -92,7 +96,7 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
   }
 
   const handleConfirmClose = () => {
-    setShowConfirmModal(false)
+    confirmModal.close()
     window.location.href = '/campaigns'
   }
 
@@ -132,28 +136,14 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
         </div>
       </div>
 
-      {/* 확인 모달 */}
-      {showConfirmModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60]">
-          <div className="bg-white rounded-lg p-6 max-w-sm">
-            <div className="relative">
-              <div className="absolute -left-8 -top-2 w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-semibold">
-                ⑪
-              </div>
-              <h3 className="text-lg font-semibold mb-2">예약 문의가 접수되었습니다</h3>
-            </div>
-            <p className="text-gray-600 mb-4">
-              담당자가 곧 연락드릴 예정입니다.
-            </p>
-            <button
-              onClick={handleConfirmClose}
-              className="w-full py-2 bg-[#6040B0] text-white rounded-lg font-medium hover:bg-[#4F3599]"
-            >
-              확인
-            </button>
-          </div>
-        </div>
-      )}
+      {/* 예약 문의 확인 모달 */}
+      <ModalVariants.Alert
+        open={confirmModal.isOpen}
+        onClose={confirmModal.close}
+        title="예약 문의가 접수되었습니다"
+        message="담당자가 곧 연락드릴 예정입니다."
+        onConfirm={handleConfirmClose}
+      />
     </>
   )
 }

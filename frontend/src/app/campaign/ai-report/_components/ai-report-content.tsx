@@ -1,20 +1,40 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
-import { PageHeader } from './page-header'
+import { CampaignLayout } from '@/features/campaign/components/campaign-layout/campaign-layout'
+import type { CampaignFeatures } from '@/features/campaign/types'
+import { MediaFilters } from '@/features/campaign/components/media-showcase/media-filters'
+import { ErrorState } from '@/components/ui/error-state'
+import { LoadingState } from '@/components/ui/loading-state'
 import { AIAnalysisReport } from './ai-analysis-report'
-import { MediaFilterTabs } from './media-filter-tabs'
-import { MediaListSection } from './media-list-section'
+import { MediaEditControls } from './media-edit-controls'
 import { MapViewSection } from './map-view-section'
 import { FloatingActionBar } from './floating-action-bar'
+import { MediaCard } from './media-card'
+import type { Media, MediaCategory } from '@/lib/server/mockDb'
 
 export function AIReportContent() {
   const searchParams = useSearchParams()
   const reportId = searchParams.get('id')
-  const { report, isLoading, error, setReport, setLoading, setError } = useAICampaignReportStore()
+  const {
+    report,
+    isLoading,
+    error,
+    setReport,
+    setLoading,
+    setError,
+    isMapExpanded,
+    campaignName,
+    selectedCategory,
+    setSelectedCategory,
+    mediaQuantities,
+    updateMediaQuantity,
+    deletedMediaIds
+  } = useAICampaignReportStore()
+  const [mediaList, setMediaList] = useState<Media[]>([])
 
   useEffect(() => {
     if (reportId) {
@@ -23,7 +43,16 @@ export function AIReportContent() {
       // 테스트용: reportId가 없으면 Mock 데이터 생성
       createMockReport()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reportId])
+
+  useEffect(() => {
+    // 미디어 데이터 가져오기
+    if (report) {
+      fetchMediaData()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [report])
 
   const loadReport = async (id: string) => {
     try {
@@ -59,30 +88,41 @@ export function AIReportContent() {
     }
   }
 
+  const fetchMediaData = async () => {
+    try {
+      const response = await fetch('/api/media')
+      const data = await response.json()
+      if (data.data && report) {
+        // 추천된 미디어만 필터링
+        const filteredMedia: Media[] = data.data.filter((media: Media) =>
+          report.recommendedMedia.some((rec) => rec.mediaId === media.id) &&
+          !deletedMediaIds.has(media.id)
+        )
+        setMediaList(filteredMedia)
+      }
+    } catch (error) {
+      console.error('Failed to fetch media:', error)
+    }
+  }
+
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#6040B0] mx-auto mb-4"></div>
-          <p className="text-gray-600">AI 분석 중입니다...</p>
-        </div>
-      </div>
+      <LoadingState
+        message="AI 분석 중입니다..."
+        fullScreen
+        variant="primary"
+      />
     )
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-600 mb-4">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-[#6040B0] text-white rounded-lg"
-          >
-            다시 시도
-          </button>
-        </div>
-      </div>
+      <ErrorState
+        title="리포트를 불러올 수 없습니다"
+        message={error}
+        onRetry={() => window.location.reload()}
+        className="min-h-screen"
+      />
     )
   }
 
@@ -90,25 +130,153 @@ export function AIReportContent() {
     return null
   }
 
+  // 캠페인 기능 설정
+  const campaignFeatures: CampaignFeatures = {
+    // 기능 토글
+    enableEdit: false,
+    enableInquiry: true,
+    enableAnalysis: true,
+    enableComments: false,
+    enableHistory: false,
+    enableMap: true,
+    enableMediaManagement: true,
+    enableExport: true,
+
+    // 뷰 설정
+    viewMode: 'ai-report',
+    userRole: 'owner',
+
+    // 권한 설정
+    canEdit: false,
+    canDelete: false,
+    canInquire: true,
+    canComment: false,
+    canExport: true,
+  }
+
+  // 상태 표시 컴포넌트
+  const StatusBadge = () => {
+    const getStatusColor = (status: typeof report.status) => {
+      switch (status) {
+        case 'planning':
+          return 'border-[#E5E5EC] text-[#555555]'
+        case 'inquiring':
+          return 'border-orange-400 text-orange-600'
+        case 'active':
+          return 'border-green-500 text-green-600'
+        case 'completed':
+          return 'border-gray-400 text-gray-500'
+        default:
+          return 'border-[#E5E5EC] text-[#555555]'
+      }
+    }
+
+    const getStatusText = (status: typeof report.status) => {
+      switch (status) {
+        case 'planning':
+          return '계획 중'
+        case 'inquiring':
+          return '문의 중'
+        case 'active':
+          return '진행 중'
+        case 'completed':
+          return '종료'
+        default:
+          return status
+      }
+    }
+
+    return (
+      <span className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-[100px] border text-[12px] sm:text-[14px] font-normal tracking-[-0.35px] ${getStatusColor(report.status)}`}>
+        {getStatusText(report.status)}
+      </span>
+    )
+  }
+
   return (
-    <div className="min-h-screen bg-white">
-      <PageHeader report={report} />
+    <CampaignLayout mode="ai-report" features={campaignFeatures}>
+      <CampaignLayout.Header
+        title={campaignName}
+        subtitle={<StatusBadge />}
+      />
 
-      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 py-4 sm:py-6 md:py-8">
-        <AIAnalysisReport report={report} />
-        <MediaFilterTabs />
+      <CampaignLayout.Content>
+        <CampaignLayout.AnalysisSection className="mb-6">
+          <AIAnalysisReport report={report} />
+        </CampaignLayout.AnalysisSection>
 
-        <div className="flex flex-col xl:flex-row gap-6 xl:gap-[30px] mt-6">
-          <div className="flex-1 order-2 xl:order-1">
-            <MediaListSection report={report} />
-          </div>
-          <div className="order-1 xl:order-2">
-            <MapViewSection report={report} />
+        <div className="relative mt-8">
+          <div className="flex items-center justify-between gap-4">
+            <MediaFilters
+              filter={{ category: selectedCategory }}
+              onFilterChange={(filter) => {
+                if (filter.category) {
+                  setSelectedCategory(filter.category as MediaCategory)
+                } else {
+                  setSelectedCategory('all')
+                }
+              }}
+              showSearch={false}
+              showPriceRange={false}
+              className="flex-1"
+            />
+            <MediaEditControls />
           </div>
         </div>
-      </div>
 
-      <FloatingActionBar report={report} />
-    </div>
+        <div className={`flex flex-col ${isMapExpanded ? '' : 'xl:flex-row'} gap-6 xl:gap-[30px] mt-6 ${isMapExpanded ? 'h-[calc(100vh-350px)]' : ''}`}>
+          {!isMapExpanded && (
+            <div className="flex-1 order-2 xl:order-1">
+              <CampaignLayout.MediaSection title="">
+                <div className="relative">
+                  {/* 카테고리 필터링 */}
+                  {(() => {
+                    const filteredMedia = mediaList.filter((media) => {
+                      if (selectedCategory === 'all') return true
+                      return media.category === selectedCategory
+                    })
+
+                    if (filteredMedia.length === 0) {
+                      return (
+                        <div className="text-center py-12 text-gray-500">
+                          선택된 카테고리에 해당하는 추천 매체가 없습니다.
+                        </div>
+                      )
+                    }
+
+                    return (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-x-[30px] lg:gap-y-[30px]">
+                        {filteredMedia.map((media) => {
+                          const quantity = mediaQuantities[media.id] || 1
+
+                          return (
+                            <MediaCard
+                              key={media.id}
+                              media={media}
+                              quantity={quantity}
+                              onQuantityChange={updateMediaQuantity}
+                              reportStatus={report.status}
+                            />
+                          )
+                        })}
+                      </div>
+                    )
+                  })()}
+                </div>
+              </CampaignLayout.MediaSection>
+            </div>
+          )}
+          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 xl:order-2'}`}>
+            <CampaignLayout.MapSection title="">
+              <MapViewSection report={report} />
+            </CampaignLayout.MapSection>
+          </div>
+        </div>
+      </CampaignLayout.Content>
+
+      <CampaignLayout.Actions>
+        <FloatingActionBar report={report} />
+      </CampaignLayout.Actions>
+    </CampaignLayout>
   )
 }

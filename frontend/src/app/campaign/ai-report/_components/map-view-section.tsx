@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Minus, Maximize2 } from 'lucide-react'
+import { X } from 'lucide-react'
 import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { NaverMap, type MapMarker } from '@/components/naver-map'
@@ -11,8 +11,9 @@ interface MapViewSectionProps {
 }
 
 export function MapViewSection({ report }: MapViewSectionProps) {
-  const { selectedCategory, isEditMode, deletedMediaIds } = useAICampaignReportStore()
+  const { selectedCategory, isEditMode, deletedMediaIds, isMapExpanded, setMapExpanded } = useAICampaignReportStore()
   const [mediaList, setMediaList] = useState<Media[]>([])
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null)
   const [zoomLevel, setZoomLevel] = useState(14)
 
@@ -43,20 +44,21 @@ export function MapViewSection({ report }: MapViewSectionProps) {
   })
 
   // 네이버 지도용 마커 데이터 변환
-  const mapMarkers: MapMarker[] = filteredMedia.map((media) => ({
-    id: media.id,
-    lat: media.location.lat,
-    lng: media.location.lng,
-    title: media.name,
-    content: `
-      <div>
-        <p><strong>가격:</strong> ${media.price.toLocaleString()}원/${media.priceUnit === 'month' ? '월' : media.priceUnit}</p>
-        <p><strong>주소:</strong> ${media.location.address}</p>
-        ${media.exposureInfo ? `<p><strong>노출:</strong> ${media.exposureInfo}</p>` : ''}
-      </div>
-    `,
-    imageUrl: media.imageUrl,
-  }))
+  const mapMarkers: MapMarker[] = filteredMedia.map((media) => {
+    // 가격을 백만원 단위로 변환
+    const priceInMillion = Math.round(media.price / 1000000)
+    const priceText = priceInMillion > 0 ? `${priceInMillion}백만원` : `${media.price.toLocaleString()}원`
+
+    return {
+      id: media.id,
+      lat: media.location.lat,
+      lng: media.location.lng,
+      title: media.name,
+      exposureInfo: media.exposureInfo || '20초 (1일 100회)', // 노출 정보
+      price: `${priceText}/${media.priceUnit === 'month' ? '월' : media.priceUnit}`, // 가격 정보
+      imageUrl: media.imageUrl,
+    }
+  })
 
   // 지도 중심점 계산 (추천 미디어들의 평균 위치)
   const mapCenter = mapMarkers.length > 0
@@ -77,8 +79,12 @@ export function MapViewSection({ report }: MapViewSectionProps) {
   const handleExpand = () => {
     // 수정 모드에서는 동작하지 않음
     if (!isEditMode) {
-      window.location.href = `/campaign/${report.id}/map`
+      setMapExpanded(true)
     }
+  }
+
+  const handleClose = () => {
+    setMapExpanded(false)
   }
 
   const handleMarkerClick = (marker: MapMarker) => {
@@ -86,8 +92,8 @@ export function MapViewSection({ report }: MapViewSectionProps) {
   }
 
   return (
-    <div className="relative w-full">
-      <div className="h-[400px] sm:h-[500px] md:h-[600px] lg:h-[720px] w-full xl:w-[853px] rounded-[24px] overflow-hidden relative">
+    <div className={`relative w-full ${isMapExpanded ? 'h-full' : ''}`}>
+      <div className={`${isMapExpanded ? 'h-full min-h-[600px]' : 'h-[400px] sm:h-[500px] md:h-[600px] lg:h-[720px]'} w-full ${isMapExpanded ? '' : 'xl:w-[853px]'} rounded-[24px] overflow-hidden relative`}>
         {/* 네이버 지도 */}
         <NaverMap
           width="100%"
@@ -102,7 +108,7 @@ export function MapViewSection({ report }: MapViewSectionProps) {
         {/* 지도 컨트롤 - Figma 디자인과 동일 */}
         <div className="absolute top-4 right-4 flex flex-col gap-4">
           <button
-            onClick={handleExpand}
+            onClick={isMapExpanded ? handleClose : handleExpand}
             disabled={isEditMode} // 수정 모드에서 비활성화
             className={`w-10 h-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] flex items-center justify-center ${
               isEditMode
@@ -110,9 +116,13 @@ export function MapViewSection({ report }: MapViewSectionProps) {
                 : 'hover:bg-gray-50'
             }`}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            {isMapExpanded ? (
+              <X className="w-5 h-5" />
+            ) : (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            )}
           </button>
 
           <div className="flex flex-col w-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] overflow-hidden">
