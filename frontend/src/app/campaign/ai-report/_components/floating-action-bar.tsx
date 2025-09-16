@@ -25,6 +25,7 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
 
   useEffect(() => {
     calculateTotal()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mediaQuantities, mediaList, deletedMediaIds])
 
   const fetchMediaData = async () => {

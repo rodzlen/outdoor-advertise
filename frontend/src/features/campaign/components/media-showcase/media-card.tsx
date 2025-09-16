@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import Image from 'next/image'
 import type { MediaItem, CampaignFeatures } from '../../types'
 
@@ -20,6 +20,7 @@ export interface MediaCardProps {
 
 export function MediaCard({
   media,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   features = {},
   onQuantityChange,
   onDelete,

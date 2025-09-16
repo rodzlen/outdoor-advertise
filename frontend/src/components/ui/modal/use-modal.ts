@@ -62,11 +62,12 @@ export const useModal = (initialState: boolean = false): UseModalReturn => {
 interface UsePromiseModalReturn {
   openConfirmModal: (options: Omit<ModalOptions, 'type' | 'onConfirm' | 'onCancel'>) => Promise<boolean>
   openAlertModal: (options: Omit<ModalOptions, 'type'>) => Promise<void>
-  openFormModal: <T = any>(options: Omit<ModalOptions, 'type'>) => Promise<T | null>
+  openFormModal: <T = unknown>(options: Omit<ModalOptions, 'type'>) => Promise<T | null>
 }
 
 export const usePromiseModal = (): UsePromiseModalReturn => {
   const modalProvider = useContext(ModalProviderContext)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const promiseResolvers = useRef<Map<string, any>>(new Map())
 
   if (!modalProvider) {
@@ -126,7 +127,7 @@ export const usePromiseModal = (): UsePromiseModalReturn => {
     })
   }, [openModal, closeModal])
 
-  const openFormModal = useCallback(<T = any>(
+  const openFormModal = useCallback(<T = unknown>(
     options: Omit<ModalOptions, 'type'>
   ): Promise<T | null> => {
     return new Promise((resolve) => {

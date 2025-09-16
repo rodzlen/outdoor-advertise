@@ -27,7 +27,9 @@ const Button = ({
   const sizeClasses = {
     sm: 'px-3 py-2 text-[12px]',
     md: 'px-5 py-3.5 text-[14px]',
-    lg: 'px-6 py-4 text-[16px]'
+    lg: 'px-6 py-4 text-[16px]',
+    xl: 'px-8 py-5 text-[18px]',
+    full: 'w-full px-5 py-3.5 text-[14px]'
   }
 
   return (

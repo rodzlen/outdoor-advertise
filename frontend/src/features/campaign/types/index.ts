@@ -1,6 +1,9 @@
 // Campaign 관련 공통 타입 정의
 import type { Media, MediaCategory } from '@/lib/server/mockDb'
 
+// Re-export MediaCategory
+export type { MediaCategory }
+
 // 캠페인 상태
 export type CampaignStatus = 'planning' | 'inquiring' | 'active' | 'completed'
 
@@ -85,15 +88,15 @@ export type CampaignAction =
   | { type: 'UPDATE_MEDIA'; payload: { mediaId: string; quantity: number } }
   | { type: 'DELETE_MEDIA'; payload: string }
   | { type: 'FILTER_MEDIA'; payload: MediaFilter }
-  | { type: 'SUBMIT_INQUIRY'; payload?: any }
-  | { type: 'SAVE_CHANGES'; payload?: any }
+  | { type: 'SUBMIT_INQUIRY'; payload?: unknown }
+  | { type: 'SAVE_CHANGES'; payload?: unknown }
   | { type: 'CANCEL_CHANGES' }
   | { type: 'EXPORT_REPORT'; format: 'pdf' | 'excel' }
 
 // 캠페인 이벤트 핸들러
 export interface CampaignEventHandlers {
   onEdit?: () => void
-  onSave?: (data: any) => void | Promise<void>
+  onSave?: (data: unknown) => void | Promise<void>
   onCancel?: () => void
   onInquiry?: () => void | Promise<void>
   onMediaUpdate?: (mediaId: string, quantity: number) => void

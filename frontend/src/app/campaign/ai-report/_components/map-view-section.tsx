@@ -13,6 +13,7 @@ interface MapViewSectionProps {
 export function MapViewSection({ report }: MapViewSectionProps) {
   const { selectedCategory, isEditMode, deletedMediaIds, isMapExpanded, setMapExpanded } = useAICampaignReportStore()
   const [mediaList, setMediaList] = useState<Media[]>([])
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null)
   const [zoomLevel, setZoomLevel] = useState(14)
 

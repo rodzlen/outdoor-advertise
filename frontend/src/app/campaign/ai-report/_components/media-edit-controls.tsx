@@ -56,6 +56,7 @@ export function MediaEditControls() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditMode])
 
   // Menu items for more menu modal

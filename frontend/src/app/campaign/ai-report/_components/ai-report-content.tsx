@@ -14,7 +14,7 @@ import { MediaEditControls } from './media-edit-controls'
 import { MapViewSection } from './map-view-section'
 import { FloatingActionBar } from './floating-action-bar'
 import { MediaCard } from './media-card'
-import type { Media } from '@/lib/server/mockDb'
+import type { Media, MediaCategory } from '@/lib/server/mockDb'
 
 export function AIReportContent() {
   const searchParams = useSearchParams()
@@ -32,9 +32,7 @@ export function AIReportContent() {
     setSelectedCategory,
     mediaQuantities,
     updateMediaQuantity,
-    deletedMediaIds,
-    deleteMedia,
-    isEditMode
+    deletedMediaIds
   } = useAICampaignReportStore()
   const [mediaList, setMediaList] = useState<Media[]>([])
 
@@ -45,6 +43,7 @@ export function AIReportContent() {
       // 테스트용: reportId가 없으면 Mock 데이터 생성
       createMockReport()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reportId])
 
   useEffect(() => {
@@ -52,6 +51,7 @@ export function AIReportContent() {
     if (report) {
       fetchMediaData()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [report])
 
   const loadReport = async (id: string) => {
@@ -94,7 +94,7 @@ export function AIReportContent() {
       const data = await response.json()
       if (data.data && report) {
         // 추천된 미디어만 필터링
-        const filteredMedia: Media[] = data.data.filter((media: any) =>
+        const filteredMedia: Media[] = data.data.filter((media: Media) =>
           report.recommendedMedia.some((rec) => rec.mediaId === media.id) &&
           !deletedMediaIds.has(media.id)
         )
@@ -211,7 +211,7 @@ export function AIReportContent() {
               filter={{ category: selectedCategory }}
               onFilterChange={(filter) => {
                 if (filter.category) {
-                  setSelectedCategory(filter.category as any)
+                  setSelectedCategory(filter.category as MediaCategory)
                 } else {
                   setSelectedCategory('all')
                 }
