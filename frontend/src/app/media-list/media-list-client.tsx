@@ -3,11 +3,12 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, Map, Search, ChevronDown, Bookmark } from 'lucide-react'
+import { ChevronLeft, Map, Search, ChevronDown, Bookmark, X } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location } from '@/lib/server/mockDb'
 import type { MediaListResponse } from '@/lib/api/services/mediaService'
 import { locationsService } from '@/lib/api/services/locationsService'
+import { NaverMap, type MapMarker } from '@/components/naver-map'
 
 interface MediaListClientProps {
   initialData: MediaListResponse
@@ -30,6 +31,8 @@ export default function MediaListClient({
 }: MediaListClientProps) {
   const router = useRouter()
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>(districts)
+  const [isMapExpanded, setIsMapExpanded] = useState(false)
+  const [zoomLevel, setZoomLevel] = useState(13)
 
   const getMediaTitle = () => {
     switch(mediaType) {
@@ -61,6 +64,42 @@ export default function MediaListClient({
       return `${Math.floor(price / 10000)}만`
     }
     return price.toLocaleString()
+  }
+
+  // 지도용 마커 데이터 변환
+  const mapMarkers: MapMarker[] = initialData.data.map((media) => ({
+    id: media.id,
+    lat: media.location.lat,
+    lng: media.location.lng,
+    title: media.name,
+    exposureInfo: media.exposureInfo || '20초 (1일 100회)',
+    price: `${formatPrice(media.price)}원/${media.priceUnit === 'month' ? '월' : media.priceUnit === 'week' ? '주' : '일'}`,
+    imageUrl: media.imageUrl,
+  }))
+
+  // 지도 중심점 계산
+  const mapCenter = mapMarkers.length > 0
+    ? {
+        lat: mapMarkers.reduce((sum, m) => sum + m.lat, 0) / mapMarkers.length,
+        lng: mapMarkers.reduce((sum, m) => sum + m.lng, 0) / mapMarkers.length,
+      }
+    : { lat: 37.498, lng: 127.028 } // 기본값: 강남역
+
+  const handleZoomIn = () => {
+    setZoomLevel((prev) => Math.min(prev + 1, 18))
+  }
+
+  const handleZoomOut = () => {
+    setZoomLevel((prev) => Math.max(prev - 1, 10))
+  }
+
+  const handleMapToggle = () => {
+    setIsMapExpanded(!isMapExpanded)
+  }
+
+  const handleMarkerClick = (marker: MapMarker) => {
+    // 마커 클릭 시 해당 매체 상세 페이지로 이동
+    router.push(`/media-detail/${marker.id}`)
   }
 
   useEffect(() => {
@@ -174,14 +213,63 @@ export default function MediaListClient({
       {/* Main Content */}
       <main className="container mx-auto py-8">
         {/* Page Title */}
-        <div className="mb-6">
-          <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">{getMediaTitle()} 광고</h2>
-          <p className="mt-2 text-sm text-gray-600">총 {initialData.total}개의 매체</p>
-        </div>
+        {!isMapExpanded && (
+          <div className="mb-6">
+            <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">{getMediaTitle()} 광고</h2>
+            <p className="mt-2 text-sm text-gray-600">총 {initialData.total}개의 매체</p>
+          </div>
+        )}
 
-        {/* Media Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 mb-20">
-          {initialData.data.map((item) => (
+        {/* Map and Media Grid Container */}
+        <div className={`${isMapExpanded ? 'h-[calc(100vh-200px)]' : ''}`}>
+          {/* Map Section - Show when expanded */}
+          {isMapExpanded && (
+            <div className="h-full w-full rounded-[24px] overflow-hidden relative">
+              <NaverMap
+                width="100%"
+                height="100%"
+                center={mapCenter}
+                zoom={zoomLevel}
+                markers={mapMarkers}
+                onMarkerClick={handleMarkerClick}
+                className="rounded-[24px]"
+              />
+
+              {/* Map Controls */}
+              <div className="absolute top-4 right-4 flex flex-col gap-4">
+                {/* Close Button */}
+                <button
+                  onClick={handleMapToggle}
+                  className="w-10 h-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] flex items-center justify-center hover:bg-gray-50"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                {/* Zoom Controls */}
+                <div className="flex flex-col w-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] overflow-hidden">
+                  <button
+                    onClick={handleZoomIn}
+                    className="h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]"
+                  >
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 5v14M5 12h14" stroke="#111111" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                  </button>
+                  <button
+                    onClick={handleZoomOut}
+                    className="h-10 flex items-center justify-center hover:bg-gray-50"
+                  >
+                    <div className="w-[8.889px] h-[1.111px] bg-[#111111] rounded-[500px]" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Media Grid - Show when not expanded */}
+          {!isMapExpanded && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 mb-20">
+              {initialData.data.map((item) => (
             <div
               key={item.id}
               className="group cursor-pointer"
@@ -225,11 +313,13 @@ export default function MediaListClient({
                 </div>
               </div>
             </div>
-          ))}
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Pagination */}
-        {initialData.totalPages > 1 && (
+        {!isMapExpanded && initialData.totalPages > 1 && (
           <div className="flex items-center justify-center gap-2 pb-20">
             <button
               className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
@@ -290,14 +380,16 @@ export default function MediaListClient({
         )}
       </main>
 
-      {/* Floating Map Button */}
-      <button
-        className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-40 flex items-center gap-2 px-6 py-3 bg-white rounded-full shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] border border-gray-900 hover:shadow-xl transition-shadow"
-        onClick={() => router.push('/media-map')}
-      >
-        <Map className="w-5 h-5" />
-        <span className="font-semibold">지도</span>
-      </button>
+      {/* Floating Map Button - Hide when map is expanded */}
+      {!isMapExpanded && (
+        <button
+          className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-40 flex items-center gap-2 px-6 py-3 bg-white rounded-full shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] border border-gray-900 hover:shadow-xl transition-shadow"
+          onClick={handleMapToggle}
+        >
+          <Map className="w-5 h-5" />
+          <span className="font-semibold">지도</span>
+        </button>
+      )}
     </div>
   )
 }

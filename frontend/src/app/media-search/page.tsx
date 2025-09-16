@@ -13,7 +13,7 @@ function MediaCard({ id, title, imageUrl }: MediaCardProps) {
   return (
     <Link href={`/media-list?type=${id}`} className="relative group cursor-pointer block">
       {/* Card Container */}
-      <div className="relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-gray-100 shadow-sm group-hover:shadow-lg transition-shadow duration-300">
+      <div className="relative aspect-square rounded-3xl overflow-hidden bg-gray-100 shadow-sm group-hover:shadow-lg transition-shadow duration-300">
         <Image
           src={imageUrl}
           alt={title}
@@ -28,7 +28,7 @@ function MediaCard({ id, title, imageUrl }: MediaCardProps) {
       </div>
 
       {/* Title */}
-      <h3 className="mt-4 sm:mt-6 text-lg sm:text-xl lg:text-2xl font-normal text-[#111111] text-left leading-tight">
+      <h3 className="mt-6 text-2xl font-normal text-[#111111] text-left leading-tight">
         {title}
       </h3>
     </Link>
@@ -42,7 +42,7 @@ export default async function MediaSearchPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
+      <main className="max-w-7xl mx-auto py-16 sm:px-6 sm:py-24 lg:py-32">
         {/* Page Title */}
         <div className="mb-8 sm:mb-12 lg:mb-16">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#111111]">
@@ -51,7 +51,7 @@ export default async function MediaSearchPage() {
         </div>
 
         {/* Media Type Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 xl:gap-12 pb-8 sm:pb-12 lg:pb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-10 xl:gap-12 pb-8 sm:pb-12 lg:pb-20">
           {mediaTypes
             .filter(media => media.id !== 'all') // 'all' 타입 제외
             .map((media) => (
