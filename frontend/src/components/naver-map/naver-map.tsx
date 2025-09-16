@@ -38,16 +38,29 @@ export function NaverMap({
 }: NaverMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
   const [mapInstance, setMapInstance] = useState<naver.maps.Map | null>(null)
-  const [isScriptLoaded, setIsScriptLoaded] = useState(false)
+  // 이미 스크립트가 로드되어 있는지 확인
+  const [isScriptLoaded, setIsScriptLoaded] = useState(() => {
+    const loaded = typeof window !== 'undefined' && !!window.naver?.maps
+    console.log('[NaverMap] Initial script check:', loaded)
+    return loaded
+  })
   const markersRef = useRef<naver.maps.Marker[]>([])
 
   // 스크립트 로드 완료 시
   const handleScriptLoad = () => {
+    console.log('[NaverMap] Script loaded, setting isScriptLoaded to true')
     setIsScriptLoaded(true)
   }
 
   // 지도 초기화
   useEffect(() => {
+    console.log('[NaverMap] useEffect for map init:', {
+      isScriptLoaded,
+      hasMapRef: !!mapRef.current,
+      hasNaver: !!window.naver,
+      mapInstance: !!mapInstance
+    })
+
     if (!isScriptLoaded || !mapRef.current || !window.naver) return
 
     const mapOptions = {
@@ -57,10 +70,12 @@ export function NaverMap({
       mapTypeControl: false,
     }
 
+    console.log('[NaverMap] Creating new map instance')
     const map = new naver.maps.Map(mapRef.current, mapOptions)
     setMapInstance(map)
 
     return () => {
+      console.log('[NaverMap] Cleanup - removing markers')
       // 기존 마커 정리
       markersRef.current.forEach(marker => marker.setMap(null))
       markersRef.current = []
@@ -258,6 +273,14 @@ export function NaverMap({
       markersRef.current.push(marker)
     })
   }, [markers, mapInstance, onMarkerClick])
+
+  console.log('[NaverMap] Render:', {
+    isScriptLoaded,
+    hasMapInstance: !!mapInstance,
+    width,
+    height,
+    className
+  })
 
   return (
     <>

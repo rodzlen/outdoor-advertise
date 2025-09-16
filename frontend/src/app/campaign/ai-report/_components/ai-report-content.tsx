@@ -267,9 +267,15 @@ export function AIReportContent() {
             </div>
           )}
           <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 xl:order-2'}`}>
-            <CampaignLayout.MapSection title="">
+            {isMapExpanded ? (
+              // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
               <MapViewSection report={report} />
-            </CampaignLayout.MapSection>
+            ) : (
+              // 일반 모드에서는 MapSection 래퍼 사용
+              <CampaignLayout.MapSection title="">
+                <MapViewSection report={report} />
+              </CampaignLayout.MapSection>
+            )}
           </div>
         </div>
       </CampaignLayout.Content>
