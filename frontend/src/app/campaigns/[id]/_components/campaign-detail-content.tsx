@@ -221,7 +221,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                       선택된 카테고리에 해당하는 매체가 없습니다.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-x-[30px] lg:gap-y-[30px]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 md:gap-5 xl:gap-6">
                       {filteredMedia.map((media) => {
                         const quantity = mediaQuantities[media.id] || 1
 
