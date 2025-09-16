@@ -81,6 +81,22 @@ export function NaverMap({
     mapInstance.setZoom(zoom)
   }, [zoom, mapInstance])
 
+  // 컨테이너 크기 변경 감지 및 지도 리사이즈
+  useEffect(() => {
+    if (!mapInstance || !mapRef.current) return
+
+    const resizeObserver = new ResizeObserver(() => {
+      // 지도 크기 재조정
+      naver.maps.Event.trigger(mapInstance, 'resize')
+    })
+
+    resizeObserver.observe(mapRef.current)
+
+    return () => {
+      resizeObserver.disconnect()
+    }
+  }, [mapInstance])
+
   // 마커 업데이트
   useEffect(() => {
     if (!mapInstance) return

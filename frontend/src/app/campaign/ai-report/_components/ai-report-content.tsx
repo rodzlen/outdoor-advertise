@@ -14,7 +14,7 @@ import { FloatingActionBar } from './floating-action-bar'
 export function AIReportContent() {
   const searchParams = useSearchParams()
   const reportId = searchParams.get('id')
-  const { report, isLoading, error, setReport, setLoading, setError } = useAICampaignReportStore()
+  const { report, isLoading, error, setReport, setLoading, setError, isMapExpanded } = useAICampaignReportStore()
 
   useEffect(() => {
     if (reportId) {
@@ -98,11 +98,13 @@ export function AIReportContent() {
         <AIAnalysisReport report={report} />
         <MediaFilterTabs />
 
-        <div className="flex flex-col xl:flex-row gap-6 xl:gap-[30px] mt-6">
-          <div className="flex-1 order-2 xl:order-1">
-            <MediaListSection report={report} />
-          </div>
-          <div className="order-1 xl:order-2">
+        <div className={`flex flex-col ${isMapExpanded ? '' : 'xl:flex-row'} gap-6 xl:gap-[30px] mt-6 ${isMapExpanded ? 'h-[calc(100vh-350px)]' : ''}`}>
+          {!isMapExpanded && (
+            <div className="flex-1 order-2 xl:order-1">
+              <MediaListSection report={report} />
+            </div>
+          )}
+          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 xl:order-2'}`}>
             <MapViewSection report={report} />
           </div>
         </div>
