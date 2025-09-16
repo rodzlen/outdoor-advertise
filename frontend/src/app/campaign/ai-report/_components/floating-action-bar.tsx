@@ -137,9 +137,6 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60]">
           <div className="bg-white rounded-lg p-6 max-w-sm">
             <div className="relative">
-              <div className="absolute -left-8 -top-2 w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-semibold">
-                ⑪
-              </div>
               <h3 className="text-lg font-semibold mb-2">예약 문의가 접수되었습니다</h3>
             </div>
             <p className="text-gray-600 mb-4">

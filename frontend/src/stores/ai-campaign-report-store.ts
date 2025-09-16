@@ -13,6 +13,7 @@ interface AICampaignReportStore {
   isLoading: boolean
   error: string | null
   isMapExpanded: boolean // 지도 전체 화면 상태
+  campaignName: string // 캠페인 이름
 
   // Edit mode 상태
   isEditMode: boolean
@@ -30,6 +31,7 @@ interface AICampaignReportStore {
   setError: (error: string | null) => void
   resetStore: () => void
   setMapExpanded: (isExpanded: boolean) => void
+  setCampaignName: (name: string) => void
 
   // Edit mode 액션
   setEditMode: (isEditMode: boolean) => void
@@ -54,6 +56,7 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
   isLoading: false,
   error: null,
   isMapExpanded: false,
+  campaignName: '여름 프로모션 캠페인',
 
   // Edit mode 초기 상태
   isEditMode: false,
@@ -86,6 +89,8 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
 
   setMapExpanded: (isExpanded) => set({ isMapExpanded: isExpanded }),
 
+  setCampaignName: (name) => set({ campaignName: name }),
+
   resetStore: () =>
     set({
       report: null,
@@ -94,6 +99,7 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
       isLoading: false,
       error: null,
       isMapExpanded: false,
+      campaignName: '여름 프로모션 캠페인',
       isEditMode: false,
       deletedMediaIds: new Set<string>(),
       originalData: null,
