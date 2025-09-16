@@ -18,7 +18,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* 로고 */}
@@ -38,7 +38,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
               캠페인 생성
             </Link>
             <Link
-              href="/"
+              href="/media-search"
               className="text-sm font-medium text-gray-700 hover:text-primary transition-colors"
             >
               매체 찾기
@@ -97,7 +97,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                 캠페인 생성
               </Link>
               <Link
-                href="/"
+                href="/media-search"
                 className="text-sm font-medium text-gray-700 hover:text-primary transition-colors px-2 py-1"
                 onClick={() => setIsMobileMenuOpen(false)}
               >

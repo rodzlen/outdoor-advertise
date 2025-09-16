@@ -22,7 +22,7 @@ export default function RootLayout({
     <html lang="ko" className={inter.variable}>
       <body className={`${inter.className} font-sans`}>
         <ConditionalHeader />
-        <main className="min-h-screen">{children}</main>
+        <main className="min-h-screen px-20">{children}</main>
       </body>
     </html>
   )
