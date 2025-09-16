@@ -245,7 +245,7 @@ export function AIReportContent() {
                     }
 
                     return (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-x-[30px] lg:gap-y-[30px]">
+                      <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 md:gap-5 xl:gap-6">
                         {filteredMedia.map((media) => {
                           const quantity = mediaQuantities[media.id] || 1
 
@@ -267,9 +267,15 @@ export function AIReportContent() {
             </div>
           )}
           <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 xl:order-2'}`}>
-            <CampaignLayout.MapSection title="">
+            {isMapExpanded ? (
+              // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
               <MapViewSection report={report} />
-            </CampaignLayout.MapSection>
+            ) : (
+              // 일반 모드에서는 MapSection 래퍼 사용
+              <CampaignLayout.MapSection title="">
+                <MapViewSection report={report} />
+              </CampaignLayout.MapSection>
+            )}
           </div>
         </div>
       </CampaignLayout.Content>

@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   try {
     // Query 파라미터 파싱
     const { searchParams } = new URL(request.url)
-    const status = (searchParams.get('status') || undefined) as 'active' | 'draft' | 'completed' | undefined
+    const status = (searchParams.get('status') || undefined) as 'planning' | 'inquiring' | 'active' | 'completed' | undefined
     const advertiserType = (searchParams.get('advertiserType') || undefined) as 'local' | 'enterprise' | undefined
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '10')

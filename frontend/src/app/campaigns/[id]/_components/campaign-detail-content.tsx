@@ -1,0 +1,263 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { CampaignLayout } from '@/features/campaign/components/campaign-layout/campaign-layout'
+import { MediaFilters } from '@/features/campaign/components/media-showcase/media-filters'
+import { FloatingActionBar } from '@/app/campaign/ai-report/_components/floating-action-bar'
+import { MapViewSection } from '@/app/campaign/ai-report/_components/map-view-section'
+import { MediaCard } from '@/app/campaign/ai-report/_components/media-card'
+import { MediaEditControls } from '@/app/campaign/ai-report/_components/media-edit-controls'
+import { LoadingState } from '@/components/ui/loading-state'
+import { ErrorState } from '@/components/ui/error-state'
+import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
+import type { CampaignFeatures, MediaCategory } from '@/features/campaign/types'
+import type { Media, AICampaignReport } from '@/lib/server/mockDb'
+
+interface CampaignWithMedias {
+  id: string
+  name: string
+  status: 'planning' | 'inquiring' | 'active' | 'completed'
+  budget?: number
+  medias: Array<{
+    id: string
+    name: string
+    type: MediaCategory
+    imageUrl?: string
+    exposureInfo: string
+    monthlyPrice: string
+    quantity: number
+    lat?: number
+    lng?: number
+  }>
+}
+
+interface CampaignDetailContentProps {
+  campaign: CampaignWithMedias
+}
+
+export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) {
+  const {
+    isMapExpanded,
+    selectedCategory,
+    setSelectedCategory,
+    mediaQuantities,
+    updateMediaQuantity,
+    deletedMediaIds,
+    setReport,
+    report
+  } = useAICampaignReportStore()
+
+  const [mediaList, setMediaList] = useState<Media[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    // 캠페인 데이터를 AI Report 형식으로 변환
+    const mockReport: AICampaignReport = {
+      id: campaign.id,
+      campaignName: campaign.name,
+      status: campaign.status,
+      userPrompt: '',
+      conditions: {
+        region: [],
+        period: {
+          startDate: '',
+          endDate: ''
+        },
+        budget: campaign.budget || 0
+      },
+      aiAnalysis: {
+        summary: '',
+        targetAnalysis: '',
+        recommendationReason: '',
+        expectedEffect: '',
+        createdAt: new Date().toISOString()
+      },
+      recommendedMedia: campaign.medias.map(m => ({
+        mediaId: m.id,
+        quantity: m.quantity || 1,
+        reason: ''
+      })),
+      totalAmount: campaign.budget || 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }
+
+    setReport(mockReport)
+
+    // 매체 데이터 변환
+    const mediaData: Media[] = campaign.medias.map(m => ({
+      id: m.id,
+      name: m.name,
+      type: 'digital' as const,
+      category: m.type,
+      location: {
+        lat: m.lat || 37.5665,
+        lng: m.lng || 126.9780,
+        address: '',
+        district: '',
+        city: '서울'
+      },
+      price: parseInt(m.monthlyPrice.replace(/[^0-9]/g, '')) * 10000,
+      priceUnit: 'month' as const,
+      availability: 'available' as const,
+      imageUrl: m.imageUrl,
+      specifications: {},
+      exposureInfo: m.exposureInfo
+    }))
+
+    setMediaList(mediaData)
+    setIsLoading(false)
+  }, [campaign, setReport])
+
+  // 캠페인 기능 설정
+  const campaignFeatures: CampaignFeatures = {
+    enableEdit: true,
+    enableInquiry: true,
+    enableAnalysis: false, // 캠페인 상세에서는 AI 분석 섹션 숨김
+    enableComments: false,
+    enableHistory: false,
+    enableMap: true,
+    enableMediaManagement: true,
+    enableExport: false,
+    viewMode: 'detail',
+    userRole: 'owner',
+    canEdit: true,
+    canDelete: true,
+    canInquire: true,
+    canComment: false,
+    canExport: false
+  }
+
+  if (isLoading) {
+    return (
+      <LoadingState
+        message="캠페인 정보를 불러오는 중입니다..."
+        fullScreen
+        variant="primary"
+      />
+    )
+  }
+
+  // 상태 표시 컴포넌트
+  const StatusBadge = () => {
+    const getStatusColor = (status: typeof campaign.status) => {
+      switch (status) {
+        case 'planning':
+          return 'border-[#E5E5EC] text-[#555555]'
+        case 'inquiring':
+          return 'border-orange-400 text-orange-600'
+        case 'active':
+          return 'border-green-500 text-green-600'
+        case 'completed':
+          return 'border-gray-400 text-gray-500'
+        default:
+          return 'border-[#E5E5EC] text-[#555555]'
+      }
+    }
+
+    const getStatusText = (status: typeof campaign.status) => {
+      switch (status) {
+        case 'planning':
+          return '계획 중'
+        case 'inquiring':
+          return '문의 중'
+        case 'active':
+          return '진행 중'
+        case 'completed':
+          return '종료'
+        default:
+          return status
+      }
+    }
+
+    return (
+      <span className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-[100px] border text-[12px] sm:text-[14px] font-normal tracking-[-0.35px] ${getStatusColor(campaign.status)}`}>
+        {getStatusText(campaign.status)}
+      </span>
+    )
+  }
+
+  // 필터링된 매체
+  const filteredMedia = mediaList.filter((media) => {
+    if (deletedMediaIds.has(media.id)) return false
+    if (selectedCategory === 'all') return true
+    return media.category === selectedCategory
+  })
+
+  return (
+    <CampaignLayout mode="detail" features={campaignFeatures}>
+      <CampaignLayout.Header
+        title={campaign.name}
+        subtitle={<StatusBadge />}
+      />
+
+      <CampaignLayout.Content>
+        <div className="relative">
+          <div className="flex items-center justify-between gap-4">
+            <MediaFilters
+              filter={{ category: selectedCategory }}
+              onFilterChange={(filter) => {
+                if (filter.category) {
+                  setSelectedCategory(filter.category as MediaCategory)
+                } else {
+                  setSelectedCategory('all')
+                }
+              }}
+              showSearch={false}
+              showPriceRange={false}
+              className="flex-1"
+            />
+            <MediaEditControls />
+          </div>
+        </div>
+
+        <div className={`flex flex-col ${isMapExpanded ? '' : 'xl:flex-row'} gap-6 xl:gap-[30px] mt-6 ${isMapExpanded ? 'h-[calc(100vh-350px)]' : ''}`}>
+          {!isMapExpanded && (
+            <div className="flex-1 order-2 xl:order-1">
+              <CampaignLayout.MediaSection title="">
+                <div className="relative">
+                  {filteredMedia.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      선택된 카테고리에 해당하는 매체가 없습니다.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 md:gap-5 xl:gap-6">
+                      {filteredMedia.map((media) => {
+                        const quantity = mediaQuantities[media.id] || 1
+
+                        return (
+                          <MediaCard
+                            key={media.id}
+                            media={media}
+                            quantity={quantity}
+                            onQuantityChange={updateMediaQuantity}
+                            reportStatus={campaign.status}
+                          />
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              </CampaignLayout.MediaSection>
+            </div>
+          )}
+          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 xl:order-2'}`}>
+            {isMapExpanded ? (
+              // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
+              <MapViewSection report={report!} />
+            ) : (
+              // 일반 모드에서는 MapSection 래퍼 사용
+              <CampaignLayout.MapSection title="">
+                <MapViewSection report={report!} />
+              </CampaignLayout.MapSection>
+            )}
+          </div>
+        </div>
+      </CampaignLayout.Content>
+
+      <CampaignLayout.Actions>
+        <FloatingActionBar report={report!} />
+      </CampaignLayout.Actions>
+    </CampaignLayout>
+  )
+}
