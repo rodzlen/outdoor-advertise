@@ -76,7 +76,7 @@ export function CampaignListContent({ initialCampaigns, initialStatus }: Campaig
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white md:px-8 sm:px-8">
       <div className="max-w-screen-2xl mx-auto">
         {/* 페이지 타이틀 */}
         <div className="sm:pt-8 md:pt-8 lg:pt-8 xl:pt- pb-8 sm:pb-8 md:pb-8 lg:pb-8 xl:pb-8">

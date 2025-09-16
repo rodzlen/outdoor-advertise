@@ -104,7 +104,7 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
     <>
       <div className="fixed bottom-4 sm:bottom-10 md:bottom-16 lg:bottom-20 right-4 sm:right-10 md:right-16 lg:right-20 z-50">
         <div
-          className="bg-white rounded-[100px] px-4 sm:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[312px] w-full sm:w-[421px] h-auto sm:h-16"
+          className="bg-white rounded-full px-4 sm:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-2xs sm:min-w-2xs w-full sm:w-md h-auto sm:h-16"
           style={{
             boxShadow: '0px 0px 1px 0px rgba(0,0,0,0.02), 0px 6px 8px 0px rgba(0,0,0,0.1), 0px 16px 56px 0px rgba(0,0,0,0.2)',
           }}
