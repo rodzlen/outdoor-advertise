@@ -37,7 +37,24 @@ export const campaignRepository = {
     await mockLatency()
     const campaign = db.campaigns.find(c => c.id === id)
     if (!campaign) throw new Error('Campaign not found')
-    return campaign
+
+    // 캠페인에 매체 정보 추가 (간단한 mock 데이터)
+    const campaignWithMedia = {
+      ...campaign,
+      medias: db.media.slice(0, 3).map(media => ({
+        id: media.id,
+        name: media.name,
+        type: media.category || 'billboard',
+        imageUrl: media.imageUrl,
+        exposureInfo: media.exposureInfo || '상시 노출',
+        monthlyPrice: `${Math.floor(media.price / 10000)}백만 원/월`,
+        quantity: 1,
+        lat: media.location.lat,
+        lng: media.location.lng
+      }))
+    }
+
+    return { data: campaignWithMedia }
   },
 
   create: async (data: Omit<Campaign, 'id' | 'createdAt' | 'updatedAt'>) => {
