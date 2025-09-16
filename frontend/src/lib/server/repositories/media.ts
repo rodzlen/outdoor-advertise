@@ -1,11 +1,13 @@
-import { db, mockLatency, Media } from '../mockDb'
+import { db, mockLatency, Media, MediaCategory } from '../mockDb'
 
 export const mediaRepository = {
   list: async (filters?: {
     type?: Media['type']
+    category?: MediaCategory
     availability?: Media['availability']
     minPrice?: number
     maxPrice?: number
+    city?: string
     district?: string
     tags?: string[]
     page?: number
@@ -18,6 +20,9 @@ export const mediaRepository = {
     if (filters?.type) {
       media = media.filter(m => m.type === filters.type)
     }
+    if (filters?.category) {
+      media = media.filter(m => m.category === filters.category)
+    }
     if (filters?.availability) {
       media = media.filter(m => m.availability === filters.availability)
     }
@@ -26,6 +31,9 @@ export const mediaRepository = {
     }
     if (filters?.maxPrice !== undefined) {
       media = media.filter(m => m.price <= filters.maxPrice!)
+    }
+    if (filters?.city) {
+      media = media.filter(m => m.location.city === filters.city)
     }
     if (filters?.district) {
       media = media.filter(m => m.location.district === filters.district)

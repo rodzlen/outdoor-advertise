@@ -1,23 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/server/mockDb'
+import { mediaRepository } from '@/lib/server/repositories/media'
+import { MediaCategory } from '@/lib/server/mockDb'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const category = searchParams.get('category')
+    const category = searchParams.get('category') as MediaCategory | null
+    const district = searchParams.get('district') || undefined
+    const page = Number(searchParams.get('page') || '1')
+    const limit = Number(searchParams.get('limit') || '15')
 
-    let media = [...db.media]
-
-    if (category && category !== 'all') {
-      media = media.filter(m => m.category === category)
-    }
-
-    return NextResponse.json({
-      data: media,
-      total: media.length,
+    const result = await mediaRepository.list({
+      category: category || undefined,
+      district,
+      page,
+      limit,
     })
+
+    return NextResponse.json(result)
   } catch (error) {
     console.error('Failed to fetch media:', error)
     return NextResponse.json(

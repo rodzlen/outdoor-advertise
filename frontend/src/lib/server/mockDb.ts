@@ -97,6 +97,24 @@ export interface AICampaignReport {
 // 매체 카테고리 타입
 export type MediaCategory = 'all' | 'billboard' | 'subway' | 'busStop' | 'apartment'
 
+// 매체 유형 정보
+export interface MediaType {
+  id: MediaCategory
+  title: string
+  description?: string
+  imageUrl: string
+  displayOrder: number
+}
+
+// 지역 정보
+export interface Location {
+  id: string
+  name: string
+  type: 'country' | 'city' | 'district'
+  parentId?: string
+  displayOrder: number
+}
+
 // Enterprise Campaign Draft for wizard submissions
 export interface EnterpriseCampaignDraft {
   id: string
@@ -176,6 +194,8 @@ const globalForDb = globalThis as unknown as {
     bookmarks: Bookmark[]
     enterpriseCampaignDrafts: EnterpriseCampaignDraft[]
     aiCampaignReports: AICampaignReport[]
+    mediaTypes: MediaType[]
+    locations: Location[]
   }
 }
 
@@ -513,8 +533,8 @@ const seedMedia = (): Media[] => [
       lat: 37.498,
       lng: 127.028,
       address: '서울특별시 강남구 강남대로 396',
-      district: '강남구',
-      city: '서울특별시',
+      district: 'gangnam',
+      city: 'seoul',
     },
     price: 3000000,
     priceUnit: 'month',
@@ -592,8 +612,8 @@ const seedMedia = (): Media[] => [
       lat: 37.512,
       lng: 127.059,
       address: '서울특별시 강남구 영동대로 513',
-      district: '강남구',
-      city: '서울특별시',
+      district: 'gangnam',
+      city: 'seoul',
     },
     price: 4000000,
     priceUnit: 'month',
@@ -619,8 +639,8 @@ const seedMedia = (): Media[] => [
       lat: 37.563,
       lng: 126.985,
       address: '서울특별시 중구 명동길 74',
-      district: '중구',
-      city: '서울특별시',
+      district: 'jung',
+      city: 'seoul',
     },
     price: 2500000,
     priceUnit: 'month',
@@ -716,6 +736,168 @@ const seedUsers = (): User[] => [
   },
 ]
 
+const seedMediaTypes = (): MediaType[] => [
+  {
+    id: 'billboard',
+    title: '전광판 광고',
+    description: '도심 주요 지역의 대형 전광판을 통한 광고',
+    imageUrl: '/image/광고예제-1.png',
+    displayOrder: 1,
+  },
+  {
+    id: 'subway',
+    title: '지하철 광고',
+    description: '지하철 역사 및 전동차 내부 광고',
+    imageUrl: '/image/광고예제-1.png',
+    displayOrder: 2,
+  },
+  {
+    id: 'busStop',
+    title: '버스 정류장 광고',
+    description: '버스 정류장의 쉘터 및 디지털 사이니지 광고',
+    imageUrl: '/image/광고예제-1.png',
+    displayOrder: 3,
+  },
+  {
+    id: 'apartment',
+    title: '아파트 엘리베이터 광고',
+    description: '아파트 단지 내 엘리베이터 디지털 광고',
+    imageUrl: '/image/광고예제-1.png',
+    displayOrder: 4,
+  },
+]
+
+const seedLocations = (): Location[] => [
+  // 국가
+  {
+    id: 'kr',
+    name: '대한민국 전 지역',
+    type: 'country',
+    displayOrder: 1,
+  },
+  // 시/도
+  {
+    id: 'seoul',
+    name: '서울특별시',
+    type: 'city',
+    parentId: 'kr',
+    displayOrder: 1,
+  },
+  {
+    id: 'gyeonggi',
+    name: '경기도',
+    type: 'city',
+    parentId: 'kr',
+    displayOrder: 2,
+  },
+  {
+    id: 'busan',
+    name: '부산광역시',
+    type: 'city',
+    parentId: 'kr',
+    displayOrder: 3,
+  },
+  {
+    id: 'incheon',
+    name: '인천광역시',
+    type: 'city',
+    parentId: 'kr',
+    displayOrder: 4,
+  },
+  {
+    id: 'daegu',
+    name: '대구광역시',
+    type: 'city',
+    parentId: 'kr',
+    displayOrder: 5,
+  },
+  // 서울 구
+  {
+    id: 'gangnam',
+    name: '강남구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 1,
+  },
+  {
+    id: 'seocho',
+    name: '서초구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 2,
+  },
+  {
+    id: 'songpa',
+    name: '송파구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 3,
+  },
+  {
+    id: 'jongno',
+    name: '종로구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 4,
+  },
+  {
+    id: 'jung',
+    name: '중구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 5,
+  },
+  {
+    id: 'mapo',
+    name: '마포구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 6,
+  },
+  {
+    id: 'yeongdeungpo',
+    name: '영등포구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 7,
+  },
+  {
+    id: 'gwangjin',
+    name: '광진구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 8,
+  },
+  {
+    id: 'seongdong',
+    name: '성동구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 9,
+  },
+  {
+    id: 'yongsan',
+    name: '용산구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 10,
+  },
+  {
+    id: 'seodaemun',
+    name: '서대문구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 11,
+  },
+  {
+    id: 'gwanak',
+    name: '관악구',
+    type: 'district',
+    parentId: 'seoul',
+    displayOrder: 12,
+  },
+]
+
 // DB 초기화
 export const db = globalForDb.__db ??= {
   campaigns: seedCampaigns(),
@@ -724,6 +906,8 @@ export const db = globalForDb.__db ??= {
   bookmarks: [],
   enterpriseCampaignDrafts: [],
   aiCampaignReports: [],
+  mediaTypes: seedMediaTypes(),
+  locations: seedLocations(),
 }
 
 // 유틸리티 함수
@@ -752,4 +936,6 @@ export function resetMockData(): void {
   db.bookmarks = []
   db.enterpriseCampaignDrafts = []
   db.aiCampaignReports = []
+  db.mediaTypes = seedMediaTypes()
+  db.locations = seedLocations()
 }

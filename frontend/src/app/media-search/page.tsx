@@ -1,29 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-
-// Media type card data
-const mediaTypes = [
-  {
-    id: 'billboard',
-    title: '전광판 광고',
-    imageUrl: '/images/media/billboard.jpg',
-  },
-  {
-    id: 'subway',
-    title: '지하철 광고',
-    imageUrl: '/images/media/subway.jpg',
-  },
-  {
-    id: 'bus',
-    title: '버스 정류장 광고',
-    imageUrl: '/images/media/bus-stop.jpg',
-  },
-  {
-    id: 'apartment',
-    title: '아파트 엘리베이터 광고',
-    imageUrl: '/images/media/elevator.jpg',
-  },
-];
+import { mediaTypesService } from '@/lib/api/services/mediaTypesService';
+import type { MediaType } from '@/lib/server/mockDb';
 
 interface MediaCardProps {
   id: string;
@@ -57,7 +35,10 @@ function MediaCard({ id, title, imageUrl }: MediaCardProps) {
   );
 }
 
-export default function MediaSearchPage() {
+export default async function MediaSearchPage() {
+  // 서버에서 데이터 페칭
+  const { data: mediaTypes } = await mediaTypesService.list();
+
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
@@ -71,14 +52,16 @@ export default function MediaSearchPage() {
 
         {/* Media Type Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 xl:gap-12 pb-8 sm:pb-12 lg:pb-20">
-          {mediaTypes.map((media) => (
-            <MediaCard
-              key={media.id}
-              id={media.id}
-              title={media.title}
-              imageUrl={media.imageUrl}
-            />
-          ))}
+          {mediaTypes
+            .filter(media => media.id !== 'all') // 'all' 타입 제외
+            .map((media) => (
+              <MediaCard
+                key={media.id}
+                id={media.id}
+                title={media.title}
+                imageUrl={media.imageUrl}
+              />
+            ))}
         </div>
       </main>
     </div>
