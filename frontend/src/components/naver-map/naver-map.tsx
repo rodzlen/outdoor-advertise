@@ -53,12 +53,8 @@ export function NaverMap({
     const mapOptions = {
       center: new naver.maps.LatLng(center.lat, center.lng),
       zoom: zoom,
-      zoomControl: true,
-      zoomControlOptions: {
-        style: naver.maps.ZoomControlStyle.SMALL,
-        position: naver.maps.Position.TOP_RIGHT,
-      },
-      mapTypeControl: true,
+      zoomControl: false,  // 네이버 지도 기본 줌 컨트롤 비활성화 (커스텀 컨트롤 사용)
+      mapTypeControl: false,
     }
 
     const map = new naver.maps.Map(mapRef.current, mapOptions)
@@ -71,11 +67,13 @@ export function NaverMap({
     }
   }, [isScriptLoaded])
 
-  // 중심점 업데이트
+  // 중심점 초기 설정만 (prop 변경 시 자동 업데이트 방지)
+  // center prop이 변경될 때마다 setCenter를 호출하지 않도록 수정
   useEffect(() => {
     if (!mapInstance) return
-    mapInstance.setCenter(new naver.maps.LatLng(center.lat, center.lng))
-  }, [center, mapInstance])
+    // 초기 설정 시에만 중심점 설정
+    // 이후에는 사용자 인터랙션(panTo 등)으로만 중심점 변경
+  }, [mapInstance])
 
   // 줌 레벨 업데이트
   useEffect(() => {
@@ -98,13 +96,6 @@ export function NaverMap({
         map: mapInstance,
         title: markerData.title || '',
       })
-
-      // 마커 클릭 이벤트
-      if (onMarkerClick) {
-        naver.maps.Event.addListener(marker, 'click', () => {
-          onMarkerClick(markerData)
-        })
-      }
 
       // 커스텀 오버레이로 정보창 구현
       if (markerData.imageUrl || markerData.title) {
@@ -183,6 +174,36 @@ export function NaverMap({
 
         // 마커 클릭 시 CustomOverlay 표시
         naver.maps.Event.addListener(marker, 'click', () => {
+          // 디버그: 클릭한 마커의 좌표 확인
+          console.log('클릭한 마커:', {
+            name: markerData.title,
+            lat: markerData.lat,
+            lng: markerData.lng,
+            markerData
+          })
+
+          // onMarkerClick 콜백 실행 (있는 경우)
+          if (onMarkerClick) {
+            onMarkerClick(markerData)
+          }
+
+          // 마커 위치로 부드럽게 이동
+          const markerPosition = new naver.maps.LatLng(markerData.lat, markerData.lng)
+          console.log('이동할 좌표:', markerPosition.toString())
+
+          // 현재 지도 중심 좌표 확인
+          const currentCenter = mapInstance.getCenter()
+          console.log('현재 지도 중심:', currentCenter.toString())
+
+          // panTo 메서드 호출 (옵션을 단순화)
+          mapInstance.panTo(markerPosition)
+
+          // 이동 후 지도 중심 확인 (약간의 딜레이 후)
+          setTimeout(() => {
+            const newCenter = mapInstance.getCenter()
+            console.log('이동 후 지도 중심:', newCenter.toString())
+          }, 500)
+
           // 이미 열려있으면 닫기
           if (customOverlay && customOverlay.getMap()) {
             customOverlay.setMap(null)
@@ -196,8 +217,10 @@ export function NaverMap({
               backgroundColor: 'transparent',
               pixelOffset: new naver.maps.Point(0, -10),
               maxWidth: 300,
+              disableAutoPan: true, // 자동 지도 이동 비활성화
             })
 
+            // InfoWindow 즉시 열기
             customOverlay.open(mapInstance, marker)
 
             // 오버레이 외부 클릭 시 닫기
@@ -208,6 +231,11 @@ export function NaverMap({
               }
             })
           }
+        })
+      } else if (onMarkerClick) {
+        // 오버레이가 없는 경우에만 onMarkerClick 이벤트 등록
+        naver.maps.Event.addListener(marker, 'click', () => {
+          onMarkerClick(markerData)
         })
       }
 
