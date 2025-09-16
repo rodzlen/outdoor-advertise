@@ -48,7 +48,7 @@ interface ModalState extends ModalOptions {
   isOpen: boolean
 }
 
-const ModalProviderContext = createContext<ModalContextValue | undefined>(undefined)
+export const ModalProviderContext = createContext<ModalContextValue | undefined>(undefined)
 
 export const useModalProvider = () => {
   const context = useContext(ModalProviderContext)

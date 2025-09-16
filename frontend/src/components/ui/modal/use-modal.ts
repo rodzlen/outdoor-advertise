@@ -1,24 +1,30 @@
 'use client'
 
-import { useState, useCallback, useRef, useEffect } from 'react'
-import { useModalProvider } from './modal-provider'
+import { useState, useCallback, useRef, useEffect, useContext } from 'react'
+import { ModalProviderContext } from './modal-provider'
 import type { ModalOptions } from './modal-provider'
 
-// useModal 훅의 반환 타입
-interface UseModalReturn {
+// useModal 훅의 반환 타입 (Provider 없는 경우)
+interface SimpleModalReturn {
   isOpen: boolean
   open: () => void
   close: () => void
   toggle: () => void
-  openModal: (options: ModalOptions) => string
-  closeModal: (id?: string) => void
-  closeAllModals: () => void
 }
 
-// 단일 모달 관리를 위한 훅
+// useModal 훅의 반환 타입 (Provider 있는 경우)
+interface UseModalReturn extends SimpleModalReturn {
+  openModal?: (options: ModalOptions) => string
+  closeModal?: (id?: string) => void
+  closeAllModals?: () => void
+}
+
+// 단일 모달 관리를 위한 훅 (Provider 없이도 동작)
 export const useModal = (initialState: boolean = false): UseModalReturn => {
   const [isOpen, setIsOpen] = useState(initialState)
-  const modalProvider = useModalProvider()
+
+  // Provider가 있는지 확인 (에러를 던지지 않음)
+  const modalProvider = useContext(ModalProviderContext)
 
   const open = useCallback(() => {
     setIsOpen(true)
@@ -32,12 +38,23 @@ export const useModal = (initialState: boolean = false): UseModalReturn => {
     setIsOpen(prev => !prev)
   }, [])
 
+  // Provider가 있으면 provider의 메서드들도 반환
+  if (modalProvider) {
+    return {
+      isOpen,
+      open,
+      close,
+      toggle,
+      ...modalProvider
+    }
+  }
+
+  // Provider가 없으면 기본 기능만 반환
   return {
     isOpen,
     open,
     close,
-    toggle,
-    ...modalProvider
+    toggle
   }
 }
 
@@ -49,8 +66,14 @@ interface UsePromiseModalReturn {
 }
 
 export const usePromiseModal = (): UsePromiseModalReturn => {
-  const { openModal, closeModal } = useModalProvider()
+  const modalProvider = useContext(ModalProviderContext)
   const promiseResolvers = useRef<Map<string, any>>(new Map())
+
+  if (!modalProvider) {
+    throw new Error('usePromiseModal must be used within ModalProvider')
+  }
+
+  const { openModal, closeModal } = modalProvider
 
   // Cleanup on unmount
   useEffect(() => {

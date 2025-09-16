@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 // 공통 버튼 컴포넌트
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost'
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
   children: React.ReactNode
 }
 
@@ -56,7 +56,7 @@ interface ConfirmModalProps {
   onConfirm?: () => void | Promise<void>
   onCancel?: () => void
   confirmButtonVariant?: 'primary' | 'secondary'
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
 }
 
 const ConfirmModal = ({
@@ -131,7 +131,7 @@ interface AlertModalProps {
   message?: string | React.ReactNode
   confirmText?: string
   onConfirm?: () => void
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
 }
 
 const AlertModal = ({
@@ -190,7 +190,7 @@ interface FormModalProps {
   onCancel?: () => void
   showBackButton?: boolean
   onBack?: () => void
-  size?: 'sm' | 'md' | 'lg' | 'xl'
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
 }
 
 const FormModal = ({
@@ -274,7 +274,7 @@ interface MenuModalProps {
   onClose: () => void
   title?: string
   menuItems?: MenuItemType[]
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
 }
 
 const MenuModal = ({
@@ -350,11 +350,18 @@ const ShareModal = ({
   open,
   onClose,
   onBack,
-  url = window.location.href
+  url
 }: ShareModalProps) => {
+  const [shareUrl, setShareUrl] = React.useState('')
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setShareUrl(url || window.location.href)
+    }
+  }, [url])
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(url)
+      await navigator.clipboard.writeText(shareUrl)
       alert('링크가 복사되었습니다!')
       onClose()
     } catch (error) {
