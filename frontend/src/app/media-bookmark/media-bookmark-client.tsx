@@ -11,12 +11,24 @@ import type { MediaCategory } from '@/lib/server/mockDb'
 export default function MediaBookmarkClient() {
   const router = useRouter()
   const { toggleBookmark, bookmarkCount } = useBookmarks()
-  const [bookmarkedMedia, setBookmarkedMedia] = useState<BookmarkedMedia[]>([])
+  const [bookmarkedMedia, setBookmarkedMedia] = useState<BookmarkedMedia[]>(() => {
+    // 초기값을 localStorage에서 바로 가져오기
+    if (typeof window !== 'undefined') {
+      return bookmarkService.getAllBookmarks()
+    }
+    return []
+  })
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<MediaCategory>('billboard')
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    // Load bookmarked media from localStorage
+    // 초기 로딩 완료
+    setIsLoading(false)
+  }, [])
+
+  useEffect(() => {
+    // Load bookmarked media from localStorage when bookmark count changes
     const bookmarks = bookmarkService.getAllBookmarks()
     setBookmarkedMedia(bookmarks)
   }, [bookmarkCount]) // Re-render when bookmark count changes
@@ -124,7 +136,12 @@ export default function MediaBookmarkClient() {
 
       {/* Main Content */}
       <main className="container mx-auto py-8 px-4">
-        {filteredMedia.length === 0 ? (
+        {isLoading ? (
+          // Loading State
+          <div className="flex items-center justify-center py-20">
+            <div className="text-gray-500">로딩 중...</div>
+          </div>
+        ) : filteredMedia.length === 0 ? (
           // Empty State
           <div className="flex flex-col items-center justify-center py-20">
             <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-4">

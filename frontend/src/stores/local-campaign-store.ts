@@ -19,6 +19,7 @@ export interface LocalCampaignData {
   step2: LocalCampaignStep2Data
   step3: LocalCampaignStep3Data
   currentStep: number
+  completedSteps: [boolean, boolean, boolean] // 3 steps for local wizard
 }
 
 interface LocalCampaignStore extends LocalCampaignData {
@@ -26,6 +27,8 @@ interface LocalCampaignStore extends LocalCampaignData {
   updateStep2: (data: Partial<LocalCampaignStep2Data>) => void
   updateStep3: (data: Partial<LocalCampaignStep3Data>) => void
   setCurrentStep: (step: number) => void
+  setStepCompleted: (step: number, completed: boolean) => void
+  isStepCompleted: (step: number) => boolean
   resetCampaign: () => void
 }
 
@@ -41,6 +44,7 @@ const initialState: LocalCampaignData = {
     aiPrompt: '',
   },
   currentStep: 1,
+  completedSteps: [false, false, false],
 }
 
 export const useLocalCampaignStore = create<LocalCampaignStore>()(
@@ -65,6 +69,17 @@ export const useLocalCampaignStore = create<LocalCampaignStore>()(
 
       setCurrentStep: (step) =>
         set({ currentStep: step }),
+
+      setStepCompleted: (step, completed) =>
+        set((state) => {
+          const newCompletedSteps = [...state.completedSteps] as [boolean, boolean, boolean]
+          newCompletedSteps[step - 1] = completed
+          return { completedSteps: newCompletedSteps }
+        }),
+
+      isStepCompleted: () => {
+        return false // Placeholder, will be properly accessed via store hook in components
+      },
 
       resetCampaign: () =>
         set(initialState),
