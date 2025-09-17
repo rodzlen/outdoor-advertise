@@ -3,15 +3,23 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
 }
 
 class ApiClient {
-  private baseUrl = '' // 상대 경로 사용 (같은 도메인)
+  private getBaseUrl() {
+    // 서버 사이드에서는 절대 URL 필요
+    if (typeof window === 'undefined') {
+      return process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+    }
+    // 클라이언트 사이드에서는 상대 경로 사용 가능
+    return ''
+  }
 
   async request<T>(
     endpoint: string,
     options?: RequestOptions
   ): Promise<T> {
     const { body, ...restOptions } = options || {}
+    const baseUrl = this.getBaseUrl()
 
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+    const response = await fetch(`${baseUrl}${endpoint}`, {
       ...restOptions,
       headers: {
         'Content-Type': 'application/json',

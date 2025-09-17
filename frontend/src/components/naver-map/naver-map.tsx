@@ -132,7 +132,7 @@ export function NaverMap({
       if (markerData.imageUrl || markerData.title) {
         // CustomOverlay를 위한 HTML 컨텐츠 생성
         const overlayContent = `
-          <div style="
+          <div id="overlay-${markerData.id}" style="
             position: relative;
             background: white;
             border-radius: 12px;
@@ -141,7 +141,7 @@ export function NaverMap({
             width: 280px;
             cursor: pointer;
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-          ">
+          " onclick="window.location.href='/media-detail/${markerData.id}'">
             ${markerData.imageUrl ? `
               <div style="
                 width: 100%;
