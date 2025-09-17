@@ -13,6 +13,7 @@ export default function MediaBookmarkClient() {
   const { toggleBookmark, bookmarkCount } = useBookmarks()
   const [bookmarkedMedia, setBookmarkedMedia] = useState<BookmarkedMedia[]>([])
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState<MediaCategory>('billboard')
 
   useEffect(() => {
     // Load bookmarked media from localStorage
@@ -71,8 +72,14 @@ export default function MediaBookmarkClient() {
     }
   }
 
-  // Filter bookmarked media based on search query
+  // Filter bookmarked media based on search query and category
   const filteredMedia = bookmarkedMedia.filter(media => {
+    // Category filter
+    if (media.category !== selectedCategory) {
+      return false
+    }
+
+    // Search filter
     if (!searchQuery) return true
     const query = searchQuery.toLowerCase()
     return media.name.toLowerCase().includes(query) ||
@@ -81,36 +88,35 @@ export default function MediaBookmarkClient() {
            media.location.address.toLowerCase().includes(query)
   })
 
+  // Media categories for tabs
+  const mediaCategories = [
+    { key: 'billboard', label: '전광판 광고' },
+    { key: 'subway', label: '지하철 광고' },
+    { key: 'busStop', label: '버스정류장 광고' },
+    { key: 'apartment', label: '아파트 엘리베이터 광고' }
+  ]
+
   return (
     <div className="min-h-screen bg-white">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="container mx-auto">
-          <div className="flex items-center justify-between h-16 px-4">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => router.back()}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <h1 className="text-xl font-semibold">관심 매체</h1>
-            </div>
-
-            {/* Search Bar */}
-            <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-full min-w-[360px]">
-              <Search className="w-5 h-5 text-gray-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="관심 매체 검색"
-                className="flex-1 bg-transparent outline-none text-gray-700 placeholder-gray-400"
-              />
-            </div>
-
-            <div className="text-sm text-gray-500">
-              총 {filteredMedia.length}개의 관심 매체
+      {/* Header with Category Tabs */}
+      <header className="bg-white border-b border-gray-200 w-full">
+        {/* Category Tabs */}
+        <div className="border-b border-gray-200">
+          <div className="container mx-auto">
+            <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
+              {mediaCategories.map((category) => (
+                <button
+                  key={category.key}
+                  onClick={() => setSelectedCategory(category.key as MediaCategory)}
+                  className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
+                    selectedCategory === category.key
+                      ? 'border-gray-900 font-semibold text-gray-900'
+                      : 'border-transparent text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  {category.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -134,7 +140,7 @@ export default function MediaBookmarkClient() {
             </p>
             <button
               onClick={() => router.push('/media-search')}
-              className="px-6 py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors"
+              className="px-6 py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors cursor-pointer"
             >
               매체 찾기
             </button>
@@ -161,9 +167,9 @@ export default function MediaBookmarkClient() {
                     />
 
                     {/* Category Badge */}
-                    <div className="absolute top-2 left-2 px-2 py-1 bg-white/90 backdrop-blur rounded-full text-xs font-medium text-gray-700">
+                    {/* <div className="absolute top-2 left-2 px-2 py-1 bg-white/90 backdrop-blur rounded-full text-xs font-medium text-gray-700">
                       {getCategoryLabel(item.category)}
-                    </div>
+                    </div> */}
 
                     {/* Remove Button */}
                     <button
@@ -193,9 +199,6 @@ export default function MediaBookmarkClient() {
                         </span>
                       </p>
                     </div>
-                    <p className="text-xs text-gray-500 mt-1">
-                      북마크: {new Date(item.bookmarkedAt).toLocaleDateString('ko-KR')}
-                    </p>
                   </div>
                 </div>
               </div>
