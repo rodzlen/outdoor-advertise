@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
     const city = searchParams.get('city') || undefined
     const district = searchParams.get('district') || undefined
     const dong = searchParams.get('dong') || undefined
+    const searchQuery = searchParams.get('q') || undefined
     const page = Number(searchParams.get('page') || '1')
     const limit = Number(searchParams.get('limit') || '15')
 
@@ -19,6 +20,7 @@ export async function GET(request: NextRequest) {
       city,
       district,
       dong,
+      searchQuery,
       page,
       limit,
     })

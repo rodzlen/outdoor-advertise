@@ -11,6 +11,7 @@ interface PageProps {
     city?: string
     district?: string
     dong?: string
+    q?: string
   }>
 }
 
@@ -21,6 +22,7 @@ export default async function MediaListPage({ searchParams }: PageProps) {
   const city = params.city
   const district = params.district
   const dong = params.dong
+  const searchQuery = params.q
 
   // 서버에서 데이터 페칭
   const [mediaData, locationsData] = await Promise.all([
@@ -29,6 +31,7 @@ export default async function MediaListPage({ searchParams }: PageProps) {
       city,
       district,
       dong,
+      searchQuery,
       page,
       limit: 15,
     }),
@@ -45,6 +48,7 @@ export default async function MediaListPage({ searchParams }: PageProps) {
         selectedCity={city}
         selectedDistrict={district}
         selectedDong={dong}
+        searchQuery={searchQuery}
       />
     </Suspense>
   )

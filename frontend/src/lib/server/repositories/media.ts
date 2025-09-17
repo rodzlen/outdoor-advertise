@@ -10,6 +10,7 @@ export const mediaRepository = {
     city?: string
     district?: string
     dong?: string
+    searchQuery?: string
     tags?: string[]
     page?: number
     limit?: number
@@ -54,6 +55,14 @@ export const mediaRepository = {
         // 현재 mock 데이터에는 dong 정보가 없으므로 주소에서 찾기
         media = media.filter(m => m.location.address?.includes(dongLocation.name))
       }
+    }
+    if (filters?.searchQuery) {
+      const query = filters.searchQuery.toLowerCase()
+      media = media.filter(m =>
+        m.name.toLowerCase().includes(query) ||
+        m.location.address.toLowerCase().includes(query) ||
+        m.tags?.some(tag => tag.toLowerCase().includes(query))
+      )
     }
     if (filters?.tags && filters.tags.length > 0) {
       media = media.filter(m =>

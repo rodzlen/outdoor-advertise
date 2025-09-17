@@ -17,6 +17,7 @@ interface MediaListClientProps {
   selectedCity?: string
   selectedDistrict?: string
   selectedDong?: string
+  searchQuery?: string
 }
 
 export default function MediaListClient({
@@ -26,13 +27,15 @@ export default function MediaListClient({
   currentPage,
   selectedCity,
   selectedDistrict,
-  selectedDong
+  selectedDong,
+  searchQuery = ''
 }: MediaListClientProps) {
   const router = useRouter()
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
   const [isMapExpanded, setIsMapExpanded] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(13)
+  const [searchInput, setSearchInput] = useState(searchQuery)
 
   const getMediaTitle = () => {
     switch(mediaType) {
@@ -97,6 +100,18 @@ export default function MediaListClient({
     setIsMapExpanded(!isMapExpanded)
   }
 
+  const handleSearch = () => {
+    const params = new URLSearchParams()
+    params.set('type', mediaType)
+    if (selectedCity) params.set('city', selectedCity)
+    if (selectedDistrict) params.set('district', selectedDistrict)
+    if (selectedDong) params.set('dong', selectedDong)
+    if (searchInput.trim()) {
+      params.set('q', searchInput.trim())
+    }
+    router.push(`/media-list?${params.toString()}`)
+  }
+
   // 시/도 선택 시 구/군 목록 업데이트
   useEffect(() => {
     if (selectedCity) {
@@ -156,6 +171,7 @@ export default function MediaListClient({
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
     if (selectedDong) params.set('dong', selectedDong)
+    if (searchQuery) params.set('q', searchQuery)
     params.set('page', page.toString())
     router.push(`/media-list?${params.toString()}`)
   }
@@ -234,6 +250,13 @@ export default function MediaListClient({
                 <Search className="w-5 h-5 text-gray-400" />
                 <input
                   type="text"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleSearch()
+                    }
+                  }}
                   placeholder={`${getMediaTitle()} 광고 검색`}
                   className="flex-1 outline-none text-gray-700 placeholder-gray-400"
                 />
