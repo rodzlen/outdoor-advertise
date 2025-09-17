@@ -3,34 +3,34 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, Map, Search, ChevronDown, Bookmark, X } from 'lucide-react'
+import { ChevronLeft, Map, Search, Bookmark, X } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location } from '@/lib/server/mockDb'
 import type { MediaListResponse } from '@/lib/api/services/mediaService'
-import { locationsService } from '@/lib/api/services/locationsService'
 import { NaverMap, type MapMarker } from '@/components/naver-map'
 
 interface MediaListClientProps {
   initialData: MediaListResponse
-  cities: Location[]
-  districts: Location[]
+  locations: Location[]
   mediaType: MediaCategory
   currentPage: number
   selectedCity?: string
   selectedDistrict?: string
+  selectedDong?: string
 }
 
 export default function MediaListClient({
   initialData,
-  cities,
-  districts,
+  locations,
   mediaType,
   currentPage,
   selectedCity,
-  selectedDistrict
+  selectedDistrict,
+  selectedDong
 }: MediaListClientProps) {
   const router = useRouter()
-  const [currentDistricts, setCurrentDistricts] = useState<Location[]>(districts)
+  const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
+  const [currentDongs, setCurrentDongs] = useState<Location[]>([])
   const [isMapExpanded, setIsMapExpanded] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(13)
 
@@ -102,36 +102,57 @@ export default function MediaListClient({
     router.push(`/media-detail/${marker.id}`)
   }
 
+  // 시/도 선택 시 구/군 목록 업데이트
   useEffect(() => {
-    // 선택된 시/도가 변경되면 구 목록을 업데이트
     if (selectedCity) {
-      locationsService.getDistricts(selectedCity).then(response => {
-        setCurrentDistricts(response.data)
-      })
+      const districts = locations.filter(
+        loc => loc.type === 'district' && loc.parentId === selectedCity
+      )
+      setCurrentDistricts(districts)
     } else {
       setCurrentDistricts([])
+      setCurrentDongs([])
     }
-  }, [selectedCity])
+  }, [selectedCity, locations])
 
-  const handleLocationChange = (type: 'city' | 'district', locationId: string | null) => {
+  // 구/군 선택 시 동 목록 업데이트
+  useEffect(() => {
+    if (selectedDistrict) {
+      const dongs = locations.filter(
+        loc => loc.type === 'dong' && loc.parentId === selectedDistrict
+      )
+      setCurrentDongs(dongs)
+    } else {
+      setCurrentDongs([])
+    }
+  }, [selectedDistrict, locations])
+
+  const handleLocationChange = (type: 'all' | 'city' | 'district' | 'dong', locationId: string | null) => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
 
-    if (type === 'city') {
+    if (type === 'all') {
+      // 대한민국 전 지역 선택 - 모든 필터 초기화
+      router.push(`/media-list?${params.toString()}`)
+    } else if (type === 'city') {
       if (locationId) {
         params.set('city', locationId)
-        // 시/도가 변경되면 구 선택 초기화
-      } else {
-        // 전체 선택시 city, district 모두 제거
       }
+      router.push(`/media-list?${params.toString()}`)
     } else if (type === 'district') {
       if (selectedCity) params.set('city', selectedCity)
       if (locationId) {
         params.set('district', locationId)
       }
+      router.push(`/media-list?${params.toString()}`)
+    } else if (type === 'dong') {
+      if (selectedCity) params.set('city', selectedCity)
+      if (selectedDistrict) params.set('district', selectedDistrict)
+      if (locationId) {
+        params.set('dong', locationId)
+      }
+      router.push(`/media-list?${params.toString()}`)
     }
-
-    router.push(`/media-list?${params.toString()}`)
   }
 
   const handlePageChange = (page: number) => {
@@ -139,6 +160,7 @@ export default function MediaListClient({
     params.set('type', mediaType)
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
+    if (selectedDong) params.set('dong', selectedDong)
     params.set('page', page.toString())
     router.push(`/media-list?${params.toString()}`)
   }
@@ -172,26 +194,42 @@ export default function MediaListClient({
         <div className="border-gray-200">
           <div className="container mx-auto">
             <div className="flex items-center justify-between gap-4 py-4">
-              {/* Location Filters */}
+              {/* Location Filters - 3개의 독립적인 드롭다운 */}
               <div className="flex items-center gap-3">
+                {/* 첫 번째 드롭다운: 대한민국 전 지역 또는 시/도 선택 */}
                 <LocationFilter
-                  locations={[{ id: 'kr', name: '대한민국 전 지역', type: 'country', displayOrder: 0 }]}
-                  selectedLocation={!selectedCity ? 'kr' : undefined}
-                  onChange={() => handleLocationChange('city', null)}
+                  locations={[
+                    { id: 'all', name: '대한민국 전 지역', type: 'country' as const, displayOrder: 0 },
+                    ...locations.filter(loc => loc.type === 'city')
+                  ]}
+                  selectedLocation={selectedCity || 'all'}
+                  onChange={(id) => {
+                    if (id === 'all') {
+                      handleLocationChange('all', null)
+                    } else {
+                      handleLocationChange('city', id)
+                    }
+                  }}
                   placeholder="대한민국 전 지역"
                 />
-                <LocationFilter
-                  locations={cities}
-                  selectedLocation={selectedCity}
-                  onChange={(id) => handleLocationChange('city', id)}
-                  placeholder="시/도 선택"
-                />
+
+                {/* 두 번째 드롭다운: 구/군 선택 - 시/도 선택 시에만 표시 */}
                 {selectedCity && (
                   <LocationFilter
                     locations={currentDistricts}
                     selectedLocation={selectedDistrict}
                     onChange={(id) => handleLocationChange('district', id)}
                     placeholder="구/군 선택"
+                  />
+                )}
+
+                {/* 세 번째 드롭다운: 동 선택 - 구/군 선택 시에만 표시 */}
+                {selectedDistrict && (
+                  <LocationFilter
+                    locations={currentDongs}
+                    selectedLocation={selectedDong}
+                    onChange={(id) => handleLocationChange('dong', id)}
+                    placeholder="동 선택"
                   />
                 )}
               </div>
@@ -306,7 +344,7 @@ export default function MediaListClient({
                 <div className="flex items-center justify-between">
                   <p className="font-bold text-gray-900 text-lg">
                     {formatPrice(item.price)}
-                    <span className="font-bold text-base ml-0.5">
+                    <span className="font-bold text-lg ml-0.5">
                       {item.priceUnit === 'month' ? '원/월' : item.priceUnit === 'week' ? '원/주' : '원/일'}
                     </span>
                   </p>

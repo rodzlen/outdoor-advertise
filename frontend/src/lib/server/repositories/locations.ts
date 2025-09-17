@@ -34,6 +34,21 @@ export const locationsRepository = {
     return districts.sort((a, b) => a.displayOrder - b.displayOrder)
   },
 
+  getDongs: async (districtId?: string) => {
+    await mockLatency()
+    if (!db.locations) {
+      return []
+    }
+
+    let dongs = db.locations.filter(loc => loc.type === 'dong')
+
+    if (districtId) {
+      dongs = dongs.filter(loc => loc.parentId === districtId)
+    }
+
+    return dongs.sort((a, b) => a.displayOrder - b.displayOrder)
+  },
+
   get: async (id: string) => {
     await mockLatency()
     if (!db.locations) {

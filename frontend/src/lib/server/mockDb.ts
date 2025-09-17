@@ -110,7 +110,7 @@ export interface MediaType {
 export interface Location {
   id: string
   name: string
-  type: 'country' | 'city' | 'district'
+  type: 'country' | 'city' | 'district' | 'dong'
   parentId?: string
   displayOrder: number
 }
@@ -533,8 +533,8 @@ const seedMedia = (): Media[] => [
       lat: 37.498,
       lng: 127.028,
       address: '서울특별시 강남구 강남대로 396',
-      district: 'gangnam',
-      city: 'seoul',
+      district: '강남구',
+      city: '서울특별시',
     },
     price: 3000000,
     priceUnit: 'month',
@@ -586,7 +586,7 @@ const seedMedia = (): Media[] => [
     location: {
       lat: 37.566,
       lng: 126.978,
-      address: '서울특별시 지하철 2호선',
+      address: '지하철 2호선',
       city: '서울특별시',
     },
     price: 1500000,
@@ -612,8 +612,8 @@ const seedMedia = (): Media[] => [
       lat: 37.512,
       lng: 127.059,
       address: '서울특별시 강남구 영동대로 513',
-      district: 'gangnam',
-      city: 'seoul',
+      district: '강남구',
+      city: '서울특별시',
     },
     price: 4000000,
     priceUnit: 'month',
@@ -639,8 +639,8 @@ const seedMedia = (): Media[] => [
       lat: 37.563,
       lng: 126.985,
       address: '서울특별시 중구 명동길 74',
-      district: 'jung',
-      city: 'seoul',
+      district: '중구',
+      city: '서울특별시',
     },
     price: 2500000,
     priceUnit: 'month',
@@ -895,6 +895,164 @@ const seedLocations = (): Location[] => [
     type: 'district',
     parentId: 'seoul',
     displayOrder: 12,
+  },
+  // 강남구 동
+  {
+    id: 'gaepo-dong',
+    name: '개포동',
+    type: 'dong',
+    parentId: 'gangnam',
+    displayOrder: 1,
+  },
+  {
+    id: 'nonhyeon-dong',
+    name: '논현동',
+    type: 'dong',
+    parentId: 'gangnam',
+    displayOrder: 2,
+  },
+  {
+    id: 'daechi-dong',
+    name: '대치동',
+    type: 'dong',
+    parentId: 'gangnam',
+    displayOrder: 3,
+  },
+  {
+    id: 'dogok-dong',
+    name: '도곡동',
+    type: 'dong',
+    parentId: 'gangnam',
+    displayOrder: 4,
+  },
+  {
+    id: 'samseong-dong',
+    name: '삼성동',
+    type: 'dong',
+    parentId: 'gangnam',
+    displayOrder: 5,
+  },
+  {
+    id: 'yeoksam-dong',
+    name: '역삼동',
+    type: 'dong',
+    parentId: 'gangnam',
+    displayOrder: 6,
+  },
+  {
+    id: 'cheongdam-dong',
+    name: '청담동',
+    type: 'dong',
+    parentId: 'gangnam',
+    displayOrder: 7,
+  },
+  {
+    id: 'apgujeong-dong',
+    name: '압구정동',
+    type: 'dong',
+    parentId: 'gangnam',
+    displayOrder: 8,
+  },
+  // 서초구 동
+  {
+    id: 'seocho-dong',
+    name: '서초동',
+    type: 'dong',
+    parentId: 'seocho',
+    displayOrder: 1,
+  },
+  {
+    id: 'bangbae-dong',
+    name: '방배동',
+    type: 'dong',
+    parentId: 'seocho',
+    displayOrder: 2,
+  },
+  {
+    id: 'yangjae-dong',
+    name: '양재동',
+    type: 'dong',
+    parentId: 'seocho',
+    displayOrder: 3,
+  },
+  {
+    id: 'naegok-dong',
+    name: '내곡동',
+    type: 'dong',
+    parentId: 'seocho',
+    displayOrder: 4,
+  },
+  {
+    id: 'banpo-dong',
+    name: '반포동',
+    type: 'dong',
+    parentId: 'seocho',
+    displayOrder: 5,
+  },
+  // 송파구 동
+  {
+    id: 'jamsil-dong',
+    name: '잠실동',
+    type: 'dong',
+    parentId: 'songpa',
+    displayOrder: 1,
+  },
+  {
+    id: 'songpa-dong',
+    name: '송파동',
+    type: 'dong',
+    parentId: 'songpa',
+    displayOrder: 2,
+  },
+  {
+    id: 'garak-dong',
+    name: '가락동',
+    type: 'dong',
+    parentId: 'songpa',
+    displayOrder: 3,
+  },
+  {
+    id: 'munjeong-dong',
+    name: '문정동',
+    type: 'dong',
+    parentId: 'songpa',
+    displayOrder: 4,
+  },
+  {
+    id: 'ogeum-dong',
+    name: '오금동',
+    type: 'dong',
+    parentId: 'songpa',
+    displayOrder: 5,
+  },
+  // 종로구 동
+  {
+    id: 'gwanghwamun-dong',
+    name: '광화문동',
+    type: 'dong',
+    parentId: 'jongno',
+    displayOrder: 1,
+  },
+  {
+    id: 'samcheong-dong',
+    name: '삼청동',
+    type: 'dong',
+    parentId: 'jongno',
+    displayOrder: 2,
+  },
+  {
+    id: 'bukchon-dong',
+    name: '북촌동',
+    type: 'dong',
+    parentId: 'jongno',
+    displayOrder: 3,
+  },
+  {
+    id: 'insadong',
+    name: '인사동',
+    type: 'dong',
+    parentId: 'jongno',
+    displayOrder: 4,
   },
 ]
 

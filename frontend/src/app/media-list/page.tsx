@@ -10,6 +10,7 @@ interface PageProps {
     page?: string
     city?: string
     district?: string
+    dong?: string
   }>
 }
 
@@ -19,30 +20,31 @@ export default async function MediaListPage({ searchParams }: PageProps) {
   const page = Number(params.page || '1')
   const city = params.city
   const district = params.district
+  const dong = params.dong
 
   // 서버에서 데이터 페칭
-  const [mediaData, citiesData, districtsData] = await Promise.all([
+  const [mediaData, locationsData] = await Promise.all([
     mediaService.list({
       category: mediaType,
       city,
       district,
+      dong,
       page,
       limit: 15,
     }),
-    locationsService.getCities(),
-    city ? locationsService.getDistricts(city) : Promise.resolve({ data: [], total: 0 })
+    locationsService.list()
   ])
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <MediaListClient
         initialData={mediaData}
-        cities={citiesData.data}
-        districts={districtsData.data}
+        locations={locationsData.data}
         mediaType={mediaType}
         currentPage={page}
         selectedCity={city}
         selectedDistrict={district}
+        selectedDong={dong}
       />
     </Suspense>
   )

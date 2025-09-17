@@ -13,6 +13,7 @@ export interface MediaFilters {
   category?: MediaCategory
   city?: string
   district?: string
+  dong?: string
   page?: number
   limit?: number
 }
@@ -23,6 +24,7 @@ export const mediaService = {
     if (filters?.category) params.set('category', filters.category)
     if (filters?.city) params.set('city', filters.city)
     if (filters?.district) params.set('district', filters.district)
+    if (filters?.dong) params.set('dong', filters.dong)
     if (filters?.page) params.set('page', filters.page.toString())
     if (filters?.limit) params.set('limit', filters.limit.toString())
 

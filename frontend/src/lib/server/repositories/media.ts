@@ -9,6 +9,7 @@ export const mediaRepository = {
     maxPrice?: number
     city?: string
     district?: string
+    dong?: string
     tags?: string[]
     page?: number
     limit?: number
@@ -33,10 +34,26 @@ export const mediaRepository = {
       media = media.filter(m => m.price <= filters.maxPrice!)
     }
     if (filters?.city) {
-      media = media.filter(m => m.location.city === filters.city)
+      // city ID를 한글 이름으로 변환
+      const cityLocation = db.locations?.find(loc => loc.id === filters.city && loc.type === 'city')
+      if (cityLocation) {
+        media = media.filter(m => m.location.city === cityLocation.name)
+      }
     }
     if (filters?.district) {
-      media = media.filter(m => m.location.district === filters.district)
+      // district ID를 한글 이름으로 변환
+      const districtLocation = db.locations?.find(loc => loc.id === filters.district && loc.type === 'district')
+      if (districtLocation) {
+        media = media.filter(m => m.location.district === districtLocation.name)
+      }
+    }
+    if (filters?.dong) {
+      // dong ID를 한글 이름으로 변환
+      const dongLocation = db.locations?.find(loc => loc.id === filters.dong && loc.type === 'dong')
+      if (dongLocation) {
+        // 현재 mock 데이터에는 dong 정보가 없으므로 주소에서 찾기
+        media = media.filter(m => m.location.address?.includes(dongLocation.name))
+      }
     }
     if (filters?.tags && filters.tags.length > 0) {
       media = media.filter(m =>
