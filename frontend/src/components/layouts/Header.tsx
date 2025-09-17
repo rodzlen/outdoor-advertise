@@ -2,8 +2,17 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, User, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import LoginModal from '@/components/auth/login-modal'
+import SignupModal from '@/components/auth/signup-modal'
 
 interface HeaderProps {
   isAuthenticated?: boolean
@@ -12,69 +21,131 @@ interface HeaderProps {
 
 export default function Header({ isAuthenticated = false, userName }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
+  const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
   }
 
+  const handleOpenLoginModal = () => {
+    setIsLoginModalOpen(true)
+    setIsSignupModalOpen(false)
+  }
+
+  const handleOpenSignupModal = () => {
+    setIsSignupModalOpen(true)
+    setIsLoginModalOpen(false)
+  }
+
+  const handleCloseModals = () => {
+    setIsLoginModalOpen(false)
+    setIsSignupModalOpen(false)
+  }
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
+    <header className="sticky top-0 z-50 w-full bg-white">
+      <div className="mx-auto w-full max-w-[1920px]">
+        <div className="flex h-20 items-center justify-between px-2 sm:px-4 md:px-8 lg:px-20 relative">
           {/* 로고 */}
           <Link
             href="/"
-            className="flex items-center space-x-2"
+            className="flex items-center"
           >
-            <span className="text-2xl font-bold text-gray-900">adrover</span>
+            <span className="text-2xl font-bold text-[#111111]">adrover</span>
           </Link>
 
           {/* 중앙 네비게이션 - 데스크톱 */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden md:flex items-center gap-6 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <Link
               href="/"
-              className="text-sm font-medium text-gray-700 hover:text-primary transition-colors"
+              className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors"
             >
               캠페인 생성
             </Link>
+            <div className="w-px h-[10px] bg-[#e5e5ec]" />
             <Link
               href="/media-search"
-              className="text-sm font-medium text-gray-700 hover:text-primary transition-colors"
+              className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors"
             >
               매체 찾기
             </Link>
+            {isAuthenticated && (
+              <>
+                <div className="w-px h-[10px] bg-[#e5e5ec]" />
+                <Link
+                  href="/campaigns"
+                  className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors"
+                >
+                  캠페인
+                </Link>
+                <div className="w-px h-[10px] bg-[#e5e5ec]" />
+                <Link
+                  href="/media-bookmark"
+                  className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors"
+                >
+                  관심 매체
+                </Link>
+              </>
+            )}
           </nav>
 
           {/* 우측 사용자 메뉴 - 데스크톱 */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden md:flex items-center">
             {isAuthenticated ? (
-              <>
-                <span className="text-sm text-gray-700">
-                  안녕하세요, {userName}님
-                </span>
-                <Button variant="outline" size="sm">
-                  내 정보
-                </Button>
-                <Button variant="ghost" size="sm">
-                  로그아웃
-                </Button>
-              </>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-[42px] w-[42px] rounded-full p-0 hover:bg-[#f7f7fb] border border-[#f1f1f5]">
+                    <Avatar className="h-full w-full">
+                      <AvatarImage src="/placeholder-avatar.png" alt={userName} />
+                      <AvatarFallback className="bg-[#f7f7fb] text-[#767676]">
+                        <User className="h-5 w-5" />
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[160px] rounded-xl bg-white shadow-lg border-0 p-2">
+                  <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2 text-sm font-normal text-[#111111] hover:bg-gray-100">
+                    <Link href="/profile" className="flex items-center gap-2">
+                      <User className="h-4 w-4" />
+                      프로필
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-normal text-[#dc0000] hover:bg-gray-100"
+                    onClick={async () => {
+                      try {
+                        const response = await fetch('/api/auth/logout', {
+                          method: 'POST',
+                        })
+                        if (response.ok) {
+                          window.location.href = '/'
+                        }
+                      } catch (error) {
+                        console.error('Logout error:', error)
+                      }
+                    }}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    로그아웃
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
-              <>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href="/auth/login">로그인</Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link href="/auth/register">회원가입</Link>
-                </Button>
-              </>
+              <Button
+                variant="ghost"
+                className="text-base font-semibold text-[#767676] hover:text-[#111111]"
+                onClick={handleOpenLoginModal}
+              >
+                로그인/회원가입
+              </Button>
             )}
           </div>
 
           {/* 모바일 메뉴 버튼 */}
           <button
             onClick={toggleMobileMenu}
-            className="md:hidden p-2 text-gray-700 hover:text-primary transition-colors"
+            className="md:hidden p-2 text-[#767676] hover:text-[#111111] transition-colors"
             aria-label="메뉴 열기"
           >
             {isMobileMenuOpen ? (
@@ -87,57 +158,108 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
 
         {/* 모바일 메뉴 */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t py-4">
+          <div className="md:hidden border-t border-[#e5e5ec] px-6 py-4">
             <nav className="flex flex-col space-y-4">
               <Link
                 href="/"
-                className="text-sm font-medium text-gray-700 hover:text-primary transition-colors px-2 py-1"
+                className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors px-2 py-1"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 캠페인 생성
               </Link>
               <Link
                 href="/media-search"
-                className="text-sm font-medium text-gray-700 hover:text-primary transition-colors px-2 py-1"
+                className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors px-2 py-1"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 매체 찾기
               </Link>
+              {isAuthenticated && (
+                <>
+                  <Link
+                    href="/campaigns"
+                    className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors px-2 py-1"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    캠페인
+                  </Link>
+                  <Link
+                    href="/media-bookmark"
+                    className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors px-2 py-1"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    관심 매체
+                  </Link>
+                </>
+              )}
 
-              <div className="border-t pt-4 space-y-2">
+              <div className="border-t border-[#e5e5ec] pt-4 space-y-3">
                 {isAuthenticated ? (
                   <>
-                    <div className="px-2 py-1 text-sm text-gray-700">
-                      안녕하세요, {userName}님
+                    <div className="flex items-center gap-3 px-2">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src="/placeholder-avatar.png" alt={userName} />
+                        <AvatarFallback className="bg-[#f7f7fb] text-[#767676]">
+                          <User className="h-4 w-4" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="text-sm text-[#111111]">{userName || '사용자'}님</span>
                     </div>
-                    <Button variant="outline" size="sm" className="w-full" asChild>
+                    <Button variant="ghost" className="w-full justify-start text-[#111111]" asChild>
                       <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)}>
-                        내 정보
+                        <User className="mr-2 h-4 w-4" />
+                        프로필
                       </Link>
                     </Button>
-                    <Button variant="ghost" size="sm" className="w-full">
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start text-[#dc0000] hover:text-[#dc0000] hover:bg-red-50"
+                      onClick={async () => {
+                        try {
+                          const response = await fetch('/api/auth/logout', {
+                            method: 'POST',
+                          })
+                          if (response.ok) {
+                            window.location.href = '/'
+                          }
+                        } catch (error) {
+                          console.error('Logout error:', error)
+                        }
+                      }}
+                    >
+                      <LogOut className="mr-2 h-4 w-4" />
                       로그아웃
                     </Button>
                   </>
                 ) : (
-                  <>
-                    <Button variant="ghost" size="sm" className="w-full" asChild>
-                      <Link href="/auth/login" onClick={() => setIsMobileMenuOpen(false)}>
-                        로그인
-                      </Link>
-                    </Button>
-                    <Button size="sm" className="w-full" asChild>
-                      <Link href="/auth/register" onClick={() => setIsMobileMenuOpen(false)}>
-                        회원가입
-                      </Link>
-                    </Button>
-                  </>
+                  <Button
+                    variant="ghost"
+                    className="w-full text-base font-semibold text-[#767676] hover:text-[#111111]"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false)
+                      handleOpenLoginModal()
+                    }}
+                  >
+                    로그인/회원가입
+                  </Button>
                 )}
               </div>
             </nav>
           </div>
         )}
       </div>
+
+      {/* 모달 */}
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={handleCloseModals}
+        onSwitchToSignup={handleOpenSignupModal}
+      />
+      <SignupModal
+        isOpen={isSignupModalOpen}
+        onClose={handleCloseModals}
+        onSwitchToLogin={handleOpenLoginModal}
+      />
     </header>
   )
 }

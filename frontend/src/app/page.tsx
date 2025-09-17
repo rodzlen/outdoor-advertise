@@ -7,7 +7,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white">
 
-      <section className="container mx-auto px-4 pb-8 sm:pb-12 md:pb-16">
+      <section className="container mx-auto">
         <div className="max-w-6xl mx-auto py-44">
           <HeroSection />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
