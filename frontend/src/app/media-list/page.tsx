@@ -33,7 +33,7 @@ export default async function MediaListPage({ searchParams }: PageProps) {
       dong,
       searchQuery,
       page,
-      limit: 15,
+      limit: 20,
     }),
     locationsService.list()
   ])

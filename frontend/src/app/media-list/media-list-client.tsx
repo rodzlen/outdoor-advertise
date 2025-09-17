@@ -329,10 +329,14 @@ export default function MediaListClient({
               {initialData.data.map((item) => (
             <div
               key={item.id}
-              className="group cursor-pointer"
-              onClick={() => router.push(`/media-detail/${item.id}`)}
+              className={`group relative hover:scale-[1.02] transition-transform duration-200 cursor-pointer ${
+                item.id === '70' || item.id === '71' ? 'bg-red-50' : ''
+              }`}
+              onClick={() => {
+                router.push(`/media-detail/${item.id}`)
+              }}
             >
-              <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4">
+              <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4 group-hover:shadow-lg transition-shadow">
                 <Image
                   src={item.imageUrl || '/api/placeholder/400/300'}
                   alt={item.name}
@@ -347,7 +351,7 @@ export default function MediaListClient({
                     e.stopPropagation()
                     toggleBookmark(item)
                   }}
-                  className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110"
+                  className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
                 >
                   <Bookmark
                     className={`w-5 h-5 transition-colors ${
@@ -444,7 +448,7 @@ export default function MediaListClient({
       </main>
 
       {/* Floating Map Button - Hide when map is expanded */}
-      {!isMapExpanded && (
+      {/* {!isMapExpanded && (
         <button
           className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-40 flex items-center gap-2 px-6 py-3 bg-white rounded-full shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] border border-gray-900 hover:shadow-xl transition-shadow"
           onClick={handleMapToggle}
@@ -452,7 +456,7 @@ export default function MediaListClient({
           <Map className="w-5 h-5" />
           <span className="font-semibold">지도</span>
         </button>
-      )}
+      )} */}
     </div>
   )
 }
