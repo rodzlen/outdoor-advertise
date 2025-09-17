@@ -97,11 +97,6 @@ export default function MediaListClient({
     setIsMapExpanded(!isMapExpanded)
   }
 
-  const handleMarkerClick = (marker: MapMarker) => {
-    // 마커 클릭 시 해당 매체 상세 페이지로 이동
-    router.push(`/media-detail/${marker.id}`)
-  }
-
   // 시/도 선택 시 구/군 목록 업데이트
   useEffect(() => {
     if (selectedCity) {
@@ -269,7 +264,6 @@ export default function MediaListClient({
                 center={mapCenter}
                 zoom={zoomLevel}
                 markers={mapMarkers}
-                onMarkerClick={handleMarkerClick}
                 className="rounded-[24px]"
               />
 
