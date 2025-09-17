@@ -107,7 +107,7 @@ export function MediaCard({ media, quantity, onQuantityChange, reportStatus }: M
             className="object-cover"
             onClick={() => {
               if (!isEditMode) {
-                window.location.href = `/media/${media.id}`
+                window.location.href = `/media-detail/${media.id}`
               }
             }}
           />

@@ -49,8 +49,10 @@ export interface Media {
 export interface User {
   id: string
   email: string
+  password: string  // 패스워드 필드 추가
   name: string
   company?: string
+  phone?: string  // 휴대폰 번호 필드 추가
   type: 'enterprise' | 'local' | 'admin'
   createdAt: string
 }
@@ -1761,6 +1763,7 @@ const seedUsers = (): User[] => [
   {
     id: '1',
     email: 'admin@adrover.com',
+    password: 'admin123!',
     name: '관리자',
     type: 'admin',
     createdAt: '2024-01-01T00:00:00Z',
@@ -1768,18 +1771,32 @@ const seedUsers = (): User[] => [
   {
     id: '2',
     email: 'enterprise@samsung.com',
+    password: 'samsung123!',
     name: '김대리',
     company: '삼성전자',
+    phone: '010-1234-5678',
     type: 'enterprise',
     createdAt: '2024-01-10T00:00:00Z',
   },
   {
     id: '3',
     email: 'local@cafe.com',
+    password: 'cafe123!',
     name: '이사장',
     company: '강남 카페',
+    phone: '010-2345-6789',
     type: 'local',
     createdAt: '2024-01-12T00:00:00Z',
+  },
+  {
+    id: '4',
+    email: 'test@test.com',
+    password: 'test123!',
+    name: '테스트',
+    company: '테스트 회사',
+    phone: '010-1111-2222',
+    type: 'enterprise',
+    createdAt: '2024-01-15T00:00:00Z',
   },
 ]
 
