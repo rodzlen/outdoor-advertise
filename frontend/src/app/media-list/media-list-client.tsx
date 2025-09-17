@@ -8,6 +8,7 @@ import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location } from '@/lib/server/mockDb'
 import type { MediaListResponse } from '@/lib/api/services/mediaService'
 import { NaverMap, type MapMarker } from '@/components/naver-map'
+import { useBookmarks } from '@/hooks/use-bookmarks'
 
 interface MediaListClientProps {
   initialData: MediaListResponse
@@ -31,6 +32,7 @@ export default function MediaListClient({
   searchQuery = ''
 }: MediaListClientProps) {
   const router = useRouter()
+  const { isBookmarked, toggleBookmark } = useBookmarks()
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
   const [isMapExpanded, setIsMapExpanded] = useState(false)
@@ -343,11 +345,17 @@ export default function MediaListClient({
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
-                    // Handle bookmark toggle
+                    toggleBookmark(item)
                   }}
-                  className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-shadow"
+                  className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110"
                 >
-                  <Bookmark className="w-5 h-5" />
+                  <Bookmark
+                    className={`w-5 h-5 transition-colors ${
+                      isBookmarked(item.id)
+                        ? 'fill-yellow-400 text-yellow-400'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  />
                 </button>
               </div>
 
@@ -374,10 +382,10 @@ export default function MediaListClient({
         </div>
 
         {/* Pagination */}
-        {!isMapExpanded && initialData.totalPages > 1 && (
+        {!isMapExpanded && initialData.totalPages >= 1 && (
           <div className="flex items-center justify-center gap-2 pb-20">
             <button
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 cursor-pointer"
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
             >
@@ -401,7 +409,7 @@ export default function MediaListClient({
                 <button
                   key={pageNum}
                   onClick={() => handlePageChange(pageNum)}
-                  className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                  className={`w-8 h-8 rounded-lg text-sm font-medium cursor-pointer transition-colors ${
                     currentPage === pageNum
                       ? 'bg-gray-900 text-white'
                       : 'hover:bg-gray-100 text-gray-700'
@@ -425,7 +433,7 @@ export default function MediaListClient({
             )}
 
             <button
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 cursor-pointer"
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === initialData.totalPages}
             >
