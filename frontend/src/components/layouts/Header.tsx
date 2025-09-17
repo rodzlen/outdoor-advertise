@@ -97,7 +97,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-[42px] w-[42px] rounded-full p-0 hover:bg-[#f7f7fb] border border-[#f1f1f5]">
                     <Avatar className="h-full w-full">
-                      <AvatarImage src="/placeholder-avatar.png" alt={userName} />
+                      <AvatarImage src="/image/placeholder.jpg" alt={userName} />
                       <AvatarFallback className="bg-[#f7f7fb] text-[#767676]">
                         <User className="h-5 w-5" />
                       </AvatarFallback>
@@ -198,7 +198,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                   <>
                     <div className="flex items-center gap-3 px-2">
                       <Avatar className="h-8 w-8">
-                        <AvatarImage src="/placeholder-avatar.png" alt={userName} />
+                        <AvatarImage src="/image/placeholder.jpg" alt={userName} />
                         <AvatarFallback className="bg-[#f7f7fb] text-[#767676]">
                           <User className="h-4 w-4" />
                         </AvatarFallback>
