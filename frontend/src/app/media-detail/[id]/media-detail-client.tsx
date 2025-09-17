@@ -13,6 +13,7 @@ interface MediaDetailClientProps {
   media: Media & {
     images?: string[]
     deliveryOptions?: DeliveryOption[]
+    mediaOptions?: SubwayMediaOption[]  // 지하철용 매체 옵션
     description?: string
     detailInfo?: string
   }
@@ -27,6 +28,14 @@ interface DeliveryOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
+interface SubwayMediaOption {
+  id: string
+  name: string  // "B1", "B2", "B3" 등
+  location: string  // "대합실", "승강장", "환승통로" 등
+  price: number
+  priceUnit: 'day' | 'week' | 'month'
+}
+
 // Mock delivery options - 실제로는 API에서 받아옴
 const mockDeliveryOptions: DeliveryOption[] = [
   { id: '1', name: '30초', description: '1일 70회', price: 180000000, priceUnit: 'month' },
@@ -34,13 +43,23 @@ const mockDeliveryOptions: DeliveryOption[] = [
   { id: '3', name: '15초', description: '1일 130회', price: 120000000, priceUnit: 'month' },
 ]
 
+// Mock subway media options - 지하철 매체 옵션
+const mockSubwayOptions: SubwayMediaOption[] = [
+  { id: '1', name: 'B1', location: '대합실 벽면', price: 50000000, priceUnit: 'month' },
+  { id: '2', name: 'B2', location: '승강장 스크린도어', price: 80000000, priceUnit: 'month' },
+  { id: '3', name: 'B3', location: '환승통로 전광판', price: 100000000, priceUnit: 'month' },
+  { id: '4', name: 'B4', location: '에스컬레이터 벽면', price: 60000000, priceUnit: 'month' },
+  { id: '5', name: 'B5', location: '출입구 디지털 사이니지', price: 120000000, priceUnit: 'month' },
+]
+
 // Mock images - 실제로는 media.images에서 받아옴
+// Picsum 서비스 사용 (더 안정적이고 다양한 이미지 제공)
 const mockImages = [
-  '/api/placeholder/1200/700',
-  '/api/placeholder/1200/700',
-  '/api/placeholder/1200/700',
-  '/api/placeholder/1200/700',
-  '/api/placeholder/1200/700',
+  'https://picsum.photos/1200/700?random=1',
+  'https://picsum.photos/1200/700?random=2',
+  'https://picsum.photos/1200/700?random=3',
+  'https://picsum.photos/1200/700?random=4',
+  'https://picsum.photos/1200/700?random=5',
 ]
 
 export default function MediaDetailClient({ media, locations }: MediaDetailClientProps) {
@@ -48,13 +67,21 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   const { isBookmarked, toggleBookmark } = useBookmarks()
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const [selectedOption, setSelectedOption] = useState(mockDeliveryOptions[0])
+  const [selectedOption, setSelectedOption] = useState<DeliveryOption | SubwayMediaOption>(
+    media.category === 'subway' ? mockSubwayOptions[0] : mockDeliveryOptions[0]
+  )
   const [duration, setDuration] = useState(1)
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showShareModal, setShowShareModal] = useState(false)
 
-  const images = media.images || mockImages
+  // 실제 매체 이미지가 있으면 사용, 없으면 매체 기본 이미지 사용, 그것도 없으면 mock 이미지
+  const images = media.images || (media.imageUrl ? [media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl] : mockImages)
   const deliveryOptions = media.deliveryOptions || mockDeliveryOptions
+  const subwayOptions = media.mediaOptions || mockSubwayOptions
+
+  // 매체 타입에 따른 옵션 선택
+  const isSubway = media.category === 'subway'
+  const currentOptions = isSubway ? subwayOptions : deliveryOptions
 
   const formatPrice = (price: number) => {
     if (price >= 100000000) {
@@ -121,17 +148,24 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="container mx-auto py-8">
-        <div className="flex gap-[68px]">
-          {/* Left Column - Image Gallery */}
-          <div className="w-[1017px]">
-            <div className="relative h-[700px] rounded-[24px] overflow-hidden bg-gray-100">
+      <main className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 max-w-[1400px] mx-auto">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 xl:gap-12">
+          {/* Left Column - Image Gallery & Map - 50% on desktop */}
+          <div className="w-full lg:w-1/2">
+            {/* Image Gallery */}
+            <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/10] lg:h-[250px] xl:h-[380px] 2xl:h-[420px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 mb-4 sm:mb-6 lg:mb-8">
               <Image
-                src={images[currentImageIndex]}
+                src={images[currentImageIndex] || '/images/placeholder.jpg'}
                 alt={`${media.name} - Image ${currentImageIndex + 1}`}
                 fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 55vw"
                 className="object-cover"
                 priority
+                onError={(e) => {
+                  // 이미지 로드 실패 시 대체 이미지 사용
+                  const target = e.target as HTMLImageElement
+                  target.src = '/images/placeholder.jpg'
+                }}
               />
 
               {/* Gradient Overlay */}
@@ -140,48 +174,92 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
               {/* Navigation Arrows */}
               <button
                 onClick={handlePrevImage}
-                className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-black/30 hover:bg-black/50 transition-colors flex items-center justify-center text-white"
+                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-black/30 hover:bg-black/50 transition-colors flex items-center justify-center text-white"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
 
               <button
                 onClick={handleNextImage}
-                className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-black/30 hover:bg-black/50 transition-colors flex items-center justify-center text-white"
+                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-black/30 hover:bg-black/50 transition-colors flex items-center justify-center text-white"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
 
               {/* Page Indicator */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-5 py-3 bg-black/30 rounded-[100px] text-white text-base">
+              <div className="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 px-3 sm:px-5 py-2 sm:py-3 bg-black/30 rounded-full text-white text-sm sm:text-base">
                 {currentImageIndex + 1} / {images.length}
               </div>
             </div>
+
+            {/* Map Section or Subway Floor Plan */}
+            <div className="w-full h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden relative">
+              {isSubway ? (
+                // Subway Floor Plan for subway media
+                <div className="w-full h-full bg-gray-100 flex items-center justify-center relative">
+                  <Image
+                    src="/image/지하철-평면도-1.png"
+                    alt={`${media.name} 지하철 평면도`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+              ) : (
+                // Map for other media types
+                <>
+                  <NaverMap
+                    width="100%"
+                    height="100%"
+                    center={{ lat: media.location.lat, lng: media.location.lng }}
+                    zoom={15}
+                    markers={[mapMarker]}
+                    className="rounded-[24px]"
+                  />
+
+                  {/* Map Controls */}
+                  <div className="absolute top-4 right-4 flex flex-col gap-2">
+                    <button className="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50">
+                      <Maximize2 className="w-5 h-5" />
+                    </button>
+                    <div className="flex flex-col bg-white rounded-full shadow-md overflow-hidden">
+                      <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]">
+                        <Plus className="w-5 h-5" />
+                      </button>
+                      <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-50">
+                        <Minus className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Right Column - Media Info */}
-          <div className="flex-1 max-w-[406px]">
+          {/* Right Column - Media Info - 50% on desktop */}
+          <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12">
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h1 className="text-[28px] font-normal text-[#111111] mb-2">
+                <h1 className="text-xl sm:text-2xl lg:text-[28px] font-normal text-[#111111] mb-2">
                   {media.name}
                 </h1>
-                <p className="text-lg text-[#111111]">
+                <p className="text-base sm:text-lg text-[#111111]">
                   {media.location.address}
                 </p>
               </div>
             </div>
 
             {/* Description */}
-            <p className="text-sm text-[#767676] leading-relaxed mb-4">
+            <p className="text-xs sm:text-sm text-[#767676] leading-relaxed mb-4">
               {media.description || '테헤란로와 영동대로가 교차하는 삼성역 사거리에 위치, 하루 약 100만 명의 유동인구가 오가는 독보적인 입지를 자랑합니다. 강남 비즈니스 중심지에서 최고의 광고 효과를 경험하세요.'}
             </p>
 
             {/* Detail Info Link */}
             <button
               onClick={() => setShowDetailModal(true)}
-              className="text-sm text-[#111111] underline mb-2 hover:text-gray-700 transition-colors"
+              className="text-xs sm:text-sm text-[#111111] underline mb-2 hover:text-gray-700 transition-colors"
             >
               광고 상세 정보
             </button>
@@ -206,34 +284,41 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
               </button>
             </div>
 
-            {/* Delivery Options */}
-            <div className="mb-8">
-              <h3 className="text-base text-[#111111] mb-4">송출 방식</h3>
+            {/* Delivery Options or Media Selection for Subway */}
+            <div className="mb-6 sm:mb-8">
+              <h3 className="text-sm sm:text-base text-[#111111] mb-3 sm:mb-4">
+                {isSubway ? '매체 선택' : '송출 방식'}
+              </h3>
               <div className="space-y-3">
-                {deliveryOptions.map((option) => (
+                {currentOptions.map((option: any) => (
                   <button
                     key={option.id}
                     onClick={() => setSelectedOption(option)}
-                    className={`w-full h-14 rounded-[100px] px-6 flex items-center justify-between transition-all ${
+                    className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
                       selectedOption.id === option.id
                         ? 'bg-white border border-[#111111]'
                         : 'bg-white border border-[#E5E5EC] hover:bg-[#F7F7FB]'
                     }`}
                   >
-                    <span className="text-sm text-[#111111]">
-                      {option.name} ({option.description})
-                    </span>
-                    <span className="text-sm text-[#111111]">
-                      {formatPrice(option.price)}원/{option.priceUnit === 'month' ? '월' : option.priceUnit === 'week' ? '주' : '일'}
-                    </span>
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-xs sm:text-sm text-[#111111] text-left flex-1">
+                        {isSubway
+                          ? `${option.name} - ${(option as SubwayMediaOption).location}`
+                          : `${option.name} (${(option as DeliveryOption).description})`
+                        }
+                      </span>
+                      <span className="text-xs sm:text-sm text-[#111111] text-right whitespace-nowrap flex-shrink-0">
+                        {formatPrice(option.price)}원/{option.priceUnit === 'month' ? '월' : option.priceUnit === 'week' ? '주' : '일'}
+                      </span>
+                    </div>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Duration Selection */}
-            <div className="mb-8">
-              <h3 className="text-base text-[#111111] mb-4">기간</h3>
+            <div className="mb-6 sm:mb-8">
+              <h3 className="text-sm sm:text-base text-[#111111] mb-3 sm:mb-4">기간</h3>
               <div className="flex items-center gap-4">
                 <button
                   onClick={handleDecreaseDuration}
@@ -254,48 +339,19 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
             </div>
           </div>
         </div>
-
-        {/* Map Section */}
-        <div className="mt-16">
-          <div className="w-[1016px] h-[480px] rounded-[24px] overflow-hidden relative">
-            <NaverMap
-              width="100%"
-              height="100%"
-              center={{ lat: media.location.lat, lng: media.location.lng }}
-              zoom={15}
-              markers={[mapMarker]}
-              className="rounded-[24px]"
-            />
-
-            {/* Map Controls */}
-            <div className="absolute top-4 right-4 flex flex-col gap-2">
-              <button className="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50">
-                <Maximize2 className="w-5 h-5" />
-              </button>
-              <div className="flex flex-col bg-white rounded-full shadow-md overflow-hidden">
-                <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]">
-                  <Plus className="w-5 h-5" />
-                </button>
-                <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-50">
-                  <Minus className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
       </main>
 
-      {/* Floating CTA */}
-      <div className="fixed bottom-20 right-[calc(8.333%+54px)] bg-white rounded-[100px] shadow-[0px_0px_1px_rgba(0,0,0,0.02),0px_6px_8px_rgba(0,0,0,0.1),0px_16px_56px_rgba(0,0,0,0.2)] px-6 py-2 flex items-center gap-6">
+      {/* Floating CTA - Mobile Bottom Bar */}
+      <div className="fixed bottom-0 left-0 right-0 lg:bottom-20 lg:left-auto lg:right-8 xl:right-12 2xl:right-[15%] bg-white rounded-t-2xl lg:rounded-full shadow-lg px-4 sm:px-6 py-3 lg:py-2 flex items-center gap-4 lg:gap-6 justify-between lg:w-auto">
         <div>
-          <p className="text-lg font-semibold text-[#222222]">
+          <p className="text-base sm:text-lg font-semibold text-[#222222]">
             {formatPrice(totalPrice)}원
           </p>
           <p className="text-xs font-light text-[#767676]">부가세 별도</p>
         </div>
         <button
           onClick={handleAddToCampaign}
-          className="px-12 py-3 bg-[#6040B0] text-white text-base font-semibold rounded-[100px] hover:bg-[#5030A0] transition-colors"
+          className="px-6 sm:px-8 lg:px-12 py-2.5 sm:py-3 bg-[#6040B0] text-white text-sm sm:text-base font-semibold rounded-full hover:bg-[#5030A0] transition-colors"
         >
           캠페인 추가
         </button>
@@ -303,8 +359,8 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
 
       {/* Detail Modal */}
       {showDetailModal && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
-          <div className="bg-white rounded-[24px] w-[760px] max-h-[80vh] overflow-hidden">
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl sm:rounded-[24px] w-full max-w-[760px] max-h-[80vh] overflow-hidden">
             <div className="h-16 bg-white flex items-center justify-center relative border-b border-gray-200">
               <h2 className="text-xl text-[#111111]">광고 상세 정보</h2>
               <button
@@ -314,7 +370,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
                 <X className="w-6 h-6" />
               </button>
             </div>
-            <div className="p-8 overflow-y-auto max-h-[calc(80vh-64px)]">
+            <div className="p-4 sm:p-6 lg:p-8 overflow-y-auto max-h-[calc(80vh-64px)]">
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-semibold text-[#222222] mb-3">매체 사양</h3>

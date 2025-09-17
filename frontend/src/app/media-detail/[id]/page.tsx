@@ -6,10 +6,11 @@ import { notFound } from 'next/navigation'
 export default async function MediaDetailPage({
   params,
 }: {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }) {
   try {
-    const media = await mediaRepository.get(params.id)
+    const { id } = await params
+    const media = await mediaRepository.get(id)
     const locations = await locationsRepository.list()
 
     return (
