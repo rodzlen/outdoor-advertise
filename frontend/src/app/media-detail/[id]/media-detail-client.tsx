@@ -290,7 +290,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
                 {isSubway ? '매체 선택' : '송출 방식'}
               </h3>
               <div className="space-y-3">
-                {currentOptions.map((option: any) => (
+                {currentOptions.map((option: DeliveryOption | SubwayMediaOption) => (
                   <button
                     key={option.id}
                     onClick={() => setSelectedOption(option)}

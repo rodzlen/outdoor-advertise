@@ -32,7 +32,7 @@ export async function PUT(request: NextRequest) {
 
     // 업데이트 가능한 필드만 추출
     const allowedFields = ['name', 'company', 'phone']
-    const updates: any = {}
+    const updates: Record<string, string> = {}
 
     for (const field of allowedFields) {
       if (body[field] !== undefined) {
