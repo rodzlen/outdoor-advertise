@@ -212,9 +212,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           </div>
         </div>
 
-        <div className={`flex flex-col ${isMapExpanded ? '' : 'xl:flex-row'} gap-6 xl:gap-[30px] mt-6 ${isMapExpanded ? 'h-[calc(100vh-350px)]' : ''}`}>
+        <div className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} gap-4 sm:gap-5 lg:gap-6 xl:gap-[30px] mt-4 sm:mt-6 ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}>
           {!isMapExpanded && (
-            <div className="flex-1 order-2 xl:order-1">
+            <div className="flex-1 lg:flex-[1] xl:flex-[1] order-2 lg:order-1 xl:order-1">
               <CampaignLayout.MediaSection title="">
                 <div className="relative">
                   {filteredMedia.length === 0 ? (
@@ -242,7 +242,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               </CampaignLayout.MediaSection>
             </div>
           )}
-          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 xl:order-2'}`}>
+          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 lg:order-2 xl:order-2 lg:flex-[1] xl:flex-[1]'}`}>
             {isMapExpanded ? (
               // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
               <MapViewSection report={report!} />
