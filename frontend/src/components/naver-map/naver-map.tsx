@@ -26,6 +26,11 @@ interface NaverMapProps {
   markers?: MapMarker[]
   onMarkerClick?: (marker: MapMarker) => void
   className?: string
+  showControls?: boolean
+  onZoomIn?: () => void
+  onZoomOut?: () => void
+  onExpand?: () => void
+  isExpanded?: boolean
 }
 
 export function NaverMap({
@@ -36,13 +41,18 @@ export function NaverMap({
   markers = [],
   onMarkerClick,
   className = '',
+  showControls = false,
+  onZoomIn,
+  onZoomOut,
+  onExpand,
+  isExpanded = false,
 }: NaverMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
   const [mapInstance, setMapInstance] = useState<naver.maps.Map | null>(null)
   // 이미 스크립트가 로드되어 있는지 확인
   const [isScriptLoaded, setIsScriptLoaded] = useState(() => {
     const loaded = typeof window !== 'undefined' && !!window.naver?.maps
-    
+
     return loaded
   })
   const markersRef = useRef<naver.maps.Marker[]>([])
@@ -51,6 +61,27 @@ export function NaverMap({
   const handleScriptLoad = () => {
     console.log('[NaverMap] Script loaded, setting isScriptLoaded to true')
     setIsScriptLoaded(true)
+  }
+
+  // 줌 인/아웃 핸들러
+  const handleZoomIn = () => {
+    if (!mapInstance) return
+    const currentZoom = mapInstance.getZoom()
+    const maxZoom = mapInstance.getOptions('maxZoom') as number || 21
+    if (currentZoom < maxZoom) {
+      mapInstance.setZoom(currentZoom + 1)
+      if (onZoomIn) onZoomIn()
+    }
+  }
+
+  const handleZoomOut = () => {
+    if (!mapInstance) return
+    const currentZoom = mapInstance.getZoom()
+    const minZoom = mapInstance.getOptions('minZoom') as number || 1
+    if (currentZoom > minZoom) {
+      mapInstance.setZoom(currentZoom - 1)
+      if (onZoomOut) onZoomOut()
+    }
   }
 
   // 지도 초기화
@@ -271,14 +302,55 @@ export function NaverMap({
   return (
     <>
       <NaverMapScript onLoad={handleScriptLoad} />
-      <div
-        ref={mapRef}
-        className={`naver-map ${className}`}
-        style={{ width, height }}
-      >
-        {!isScriptLoaded && (
-          <div className="flex items-center justify-center h-full bg-gray-100">
-            <p className="text-gray-500">지도를 불러오는 중...</p>
+      <div className="relative" style={{ width, height }}>
+        <div
+          ref={mapRef}
+          className={`naver-map ${className}`}
+          style={{ width: '100%', height: '100%' }}
+        >
+          {!isScriptLoaded && (
+            <div className="flex items-center justify-center h-full bg-gray-100">
+              <p className="text-gray-500">지도를 불러오는 중...</p>
+            </div>
+          )}
+        </div>
+        {/* Map Controls */}
+        {showControls && mapInstance && (
+          <div className="absolute top-4 right-4 flex flex-col gap-2">
+            {onExpand && (
+              <button
+                onClick={onExpand}
+                className="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50"
+              >
+                {isExpanded ? (
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 5L15 15M5 15L15 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12.5 2.5H17.5V7.5M2.5 12.5V17.5H7.5M17.5 2.5L11.6667 8.33333M8.33333 11.6667L2.5 17.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                )}
+              </button>
+            )}
+            <div className="flex flex-col bg-white rounded-full shadow-md overflow-hidden">
+              <button
+                onClick={handleZoomIn}
+                className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]"
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+              </button>
+              <button
+                onClick={handleZoomOut}
+                className="w-10 h-10 flex items-center justify-center hover:bg-gray-50"
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4 10H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+              </button>
+            </div>
           </div>
         )}
       </div>

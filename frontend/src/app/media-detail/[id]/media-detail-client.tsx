@@ -76,6 +76,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showShareModal, setShowShareModal] = useState(false)
   const [showCampaignModal, setShowCampaignModal] = useState(false)
+  const [isMapExpanded, setIsMapExpanded] = useState(false)
 
   // 실제 매체 이미지가 있으면 사용, 없으면 매체 기본 이미지 사용, 그것도 없으면 mock 이미지
   const images = media.images || (media.imageUrl ? [media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl] : mockImages)
@@ -163,11 +164,12 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
     <div className="min-h-screen bg-white">
       {/* Main Content */}
       <main className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 max-w-[1400px] mx-auto">
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 xl:gap-12">
-          {/* Left Column - Image Gallery & Map - 50% on desktop */}
-          <div className="w-full lg:w-1/2">
-            {/* Image Gallery */}
-            <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/10] lg:h-[250px] xl:h-[380px] 2xl:h-[420px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 mb-4 sm:mb-6 lg:mb-8">
+        <div className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row'} gap-6 lg:gap-8 xl:gap-12`}>
+          {/* Left Column - Image Gallery & Map - 50% on desktop or full width when expanded */}
+          <div className={`${isMapExpanded ? 'w-full h-[calc(100vh-200px)]' : 'w-full lg:w-1/2'}`}>
+            {/* Image Gallery - Hide when map is expanded */}
+            {!isMapExpanded && (
+              <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/10] lg:h-[250px] xl:h-[380px] 2xl:h-[420px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 mb-4 sm:mb-6 lg:mb-8">
               <Image
                 src={images[currentImageIndex] || '/images/placeholder.jpg'}
                 alt={`${media.name} - Image ${currentImageIndex + 1}`}
@@ -205,9 +207,10 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
                 {currentImageIndex + 1} / {images.length}
               </div>
             </div>
+            )}
 
             {/* Map Section or Subway Floor Plan */}
-            <div className="w-full h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden relative">
+            <div className={`w-full ${isMapExpanded ? 'h-full' : 'h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px]'} rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden relative`}>
               {isSubway ? (
                 // Subway Floor Plan for subway media
                 <div className="w-full h-full bg-gray-100 flex items-center justify-center relative">
@@ -222,37 +225,24 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
                 </div>
               ) : (
                 // Map for other media types
-                <>
-                  <NaverMap
-                    width="100%"
-                    height="100%"
-                    center={{ lat: media.location.lat, lng: media.location.lng }}
-                    zoom={15}
-                    markers={[mapMarker]}
-                    className="rounded-[24px]"
-                  />
-
-                  {/* Map Controls */}
-                  <div className="absolute top-4 right-4 flex flex-col gap-2">
-                    <button className="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50">
-                      <Maximize2 className="w-5 h-5" />
-                    </button>
-                    <div className="flex flex-col bg-white rounded-full shadow-md overflow-hidden">
-                      <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]">
-                        <Plus className="w-5 h-5" />
-                      </button>
-                      <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-50">
-                        <Minus className="w-5 h-5" />
-                      </button>
-                    </div>
-                  </div>
-                </>
+                <NaverMap
+                  width="100%"
+                  height="100%"
+                  center={{ lat: media.location.lat, lng: media.location.lng }}
+                  zoom={15}
+                  markers={[mapMarker]}
+                  className="rounded-[24px]"
+                  showControls={true}
+                  onExpand={() => setIsMapExpanded(!isMapExpanded)}
+                  isExpanded={isMapExpanded}
+                />
               )}
             </div>
           </div>
 
-          {/* Right Column - Media Info - 50% on desktop */}
-          <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12">
+          {/* Right Column - Media Info - 50% on desktop - Hide when map is expanded */}
+          {!isMapExpanded && (
+            <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12">
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
               <div>
@@ -377,6 +367,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
               </div>
             </div>
           </div>
+          )}
         </div>
       </main>
 
