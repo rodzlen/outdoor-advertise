@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
 
     // 필수 필드 검증
-    if (!body.name || !body.type || !body.categoryId || !body.location?.address || body.price === undefined) {
+    if (!body.name || !body.category || !body.location?.address || body.price === undefined) {
       return NextResponse.json(
         { error: '필수 정보가 누락되었습니다.' },
         { status: 400 }
@@ -125,8 +125,7 @@ export async function POST(request: NextRequest) {
     const newMedia = {
       id: `media-${Date.now()}`,
       name: body.name,
-      type: body.type,
-      category: db.adminMediaCategories.find(cat => cat.id === body.categoryId)?.name || 'billboard',
+      category: body.category,
       location: body.location,
       price: body.price,
       priceUnit: body.priceUnit || 'month',
@@ -135,7 +134,6 @@ export async function POST(request: NextRequest) {
       imageUrl: body.imageUrl,
       images: body.images,
       specifications: body.specifications || {},
-      impressions: body.impressions,
       exposureInfo: body.exposureInfo,
       description: body.description,
       detailInfo: body.detailInfo,

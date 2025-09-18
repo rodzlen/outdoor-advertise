@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -23,7 +23,6 @@ import { ArrowLeft, Save } from 'lucide-react'
 const mediaSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
   category: z.enum(['billboard', 'subway', 'busStop', 'apartment']),
-  categoryId: z.string().min(1, '카테고리를 선택해주세요'),
   location: z.object({
     address: z.string().min(1, '주소를 입력해주세요'),
     district: z.string().optional(),
@@ -33,14 +32,12 @@ const mediaSchema = z.object({
   }),
   price: z.number().min(0, '가격을 입력해주세요'),
   priceUnit: z.enum(['day', 'week', 'month']),
-  availability: z.enum(['available', 'booked', 'maintenance']),
   specifications: z.object({
     width: z.number().optional(),
     height: z.number().optional(),
     resolution: z.string().optional(),
     format: z.string().optional(),
   }),
-  impressions: z.number().optional(),
   exposureInfo: z.string().optional(),
   description: z.string().optional(),
   detailInfo: z.string().optional(),
@@ -49,21 +46,14 @@ const mediaSchema = z.object({
 
 type MediaFormData = z.infer<typeof mediaSchema>
 
-interface MediaCategory {
-  id: string
-  name: string
-  code: string
-  priceMultiplier: number
-  isActive: boolean
-}
 
-export default function MediaEditPage({ params }: { params: { id: string } }) {
+export default function MediaEditPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params)
   const router = useRouter()
   const { addNotification } = useNotification()
   const [loading, setLoading] = useState(false)
   const [dataLoading, setDataLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [categories, setCategories] = useState<MediaCategory[]>([])
   const [imageFiles, setImageFiles] = useState<File[]>([])
   const [existingImages, setExistingImages] = useState<string[]>([])
 
@@ -80,21 +70,14 @@ export default function MediaEditPage({ params }: { params: { id: string } }) {
 
   useEffect(() => {
     fetchData()
-  }, [params.id])
+  }, [resolvedParams.id])
 
   const fetchData = async () => {
     try {
       setDataLoading(true)
 
-      // 카테고리 목록 가져오기
-      const categoriesResponse = await fetch('/api/admin/media-categories')
-      if (categoriesResponse.ok) {
-        const categoriesData = await categoriesResponse.json()
-        setCategories(categoriesData.data || [])
-      }
-
       // 매체 정보 가져오기
-      const mediaResponse = await fetch(`/api/admin/media/${params.id}`)
+      const mediaResponse = await fetch(`/api/admin/media/${resolvedParams.id}`)
       if (!mediaResponse.ok) {
         if (mediaResponse.status === 404) {
           throw new Error('매체를 찾을 수 없습니다.')
@@ -104,20 +87,14 @@ export default function MediaEditPage({ params }: { params: { id: string } }) {
 
       const mediaData = await mediaResponse.json()
 
-      // 카테고리 ID 찾기
-      const category = categories.find(cat => cat.name === mediaData.category)
-
       // 폼 데이터 설정
       reset({
         name: mediaData.name,
         category: mediaData.category,
-        categoryId: category?.id || '',
         location: mediaData.location || {},
         price: mediaData.price,
         priceUnit: mediaData.priceUnit || 'month',
-        availability: mediaData.availability || 'available',
         specifications: mediaData.specifications || {},
-        impressions: mediaData.impressions,
         exposureInfo: mediaData.exposureInfo,
         description: mediaData.description,
         detailInfo: mediaData.detailInfo,
@@ -145,7 +122,7 @@ export default function MediaEditPage({ params }: { params: { id: string } }) {
       const newImageUrls = imageFiles.map(file => URL.createObjectURL(file))
       const allImages = [...existingImages, ...newImageUrls]
 
-      const response = await fetch(`/api/admin/media/${params.id}`, {
+      const response = await fetch(`/api/admin/media/${resolvedParams.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -155,6 +132,7 @@ export default function MediaEditPage({ params }: { params: { id: string } }) {
           imageUrl: allImages[0],
           images: allImages,
           status: 'active',
+          availability: 'available',
         }),
       })
 
@@ -168,7 +146,7 @@ export default function MediaEditPage({ params }: { params: { id: string } }) {
         message: '매체 정보가 성공적으로 수정되었습니다.',
       })
 
-      router.push(`/admin/media/${params.id}/view`)
+      router.push(`/admin/media/${resolvedParams.id}/view`)
     } catch (error) {
       addNotification({
         type: 'error',
@@ -232,7 +210,7 @@ export default function MediaEditPage({ params }: { params: { id: string } }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <SelectField
-                  label="매체 타입"
+                  label="카테고리"
                   name="category"
                   required
                   options={[
@@ -245,37 +223,7 @@ export default function MediaEditPage({ params }: { params: { id: string } }) {
                   onChange={(value) => setValue('category', value as any)}
                   error={errors.category?.message}
                 />
-
-                <SelectField
-                  label="카테고리"
-                  name="categoryId"
-                  required
-                  options={categories
-                    .filter(cat => cat.isActive)
-                    .map(cat => ({
-                      value: cat.id,
-                      label: cat.name,
-                    }))}
-                  placeholder="카테고리 선택"
-                  value={watch('categoryId')}
-                  onChange={(value) => setValue('categoryId', value)}
-                  error={errors.categoryId?.message}
-                />
               </div>
-
-              <SelectField
-                label="이용 가능 상태"
-                name="availability"
-                required
-                options={[
-                  { value: 'available', label: '이용 가능' },
-                  { value: 'booked', label: '예약됨' },
-                  { value: 'maintenance', label: '점검중' },
-                ]}
-                value={watch('availability')}
-                onChange={(value) => setValue('availability', value as any)}
-                error={errors.availability?.message}
-              />
             </FormGroup>
           </FormSection>
         </Card>
@@ -349,16 +297,6 @@ export default function MediaEditPage({ params }: { params: { id: string } }) {
                   error={errors.priceUnit?.message}
                 />
               </div>
-
-              <TextField
-                label="예상 노출 수"
-                name="impressions"
-                type="number"
-                placeholder="예: 10000"
-                value={watch('impressions')?.toString()}
-                onChange={(value) => setValue('impressions', Number(value))}
-                hint="일일 예상 노출 수를 입력하세요"
-              />
 
               <TextField
                 label="노출 정보"

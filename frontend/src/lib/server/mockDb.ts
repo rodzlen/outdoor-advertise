@@ -67,7 +67,6 @@ export interface Media {
     resolution?: string
     format?: string
   }
-  impressions?: number
   exposureInfo?: string  // e.g., "20초 (1일 100회)"
   rating?: number
   tags?: string[]
@@ -108,21 +107,6 @@ export interface Admin {
 export interface Permission {
   resource: string
   actions: ('create' | 'read' | 'update' | 'delete')[]
-}
-
-// 매체 카테고리 타입 (관리자가 관리)
-export interface AdminMediaCategory {
-  id: string
-  name: string           // 표시명 (예: "공항 광고")
-  code: string           // 시스템 코드 (예: "airport")
-  description?: string
-  basePrice?: number     // 기본 가격
-  priceMultiplier: number // 가격 배수 (기본 1.0)
-  isActive: boolean
-  sortOrder: number
-  createdAt: string
-  updatedAt: string
-  createdBy: string      // 관리자 ID
 }
 
 // 문의 타입
@@ -302,7 +286,6 @@ const globalForDb = globalThis as unknown as {
     aiCampaignReports: AICampaignReport[]
     mediaTypes: MediaType[]
     locations: Location[]
-    adminMediaCategories: AdminMediaCategory[]
     inquiries: Inquiry[]
     activityLogs: ActivityLog[]
   }
@@ -682,7 +665,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 500000,
     exposureInfo: '20초 (1일 100회)',
     rating: 4.8,
     tags: ['프리미엄', '대형', '교통요지'],
@@ -715,7 +697,6 @@ const seedMedia = (): Media[] => [
       resolution: 'FHD',
       format: 'LCD',
     },
-    impressions: 300000,
     exposureInfo: '15초 (1일 80회)',
     rating: 4.5,
     tags: ['젊은층', '유동인구 많음', '문화지역'],
@@ -748,7 +729,6 @@ const seedMedia = (): Media[] => [
       height: 0.5,
       format: '포스터',
     },
-    impressions: 1000000,
     exposureInfo: '상시 노출',
     rating: 4.2,
     tags: ['대중교통', '반복노출', '출퇴근시간'],
@@ -774,7 +754,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 400000,
     exposureInfo: '30초 (1일 120회)',
     rating: 4.7,
     tags: ['비즈니스', '컨벤션', '프리미엄'],
@@ -806,7 +785,6 @@ const seedMedia = (): Media[] => [
       height: 6,
       format: '옥외광고',
     },
-    impressions: 600000,
     exposureInfo: '20초 (1일 100회)',
     rating: 4.6,
     tags: ['관광지', '쇼핑', '외국인 많음'],
@@ -838,7 +816,6 @@ const seedMedia = (): Media[] => [
       height: 1.5,
       format: '디지털 사이니지',
     },
-    impressions: 200000,
     exposureInfo: '15초 (1일 60회)',
     rating: 4.3,
     tags: ['버스정류장', '출퇴근', '비즈니스 지역'],
@@ -870,7 +847,6 @@ const seedMedia = (): Media[] => [
       height: 0.8,
       format: '디지털 디스플레이',
     },
-    impressions: 50000,
     exposureInfo: '상시 노출',
     rating: 4.1,
     tags: ['아파트', '주거지역', '고소득층'],
@@ -896,7 +872,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 450000,
     exposureInfo: '25초 (1일 110회)',
     rating: 4.9,
     tags: ['금융중심', '비즈니스', '프리미엄'],
@@ -922,7 +897,6 @@ const seedMedia = (): Media[] => [
       resolution: 'FHD',
       format: 'LCD',
     },
-    impressions: 280000,
     exposureInfo: '20초 (1일 90회)',
     rating: 4.4,
     tags: ['교통요지', '직장인', '강남접근성'],
@@ -948,7 +922,6 @@ const seedMedia = (): Media[] => [
       resolution: '8K',
       format: 'LED',
     },
-    impressions: 700000,
     exposureInfo: '30초 (1일 150회)',
     rating: 5.0,
     tags: ['랜드마크', '프리미엄', '관광명소'],
@@ -973,7 +946,6 @@ const seedMedia = (): Media[] => [
       height: 1.5,
       format: '디지털 사이니지',
     },
-    impressions: 180000,
     exposureInfo: '15초 (1일 70회)',
     rating: 4.2,
     tags: ['핫플레이스', 'MZ세대', '카페거리'],
@@ -999,7 +971,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 350000,
     exposureInfo: '20초 (1일 100회)',
     rating: 4.5,
     tags: ['쇼핑몰', '지역중심', '대형마트'],
@@ -1025,7 +996,6 @@ const seedMedia = (): Media[] => [
       resolution: 'FHD',
       format: 'LCD',
     },
-    impressions: 250000,
     exposureInfo: '15초 (1일 80회)',
     rating: 4.3,
     tags: ['도심', '비즈니스', '환승역'],
@@ -1050,7 +1020,6 @@ const seedMedia = (): Media[] => [
       height: 0.8,
       format: '디지털 디스플레이',
     },
-    impressions: 45000,
     exposureInfo: '상시 노출',
     rating: 4.0,
     tags: ['아파트', '고급주거', '패밀리'],
@@ -1076,7 +1045,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LCD',
     },
-    impressions: 320000,
     exposureInfo: '20초 (1일 100회)',
     rating: 4.6,
     tags: ['IT중심', '스타트업', '테크기업'],
@@ -1101,7 +1069,6 @@ const seedMedia = (): Media[] => [
       height: 6,
       format: '옥외광고',
     },
-    impressions: 420000,
     exposureInfo: '20초 (1일 90회)',
     rating: 4.4,
     tags: ['대학가', '젊은층', '먹자골목'],
@@ -1126,7 +1093,6 @@ const seedMedia = (): Media[] => [
       height: 1.5,
       format: '디지털 사이니지',
     },
-    impressions: 150000,
     exposureInfo: '15초 (1일 60회)',
     rating: 4.1,
     tags: ['주거밀집', '교육중심', '가족단위'],
@@ -1152,7 +1118,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 380000,
     exposureInfo: '25초 (1일 100회)',
     rating: 4.7,
     tags: ['패션거리', '트렌드', '럭셔리'],
@@ -1177,7 +1142,6 @@ const seedMedia = (): Media[] => [
       height: 0.8,
       format: '디지털 디스플레이',
     },
-    impressions: 55000,
     exposureInfo: '상시 노출',
     rating: 4.2,
     tags: ['대단지', '교육특구', '프리미엄'],
@@ -1203,7 +1167,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 520000,
     exposureInfo: '30초 (1일 120회)',
     rating: 4.8,
     tags: ['공항', '비즈니스', '고소득층'],
@@ -1229,7 +1192,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 420000,
     exposureInfo: '30초 (1일 100회)',
     rating: 4.9,
     tags: ['명품', '럭셔리', 'VIP'],
@@ -1255,7 +1217,6 @@ const seedMedia = (): Media[] => [
       resolution: 'FHD',
       format: 'LCD',
     },
-    impressions: 340000,
     exposureInfo: '20초 (1일 100회)',
     rating: 4.5,
     tags: ['환승역', '대형역사', '유동인구'],
@@ -1281,7 +1242,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 390000,
     exposureInfo: '25초 (1일 110회)',
     rating: 4.6,
     tags: ['오피스', 'IT기업', '스타트업'],
@@ -1306,7 +1266,6 @@ const seedMedia = (): Media[] => [
       height: 5,
       format: '옥외광고',
     },
-    impressions: 220000,
     exposureInfo: '20초 (1일 80회)',
     rating: 4.0,
     tags: ['다문화', '지역상권', '먹거리'],
@@ -1332,7 +1291,6 @@ const seedMedia = (): Media[] => [
       resolution: 'FHD',
       format: 'LCD',
     },
-    impressions: 310000,
     exposureInfo: '20초 (1일 90회)',
     rating: 4.4,
     tags: ['쇼핑몰연결', '비즈니스', '컨벤션'],
@@ -1357,7 +1315,6 @@ const seedMedia = (): Media[] => [
       height: 8,
       format: '옥외광고',
     },
-    impressions: 410000,
     exposureInfo: '25초 (1일 100회)',
     rating: 4.5,
     tags: ['대학가', '백화점', '젊은층'],
@@ -1383,7 +1340,6 @@ const seedMedia = (): Media[] => [
       resolution: '8K',
       format: 'LED',
     },
-    impressions: 480000,
     exposureInfo: '30초 (1일 120회)',
     rating: 4.9,
     tags: ['백화점', '명품관', '부유층'],
@@ -1410,7 +1366,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 420000,
     exposureInfo: '20초 (1일 150회)',
     rating: 4.6,
     tags: ['대학가', '젊은층', '유동인구'],
@@ -1436,7 +1391,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 350000,
     exposureInfo: '15초 (1일 120회)',
     rating: 4.4,
     tags: ['외국인', '관광지', '음식점'],
@@ -1462,7 +1416,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 380000,
     exposureInfo: '20초 (1일 130회)',
     rating: 4.7,
     tags: ['트렌디', '카페', 'MZ세대'],
@@ -1488,7 +1441,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 450000,
     exposureInfo: '25초 (1일 110회)',
     rating: 4.5,
     tags: ['비즈니스', '오피스', '공공기관'],
@@ -1514,7 +1466,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 400000,
     exposureInfo: '20초 (1일 100회)',
     rating: 4.3,
     tags: ['전통시장', '관광지', '역사지구'],
@@ -1540,7 +1491,6 @@ const seedMedia = (): Media[] => [
       resolution: '8K',
       format: 'LED',
     },
-    impressions: 520000,
     exposureInfo: '30초 (1일 140회)',
     rating: 4.8,
     tags: ['패션', '디자인', '문화행사'],
@@ -1566,7 +1516,6 @@ const seedMedia = (): Media[] => [
       resolution: '8K',
       format: 'LED',
     },
-    impressions: 550000,
     exposureInfo: '30초 (1일 150회)',
     rating: 4.9,
     tags: ['교통허브', '여행객', '비즈니스'],
@@ -1592,7 +1541,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 320000,
     exposureInfo: '15초 (1일 90회)',
     rating: 4.2,
     tags: ['주거지역', '백화점', '가족'],
@@ -1618,7 +1566,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 340000,
     exposureInfo: '20초 (1일 100회)',
     rating: 4.3,
     tags: ['주거지역', '백화점', '학원가'],
@@ -1644,7 +1591,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 280000,
     exposureInfo: '15초 (1일 80회)',
     rating: 4.1,
     tags: ['쇼핑거리', '음식점', '유흥가'],
@@ -1670,7 +1616,6 @@ const seedMedia = (): Media[] => [
       resolution: '2K',
       format: 'LED',
     },
-    impressions: 250000,
     exposureInfo: '15초 (1일 70회)',
     rating: 4.0,
     tags: ['버스터미널', '환승역', '유동인구'],
@@ -1696,7 +1641,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 300000,
     exposureInfo: '20초 (1일 90회)',
     rating: 4.2,
     tags: ['백화점', 'KTX역', '상업지구'],
@@ -1722,7 +1666,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 380000,
     exposureInfo: '20초 (1일 110회)',
     rating: 4.5,
     tags: ['백화점', '오피스', '주거지역'],
@@ -1748,7 +1691,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 420000,
     exposureInfo: '25초 (1일 120회)',
     rating: 4.6,
     tags: ['IT기업', '스타트업', '테크노밸리'],
@@ -1774,7 +1716,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 310000,
     exposureInfo: '15초 (1일 90회)',
     rating: 4.3,
     tags: ['쇼핑거리', '음식점', '젊은층'],
@@ -1800,7 +1741,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 360000,
     exposureInfo: '20초 (1일 100회)',
     rating: 4.4,
     tags: ['국제도시', '공원', '주거지역'],
@@ -1826,7 +1766,6 @@ const seedMedia = (): Media[] => [
       resolution: '2K',
       format: 'LED',
     },
-    impressions: 270000,
     exposureInfo: '15초 (1일 80회)',
     rating: 4.0,
     tags: ['지하상가', '쇼핑', '유동인구'],
@@ -1852,7 +1791,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 250000,
     exposureInfo: '15초 (1일 70회)',
     rating: 4.1,
     tags: ['KTX역', '상업지구', '교통허브'],
@@ -1878,7 +1816,6 @@ const seedMedia = (): Media[] => [
       resolution: '4K',
       format: 'LED',
     },
-    impressions: 230000,
     exposureInfo: '15초 (1일 60회)',
     rating: 4.0,
     tags: ['쇼핑거리', '젊은층', '유흥가'],
@@ -1961,74 +1898,6 @@ const seedAdmins = (): Admin[] => [
   },
 ]
 
-// 관리자 매체 카테고리 시드 데이터
-const seedAdminMediaCategories = (): AdminMediaCategory[] => [
-  {
-    id: 'cat-1',
-    name: '공항 광고',
-    code: 'airport',
-    description: '공항 내부 및 주변 광고 매체',
-    basePrice: 5000000,
-    priceMultiplier: 1.5,
-    isActive: true,
-    sortOrder: 1,
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z',
-    createdBy: 'admin-1',
-  },
-  {
-    id: 'cat-2',
-    name: '지하철 광고',
-    code: 'subway',
-    description: '지하철 역사 및 전동차 광고',
-    basePrice: 2000000,
-    priceMultiplier: 1.0,
-    isActive: true,
-    sortOrder: 2,
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z',
-    createdBy: 'admin-1',
-  },
-  {
-    id: 'cat-3',
-    name: '버스 정류장',
-    code: 'busStop',
-    description: '버스 정류장 쉘터 광고',
-    basePrice: 1000000,
-    priceMultiplier: 0.8,
-    isActive: true,
-    sortOrder: 3,
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z',
-    createdBy: 'admin-1',
-  },
-  {
-    id: 'cat-4',
-    name: '건물 전광판',
-    code: 'billboard',
-    description: '대형 건물 외벽 전광판',
-    basePrice: 3000000,
-    priceMultiplier: 1.2,
-    isActive: true,
-    sortOrder: 4,
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z',
-    createdBy: 'admin-1',
-  },
-  {
-    id: 'cat-5',
-    name: '아파트 엘리베이터',
-    code: 'apartment',
-    description: '아파트 엘리베이터 내 광고',
-    basePrice: 800000,
-    priceMultiplier: 0.6,
-    isActive: true,
-    sortOrder: 5,
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z',
-    createdBy: 'admin-1',
-  },
-]
 
 // 문의 시드 데이터
 const seedInquiries = (): Inquiry[] => [
@@ -2435,7 +2304,6 @@ export const db = globalForDb.__db ??= {
   aiCampaignReports: [],
   mediaTypes: seedMediaTypes(),
   locations: seedLocations(),
-  adminMediaCategories: seedAdminMediaCategories(),
   inquiries: seedInquiries(),
   activityLogs: seedActivityLogs(),
 }
@@ -2521,7 +2389,6 @@ export function resetMockData(): void {
   db.aiCampaignReports = []
   db.mediaTypes = seedMediaTypes()
   db.locations = seedLocations()
-  db.adminMediaCategories = seedAdminMediaCategories()
   db.inquiries = seedInquiries()
   db.activityLogs = seedActivityLogs()
 }

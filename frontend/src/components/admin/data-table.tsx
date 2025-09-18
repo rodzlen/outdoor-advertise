@@ -331,7 +331,11 @@ export function DataTable<T extends Record<string, any>>({
                     style={{ width: column.width }}
                     onClick={() => column.sortable !== false && handleSort(String(column.key))}
                   >
-                    <div className="flex items-center">
+                    <div className={cn(
+                      "flex items-center",
+                      column.align === 'center' && 'justify-center',
+                      column.align === 'right' && 'justify-end'
+                    )}>
                       {column.label}
                       {column.sortable !== false && getSortIcon(String(column.key))}
                     </div>

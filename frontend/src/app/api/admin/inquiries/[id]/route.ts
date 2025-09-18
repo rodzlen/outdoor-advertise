@@ -3,9 +3,10 @@ import { getInquiryById, updateInquiry } from '@/lib/server/mockDb'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const inquiry = await getInquiryById(params.id)
+  const { id } = await params
+  const inquiry = await getInquiryById(id)
 
   if (!inquiry) {
     return NextResponse.json(
@@ -19,11 +20,12 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const updates = await request.json()
-    const updatedInquiry = await updateInquiry(params.id, updates)
+    const updatedInquiry = await updateInquiry(id, updates)
 
     if (!updatedInquiry) {
       return NextResponse.json(

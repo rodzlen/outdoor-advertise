@@ -42,7 +42,6 @@ interface Media {
     resolution?: string
     format?: string
   }
-  impressions?: number
   exposureInfo?: string
   rating?: number
   tags?: string[]

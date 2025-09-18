@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useState, useEffect, use } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -34,8 +34,8 @@ import type { Inquiry } from '@/lib/server/mockDb'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
 
-export default function InquiryDetailPage() {
-  const params = useParams()
+export default function InquiryDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params)
   const router = useRouter()
   const { toast } = useToast()
   const [inquiry, setInquiry] = useState<Inquiry | null>(null)
@@ -48,12 +48,12 @@ export default function InquiryDetailPage() {
 
   useEffect(() => {
     fetchInquiry()
-  }, [params.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [resolvedParams.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchInquiry = async () => {
     try {
       setLoading(true)
-      const response = await fetch(`/api/admin/inquiries/${params.id}`)
+      const response = await fetch(`/api/admin/inquiries/${resolvedParams.id}`)
       if (!response.ok) {
         throw new Error('문의를 불러오는데 실패했습니다')
       }
@@ -78,7 +78,7 @@ export default function InquiryDetailPage() {
   const handleUpdateInquiry = async () => {
     try {
       setUpdating(true)
-      const response = await fetch(`/api/admin/inquiries/${params.id}`, {
+      const response = await fetch(`/api/admin/inquiries/${resolvedParams.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

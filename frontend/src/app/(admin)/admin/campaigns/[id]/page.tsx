@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useState, use } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -98,7 +98,7 @@ const mockCampaign = {
     {
       id: '5',
       name: '선릉역 오피스 빌딩',
-      type: 'digital',
+      category: 'billboard',
       price: 12000000,
       duration: '1개월',
     },
@@ -113,8 +113,8 @@ const mockCampaign = {
   ],
 }
 
-export default function CampaignDetailPage() {
-  const params = useParams()
+export default function CampaignDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params)
   const router = useRouter()
   const [feedback, setFeedback] = useState('')
   const [isApproving, setIsApproving] = useState(false)
@@ -261,7 +261,7 @@ export default function CampaignDetailPage() {
               </AlertDialog>
             </>
           )}
-          <Link href={`/admin/campaigns/${params.id}/edit`}>
+          <Link href={`/admin/campaigns/${resolvedParams.id}/edit`}>
             <Button variant="outline">
               <Edit className="h-4 w-4 mr-2" />
               수정

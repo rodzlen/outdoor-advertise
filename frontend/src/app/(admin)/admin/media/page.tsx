@@ -39,7 +39,6 @@ interface Media {
   priceUnit: 'day' | 'week' | 'month'
   availability: 'available' | 'booked' | 'maintenance'
   status?: 'active' | 'inactive'
-  impressions?: number
   imageUrl?: string
   rating?: number
   specifications?: {

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -22,7 +22,6 @@ import { ArrowLeft, Save } from 'lucide-react'
 const mediaSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
   category: z.enum(['billboard', 'subway', 'busStop', 'apartment']),
-  categoryId: z.string().min(1, '카테고리를 선택해주세요'),
   location: z.object({
     address: z.string().min(1, '주소를 입력해주세요'),
     district: z.string().optional(),
@@ -32,14 +31,12 @@ const mediaSchema = z.object({
   }),
   price: z.number().min(0, '가격을 입력해주세요'),
   priceUnit: z.enum(['day', 'week', 'month']),
-  availability: z.enum(['available', 'booked', 'maintenance']),
   specifications: z.object({
     width: z.number().optional(),
     height: z.number().optional(),
     resolution: z.string().optional(),
     format: z.string().optional(),
   }),
-  impressions: z.number().optional(),
   exposureInfo: z.string().optional(),
   description: z.string().optional(),
   detailInfo: z.string().optional(),
@@ -48,19 +45,11 @@ const mediaSchema = z.object({
 
 type MediaFormData = z.infer<typeof mediaSchema>
 
-interface MediaCategory {
-  id: string
-  name: string
-  code: string
-  priceMultiplier: number
-  isActive: boolean
-}
 
 export default function MediaCreatePage() {
   const router = useRouter()
   const { addNotification } = useNotification()
   const [loading, setLoading] = useState(false)
-  const [categories, setCategories] = useState<MediaCategory[]>([])
   const [imageFiles, setImageFiles] = useState<File[]>([])
 
   const {
@@ -74,27 +63,11 @@ export default function MediaCreatePage() {
     defaultValues: {
       category: 'billboard',
       priceUnit: 'month',
-      availability: 'available',
       location: {},
       specifications: {},
     },
   })
 
-  useEffect(() => {
-    fetchCategories()
-  }, [])
-
-  const fetchCategories = async () => {
-    try {
-      const response = await fetch('/api/admin/media-categories')
-      if (response.ok) {
-        const data = await response.json()
-        setCategories(data.data || [])
-      }
-    } catch (error) {
-      console.error('Failed to fetch categories:', error)
-    }
-  }
 
   const onSubmit = async (data: MediaFormData) => {
     try {
@@ -113,6 +86,7 @@ export default function MediaCreatePage() {
           imageUrl: imageUrls[0],
           images: imageUrls,
           status: 'active',
+          availability: 'available',
         }),
       })
 
@@ -172,51 +146,19 @@ export default function MediaCreatePage() {
                 error={errors.name?.message}
               />
 
-              <div className="grid grid-cols-2 gap-4">
-                <SelectField
-                  label="매체 타입"
-                  name="category"
-                  required
-                  options={[
-                    { value: 'billboard', label: '전광판' },
-                    { value: 'subway', label: '지하철' },
-                    { value: 'busStop', label: '버스정류장' },
-                    { value: 'apartment', label: '아파트' },
-                  ]}
-                  value={watch('category')}
-                  onChange={(value) => setValue('category', value as any)}
-                  error={errors.category?.message}
-                />
-
-                <SelectField
-                  label="카테고리"
-                  name="categoryId"
-                  required
-                  options={categories
-                    .filter(cat => cat.isActive)
-                    .map(cat => ({
-                      value: cat.id,
-                      label: cat.name,
-                    }))}
-                  placeholder="카테고리 선택"
-                  value={watch('categoryId')}
-                  onChange={(value) => setValue('categoryId', value)}
-                  error={errors.categoryId?.message}
-                />
-              </div>
-
               <SelectField
-                label="이용 가능 상태"
-                name="availability"
+                label="카테고리"
+                name="category"
                 required
                 options={[
-                  { value: 'available', label: '이용 가능' },
-                  { value: 'booked', label: '예약됨' },
-                  { value: 'maintenance', label: '점검중' },
+                  { value: 'billboard', label: '전광판' },
+                  { value: 'subway', label: '지하철' },
+                  { value: 'busStop', label: '버스정류장' },
+                  { value: 'apartment', label: '아파트' },
                 ]}
-                value={watch('availability')}
-                onChange={(value) => setValue('availability', value as any)}
-                error={errors.availability?.message}
+                value={watch('category')}
+                onChange={(value) => setValue('category', value as any)}
+                error={errors.category?.message}
               />
             </FormGroup>
           </FormSection>
@@ -291,16 +233,6 @@ export default function MediaCreatePage() {
                   error={errors.priceUnit?.message}
                 />
               </div>
-
-              <TextField
-                label="예상 노출 수"
-                name="impressions"
-                type="number"
-                placeholder="예: 10000"
-                value={watch('impressions')?.toString()}
-                onChange={(value) => setValue('impressions', Number(value))}
-                hint="일일 예상 노출 수를 입력하세요"
-              />
 
               <TextField
                 label="노출 정보"

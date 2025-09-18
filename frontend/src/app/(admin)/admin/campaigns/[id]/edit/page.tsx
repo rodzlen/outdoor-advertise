@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useState, use } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -47,8 +47,8 @@ const mockCampaign = {
   },
 }
 
-export default function CampaignEditPage() {
-  const params = useParams()
+export default function CampaignEditPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params)
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -88,18 +88,18 @@ export default function CampaignEditPage() {
     await new Promise(resolve => setTimeout(resolve, 1000))
 
     setIsSubmitting(false)
-    router.push(`/admin/campaigns/${params.id}`)
+    router.push(`/admin/campaigns/${resolvedParams.id}`)
   }
 
   const handleCancel = () => {
-    router.push(`/admin/campaigns/${params.id}`)
+    router.push(`/admin/campaigns/${resolvedParams.id}`)
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href={`/admin/campaigns/${params.id}`}>
+          <Link href={`/admin/campaigns/${resolvedParams.id}`}>
             <Button variant="ghost" size="sm">
               <ArrowLeft className="h-4 w-4 mr-2" />
               상세로 돌아가기
