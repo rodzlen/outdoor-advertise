@@ -38,8 +38,7 @@ export default function MediaBookmarkClient() {
     const mediaObject = {
       id: media.id,
       name: media.name,
-      type: 'digital' as const,
-      category: media.category as MediaCategory | undefined,
+      category: media.category as MediaCategory,
       location: {
         lat: 0,
         lng: 0,

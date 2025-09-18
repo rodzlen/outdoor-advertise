@@ -104,8 +104,8 @@ export function BudgetInput({
 
   // 버튼 스타일
   const buttonBaseStyle = cn(
-    'w-[75px] h-[60px] rounded-full border transition-all',
-    'flex items-center justify-center gap-2.5',
+    'w-16 h-12 sm:w-[70px] sm:h-14 md:w-[75px] md:h-[60px] rounded-full border transition-all',
+    'flex items-center justify-center gap-1 sm:gap-2 md:gap-2.5',
     'bg-white hover:shadow-md'
   )
 
@@ -122,17 +122,17 @@ export function BudgetInput({
 
   return (
     <div className={cn('flex flex-col items-center', className)}>
-      <div className="flex items-center gap-6">
+      <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
       {/* 감소 버튼 그룹 */}
-      <div className="flex gap-3">
+      <div className="flex gap-2 sm:gap-3">
         <button
           onClick={() => onChange(formatter.decrementByBillion())}
           disabled={!formatter.canDecrease(100000000)}
           className={decreaseButtonStyle}
           aria-label="1억 감소"
         >
-          <Minus className="w-6 h-6 text-[#111111]" />
-          <span className="text-[16px] text-[#111111] font-normal">1억</span>
+          <Minus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-[#111111]" />
+          <span className="text-sm sm:text-[15px] md:text-base text-[#111111] font-normal">1억</span>
         </button>
         <button
           onClick={() => onChange(formatter.decrementByTenMillion())}
@@ -140,18 +140,18 @@ export function BudgetInput({
           className={decreaseButtonStyle}
           aria-label="1천만 감소"
         >
-          <Minus className="w-6 h-6 text-[#111111]" />
-          <span className="text-[16px] text-[#111111] font-normal">1천</span>
+          <Minus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-[#111111]" />
+          <span className="text-sm sm:text-[15px] md:text-base text-[#111111] font-normal">1천</span>
         </button>
       </div>
 
       {/* 중앙 예산 표시 박스 */}
       <div
         className={cn(
-          'relative px-10 py-5 border-[1.5px] border-[#111111] rounded-xl',
+          'relative px-6 sm:px-8 md:px-10 py-4 sm:py-5 border-[1.5px] border-[#111111] rounded-xl',
           'bg-white cursor-pointer transition-all',
           'hover:shadow-md',
-          'min-w-[280px]'
+          'min-w-[240px] sm:min-w-[260px] md:min-w-[280px]'
         )}
         onClick={() => !isEditing && handleStartEdit('direct')}
       >
@@ -166,13 +166,13 @@ export function BudgetInput({
               onKeyDown={handleKeyDown}
               className={cn(
                 'text-center outline-none bg-transparent',
-                editingUnit === 'direct' ? 'text-[28px] font-semibold' :
-                editingUnit === 'billions' ? 'text-[32px] font-semibold' : 'text-[28px] font-light',
-                editingUnit === 'direct' ? 'w-32' : 'w-16'
+                editingUnit === 'direct' ? 'text-xl sm:text-2xl md:text-[28px] font-semibold' :
+                editingUnit === 'billions' ? 'text-2xl sm:text-3xl md:text-[32px] font-semibold' : 'text-xl sm:text-2xl md:text-[28px] font-light',
+                editingUnit === 'direct' ? 'w-24 sm:w-28 md:w-32' : 'w-12 sm:w-14 md:w-16'
               )}
               autoFocus
             />
-            <span className="text-[28px] font-light text-gray-600">
+            <span className="text-xl sm:text-2xl md:text-[28px] font-light text-gray-600">
               {editingUnit === 'direct' ? '천만 원' : editingUnit === 'billions' ? '억 원' : '천만 원'}
             </span>
             {editingUnit === 'direct' && inputValue && (
@@ -190,7 +190,7 @@ export function BudgetInput({
               {formatter.units.billions > 0 && (
                 <>
                   <span
-                    className="text-[32px] font-semibold cursor-pointer hover:text-blue-600 transition-colors"
+                    className="text-2xl sm:text-3xl md:text-[32px] font-semibold cursor-pointer hover:text-blue-600 transition-colors"
                     onClick={(e) => {
                       e.stopPropagation()
                       handleStartEdit('billions')
@@ -198,16 +198,16 @@ export function BudgetInput({
                   >
                     {formatter.units.billions}
                   </span>
-                  <span className="text-[28px] font-light text-gray-600">억</span>
+                  <span className="text-xl sm:text-2xl md:text-[28px] font-light text-gray-600">억</span>
                 </>
               )}
 
               {/* 천만 단위 */}
               {formatter.units.tenMillions > 0 && (
                 <>
-                  {formatter.units.billions > 0 && <span className="text-[28px] font-light mx-1"></span>}
+                  {formatter.units.billions > 0 && <span className="text-xl sm:text-2xl md:text-[28px] font-light mx-1"></span>}
                   <span
-                    className="text-[32px] font-semibold cursor-pointer hover:text-blue-600 transition-colors"
+                    className="text-2xl sm:text-3xl md:text-[32px] font-semibold cursor-pointer hover:text-blue-600 transition-colors"
                     onClick={(e) => {
                       e.stopPropagation()
                       handleStartEdit('tenMillions')
@@ -215,12 +215,12 @@ export function BudgetInput({
                   >
                     {formatter.units.tenMillions}
                   </span>
-                  <span className="text-[28px] font-light text-gray-600">천만</span>
+                  <span className="text-xl sm:text-2xl md:text-[28px] font-light text-gray-600">천만</span>
                 </>
               )}
 
               {/* 원 단위 */}
-              <span className="text-[28px] font-light text-gray-600 ml-1">원</span>
+              <span className="text-xl sm:text-2xl md:text-[28px] font-light text-gray-600 ml-1">원</span>
             </div>
 
             {/* 클릭 가이드 (선택적) */}
@@ -241,7 +241,7 @@ export function BudgetInput({
       </div>
 
       {/* 증가 버튼 그룹 */}
-      <div className="flex gap-3">
+      <div className="flex gap-2 sm:gap-3">
         <button
           onClick={() => onChange(formatter.incrementByTenMillion())}
           disabled={value >= maxValue || value + 10000000 > maxValue}
@@ -251,8 +251,8 @@ export function BudgetInput({
           )}
           aria-label="1천만 증가"
         >
-          <Plus className="w-6 h-6 text-[#111111]" />
-          <span className="text-[16px] text-[#111111] font-normal">1천</span>
+          <Plus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-[#111111]" />
+          <span className="text-sm sm:text-[15px] md:text-base text-[#111111] font-normal">1천</span>
         </button>
         <button
           onClick={() => onChange(formatter.incrementByBillion())}
@@ -263,8 +263,8 @@ export function BudgetInput({
           )}
           aria-label="1억 증가"
         >
-          <Plus className="w-6 h-6 text-[#111111]" />
-          <span className="text-[16px] text-[#111111] font-normal">1억</span>
+          <Plus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-[#111111]" />
+          <span className="text-sm sm:text-[15px] md:text-base text-[#111111] font-normal">1억</span>
         </button>
       </div>
     </div>

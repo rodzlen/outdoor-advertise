@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { NaverMapScript } from './naver-map-script'
+import { DEFAULT_LOCATIONS, MAP_DEFAULTS } from '@/lib/constants/location'
 
 export interface MapMarker {
   id: string
@@ -30,8 +31,8 @@ interface NaverMapProps {
 export function NaverMap({
   width = '100%',
   height = '400px',
-  center = { lat: 37.498, lng: 127.028 }, // 강남역 기본 좌표
-  zoom = 13,
+  center = DEFAULT_LOCATIONS.GANGNAM_STATION,
+  zoom = MAP_DEFAULTS.LIST_ZOOM,
   markers = [],
   onMarkerClick,
   className = '',

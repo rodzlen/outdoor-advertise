@@ -12,11 +12,13 @@ import { ErrorState } from '@/components/ui/error-state'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { CampaignFeatures, MediaCategory } from '@/features/campaign/types'
 import type { Media, AICampaignReport } from '@/lib/server/mockDb'
+import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
+import { parseKoreanPrice } from '@/lib/utils/price'
 
 interface CampaignWithMedias {
   id: string
   name: string
-  status: 'planning' | 'inquiring' | 'active' | 'completed'
+  status: 'planning' | 'inquiring' | 'in_progress' | 'completed'
   budget?: number
   medias: Array<{
     id: string
@@ -88,16 +90,15 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     const mediaData: Media[] = campaign.medias.map(m => ({
       id: m.id,
       name: m.name,
-      type: 'digital' as const,
-      category: m.type,
+      category: m.type as MediaCategory,
       location: {
-        lat: m.lat || 37.5665,
-        lng: m.lng || 126.9780,
+        lat: m.lat || DEFAULT_LOCATIONS.SEOUL_CENTER.lat,
+        lng: m.lng || DEFAULT_LOCATIONS.SEOUL_CENTER.lng,
         address: '',
         district: '',
         city: '서울'
       },
-      price: parseInt(m.monthlyPrice.replace(/[^0-9]/g, '')) * 10000,
+      price: parseKoreanPrice(m.monthlyPrice),
       priceUnit: 'month' as const,
       availability: 'available' as const,
       imageUrl: m.imageUrl,
@@ -146,7 +147,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           return 'border-[#E5E5EC] text-[#555555]'
         case 'inquiring':
           return 'border-orange-400 text-orange-600'
-        case 'active':
+        case 'in_progress':
           return 'border-green-500 text-green-600'
         case 'completed':
           return 'border-gray-400 text-gray-500'
@@ -161,7 +162,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           return '계획 중'
         case 'inquiring':
           return '문의 중'
-        case 'active':
+        case 'in_progress':
           return '진행 중'
         case 'completed':
           return '종료'
@@ -256,7 +257,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar report={report!} />
+        <FloatingActionBar report={report!} isRegularCampaign={true} />
       </CampaignLayout.Actions>
     </CampaignLayout>
   )
