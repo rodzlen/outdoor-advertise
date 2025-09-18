@@ -67,9 +67,10 @@ interface SignupModalProps {
   isOpen: boolean
   onClose: () => void
   onSwitchToLogin: () => void
+  onSuccess?: () => void
 }
 
-export default function SignupModal({ isOpen, onClose, onSwitchToLogin }: SignupModalProps) {
+export default function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: SignupModalProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -137,8 +138,18 @@ export default function SignupModal({ isOpen, onClose, onSwitchToLogin }: Signup
       if (response.ok) {
         // 회원가입 성공
         console.log('회원가입 성공:', responseData)
-        onClose()
-        onSwitchToLogin()
+
+        // localStorage에 인증 정보 저장
+        localStorage.setItem('isAuthenticated', 'true')
+        localStorage.setItem('userName', data.company)
+
+        // onSuccess 콜백 호출 (있는 경우)
+        if (onSuccess) {
+          onSuccess()
+        } else {
+          onClose()
+          onSwitchToLogin()
+        }
       } else {
         // 회원가입 실패
         setServerError(responseData.error || '회원가입에 실패했습니다.')

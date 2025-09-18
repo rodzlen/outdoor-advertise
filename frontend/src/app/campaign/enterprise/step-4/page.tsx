@@ -1,15 +1,30 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { WizardHeader } from '@/components/campaign/enterprise/wizard-header'
 import { WizardNavigation } from '@/components/campaign/enterprise/wizard-navigation'
 import { AiPromptInput } from '@/components/campaign/enterprise/steps/ai-prompt-input'
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
+import LoginModal from '@/components/auth/login-modal'
+import SignupModal from '@/components/auth/signup-modal'
 
-type FormData = {
-  aiPrompt: string
-}
+// Zod 스키마 정의
+const aiPromptSchema = z.object({
+  aiPrompt: z
+    .string()
+    .min(1, 'AI 프롬프트를 입력해주세요')
+    .refine(val => val.trim().length >= 10, {
+      message: '최소 10자 이상 입력해주세요'
+    })
+    .refine(val => val.length <= 500, {
+      message: '최대 500자까지 입력 가능합니다'
+    })
+})
+
+type FormData = z.infer<typeof aiPromptSchema>
 
 export default function Step4Page() {
   const {
@@ -20,7 +35,8 @@ export default function Step4Page() {
     currentCampaign
   } = useEnterpriseCampaignWizardStore()
 
-  const { control, setValue, watch } = useForm<FormData>({
+  const { control, setValue, watch, formState: { errors, isValid } } = useForm<FormData>({
+    resolver: zodResolver(aiPromptSchema),
     defaultValues: {
       aiPrompt: aiPrompt || ''
     },
@@ -28,10 +44,20 @@ export default function Step4Page() {
   })
 
   const watchedAiPrompt = watch('aiPrompt')
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
+  const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
 
-  // 페이지 마운트 시 currentStep을 4로 설정
+  // 페이지 마운트 시 currentStep을 4로 설정 및 인증 상태 확인
   useEffect(() => {
     setCurrentStep(4)
+
+    // localStorage에서 인증 상태 확인
+    const checkAuth = () => {
+      const authStatus = localStorage.getItem('isAuthenticated')
+      setIsAuthenticated(authStatus === 'true')
+    }
+    checkAuth()
   }, [setCurrentStep])
 
   // Store와 form 동기화 - watchedAiPrompt가 변경될 때만
@@ -50,16 +76,18 @@ export default function Step4Page() {
 
   // AI 프롬프트 유효성에 따라 step 완료 상태 설정
   useEffect(() => {
-    if (watchedAiPrompt && watchedAiPrompt.trim().length >= 10) {
-      setStepCompleted(4, true)
-    } else {
-      setStepCompleted(4, false)
-    }
-  }, [watchedAiPrompt, setStepCompleted])
+    setStepCompleted(4, isValid)
+  }, [isValid, setStepCompleted])
 
   const handleSubmit = async () => {
+    // 로그인 상태 체크
+    if (!isAuthenticated) {
+      // 로그인 모달 표시
+      setIsLoginModalOpen(true)
+      return
+    }
+
     // 모든 위자드 데이터를 수집하여 AI 리포트 페이지로 전달
-    // TODO: 실제 구현 시 로그인 체크 추가
     console.log('Enterprise Campaign Data:', {
       ...currentCampaign,
       aiPrompt: watchedAiPrompt
@@ -67,6 +95,44 @@ export default function Step4Page() {
 
     // AI 리포트 페이지로 이동
     window.location.href = '/campaign/ai-report'
+  }
+
+  // 로그인 성공 시 호출되는 함수
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true)
+    setIsLoginModalOpen(false)
+
+    // 상태 업데이트 후 직접 AI 리포트 페이지로 이동
+    console.log('Enterprise Campaign Data:', {
+      ...currentCampaign,
+      aiPrompt: watchedAiPrompt
+    })
+    window.location.href = '/campaign/ai-report'
+  }
+
+  // 회원가입 성공 시 호출되는 함수
+  const handleSignupSuccess = () => {
+    setIsAuthenticated(true)
+    setIsSignupModalOpen(false)
+
+    // 상태 업데이트 후 직접 AI 리포트 페이지로 이동
+    console.log('Enterprise Campaign Data:', {
+      ...currentCampaign,
+      aiPrompt: watchedAiPrompt
+    })
+    window.location.href = '/campaign/ai-report'
+  }
+
+  // 로그인 모달에서 회원가입으로 전환
+  const handleSwitchToSignup = () => {
+    setIsLoginModalOpen(false)
+    setIsSignupModalOpen(true)
+  }
+
+  // 회원가입 모달에서 로그인으로 전환
+  const handleSwitchToLogin = () => {
+    setIsSignupModalOpen(false)
+    setIsLoginModalOpen(true)
   }
 
   return (
@@ -91,22 +157,11 @@ export default function Step4Page() {
           <Controller
             name="aiPrompt"
             control={control}
-            rules={{
-              required: '광고 목적을 입력해주세요',
-              minLength: {
-                value: 10,
-                message: '최소 10자 이상 입력해주세요'
-              },
-              maxLength: {
-                value: 500,
-                message: '최대 500자까지 입력 가능합니다'
-              }
-            }}
-            render={({ field: { value, onChange }, fieldState: { error } }) => (
+            render={({ field: { value, onChange } }) => (
               <AiPromptInput
                 value={value}
                 onChange={(newValue) => onChange(newValue)}
-                error={error?.message}
+                error={errors.aiPrompt?.message}
               />
             )}
           />
@@ -115,6 +170,22 @@ export default function Step4Page() {
 
       {/* Navigation */}
       <WizardNavigation onSubmit={handleSubmit} />
+
+      {/* Login Modal */}
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSuccess={handleLoginSuccess}
+        onSwitchToSignup={handleSwitchToSignup}
+      />
+
+      {/* Signup Modal */}
+      <SignupModal
+        isOpen={isSignupModalOpen}
+        onClose={() => setIsSignupModalOpen(false)}
+        onSwitchToLogin={handleSwitchToLogin}
+        onSuccess={handleSignupSuccess}
+      />
     </div>
   )
 }

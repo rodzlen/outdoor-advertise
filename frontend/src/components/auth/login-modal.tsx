@@ -35,10 +35,11 @@ type LoginFormData = z.infer<typeof loginSchema>
 interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
-  onSwitchToSignup: () => void
+  onSwitchToSignup?: () => void
+  onSuccess?: () => void
 }
 
-export default function LoginModal({ isOpen, onClose, onSwitchToSignup }: LoginModalProps) {
+export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: LoginModalProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -83,8 +84,17 @@ export default function LoginModal({ isOpen, onClose, onSwitchToSignup }: LoginM
         // 로그인 성공
         console.log('로그인 성공:', responseData.user)
 
-        // 페이지 새로고침하여 인증 상태 업데이트
-        window.location.reload()
+        // localStorage에 인증 정보 저장
+        localStorage.setItem('isAuthenticated', 'true')
+        localStorage.setItem('userName', responseData.user.name)
+
+        // onSuccess 콜백 호출 (있는 경우)
+        if (onSuccess) {
+          onSuccess()
+        } else {
+          // 페이지 새로고침하여 인증 상태 업데이트
+          window.location.reload()
+        }
       } else {
         // 로그인 실패
         setServerError(responseData.error || '로그인에 실패했습니다.')

@@ -38,10 +38,29 @@ export const campaignRepository = {
     const campaign = db.campaigns.find(c => c.id === id)
     if (!campaign) throw new Error('Campaign not found')
 
-    // 캠페인에 매체 정보 추가 (간단한 mock 데이터)
-    const campaignWithMedia = {
-      ...campaign,
-      medias: db.media.slice(0, 3).map(media => ({
+    // selectedMedia가 있으면 실제 선택된 매체 사용, 없으면 mock 데이터
+    let medias = []
+    if (campaign.selectedMedia && campaign.selectedMedia.length > 0) {
+      // 실제로 선택된 매체 사용
+      medias = campaign.selectedMedia.map(selected => {
+        const media = db.media.find(m => m.id === selected.mediaId)
+        if (!media) return null
+        return {
+          id: media.id,
+          name: media.name,
+          type: media.category || 'billboard',
+          imageUrl: media.imageUrl,
+          exposureInfo: media.exposureInfo || '상시 노출',
+          monthlyPrice: `${Math.floor(media.price / 10000)}백만 원/월`,
+          quantity: selected.options?.[0]?.duration || 1,
+          lat: media.location.lat,
+          lng: media.location.lng,
+          addedAt: selected.addedAt
+        }
+      }).filter(Boolean)
+    } else {
+      // selectedMedia가 없으면 기존 mock 데이터 사용
+      medias = db.media.slice(0, 3).map(media => ({
         id: media.id,
         name: media.name,
         type: media.category || 'billboard',
@@ -52,6 +71,11 @@ export const campaignRepository = {
         lat: media.location.lat,
         lng: media.location.lng
       }))
+    }
+
+    const campaignWithMedia = {
+      ...campaign,
+      medias
     }
 
     return { data: campaignWithMedia }

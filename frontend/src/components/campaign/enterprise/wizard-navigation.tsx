@@ -77,7 +77,7 @@ export function WizardNavigation({
             {isSubmitting ? (
               '제출 중...'
             ) : isLastStep ? (
-              '완료'
+              '캠페인 생성'
             ) : (
               '다음'
             )}

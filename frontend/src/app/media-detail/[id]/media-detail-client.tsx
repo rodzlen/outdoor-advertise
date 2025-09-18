@@ -8,6 +8,7 @@ import type { Media, Location } from '@/lib/server/mockDb'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { NaverMap, type MapMarker } from '@/components/naver-map'
 import { ModalVariants } from '@/components/ui/modal/modal-variants'
+import { AddCampaignModal } from './add-campaign-modal'
 
 interface MediaDetailClientProps {
   media: Media & {
@@ -70,9 +71,11 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   const [selectedOption, setSelectedOption] = useState<DeliveryOption | SubwayMediaOption>(
     media.category === 'subway' ? mockSubwayOptions[0] : mockDeliveryOptions[0]
   )
+  const [selectedSubwayOptions, setSelectedSubwayOptions] = useState<SubwayMediaOption[]>([]) // 지하철 다중 선택
   const [duration, setDuration] = useState(1)
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showShareModal, setShowShareModal] = useState(false)
+  const [showCampaignModal, setShowCampaignModal] = useState(false)
 
   // 실제 매체 이미지가 있으면 사용, 없으면 매체 기본 이미지 사용, 그것도 없으면 mock 이미지
   const images = media.images || (media.imageUrl ? [media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl] : mockImages)
@@ -96,7 +99,10 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
     return price.toLocaleString()
   }
 
-  const totalPrice = selectedOption.price * duration
+  // 총 가격 계산 - 지하철은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
+  const totalPrice = isSubway
+    ? selectedSubwayOptions.reduce((sum, opt) => sum + opt.price, 0) * duration
+    : selectedOption.price * duration
 
   const handlePrevImage = () => {
     setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
@@ -123,15 +129,23 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   }
 
   const handleAddToCampaign = () => {
-    // 캠페인 추가 로직
-    console.log('Adding to campaign:', {
-      mediaId: media.id,
-      optionId: selectedOption.id,
-      duration,
-      totalPrice
+    if (isSubway && selectedSubwayOptions.length === 0) {
+      alert('최소 하나 이상의 매체를 선택해주세요.')
+      return
+    }
+    setShowCampaignModal(true)
+  }
+
+  // 지하철 옵션 토글 함수
+  const toggleSubwayOption = (option: SubwayMediaOption) => {
+    setSelectedSubwayOptions(prev => {
+      const exists = prev.find(o => o.id === option.id)
+      if (exists) {
+        return prev.filter(o => o.id !== option.id)
+      } else {
+        return [...prev, option]
+      }
     })
-    // 성공 토스트 표시
-    // 캠페인 페이지로 이동
   }
 
   // 지도용 마커 데이터
@@ -287,32 +301,57 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
             {/* Delivery Options or Media Selection for Subway */}
             <div className="mb-6 sm:mb-8">
               <h3 className="text-sm sm:text-base text-[#111111] mb-3 sm:mb-4">
-                {isSubway ? '매체 선택' : '송출 방식'}
+                {isSubway ? '매체 선택 (다중 선택 가능)' : '송출 방식'}
               </h3>
               <div className="space-y-3">
-                {currentOptions.map((option: DeliveryOption | SubwayMediaOption) => (
-                  <button
-                    key={option.id}
-                    onClick={() => setSelectedOption(option)}
-                    className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
-                      selectedOption.id === option.id
-                        ? 'bg-white border border-[#111111]'
-                        : 'bg-white border border-[#E5E5EC] hover:bg-[#F7F7FB]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 w-full">
-                      <span className="text-xs sm:text-sm text-[#111111] text-left flex-1">
-                        {isSubway
-                          ? `${option.name} - ${(option as SubwayMediaOption).location}`
-                          : `${option.name} (${(option as DeliveryOption).description})`
-                        }
-                      </span>
-                      <span className="text-xs sm:text-sm text-[#111111] text-right whitespace-nowrap flex-shrink-0">
-                        {formatPrice(option.price)}원/{option.priceUnit === 'month' ? '월' : option.priceUnit === 'week' ? '주' : '일'}
-                      </span>
-                    </div>
-                  </button>
-                ))}
+                {isSubway ? (
+                  // 지하철 다중 선택
+                  subwayOptions.map((option: SubwayMediaOption) => {
+                    const isSelected = selectedSubwayOptions.some(o => o.id === option.id)
+                    return (
+                      <button
+                        key={option.id}
+                        onClick={() => toggleSubwayOption(option)}
+                        className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
+                          isSelected
+                            ? 'bg-white border border-[#111111]'
+                            : 'bg-white border border-[#E5E5EC] hover:bg-[#F7F7FB]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="text-xs sm:text-sm text-[#111111] text-left flex-1">
+                            {option.name} - {option.location}
+                          </span>
+                          <span className="text-xs sm:text-sm text-[#111111] text-right whitespace-nowrap flex-shrink-0">
+                            {formatPrice(option.price)}원/{option.priceUnit === 'month' ? '월' : option.priceUnit === 'week' ? '주' : '일'}
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })
+                ) : (
+                  // 기존 단일 선택 (다른 매체)
+                  deliveryOptions.map((option: DeliveryOption) => (
+                    <button
+                      key={option.id}
+                      onClick={() => setSelectedOption(option)}
+                      className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
+                        selectedOption.id === option.id
+                          ? 'bg-white border border-[#111111]'
+                          : 'bg-white border border-[#E5E5EC] hover:bg-[#F7F7FB]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-xs sm:text-sm text-[#111111] text-left flex-1">
+                          {option.name} ({option.description})
+                        </span>
+                        <span className="text-xs sm:text-sm text-[#111111] text-right whitespace-nowrap flex-shrink-0">
+                          {formatPrice(option.price)}원/{option.priceUnit === 'month' ? '월' : option.priceUnit === 'week' ? '주' : '일'}
+                        </span>
+                      </div>
+                    </button>
+                  ))
+                )}
               </div>
             </div>
 
@@ -418,6 +457,20 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
       <ModalVariants.Share
         open={showShareModal}
         onClose={() => setShowShareModal(false)}
+      />
+
+      {/* Add Campaign Modal */}
+      <AddCampaignModal
+        open={showCampaignModal}
+        onClose={() => setShowCampaignModal(false)}
+        mediaData={{
+          mediaId: media.id,
+          mediaName: media.name,
+          optionIds: isSubway ? selectedSubwayOptions.map(o => o.id) : [selectedOption.id],
+          options: isSubway ? selectedSubwayOptions : [selectedOption],
+          duration,
+          totalPrice
+        }}
       />
     </div>
   )

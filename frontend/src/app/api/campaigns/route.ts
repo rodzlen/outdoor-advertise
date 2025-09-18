@@ -44,7 +44,10 @@ export async function POST(request: NextRequest) {
 
     const campaign = await campaignRepository.create(data)
 
-    return NextResponse.json(campaign, { status: 201 })
+    return NextResponse.json({
+      success: true,
+      data: campaign
+    }, { status: 201 })
   } catch (error) {
     console.error('Failed to create campaign:', error)
     return NextResponse.json(
