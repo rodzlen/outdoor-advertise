@@ -44,6 +44,54 @@ export async function POST(request: NextRequest) {
       path: '/',
     })
 
+    // 관리자 계정인 경우 관리자 세션 설정
+    if (user.type === 'admin') {
+      // 관리자 DB에서 상세 정보 가져오기
+      const admin = db.admins.find((a) => a.email === email)
+
+      if (admin) {
+        // 관리자 세션 토큰 생성
+        const adminSessionToken = `admin_session_${admin.id}_${Date.now()}`
+
+        // 관리자 세션 쿠키 설정
+        cookieStore.set('admin_session', adminSessionToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
+          maxAge: 60 * 60 * 24, // 24시간
+          path: '/',
+        })
+
+        // 마지막 로그인 시간 업데이트
+        admin.lastLoginAt = new Date().toISOString()
+        admin.updatedAt = new Date().toISOString()
+
+        // 활동 로그 추가
+        db.activityLogs.push({
+          id: `log-${Date.now()}`,
+          adminId: admin.id,
+          action: 'login',
+          entity: 'system',
+          createdAt: new Date().toISOString(),
+        })
+
+        // 비밀번호 제외한 정보 반환
+        const { password: _, ...adminWithoutPassword } = admin
+        const { password: __, ...userWithoutPassword } = user
+
+        return NextResponse.json({
+          success: true,
+          user: {
+            ...userWithoutPassword,
+            isAdmin: true,
+            adminInfo: adminWithoutPassword
+          },
+          token: adminSessionToken,
+          redirectTo: '/admin/media'
+        })
+      }
+    }
+
     // 비밀번호 제외한 사용자 정보 반환
     const { password: _, ...userWithoutPassword } = user
 

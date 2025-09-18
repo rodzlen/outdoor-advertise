@@ -9,6 +9,7 @@ import type { MediaCategory, Location } from '@/lib/server/mockDb'
 import type { MediaListResponse } from '@/lib/api/services/mediaService'
 import { NaverMap, type MapMarker } from '@/components/naver-map'
 import { useBookmarks } from '@/hooks/use-bookmarks'
+import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 
 interface MediaListClientProps {
   initialData: MediaListResponse
@@ -88,7 +89,7 @@ export default function MediaListClient({
         lat: mapMarkers.reduce((sum, m) => sum + m.lat, 0) / mapMarkers.length,
         lng: mapMarkers.reduce((sum, m) => sum + m.lng, 0) / mapMarkers.length,
       }
-    : { lat: 37.498, lng: 127.028 } // 기본값: 강남역
+    : DEFAULT_LOCATIONS.GANGNAM_STATION
 
   const handleZoomIn = () => {
     setZoomLevel((prev) => Math.min(prev + 1, 18))

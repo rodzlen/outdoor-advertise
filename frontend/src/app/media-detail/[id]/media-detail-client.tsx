@@ -79,12 +79,12 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
 
   // 실제 매체 이미지가 있으면 사용, 없으면 매체 기본 이미지 사용, 그것도 없으면 mock 이미지
   const images = media.images || (media.imageUrl ? [media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl] : mockImages)
-  const deliveryOptions = media.deliveryOptions || mockDeliveryOptions
-  const subwayOptions = media.mediaOptions || mockSubwayOptions
+  // mockDB에서 받은 데이터를 우선 사용, 없을 경우에만 기본값 사용
+  const deliveryOptions = media.deliveryOptions && media.deliveryOptions.length > 0 ? media.deliveryOptions : mockDeliveryOptions
+  const subwayOptions = media.mediaOptions && media.mediaOptions.length > 0 ? media.mediaOptions : mockSubwayOptions
 
   // 매체 타입에 따른 옵션 선택
   const isSubway = media.category === 'subway'
-  const currentOptions = isSubway ? subwayOptions : deliveryOptions
 
   const formatPrice = (price: number) => {
     if (price >= 100000000) {

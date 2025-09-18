@@ -12,6 +12,8 @@ import { ErrorState } from '@/components/ui/error-state'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { CampaignFeatures, MediaCategory } from '@/features/campaign/types'
 import type { Media, AICampaignReport } from '@/lib/server/mockDb'
+import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
+import { parseKoreanPrice } from '@/lib/utils/price'
 
 interface CampaignWithMedias {
   id: string
@@ -88,16 +90,15 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     const mediaData: Media[] = campaign.medias.map(m => ({
       id: m.id,
       name: m.name,
-      type: 'digital' as const,
-      category: m.type,
+      category: m.type as MediaCategory,
       location: {
-        lat: m.lat || 37.5665,
-        lng: m.lng || 126.9780,
+        lat: m.lat || DEFAULT_LOCATIONS.SEOUL_CENTER.lat,
+        lng: m.lng || DEFAULT_LOCATIONS.SEOUL_CENTER.lng,
         address: '',
         district: '',
         city: '서울'
       },
-      price: parseInt(m.monthlyPrice.replace(/[^0-9]/g, '')) * 10000,
+      price: parseKoreanPrice(m.monthlyPrice),
       priceUnit: 'month' as const,
       availability: 'available' as const,
       imageUrl: m.imageUrl,

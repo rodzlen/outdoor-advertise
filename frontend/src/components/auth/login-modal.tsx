@@ -88,7 +88,13 @@ export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSucces
         localStorage.setItem('isAuthenticated', 'true')
         localStorage.setItem('userName', responseData.user.name)
 
-        // onSuccess 콜백 호출 (있는 경우)
+        // 관리자 계정인 경우 관리자 페이지로 리다이렉트
+        if (responseData.redirectTo === '/admin/media') {
+          window.location.href = '/admin/media'
+          return
+        }
+
+        // 일반 사용자 - onSuccess 콜백 호출 (있는 경우)
         if (onSuccess) {
           onSuccess()
         } else {

@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { NaverMap, type MapMarker } from '@/components/naver-map'
+import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 
 interface MapViewSectionProps {
   report: AICampaignReport
@@ -66,7 +67,7 @@ export function MapViewSection({ report }: MapViewSectionProps) {
         lat: mapMarkers.reduce((sum, m) => sum + m.lat, 0) / mapMarkers.length,
         lng: mapMarkers.reduce((sum, m) => sum + m.lng, 0) / mapMarkers.length,
       }
-    : { lat: 37.498, lng: 127.028 } // 기본값: 강남역
+    : DEFAULT_LOCATIONS.GANGNAM_STATION
 
   const handleZoomIn = () => {
     setZoomLevel((prev) => Math.min(prev + 1, 18))

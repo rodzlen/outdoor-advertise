@@ -28,11 +28,28 @@ export interface Campaign {
   updatedAt: string
 }
 
+// 송출 옵션 인터페이스
+export interface DeliveryOption {
+  id: string
+  name: string
+  description: string
+  price: number
+  priceUnit: 'day' | 'week' | 'month'
+}
+
+// 지하철 매체 옵션 인터페이스
+export interface SubwayMediaOption {
+  id: string
+  name: string  // "B1", "B2", "B3" 등
+  location: string  // "대합실", "승강장", "환승통로" 등
+  price: number
+  priceUnit: 'day' | 'week' | 'month'
+}
+
 export interface Media {
   id: string
   name: string
-  type: 'digital' | 'outdoor' | 'transit' | 'indoor'
-  category?: MediaCategory
+  category: MediaCategory
   location: {
     lat: number
     lng: number
@@ -54,6 +71,13 @@ export interface Media {
   exposureInfo?: string  // e.g., "20초 (1일 100회)"
   rating?: number
   tags?: string[]
+  description?: string  // 매체 설명
+  detailInfo?: string  // 상세 정보
+  images?: string[]  // 이미지 갤러리
+  deliveryOptions?: DeliveryOption[]  // 일반 매체용 송출 옵션
+  mediaOptions?: SubwayMediaOption[]  // 지하철용 매체 옵션
+  createdAt?: string  // 생성일
+  updatedAt?: string  // 수정일
 }
 
 export interface User {
@@ -64,6 +88,75 @@ export interface User {
   company?: string
   phone?: string  // 휴대폰 번호 필드 추가
   type: 'enterprise' | 'local' | 'admin'
+  createdAt: string
+}
+
+// 관리자 타입 정의
+export interface Admin {
+  id: string
+  email: string
+  password: string // 해시 처리 예정
+  name: string
+  role: 'super_admin' | 'admin' | 'manager'
+  permissions?: Permission[]
+  lastLoginAt?: string
+  createdAt: string
+  updatedAt: string
+}
+
+// 권한 타입
+export interface Permission {
+  resource: string
+  actions: ('create' | 'read' | 'update' | 'delete')[]
+}
+
+// 매체 카테고리 타입 (관리자가 관리)
+export interface AdminMediaCategory {
+  id: string
+  name: string           // 표시명 (예: "공항 광고")
+  code: string           // 시스템 코드 (예: "airport")
+  description?: string
+  basePrice?: number     // 기본 가격
+  priceMultiplier: number // 가격 배수 (기본 1.0)
+  isActive: boolean
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+  createdBy: string      // 관리자 ID
+}
+
+// 문의 타입
+export interface Inquiry {
+  id: string
+  userId: string
+  user?: User
+  type: 'reservation' | 'general' | 'price' | 'technical'
+  category: 'media' | 'campaign' | 'account' | 'other'
+  relatedId?: string     // 관련 매체/캠페인 ID
+  relatedType?: 'media' | 'campaign'
+  subject: string
+  message: string
+  attachments?: string[]
+  status: 'pending' | 'processing' | 'completed' | 'cancelled'
+  priority: 'low' | 'medium' | 'high' | 'urgent'
+  assignedTo?: string    // 담당 관리자 ID
+  adminResponse?: string
+  internalNote?: string  // 내부 메모
+  createdAt: string
+  respondedAt?: string
+  completedAt?: string
+}
+
+// 활동 로그 타입
+export interface ActivityLog {
+  id: string
+  adminId: string
+  action: 'create' | 'update' | 'delete' | 'approve' | 'reject' | 'login'
+  entity: 'media' | 'campaign' | 'user' | 'inquiry' | 'system'
+  entityId?: string
+  changes?: Record<string, any>
+  ipAddress?: string
+  userAgent?: string
   createdAt: string
 }
 
@@ -203,11 +296,15 @@ const globalForDb = globalThis as unknown as {
     campaigns: Campaign[]
     media: Media[]
     users: User[]
+    admins: Admin[]
     bookmarks: Bookmark[]
     enterpriseCampaignDrafts: EnterpriseCampaignDraft[]
     aiCampaignReports: AICampaignReport[]
     mediaTypes: MediaType[]
     locations: Location[]
+    adminMediaCategories: AdminMediaCategory[]
+    inquiries: Inquiry[]
+    activityLogs: ActivityLog[]
   }
 }
 
@@ -565,7 +662,6 @@ const seedMedia = (): Media[] => [
   {
     id: '1',
     name: '강남역 대형 전광판',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.498,
@@ -578,6 +674,8 @@ const seedMedia = (): Media[] => [
     priceUnit: 'month',
     availability: 'available',
     imageUrl: '/image/광고예제-1.png',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-15T00:00:00Z',
     specifications: {
       width: 20,
       height: 10,
@@ -588,11 +686,17 @@ const seedMedia = (): Media[] => [
     exposureInfo: '20초 (1일 100회)',
     rating: 4.8,
     tags: ['프리미엄', '대형', '교통요지'],
+    description: '강남역 사거리 교차로에 위치한 초대형 LED 전광판으로, 하루 평균 50만명의 유동인구가 지나가는 서울 최고의 프리미엄 광고 매체입니다.',
+    detailInfo: '화면 크기: 20m × 10m\n해상도: 4K UHD (3840×2160)\n운영 시간: 06:00 - 24:00\n위치: 강남역 2번 출구 앞 교차로',
+    deliveryOptions: [
+      { id: 'd1-1', name: '60초', description: '1일 50회 송출', price: 250000000, priceUnit: 'month' },
+      { id: 'd1-2', name: '30초', description: '1일 80회 송출', price: 180000000, priceUnit: 'month' },
+      { id: 'd1-3', name: '15초', description: '1일 120회 송출', price: 120000000, priceUnit: 'month' },
+    ],
   },
   {
     id: '2',
     name: '홍대입구역 디지털 사이니지',
-    type: 'digital',
     category: 'subway',
     location: {
       lat: 37.557,
@@ -615,11 +719,19 @@ const seedMedia = (): Media[] => [
     exposureInfo: '15초 (1일 80회)',
     rating: 4.5,
     tags: ['젊은층', '유동인구 많음', '문화지역'],
+    description: '홍대의 핵심 지하철역에 위치한 디지털 사이니지로, 2호선, 공항철도, 경의중앙선 환승역으로 하루 30만명 이상의 승객에게 노출됩니다.',
+    detailInfo: '지하철 2호선, 공항철도, 경의중앙선 환승역\n위치별 다양한 매체 옵션 제공\n평일 30만명, 주말 35만명 승강객',
+    mediaOptions: [
+      { id: 's2-1', name: 'B1', location: '대합실 벽면', price: 45000000, priceUnit: 'month' },
+      { id: 's2-2', name: 'B2', location: '승강장 스크린도어', price: 80000000, priceUnit: 'month' },
+      { id: 's2-3', name: 'B3', location: '환승통로 전광판', price: 100000000, priceUnit: 'month' },
+      { id: 's2-4', name: 'B4', location: '에스켈레이터 벽면', price: 55000000, priceUnit: 'month' },
+      { id: 's2-5', name: 'B5', location: '출입구 디지털 사이니지', price: 120000000, priceUnit: 'month' },
+    ],
   },
   {
     id: '3',
     name: '2호선 전동차 내부 광고',
-    type: 'transit',
     category: 'subway',
     location: {
       lat: 37.566,
@@ -644,7 +756,6 @@ const seedMedia = (): Media[] => [
   {
     id: '4',
     name: '코엑스 전광판',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.512,
@@ -667,11 +778,17 @@ const seedMedia = (): Media[] => [
     exposureInfo: '30초 (1일 120회)',
     rating: 4.7,
     tags: ['비즈니스', '컨벤션', '프리미엄'],
+    description: '코엑스 메인 입구에 위치한 대형 전광판으로, 국내외 비즈니스 방문객과 관광객에게 높은 노출을 보장합니다.',
+    detailInfo: '화면 크기: 15m × 8m\n해상도: 4K UHD\n운영 시간: 06:00 - 23:00\n위치: 코엑스 메인 게이트',
+    deliveryOptions: [
+      { id: 'd4-1', name: '45초', description: '1일 60회 송출', price: 200000000, priceUnit: 'month' },
+      { id: 'd4-2', name: '30초', description: '1일 90회 송출', price: 150000000, priceUnit: 'month' },
+      { id: 'd4-3', name: '20초', description: '1일 130회 송출', price: 100000000, priceUnit: 'month' },
+    ],
   },
   {
     id: '5',
     name: '명동 거리 전광판',
-    type: 'outdoor',
     category: 'billboard',
     location: {
       lat: 37.563,
@@ -693,11 +810,17 @@ const seedMedia = (): Media[] => [
     exposureInfo: '20초 (1일 100회)',
     rating: 4.6,
     tags: ['관광지', '쇼핑', '외국인 많음'],
+    description: '서울 최대 관광지 명동의 메인 쇼핑거리에 위치하여 내국인 및 외국인 관광객에게 높은 노출 효과를 제공합니다.',
+    detailInfo: '화면 크기: 10m × 6m\n위치: 명동 중앙거리\n평일 60만명, 주말 80만명 유동인구\n운영 시간: 07:00 - 23:00',
+    deliveryOptions: [
+      { id: 'd5-1', name: '30초', description: '1일 70회 송출', price: 90000000, priceUnit: 'month' },
+      { id: 'd5-2', name: '20초', description: '1일 100회 송출', price: 70000000, priceUnit: 'month' },
+      { id: 'd5-3', name: '15초', description: '1일 140회 송출', price: 50000000, priceUnit: 'month' },
+    ],
   },
   {
     id: '6',
     name: '강남구 버스정류장 광고',
-    type: 'outdoor',
     category: 'busStop',
     location: {
       lat: 37.501,
@@ -719,11 +842,17 @@ const seedMedia = (): Media[] => [
     exposureInfo: '15초 (1일 60회)',
     rating: 4.3,
     tags: ['버스정류장', '출퇴근', '비즈니스 지역'],
+    description: '테헤란로 비즈니스 중심가에 위치한 버스정류장 디지털 광고로, 출퇴근 시간 높은 노출 효과를 보장합니다.',
+    detailInfo: '화면 크기: 2m × 1.5m\n해상도: FHD (1920×1080)\n운영 시간: 05:00 - 01:00\n위치: 버스정류장 쉐터',
+    deliveryOptions: [
+      { id: 'd6-1', name: '20초', description: '1일 50회 송출', price: 30000000, priceUnit: 'month' },
+      { id: 'd6-2', name: '15초', description: '1일 70회 송출', price: 25000000, priceUnit: 'month' },
+      { id: 'd6-3', name: '10초', description: '1일 100회 송출', price: 18000000, priceUnit: 'month' },
+    ],
   },
   {
     id: '7',
     name: '래미안 아파트 엘리베이터 광고',
-    type: 'indoor',
     category: 'apartment',
     location: {
       lat: 37.484,
@@ -749,7 +878,6 @@ const seedMedia = (): Media[] => [
   {
     id: '8',
     name: '여의도 IFC몰 대형 LED',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.525,
@@ -776,7 +904,6 @@ const seedMedia = (): Media[] => [
   {
     id: '9',
     name: '신논현역 지하철 광고',
-    type: 'transit',
     category: 'subway',
     location: {
       lat: 37.504,
@@ -803,7 +930,6 @@ const seedMedia = (): Media[] => [
   {
     id: '10',
     name: '잠실 롯데타워 전광판',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.513,
@@ -830,7 +956,6 @@ const seedMedia = (): Media[] => [
   {
     id: '11',
     name: '성수역 버스정류장',
-    type: 'outdoor',
     category: 'busStop',
     location: {
       lat: 37.544,
@@ -856,7 +981,6 @@ const seedMedia = (): Media[] => [
   {
     id: '12',
     name: '디큐브시티 외벽 LED',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.508,
@@ -883,7 +1007,6 @@ const seedMedia = (): Media[] => [
   {
     id: '13',
     name: '을지로 입구역 디지털 광고',
-    type: 'digital',
     category: 'subway',
     location: {
       lat: 37.566,
@@ -910,7 +1033,6 @@ const seedMedia = (): Media[] => [
   {
     id: '14',
     name: '자이 아파트 엘리베이터',
-    type: 'indoor',
     category: 'apartment',
     location: {
       lat: 37.497,
@@ -936,7 +1058,6 @@ const seedMedia = (): Media[] => [
   {
     id: '15',
     name: '판교역 디지털 사이니지',
-    type: 'digital',
     category: 'subway',
     location: {
       lat: 37.394,
@@ -963,7 +1084,6 @@ const seedMedia = (): Media[] => [
   {
     id: '16',
     name: '건대입구 로데오거리 전광판',
-    type: 'outdoor',
     category: 'billboard',
     location: {
       lat: 37.540,
@@ -989,7 +1109,6 @@ const seedMedia = (): Media[] => [
   {
     id: '17',
     name: '노원역 버스정류장',
-    type: 'outdoor',
     category: 'busStop',
     location: {
       lat: 37.656,
@@ -1015,7 +1134,6 @@ const seedMedia = (): Media[] => [
   {
     id: '18',
     name: '신사역 가로수길 LED',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.516,
@@ -1042,7 +1160,6 @@ const seedMedia = (): Media[] => [
   {
     id: '19',
     name: '목동 하이페리온 아파트',
-    type: 'indoor',
     category: 'apartment',
     location: {
       lat: 37.528,
@@ -1068,7 +1185,6 @@ const seedMedia = (): Media[] => [
   {
     id: '20',
     name: '김포공항 국내선 터미널',
-    type: 'indoor',
     category: 'billboard',
     location: {
       lat: 37.559,
@@ -1095,7 +1211,6 @@ const seedMedia = (): Media[] => [
   {
     id: '21',
     name: '청담역 명품거리 전광판',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.519,
@@ -1122,7 +1237,6 @@ const seedMedia = (): Media[] => [
   {
     id: '22',
     name: '왕십리역 환승센터',
-    type: 'transit',
     category: 'subway',
     location: {
       lat: 37.561,
@@ -1149,7 +1263,6 @@ const seedMedia = (): Media[] => [
   {
     id: '23',
     name: '선릉역 테헤란로 LED',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.505,
@@ -1176,7 +1289,6 @@ const seedMedia = (): Media[] => [
   {
     id: '24',
     name: '대림역 차이나타운',
-    type: 'outdoor',
     category: 'billboard',
     location: {
       lat: 37.493,
@@ -1202,7 +1314,6 @@ const seedMedia = (): Media[] => [
   {
     id: '25',
     name: '삼성중앙역 코엑스몰 연결통로',
-    type: 'indoor',
     category: 'subway',
     location: {
       lat: 37.513,
@@ -1229,7 +1340,6 @@ const seedMedia = (): Media[] => [
   {
     id: '26',
     name: '신촌역 현대백화점 외벽',
-    type: 'outdoor',
     category: 'billboard',
     location: {
       lat: 37.556,
@@ -1255,7 +1365,6 @@ const seedMedia = (): Media[] => [
   {
     id: '27',
     name: '압구정로데오역 갤러리아 LED',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.527,
@@ -1283,7 +1392,6 @@ const seedMedia = (): Media[] => [
   {
     id: '62',
     name: '홍대입구역 전광판',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.557,
@@ -1310,7 +1418,6 @@ const seedMedia = (): Media[] => [
   {
     id: '63',
     name: '이태원역 메인거리 LED',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.534,
@@ -1337,7 +1444,6 @@ const seedMedia = (): Media[] => [
   {
     id: '64',
     name: '성수역 팝업스토어 거리',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.544,
@@ -1364,7 +1470,6 @@ const seedMedia = (): Media[] => [
   {
     id: '65',
     name: '을지로입구역 시청광장',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.566,
@@ -1391,7 +1496,6 @@ const seedMedia = (): Media[] => [
   {
     id: '66',
     name: '종로3가역 종각 타워',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.571,
@@ -1418,7 +1522,6 @@ const seedMedia = (): Media[] => [
   {
     id: '67',
     name: '동대문역 DDP 광장',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.566,
@@ -1445,7 +1548,6 @@ const seedMedia = (): Media[] => [
   {
     id: '68',
     name: '서울역 KTX 광장',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.554,
@@ -1472,7 +1574,6 @@ const seedMedia = (): Media[] => [
   {
     id: '69',
     name: '노원역 롯데백화점',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.655,
@@ -1499,7 +1600,6 @@ const seedMedia = (): Media[] => [
   {
     id: '70',
     name: '목동역 현대백화점',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.526,
@@ -1526,7 +1626,6 @@ const seedMedia = (): Media[] => [
   {
     id: '71',
     name: '천호역 로데오거리',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.538,
@@ -1553,7 +1652,6 @@ const seedMedia = (): Media[] => [
   {
     id: '72',
     name: '상봉역 터미널',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.596,
@@ -1580,7 +1678,6 @@ const seedMedia = (): Media[] => [
   {
     id: '73',
     name: '수원역 AK플라자',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.265,
@@ -1607,7 +1704,6 @@ const seedMedia = (): Media[] => [
   {
     id: '74',
     name: '분당 서현역 AK플라자',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.385,
@@ -1634,7 +1730,6 @@ const seedMedia = (): Media[] => [
   {
     id: '75',
     name: '판교역 테크노밸리',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.394,
@@ -1661,7 +1756,6 @@ const seedMedia = (): Media[] => [
   {
     id: '76',
     name: '일산 라페스타거리',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.658,
@@ -1688,7 +1782,6 @@ const seedMedia = (): Media[] => [
   {
     id: '77',
     name: '인천 송도 센트럴파크',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.392,
@@ -1715,7 +1808,6 @@ const seedMedia = (): Media[] => [
   {
     id: '78',
     name: '부평역 지하상가',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 37.489,
@@ -1742,7 +1834,6 @@ const seedMedia = (): Media[] => [
   {
     id: '79',
     name: '대전역 중앙로',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 36.332,
@@ -1769,7 +1860,6 @@ const seedMedia = (): Media[] => [
   {
     id: '80',
     name: '대구 동성로',
-    type: 'digital',
     category: 'billboard',
     location: {
       lat: 35.869,
@@ -1799,7 +1889,7 @@ const seedUsers = (): User[] => [
   {
     id: '1',
     email: 'admin@adrover.com',
-    password: 'admin123!',
+    password: 'admin123',  // admin123으로 통일
     name: '관리자',
     type: 'admin',
     createdAt: '2024-01-01T00:00:00Z',
@@ -1833,6 +1923,184 @@ const seedUsers = (): User[] => [
     phone: '010-1111-2222',
     type: 'enterprise',
     createdAt: '2024-01-15T00:00:00Z',
+  },
+]
+
+// 관리자 시드 데이터
+const seedAdmins = (): Admin[] => [
+  {
+    id: 'admin-1',
+    email: 'admin@adrover.com',
+    password: 'admin123',  // 실제로는 해시처리 필요
+    name: '슈퍼 관리자',
+    role: 'super_admin',
+    permissions: [
+      { resource: 'media', actions: ['create', 'read', 'update', 'delete'] },
+      { resource: 'campaign', actions: ['create', 'read', 'update', 'delete'] },
+      { resource: 'user', actions: ['create', 'read', 'update', 'delete'] },
+      { resource: 'inquiry', actions: ['create', 'read', 'update', 'delete'] },
+      { resource: 'admin', actions: ['create', 'read', 'update', 'delete'] },
+    ],
+    lastLoginAt: '2024-01-18T10:00:00Z',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-18T10:00:00Z',
+  },
+  {
+    id: 'admin-2',
+    email: 'manager@adrover.com',
+    password: 'manager123',
+    name: '운영 매니저',
+    role: 'manager',
+    permissions: [
+      { resource: 'media', actions: ['read'] },
+      { resource: 'campaign', actions: ['read'] },
+      { resource: 'inquiry', actions: ['read', 'update'] },
+    ],
+    createdAt: '2024-01-05T00:00:00Z',
+    updatedAt: '2024-01-05T00:00:00Z',
+  },
+]
+
+// 관리자 매체 카테고리 시드 데이터
+const seedAdminMediaCategories = (): AdminMediaCategory[] => [
+  {
+    id: 'cat-1',
+    name: '공항 광고',
+    code: 'airport',
+    description: '공항 내부 및 주변 광고 매체',
+    basePrice: 5000000,
+    priceMultiplier: 1.5,
+    isActive: true,
+    sortOrder: 1,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'admin-1',
+  },
+  {
+    id: 'cat-2',
+    name: '지하철 광고',
+    code: 'subway',
+    description: '지하철 역사 및 전동차 광고',
+    basePrice: 2000000,
+    priceMultiplier: 1.0,
+    isActive: true,
+    sortOrder: 2,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'admin-1',
+  },
+  {
+    id: 'cat-3',
+    name: '버스 정류장',
+    code: 'busStop',
+    description: '버스 정류장 쉘터 광고',
+    basePrice: 1000000,
+    priceMultiplier: 0.8,
+    isActive: true,
+    sortOrder: 3,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'admin-1',
+  },
+  {
+    id: 'cat-4',
+    name: '건물 전광판',
+    code: 'billboard',
+    description: '대형 건물 외벽 전광판',
+    basePrice: 3000000,
+    priceMultiplier: 1.2,
+    isActive: true,
+    sortOrder: 4,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'admin-1',
+  },
+  {
+    id: 'cat-5',
+    name: '아파트 엘리베이터',
+    code: 'apartment',
+    description: '아파트 엘리베이터 내 광고',
+    basePrice: 800000,
+    priceMultiplier: 0.6,
+    isActive: true,
+    sortOrder: 5,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'admin-1',
+  },
+]
+
+// 문의 시드 데이터
+const seedInquiries = (): Inquiry[] => [
+  {
+    id: 'inq-1',
+    userId: '2',
+    type: 'reservation',
+    category: 'media',
+    relatedId: '1',
+    relatedType: 'media',
+    subject: '강남역 전광판 문의',
+    message: '강남역 대형 전광판 광고 진행하고 싶습니다. 상담 요청드립니다.',
+    status: 'pending',
+    priority: 'high',
+    createdAt: '2024-01-18T09:00:00Z',
+  },
+  {
+    id: 'inq-2',
+    userId: '3',
+    type: 'price',
+    category: 'campaign',
+    subject: '캠페인 견적 문의',
+    message: '3개월 캠페인 진행 시 예상 비용이 궁금합니다.',
+    status: 'processing',
+    priority: 'medium',
+    assignedTo: 'admin-2',
+    createdAt: '2024-01-17T14:30:00Z',
+  },
+  {
+    id: 'inq-3',
+    userId: '4',
+    type: 'technical',
+    category: 'other',
+    subject: '광고 송출 형식 문의',
+    message: '동영상 광고 송출 시 어떤 형식을 지원하나요?',
+    status: 'completed',
+    priority: 'low',
+    assignedTo: 'admin-2',
+    adminResponse: 'MP4, MOV 형식을 지원하며, 4K 해상도까지 가능합니다.',
+    createdAt: '2024-01-16T11:00:00Z',
+    respondedAt: '2024-01-16T15:00:00Z',
+    completedAt: '2024-01-16T15:00:00Z',
+  },
+]
+
+// 활동 로그 시드 데이터
+const seedActivityLogs = (): ActivityLog[] => [
+  {
+    id: 'log-1',
+    adminId: 'admin-1',
+    action: 'login',
+    entity: 'system',
+    createdAt: '2024-01-18T09:00:00Z',
+    ipAddress: '192.168.1.1',
+  },
+  {
+    id: 'log-2',
+    adminId: 'admin-1',
+    action: 'create',
+    entity: 'media',
+    entityId: '1',
+    changes: { name: '강남역 대형 전광판', price: 3000000 },
+    createdAt: '2024-01-18T09:30:00Z',
+  },
+  {
+    id: 'log-3',
+    adminId: 'admin-2',
+    action: 'update',
+    entity: 'inquiry',
+    entityId: 'inq-2',
+    changes: { status: 'processing', assignedTo: 'admin-2' },
+    createdAt: '2024-01-18T10:00:00Z',
   },
 ]
 
@@ -2161,11 +2429,15 @@ export const db = globalForDb.__db ??= {
   campaigns: seedCampaigns(),
   media: seedMedia(),
   users: seedUsers(),
+  admins: seedAdmins(),
   bookmarks: [],
   enterpriseCampaignDrafts: [],
   aiCampaignReports: [],
   mediaTypes: seedMediaTypes(),
   locations: seedLocations(),
+  adminMediaCategories: seedAdminMediaCategories(),
+  inquiries: seedInquiries(),
+  activityLogs: seedActivityLogs(),
 }
 
 // 유틸리티 함수
@@ -2186,14 +2458,70 @@ export async function maybeThrowError(probability: number = 0): Promise<void> {
   }
 }
 
+// 문의 관련 함수
+export async function getInquiries(): Promise<Inquiry[]> {
+  await mockLatency(200)
+  // User 정보를 포함하여 반환
+  return db.inquiries.map(inquiry => ({
+    ...inquiry,
+    user: db.users.find(u => u.id === inquiry.userId)
+  }))
+}
+
+export async function getInquiryById(id: string): Promise<Inquiry | null> {
+  await mockLatency(150)
+  const inquiry = db.inquiries.find(i => i.id === id)
+  if (!inquiry) return null
+
+  return {
+    ...inquiry,
+    user: db.users.find(u => u.id === inquiry.userId)
+  }
+}
+
+export async function updateInquiry(id: string, updates: Partial<Inquiry>): Promise<Inquiry | null> {
+  await mockLatency(200)
+  const index = db.inquiries.findIndex(i => i.id === id)
+  if (index === -1) return null
+
+  db.inquiries[index] = {
+    ...db.inquiries[index],
+    ...updates,
+    ...(updates.status === 'completed' && !db.inquiries[index].completedAt ? {
+      completedAt: new Date().toISOString()
+    } : {}),
+    ...(updates.adminResponse && !db.inquiries[index].respondedAt ? {
+      respondedAt: new Date().toISOString()
+    } : {})
+  }
+
+  return getInquiryById(id)
+}
+
+export async function createInquiry(inquiry: Omit<Inquiry, 'id' | 'createdAt'>): Promise<Inquiry> {
+  await mockLatency(200)
+  const newInquiry: Inquiry = {
+    ...inquiry,
+    id: generateId(),
+    createdAt: new Date().toISOString(),
+  }
+
+  db.inquiries.push(newInquiry)
+  return newInquiry
+}
+
 // 데이터 리셋
 export function resetMockData(): void {
   db.campaigns = seedCampaigns()
   db.media = seedMedia()
   db.users = seedUsers()
+  db.admins = seedAdmins()
   db.bookmarks = []
   db.enterpriseCampaignDrafts = []
   db.aiCampaignReports = []
   db.mediaTypes = seedMediaTypes()
   db.locations = seedLocations()
+  db.adminMediaCategories = seedAdminMediaCategories()
+  db.inquiries = seedInquiries()
+  db.activityLogs = seedActivityLogs()
 }
