@@ -71,6 +71,13 @@ export function LocationSelector({
       return
     }
 
+    // Don't show dropdown if the search query matches the selected location in single selection mode
+    if (!allowMultiple && selectedLocation && searchQuery === selectedLocation) {
+      setFilteredLocations([])
+      setIsDropdownOpen(false)
+      return
+    }
+
     const filtered = MOCK_LOCATIONS
       .filter(location => {
         const isMatch = location.toLowerCase().includes(searchQuery.toLowerCase())
@@ -83,7 +90,7 @@ export function LocationSelector({
 
     setFilteredLocations(filtered)
     setIsDropdownOpen(filtered.length > 0)
-  }, [searchQuery, selectedAreasSet, allowMultiple, maxResults])
+  }, [searchQuery, selectedAreasSet, allowMultiple, maxResults, selectedLocation])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -127,7 +134,12 @@ export function LocationSelector({
     }
 
     setSelectedQuickOption(null)
+    // Always close dropdown after selection
     setIsDropdownOpen(false)
+    // Remove focus from input to prevent dropdown from reopening
+    if (searchInputRef.current) {
+      searchInputRef.current.blur()
+    }
   }
 
   // Handle removing selected location

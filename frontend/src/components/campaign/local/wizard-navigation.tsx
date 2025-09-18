@@ -56,41 +56,46 @@ export function WizardNavigation({
 
   return (
     <div className={`fixed bottom-0 left-0 right-0 bg-white ${className || ''}`}>
-      <div className="flex items-center justify-around gap-4 pb-[60px]">
-        <button
-          type="button"
-          onClick={handlePrevious}
-          disabled={isSubmitting}
-          className={`flex items-center justify-center px-5 py-3.5 rounded-[100px] min-w-[120px] text-sm transition-colors ${
-            isSubmitting
-              ? 'bg-white border border-[#f1f1f5] text-[#999999] cursor-not-allowed'
-              : 'bg-white border border-[#f1f1f5] text-[#555555] hover:bg-gray-50'
-          }`}
-        >
-          이전
-        </button>
-        <button
-          type="button"
-          onClick={handleNext}
-          disabled={(!isCurrentStepCompleted && !isLastStep) ||
-                   (isLastStep && !allStepsCompleted) ||
-                   isSubmitting}
-          className={`flex items-center justify-center px-5 py-3.5 rounded-[100px] min-w-[120px] text-sm font-semibold transition-colors ${
-            (!isCurrentStepCompleted && !isLastStep) ||
-            (isLastStep && !allStepsCompleted) ||
-            isSubmitting
-              ? 'bg-[#f1f1f5] text-[#999999] cursor-not-allowed'
-              : 'bg-[#111111] text-white hover:bg-gray-800'
-          }`}
-        >
-          {isSubmitting ? (
-            '제출 중...'
-          ) : isLastStep ? (
-            '캠페인 생성'
-          ) : (
-            '다음'
-          )}
-        </button>
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-[800px] mx-auto flex items-center justify-between gap-6">
+          {/* 이전 버튼 */}
+          <button
+            type="button"
+            onClick={handlePrevious}
+            disabled={isSubmitting}
+            className={`px-5 py-3.5 rounded-[100px] text-[14px] font-normal transition-all duration-200 tracking-[-0.35px] min-w-[121px] ${
+              isSubmitting
+                ? 'bg-white text-[#999999] border border-[#f1f1f5] cursor-not-allowed'
+                : 'bg-white text-[#555555] border border-[#f1f1f5] hover:border-[#e5e5ec]'
+            }`}
+          >
+            이전
+          </button>
+
+          {/* 다음/완료 버튼 */}
+          <button
+            type="button"
+            onClick={handleNext}
+            disabled={(!isCurrentStepCompleted && !isLastStep) ||
+                     (isLastStep && !allStepsCompleted) ||
+                     isSubmitting}
+            className={`px-5 py-3.5 rounded-[100px] text-[14px] font-semibold transition-all duration-200 tracking-[-0.35px] min-w-[121px] ${
+              (!isCurrentStepCompleted && !isLastStep) ||
+              (isLastStep && !allStepsCompleted) ||
+              isSubmitting
+                ? 'bg-[#e5e5ec] text-[#999999] cursor-not-allowed'
+                : 'bg-[#111111] text-white hover:bg-gray-800'
+            }`}
+          >
+            {isSubmitting ? (
+              '제출 중...'
+            ) : isLastStep ? (
+              '캠페인 생성'
+            ) : (
+              '다음'
+            )}
+          </button>
+        </div>
       </div>
     </div>
   )

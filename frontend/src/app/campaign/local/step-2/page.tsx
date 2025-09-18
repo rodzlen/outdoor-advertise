@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
 import { WizardHeader } from '@/components/campaign/local/wizard-header'
@@ -9,6 +9,9 @@ import { WizardNavigation } from '@/components/campaign/local/wizard-navigation'
 export default function LocalCampaignStep2Page() {
   const { step2, updateStep2, setCurrentStep } = useLocalCampaignStore()
   const [budget, setBudget] = useState(step2.monthlyBudget)
+  const [isEditing, setIsEditing] = useState(false)
+  const [inputValue, setInputValue] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     setCurrentStep(2)
@@ -77,6 +80,43 @@ export default function LocalCampaignStep2Page() {
     updateStep2({ monthlyBudget: newBudget })
   }
 
+  // 직접 입력 모드 시작
+  const handleStartEdit = () => {
+    setIsEditing(true)
+    // 백만원 단위로 입력 (예: 1백만원 = 1, 1천만원 = 10)
+    const millionUnits = Math.round(budget / 1000000)
+    setInputValue(millionUnits.toString())
+    setTimeout(() => inputRef.current?.focus(), 0)
+  }
+
+  // 직접 입력 완료
+  const handleEndEdit = () => {
+    if (inputValue !== '') {
+      const numValue = parseInt(inputValue, 10) || 0
+      // 백만원 단위로 입력받음
+      const newBudget = Math.max(100000, Math.min(1000000000, numValue * 1000000))
+      setBudget(newBudget)
+      updateStep2({ monthlyBudget: newBudget })
+    }
+    setIsEditing(false)
+    setInputValue('')
+  }
+
+  // 입력 처리
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/[^0-9]/g, '')
+    setInputValue(value)
+  }
+
+  // 키보드 이벤트 처리
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleEndEdit()
+    } else if (e.key === 'Escape') {
+      setIsEditing(false)
+      setInputValue('')
+    }
+  }
 
   const { number, unit } = formatBudgetKorean(budget)
 
@@ -117,21 +157,71 @@ export default function LocalCampaignStep2Page() {
               </button>
             </div>
 
-            {/* 현재 예산 표시 */}
-            <div className="px-10 py-5 bg-white border-[1.5px] border-[#111111] rounded-[12px] min-w-[200px]">
-              <div className="flex items-end justify-center gap-1">
-                <span className="text-[32px] font-semibold text-[#111111] leading-[1.3]">
-                  {number}
-                </span>
-                <span className="text-[28px] font-light text-[#111111] leading-[1.4]">
-                  {displayUnit}
-                </span>
-                {showWon && (
-                  <span className="text-[28px] font-light text-[#111111] leading-[1.4]">
-                    원
-                  </span>
+            {/* 현재 예산 표시 - 클릭하여 직접 입력 가능 */}
+            <div className="relative">
+              <div
+                className="px-10 py-5 bg-white border-[1.5px] border-[#111111] rounded-[12px] min-w-[280px] cursor-pointer hover:shadow-md transition-all"
+                onClick={() => !isEditing && handleStartEdit()}
+              >
+                {isEditing ? (
+                  <div className="flex items-baseline justify-center gap-1">
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={inputValue}
+                      onChange={handleInputChange}
+                      onBlur={handleEndEdit}
+                      onKeyDown={handleKeyDown}
+                      className="text-center outline-none bg-transparent text-[28px] font-semibold w-32"
+                      autoFocus
+                    />
+                    <span className="text-[28px] font-light text-gray-600">백만 원</span>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-end justify-center gap-1">
+                      <span className="text-[32px] font-semibold text-[#111111] leading-[1.3]">
+                        {number}
+                      </span>
+                      <span className="text-[28px] font-light text-[#111111] leading-[1.4]">
+                        {displayUnit}
+                      </span>
+                      {showWon && (
+                        <span className="text-[28px] font-light text-[#111111] leading-[1.4]">
+                          원
+                        </span>
+                      )}
+                    </div>
+                    {/* 클릭 가이드 */}
+                    <div className="text-xs text-gray-400 mt-1">
+                      클릭하여 직접 입력
+                    </div>
+                  </div>
                 )}
               </div>
+
+              {/* 계산된 값 표시 - input 박스 하단에 위치 */}
+              {isEditing && inputValue && parseInt(inputValue) >= 10 && (
+                <div className="absolute left-1/2 transform -translate-x-1/2 mt-2 text-xs text-gray-500 whitespace-nowrap">
+                  = {(() => {
+                    const value = parseInt(inputValue)
+                    if (value >= 100) {
+                      // 1억 이상 (100백만원 이상)
+                      const billions = Math.floor(value / 100)
+                      const tenMillions = Math.floor((value % 100) / 10)
+                      if (tenMillions > 0) {
+                        return `${billions}억 ${tenMillions}천만원`
+                      } else {
+                        return `${billions}억원`
+                      }
+                    } else {
+                      // 1천만원 이상 1억 미만 (10백만원 이상 100백만원 미만)
+                      const tenMillions = Math.floor(value / 10)
+                      return `${tenMillions}천만원`
+                    }
+                  })()}
+                </div>
+              )}
             </div>
 
             {/* 증가 버튼 그룹 */}
