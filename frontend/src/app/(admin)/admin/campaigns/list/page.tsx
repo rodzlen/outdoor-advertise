@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,107 +21,65 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Search, Eye, CheckCircle, XCircle, Clock, Plus } from 'lucide-react'
+import { Search, Eye, FileText, MessageSquare, Play, CheckCircle, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { formatDate } from '@/lib/utils'
+import type { Campaign } from '@/lib/server/mockDb'
 
-// Mock data for campaigns
-const mockCampaigns = [
-  {
-    id: '1',
-    name: '여름 시즌 프로모션',
-    advertiser: '삼성전자',
-    advertiserType: 'enterprise',
-    status: 'pending',
-    budget: 50000000,
-    startDate: '2025-02-01',
-    endDate: '2025-02-28',
-    mediaCount: 5,
-    createdAt: '2025-01-15',
-  },
-  {
-    id: '2',
-    name: '신제품 런칭 캠페인',
-    advertiser: 'LG전자',
-    advertiserType: 'enterprise',
-    status: 'approved',
-    budget: 80000000,
-    startDate: '2025-01-20',
-    endDate: '2025-03-31',
-    mediaCount: 8,
-    createdAt: '2025-01-10',
-  },
-  {
-    id: '3',
-    name: '로컬 카페 홍보',
-    advertiser: '스타벅스 강남점',
-    advertiserType: 'local',
-    status: 'rejected',
-    budget: 5000000,
-    startDate: '2025-02-15',
-    endDate: '2025-03-15',
-    mediaCount: 2,
-    createdAt: '2025-01-12',
-  },
-  {
-    id: '4',
-    name: '브랜드 인지도 캠페인',
-    advertiser: '현대자동차',
-    advertiserType: 'enterprise',
-    status: 'active',
-    budget: 120000000,
-    startDate: '2025-01-01',
-    endDate: '2025-06-30',
-    mediaCount: 15,
-    createdAt: '2024-12-20',
-  },
-  {
-    id: '5',
-    name: '개인 전시회 홍보',
-    advertiser: '김민수 작가',
-    advertiserType: 'individual',
-    status: 'pending',
-    budget: 2000000,
-    startDate: '2025-03-01',
-    endDate: '2025-03-31',
-    mediaCount: 1,
-    createdAt: '2025-01-18',
-  },
-]
 
 export default function CampaignsListPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [advertiserType, setAdvertiserType] = useState<string>('all')
   const [dateFilter, setDateFilter] = useState<string>('all')
+  const [campaigns, setCampaigns] = useState<Campaign[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const getStatusBadge = (status: string) => {
+  useEffect(() => {
+    fetchCampaigns()
+  }, [])
+
+  const fetchCampaigns = async () => {
+    try {
+      const response = await fetch('/api/admin/campaigns')
+      if (response.ok) {
+        const data = await response.json()
+        setCampaigns(data)
+      }
+    } catch (error) {
+      console.error('Failed to fetch campaigns:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const getStatusBadge = (status: Campaign['status']) => {
     switch (status) {
-      case 'pending':
+      case 'planning':
+        return (
+          <Badge className="bg-gray-100 text-gray-800">
+            <FileText className="mr-1 h-3 w-3" />
+            계획중
+          </Badge>
+        )
+      case 'inquiring':
         return (
           <Badge className="bg-yellow-100 text-yellow-800">
-            <Clock className="mr-1 h-3 w-3" />
-            승인 대기
+            <MessageSquare className="mr-1 h-3 w-3" />
+            문의중
           </Badge>
         )
-      case 'approved':
+      case 'in_progress':
         return (
           <Badge className="bg-blue-100 text-blue-800">
-            <CheckCircle className="mr-1 h-3 w-3" />
-            승인됨
+            <Play className="mr-1 h-3 w-3" />
+            진행중
           </Badge>
         )
-      case 'rejected':
-        return (
-          <Badge className="bg-red-100 text-red-800">
-            <XCircle className="mr-1 h-3 w-3" />
-            거절됨
-          </Badge>
-        )
-      case 'active':
+      case 'completed':
         return (
           <Badge className="bg-green-100 text-green-800">
             <CheckCircle className="mr-1 h-3 w-3" />
-            진행중
+            종료
           </Badge>
         )
       default:
@@ -129,23 +87,20 @@ export default function CampaignsListPage() {
     }
   }
 
-  const getAdvertiserTypeBadge = (type: string) => {
+  const getAdvertiserTypeBadge = (type: Campaign['advertiserType']) => {
     switch (type) {
       case 'enterprise':
-        return <Badge variant="secondary">대기업</Badge>
+        return <Badge variant="secondary">기업 광고주</Badge>
       case 'local':
-        return <Badge variant="secondary">지역업체</Badge>
-      case 'individual':
-        return <Badge variant="secondary">개인</Badge>
+        return <Badge variant="secondary">로컬 광고주</Badge>
       default:
         return <Badge variant="secondary">{type}</Badge>
     }
   }
 
-  const filteredCampaigns = mockCampaigns.filter((campaign) => {
+  const filteredCampaigns = campaigns.filter((campaign) => {
     const matchesSearch =
-      campaign.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      campaign.advertiser.toLowerCase().includes(searchTerm.toLowerCase())
+      campaign.name.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType =
       advertiserType === 'all' || campaign.advertiserType === advertiserType
 
@@ -154,13 +109,13 @@ export default function CampaignsListPage() {
 
   const campaignsByStatus = {
     all: filteredCampaigns,
-    pending: filteredCampaigns.filter((c) => c.status === 'pending'),
-    approved: filteredCampaigns.filter((c) => c.status === 'approved'),
-    active: filteredCampaigns.filter((c) => c.status === 'active'),
-    rejected: filteredCampaigns.filter((c) => c.status === 'rejected'),
+    planning: filteredCampaigns.filter((c) => c.status === 'planning'),
+    inquiring: filteredCampaigns.filter((c) => c.status === 'inquiring'),
+    in_progress: filteredCampaigns.filter((c) => c.status === 'in_progress'),
+    completed: filteredCampaigns.filter((c) => c.status === 'completed'),
   }
 
-  const CampaignTable = ({ campaigns }: { campaigns: typeof mockCampaigns }) => (
+  const CampaignTable = ({ campaigns }: { campaigns: Campaign[] }) => (
     <Table>
       <TableHeader>
         <TableRow>
@@ -172,29 +127,28 @@ export default function CampaignsListPage() {
           <TableHead>기간</TableHead>
           <TableHead>매체 수</TableHead>
           <TableHead>등록일</TableHead>
-          <TableHead>액션</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {campaigns.map((campaign) => (
           <TableRow key={campaign.id}>
-            <TableCell className="font-medium">{campaign.name}</TableCell>
-            <TableCell>{campaign.advertiser}</TableCell>
+            <TableCell className="font-medium">
+              <Link
+                href={`/admin/campaigns/${campaign.id}`}
+                className="hover:text-purple-600 hover:underline cursor-pointer"
+              >
+                {campaign.name}
+              </Link>
+            </TableCell>
+            <TableCell>{campaign.advertiser || '-'}</TableCell>
             <TableCell>{getAdvertiserTypeBadge(campaign.advertiserType)}</TableCell>
             <TableCell>{getStatusBadge(campaign.status)}</TableCell>
             <TableCell>₩{campaign.budget.toLocaleString()}</TableCell>
             <TableCell>
               {campaign.startDate} ~ {campaign.endDate}
             </TableCell>
-            <TableCell>{campaign.mediaCount}개</TableCell>
+            <TableCell>{campaign.selectedMedia?.length || 0}개</TableCell>
             <TableCell>{formatDate(campaign.createdAt)}</TableCell>
-            <TableCell>
-              <Link href={`/admin/campaigns/${campaign.id}`}>
-                <Button variant="ghost" size="sm">
-                  <Eye className="h-4 w-4" />
-                </Button>
-              </Link>
-            </TableCell>
           </TableRow>
         ))}
         {campaigns.length === 0 && (
@@ -208,14 +162,22 @@ export default function CampaignsListPage() {
     </Table>
   )
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">캠페인 데이터를 불러오는 중...</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">캠페인 관리</h1>
         <div className="flex items-center gap-3">
-          <Badge variant="destructive" className="text-lg px-3 py-1">
-            승인 대기: {campaignsByStatus.pending.length}건
-          </Badge>
           <Link href="/admin/campaigns/create">
             <Button className="bg-purple-600 hover:bg-purple-700">
               <Plus className="h-4 w-4 mr-2" />
@@ -242,8 +204,8 @@ export default function CampaignsListPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">전체</SelectItem>
-              <SelectItem value="enterprise">대기업</SelectItem>
-              <SelectItem value="local">지역업체</SelectItem>
+              <SelectItem value="enterprise">기업 광고주</SelectItem>
+              <SelectItem value="local">로컬 광고주</SelectItem>
               <SelectItem value="individual">개인</SelectItem>
             </SelectContent>
           </Select>
@@ -267,17 +229,17 @@ export default function CampaignsListPage() {
           <TabsTrigger value="all">
             전체 ({campaignsByStatus.all.length})
           </TabsTrigger>
-          <TabsTrigger value="pending" className="data-[state=active]:bg-yellow-100">
-            승인 대기 ({campaignsByStatus.pending.length})
+          <TabsTrigger value="planning" className="data-[state=active]:bg-gray-100">
+            계획중 ({campaignsByStatus.planning.length})
           </TabsTrigger>
-          <TabsTrigger value="approved" className="data-[state=active]:bg-blue-100">
-            승인됨 ({campaignsByStatus.approved.length})
+          <TabsTrigger value="inquiring" className="data-[state=active]:bg-yellow-100">
+            문의중 ({campaignsByStatus.inquiring.length})
           </TabsTrigger>
-          <TabsTrigger value="active" className="data-[state=active]:bg-green-100">
-            진행중 ({campaignsByStatus.active.length})
+          <TabsTrigger value="in_progress" className="data-[state=active]:bg-blue-100">
+            진행중 ({campaignsByStatus.in_progress.length})
           </TabsTrigger>
-          <TabsTrigger value="rejected" className="data-[state=active]:bg-red-100">
-            거절됨 ({campaignsByStatus.rejected.length})
+          <TabsTrigger value="completed" className="data-[state=active]:bg-green-100">
+            종료 ({campaignsByStatus.completed.length})
           </TabsTrigger>
         </TabsList>
 
@@ -285,17 +247,17 @@ export default function CampaignsListPage() {
           <TabsContent value="all" className="mt-0">
             <CampaignTable campaigns={campaignsByStatus.all} />
           </TabsContent>
-          <TabsContent value="pending" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.pending} />
+          <TabsContent value="planning" className="mt-0">
+            <CampaignTable campaigns={campaignsByStatus.planning} />
           </TabsContent>
-          <TabsContent value="approved" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.approved} />
+          <TabsContent value="inquiring" className="mt-0">
+            <CampaignTable campaigns={campaignsByStatus.inquiring} />
           </TabsContent>
-          <TabsContent value="active" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.active} />
+          <TabsContent value="in_progress" className="mt-0">
+            <CampaignTable campaigns={campaignsByStatus.in_progress} />
           </TabsContent>
-          <TabsContent value="rejected" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.rejected} />
+          <TabsContent value="completed" className="mt-0">
+            <CampaignTable campaigns={campaignsByStatus.completed} />
           </TabsContent>
         </Card>
       </Tabs>

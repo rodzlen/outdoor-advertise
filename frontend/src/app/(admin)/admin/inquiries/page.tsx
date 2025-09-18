@@ -240,10 +240,8 @@ export default function InquiriesListPage() {
               <TableHead>작성자</TableHead>
               <TableHead>유형</TableHead>
               <TableHead>카테고리</TableHead>
-              <TableHead>우선순위</TableHead>
               <TableHead>상태</TableHead>
               <TableHead>작성일</TableHead>
-              <TableHead>작업</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -272,20 +270,9 @@ export default function InquiriesListPage() {
                   <TableCell>{inquiry.user?.name || '알 수 없음'}</TableCell>
                   <TableCell>{getTypeBadge(inquiry.type)}</TableCell>
                   <TableCell>{getCategoryLabel(inquiry.category)}</TableCell>
-                  <TableCell>{getPriorityBadge(inquiry.priority)}</TableCell>
                   <TableCell>{getStatusBadge(inquiry.status)}</TableCell>
                   <TableCell>
                     {format(new Date(inquiry.createdAt), 'yyyy.MM.dd', { locale: ko })}
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleViewInquiry(inquiry.id)}
-                    >
-                      <Eye className="h-4 w-4 mr-1" />
-                      보기
-                    </Button>
                   </TableCell>
                 </TableRow>
               ))

@@ -25,6 +25,42 @@ export const aiCampaignReportRepository = {
     const index = db.aiCampaignReports.findIndex(r => r.id === id)
     if (index === -1) throw new Error('AI Campaign Report not found')
 
+    // 상태가 'inquiring'으로 변경되는 경우 문의 생성
+    if (data.status === 'inquiring') {
+      const report = db.aiCampaignReports[index]
+
+      // 연결된 캠페인 찾기 (campaignId 우선, 없으면 이름으로 찾기)
+      const campaignIndex = db.campaigns.findIndex(c =>
+        c.id === report.campaignId || c.name === report.campaignName
+      )
+
+      if (campaignIndex !== -1) {
+        const campaign = db.campaigns[campaignIndex]
+
+        // 문의 생성 (캠페인 ID 사용)
+        db.inquiries.push({
+          id: generateId(),
+          userId: '2', // 임시 사용자 ID
+          type: 'reservation',
+          category: 'campaign',
+          relatedId: campaign.id, // AI Report ID가 아닌 캠페인 ID 사용
+          relatedType: 'campaign',
+          subject: `캠페인 예약 문의 - ${campaign.name}`,
+          message: `캠페인 "${campaign.name}"에 대한 예약 문의입니다.\n\n예산: ${campaign.budget.toLocaleString()}원\n기간: ${campaign.startDate} ~ ${campaign.endDate}`,
+          status: 'pending',
+          priority: 'high',
+          createdAt: new Date().toISOString(),
+        })
+
+        // 캠페인 상태도 'inquiring'으로 변경
+        db.campaigns[campaignIndex] = {
+          ...campaign,
+          status: 'inquiring',
+          updatedAt: new Date().toISOString(),
+        }
+      }
+    }
+
     db.aiCampaignReports[index] = {
       ...db.aiCampaignReports[index],
       ...data,
@@ -55,7 +91,39 @@ export const aiCampaignReportRepository = {
       return sum + (media.price * quantities[index])
     }, 0)
 
+    // 1. 먼저 실제 캠페인 생성
+    const campaignId = generateId()
+    const newCampaign = {
+      id: campaignId,
+      name: wizardData.campaignName,
+      advertiser: 'AI 생성 광고주', // 실제로는 로그인한 사용자 정보 사용
+      status: 'planning' as const,
+      budget: totalAmount,
+      budgetDisplay: `${Math.floor(totalAmount / 100000000)}억 ${Math.floor((totalAmount % 100000000) / 10000000)}천만 원`,
+      advertiserType: 'enterprise' as const,
+      startDate: wizardData.startDate,
+      endDate: wizardData.endDate,
+      description: wizardData.prompt,
+      objectives: ['AI 추천 캠페인'],
+      targetAudience: '20-40대 도시 거주자',
+      selectedMedia: recommendedMediaIds.map((mediaId, index) => ({
+        mediaId,
+        mediaName: db.media.find(m => m.id === mediaId)?.name || '',
+        options: [{
+          optionId: `opt-${mediaId}`,
+          duration: quantities[index] * 30, // 일 단위로 변환
+          price: db.media.find(m => m.id === mediaId)?.price || 0
+        }],
+        addedAt: new Date().toISOString()
+      })),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+    db.campaigns.push(newCampaign)
+
+    // 2. AI Report 생성 (캠페인 ID 포함)
     const newReport: Omit<AICampaignReport, 'id' | 'createdAt' | 'updatedAt'> = {
+      campaignId, // 생성된 캠페인 ID 연결
       campaignName: wizardData.campaignName,
       status: 'planning',
       userPrompt: wizardData.prompt,

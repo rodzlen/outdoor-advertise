@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, use } from 'react'
+import { useState, use, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
+import type { Campaign } from '@/lib/server/mockDb'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,12 +20,12 @@ import {
 } from '@/components/ui/alert-dialog'
 import {
   CheckCircle,
-  XCircle,
-  Clock,
+  FileText,
+  MessageSquare,
+  Play,
   Calendar,
   DollarSign,
   Building,
-  MapPin,
   ArrowLeft,
   Edit,
   Trash2,
@@ -35,98 +36,68 @@ import {
 import Link from 'next/link'
 import { formatDate } from '@/lib/utils'
 
-// Mock data for campaign detail
-const mockCampaign = {
-  id: '1',
-  name: '여름 시즌 프로모션',
-  advertiser: '삼성전자',
-  advertiserType: 'enterprise',
-  status: 'pending',
-  budget: 50000000,
-  startDate: '2025-02-01',
-  endDate: '2025-02-28',
-  mediaCount: 5,
-  createdAt: '2025-01-15',
-  updatedAt: '2025-01-15',
-  description: '삼성전자의 여름 시즌 신제품 프로모션 캠페인입니다. 주요 타겟은 20-40대 직장인이며, 강남역 일대 주요 전광판을 통해 집중적인 마케팅을 진행할 예정입니다.',
-  objectives: [
-    '브랜드 인지도 향상',
-    '신제품 홍보',
-    '매출 20% 증대',
-  ],
-  targetAudience: '20-40대 직장인, 테크 얼리어답터',
-  kpis: {
-    impressions: 10000000,
-    clicks: 50000,
-    conversions: 5000,
-  },
-  contact: {
-    name: '김철수',
-    email: 'kim@samsung.com',
-    phone: '010-1234-5678',
-    department: '마케팅팀',
-  },
-  media: [
-    {
-      id: '1',
-      name: '강남역 메인 전광판',
-      category: 'billboard',
-      price: 10000000,
-      duration: '1개월',
-    },
-    {
-      id: '2',
-      name: '삼성역 코엑스 전광판',
-      category: 'billboard',
-      price: 15000000,
-      duration: '1개월',
-    },
-    {
-      id: '3',
-      name: '신논현역 지하철 광고',
-      category: 'subway',
-      price: 5000000,
-      duration: '1개월',
-    },
-    {
-      id: '4',
-      name: '역삼역 버스정류장',
-      category: 'busStop',
-      price: 8000000,
-      duration: '1개월',
-    },
-    {
-      id: '5',
-      name: '선릉역 오피스 빌딩',
-      category: 'billboard',
-      price: 12000000,
-      duration: '1개월',
-    },
-  ],
-  approvalHistory: [
-    {
-      date: '2025-01-15',
-      action: '캠페인 제출',
-      user: '김철수 (삼성전자)',
-      note: '초기 제출',
-    },
-  ],
+interface ExtendedCampaign extends Campaign {
+  contact?: {
+    name: string
+    email: string
+    phone: string
+    department: string
+  }
+  approvalHistory?: {
+    date: string
+    action: string
+    user: string
+    note: string
+  }[]
 }
 
 export default function CampaignDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params)
   const router = useRouter()
+  const [campaign, setCampaign] = useState<ExtendedCampaign | null>(null)
+  const [loading, setLoading] = useState(true)
   const [feedback, setFeedback] = useState('')
   const [isApproving, setIsApproving] = useState(false)
   const [isRejecting, setIsRejecting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
+  useEffect(() => {
+    fetchCampaign()
+  }, [resolvedParams.id])
+
+  const fetchCampaign = async () => {
+    try {
+      const response = await fetch(`/api/admin/campaigns/${resolvedParams.id}`)
+      if (response.ok) {
+        const data = await response.json()
+        setCampaign(data)
+      } else if (response.status === 404) {
+        router.push('/admin/campaigns/list')
+      }
+    } catch (error) {
+      console.error('Failed to fetch campaign:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleApprove = async () => {
+    if (!campaign) return
     setIsApproving(true)
-    // TODO: API call to approve campaign
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    setIsApproving(false)
-    router.push('/admin/campaigns/list')
+    try {
+      const response = await fetch(`/api/admin/campaigns/${campaign.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'in_progress' }),
+      })
+      if (response.ok) {
+        router.push('/admin/campaigns/list')
+      }
+    } catch (error) {
+      console.error('Failed to approve campaign:', error)
+    } finally {
+      setIsApproving(false)
+    }
   }
 
   const handleReject = async () => {
@@ -142,41 +113,72 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   }
 
   const handleDelete = async () => {
+    if (!campaign) return
     setIsDeleting(true)
-    // TODO: API call to delete campaign
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    setIsDeleting(false)
-    router.push('/admin/campaigns/list')
+    try {
+      const response = await fetch(`/api/admin/campaigns/${campaign.id}`, {
+        method: 'DELETE',
+      })
+      if (response.ok) {
+        router.push('/admin/campaigns/list')
+      }
+    } catch (error) {
+      console.error('Failed to delete campaign:', error)
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
-  const getStatusBadge = (status: string) => {
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">캠페인 데이터를 불러오는 중...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!campaign) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">캠페인을 찾을 수 없습니다.</p>
+        <Link href="/admin/campaigns/list">
+          <Button className="mt-4">캠페인 목록으로</Button>
+        </Link>
+      </div>
+    )
+  }
+
+  const getStatusBadge = (status: Campaign['status']) => {
     switch (status) {
-      case 'pending':
+      case 'planning':
+        return (
+          <Badge className="bg-gray-100 text-gray-800">
+            <FileText className="mr-1 h-3 w-3" />
+            계획중
+          </Badge>
+        )
+      case 'inquiring':
         return (
           <Badge className="bg-yellow-100 text-yellow-800">
-            <Clock className="mr-1 h-3 w-3" />
-            승인 대기
+            <MessageSquare className="mr-1 h-3 w-3" />
+            문의중
           </Badge>
         )
-      case 'approved':
+      case 'in_progress':
         return (
           <Badge className="bg-blue-100 text-blue-800">
-            <CheckCircle className="mr-1 h-3 w-3" />
-            승인됨
+            <Play className="mr-1 h-3 w-3" />
+            진행중
           </Badge>
         )
-      case 'rejected':
-        return (
-          <Badge className="bg-red-100 text-red-800">
-            <XCircle className="mr-1 h-3 w-3" />
-            거절됨
-          </Badge>
-        )
-      case 'active':
+      case 'completed':
         return (
           <Badge className="bg-green-100 text-green-800">
             <CheckCircle className="mr-1 h-3 w-3" />
-            진행중
+            종료
           </Badge>
         )
       default:
@@ -194,24 +196,24 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
               목록으로
             </Button>
           </Link>
-          <h1 className="text-3xl font-bold">{mockCampaign.name}</h1>
-          {getStatusBadge(mockCampaign.status)}
+          <h1 className="text-3xl font-bold">{campaign.name}</h1>
+          {getStatusBadge(campaign.status)}
         </div>
         <div className="flex gap-2">
-          {mockCampaign.status === 'pending' && (
+          {campaign.status === 'inquiring' && (
             <>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="default" className="bg-green-600 hover:bg-green-700">
+                  <Button variant="default" className="bg-blue-600 hover:bg-blue-700">
                     <CheckCircle className="h-4 w-4 mr-2" />
-                    승인
+                    예약 승인 (진행중으로 변경)
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>캠페인을 승인하시겠습니까?</AlertDialogTitle>
+                    <AlertDialogTitle>예약을 승인하시겠습니까?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      이 캠페인을 승인하면 광고주가 매체 예약을 진행할 수 있습니다.
+                      이 캠페인의 예약을 승인하면 진행중 상태로 변경됩니다.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -219,7 +221,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                     <AlertDialogAction
                       onClick={handleApprove}
                       disabled={isApproving}
-                      className="bg-green-600 hover:bg-green-700"
+                      className="bg-blue-600 hover:bg-blue-700"
                     >
                       {isApproving ? '처리중...' : '승인'}
                     </AlertDialogAction>
@@ -229,20 +231,20 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
 
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="destructive">
-                    <XCircle className="h-4 w-4 mr-2" />
-                    거절
+                  <Button variant="outline">
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                    추가 문의 필요
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>캠페인을 거절하시겠습니까?</AlertDialogTitle>
+                    <AlertDialogTitle>추가 정보를 요청하시겠습니까?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      거절 사유를 입력해주세요. 광고주에게 전달됩니다.
+                      광고주에게 추가 정보를 요청할 내용을 입력해주세요.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <Textarea
-                    placeholder="거절 사유를 입력하세요..."
+                    placeholder="요청 사항을 입력하세요..."
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
                     className="min-h-[100px]"
@@ -251,34 +253,32 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                     <AlertDialogCancel>취소</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleReject}
-                      disabled={isRejecting || !feedback.trim()}
-                      className="bg-red-600 hover:bg-red-700"
+                      disabled={isRejecting}
                     >
-                      {isRejecting ? '처리중...' : '거절'}
+                      {isRejecting ? '처리중...' : '전송'}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
             </>
           )}
-          <Link href={`/admin/campaigns/${resolvedParams.id}/edit`}>
+          <Link href={`/admin/campaigns/${campaign.id}/edit`}>
             <Button variant="outline">
               <Edit className="h-4 w-4 mr-2" />
-              수정
+              편집
             </Button>
           </Link>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive">
-                <Trash2 className="h-4 w-4 mr-2" />
-                삭제
+              <Button variant="destructive" size="icon">
+                <Trash2 className="h-4 w-4" />
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>캠페인을 삭제하시겠습니까?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  이 작업은 되돌릴 수 없습니다. 캠페인과 관련된 모든 데이터가 영구적으로 삭제됩니다.
+                  이 작업은 되돌릴 수 없습니다. 캠페인과 관련된 모든 데이터가 삭제됩니다.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -288,7 +288,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                   disabled={isDeleting}
                   className="bg-red-600 hover:bg-red-700"
                 >
-                  {isDeleting ? '삭제 중...' : '삭제'}
+                  {isDeleting ? '삭제중...' : '삭제'}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -305,40 +305,36 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-muted-foreground">광고주</p>
+                  <p className="text-sm text-muted-foreground">광고주 유형</p>
                   <p className="font-medium flex items-center gap-2">
                     <Building className="h-4 w-4" />
-                    {mockCampaign.advertiser}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">광고주 유형</p>
-                  <p className="font-medium">
-                    {mockCampaign.advertiserType === 'enterprise' ? '대기업' :
-                     mockCampaign.advertiserType === 'local' ? '지역업체' : '개인'}
+                    {campaign.advertiserType === 'enterprise' ? '기업 광고주' : '로컬 광고주'}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">예산</p>
                   <p className="font-medium flex items-center gap-2">
-                    <DollarSign className="h-4 w-4" />
-                    ₩{mockCampaign.budget.toLocaleString()}
+                    ₩{campaign.budget.toLocaleString()}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">기간</p>
                   <p className="font-medium flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    {mockCampaign.startDate} ~ {mockCampaign.endDate}
+                    {campaign.startDate} ~ {campaign.endDate}
                   </p>
                 </div>
                 <div>
+                  <p className="text-sm text-muted-foreground">매체 수</p>
+                  <p className="font-medium">{campaign.selectedMedia?.length || 0}개</p>
+                </div>
+                <div>
                   <p className="text-sm text-muted-foreground">등록일</p>
-                  <p className="font-medium">{formatDate(mockCampaign.createdAt)}</p>
+                  <p className="font-medium">{formatDate(campaign.createdAt)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">수정일</p>
-                  <p className="font-medium">{formatDate(mockCampaign.updatedAt)}</p>
+                  <p className="font-medium">{formatDate(campaign.updatedAt)}</p>
                 </div>
               </div>
             </CardContent>
@@ -351,109 +347,122 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             <CardContent className="space-y-4">
               <div>
                 <p className="text-sm text-muted-foreground mb-2">설명</p>
-                <p className="text-sm">{mockCampaign.description}</p>
+                <p className="text-sm">{campaign.description || '설명이 없습니다.'}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground mb-2">목표</p>
                 <ul className="list-disc list-inside space-y-1">
-                  {mockCampaign.objectives.map((obj, idx) => (
-                    <li key={idx} className="text-sm">{obj}</li>
-                  ))}
+                  {campaign.objectives?.length ? (
+                    campaign.objectives.map((obj, idx) => (
+                      <li key={idx} className="text-sm">{obj}</li>
+                    ))
+                  ) : (
+                    <li className="text-sm">목표가 설정되지 않았습니다.</li>
+                  )}
                 </ul>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground mb-2">타겟 오디언스</p>
-                <p className="text-sm">{mockCampaign.targetAudience}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">KPI</p>
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="bg-muted/50 p-3 rounded">
-                    <p className="text-sm text-muted-foreground">노출수</p>
-                    <p className="font-semibold">{mockCampaign.kpis.impressions.toLocaleString()}</p>
-                  </div>
-                  <div className="bg-muted/50 p-3 rounded">
-                    <p className="text-sm text-muted-foreground">클릭수</p>
-                    <p className="font-semibold">{mockCampaign.kpis.clicks.toLocaleString()}</p>
-                  </div>
-                  <div className="bg-muted/50 p-3 rounded">
-                    <p className="text-sm text-muted-foreground">전환수</p>
-                    <p className="font-semibold">{mockCampaign.kpis.conversions.toLocaleString()}</p>
-                  </div>
-                </div>
+                <p className="text-sm">{campaign.targetAudience || '타겟 오디언스가 설정되지 않았습니다.'}</p>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>선택된 매체 ({mockCampaign.media.length}개)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {mockCampaign.media.map((media) => (
-                  <div key={media.id} className="flex items-center justify-between p-3 border rounded">
-                    <div>
-                      <p className="font-medium">{media.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {media.category === 'billboard' ? '전광판' :
-                         media.category === 'subway' ? '지하철' :
-                         media.category === 'busStop' ? '버스정류장' : '아파트'} · {media.duration}
+          {campaign.selectedMedia && campaign.selectedMedia.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>선택된 매체 ({campaign.selectedMedia.length}개)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {campaign.selectedMedia.map((media) => (
+                    <div key={media.mediaId} className="flex items-center justify-between p-3 border rounded">
+                      <div>
+                        <p className="font-medium">{media.mediaName}</p>
+                      </div>
+                      <div className="text-right">
+                        {media.options.map((opt) => (
+                          <div key={opt.optionId}>
+                            <p className="font-medium">₩{opt.price.toLocaleString()}</p>
+                            <p className="text-sm text-muted-foreground">{opt.duration}일</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <div className="pt-3 border-t">
+                    <div className="flex justify-between">
+                      <p className="font-medium">총 비용</p>
+                      <p className="text-xl font-bold">
+                        ₩{campaign.selectedMedia
+                          .reduce((sum, m) =>
+                            sum + m.options.reduce((optSum, opt) => optSum + opt.price, 0), 0
+                          ).toLocaleString()}
                       </p>
                     </div>
-                    <p className="font-semibold">₩{media.price.toLocaleString()}</p>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>담당자 정보</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center gap-2">
-                <User className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm">{mockCampaign.contact.name}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm">{mockCampaign.contact.email}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm">{mockCampaign.contact.phone}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Building className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm">{mockCampaign.contact.department}</span>
-              </div>
-            </CardContent>
-          </Card>
+          {campaign.contact && (
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  <User className="inline-block mr-2 h-4 w-4" />
+                  담당자 정보
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div>
+                  <p className="text-sm text-muted-foreground">이름</p>
+                  <p className="font-medium">{campaign.contact.name}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">부서</p>
+                  <p className="font-medium">{campaign.contact.department}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground flex items-center gap-1">
+                    <Mail className="h-3 w-3" />
+                    이메일
+                  </p>
+                  <p className="font-medium">{campaign.contact.email}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground flex items-center gap-1">
+                    <Phone className="h-3 w-3" />
+                    연락처
+                  </p>
+                  <p className="font-medium">{campaign.contact.phone}</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>승인 이력</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {mockCampaign.approvalHistory.map((history, idx) => (
-                  <div key={idx} className="border-l-2 border-primary pl-3">
-                    <p className="text-sm font-medium">{history.action}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {history.user} · {formatDate(history.date)}
-                    </p>
-                    {history.note && (
-                      <p className="text-sm mt-1">{history.note}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          {campaign.approvalHistory && campaign.approvalHistory.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>승인 이력</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {campaign.approvalHistory.map((history, index) => (
+                    <div key={index} className="border-l-2 pl-4 pb-3">
+                      <p className="text-sm text-muted-foreground">{formatDate(history.date)}</p>
+                      <p className="font-medium">{history.action}</p>
+                      <p className="text-sm">
+                        {history.user} - {history.note}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

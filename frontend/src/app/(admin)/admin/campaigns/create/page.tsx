@@ -33,9 +33,6 @@ export default function CampaignCreatePage() {
     description: '',
     objectives: '',
     targetAudience: '',
-    impressions: '',
-    clicks: '',
-    conversions: '',
     contactName: '',
     contactEmail: '',
     contactPhone: '',
@@ -275,96 +272,6 @@ export default function CampaignCreatePage() {
                 <span className="font-semibold">
                   총 예상 비용: ₩{calculateTotalBudget().toLocaleString()}
                 </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>KPI 목표</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="impressions">노출수</Label>
-                <Input
-                  id="impressions"
-                  type="number"
-                  value={formData.impressions}
-                  onChange={(e) => handleChange('impressions', e.target.value)}
-                  placeholder="예: 10000000"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="clicks">클릭수</Label>
-                <Input
-                  id="clicks"
-                  type="number"
-                  value={formData.clicks}
-                  onChange={(e) => handleChange('clicks', e.target.value)}
-                  placeholder="예: 50000"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="conversions">전환수</Label>
-                <Input
-                  id="conversions"
-                  type="number"
-                  value={formData.conversions}
-                  onChange={(e) => handleChange('conversions', e.target.value)}
-                  placeholder="예: 5000"
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>담당자 정보 *</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="contactName">담당자명 *</Label>
-                <Input
-                  id="contactName"
-                  value={formData.contactName}
-                  onChange={(e) => handleChange('contactName', e.target.value)}
-                  placeholder="예: 김철수"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="contactEmail">이메일 *</Label>
-                <Input
-                  id="contactEmail"
-                  type="email"
-                  value={formData.contactEmail}
-                  onChange={(e) => handleChange('contactEmail', e.target.value)}
-                  placeholder="예: kim@company.com"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="contactPhone">연락처 *</Label>
-                <Input
-                  id="contactPhone"
-                  value={formData.contactPhone}
-                  onChange={(e) => handleChange('contactPhone', e.target.value)}
-                  placeholder="예: 010-1234-5678"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="contactDepartment">부서</Label>
-                <Input
-                  id="contactDepartment"
-                  value={formData.contactDepartment}
-                  onChange={(e) => handleChange('contactDepartment', e.target.value)}
-                  placeholder="예: 마케팅팀"
-                />
               </div>
             </div>
           </CardContent>

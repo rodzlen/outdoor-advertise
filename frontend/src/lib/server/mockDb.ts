@@ -4,7 +4,8 @@ import 'server-only'
 export interface Campaign {
   id: string
   name: string
-  status: 'planning' | 'inquiring' | 'active' | 'completed'  // 계획 중 | 문의 중 | 진행 중 | 종료
+  advertiser?: string  // 광고주 이름
+  status: 'planning' | 'inquiring' | 'in_progress' | 'completed'  // 계획중 | 문의중 | 진행중 | 종료
   budget: number
   budgetDisplay: string  // 예: "4억 8천만 원"
   advertiserType: 'enterprise' | 'local'
@@ -156,7 +157,7 @@ export interface AICampaignReport {
   id: string
   campaignId?: string
   campaignName: string
-  status: 'planning' | 'inquiring' | 'active' | 'completed'
+  status: 'planning' | 'inquiring' | 'in_progress' | 'completed'
   userPrompt: string
   conditions: {
     region: string[]
@@ -296,6 +297,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '1',
     name: '코엑스 브랜딩 홍보 캠페인',
+    advertiser: '삼성전자',
     status: 'planning',
     budget: 480000000,
     budgetDisplay: '4억 8천만 원',
@@ -338,7 +340,8 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '2',
     name: '강남대로 브라운성형외과 전광판',
-    status: 'active',
+    advertiser: '브라운성형외과',
+    status: 'in_progress',
     budget: 480000000,
     budgetDisplay: '4억 8천만 원',
     advertiserType: 'local',
@@ -354,6 +357,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '3',
     name: '서울 지하철 광고 캠페인',
+    advertiser: 'LG전자',
     status: 'inquiring',
     budget: 250000000,
     budgetDisplay: '2억 5천만 원',
@@ -370,6 +374,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '4',
     name: '버스 정류장 디지털 사이니지',
+    advertiser: '강남 카페',
     status: 'completed',
     budget: 180000000,
     budgetDisplay: '1억 8천만 원',
@@ -386,6 +391,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '5',
     name: '강남역 LED 전광판 광고',
+    advertiser: '현대자동차',
     status: 'planning',
     budget: 320000000,
     budgetDisplay: '3억 2천만 원',
@@ -402,7 +408,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '6',
     name: '명동 화장품 매장 옥외 광고',
-    status: 'active',
+    status: 'in_progress',
     budget: 150000000,
     budgetDisplay: '1억 5천만 원',
     advertiserType: 'local',
@@ -466,7 +472,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '10',
     name: '성수동 팝업스토어 외벽 광고',
-    status: 'active',
+    status: 'in_progress',
     budget: 120000000,
     budgetDisplay: '1억 2천만 원',
     advertiserType: 'local',
@@ -514,7 +520,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '13',
     name: '판교 테크노밸리 버스쉘터',
-    status: 'active',
+    status: 'in_progress',
     budget: 95000000,
     budgetDisplay: '9천 5백만 원',
     advertiserType: 'enterprise',
@@ -594,7 +600,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '18',
     name: '인천공항 제2터미널 광고',
-    status: 'active',
+    status: 'in_progress',
     budget: 750000000,
     budgetDisplay: '7억 5천만 원',
     advertiserType: 'enterprise',

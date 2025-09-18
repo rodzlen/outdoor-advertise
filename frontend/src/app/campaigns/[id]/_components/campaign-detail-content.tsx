@@ -18,7 +18,7 @@ import { parseKoreanPrice } from '@/lib/utils/price'
 interface CampaignWithMedias {
   id: string
   name: string
-  status: 'planning' | 'inquiring' | 'active' | 'completed'
+  status: 'planning' | 'inquiring' | 'in_progress' | 'completed'
   budget?: number
   medias: Array<{
     id: string
@@ -147,7 +147,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           return 'border-[#E5E5EC] text-[#555555]'
         case 'inquiring':
           return 'border-orange-400 text-orange-600'
-        case 'active':
+        case 'in_progress':
           return 'border-green-500 text-green-600'
         case 'completed':
           return 'border-gray-400 text-gray-500'
@@ -162,7 +162,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           return '계획 중'
         case 'inquiring':
           return '문의 중'
-        case 'active':
+        case 'in_progress':
           return '진행 중'
         case 'completed':
           return '종료'
@@ -257,7 +257,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar report={report!} />
+        <FloatingActionBar report={report!} isRegularCampaign={true} />
       </CampaignLayout.Actions>
     </CampaignLayout>
   )

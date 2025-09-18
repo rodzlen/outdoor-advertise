@@ -4,13 +4,15 @@ import { useState, useEffect } from 'react'
 import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
+import { campaignService } from '@/lib/api/services/campaign-service'
 import { ModalVariants, useModal } from '@/components/ui/modal'
 
 interface FloatingActionBarProps {
   report: AICampaignReport
+  isRegularCampaign?: boolean // 일반 캠페인 여부
 }
 
-export function FloatingActionBar({ report }: FloatingActionBarProps) {
+export function FloatingActionBar({ report, isRegularCampaign = false }: FloatingActionBarProps) {
   const { mediaQuantities, isEditMode, deletedMediaIds } = useAICampaignReportStore()
   const [totalAmount, setTotalAmount] = useState(0)
   const [mediaList, setMediaList] = useState<Media[]>([])
@@ -85,7 +87,14 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
   const handleInquiry = async () => {
     try {
       setIsSubmitting(true)
-      await aiCampaignReportService.submitInquiry(report.id)
+
+      // 일반 캠페인과 AI Report 구분
+      if (isRegularCampaign) {
+        await campaignService.submitInquiry(report.id)
+      } else {
+        await aiCampaignReportService.submitInquiry(report.id)
+      }
+
       confirmModal.open()
     } catch (error) {
       console.error('Failed to submit inquiry:', error)
@@ -131,7 +140,7 @@ export function FloatingActionBar({ report }: FloatingActionBarProps) {
              isEditMode ? '예약 문의하기' :
              report.status === 'planning' ? '예약 문의하기' :
              report.status === 'inquiring' ? '문의 중' :
-             report.status === 'active' ? '진행 중' : '종료'}
+             (report.status === 'in_progress' || report.status === 'completed') ? '진행 중' : '종료'}
           </button>
         </div>
       </div>
