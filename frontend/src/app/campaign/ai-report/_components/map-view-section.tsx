@@ -94,7 +94,7 @@ export function MapViewSection({ report }: MapViewSectionProps) {
 
   return (
     <div className={`relative w-full ${isMapExpanded ? 'h-full' : ''}`}>
-      <div className={`${isMapExpanded ? 'h-full min-h-[600px]' : 'h-[400px] sm:h-[500px] md:h-[600px] lg:h-[720px]'} w-full ${isMapExpanded ? '' : 'xl:w-[853px]'} rounded-[24px] overflow-hidden relative`}>
+      <div className={`${isMapExpanded ? 'h-full min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]' : 'h-[300px] sm:h-[400px] md:h-[500px] lg:h-[600px] xl:h-[720px]'} w-full rounded-lg sm:rounded-xl lg:rounded-2xl xl:rounded-[24px] overflow-hidden relative`}>
         {/* 네이버 지도 */}
         <NaverMap
           width="100%"
@@ -103,7 +103,7 @@ export function MapViewSection({ report }: MapViewSectionProps) {
           zoom={zoomLevel}
           markers={mapMarkers}
           onMarkerClick={!isEditMode ? handleMarkerClick : undefined} // 수정 모드에서 클릭 비활성화
-          className="rounded-[24px]"
+          className="rounded-lg sm:rounded-xl lg:rounded-2xl xl:rounded-[24px]"
         />
 
         {/* 지도 컨트롤 - Figma 디자인과 동일 */}
