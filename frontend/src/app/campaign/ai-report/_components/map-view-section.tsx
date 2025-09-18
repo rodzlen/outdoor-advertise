@@ -107,39 +107,39 @@ export function MapViewSection({ report }: MapViewSectionProps) {
         />
 
         {/* 지도 컨트롤 - Figma 디자인과 동일 */}
-        <div className="absolute top-4 right-4 flex flex-col gap-4">
+        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 lg:top-4 lg:right-4 flex flex-col gap-2 sm:gap-3 lg:gap-4">
           <button
             onClick={isMapExpanded ? handleClose : handleExpand}
             disabled={isEditMode} // 수정 모드에서 비활성화
-            className={`w-10 h-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] flex items-center justify-center ${
+            className={`w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 bg-white rounded-full shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] flex items-center justify-center ${
               isEditMode
                 ? 'opacity-50 cursor-not-allowed'
                 : 'hover:bg-gray-50'
             }`}
           >
             {isMapExpanded ? (
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5" />
             ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <svg className="w-5 h-5 sm:w-5.5 sm:h-5.5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="none">
                 <path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" stroke="#111111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             )}
           </button>
 
-          <div className="flex flex-col w-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] overflow-hidden">
+          <div className="flex flex-col w-8 sm:w-9 lg:w-10 bg-white rounded-full shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] overflow-hidden">
             <button
               onClick={handleZoomIn}
-              className="h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]"
+              className="h-8 sm:h-9 lg:h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <svg className="w-5 h-5 sm:w-5.5 sm:h-5.5 lg:w-6 lg:h-6" viewBox="0 0 24 24" fill="none">
                 <path d="M12 5v14M5 12h14" stroke="#111111" strokeWidth="2" strokeLinecap="round"/>
               </svg>
             </button>
             <button
               onClick={handleZoomOut}
-              className="h-10 flex items-center justify-center hover:bg-gray-50"
+              className="h-8 sm:h-9 lg:h-10 flex items-center justify-center hover:bg-gray-50"
             >
-              <div className="w-[8.889px] h-[1.111px] bg-[#111111] rounded-[500px]" />
+              <div className="w-2 sm:w-2.5 lg:w-[8.889px] h-0.5 lg:h-[1.111px] bg-[#111111] rounded-full" />
             </button>
           </div>
         </div>

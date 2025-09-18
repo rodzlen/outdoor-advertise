@@ -73,20 +73,20 @@ export function MediaCard({ media, quantity, onQuantityChange, reportStatus }: M
     <div
       data-media-card
       data-deleting={isDeleting}
-      className={`flex flex-col gap-3 sm:gap-4 w-full transition-all duration-300 ${
+      className={`flex flex-col gap-2 sm:gap-3 lg:gap-4 w-full transition-all duration-300 ${
         isDeleting ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
       }`}
     >
-      <div className="relative aspect-square w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-gray-100 cursor-pointer">
+      <div className="relative aspect-square w-full rounded-lg sm:rounded-xl lg:rounded-2xl xl:rounded-3xl overflow-hidden bg-gray-100 cursor-pointer">
         {/* X 버튼 - 수정 모드에서만 표시 */}
         {isEditMode && (
           <button
             ref={deleteButtonRef}
             onClick={handleDelete}
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 z-10 w-8 h-8 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors duration-200"
+            className="absolute top-2 right-2 sm:top-3 sm:right-3 lg:top-4 lg:right-4 xl:top-5 xl:right-5 z-10 w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors duration-200"
             aria-label={`${media.name} 매체 삭제`}
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4" viewBox="0 0 16 16" fill="none">
               <path
                 d="M12 4L4 12M4 4L12 12"
                 stroke="white"
@@ -118,41 +118,41 @@ export function MediaCard({ media, quantity, onQuantityChange, reportStatus }: M
         )}
       </div>
 
-      <div className="flex flex-col gap-2 sm:gap-2.5 px-2 sm:px-3 lg:px-4">
+      <div className="flex flex-col gap-1 sm:gap-1.5 lg:gap-2 px-1 sm:px-2 lg:px-3">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-sm sm:text-base font-semibold text-gray-900 leading-tight tracking-tight">
+          <h3 className="text-xs sm:text-sm lg:text-base font-semibold text-gray-900 leading-tight tracking-tight line-clamp-1">
             {media.name}
           </h3>
-          <p className="text-xs sm:text-sm text-gray-500 leading-tight tracking-tight">
+          <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 leading-tight tracking-tight line-clamp-1">
             {media.exposureInfo}
           </p>
-          <p className="text-xs sm:text-sm text-gray-500 leading-tight tracking-tight">
+          <p className="text-[10px] sm:text-xs lg:text-sm text-gray-500 leading-tight tracking-tight">
             {formatPrice(media.price)} 원/월
           </p>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div className="text-base sm:text-lg lg:text-base font-bold text-gray-900 leading-tight tracking-tight">
+        <div className="flex flex-col gap-1 sm:gap-1.5 lg:gap-2">
+          <div className="text-sm sm:text-base lg:text-lg font-bold text-gray-900 leading-tight tracking-tight">
             {formatPrice(subtotal)}원
           </div>
-          <div className="flex items-center gap-2 mt-2">
+          <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2 mt-1 sm:mt-1.5 lg:mt-2">
             <button
               onClick={() => onQuantityChange(media.id, quantity - 1)}
               disabled={quantity <= 1 || reportStatus !== 'planning'}
               aria-label={`${media.name} 개월 수 감소`}
               aria-disabled={quantity <= 1 || reportStatus !== 'planning'}
-              className={`w-8 h-8 rounded-full bg-white border-2 flex items-center justify-center transition-all hover:scale-105 ${
+              className={`w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-white border sm:border-2 flex items-center justify-center transition-all hover:scale-105 ${
                 quantity <= 1 || reportStatus !== 'planning'
                   ? 'border-gray-300 text-gray-400 cursor-not-allowed'
                   : 'border-gray-300 text-gray-900 hover:bg-gray-50 hover:border-gray-400'
               }`}
             >
-              <div className="w-3 h-0.5 bg-gray-900 rounded-full" />
+              <div className="w-2 sm:w-2.5 lg:w-3 h-0.5 bg-gray-900 rounded-full" />
             </button>
             <span
               aria-live="polite"
               aria-atomic="true"
-              className="text-sm font-medium text-gray-900 min-w-[60px] text-center tracking-tight"
+              className="text-xs sm:text-sm font-medium text-gray-900 min-w-[45px] sm:min-w-[50px] lg:min-w-[60px] text-center tracking-tight"
             >
               {quantity}개월
             </span>
@@ -161,13 +161,13 @@ export function MediaCard({ media, quantity, onQuantityChange, reportStatus }: M
               disabled={reportStatus !== 'planning'}
               aria-label={`${media.name} 개월 수 증가`}
               aria-disabled={reportStatus !== 'planning'}
-              className={`w-8 h-8 rounded-full bg-white border-2 flex items-center justify-center transition-all hover:scale-105 ${
+              className={`w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-white border sm:border-2 flex items-center justify-center transition-all hover:scale-105 ${
                 reportStatus !== 'planning'
                   ? 'border-gray-300 text-gray-400 cursor-not-allowed'
                   : 'border-gray-300 text-gray-900 hover:bg-gray-50 hover:border-gray-400'
               }`}
             >
-              <div className="relative w-3 h-3">
+              <div className="relative w-2 h-2 sm:w-2.5 sm:h-2.5 lg:w-3 lg:h-3">
                 <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-gray-900 rounded-full" />
                 <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-gray-900 rounded-full" />
               </div>

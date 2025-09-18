@@ -130,37 +130,37 @@ export default function LocalCampaignStep2Page() {
       <WizardHeader />
 
       {/* Main Content */}
-      <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)]">
-        <div className="w-full max-w-[800px] px-4">
+      <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)] py-8">
+        <div className="w-full max-w-[800px] px-4 sm:px-6 lg:px-8">
           {/* 타이틀 */}
-          <h1 className="text-[40px] font-semibold text-[#111111] text-center mb-20 leading-[1.3]">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-semibold text-[#111111] text-center mb-10 sm:mb-14 md:mb-16 lg:mb-20 leading-tight sm:leading-snug lg:leading-[1.3] tracking-tight sm:tracking-[-0.5px] lg:tracking-[-1px]">
             월 광고 예산을 알려주세요
           </h1>
 
           {/* 예산 입력 컨트롤 */}
-          <div className="flex items-center justify-center gap-5">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 lg:gap-6">
             {/* 감소 버튼 그룹 */}
-            <div className="flex gap-3">
+            <div className="flex gap-2 sm:gap-3">
               <button
                 onClick={() => handleDecrease(10000000)}
-                className="flex items-center gap-2.5 px-[18px] py-[18px] bg-white border border-[#e5e5ec] rounded-[100px] hover:border-gray-300 transition-colors"
+                className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 px-3 sm:px-4 lg:px-[18px] py-2.5 sm:py-3 lg:py-[18px] bg-white border border-[#e5e5ec] rounded-full hover:border-gray-300 transition-colors"
               >
-                <Minus className="w-6 h-6 text-[#111111]" />
-                <span className="text-[#111111] text-base">1천</span>
+                <Minus className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#111111]" />
+                <span className="text-[#111111] text-sm sm:text-base">1천</span>
               </button>
               <button
                 onClick={() => handleDecrease(1000000)}
-                className="flex items-center gap-2.5 px-[18px] py-[18px] bg-white border border-[#e5e5ec] rounded-[100px] hover:border-gray-300 transition-colors"
+                className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 px-3 sm:px-4 lg:px-[18px] py-2.5 sm:py-3 lg:py-[18px] bg-white border border-[#e5e5ec] rounded-full hover:border-gray-300 transition-colors"
               >
-                <Minus className="w-6 h-6 text-[#111111]" />
-                <span className="text-[#111111] text-base">1백</span>
+                <Minus className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#111111]" />
+                <span className="text-[#111111] text-sm sm:text-base">1백</span>
               </button>
             </div>
 
             {/* 현재 예산 표시 - 클릭하여 직접 입력 가능 */}
             <div className="relative">
               <div
-                className="px-10 py-5 bg-white border-[1.5px] border-[#111111] rounded-[12px] min-w-[280px] cursor-pointer hover:shadow-md transition-all"
+                className="px-4 sm:px-6 md:px-8 lg:px-10 py-3 sm:py-4 md:py-5 bg-white border-[1.5px] border-[#111111] rounded-[12px] min-w-[140px] sm:min-w-[180px] md:min-w-[220px] lg:min-w-[280px] cursor-pointer hover:shadow-md transition-all"
                 onClick={() => !isEditing && handleStartEdit()}
               >
                 {isEditing ? (
@@ -172,28 +172,28 @@ export default function LocalCampaignStep2Page() {
                       onChange={handleInputChange}
                       onBlur={handleEndEdit}
                       onKeyDown={handleKeyDown}
-                      className="text-center outline-none bg-transparent text-[28px] font-semibold w-32"
+                      className="text-center outline-none bg-transparent text-base sm:text-xl md:text-2xl lg:text-[28px] font-semibold w-20 sm:w-24 md:w-28 lg:w-32"
                       autoFocus
                     />
-                    <span className="text-[28px] font-light text-gray-600">백만 원</span>
+                    <span className="text-base sm:text-xl md:text-2xl lg:text-[28px] font-light text-gray-600">백만 원</span>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center">
                     <div className="flex items-end justify-center gap-1">
-                      <span className="text-[32px] font-semibold text-[#111111] leading-[1.3]">
+                      <span className="text-lg sm:text-xl md:text-2xl lg:text-[32px] font-semibold text-[#111111] leading-[1.3]">
                         {number}
                       </span>
-                      <span className="text-[28px] font-light text-[#111111] leading-[1.4]">
+                      <span className="text-base sm:text-lg md:text-xl lg:text-[28px] font-light text-[#111111] leading-[1.4]">
                         {displayUnit}
                       </span>
                       {showWon && (
-                        <span className="text-[28px] font-light text-[#111111] leading-[1.4]">
+                        <span className="text-base sm:text-lg md:text-xl lg:text-[28px] font-light text-[#111111] leading-[1.4]">
                           원
                         </span>
                       )}
                     </div>
                     {/* 클릭 가이드 */}
-                    <div className="text-xs text-gray-400 mt-1">
+                    <div className="text-[10px] sm:text-xs text-gray-400 mt-1">
                       클릭하여 직접 입력
                     </div>
                   </div>
@@ -225,20 +225,20 @@ export default function LocalCampaignStep2Page() {
             </div>
 
             {/* 증가 버튼 그룹 */}
-            <div className="flex gap-3">
+            <div className="flex gap-2 sm:gap-3">
               <button
                 onClick={() => handleIncrease(1000000)}
-                className="flex items-center gap-2.5 px-[18px] py-[18px] bg-white border border-[#e5e5ec] rounded-[100px] hover:border-gray-300 transition-colors"
+                className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 px-3 sm:px-4 lg:px-[18px] py-2.5 sm:py-3 lg:py-[18px] bg-white border border-[#e5e5ec] rounded-full hover:border-gray-300 transition-colors"
               >
-                <Plus className="w-6 h-6 text-[#111111]" />
-                <span className="text-[#111111] text-base">1백</span>
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#111111]" />
+                <span className="text-[#111111] text-sm sm:text-base">1백</span>
               </button>
               <button
                 onClick={() => handleIncrease(10000000)}
-                className="flex items-center gap-2.5 px-[18px] py-[18px] bg-white border border-[#e5e5ec] rounded-[100px] hover:border-gray-300 transition-colors"
+                className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 px-3 sm:px-4 lg:px-[18px] py-2.5 sm:py-3 lg:py-[18px] bg-white border border-[#e5e5ec] rounded-full hover:border-gray-300 transition-colors"
               >
-                <Plus className="w-6 h-6 text-[#111111]" />
-                <span className="text-[#111111] text-base">1천</span>
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-[#111111]" />
+                <span className="text-[#111111] text-sm sm:text-base">1천</span>
               </button>
             </div>
           </div>

@@ -162,7 +162,7 @@ export function AIReportContent() {
           return 'border-[#E5E5EC] text-[#555555]'
         case 'inquiring':
           return 'border-orange-400 text-orange-600'
-        case 'active':
+        case 'in_progress':
           return 'border-green-500 text-green-600'
         case 'completed':
           return 'border-gray-400 text-gray-500'
@@ -177,7 +177,7 @@ export function AIReportContent() {
           return '계획 중'
         case 'inquiring':
           return '문의 중'
-        case 'active':
+        case 'in_progress':
           return '진행 중'
         case 'completed':
           return '종료'
@@ -187,7 +187,7 @@ export function AIReportContent() {
     }
 
     return (
-      <span className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-[100px] border text-[12px] sm:text-[14px] font-normal tracking-[-0.35px] ${getStatusColor(report.status)}`}>
+      <span className={`px-2 sm:px-3 lg:px-4 py-1 sm:py-1.5 lg:py-2.5 rounded-full border text-[10px] sm:text-xs lg:text-sm font-normal tracking-tight sm:tracking-[-0.2px] lg:tracking-[-0.35px] ${getStatusColor(report.status)}`}>
         {getStatusText(report.status)}
       </span>
     )
@@ -205,8 +205,8 @@ export function AIReportContent() {
           <AIAnalysisReport report={report} />
         </CampaignLayout.AnalysisSection>
 
-        <div className="relative mt-8">
-          <div className="flex items-center justify-between gap-4">
+        <div className="relative mt-6 sm:mt-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
             <MediaFilters
               filter={{ category: selectedCategory }}
               onFilterChange={(filter) => {
@@ -224,9 +224,9 @@ export function AIReportContent() {
           </div>
         </div>
 
-        <div className={`flex flex-col ${isMapExpanded ? '' : 'xl:flex-row'} gap-6 xl:gap-[30px] mt-6 ${isMapExpanded ? 'h-[calc(100vh-350px)]' : ''}`}>
+        <div className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} gap-4 sm:gap-5 lg:gap-6 xl:gap-[30px] mt-4 sm:mt-6 ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}>
           {!isMapExpanded && (
-            <div className="flex-1 order-2 xl:order-1">
+            <div className="flex-1 order-2 lg:order-1 xl:order-1">
               <CampaignLayout.MediaSection title="">
                 <div className="relative">
                   {/* 카테고리 필터링 */}
@@ -238,14 +238,14 @@ export function AIReportContent() {
 
                     if (filteredMedia.length === 0) {
                       return (
-                        <div className="text-center py-12 text-gray-500">
+                        <div className="text-center py-8 sm:py-10 lg:py-12 text-sm sm:text-base text-gray-500">
                           선택된 카테고리에 해당하는 추천 매체가 없습니다.
                         </div>
                       )
                     }
 
                     return (
-                      <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 md:gap-5 xl:gap-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
                         {filteredMedia.map((media) => {
                           const quantity = mediaQuantities[media.id] || 1
 
@@ -266,7 +266,7 @@ export function AIReportContent() {
               </CampaignLayout.MediaSection>
             </div>
           )}
-          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 xl:order-2'}`}>
+          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 lg:order-2 xl:order-2'}`}>
             {isMapExpanded ? (
               // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
               <MapViewSection report={report} />

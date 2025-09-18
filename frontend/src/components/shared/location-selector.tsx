@@ -178,11 +178,11 @@ export function LocationSelector({
       {/* 간편 선택 섹션 - 기업 광고주용 */}
       {showQuickSelect && (
         <div>
-          <h3 className="text-[16px] font-semibold text-[#111111] mb-6 tracking-[-0.4px]">간편 선택</h3>
-          <div className="flex gap-3">
+          <h3 className="text-sm sm:text-base font-semibold text-[#111111] mb-4 sm:mb-6 tracking-[-0.4px]">간편 선택</h3>
+          <div className="flex flex-wrap gap-2 sm:gap-3">
             <button
               onClick={() => handleQuickSelect('대한민국 전 지역')}
-              className={`px-5 py-4 rounded-[100px] text-[16px] transition-all tracking-[-0.4px] ${
+              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
                 selectedQuickOption === '대한민국 전 지역'
                   ? 'bg-white text-[#111111] border-[1.5px] border-[#111111]'
                   : 'bg-white text-[#555555] border border-[#e5e5ec]'
@@ -192,7 +192,7 @@ export function LocationSelector({
             </button>
             <button
               onClick={() => handleQuickSelect('서울특별시')}
-              className={`px-5 py-4 rounded-[100px] text-[16px] transition-all tracking-[-0.4px] ${
+              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
                 selectedQuickOption === '서울특별시'
                   ? 'bg-white text-[#111111] border-[1.5px] border-[#111111]'
                   : 'bg-white text-[#555555] border border-[#e5e5ec]'
@@ -202,7 +202,7 @@ export function LocationSelector({
             </button>
             <button
               onClick={() => handleQuickSelect('부산광역시')}
-              className={`px-5 py-4 rounded-[100px] text-[16px] transition-all tracking-[-0.4px] ${
+              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
                 selectedQuickOption === '부산광역시'
                   ? 'bg-white text-[#111111] border-[1.5px] border-[#111111]'
                   : 'bg-white text-[#555555] border border-[#e5e5ec]'
@@ -217,13 +217,13 @@ export function LocationSelector({
       {/* Search Section */}
       <div>
         {showQuickSelect && (
-          <h3 className="text-[16px] font-semibold text-[#111111] mb-6 tracking-[-0.4px]">
+          <h3 className="text-sm sm:text-base font-semibold text-[#111111] mb-4 sm:mb-6 tracking-[-0.4px]">
             원하는 지역이 없으신가요?
           </h3>
         )}
         <div className="relative">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-[#999999]" />
+            <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-5 sm:w-6 h-5 sm:h-6 text-[#999999]" />
             <input
               ref={searchInputRef}
               type="text"
@@ -235,7 +235,7 @@ export function LocationSelector({
                 }
               }}
               placeholder={searchPlaceholder}
-              className="w-full pl-12 pr-4 py-4 border border-[#e5e5ec] rounded-[100px] focus:ring-2 focus:ring-[#111111] focus:border-transparent outline-none transition-all duration-200 text-[16px] placeholder:text-[#999999] tracking-[-0.4px]"
+              className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 sm:py-4 border border-[#e5e5ec] rounded-[100px] focus:ring-2 focus:ring-[#111111] focus:border-transparent outline-none transition-all duration-200 text-sm sm:text-base placeholder:text-[#999999] tracking-[-0.4px]"
             />
             {!allowMultiple && selectedLocation && (
               <button

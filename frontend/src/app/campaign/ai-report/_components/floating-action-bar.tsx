@@ -111,18 +111,18 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
 
   return (
     <>
-      <div className="fixed bottom-4 sm:bottom-10 md:bottom-16 lg:bottom-20 right-4 sm:right-10 md:right-16 lg:right-20 z-50">
+      <div className="fixed bottom-3 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-3 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-50 left-3 sm:left-auto">
         <div
-          className="bg-white rounded-full px-4 sm:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-2xs sm:min-w-2xs w-full sm:w-md h-auto sm:h-16"
+          className="bg-white rounded-full px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-auto sm:w-auto h-auto sm:h-14 md:h-16"
           style={{
             boxShadow: '0px 0px 1px 0px rgba(0,0,0,0.02), 0px 6px 8px 0px rgba(0,0,0,0.1), 0px 16px 56px 0px rgba(0,0,0,0.2)',
           }}
         >
-          <div className="flex flex-col h-12 justify-center mb-2 sm:mb-0">
-            <div className="text-[16px] sm:text-[18px] font-semibold text-[#222222] leading-[1.4] tracking-[-0.45px]">
+          <div className="flex flex-col h-10 sm:h-11 md:h-12 justify-center mb-1.5 sm:mb-0">
+            <div className="text-sm sm:text-base md:text-lg font-semibold text-[#222222] leading-tight tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.45px]">
               {formatTotalAmount(totalAmount)}
             </div>
-            <div className="text-[11px] sm:text-[12px] font-light text-[#767676] leading-[1.5] tracking-[-0.3px]">
+            <div className="text-[10px] sm:text-[11px] md:text-xs font-light text-[#767676] leading-tight tracking-[-0.2px] sm:tracking-[-0.3px]">
               부가세 별도
             </div>
           </div>
@@ -130,7 +130,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
           <button
             onClick={handleInquiry}
             disabled={isSubmitting || report.status !== 'planning' || isEditMode}
-            className={`px-3 sm:px-4 py-2 sm:py-3 h-10 sm:h-12 rounded-[100px] font-semibold text-[14px] sm:text-[16px] tracking-[-0.4px] leading-[1.5] w-full sm:w-[212px] transition-colors ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 md:py-2.5 lg:py-3 h-8 sm:h-10 md:h-11 lg:h-12 rounded-full font-semibold text-xs sm:text-sm md:text-[15px] lg:text-base tracking-tight sm:tracking-[-0.2px] md:tracking-[-0.3px] lg:tracking-[-0.4px] leading-snug w-full sm:w-[180px] md:w-[200px] lg:w-[212px] transition-colors ${
               report.status === 'planning' && !isEditMode
                 ? 'bg-[#6040B0] text-white hover:bg-[#4F3599]'
                 : 'bg-[#F1F1F5] text-[#999999] cursor-not-allowed'

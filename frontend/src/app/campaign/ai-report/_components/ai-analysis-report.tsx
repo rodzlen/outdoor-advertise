@@ -38,13 +38,13 @@ export function AIAnalysisReport({ report }: AIAnalysisReportProps) {
   }
 
   return (
-    <div className="relative space-y-4 sm:space-y-6">
+    <div className="relative space-y-3 sm:space-y-4 lg:space-y-6">
       {/* AI 분석 리포트 섹션 */}
-      <div className="bg-[#F7F7FB] rounded-[20px] p-4 sm:p-5 lg:p-6 max-w-[1760px]">
-        <h2 className="text-[16px] sm:text-[18px] lg:text-[20px] font-semibold text-[#111111] mb-3 tracking-[-0.4px] sm:tracking-[-0.5px] leading-[1.4]">
+      <div className="bg-[#F7F7FB] rounded-xl sm:rounded-2xl lg:rounded-[20px] p-3 sm:p-4 md:p-5 lg:p-6 max-w-[1760px]">
+        <h2 className="text-sm sm:text-base md:text-lg lg:text-[20px] font-semibold text-[#111111] mb-2 sm:mb-2.5 lg:mb-3 tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.4px] lg:tracking-[-0.5px] leading-tight sm:leading-snug lg:leading-[1.4]">
           AI 캠페인 분석 리포트
         </h2>
-        <p className="text-[13px] sm:text-[14px] lg:text-[16px] text-[#555555] leading-[1.5] tracking-[-0.3px] sm:tracking-[-0.4px] whitespace-pre-line">
+        <p className="text-xs sm:text-[13px] md:text-sm lg:text-[16px] text-[#555555] leading-relaxed sm:leading-[1.45] lg:leading-[1.5] tracking-[-0.1px] sm:tracking-[-0.2px] md:tracking-[-0.3px] lg:tracking-[-0.4px] whitespace-pre-line break-words">
           {report.aiAnalysis?.summary || analysisText}
         </p>
       </div>
