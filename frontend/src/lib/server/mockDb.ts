@@ -14,6 +14,16 @@ export interface Campaign {
   objectives?: string[]
   targetAudience?: string
   imageUrl?: string  // 대표 이미지
+  selectedMedia?: {
+    mediaId: string
+    mediaName: string
+    options: {
+      optionId: string
+      duration: number
+      price: number
+    }[]
+    addedAt: string
+  }[]
   createdAt: string
   updatedAt: string
 }
@@ -216,6 +226,32 @@ const seedCampaigns = (): Campaign[] => [
     objectives: ['브랜드 인지도 향상', '신제품 홍보', '매출 증대'],
     targetAudience: '20-40대 도시 거주자',
     imageUrl: '/image/광고예제-1.png',
+    selectedMedia: [
+      {
+        mediaId: '1',
+        mediaName: '강남역 대형 전광판',
+        options: [
+          {
+            optionId: 'opt-1',
+            duration: 30,
+            price: 3000000
+          }
+        ],
+        addedAt: '2024-01-15T10:00:00Z'
+      },
+      {
+        mediaId: '2',
+        mediaName: '코엑스 전광판',
+        options: [
+          {
+            optionId: 'opt-2',
+            duration: 30,
+            price: 5000000
+          }
+        ],
+        addedAt: '2024-01-15T11:00:00Z'
+      }
+    ],
     createdAt: '2024-01-15T00:00:00Z',
     updatedAt: '2024-01-15T00:00:00Z',
   },

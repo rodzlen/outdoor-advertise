@@ -104,21 +104,23 @@ const ConfirmModal = ({
             message
           )}
         </Modal.Body>
-        <Modal.Footer>
-          <Button
-            variant="secondary"
-            onClick={handleCancel}
-            disabled={isLoading}
-          >
-            {cancelText}
-          </Button>
-          <Button
-            variant={confirmButtonVariant}
-            onClick={handleConfirm}
-            disabled={isLoading}
-          >
-            {isLoading ? '처리중...' : confirmText}
-          </Button>
+        <Modal.Footer variant="centered">
+          <div className="flex gap-3">
+            <Button
+              variant="secondary"
+              onClick={handleCancel}
+              disabled={isLoading}
+            >
+              {cancelText}
+            </Button>
+            <Button
+              variant={confirmButtonVariant}
+              onClick={handleConfirm}
+              disabled={isLoading}
+            >
+              {isLoading ? '처리중...' : confirmText}
+            </Button>
+          </div>
         </Modal.Footer>
       </Modal.Content>
     </Modal>

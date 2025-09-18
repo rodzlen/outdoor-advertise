@@ -8,6 +8,7 @@ import type { Media, Location } from '@/lib/server/mockDb'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { NaverMap, type MapMarker } from '@/components/naver-map'
 import { ModalVariants } from '@/components/ui/modal/modal-variants'
+import { AddCampaignModal } from './add-campaign-modal'
 
 interface MediaDetailClientProps {
   media: Media & {
@@ -74,6 +75,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   const [duration, setDuration] = useState(1)
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showShareModal, setShowShareModal] = useState(false)
+  const [showCampaignModal, setShowCampaignModal] = useState(false)
 
   // 실제 매체 이미지가 있으면 사용, 없으면 매체 기본 이미지 사용, 그것도 없으면 mock 이미지
   const images = media.images || (media.imageUrl ? [media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl] : mockImages)
@@ -127,20 +129,11 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   }
 
   const handleAddToCampaign = () => {
-    // 캠페인 추가 로직
     if (isSubway && selectedSubwayOptions.length === 0) {
       alert('최소 하나 이상의 매체를 선택해주세요.')
       return
     }
-
-    console.log('Adding to campaign:', {
-      mediaId: media.id,
-      optionId: isSubway ? selectedSubwayOptions.map(o => o.id) : selectedOption.id,
-      duration,
-      totalPrice
-    })
-    // 성공 토스트 표시
-    // 캠페인 페이지로 이동
+    setShowCampaignModal(true)
   }
 
   // 지하철 옵션 토글 함수
@@ -464,6 +457,20 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
       <ModalVariants.Share
         open={showShareModal}
         onClose={() => setShowShareModal(false)}
+      />
+
+      {/* Add Campaign Modal */}
+      <AddCampaignModal
+        open={showCampaignModal}
+        onClose={() => setShowCampaignModal(false)}
+        mediaData={{
+          mediaId: media.id,
+          mediaName: media.name,
+          optionIds: isSubway ? selectedSubwayOptions.map(o => o.id) : [selectedOption.id],
+          options: isSubway ? selectedSubwayOptions : [selectedOption],
+          duration,
+          totalPrice
+        }}
       />
     </div>
   )
