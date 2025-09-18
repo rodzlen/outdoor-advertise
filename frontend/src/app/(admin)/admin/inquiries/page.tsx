@@ -31,7 +31,6 @@ export default function InquiriesListPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
-  const [typeFilter, setTypeFilter] = useState<string>('all')
   const [priorityFilter, setPriorityFilter] = useState<string>('all')
   const [loading, setLoading] = useState(true)
 
@@ -59,10 +58,9 @@ export default function InquiriesListPage() {
       inquiry.user?.name?.toLowerCase().includes(searchQuery.toLowerCase())
 
     const matchesStatus = statusFilter === 'all' || inquiry.status === statusFilter
-    const matchesType = typeFilter === 'all' || inquiry.type === typeFilter
     const matchesPriority = priorityFilter === 'all' || inquiry.priority === priorityFilter
 
-    return matchesSearch && matchesStatus && matchesType && matchesPriority
+    return matchesSearch && matchesStatus && matchesPriority
   })
 
   const getStatusBadge = (status: Inquiry['status']) => {
@@ -74,37 +72,6 @@ export default function InquiriesListPage() {
     }
     const variant = variants[status]
     return <Badge className={variant.className}>{variant.label}</Badge>
-  }
-
-  const getTypeBadge = (type: Inquiry['type']) => {
-    const labels = {
-      reservation: '예약 문의',
-      general: '일반 문의',
-      price: '가격 문의',
-      technical: '기술 문의'
-    }
-    return <Badge variant="outline">{labels[type]}</Badge>
-  }
-
-  const getPriorityBadge = (priority: Inquiry['priority']) => {
-    const variants = {
-      low: { label: '낮음', className: 'bg-gray-100 text-gray-600' },
-      medium: { label: '보통', className: 'bg-blue-100 text-blue-600' },
-      high: { label: '높음', className: 'bg-orange-100 text-orange-600' },
-      urgent: { label: '긴급', className: 'bg-red-100 text-red-600' }
-    }
-    const variant = variants[priority]
-    return <Badge className={variant.className}>{variant.label}</Badge>
-  }
-
-  const getCategoryLabel = (category: Inquiry['category']) => {
-    const labels = {
-      media: '매체',
-      campaign: '캠페인',
-      account: '계정',
-      other: '기타'
-    }
-    return labels[category]
   }
 
   const handleViewInquiry = (id: string) => {
@@ -197,20 +164,7 @@ export default function InquiriesListPage() {
               </SelectContent>
             </Select>
 
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-[150px]">
-                <SelectValue placeholder="유형" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">전체 유형</SelectItem>
-                <SelectItem value="reservation">예약 문의</SelectItem>
-                <SelectItem value="general">일반 문의</SelectItem>
-                <SelectItem value="price">가격 문의</SelectItem>
-                <SelectItem value="technical">기술 문의</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+            {/* <Select value={priorityFilter} onValueChange={setPriorityFilter}>
               <SelectTrigger className="w-[150px]">
                 <SelectValue placeholder="우선순위" />
               </SelectTrigger>
@@ -221,11 +175,7 @@ export default function InquiriesListPage() {
                 <SelectItem value="high">높음</SelectItem>
                 <SelectItem value="urgent">긴급</SelectItem>
               </SelectContent>
-            </Select>
-
-            <Button variant="outline" size="icon">
-              <Filter className="h-4 w-4" />
-            </Button>
+            </Select> */}
           </div>
         </div>
       </Card>
@@ -237,9 +187,8 @@ export default function InquiriesListPage() {
             <TableRow>
               <TableHead>ID</TableHead>
               <TableHead>제목</TableHead>
-              <TableHead>작성자</TableHead>
-              <TableHead>유형</TableHead>
-              <TableHead>카테고리</TableHead>
+              <TableHead>문의자</TableHead>
+              {/* <TableHead>카테고리</TableHead> */}
               <TableHead>상태</TableHead>
               <TableHead>작성일</TableHead>
             </TableRow>
@@ -247,19 +196,23 @@ export default function InquiriesListPage() {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-8">
+                <TableCell colSpan={6} className="text-center py-8">
                   데이터를 불러오는 중...
                 </TableCell>
               </TableRow>
             ) : filteredInquiries.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-8">
+                <TableCell colSpan={6} className="text-center py-8">
                   문의가 없습니다
                 </TableCell>
               </TableRow>
             ) : (
               filteredInquiries.map((inquiry) => (
-                <TableRow key={inquiry.id} className="cursor-pointer hover:bg-gray-50">
+                <TableRow
+                  key={inquiry.id}
+                  className="cursor-pointer hover:bg-gray-50"
+                  onClick={() => handleViewInquiry(inquiry.id)}
+                >
                   <TableCell className="font-medium">{inquiry.id}</TableCell>
                   <TableCell>
                     <div className="max-w-[300px]">
@@ -268,8 +221,7 @@ export default function InquiriesListPage() {
                     </div>
                   </TableCell>
                   <TableCell>{inquiry.user?.name || '알 수 없음'}</TableCell>
-                  <TableCell>{getTypeBadge(inquiry.type)}</TableCell>
-                  <TableCell>{getCategoryLabel(inquiry.category)}</TableCell>
+                  {/* <TableCell>{getCategoryLabel(inquiry.category)}</TableCell> */}
                   <TableCell>{getStatusBadge(inquiry.status)}</TableCell>
                   <TableCell>
                     {format(new Date(inquiry.createdAt), 'yyyy.MM.dd', { locale: ko })}

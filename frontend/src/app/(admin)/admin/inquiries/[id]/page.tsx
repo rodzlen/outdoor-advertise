@@ -20,7 +20,6 @@ import {
   ArrowLeft,
   User,
   Calendar,
-  Tag,
   MessageSquare,
   FileText,
   CheckCircle,
@@ -175,16 +174,6 @@ export default function InquiryDetailPage({ params }: { params: Promise<{ id: st
     return <Badge className={variant.className}>{variant.label}</Badge>
   }
 
-  const getTypeLabel = (type: Inquiry['type']) => {
-    const labels = {
-      reservation: '예약 문의',
-      general: '일반 문의',
-      price: '가격 문의',
-      technical: '기술 문의'
-    }
-    return labels[type]
-  }
-
   const getCategoryLabel = (category: Inquiry['category']) => {
     const labels = {
       media: '매체',
@@ -214,222 +203,124 @@ export default function InquiryDetailPage({ params }: { params: Promise<{ id: st
         </div>
         <div className="flex gap-2">
           {getStatusBadge(inquiry.status)}
-          {getPriorityBadge(inquiry.priority)}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="space-y-6">
         {/* 문의 내용 */}
-        <div className="lg:col-span-2 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>문의 내용</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label className="text-sm text-gray-500">제목</Label>
-                <p className="text-lg font-medium">{inquiry.subject}</p>
-              </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>문의 내용</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label className="text-sm text-gray-500">제목</Label>
+              <p className="text-lg font-medium">{inquiry.subject}</p>
+            </div>
 
+            {inquiry.attachments && inquiry.attachments.length > 0 && (
               <div>
-                <Label className="text-sm text-gray-500">내용</Label>
-                <div className="bg-gray-50 rounded-lg p-4 whitespace-pre-wrap">
-                  {inquiry.message}
+                <Label className="text-sm text-gray-500">첨부파일</Label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {inquiry.attachments.map((file, index) => (
+                    <Badge key={index} variant="outline">
+                      <FileText className="h-3 w-3 mr-1" />
+                      {file}
+                    </Badge>
+                  ))}
                 </div>
               </div>
+            )}
+          </CardContent>
+        </Card>
 
-              {inquiry.attachments && inquiry.attachments.length > 0 && (
-                <div>
-                  <Label className="text-sm text-gray-500">첨부파일</Label>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {inquiry.attachments.map((file, index) => (
-                      <Badge key={index} variant="outline">
-                        <FileText className="h-3 w-3 mr-1" />
-                        {file}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+        {/* 상태 관리 */}
+        <Card>
+          <CardHeader>
+            <CardTitle>상태 관리</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="status">상태</Label>
+              <Select value={status} onValueChange={(value) => setStatus(value as Inquiry['status'])}>
+                <SelectTrigger id="status" className="mt-2">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pending">대기중</SelectItem>
+                  <SelectItem value="processing">처리중</SelectItem>
+                  <SelectItem value="completed">완료</SelectItem>
+                  <SelectItem value="cancelled">취소</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* 답변 섹션 */}
-          <Card>
-            <CardHeader>
-              <CardTitle>관리자 답변</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="response">답변 내용</Label>
-                <Textarea
-                  id="response"
-                  placeholder="답변을 입력하세요..."
-                  value={adminResponse}
-                  onChange={(e) => setAdminResponse(e.target.value)}
-                  rows={6}
-                  className="mt-2"
-                />
-              </div>
+        {/* 문의 정보 */}
+        <Card>
+          <CardHeader>
+            <CardTitle>문의 정보</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="h-4 w-4 text-gray-400" />
+              <span className="text-sm text-gray-500">카테고리:</span>
+              <span className="text-sm font-medium">{getCategoryLabel(inquiry.category)}</span>
+            </div>
 
-              <div>
-                <Label htmlFor="note">내부 메모 (사용자에게 보이지 않음)</Label>
-                <Textarea
-                  id="note"
-                  placeholder="내부 메모를 입력하세요..."
-                  value={internalNote}
-                  onChange={(e) => setInternalNote(e.target.value)}
-                  rows={3}
-                  className="mt-2"
-                />
-              </div>
-
-              <div className="flex gap-2">
+            {inquiry.relatedId && inquiry.relatedType && (
+              <div className="flex items-center gap-2">
+                <Link className="h-4 w-4 text-gray-400" />
+                <span className="text-sm text-gray-500">관련:</span>
                 <Button
-                  onClick={handleSendResponse}
-                  disabled={updating}
-                  className="flex-1"
+                  variant="link"
+                  size="sm"
+                  className="p-0 h-auto text-sm"
+                  onClick={() => {
+                    if (inquiry.relatedType === 'media') {
+                      router.push(`/admin/media/${inquiry.relatedId}/view`)
+                    } else if (inquiry.relatedType === 'campaign') {
+                      router.push(`/admin/campaigns/${inquiry.relatedId}`)
+                    }
+                  }}
                 >
-                  <Send className="h-4 w-4 mr-2" />
-                  답변 전송
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={handleUpdateInquiry}
-                  disabled={updating}
-                >
-                  <Save className="h-4 w-4 mr-2" />
-                  저장
+                  {inquiry.relatedType === 'media' ? '매체' : '캠페인'} #{inquiry.relatedId}
                 </Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            )}
 
-        {/* 사이드바 정보 */}
-        <div className="space-y-6">
-          {/* 상태 관리 */}
-          <Card>
-            <CardHeader>
-              <CardTitle>상태 관리</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="status">상태</Label>
-                <Select value={status} onValueChange={(value) => setStatus(value as Inquiry['status'])}>
-                  <SelectTrigger id="status" className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="pending">대기중</SelectItem>
-                    <SelectItem value="processing">처리중</SelectItem>
-                    <SelectItem value="completed">완료</SelectItem>
-                    <SelectItem value="cancelled">취소</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
+            <Separator />
 
-          {/* 문의 정보 */}
-          <Card>
-            <CardHeader>
-              <CardTitle>문의 정보</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Tag className="h-4 w-4 text-gray-400" />
-                <span className="text-sm text-gray-500">유형:</span>
-                <span className="text-sm font-medium">{getTypeLabel(inquiry.type)}</span>
-              </div>
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-gray-400" />
+              <span className="text-sm text-gray-500">작성일:</span>
+              <span className="text-sm">
+                {format(new Date(inquiry.createdAt), 'yyyy.MM.dd HH:mm', { locale: ko })}
+              </span>
+            </div>
 
-              <div className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-gray-400" />
-                <span className="text-sm text-gray-500">카테고리:</span>
-                <span className="text-sm font-medium">{getCategoryLabel(inquiry.category)}</span>
-              </div>
-
-              {inquiry.relatedId && inquiry.relatedType && (
-                <div className="flex items-center gap-2">
-                  <Link className="h-4 w-4 text-gray-400" />
-                  <span className="text-sm text-gray-500">관련:</span>
-                  <Button
-                    variant="link"
-                    size="sm"
-                    className="p-0 h-auto text-sm"
-                    onClick={() => {
-                      if (inquiry.relatedType === 'media') {
-                        router.push(`/admin/media/${inquiry.relatedId}/view`)
-                      } else if (inquiry.relatedType === 'campaign') {
-                        router.push(`/admin/campaigns/${inquiry.relatedId}`)
-                      }
-                    }}
-                  >
-                    {inquiry.relatedType === 'media' ? '매체' : '캠페인'} #{inquiry.relatedId}
-                  </Button>
-                </div>
-              )}
-
-              <Separator />
-
+            {inquiry.respondedAt && (
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-gray-400" />
-                <span className="text-sm text-gray-500">작성일:</span>
+                <span className="text-sm text-gray-500">답변일:</span>
                 <span className="text-sm">
-                  {format(new Date(inquiry.createdAt), 'yyyy.MM.dd HH:mm', { locale: ko })}
+                  {format(new Date(inquiry.respondedAt), 'yyyy.MM.dd HH:mm', { locale: ko })}
                 </span>
               </div>
+            )}
 
-              {inquiry.respondedAt && (
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-gray-400" />
-                  <span className="text-sm text-gray-500">답변일:</span>
-                  <span className="text-sm">
-                    {format(new Date(inquiry.respondedAt), 'yyyy.MM.dd HH:mm', { locale: ko })}
-                  </span>
-                </div>
-              )}
-
-              {inquiry.completedAt && (
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-gray-400" />
-                  <span className="text-sm text-gray-500">완료일:</span>
-                  <span className="text-sm">
-                    {format(new Date(inquiry.completedAt), 'yyyy.MM.dd HH:mm', { locale: ko })}
-                  </span>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* 작성자 정보 */}
-          <Card>
-            <CardHeader>
-              <CardTitle>작성자 정보</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            {inquiry.completedAt && (
               <div className="flex items-center gap-2">
-                <User className="h-4 w-4 text-gray-400" />
-                <span className="text-sm text-gray-500">이름:</span>
-                <span className="text-sm font-medium">{inquiry.user?.name || '알 수 없음'}</span>
+                <Calendar className="h-4 w-4 text-gray-400" />
+                <span className="text-sm text-gray-500">완료일:</span>
+                <span className="text-sm">
+                  {format(new Date(inquiry.completedAt), 'yyyy.MM.dd HH:mm', { locale: ko })}
+                </span>
               </div>
-
-              {inquiry.user?.email && (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500 ml-6">이메일:</span>
-                  <span className="text-sm">{inquiry.user.email}</span>
-                </div>
-              )}
-
-              {inquiry.user?.phone && (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500 ml-6">전화번호:</span>
-                  <span className="text-sm">{inquiry.user.phone}</span>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

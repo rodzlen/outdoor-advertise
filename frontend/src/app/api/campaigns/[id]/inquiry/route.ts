@@ -38,7 +38,6 @@ export async function POST(
     const newInquiry = {
       id: generateId(),
       userId: '2', // 임시 사용자 ID
-      type: 'reservation' as const,
       category: 'campaign' as const,
       relatedId: id,
       relatedType: 'campaign' as const,

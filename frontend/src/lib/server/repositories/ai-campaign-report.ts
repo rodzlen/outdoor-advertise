@@ -41,7 +41,6 @@ export const aiCampaignReportRepository = {
         db.inquiries.push({
           id: generateId(),
           userId: '2', // 임시 사용자 ID
-          type: 'reservation',
           category: 'campaign',
           relatedId: campaign.id, // AI Report ID가 아닌 캠페인 ID 사용
           relatedType: 'campaign',

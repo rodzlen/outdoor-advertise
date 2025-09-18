@@ -219,8 +219,8 @@ export default function CampaignEditPage({ params }: { params: Promise<{ id: str
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="enterprise">대기업</SelectItem>
-                    <SelectItem value="local">지역업체</SelectItem>
+                    <SelectItem value="enterprise">기업 광고주</SelectItem>
+                    <SelectItem value="local">로컬 광고주</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

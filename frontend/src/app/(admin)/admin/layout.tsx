@@ -106,7 +106,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <NotificationProvider>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
         {/* Header */}
         <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
         <div className="flex items-center justify-between h-16 px-4">
@@ -228,8 +228,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Main Content */}
       <main
         className={cn(
-          "pt-16 transition-all duration-300",
-          sidebarOpen ? "ml-64" : "ml-0"
+          "transition-all duration-300",
+          sidebarOpen ? "ml-50" : "ml-0"
         )}
       >
         {/* Breadcrumb */}

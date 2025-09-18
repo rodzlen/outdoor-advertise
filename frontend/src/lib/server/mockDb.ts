@@ -115,7 +115,6 @@ export interface Inquiry {
   id: string
   userId: string
   user?: User
-  type: 'reservation' | 'general' | 'price' | 'technical'
   category: 'media' | 'campaign' | 'account' | 'other'
   relatedId?: string     // 관련 매체/캠페인 ID
   relatedType?: 'media' | 'campaign'
@@ -1910,11 +1909,10 @@ const seedInquiries = (): Inquiry[] => [
   {
     id: 'inq-1',
     userId: '2',
-    type: 'reservation',
     category: 'media',
     relatedId: '1',
     relatedType: 'media',
-    subject: '강남역 전광판 문의',
+    subject: '강남역 전광판 문의(기본 데이터)',
     message: '강남역 대형 전광판 광고 진행하고 싶습니다. 상담 요청드립니다.',
     status: 'pending',
     priority: 'high',
@@ -1923,9 +1921,8 @@ const seedInquiries = (): Inquiry[] => [
   {
     id: 'inq-2',
     userId: '3',
-    type: 'price',
     category: 'campaign',
-    subject: '캠페인 견적 문의',
+    subject: '캠페인 견적 문의 (기본 데이터)',
     message: '3개월 캠페인 진행 시 예상 비용이 궁금합니다.',
     status: 'processing',
     priority: 'medium',
@@ -1935,9 +1932,8 @@ const seedInquiries = (): Inquiry[] => [
   {
     id: 'inq-3',
     userId: '4',
-    type: 'technical',
     category: 'other',
-    subject: '광고 송출 형식 문의',
+    subject: '광고 송출 형식 문의 (기본 데이터)',
     message: '동영상 광고 송출 시 어떤 형식을 지원하나요?',
     status: 'completed',
     priority: 'low',
