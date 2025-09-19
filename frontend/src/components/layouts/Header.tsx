@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Menu, X, User, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -23,6 +24,15 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
+  const pathname = usePathname()
+
+  // 매체 찾기 관련 페이지인지 확인
+  const isMediaPage = pathname?.startsWith('/media-search') ||
+                      pathname?.startsWith('/media-list') ||
+                      pathname?.startsWith('/media-detail')
+
+  // 캠페인 관련 페이지인지 확인
+  const isCampaignPage = pathname?.startsWith('/campaigns')
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
@@ -66,7 +76,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
             <div className="w-px h-[10px] bg-[#e5e5ec]" />
             <Link
               href="/media-search"
-              className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors"
+              className={`text-base transition-colors ${
+                isMediaPage
+                  ? 'font-bold text-[#111111]'
+                  : 'font-normal text-[#767676] hover:text-[#111111]'
+              }`}
             >
               매체 찾기
             </Link>
@@ -75,7 +89,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                 <div className="w-px h-[10px] bg-[#e5e5ec]" />
                 <Link
                   href="/campaigns"
-                  className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors"
+                  className={`text-base transition-colors ${
+                    isCampaignPage
+                      ? 'font-bold text-[#111111]'
+                      : 'font-normal text-[#767676] hover:text-[#111111]'
+                  }`}
                 >
                   캠페인
                 </Link>
@@ -169,7 +187,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
               </Link>
               <Link
                 href="/media-search"
-                className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors px-2 py-1"
+                className={`text-base transition-colors px-2 py-1 ${
+                  isMediaPage
+                    ? 'font-bold text-[#111111]'
+                    : 'font-normal text-[#767676] hover:text-[#111111]'
+                }`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 매체 찾기
@@ -178,7 +200,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                 <>
                   <Link
                     href="/campaigns"
-                    className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors px-2 py-1"
+                    className={`text-base transition-colors px-2 py-1 ${
+                      isCampaignPage
+                        ? 'font-bold text-[#111111]'
+                        : 'font-normal text-[#767676] hover:text-[#111111]'
+                    }`}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     캠페인
