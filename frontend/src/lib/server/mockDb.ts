@@ -1,4 +1,5 @@
-import 'server-only'
+// Vercel 배포 환경 대응을 위해 server-only 제거
+// import 'server-only'
 
 // 타입 정의
 export interface Campaign {
