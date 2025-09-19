@@ -342,8 +342,9 @@ export default function MediaListClient({
                   src={item.imageUrl || '/api/placeholder/400/300'}
                   alt={item.name}
                   fill
-                  className="object-cover"
+                  className="object-contain w-full h-full"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                  priority={false}
                 />
 
                 {/* Bookmark Button */}

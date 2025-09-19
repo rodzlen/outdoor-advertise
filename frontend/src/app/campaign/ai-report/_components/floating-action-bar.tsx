@@ -140,7 +140,8 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
              isEditMode ? '예약 문의하기' :
              report.status === 'planning' ? '예약 문의하기' :
              report.status === 'inquiring' ? '문의 중' :
-             (report.status === 'in_progress' || report.status === 'completed') ? '진행 중' : '종료'}
+             report.status === 'active' ? '진행 중' :
+             report.status === 'completed' ? '종료' : '종료'}
           </button>
         </div>
       </div>

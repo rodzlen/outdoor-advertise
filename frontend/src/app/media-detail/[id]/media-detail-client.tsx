@@ -183,7 +183,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
                 alt={`${media.name} - Image ${currentImageIndex + 1}`}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
+                className="object-contain"
                 priority
                 onError={(e) => {
                   // 이미지 로드 실패 시 대체 이미지 사용

@@ -6,7 +6,7 @@ export interface Campaign {
   id: string
   name: string
   advertiser?: string  // 광고주 이름
-  status: 'planning' | 'inquiring' | 'in_progress' | 'completed'  // 계획중 | 문의중 | 진행중 | 종료
+  status: 'planning' | 'inquiring' | 'active' | 'completed'  // 계획중 | 문의중 | 진행중 | 종료
   budget: number
   budgetDisplay: string  // 예: "4억 8천만 원"
   advertiserType: 'enterprise' | 'local'
@@ -157,7 +157,7 @@ export interface AICampaignReport {
   id: string
   campaignId?: string
   campaignName: string
-  status: 'planning' | 'inquiring' | 'in_progress' | 'completed'
+  status: 'planning' | 'inquiring' | 'active' | 'completed'
   userPrompt: string
   conditions: {
     region: string[]
@@ -302,8 +302,8 @@ const seedCampaigns = (): Campaign[] => [
     budget: 480000000,
     budgetDisplay: '4억 8천만 원',
     advertiserType: 'enterprise',
-    startDate: '2024-07-01',
-    endDate: '2024-08-31',
+    startDate: '2025-07-01',
+    endDate: '2025-08-31',
     description: '코엑스 지역 대형 전광판을 통한 브랜드 홍보',
     objectives: ['브랜드 인지도 향상', '신제품 홍보', '매출 증대'],
     targetAudience: '20-40대 도시 거주자',
@@ -335,13 +335,13 @@ const seedCampaigns = (): Campaign[] => [
       }
     ],
     createdAt: '2024-01-15T00:00:00Z',
-    updatedAt: '2024-01-15T00:00:00Z',
+    updatedAt: '2025-01-15T00:00:00Z',
   },
   {
     id: '2',
     name: '강남대로 브라운성형외과 전광판',
     advertiser: '브라운성형외과',
-    status: 'in_progress',
+    status: 'active',
     budget: 480000000,
     budgetDisplay: '4억 8천만 원',
     advertiserType: 'local',
@@ -408,7 +408,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '6',
     name: '명동 화장품 매장 옥외 광고',
-    status: 'in_progress',
+    status: 'active',
     budget: 150000000,
     budgetDisplay: '1억 5천만 원',
     advertiserType: 'local',
@@ -472,7 +472,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '10',
     name: '성수동 팝업스토어 외벽 광고',
-    status: 'in_progress',
+    status: 'active',
     budget: 120000000,
     budgetDisplay: '1억 2천만 원',
     advertiserType: 'local',
@@ -520,7 +520,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '13',
     name: '판교 테크노밸리 버스쉘터',
-    status: 'in_progress',
+    status: 'active',
     budget: 95000000,
     budgetDisplay: '9천 5백만 원',
     advertiserType: 'enterprise',
@@ -531,7 +531,7 @@ const seedCampaigns = (): Campaign[] => [
     targetAudience: 'IT 개발자 및 스타트업 종사자',
     imageUrl: '/image/광고예제-1.png',
     createdAt: '2024-01-05T00:00:00Z',
-    updatedAt: '2024-01-15T00:00:00Z',
+    updatedAt: '2025-01-15T00:00:00Z',
   },
   {
     id: '14',
@@ -600,7 +600,7 @@ const seedCampaigns = (): Campaign[] => [
   {
     id: '18',
     name: '인천공항 제2터미널 광고',
-    status: 'in_progress',
+    status: 'active',
     budget: 750000000,
     budgetDisplay: '7억 5천만 원',
     advertiserType: 'enterprise',
@@ -664,7 +664,7 @@ const seedMedia = (): Media[] => [
     availability: 'available',
     imageUrl: '/image/광고예제-1.png',
     createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-15T00:00:00Z',
+    updatedAt: '2025-01-15T00:00:00Z',
     specifications: {
       width: 20,
       height: 10,

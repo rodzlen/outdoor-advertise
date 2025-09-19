@@ -1,4 +1,5 @@
 import { db, generateId, mockLatency, Campaign } from '../mockDb'
+import { formatPrice } from '@/lib/utils/price'
 
 export const campaignRepository = {
   list: async (filters?: {
@@ -51,7 +52,7 @@ export const campaignRepository = {
           type: media.category || 'billboard',
           imageUrl: media.imageUrl,
           exposureInfo: media.exposureInfo || '상시 노출',
-          monthlyPrice: `${Math.floor(media.price / 10000)}백만 원/월`,
+          monthlyPrice: `${formatPrice(media.price, { includeWon: true })}/월`,
           quantity: selected.options?.[0]?.duration || 1,
           lat: media.location.lat,
           lng: media.location.lng,
