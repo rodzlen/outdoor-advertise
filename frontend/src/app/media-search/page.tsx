@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { mediaTypesService } from '@/lib/api/services/mediaTypesService';
@@ -35,9 +38,32 @@ function MediaCard({ id, title, imageUrl }: MediaCardProps) {
   );
 }
 
-export default async function MediaSearchPage() {
-  // 서버에서 데이터 페칭
-  const { data: mediaTypes } = await mediaTypesService.list();
+export default function MediaSearchPage() {
+  const [mediaTypes, setMediaTypes] = useState<MediaType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchMediaTypes = async () => {
+      try {
+        const { data } = await mediaTypesService.list();
+        setMediaTypes(data);
+      } catch (error) {
+        console.error('Failed to fetch media types:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchMediaTypes();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-gray-500">로딩 중...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white">

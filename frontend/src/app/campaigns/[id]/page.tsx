@@ -9,9 +9,12 @@ interface PageProps {
 export default async function CampaignDetailPage({ params }: PageProps) {
   const { id } = await params
 
-  // Mock 데이터 가져오기
+  // Mock 데이터 가져오기 - Vercel 배포 환경 대응
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
+
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_URL || 'http://localhost:3000'}/api/campaigns/${id}`,
+    `${baseUrl}/api/campaigns/${id}`,
     { cache: 'no-store' }
   )
 
