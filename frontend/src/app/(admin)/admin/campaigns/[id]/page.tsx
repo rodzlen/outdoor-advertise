@@ -167,7 +167,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             문의중
           </Badge>
         )
-      case 'in_progress':
+      case 'active':
         return (
           <Badge className="bg-blue-100 text-blue-800">
             <Play className="mr-1 h-3 w-3" />

@@ -15,7 +15,7 @@ export function PageHeader({ report }: PageHeaderProps) {
         return 'border-[#E5E5EC] text-[#555555]'
       case 'inquiring':
         return 'border-orange-400 text-orange-600'
-      case 'in_progress':
+      case 'active':
         return 'border-green-500 text-green-600'
       case 'completed':
         return 'border-gray-400 text-gray-500'
@@ -30,7 +30,7 @@ export function PageHeader({ report }: PageHeaderProps) {
         return '계획 중'
       case 'inquiring':
         return '문의 중'
-      case 'in_progress':
+      case 'active':
         return '진행 중'
       case 'completed':
         return '종료'
