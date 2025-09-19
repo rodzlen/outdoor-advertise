@@ -113,7 +113,7 @@ export default function MediaBookmarkClient() {
       <header className="bg-white border-b border-gray-200 w-full">
         {/* Category Tabs */}
         <div className="border-b border-gray-200">
-          <div className="container mx-auto">
+          <div className="container mx-auto  max-w-full">
             <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
               {mediaCategories.map((category) => (
                 <button
@@ -134,7 +134,7 @@ export default function MediaBookmarkClient() {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto py-8 px-4">
+      <main className="container mx-auto py-8 px-4 max-w-full">
         {isLoading ? (
           // Loading State
           <div className="flex items-center justify-center py-20">
@@ -143,7 +143,7 @@ export default function MediaBookmarkClient() {
         ) : filteredMedia.length === 0 ? (
           // Empty State
           <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+            <div className="w-20 h-20 rounded-lg bg-gray-100 flex items-center justify-center mb-4">
               <Bookmark className="w-10 h-10 text-gray-400" />
             </div>
             <h2 className="text-xl font-semibold text-gray-900 mb-2">
@@ -173,7 +173,7 @@ export default function MediaBookmarkClient() {
                   className="cursor-pointer"
                   onClick={() => router.push(`/media-detail/${item.id}`)}
                 >
-                  <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4">
+                  <div className="relative aspect-square rounded-lg overflow-hidden bg-gray-100 mb-4">
                     <Image
                       src={item.imageUrl || '/api/placeholder/400/300'}
                       alt={item.name}
@@ -181,11 +181,6 @@ export default function MediaBookmarkClient() {
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                     />
-
-                    {/* Category Badge */}
-                    {/* <div className="absolute top-2 left-2 px-2 py-1 bg-white/90 backdrop-blur rounded-full text-xs font-medium text-gray-700">
-                      {getCategoryLabel(item.category)}
-                    </div> */}
 
                     {/* Remove Button */}
                     <button

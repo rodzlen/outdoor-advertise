@@ -400,7 +400,7 @@ const seedCampaigns = (): Campaign[] => [
     description: '강남역 대형 LED 전광판을 통한 브랜드 광고',
     objectives: ['브랜드 인지도 향상', '고급 이미지 구축'],
     targetAudience: '강남 방문객 및 직장인',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     createdAt: '2024-01-20T00:00:00Z',
     updatedAt: '2024-01-20T00:00:00Z',
   },
@@ -752,7 +752,7 @@ const seedMedia = (): Media[] => [
     price: 4000000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     specifications: {
       width: 15,
       height: 8,
@@ -815,7 +815,7 @@ const seedMedia = (): Media[] => [
     price: 1000000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     specifications: {
       width: 2,
       height: 1.5,
@@ -846,7 +846,7 @@ const seedMedia = (): Media[] => [
     price: 800000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-3.png',
     specifications: {
       width: 0.5,
       height: 0.8,
@@ -895,7 +895,7 @@ const seedMedia = (): Media[] => [
     price: 1800000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     specifications: {
       width: 4,
       height: 2.5,
@@ -920,7 +920,7 @@ const seedMedia = (): Media[] => [
     price: 5000000,
     priceUnit: 'month',
     availability: 'booked',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-3.png',
     specifications: {
       width: 25,
       height: 15,
@@ -969,7 +969,7 @@ const seedMedia = (): Media[] => [
     price: 2200000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     specifications: {
       width: 12,
       height: 8,
@@ -994,7 +994,7 @@ const seedMedia = (): Media[] => [
     price: 1600000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-3.png',
     specifications: {
       width: 3.5,
       height: 2,
@@ -1019,7 +1019,7 @@ const seedMedia = (): Media[] => [
     price: 750000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     specifications: {
       width: 0.5,
       height: 0.8,
@@ -1043,7 +1043,7 @@ const seedMedia = (): Media[] => [
     price: 2400000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-3.png',
     specifications: {
       width: 6,
       height: 3.5,
@@ -1068,7 +1068,7 @@ const seedMedia = (): Media[] => [
     price: 1900000,
     priceUnit: 'month',
     availability: 'booked',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     specifications: {
       width: 10,
       height: 6,
@@ -1092,7 +1092,7 @@ const seedMedia = (): Media[] => [
     price: 700000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-3.png',
     specifications: {
       width: 2,
       height: 1.5,
@@ -1165,7 +1165,7 @@ const seedMedia = (): Media[] => [
     price: 3200000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     specifications: {
       width: 16,
       height: 9,
@@ -1190,7 +1190,7 @@ const seedMedia = (): Media[] => [
     price: 3800000,
     priceUnit: 'month',
     availability: 'booked',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-3.png',
     specifications: {
       width: 20,
       height: 12,
@@ -1240,7 +1240,7 @@ const seedMedia = (): Media[] => [
     price: 2600000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-2.png',
     specifications: {
       width: 15,
       height: 9,
@@ -1265,7 +1265,7 @@ const seedMedia = (): Media[] => [
     price: 1200000,
     priceUnit: 'month',
     availability: 'available',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/광고예제-3.png',
     specifications: {
       width: 8,
       height: 5,
