@@ -47,10 +47,10 @@ export default function Step3Page() {
       {/* Header */}
       <WizardHeader />
 
-      {/* Main Content - Centered Layout like Figma */}
-      <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)]">
-        {/* Step Title - Centered and Large */}
-        <h1 className="text-[40px] font-semibold text-[#111111] text-center mb-[88px] tracking-[-1px]">
+      {/* Main Content - Centered Layout */}
+      <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)] px-4 py-8 sm:py-12 md:py-16">
+        {/* Step Title - Centered and Responsive */}
+        <h1 className="text-2xl sm:text-3xl md:text-[40px] font-semibold text-[#111111] text-center mb-12 sm:mb-16 md:mb-[88px] tracking-tight sm:tracking-[-0.5px] md:tracking-[-1px]">
           총 광고 예산을 알려주세요
         </h1>
 

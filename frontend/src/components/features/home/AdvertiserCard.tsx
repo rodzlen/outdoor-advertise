@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 
 interface AdvertiserCardProps {
   title: string
@@ -24,30 +23,29 @@ export default function AdvertiserCard({
         {title}
       </h3>
 
-      <p className="text-sm sm:text-base text-gray-600 mb-4 flex-grow leading-relaxed">
+      <p className="text-sm sm:text-base text-gray-600 mb-8 leading-relaxed">
         {description}
       </p>
 
-      <div className="flex flex-wrap gap-2 mb-6">
-        {tags.map((tag) => (
-          <span
-            key={tag}
-            className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded-full transition-colors group-hover:bg-gray-200"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded-full transition-colors group-hover:bg-gray-200"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
 
-      <Link href={href} className="w-full">
-        <Button
-          className="w-full bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 transition-all duration-300 hover:gap-3"
-          size="lg"
-        >
-          캠페인 생성하기
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-      </Link>
+        <Link href={href}>
+          <button className="bg-[#6040b0] hover:bg-[#4d3390] text-white inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full font-semibold text-[15px] leading-[1.5] tracking-[-0.375px] transition-all duration-300 hover:gap-3 whitespace-nowrap">
+            캠페인 생성하기
+            <ArrowRight className="w-6 h-6" />
+          </button>
+        </Link>
+      </div>
     </div>
   )
 }

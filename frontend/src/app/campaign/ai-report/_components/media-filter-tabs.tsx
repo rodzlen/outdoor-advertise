@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { MediaCategory } from '@/lib/server/mockDb'
+import { ModalVariants, useModal } from '@/components/ui/modal'
 
 const categories: { value: MediaCategory; label: string }[] = [
   { value: 'all', label: '전체' },
@@ -19,9 +20,20 @@ export function MediaFilterTabs() {
     isEditMode,
     setEditMode,
     saveChanges,
-    cancelChanges
+    cancelChanges,
+    campaignName: globalCampaignName,
+    setCampaignName: setGlobalCampaignName
   } = useAICampaignReportStore()
-  const [showCancelModal, setShowCancelModal] = useState(false)
+  const [tempCampaignName, setTempCampaignName] = useState('')
+
+  // Modal hooks
+  const cancelModal = useModal()
+  const moreMenuModal = useModal()
+  const shareModal = useModal()
+  const renameModal = useModal()
+  const deleteModal = useModal()
+  const deleteCompleteModal = useModal()
+  const renameCompleteModal = useModal()
 
   const handleEditToggle = () => {
     if (isEditMode) {
@@ -36,13 +48,13 @@ export function MediaFilterTabs() {
 
   const handleCancel = () => {
     if (isEditMode) {
-      setShowCancelModal(true)
+      cancelModal.open()
     }
   }
 
   const confirmCancel = () => {
     cancelChanges()
-    setShowCancelModal(false)
+    cancelModal.close()
   }
 
   // ESC 키 처리
@@ -56,6 +68,50 @@ export function MediaFilterTabs() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isEditMode])
+
+  // Menu items for more menu modal
+  const menuItems = [
+    {
+      label: '공유하기',
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      ),
+      onClick: () => {
+        moreMenuModal.close()
+        shareModal.open()
+      }
+    },
+    {
+      label: '이름 변경',
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      ),
+      onClick: () => {
+        moreMenuModal.close()
+        setTempCampaignName(globalCampaignName)
+        renameModal.open()
+      },
+      divider: true
+    },
+    {
+      label: '삭제',
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M3 6H21M8 6V4C8 3.44772 8.44772 3 9 3H15C15.5523 3 16 3.44772 16 4V6M19 6V20C19 20.5523 18.5523 21 18 21H6C5.44772 21 5 20.5523 5 20V6H19Z" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      ),
+      onClick: () => {
+        moreMenuModal.close()
+        deleteModal.open()
+      },
+      divider: true
+    }
+  ]
 
   return (
     <div className="relative mt-8">
@@ -89,7 +145,11 @@ export function MediaFilterTabs() {
             {isEditMode ? '수정 완료' : '수정하기'}
           </button>
           {!isEditMode && (
-            <button className="flex items-center justify-center w-10 h-10 bg-[#F7F7FB] rounded-[100px]">
+            <button
+              onClick={moreMenuModal.open}
+              className="flex items-center justify-center w-10 h-10 bg-[#F7F7FB] rounded-[100px] hover:bg-[#E5E5EC] transition-colors"
+              aria-label="더보기 메뉴"
+            >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="5" r="1.5" fill="#111111"/>
                 <circle cx="12" cy="12" r="1.5" fill="#111111"/>
@@ -100,31 +160,98 @@ export function MediaFilterTabs() {
         </div>
       </div>
 
-      {/* 취소 확인 모달 */}
-      {showCancelModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60]">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
-            <h3 className="text-lg font-semibold mb-2">변경사항 취소</h3>
-            <p className="text-gray-600 mb-4">
-              변경사항이 저장되지 않습니다. 계속하시겠습니까?
-            </p>
-            <div className="flex gap-3 justify-end">
-              <button
-                onClick={() => setShowCancelModal(false)}
-                className="px-4 py-2 border border-[#E5E5EC] rounded-lg text-[#111111] hover:bg-gray-50 transition-colors"
-              >
-                돌아가기
-              </button>
-              <button
-                onClick={confirmCancel}
-                className="px-4 py-2 bg-[#111111] text-white rounded-lg hover:bg-gray-800 transition-colors"
-              >
-                취소하기
-              </button>
-            </div>
+      {/* Cancel Confirmation Modal */}
+      <ModalVariants.Confirm
+        open={cancelModal.isOpen}
+        onClose={cancelModal.close}
+        title="변경사항 취소"
+        message="변경사항이 저장되지 않습니다. 계속하시겠습니까?"
+        confirmText="취소하기"
+        cancelText="돌아가기"
+        onConfirm={confirmCancel}
+      />
+
+      {/* More Menu Modal */}
+      <ModalVariants.Menu
+        open={moreMenuModal.isOpen}
+        onClose={moreMenuModal.close}
+        title="더보기"
+        menuItems={menuItems}
+      />
+
+      {/* Share Modal */}
+      <ModalVariants.Share
+        open={shareModal.isOpen}
+        onClose={shareModal.close}
+        onBack={() => {
+          shareModal.close()
+          moreMenuModal.open()
+        }}
+      />
+
+      {/* Rename Modal */}
+      <ModalVariants.Form
+        open={renameModal.isOpen}
+        onClose={renameModal.close}
+        title="캠페인 이름 변경"
+        showBackButton
+        onBack={() => {
+          renameModal.close()
+          moreMenuModal.open()
+        }}
+        formContent={
+          <div className="bg-white border border-[#E5E5EC] rounded-full px-4 py-4">
+            <input
+              type="text"
+              value={tempCampaignName}
+              onChange={(e) => setTempCampaignName(e.target.value)}
+              className="w-full text-[16px] text-[#111111] outline-none"
+              placeholder="캠페인 이름을 입력하세요"
+            />
           </div>
-        </div>
-      )}
+        }
+        submitText="저장"
+        cancelText="취소"
+        onSubmit={() => {
+          setGlobalCampaignName(tempCampaignName)
+          renameModal.close()
+          renameCompleteModal.open()
+        }}
+      />
+
+      {/* Delete Confirmation Modal */}
+      <ModalVariants.Confirm
+        open={deleteModal.isOpen}
+        onClose={deleteModal.close}
+        title="이 캠페인을 삭제하시겠어요?"
+        message="캠페인이 영구적으로 삭제됩니다."
+        confirmText="삭제"
+        cancelText="취소"
+        onConfirm={() => {
+          console.log('캠페인 삭제')
+          deleteModal.close()
+          deleteCompleteModal.open()
+        }}
+      />
+
+      {/* Delete Complete Modal */}
+      <ModalVariants.Alert
+        open={deleteCompleteModal.isOpen}
+        onClose={deleteCompleteModal.close}
+        title="삭제가 완료되었습니다"
+        onConfirm={() => {
+          deleteCompleteModal.close()
+          console.log('캠페인 리스트로 이동')
+        }}
+      />
+
+      {/* Rename Complete Modal */}
+      <ModalVariants.Alert
+        open={renameCompleteModal.isOpen}
+        onClose={renameCompleteModal.close}
+        title="변경이 완료되었습니다"
+        onConfirm={renameCompleteModal.close}
+      />
     </div>
   )
 }

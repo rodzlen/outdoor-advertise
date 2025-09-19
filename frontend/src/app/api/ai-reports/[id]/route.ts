@@ -5,13 +5,14 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const report = await aiCampaignReportRepository.get(params.id)
+    const { id } = await params
+    const report = await aiCampaignReportRepository.get(id)
     return NextResponse.json(report)
-  } catch (error: any) {
-    if (error.message === 'AI Campaign Report not found') {
+  } catch (error) {
+    if (error instanceof Error && error.message === 'AI Campaign Report not found') {
       return NextResponse.json(
         { error: 'AI Campaign Report not found' },
         { status: 404 }
@@ -26,14 +27,15 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const data = await request.json()
-    const report = await aiCampaignReportRepository.update(params.id, data)
+    const report = await aiCampaignReportRepository.update(id, data)
     return NextResponse.json(report)
-  } catch (error: any) {
-    if (error.message === 'AI Campaign Report not found') {
+  } catch (error) {
+    if (error instanceof Error && error.message === 'AI Campaign Report not found') {
       return NextResponse.json(
         { error: 'AI Campaign Report not found' },
         { status: 404 }

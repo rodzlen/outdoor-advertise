@@ -1,12 +1,16 @@
-import { db, mockLatency, Media } from '../mockDb'
+import { db, mockLatency, Media, MediaCategory } from '../mockDb'
 
 export const mediaRepository = {
   list: async (filters?: {
     type?: Media['type']
+    category?: MediaCategory
     availability?: Media['availability']
     minPrice?: number
     maxPrice?: number
+    city?: string
     district?: string
+    dong?: string
+    searchQuery?: string
     tags?: string[]
     page?: number
     limit?: number
@@ -18,6 +22,9 @@ export const mediaRepository = {
     if (filters?.type) {
       media = media.filter(m => m.type === filters.type)
     }
+    if (filters?.category) {
+      media = media.filter(m => m.category === filters.category)
+    }
     if (filters?.availability) {
       media = media.filter(m => m.availability === filters.availability)
     }
@@ -27,8 +34,35 @@ export const mediaRepository = {
     if (filters?.maxPrice !== undefined) {
       media = media.filter(m => m.price <= filters.maxPrice!)
     }
+    if (filters?.city) {
+      // city ID를 한글 이름으로 변환
+      const cityLocation = db.locations?.find(loc => loc.id === filters.city && loc.type === 'city')
+      if (cityLocation) {
+        media = media.filter(m => m.location.city === cityLocation.name)
+      }
+    }
     if (filters?.district) {
-      media = media.filter(m => m.location.district === filters.district)
+      // district ID를 한글 이름으로 변환
+      const districtLocation = db.locations?.find(loc => loc.id === filters.district && loc.type === 'district')
+      if (districtLocation) {
+        media = media.filter(m => m.location.district === districtLocation.name)
+      }
+    }
+    if (filters?.dong) {
+      // dong ID를 한글 이름으로 변환
+      const dongLocation = db.locations?.find(loc => loc.id === filters.dong && loc.type === 'dong')
+      if (dongLocation) {
+        // 현재 mock 데이터에는 dong 정보가 없으므로 주소에서 찾기
+        media = media.filter(m => m.location.address?.includes(dongLocation.name))
+      }
+    }
+    if (filters?.searchQuery) {
+      const query = filters.searchQuery.toLowerCase()
+      media = media.filter(m =>
+        m.name.toLowerCase().includes(query) ||
+        m.location.address.toLowerCase().includes(query) ||
+        m.tags?.some(tag => tag.toLowerCase().includes(query))
+      )
     }
     if (filters?.tags && filters.tags.length > 0) {
       media = media.filter(m =>

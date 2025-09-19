@@ -1,12 +1,14 @@
 'use client'
 
 import type { AICampaignReport } from '@/lib/server/mockDb'
+import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 
 interface PageHeaderProps {
   report: AICampaignReport
 }
 
 export function PageHeader({ report }: PageHeaderProps) {
+  const { campaignName } = useAICampaignReportStore()
   const getStatusColor = (status: AICampaignReport['status']) => {
     switch (status) {
       case 'planning':
@@ -42,7 +44,7 @@ export function PageHeader({ report }: PageHeaderProps) {
       <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 py-4 sm:py-6 md:py-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
           <h1 className="text-[20px] sm:text-[24px] md:text-[28px] lg:text-[32px] font-semibold text-[#111111] tracking-[-0.8px] leading-[1.4]">
-            {report.campaignName}
+            {campaignName}
           </h1>
           <span className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-[100px] border text-[12px] sm:text-[14px] font-normal tracking-[-0.35px] ${getStatusColor(report.status)}`}>
             {getStatusText(report.status)}
