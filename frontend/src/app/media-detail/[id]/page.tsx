@@ -1,4 +1,6 @@
 import MediaDetailClient from './media-detail-client'
+import { mediaRepository } from '@/lib/server/repositories/media'
+import { locationsRepository } from '@/lib/server/repositories/locations'
 import { notFound } from 'next/navigation'
 
 export default async function MediaDetailPage({
@@ -9,27 +11,14 @@ export default async function MediaDetailPage({
   try {
     const { id } = await params
 
-    // Vercel 배포 환경 대응
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL ||
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
-
-    // API를 통한 데이터 페칭
-    const [mediaResponse, locationsResponse] = await Promise.all([
-      fetch(`${baseUrl}/api/media/${id}`, { cache: 'no-store' }),
-      fetch(`${baseUrl}/api/locations`, { cache: 'no-store' })
-    ])
-
-    if (!mediaResponse.ok) {
-      notFound()
-    }
-
-    const mediaData = await mediaResponse.json()
-    const locationsData = await locationsResponse.json()
+    // Repository를 직접 사용 (API 호출 대신)
+    const media = await mediaRepository.get(id)
+    const locations = await locationsRepository.list()
 
     return (
       <MediaDetailClient
-        media={mediaData.data}
-        locations={locationsData.data}
+        media={media}
+        locations={locations}
       />
     )
   } catch (error) {
