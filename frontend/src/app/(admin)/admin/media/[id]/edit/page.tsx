@@ -220,7 +220,7 @@ export default function MediaEditPage({ params }: { params: Promise<{ id: string
                     { value: 'apartment', label: '아파트' },
                   ]}
                   value={watch('category')}
-                  onChange={(value) => setValue('category', value as any)}
+                  onChange={(value) => setValue('category', value as 'apartment' | 'billboard' | 'busStop' | 'subway')}
                   error={errors.category?.message}
                 />
               </div>
@@ -293,7 +293,7 @@ export default function MediaEditPage({ params }: { params: Promise<{ id: string
                     { value: 'month', label: '월' },
                   ]}
                   value={watch('priceUnit')}
-                  onChange={(value) => setValue('priceUnit', value as any)}
+                  onChange={(value) => setValue('priceUnit', value as 'day' | 'week' | 'month')}
                   error={errors.priceUnit?.message}
                 />
               </div>

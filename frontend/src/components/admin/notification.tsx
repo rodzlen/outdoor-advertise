@@ -174,22 +174,18 @@ function NotificationItem({ notification, onClose }: NotificationItemProps) {
   )
 }
 
-// Toast helper functions
+// Toast helper functions - use useNotification hook instead
 export const toast = {
-  success: (title: string, message?: string, options?: Partial<Notification>) => {
-    const context = useContext(NotificationContext)
-    context?.addNotification({ ...options, type: 'success', title, message })
+  success: () => {
+    throw new Error('Use useNotification hook instead of direct toast methods')
   },
-  error: (title: string, message?: string, options?: Partial<Notification>) => {
-    const context = useContext(NotificationContext)
-    context?.addNotification({ ...options, type: 'error', title, message })
+  error: () => {
+    throw new Error('Use useNotification hook instead of direct toast methods')
   },
-  warning: (title: string, message?: string, options?: Partial<Notification>) => {
-    const context = useContext(NotificationContext)
-    context?.addNotification({ ...options, type: 'warning', title, message })
+  warning: () => {
+    throw new Error('Use useNotification hook instead of direct toast methods')
   },
-  info: (title: string, message?: string, options?: Partial<Notification>) => {
-    const context = useContext(NotificationContext)
-    context?.addNotification({ ...options, type: 'info', title, message })
+  info: () => {
+    throw new Error('Use useNotification hook instead of direct toast methods')
   },
 }

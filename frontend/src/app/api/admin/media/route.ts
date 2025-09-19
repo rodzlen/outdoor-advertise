@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db, mockLatency } from '@/lib/server/mockDb'
+import { db, mockLatency, type Media } from '@/lib/server/mockDb'
 import { cookies } from 'next/headers'
 
 // GET /api/admin/media - 매체 목록 조회
@@ -48,19 +48,19 @@ export async function GET(request: NextRequest) {
     // 상태 필터 (가정: 매체에 status 필드가 있다고 가정)
     if (status) {
       filteredMedia = filteredMedia.filter(media =>
-        (media as any).status === status
+        ('status' in media && (media as Media & { status: string }).status === status)
       )
     }
 
     // 정렬
     filteredMedia.sort((a, b) => {
-      const aValue = (a as any)[sortBy]
-      const bValue = (b as any)[sortBy]
+      const aValue = (a as unknown as Record<string, unknown>)[sortBy]
+      const bValue = (b as unknown as Record<string, unknown>)[sortBy]
 
       if (order === 'asc') {
-        return aValue > bValue ? 1 : -1
+        return (aValue as string | number) > (bValue as string | number) ? 1 : -1
       } else {
-        return aValue < bValue ? 1 : -1
+        return (aValue as string | number) < (bValue as string | number) ? 1 : -1
       }
     })
 
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
     // 관리자용 확장 데이터 생성 (status 필드 추가 및 타입 맞춤)
     const extendedMedia = paginatedMedia.map(media => ({
       ...media,
-      status: (media as any).status || 'active', // DB에 없으면 기본값
+      status: ('status' in media ? (media as Media & { status: string }).status : 'active'), // DB에 없으면 기본값
       createdAt: media.createdAt || new Date().toISOString(),
       updatedAt: media.updatedAt || new Date().toISOString(),
     }))
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
     }
 
     // DB에 추가
-    db.media.push(newMedia as any)
+    db.media.push(newMedia as Media)
 
     // 활동 로그 추가
     const adminId = adminSession.value.split('_')[2]

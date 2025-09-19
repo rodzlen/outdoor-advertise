@@ -10,16 +10,7 @@ import {
   Edit,
   Trash2,
   Eye,
-  MoreVertical,
-  Filter,
-  Download,
 } from 'lucide-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { LoadingTable } from '@/components/admin/loading'
 import { ErrorMessage } from '@/components/admin/error'
 import { useNotification } from '@/components/admin/notification'
@@ -80,13 +71,14 @@ export default function MediaListPage() {
     }
   }
 
-  const handleDelete = async (media: Media) => {
-    if (!confirm(`"${media.name}" 매체를 삭제하시겠습니까?`)) {
+  const handleDelete = async (media: Record<string, unknown>) => {
+    const mediaItem = media as unknown as Media
+    if (!confirm(`"${mediaItem.name}" 매체를 삭제하시겠습니까?`)) {
       return
     }
 
     try {
-      const response = await fetch(`/api/admin/media/${media.id}`, {
+      const response = await fetch(`/api/admin/media/${mediaItem.id}`, {
         method: 'DELETE',
       })
 
@@ -97,7 +89,7 @@ export default function MediaListPage() {
       addNotification({
         type: 'success',
         title: '매체가 삭제되었습니다.',
-        message: `"${media.name}" 매체가 성공적으로 삭제되었습니다.`,
+        message: `"${mediaItem.name}" 매체가 성공적으로 삭제되었습니다.`,
       })
 
       fetchMediaList()
@@ -110,15 +102,16 @@ export default function MediaListPage() {
     }
   }
 
-  const handleBulkDelete = async (selectedRows: Media[]) => {
+  const handleBulkDelete = async (selectedRows: Record<string, unknown>[]) => {
     if (!confirm(`선택한 ${selectedRows.length}개의 매체를 삭제하시겠습니까?`)) {
       return
     }
 
     try {
-      const deletePromises = selectedRows.map(media =>
-        fetch(`/api/admin/media/${media.id}`, { method: 'DELETE' })
-      )
+      const deletePromises = selectedRows.map(row => {
+        const media = row as unknown as Media
+        return fetch(`/api/admin/media/${media.id}`, { method: 'DELETE' })
+      })
 
       await Promise.all(deletePromises)
 
@@ -145,26 +138,29 @@ export default function MediaListPage() {
       label: '매체명',
       sortable: true,
       searchable: true,
-      render: (value: string, row: Media) => (
-        <div>
-          <div className="font-medium">{value}</div>
-          {row.tags && row.tags.length > 0 && (
-            <div className="flex gap-1 mt-1">
-              {row.tags.slice(0, 2).map((tag, idx) => (
-                <span key={idx} className="text-xs bg-gray-100 px-1.5 py-0.5 rounded">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      ),
+      render: (value: unknown, row: Record<string, unknown>) => {
+        const media = row as unknown as Media
+        return (
+          <div>
+            <div className="font-medium">{value as string}</div>
+            {media.tags && media.tags.length > 0 && (
+              <div className="flex gap-1 mt-1">
+                {media.tags.slice(0, 2).map((tag, idx) => (
+                  <span key={idx} className="text-xs bg-gray-100 px-1.5 py-0.5 rounded">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      },
     },
     {
       key: 'category',
       label: '카테고리',
       sortable: true,
-      render: (value: string) => {
+      render: (value: unknown) => {
         const categoryLabels: Record<string, string> = {
           billboard: '전광판',
           subway: '지하철',
@@ -173,7 +169,7 @@ export default function MediaListPage() {
         }
         return (
           <Badge variant="outline">
-            {categoryLabels[value] || value}
+            {categoryLabels[value as string] || value as string}
           </Badge>
         )
       },
@@ -181,13 +177,13 @@ export default function MediaListPage() {
     {
       key: 'location',
       label: '위치',
-      render: (value: Media['location']) => (
+      render: (value: unknown) => (
         <div className="text-sm">
           <div className="font-medium">
-            {value.district || value.city || '서울특별시'}
+            {(value as Media['location']).district || (value as Media['location']).city || '서울특별시'}
           </div>
           <div className="text-gray-500 text-xs truncate max-w-[250px]">
-            {value.address}
+            {(value as Media['location']).address}
           </div>
         </div>
       ),
@@ -196,7 +192,7 @@ export default function MediaListPage() {
       key: 'price',
       label: '가격',
       sortable: true,
-      render: (value: number, row: Media) => {
+      render: (value: unknown, row: Record<string, unknown>) => {
         const unitLabels: Record<string, string> = {
           day: '일',
           week: '주',
@@ -205,10 +201,10 @@ export default function MediaListPage() {
         return (
           <div className="text-right">
             <div className="font-medium">
-              {value.toLocaleString()}원
+              {(value as number).toLocaleString()}원
             </div>
             <div className="text-xs text-gray-500">
-              /{unitLabels[row.priceUnit]}
+              /{unitLabels[(row as unknown as Media).priceUnit]}
             </div>
           </div>
         )
@@ -220,13 +216,13 @@ export default function MediaListPage() {
   const actions = [
     {
       label: '보기',
-      onClick: (row: Media) => router.push(`/admin/media/${row.id}/view`),
+      onClick: (row: Record<string, unknown>) => router.push(`/admin/media/${row.id}/view`),
       icon: <Eye className="w-4 h-4" />,
       variant: 'ghost' as const,
     },
     {
       label: '수정',
-      onClick: (row: Media) => router.push(`/admin/media/${row.id}/edit`),
+      onClick: (row: Record<string, unknown>) => router.push(`/admin/media/${row.id}/edit`),
       icon: <Edit className="w-4 h-4" />,
       variant: 'ghost' as const,
     },
@@ -281,7 +277,7 @@ export default function MediaListPage() {
 
       <DataTable
         columns={columns}
-        data={mediaList}
+        data={mediaList as unknown as Record<string, unknown>[]}
         searchKey="name"
         actions={actions}
         bulkActions={bulkActions}

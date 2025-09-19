@@ -4,7 +4,7 @@ import { getInquiries, type Inquiry } from '@/lib/server/mockDb'
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const status = searchParams.get('status')
-  const type = searchParams.get('type')
+  // const type = searchParams.get('type') // Inquiry 타입에 없는 필드
   const priority = searchParams.get('priority')
   const page = parseInt(searchParams.get('page') || '1')
   const limit = parseInt(searchParams.get('limit') || '50')
@@ -16,9 +16,10 @@ export async function GET(request: NextRequest) {
     inquiries = inquiries.filter(i => i.status === status)
   }
 
-  if (type && type !== 'all') {
-    inquiries = inquiries.filter(i => i.type === type)
-  }
+  // type 필터는 Inquiry 타입에 type 필드가 없으므로 제거
+  // if (type && type !== 'all') {
+  //   inquiries = inquiries.filter(i => i.type === type)
+  // }
 
   if (priority && priority !== 'all') {
     inquiries = inquiries.filter(i => i.priority === priority)
