@@ -733,7 +733,7 @@ const seedMedia = (): Media[] => [
       address: '지하철 2호선',
       city: '서울특별시',
     },
-    price: 1500000,
+    price: 1000000,
     priceUnit: 'month',
     availability: 'booked',
     imageUrl: '/image/광고예제-1.png',

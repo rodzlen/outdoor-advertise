@@ -30,7 +30,8 @@ export const parseKoreanPrice = (priceStr: string | number): number => {
   }
 
   let total = 0
-  let str = priceStr.replace(/[,\s원]/g, '') // 콤마, 공백, '원' 제거
+  // 콤마, 공백, '원', 그리고 '/월', '/년' 등의 단위 접미사 제거
+  let str = priceStr.replace(/[,\s원]|\/[월년일주]/g, '')
 
   // "3억 2천만" 같은 한글 단위 형식 파싱
   for (const [unit, value] of Object.entries(units)) {

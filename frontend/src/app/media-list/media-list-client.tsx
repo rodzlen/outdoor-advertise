@@ -330,9 +330,7 @@ export default function MediaListClient({
               {initialData.data.map((item) => (
             <div
               key={item.id}
-              className={`group relative hover:scale-[1.02] transition-transform duration-200 cursor-pointer ${
-                item.id === '70' || item.id === '71' ? 'bg-red-50' : ''
-              }`}
+              className={"group relative hover:scale-[1.02] transition-transform duration-200 cursor-pointer"}
               onClick={() => {
                 router.push(`/media-detail/${item.id}`)
               }}
