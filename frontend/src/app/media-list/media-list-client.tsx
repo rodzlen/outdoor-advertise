@@ -182,10 +182,10 @@ export default function MediaListClient({
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 w-full">
+      <header className="bg-white border-b border-gray-200">
         {/* Category Tabs */}
         <div className="border-b border-gray-200">
-          <div className="container mx-auto">
+          <div className="container mx-auto max-w-full">
             <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
               {mediaCategories.map((category) => (
                 <button
@@ -206,7 +206,7 @@ export default function MediaListClient({
 
         {/* Filter Bar */}
         <div className="border-gray-200">
-          <div className="container mx-auto">
+          <div className="container mx-auto max-w-full">
             <div className="flex items-center justify-between gap-4 py-4">
               {/* Location Filters - 3개의 독립적인 드롭다운 */}
               <div className="flex items-center gap-3">
@@ -270,7 +270,7 @@ export default function MediaListClient({
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto py-8">
+      <main className="container mx-auto py-8 max-w-full">
         {/* Page Title */}
         {!isMapExpanded && (
           <div className="mb-6">

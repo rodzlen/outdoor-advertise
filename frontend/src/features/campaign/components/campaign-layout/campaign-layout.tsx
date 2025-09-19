@@ -60,7 +60,7 @@ const Header = ({ children, title, subtitle, actions, className = '' }: HeaderPr
 
   return (
     <div className={`bg-white ${className}`}>
-      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 py-4 sm:py-6 md:py-8">
+      <div className="max-w-full mx-auto py-4 sm:py-6 md:py-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
             {title && (
@@ -95,11 +95,11 @@ const Content = ({ children, className = '', maxWidth = 'full' }: ContentProps) 
     lg: 'max-w-screen-lg',
     xl: 'max-w-screen-xl',
     '2xl': 'max-w-screen-2xl',
-    full: 'max-w-[1920px]',
+    full: 'max-w-full',
   }
 
   return (
-    <div className={`${maxWidthClasses[maxWidth]} mx-auto px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 py-6 ${className}`}>
+    <div className={`${maxWidthClasses[maxWidth]} mx-auto py-6 ${className}`}>
       {children}
     </div>
   )

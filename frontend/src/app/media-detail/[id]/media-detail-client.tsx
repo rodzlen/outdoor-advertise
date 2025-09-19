@@ -163,18 +163,18 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 max-w-[1400px] mx-auto">
+      <main className="px-6 sm:px-8 lg:px-10 py-4 sm:py-6 lg:py-8 max-w-full mx-auto">
         <div className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row'} gap-6 lg:gap-8 xl:gap-12`}>
           {/* Left Column - Image Gallery & Map - 50% on desktop or full width when expanded */}
-          <div className={`${isMapExpanded ? 'w-full h-[calc(100vh-200px)]' : 'w-full lg:w-1/2'}`}>
+          <div className={`${isMapExpanded ? 'h-[calc(100vh-200px)]' : 'w-full lg:w-1/2'}`}>
             {/* Image Gallery - Hide when map is expanded */}
             {!isMapExpanded && (
-              <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[16/10] lg:h-[250px] xl:h-[380px] 2xl:h-[420px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 mb-4 sm:mb-6 lg:mb-8">
+              <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] lg:aspect-[16/9] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 mb-4 sm:mb-6 lg:mb-8">
               <Image
                 src={images[currentImageIndex] || '/images/placeholder.jpg'}
                 alt={`${media.name} - Image ${currentImageIndex + 1}`}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 55vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
                 priority
                 onError={(e) => {
@@ -372,19 +372,29 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
       </main>
 
       {/* Floating CTA - Mobile Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 lg:bottom-20 lg:left-auto lg:right-8 xl:right-12 2xl:right-[15%] bg-white rounded-t-2xl lg:rounded-full shadow-lg px-4 sm:px-6 py-3 lg:py-2 flex items-center gap-4 lg:gap-6 justify-between lg:w-auto">
-        <div>
-          <p className="text-base sm:text-lg font-semibold text-[#222222]">
-            {formatPrice(totalPrice)}원
-          </p>
-          <p className="text-xs font-light text-[#767676]">부가세 별도</p>
-        </div>
-        <button
-          onClick={handleAddToCampaign}
-          className="px-6 sm:px-8 lg:px-12 py-2.5 sm:py-3 bg-[#6040B0] text-white text-sm sm:text-base font-semibold rounded-full hover:bg-[#5030A0] transition-colors"
+      <div className="fixed bottom-3 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-3 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-50 left-3 sm:left-auto">
+        <div
+          className="bg-white rounded-full px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-auto sm:w-auto h-auto sm:h-14 md:h-16"
+          style={{
+            boxShadow: '0px 0px 1px 0px rgba(0,0,0,0.02), 0px 6px 8px 0px rgba(0,0,0,0.1), 0px 16px 56px 0px rgba(0,0,0,0.2)',
+          }}
         >
-          캠페인 추가
-        </button>
+          <div className="flex flex-col h-10 sm:h-11 md:h-12 justify-center mb-1.5 sm:mb-0">
+            <div className="text-sm sm:text-base md:text-lg font-semibold text-[#222222] leading-tight tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.45px]">
+              {formatPrice(totalPrice)}원
+            </div>
+            <div className="text-[10px] sm:text-[11px] md:text-xs font-light text-[#767676] leading-tight tracking-[-0.2px] sm:tracking-[-0.3px]">
+              부가세 별도
+            </div>
+          </div>
+
+          <button
+            onClick={handleAddToCampaign}
+            className="px-3 sm:px-4 py-1.5 sm:py-2 md:py-2.5 lg:py-3 h-8 sm:h-10 md:h-11 lg:h-12 rounded-full font-semibold text-xs sm:text-sm md:text-[15px] lg:text-base tracking-tight sm:tracking-[-0.2px] md:tracking-[-0.3px] lg:tracking-[-0.4px] leading-snug w-full sm:w-[180px] md:w-[200px] lg:w-[212px] bg-[#6040B0] text-white hover:bg-[#4F3599] transition-colors"
+          >
+            캠페인 추가
+          </button>
+        </div>
       </div>
 
       {/* Detail Modal */}

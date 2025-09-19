@@ -42,16 +42,16 @@ export default async function MediaSearchPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto py-16 sm:px-6 sm:py-24 lg:py-32">
+      <main className="max-w-full mx-auto px-4 py-8 sm:px-6 sm:py-12 lg:py-16">
         {/* Page Title */}
-        <div className="mb-8 sm:mb-12 lg:mb-16">
+        <div className="mb-6 sm:mb-8 lg:mb-10">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#111111]">
             매체 유형
           </h1>
         </div>
 
         {/* Media Type Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-10 xl:gap-12 pb-8 sm:pb-12 lg:pb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 lg:gap-10">
           {mediaTypes
             .filter(media => media.id !== 'all') // 'all' 타입 제외
             .map((media) => (
