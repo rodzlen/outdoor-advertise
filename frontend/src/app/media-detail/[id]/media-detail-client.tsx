@@ -78,8 +78,16 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   const [showCampaignModal, setShowCampaignModal] = useState(false)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
 
-  // 실제 매체 이미지가 있으면 사용, 없으면 매체 기본 이미지 사용, 그것도 없으면 mock 이미지
-  const images = media.images || (media.imageUrl ? [media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl, media.imageUrl] : mockImages)
+  // 실제 매체 이미지가 있으면 사용, 없으면 자동 생성된 다양한 이미지 사용
+  const images = media.images || (media.imageUrl
+    ? [
+        media.imageUrl,
+        `/image/광고예제-2.png`,
+        `/image/광고예제-3.png`,
+        `https://picsum.photos/1200/700?random=${media.id}1`,
+        `https://picsum.photos/1200/700?random=${media.id}2`,
+      ]
+    : mockImages)
   // mockDB에서 받은 데이터를 우선 사용, 없을 경우에만 기본값 사용
   const deliveryOptions = media.deliveryOptions && media.deliveryOptions.length > 0 ? media.deliveryOptions : mockDeliveryOptions
   const subwayOptions = media.mediaOptions && media.mediaOptions.length > 0 ? media.mediaOptions : mockSubwayOptions

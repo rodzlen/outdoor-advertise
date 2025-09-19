@@ -696,6 +696,13 @@ const seedMedia = (): Media[] => [
     priceUnit: 'month',
     availability: 'available',
     imageUrl: '/image/광고예제-1.png',
+    images: [
+      '/image/광고예제-1.png',
+      '/image/광고예제-2.png',
+      '/image/광고예제-3.png',
+      'https://picsum.photos/1200/700?random=21',
+      'https://picsum.photos/1200/700?random=22',
+    ],
     specifications: {
       width: 5,
       height: 3,
