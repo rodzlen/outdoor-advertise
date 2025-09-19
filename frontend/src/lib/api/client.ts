@@ -4,9 +4,14 @@ type RequestOptions = Omit<RequestInit, 'body'> & {
 
 class ApiClient {
   private getBaseUrl() {
-    // 서버 사이드에서는 절대 URL 필요
+    // Vercel 배포 환경에서 자동으로 설정되는 URL 사용
     if (typeof window === 'undefined') {
-      return process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+      // Vercel에서 제공하는 환경 변수 우선 사용
+      const vercelUrl = process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : null
+
+      return process.env.NEXT_PUBLIC_APP_URL || vercelUrl || 'http://localhost:3000'
     }
     // 클라이언트 사이드에서는 상대 경로 사용 가능
     return ''
