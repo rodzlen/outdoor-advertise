@@ -21,6 +21,16 @@ export default async function CampaignsPage({
     `${baseUrl}/api/campaigns?status=${status}`,
     { cache: 'no-store' }
   )
+
+  // 에러 체크 및 디버깅
+  if (!response.ok) {
+    console.error('Campaigns API Error:', response.status, response.statusText)
+    console.error('URL:', `${baseUrl}/api/campaigns?status=${status}`)
+    const text = await response.text()
+    console.error('Response body:', text.substring(0, 200))
+    throw new Error(`Campaigns API failed: ${response.status}`)
+  }
+
   const data = await response.json()
 
   return (

@@ -22,9 +22,17 @@ export default async function MediaListPage({ searchParams }: PageProps) {
   const dong = params.dong
   const searchQuery = params.q
 
-  // Vercel 배포 환경 대응
+  // Vercel 배포 환경 대응 - 디버깅 추가
+  console.log('Environment check:', {
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    VERCEL_URL: process.env.VERCEL_URL,
+    NODE_ENV: process.env.NODE_ENV
+  })
+
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
+
+  console.log('Using baseUrl:', baseUrl)
 
   // 서버에서 데이터 페칭 - 직접 fetch 사용
   const searchParams2 = new URLSearchParams({
@@ -41,6 +49,21 @@ export default async function MediaListPage({ searchParams }: PageProps) {
     fetch(`${baseUrl}/api/media?${searchParams2}`, { cache: 'no-store' }),
     fetch(`${baseUrl}/api/locations`, { cache: 'no-store' })
   ])
+
+  // 에러 체크 및 디버깅
+  if (!mediaResponse.ok) {
+    console.error('Media API Error:', mediaResponse.status, mediaResponse.statusText)
+    const text = await mediaResponse.text()
+    console.error('Response body:', text.substring(0, 200))
+    throw new Error(`Media API failed: ${mediaResponse.status}`)
+  }
+
+  if (!locationsResponse.ok) {
+    console.error('Locations API Error:', locationsResponse.status, locationsResponse.statusText)
+    const text = await locationsResponse.text()
+    console.error('Response body:', text.substring(0, 200))
+    throw new Error(`Locations API failed: ${locationsResponse.status}`)
+  }
 
   const mediaData = await mediaResponse.json()
   const locationsData = await locationsResponse.json()
