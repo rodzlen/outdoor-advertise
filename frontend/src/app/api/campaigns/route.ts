@@ -8,7 +8,10 @@ export async function GET(request: NextRequest) {
   try {
     // Query 파라미터 파싱
     const { searchParams } = new URL(request.url)
-    const status = (searchParams.get('status') || undefined) as 'planning' | 'inquiring' | 'active' | 'completed' | undefined
+    const statusParam = searchParams.get('status')
+    // API에서 'active'로 오는 것을 'in_progress'로 변환
+    const status = statusParam === 'active' ? 'in_progress' :
+                   statusParam as 'planning' | 'inquiring' | 'in_progress' | 'completed' | undefined
     const advertiserType = (searchParams.get('advertiserType') || undefined) as 'local' | 'enterprise' | undefined
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '10')

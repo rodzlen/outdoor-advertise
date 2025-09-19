@@ -39,7 +39,7 @@ export interface ColumnDef<T> {
   label: string
   sortable?: boolean
   searchable?: boolean
-  render?: (value: any, row: T) => React.ReactNode
+  render?: (value: unknown, row: T) => React.ReactNode
   width?: string | number
   align?: 'left' | 'center' | 'right'
 }
@@ -86,7 +86,7 @@ interface DataTableProps<T> {
 
 type SortDirection = 'asc' | 'desc' | null
 
-export function DataTable<T extends Record<string, any>>({
+export function DataTable<T extends Record<string, unknown>>({
   columns,
   data,
   searchKey,
@@ -107,11 +107,11 @@ export function DataTable<T extends Record<string, any>>({
   const [searchTerm, setSearchTerm] = useState('')
   const [sortColumn, setSortColumn] = useState<string | null>(null)
   const [sortDirection, setSortDirection] = useState<SortDirection>(null)
-  const [selectedRows, setSelectedRows] = useState<Set<any>>(new Set())
+  const [selectedRows, setSelectedRows] = useState<Set<T[keyof T]>>(new Set())
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(
     new Set(columns.map(col => String(col.key)))
   )
-  const [activeFilters, setActiveFilters] = useState<Record<string, any>>({})
+  const [activeFilters, setActiveFilters] = useState<Record<string, string | number>>({})
 
   // Reset page when data changes
   useEffect(() => {
@@ -190,7 +190,7 @@ export function DataTable<T extends Record<string, any>>({
 
   // Handle row selection
   const handleRowSelect = (row: T) => {
-    const key = row[rowKey]
+    const key = row[rowKey] as T[keyof T]
     const newSelected = new Set(selectedRows)
     if (newSelected.has(key)) {
       newSelected.delete(key)
@@ -204,7 +204,7 @@ export function DataTable<T extends Record<string, any>>({
     if (selectedRows.size === paginatedData.length) {
       setSelectedRows(new Set())
     } else {
-      const newSelected = new Set(paginatedData.map(row => row[rowKey]))
+      const newSelected = new Set(paginatedData.map(row => row[rowKey] as T[keyof T]))
       setSelectedRows(newSelected)
     }
   }
@@ -359,17 +359,17 @@ export function DataTable<T extends Record<string, any>>({
             ) : (
               paginatedData.map((row, rowIndex) => (
                 <TableRow
-                  key={row[rowKey] || rowIndex}
+                  key={String(row[rowKey]) || rowIndex}
                   className={cn(
                     onRowClick && 'cursor-pointer hover:bg-gray-50',
-                    selectedRows.has(row[rowKey]) && 'bg-purple-50'
+                    selectedRows.has(row[rowKey] as T[keyof T]) && 'bg-purple-50'
                   )}
                   onClick={() => onRowClick && onRowClick(row)}
                 >
                   {bulkActions.length > 0 && (
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <Checkbox
-                        checked={selectedRows.has(row[rowKey])}
+                        checked={selectedRows.has(row[rowKey] as T[keyof T])}
                         onCheckedChange={() => handleRowSelect(row)}
                       />
                     </TableCell>
@@ -386,7 +386,7 @@ export function DataTable<T extends Record<string, any>>({
                       >
                         {column.render
                           ? column.render(row[column.key as keyof T], row)
-                          : row[column.key as keyof T]}
+                          : String(row[column.key as keyof T] ?? '')}
                       </TableCell>
                     ))}
                   {actions.length > 0 && (

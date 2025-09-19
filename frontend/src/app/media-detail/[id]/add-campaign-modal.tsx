@@ -19,7 +19,7 @@ interface MediaData {
   mediaId: string
   mediaName: string
   optionIds: string[]
-  options: any[]
+  options: Array<{ id: string; name: string; price?: number }>
   duration: number
   totalPrice: number
 }

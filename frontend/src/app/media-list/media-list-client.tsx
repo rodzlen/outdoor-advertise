@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, Map, Search, Bookmark, X } from 'lucide-react'
+import { ChevronLeft, Search, Bookmark, X } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location } from '@/lib/server/mockDb'
 import type { MediaListResponse } from '@/lib/api/services/mediaService'

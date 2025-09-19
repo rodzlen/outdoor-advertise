@@ -6,7 +6,7 @@ export const campaignService = {
     apiClient.get(`/api/campaigns/${id}`),
 
   // 캠페인 업데이트
-  update: (id: string, data: any) =>
+  update: (id: string, data: unknown) =>
     apiClient.put(`/api/campaigns/${id}`, data),
 
   // 예약 문의하기

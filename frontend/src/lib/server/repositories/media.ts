@@ -2,9 +2,7 @@ import { db, mockLatency, Media, MediaCategory } from '../mockDb'
 
 export const mediaRepository = {
   list: async (filters?: {
-    type?: Media['type']
     category?: MediaCategory
-    availability?: Media['availability']
     minPrice?: number
     maxPrice?: number
     city?: string
@@ -19,14 +17,8 @@ export const mediaRepository = {
     let media = [...db.media]
 
     // 필터링
-    if (filters?.type) {
-      media = media.filter(m => m.type === filters.type)
-    }
     if (filters?.category) {
       media = media.filter(m => m.category === filters.category)
-    }
-    if (filters?.availability) {
-      media = media.filter(m => m.availability === filters.availability)
     }
     if (filters?.minPrice !== undefined) {
       media = media.filter(m => m.price >= filters.minPrice!)

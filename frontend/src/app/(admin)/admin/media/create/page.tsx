@@ -157,7 +157,7 @@ export default function MediaCreatePage() {
                   { value: 'apartment', label: '아파트' },
                 ]}
                 value={watch('category')}
-                onChange={(value) => setValue('category', value as any)}
+                onChange={(value) => setValue('category', value as 'billboard' | 'subway' | 'busStop' | 'apartment')}
                 error={errors.category?.message}
               />
             </FormGroup>
@@ -229,7 +229,7 @@ export default function MediaCreatePage() {
                     { value: 'month', label: '월' },
                   ]}
                   value={watch('priceUnit')}
-                  onChange={(value) => setValue('priceUnit', value as any)}
+                  onChange={(value) => setValue('priceUnit', value as 'day' | 'week' | 'month')}
                   error={errors.priceUnit?.message}
                 />
               </div>
