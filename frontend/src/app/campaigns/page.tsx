@@ -1,4 +1,5 @@
 import { CampaignListContent } from './_components/campaign-list-content'
+import { campaignRepository } from '@/lib/server/repositories/campaign'
 
 interface SearchParams {
   status?: 'planning' | 'inquiring' | 'active' | 'completed'
@@ -12,30 +13,20 @@ export default async function CampaignsPage({
   // Next.js 15에서는 searchParams가 Promise
   const params = await searchParams
 
-  // API에서 데이터 가져오기 - Vercel 배포 환경 대응
-  const status = params.status || 'planning'
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
+  // Repository를 직접 사용 (API 호출 대신)
+  // CampaignListContent는 'active'를 사용하지만, DB는 'in_progress'를 사용
+  const dbStatus = params.status === 'active' ? 'in_progress' : (params.status || 'planning')
+  const result = await campaignRepository.list({ status: dbStatus as any })
 
-  const response = await fetch(
-    `${baseUrl}/api/campaigns?status=${status}`,
-    { cache: 'no-store' }
-  )
-
-  // 에러 체크 및 디버깅
-  if (!response.ok) {
-    console.error('Campaigns API Error:', response.status, response.statusText)
-    console.error('URL:', `${baseUrl}/api/campaigns?status=${status}`)
-    const text = await response.text()
-    console.error('Response body:', text.substring(0, 200))
-    throw new Error(`Campaigns API failed: ${response.status}`)
-  }
-
-  const data = await response.json()
+  // DB의 status를 컴포넌트에 맞게 변환
+  const campaigns = result.data.map(campaign => ({
+    ...campaign,
+    status: campaign.status === 'in_progress' ? 'active' : campaign.status
+  })) as any
 
   return (
     <div className="min-h-screen bg-white">
-      <CampaignListContent initialCampaigns={data.data} initialStatus={status} />
+      <CampaignListContent initialCampaigns={campaigns} initialStatus={params.status || 'planning'} />
     </div>
   )
 }
