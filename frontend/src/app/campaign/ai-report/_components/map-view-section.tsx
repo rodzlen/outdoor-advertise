@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { NaverMap, type MapMarker } from '@/components/naver-map'
+import { NaverMap, type MapMarker } from '@/features/map/components'
 import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 
 interface MapViewSectionProps {

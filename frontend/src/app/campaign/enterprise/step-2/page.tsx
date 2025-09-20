@@ -1,8 +1,8 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { useForm, Controller } from 'react-hook-form'
-import { WizardHeader } from '@/components/campaign/enterprise/wizard-header'
-import { WizardNavigation } from '@/components/campaign/enterprise/wizard-navigation'
+import { WizardHeader } from '@/features/campaign/components/enterprise/wizard-header'
+import { WizardNavigation } from '@/features/campaign/components/enterprise/wizard-navigation'
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
 import { Minus, Plus } from 'lucide-react'
 

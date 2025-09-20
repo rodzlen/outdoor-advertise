@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Bookmark, Share2, Plus, Minus, Maximize2, X } from 'lucide-react'
 import type { Media, Location } from '@/lib/server/mockDb'
 import { useBookmarks } from '@/hooks/use-bookmarks'
-import { NaverMap, type MapMarker } from '@/components/naver-map'
+import { NaverMap, type MapMarker } from '@/features/map/components'
 import { ModalVariants } from '@/components/ui/modal/modal-variants'
 import { AddCampaignModal } from './add-campaign-modal'
 

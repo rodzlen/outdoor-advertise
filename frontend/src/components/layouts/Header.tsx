@@ -12,8 +12,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import LoginModal from '@/components/auth/login-modal'
-import SignupModal from '@/components/auth/signup-modal'
+import LoginModal from '@/features/auth/components/login-modal'
+import SignupModal from '@/features/auth/components/signup-modal'
 
 interface HeaderProps {
   isAuthenticated?: boolean
