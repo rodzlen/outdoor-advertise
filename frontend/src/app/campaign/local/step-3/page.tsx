@@ -5,10 +5,10 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
-import { WizardHeader } from '@/components/campaign/local/wizard-header'
-import { WizardNavigation } from '@/components/campaign/local/wizard-navigation'
-import LoginModal from '@/components/auth/login-modal'
-import SignupModal from '@/components/auth/signup-modal'
+import { WizardHeader } from '@/features/campaign/components/local/wizard-header'
+import { WizardNavigation } from '@/features/campaign/components/local/wizard-navigation'
+import LoginModal from '@/components/shared/auth/login-modal'
+import SignupModal from '@/components/shared/auth/signup-modal'
 
 // Zod 스키마 정의
 const aiPromptSchema = z.object({

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { DataTable } from '@/components/admin/data-table'
+import { DataTable } from '@/features/admin/components/data-table'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -11,9 +11,9 @@ import {
   Trash2,
   Eye,
 } from 'lucide-react'
-import { LoadingTable } from '@/components/admin/loading'
-import { ErrorMessage } from '@/components/admin/error'
-import { useNotification } from '@/components/admin/notification'
+import { LoadingTable } from '@/features/admin/components/loading'
+import { ErrorMessage } from '@/features/admin/components/error'
+import { useNotification } from '@/features/admin/components/notification'
 
 interface Media {
   id: string

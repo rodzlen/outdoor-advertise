@@ -67,7 +67,7 @@ export const campaignRepository = {
         type: media.category || 'billboard',
         imageUrl: media.imageUrl,
         exposureInfo: media.exposureInfo || '상시 노출',
-        monthlyPrice: `${Math.floor(media.price / 10000)}백만 원/월`,
+        monthlyPrice: `${formatPrice(media.price, { includeWon: true })}/월`,
         quantity: 1,
         lat: media.location.lat,
         lng: media.location.lng

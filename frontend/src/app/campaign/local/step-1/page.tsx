@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
 import { LocationSelector } from '@/components/shared/location-selector'
-import { WizardHeader } from '@/components/campaign/local/wizard-header'
-import { WizardNavigation } from '@/components/campaign/local/wizard-navigation'
+import { WizardHeader } from '@/features/campaign/components/local/wizard-header'
+import { WizardNavigation } from '@/features/campaign/components/local/wizard-navigation'
 
 export default function LocalCampaignStep1Page() {
   const { step1, updateStep1, setCurrentStep } = useLocalCampaignStore()

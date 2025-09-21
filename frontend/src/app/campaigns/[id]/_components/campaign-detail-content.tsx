@@ -254,6 +254,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
             )}
           </div>
         </div>
+
+        {/* 모바일에서 플로팅 버튼이 컨텐츠를 가리지 않도록 하단 여백 추가 */}
+        <div className="h-20 sm:hidden" aria-hidden="true"></div>
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>

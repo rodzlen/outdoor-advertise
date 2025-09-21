@@ -47,20 +47,48 @@ export function MediaCard({ media, quantity, onQuantityChange, reportStatus }: M
   }, [isEditMode])
 
   const formatPrice = (price: number) => {
-    if (price >= 10000000) {
-      const amount = Math.floor(price / 10000000)
-      const remainder = Math.floor((price % 10000000) / 1000000)
-      if (remainder > 0) {
-        return `${amount}천 ${remainder}백만`
-      }
-      return `${amount}천만`
-    } else if (price >= 1000000) {
-      return `${Math.floor(price / 1000000)}백만`
-    } else if (price >= 10000) {
-      return `${Math.floor(price / 10000)}만`
-    } else {
-      return `${price.toLocaleString()}`
+    if (price === 0) return '0'
+
+    const eok = Math.floor(price / 100000000)
+    const man = Math.floor((price % 100000000) / 10000)
+    const rest = price % 10000
+
+    const parts: string[] = []
+
+    // 억 단위
+    if (eok > 0) {
+      parts.push(`${eok}억`)
     }
+
+    // 만 단위 (천만, 백만 표현)
+    if (man > 0) {
+      if (man >= 1000) {
+        const cheon = Math.floor(man / 1000)
+        const baek = Math.floor((man % 1000) / 100)
+        if (baek > 0) {
+          parts.push(`${cheon}천${baek}백만`)
+        } else {
+          parts.push(`${cheon}천만`)
+        }
+      } else if (man >= 100) {
+        const baek = Math.floor(man / 100)
+        const sip = man % 100
+        if (sip > 0) {
+          parts.push(`${baek}백${sip}만`)
+        } else {
+          parts.push(`${baek}백만`)
+        }
+      } else {
+        parts.push(`${man}만`)
+      }
+    }
+
+    // 만 단위 미만
+    if (rest > 0 && parts.length === 0) {
+      parts.push(rest.toLocaleString())
+    }
+
+    return parts.join(' ')
   }
 
   const calculateSubtotal = () => {

@@ -6,9 +6,11 @@ import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Bookmark, Share2, Plus, Minus, Maximize2, X } from 'lucide-react'
 import type { Media, Location } from '@/lib/server/mockDb'
 import { useBookmarks } from '@/hooks/use-bookmarks'
-import { NaverMap, type MapMarker } from '@/components/naver-map'
+import { useAuth } from '@/hooks/use-auth'
+import { NaverMap, type MapMarker } from '@/features/map/components'
 import { ModalVariants } from '@/components/ui/modal/modal-variants'
 import { AddCampaignModal } from './add-campaign-modal'
+import LoginModal from '@/components/shared/auth/login-modal'
 
 interface MediaDetailClientProps {
   media: Media & {
@@ -66,6 +68,7 @@ const mockImages = [
 export default function MediaDetailClient({ media, locations }: MediaDetailClientProps) {
   const router = useRouter()
   const { isBookmarked, toggleBookmark } = useBookmarks()
+  const { isAuthenticated } = useAuth()
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [selectedOption, setSelectedOption] = useState<DeliveryOption | SubwayMediaOption>(
@@ -76,6 +79,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showShareModal, setShowShareModal] = useState(false)
   const [showCampaignModal, setShowCampaignModal] = useState(false)
+  const [showLoginModal, setShowLoginModal] = useState(false)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
 
   // 실제 매체 이미지가 있으면 사용, 없으면 자동 생성된 다양한 이미지 사용
@@ -142,6 +146,13 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
       alert('최소 하나 이상의 매체를 선택해주세요.')
       return
     }
+
+    // 로그인 체크
+    if (!isAuthenticated) {
+      setShowLoginModal(true)
+      return
+    }
+
     setShowCampaignModal(true)
   }
 
@@ -377,12 +388,15 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
           </div>
           )}
         </div>
+
+        {/* 모바일에서 플로팅 버튼이 컨텐츠를 가리지 않도록 하단 여백 추가 */}
+        <div className="h-20 sm:hidden" aria-hidden="true"></div>
       </main>
 
       {/* Floating CTA - Mobile Bottom Bar */}
-      <div className="fixed bottom-3 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-3 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-50 left-3 sm:left-auto">
+      <div className="fixed bottom-0 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-0 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-50 left-0 sm:left-auto">
         <div
-          className="bg-white rounded-full px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-auto sm:w-auto h-auto sm:h-14 md:h-16"
+          className="bg-white rounded-none sm:rounded-full px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-full sm:w-auto h-auto sm:h-14 md:h-16"
           style={{
             boxShadow: '0px 0px 1px 0px rgba(0,0,0,0.02), 0px 6px 8px 0px rgba(0,0,0,0.1), 0px 16px 56px 0px rgba(0,0,0,0.2)',
           }}
@@ -479,6 +493,17 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
           options: isSubway ? selectedSubwayOptions : [selectedOption],
           duration,
           totalPrice
+        }}
+      />
+
+      {/* Login Modal */}
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        onSuccess={() => {
+          setShowLoginModal(false)
+          // 로그인 성공 후 페이지를 새로고침하여 인증 상태를 업데이트
+          window.location.reload()
         }}
       />
     </div>
