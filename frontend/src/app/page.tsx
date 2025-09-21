@@ -1,6 +1,6 @@
-import HeroSection from '@/components/features/home/HeroSection'
-import AdvertiserCard from '@/components/features/home/AdvertiserCard'
-import AlternativeLink from '@/components/features/home/AlternativeLink'
+import HeroSection from '@/features/home/components/hero-section'
+import AdvertiserCard from '@/features/home/components/advertiser-card'
+import AlternativeLink from '@/features/home/components/alternative-link'
 import { ADVERTISER_DATA } from '@/types/advertiser'
 
 export default function HomePage() {

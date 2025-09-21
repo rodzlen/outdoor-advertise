@@ -22,8 +22,12 @@ export default async function CampaignDetailPage({ params }: PageProps) {
       medias: campaign.medias
         ?.filter((media): media is NonNullable<typeof media> => media !== null)
         .map((media) => {
-          const { addedAt, ...rest } = media as any
-          return rest
+          if ('addedAt' in media) {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { addedAt, ...rest } = media
+            return rest
+          }
+          return media
         }) ?? []
     }
 

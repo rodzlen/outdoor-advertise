@@ -44,8 +44,11 @@ export const mediaRepository = {
       // dong ID를 한글 이름으로 변환
       const dongLocation = db.locations?.find(loc => loc.id === filters.dong && loc.type === 'dong')
       if (dongLocation) {
-        // 현재 mock 데이터에는 dong 정보가 없으므로 주소에서 찾기
-        media = media.filter(m => m.location.address?.includes(dongLocation.name))
+        // dong 필드가 있으면 직접 비교, 없으면 주소에서 찾기
+        media = media.filter(m =>
+          m.location.dong === dongLocation.name ||
+          (!m.location.dong && m.location.address?.includes(dongLocation.name))
+        )
       }
     }
     if (filters?.searchQuery) {
