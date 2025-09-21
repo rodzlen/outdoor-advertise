@@ -8,8 +8,8 @@ import { WizardHeader } from '@/features/campaign/components/enterprise/wizard-h
 import { WizardNavigation } from '@/features/campaign/components/enterprise/wizard-navigation'
 import { AiPromptInput } from '@/features/campaign/components/enterprise/steps/ai-prompt-input'
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
-import LoginModal from '@/features/auth/components/login-modal'
-import SignupModal from '@/features/auth/components/signup-modal'
+import LoginModal from '@/components/shared/auth/login-modal'
+import SignupModal from '@/components/shared/auth/signup-modal'
 
 // Zod 스키마 정의
 const aiPromptSchema = z.object({

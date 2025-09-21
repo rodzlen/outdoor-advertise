@@ -1,7 +1,6 @@
 // Auth domain exports
 
-// Export components
-export { default as LoginModal } from './components/login-modal'
-export { default as SignupModal } from './components/signup-modal'
+// Note: Auth modals have been moved to components/shared/auth
+// for better separation of concerns (used by global layout)
 
-// Note: hooks, types, utils exports will be added when files are created
+// Export hooks, types, utils when files are created
