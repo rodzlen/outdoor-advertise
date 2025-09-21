@@ -1,19 +1,24 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { ModalVariants, useModal } from '@/components/ui/modal'
 
 export function MediaEditControls() {
+  const router = useRouter()
   const {
     isEditMode,
     setEditMode,
     saveChanges,
     cancelChanges,
     campaignName: globalCampaignName,
-    setCampaignName: setGlobalCampaignName
+    setCampaignName: setGlobalCampaignName,
+    report
   } = useAICampaignReportStore()
   const [tempCampaignName, setTempCampaignName] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isRenaming, setIsRenaming] = useState(false)
 
   // Modal hooks
   const cancelModal = useModal()
@@ -23,6 +28,7 @@ export function MediaEditControls() {
   const deleteModal = useModal()
   const deleteCompleteModal = useModal()
   const renameCompleteModal = useModal()
+  const errorModal = useModal()
 
   const handleEditToggle = () => {
     if (isEditMode) {
@@ -183,12 +189,50 @@ export function MediaEditControls() {
             />
           </div>
         }
-        submitText="저장"
+        submitText={isRenaming ? "저장 중..." : "저장"}
         cancelText="취소"
-        onSubmit={() => {
-          setGlobalCampaignName(tempCampaignName)
-          renameModal.close()
-          renameCompleteModal.open()
+        onSubmit={async () => {
+          setIsRenaming(true)
+          try {
+            // API call to update campaign name
+            const campaignId = report?.campaignId || report?.id
+
+            if (!campaignId) {
+              throw new Error('캠페인 ID를 찾을 수 없습니다.')
+            }
+
+            if (!tempCampaignName.trim()) {
+              throw new Error('캠페인 이름을 입력해주세요.')
+            }
+
+            // Update campaign name via API
+            const response = await fetch(`/api/campaigns/${campaignId}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                name: tempCampaignName.trim()
+              }),
+            })
+
+            if (!response.ok) {
+              const errorData = await response.json()
+              throw new Error(errorData.error || '캠페인 이름 변경에 실패했습니다.')
+            }
+
+            // Update local state - 이제 store의 setCampaignName이 report도 함께 업데이트함
+            setGlobalCampaignName(tempCampaignName)
+
+            renameModal.close()
+            renameCompleteModal.open()
+          } catch (error) {
+            console.error('Failed to rename campaign:', error)
+            renameModal.close()
+            alert(error instanceof Error ? error.message : '캠페인 이름 변경에 실패했습니다.')
+          } finally {
+            setIsRenaming(false)
+          }
         }}
       />
 
@@ -198,12 +242,38 @@ export function MediaEditControls() {
         onClose={deleteModal.close}
         title="이 캠페인을 삭제하시겠어요?"
         message="캠페인이 영구적으로 삭제됩니다."
-        confirmText="삭제"
+        confirmText={isDeleting ? "삭제 중..." : "삭제"}
         cancelText="취소"
-        onConfirm={() => {
-          console.log('캠페인 삭제')
-          deleteModal.close()
-          deleteCompleteModal.open()
+        onConfirm={async () => {
+          setIsDeleting(true)
+          try {
+            // API call to delete campaign
+            const campaignId = report?.campaignId || report?.id
+
+            if (!campaignId) {
+              throw new Error('캠페인 ID를 찾을 수 없습니다.')
+            }
+
+            const response = await fetch(`/api/campaigns/${campaignId}`, {
+              method: 'DELETE',
+            })
+
+            if (!response.ok) {
+              const errorData = await response.json()
+              throw new Error(errorData.error || '캠페인 삭제에 실패했습니다.')
+            }
+
+            // Close delete modal and show success modal
+            deleteModal.close()
+            deleteCompleteModal.open()
+          } catch (error) {
+            console.error('Failed to delete campaign:', error)
+            deleteModal.close()
+            // Show error modal instead
+            errorModal.open()
+          } finally {
+            setIsDeleting(false)
+          }
         }}
       />
 
@@ -214,8 +284,18 @@ export function MediaEditControls() {
         title="삭제가 완료되었습니다"
         onConfirm={() => {
           deleteCompleteModal.close()
-          console.log('캠페인 리스트로 이동')
+          // Navigate to campaigns list
+          router.push('/campaigns')
         }}
+      />
+
+      {/* Error Modal */}
+      <ModalVariants.Alert
+        open={errorModal.isOpen}
+        onClose={errorModal.close}
+        title="삭제에 실패했습니다"
+        message="캠페인 삭제 중 오류가 발생했습니다. 다시 시도해주세요."
+        onConfirm={errorModal.close}
       />
 
       {/* Rename Complete Modal */}

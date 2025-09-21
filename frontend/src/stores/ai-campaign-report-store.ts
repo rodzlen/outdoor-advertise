@@ -89,7 +89,17 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
 
   setMapExpanded: (isExpanded) => set({ isMapExpanded: isExpanded }),
 
-  setCampaignName: (name) => set({ campaignName: name }),
+  setCampaignName: (name) =>
+    set((state) => ({
+      campaignName: name,
+      // report 객체도 함께 업데이트
+      report: state.report
+        ? {
+            ...state.report,
+            campaignName: name
+          }
+        : state.report
+    })),
 
   resetStore: () =>
     set({

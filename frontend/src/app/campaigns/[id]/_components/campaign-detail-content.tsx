@@ -46,13 +46,18 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     updateMediaQuantity,
     deletedMediaIds,
     setReport,
-    report
+    report,
+    campaignName,
+    setCampaignName
   } = useAICampaignReportStore()
 
   const [mediaList, setMediaList] = useState<Media[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    // 캠페인 이름을 store에 설정
+    setCampaignName(campaign.name)
+
     // 캠페인 데이터를 AI Report 형식으로 변환
     const mockReport: AICampaignReport = {
       id: campaign.id,
@@ -188,7 +193,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   return (
     <CampaignLayout mode="detail" features={campaignFeatures}>
       <CampaignLayout.Header
-        title={campaign.name}
+        title={campaignName || campaign.name}
         subtitle={<StatusBadge />}
       />
 
