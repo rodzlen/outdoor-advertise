@@ -332,7 +332,7 @@ export default function MediaListClient({
               key={item.id}
               className={"group relative hover:scale-[1.02] transition-transform duration-200 cursor-pointer"}
               onClick={() => {
-                router.push(`/media-detail/${item.id}`)
+                window.open(`/media-detail/${item.id}`, '_blank')
               }}
             >
               <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4 group-hover:shadow-lg transition-shadow">
