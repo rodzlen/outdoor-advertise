@@ -193,7 +193,7 @@ const Actions = ({ children, className = '' }: ActionsProps) => {
   if (!features.enableInquiry && !features.enableExport) return null
 
   return (
-    <div className={`fixed bottom-4 sm:bottom-10 md:bottom-16 lg:bottom-20 right-4 sm:right-10 md:right-16 lg:right-20 z-50 ${className}`}>
+    <div className={`fixed bottom-4 sm:bottom-10 md:bottom-16 lg:bottom-20 right-4 sm:right-10 md:right-16 lg:right-20 z-101 ${className}`}>
       {children}
     </div>
   )
