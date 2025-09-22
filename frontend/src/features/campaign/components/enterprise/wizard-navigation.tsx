@@ -22,7 +22,6 @@ export function WizardNavigation({
     completedSteps
   } = useEnterpriseCampaignWizardStore()
 
-  const isFirstStep = currentStep === 1
   const isLastStep = currentStep === 4  // Step 4 is now the final step
   const isCurrentStepCompleted = completedSteps[currentStep - 1]
   const allStepsCompleted = completedSteps.slice(0, 4).every(Boolean)  // Check first 4 steps
@@ -38,9 +37,13 @@ export function WizardNavigation({
   }
 
   const handlePrevious = () => {
-    goToPreviousStep()
-    // Navigate to the previous step page
-    router.push(`/campaign/enterprise/step-${currentStep - 1}`)
+    if (currentStep === 1) {
+      router.push('/')
+    } else {
+      goToPreviousStep()
+      // Navigate to the previous step page
+      router.push(`/campaign/enterprise/step-${currentStep - 1}`)
+    }
   }
 
   return (
@@ -50,9 +53,9 @@ export function WizardNavigation({
           {/* 이전 버튼 */}
           <button
             onClick={handlePrevious}
-            disabled={isFirstStep || isSubmitting}
+            disabled={isSubmitting}
             className={`px-5 py-3.5 rounded-[100px] text-[14px] font-normal transition-all duration-200 tracking-[-0.35px] min-w-[121px] ${
-              isFirstStep || isSubmitting
+              isSubmitting
                 ? 'bg-white text-[#999999] border border-[#f1f1f5] cursor-not-allowed'
                 : 'bg-white text-[#555555] border border-[#f1f1f5] hover:border-[#e5e5ec]'
             }`}
