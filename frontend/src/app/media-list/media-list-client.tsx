@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, Search, Bookmark, X } from 'lucide-react'
+import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/features/media/components/location-filter'
 import type { MediaCategory, Location } from '@/lib/server/mockDb'
 import type { MediaListResponse } from '@/lib/api/services/mediaService'
@@ -356,7 +356,7 @@ export default function MediaListClient({
                   <Bookmark
                     className={`w-5 h-5 transition-colors ${
                       isBookmarked(item.id)
-                        ? 'fill-yellow-400 text-yellow-400'
+                        ? 'fill-[#6040B0] text-[#6040B0]'
                         : 'text-gray-600 hover:text-gray-900'
                     }`}
                   />
@@ -448,15 +448,15 @@ export default function MediaListClient({
       </main>
 
       {/* Floating Map Button - Hide when map is expanded */}
-      {/* {!isMapExpanded && (
+      {!isMapExpanded && (
         <button
-          className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-40 flex items-center gap-2 px-6 py-3 bg-white rounded-full shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] border border-gray-900 hover:shadow-xl transition-shadow"
+          className="fixed bottom-8 right-1/3 transform -translate-x-1/2 z-40 flex items-center gap-2 px-6 py-3 bg-white rounded-full shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] border border-gray-900 hover:shadow-xl transition-shadow"
           onClick={handleMapToggle}
         >
           <Map className="w-5 h-5" />
           <span className="font-semibold">지도</span>
         </button>
-      )} */}
+      )}
     </div>
   )
 }
