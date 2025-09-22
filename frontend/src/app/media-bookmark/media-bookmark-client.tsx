@@ -110,9 +110,8 @@ export default function MediaBookmarkClient() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header with Category Tabs */}
-      <header className="bg-white border-b border-gray-200 w-full">
-        {/* Category Tabs */}
-        <div className="border-b border-gray-200">
+      <header className="bg-white border-b border-gray-200 w-full pt-5">
+        <div>
           <div className="container mx-auto  max-w-full">
             <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
               {mediaCategories.map((category) => (
