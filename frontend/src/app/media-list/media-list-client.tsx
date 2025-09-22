@@ -182,7 +182,7 @@ export default function MediaListClient({
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="bg-white border-b border-gray-200 pt-5">
         {/* Category Tabs */}
         <div className="border-b border-gray-200">
           <div className="container mx-auto max-w-full">
