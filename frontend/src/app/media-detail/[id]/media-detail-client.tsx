@@ -182,7 +182,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="px-6 sm:px-8 lg:px-10 py-4 sm:py-6 lg:py-8 max-w-full mx-auto">
+      <main className="px-6 py-4 sm:py-6 lg:py-8 max-w-full mx-auto">
         <div className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row'} gap-6 lg:gap-8 xl:gap-12`}>
           {/* Left Column - Image Gallery & Map - 50% on desktop or full width when expanded */}
           <div className={`${isMapExpanded ? 'h-[calc(100vh-200px)]' : 'w-full lg:w-1/2'}`}>
