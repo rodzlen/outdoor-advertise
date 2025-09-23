@@ -79,7 +79,7 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
     set((state) => ({
       mediaQuantities: {
         ...state.mediaQuantities,
-        [mediaId]: Math.max(1, quantity), // 최소 1개월
+        [mediaId]: Math.min(12, Math.max(1, quantity)), // 최소 1개월, 최대 12개월
       },
     })),
 

@@ -282,7 +282,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
             {/* Detail Info Link */}
             <button
               onClick={() => setShowDetailModal(true)}
-              className="text-xs sm:text-sm text-[#111111] underline mb-2 hover:text-gray-700 transition-colors"
+              className="text-xs sm:text-sm text-[#111111] underline mb-6 hover:text-gray-700 transition-colors"
             >
               광고 상세 정보
             </button>
@@ -308,7 +308,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
             </div>
 
             {/* Delivery Options or Media Selection for Subway */}
-            <div className="mb-6 sm:mb-8">
+            <div className="mb-8 sm:mb-10 border-t-1 pt-7 border-[#E5E5EC]">
               <h3 className="text-sm sm:text-base text-[#111111] mb-3 sm:mb-4">
                 {isSubway ? '매체 선택 (다중 선택 가능)' : '송출 방식'}
               </h3>
@@ -394,7 +394,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
       </main>
 
       {/* Floating CTA - Mobile Bottom Bar */}
-      <div className="fixed bottom-0 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-0 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-50 left-0 sm:left-auto">
+      <div className="fixed bottom-0 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-0 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-101 left-0 sm:left-auto">
         <div
           className="bg-white rounded-none sm:rounded-full px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-full sm:w-auto h-auto sm:h-14 md:h-16"
           style={{
