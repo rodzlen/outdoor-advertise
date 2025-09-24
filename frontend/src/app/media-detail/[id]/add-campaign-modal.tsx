@@ -150,7 +150,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 bg-[#111111]/60 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-[#111111]/60 z-101 flex items-center justify-center p-4">
       <div className="bg-white rounded-[24px] w-full max-w-[420px] overflow-hidden">
         {/* 헤더 */}
         <div className="h-16 bg-white flex items-center justify-center relative border-b border-gray-200">

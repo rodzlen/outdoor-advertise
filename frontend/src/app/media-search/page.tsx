@@ -68,7 +68,7 @@ export default function MediaSearchPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="max-w-full mx-auto px-4 py-8 sm:px-6 sm:py-12 lg:py-16">
+      <main className="max-w-full mx-auto py-8 sm:py-12 lg:py-16">
         {/* Page Title */}
         <div className="mb-6 sm:mb-8 lg:mb-10">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#111111]">

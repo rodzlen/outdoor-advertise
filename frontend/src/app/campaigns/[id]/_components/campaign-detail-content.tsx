@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { CampaignLayout } from '@/features/campaign/components/campaign-layout/campaign-layout'
 import { MediaFilters } from '@/features/campaign/components/media-showcase/media-filters'
 import { FloatingActionBar } from '@/app/campaign/ai-report/_components/floating-action-bar'
@@ -53,6 +53,21 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
   const [mediaList, setMediaList] = useState<Media[]>([])
   const [isLoading, setIsLoading] = useState(true)
+
+  // 사용 가능한 카테고리 계산 (삭제되지 않은 매체들 기준)
+  const availableCategories = useMemo(() => {
+    const categories = new Set<MediaCategory | 'all'>()
+    categories.add('all') // 전체는 항상 활성화
+
+    const activeMedia = mediaList.filter(media => !deletedMediaIds.has(media.id))
+    activeMedia.forEach(media => {
+      if (media.category) {
+        categories.add(media.category)
+      }
+    })
+
+    return categories
+  }, [mediaList, deletedMediaIds])
 
   useEffect(() => {
     // 캠페인 이름을 store에 설정
@@ -199,9 +214,10 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
       <CampaignLayout.Content>
         <div className="relative">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5 lg:gap-4">
             <MediaFilters
               filter={{ category: selectedCategory }}
+              availableCategories={availableCategories}
               onFilterChange={(filter) => {
                 if (filter.category) {
                   setSelectedCategory(filter.category as MediaCategory)
@@ -211,7 +227,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               }}
               showSearch={false}
               showPriceRange={false}
-              className="flex-1"
+              className="w-full lg:flex-1"
             />
             <MediaEditControls />
           </div>
@@ -259,9 +275,6 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
             )}
           </div>
         </div>
-
-        {/* 모바일에서 플로팅 버튼이 컨텐츠를 가리지 않도록 하단 여백 추가 */}
-        <div className="h-20 sm:hidden" aria-hidden="true"></div>
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>

@@ -34,6 +34,9 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   // 캠페인 관련 페이지인지 확인
   const isCampaignPage = pathname?.startsWith('/campaigns')
 
+  // 관심 매체 페이지인지 확인
+  const isBookmarkPage = pathname?.startsWith('/media-bookmark')
+
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
   }
@@ -100,7 +103,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                 <div className="w-px h-[10px] bg-[#e5e5ec]" />
                 <Link
                   href="/media-bookmark"
-                  className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors"
+                  className={`text-base transition-colors ${
+                    isBookmarkPage
+                      ? 'font-bold text-[#111111]'
+                      : 'font-normal text-[#767676] hover:text-[#111111]'
+                  }`}
                 >
                   관심 매체
                 </Link>
@@ -211,7 +218,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                   </Link>
                   <Link
                     href="/media-bookmark"
-                    className="text-base font-normal text-[#767676] hover:text-[#111111] transition-colors px-2 py-1"
+                    className={`text-base transition-colors px-2 py-1 ${
+                      isBookmarkPage
+                        ? 'font-bold text-[#111111]'
+                        : 'font-normal text-[#767676] hover:text-[#111111]'
+                    }`}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     관심 매체

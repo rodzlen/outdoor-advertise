@@ -186,11 +186,11 @@ export function MediaCard({ media, quantity, onQuantityChange, reportStatus }: M
             </span>
             <button
               onClick={() => onQuantityChange(media.id, quantity + 1)}
-              disabled={reportStatus !== 'planning'}
+              disabled={quantity >= 12 || reportStatus !== 'planning'}
               aria-label={`${media.name} 개월 수 증가`}
-              aria-disabled={reportStatus !== 'planning'}
+              aria-disabled={quantity >= 12 || reportStatus !== 'planning'}
               className={`w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-white border sm:border-2 flex items-center justify-center transition-all hover:scale-105 ${
-                reportStatus !== 'planning'
+                quantity >= 12 || reportStatus !== 'planning'
                   ? 'border-gray-300 text-gray-400 cursor-not-allowed'
                   : 'border-gray-300 text-gray-900 hover:bg-gray-50 hover:border-gray-400'
               }`}

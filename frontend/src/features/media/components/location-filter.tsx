@@ -54,14 +54,6 @@ export function LocationFilter({
 
       {isOpen && (
         <div className="absolute top-full mt-2 w-[200px] bg-white border border-gray-200 rounded-lg shadow-lg z-[100] max-h-[320px] overflow-y-auto">
-          {selectedLocation && (
-            <button
-              onClick={() => handleSelect(null)}
-              className="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-50 transition-colors border-b border-gray-100"
-            >
-              전체
-            </button>
-          )}
           {locations.map((location) => (
             <button
               key={location.id}
