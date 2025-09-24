@@ -1,9 +1,10 @@
 from django.db import models
-from apps.users.models import User, District
+
+from apps.users.models import District, User
 
 
 class MetroStation(models.Model):
-    district = models.ForeignKey(District, on_delete=models.CASCADE, db_column='district_id')
+    district = models.ForeignKey(District, on_delete=models.CASCADE, db_column="district_id")
     title = models.CharField(max_length=255)
     line = models.CharField(max_length=255)
     lat = models.FloatField()
@@ -12,36 +13,36 @@ class MetroStation(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = 'metro_station'
+        db_table = "metro_station"
 
 
 class MediaCategory(models.Model):
     CODE_CHOICES = [
-        ('billboard', 'Billboard'),
-        ('subway_ad', 'Subway Ad'),
-        ('bus_stop_ad', 'Bus Stop Ad'),
-        ('elevator_ad', 'Elevator Ad'),
+        ("billboard", "Billboard"),
+        ("subway_ad", "Subway Ad"),
+        ("bus_stop_ad", "Bus Stop Ad"),
+        ("elevator_ad", "Elevator Ad"),
     ]
 
-    code = models.CharField(max_length=20, choices=CODE_CHOICES, default='billboard')
+    code = models.CharField(max_length=20, choices=CODE_CHOICES, default="billboard")
     title = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = 'media_categories'
+        db_table = "media_categories"
 
 
 class Media(models.Model):
     BROADCAST_TYPE_CHOICES = [
-        ('video', '영상'),
-        ('image', '이미지'),
-        ('mixed', '혼합'),
+        ("video", "영상"),
+        ("image", "이미지"),
+        ("mixed", "혼합"),
     ]
 
-    category = models.ForeignKey(MediaCategory, on_delete=models.CASCADE, db_column='category_id')
-    station = models.ForeignKey(MetroStation, on_delete=models.CASCADE, db_column='station_id')
-    district = models.ForeignKey(District, on_delete=models.CASCADE, db_column='district_id')
+    category = models.ForeignKey(MediaCategory, on_delete=models.CASCADE, db_column="category_id")
+    station = models.ForeignKey(MetroStation, on_delete=models.CASCADE, db_column="station_id")
+    district = models.ForeignKey(District, on_delete=models.CASCADE, db_column="district_id")
     title = models.CharField(max_length=255)
     content = models.TextField()
     content_detail = models.TextField()
@@ -68,14 +69,14 @@ class Media(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = 'media'
+        db_table = "media"
 
 
 class Bookmark(models.Model):
-    media = models.ForeignKey(Media, on_delete=models.CASCADE, db_column='media_id')
-    user = models.ForeignKey(User, on_delete=models.CASCADE, db_column='user_id')
+    media = models.ForeignKey(Media, on_delete=models.CASCADE, db_column="media_id")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, db_column="user_id")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        db_table = 'bookmark'
+        db_table = "bookmark"
