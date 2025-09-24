@@ -7,7 +7,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
 
-      <section className="container mx-auto flex-1 flex flex-col justify-center px-4">
+      <section className="container mx-auto flex-1 flex flex-col justify-center">
         <div className="max-w-6xl mx-auto w-full">
           <HeroSection />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-8">

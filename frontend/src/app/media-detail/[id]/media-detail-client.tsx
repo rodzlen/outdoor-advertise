@@ -182,7 +182,7 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="px-6 py-4 sm:py-6 lg:py-8 max-w-full mx-auto">
+      <main className="py-4 sm:py-6 lg:py-8 max-w-full mx-auto">
         {/* 지도 확장 시 GNB 아래부터 화면 하단까지 */}
         {isMapExpanded && !isSubway ? (
           <div className="fixed top-20 left-0 right-0 bottom-0 z-[9999] bg-white p-4">
@@ -264,7 +264,7 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
           </div>
 
           {/* Right Column - Media Info - 50% on desktop */}
-          <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12">
+          <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12 mb-10">
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
               <div>
@@ -392,8 +392,6 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
         </div>
 
         )}
-        {/* 모바일에서 플로팅 버튼이 컨텐츠를 가리지 않도록 하단 여백 추가 */}
-        <div className="h-20 sm:hidden" aria-hidden="true"></div>
       </main>
 
       {/* Floating CTA - Mobile Bottom Bar */}

@@ -7,6 +7,7 @@ export interface MediaFiltersProps {
   filter?: MediaFilter
   onFilterChange?: (filter: MediaFilter) => void
   categories?: Array<{ value: MediaCategory | 'all'; label: string }>
+  availableCategories?: Set<MediaCategory | 'all'>
   showSearch?: boolean
   showPriceRange?: boolean
   showCategories?: boolean
@@ -25,6 +26,7 @@ export function MediaFilters({
   filter = {},
   onFilterChange,
   categories = defaultCategories,
+  availableCategories,
   showSearch = true,
   showPriceRange = false,
   showCategories = true,
@@ -36,6 +38,11 @@ export function MediaFilters({
   )
 
   const handleCategoryChange = (category: MediaCategory | 'all') => {
+    // 비활성화된 카테고리는 클릭 불가
+    if (availableCategories && !availableCategories.has(category)) {
+      return
+    }
+
     setSelectedCategory(category)
     onFilterChange?.({
       ...filter,
@@ -61,19 +68,26 @@ export function MediaFilters({
       {/* 카테고리 탭 */}
       {showCategories && (
         <div className="flex items-center gap-2 flex-wrap">
-          {categories.map((category) => (
-            <button
-              key={category.value}
-              onClick={() => handleCategoryChange(category.value)}
-              className={`px-4 py-2.5 h-10 rounded-[100px] border transition-all duration-200 text-[14px] tracking-[-0.35px] ${
-                selectedCategory === category.value
-                  ? 'border-[#111111] border-[1.5px] bg-white text-[#111111] font-normal'
-                  : 'border-[#E5E5EC] bg-white text-[#555555] hover:border-gray-400'
-              }`}
-            >
-              {category.label}
-            </button>
-          ))}
+          {categories.map((category) => {
+            const isDisabled = availableCategories && !availableCategories.has(category.value)
+
+            return (
+              <button
+                key={category.value}
+                onClick={() => handleCategoryChange(category.value)}
+                disabled={isDisabled}
+                className={`px-4 py-2.5 h-10 rounded-[100px] border transition-all duration-200 text-[14px] tracking-[-0.35px] ${
+                  selectedCategory === category.value
+                    ? 'border-[#111111] border-[1.5px] bg-white text-[#111111] font-normal'
+                    : isDisabled
+                    ? 'border-[#F5F5F5] bg-[#FAFAFA] text-[#CCCCCC] cursor-not-allowed'
+                    : 'border-[#E5E5EC] bg-white text-[#555555] hover:border-gray-400'
+                }`}
+              >
+                {category.label}
+              </button>
+            )
+          })}
         </div>
       )}
 
