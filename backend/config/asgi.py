@@ -11,6 +11,8 @@ import os
 
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+# 환경변수 설정
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.config.settings.local")
 
-application = get_asgi_application()
+# django ASGI application 초기화
+django_asgi_app = get_asgi_application()
