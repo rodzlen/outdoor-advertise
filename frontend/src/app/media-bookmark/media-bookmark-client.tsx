@@ -111,7 +111,7 @@ export default function MediaBookmarkClient() {
     <div className="min-h-screen bg-white">
       {/* Header with Category Tabs */}
       <header className="bg-white pt-5">
-        <div className="container mx-auto max-w-full px-4 lg:px-8">
+        <div className="container mx-auto max-w-full">
           <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
             {mediaCategories.map((category) => (
               <button
@@ -134,7 +134,7 @@ export default function MediaBookmarkClient() {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto py-8 max-w-full px-4 lg:px-8">
+      <main className="container mx-auto py-8 max-w-full">
         {isLoading ? (
           // Loading State
           <div className="flex items-center justify-center py-20">
