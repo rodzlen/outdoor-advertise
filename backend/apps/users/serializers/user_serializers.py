@@ -1,24 +1,33 @@
 from rest_framework import serializers
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
-from ..models import User
+from django.utils import timezone
+from ..models import User, Term, UserTerm
 
 
 class UserSignupSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])
     password_confirm = serializers.CharField(write_only=True)
+    terms_agreed = serializers.DictField(
+        child=serializers.BooleanField(),
+        write_only=True,
+        required=False
+    )
 
     class Meta:
         model = User
-        fields = ['email', 'password', 'password_confirm', 'company_name', 'name', 'phone']
+        fields = ['email', 'password', 'password_confirm', 'company_name', 'name', 'phone', 'terms_agreed']
 
     def validate(self, attrs):
         if attrs['password'] != attrs['password_confirm']:
             raise serializers.ValidationError("비밀번호가 일치하지 않습니다.")
+
         return attrs
 
     def create(self, validated_data):
         validated_data.pop('password_confirm', None)
+        validated_data.pop('terms_agreed', {})  # 약관 데이터는 뷰에서 처리
+
         user = User.objects.create_user(**validated_data)
         return user
 
@@ -45,11 +54,20 @@ class UserLoginSerializer(serializers.Serializer):
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
+    """일반 사용자용 프로필 시리얼라이저 - 최소한의 정보만 노출"""
+    class Meta:
+        model = User
+        fields = ['id', 'email', 'company_name', 'name', 'phone']
+        read_only_fields = ['id', 'email']
+
+
+class AdminUserSerializer(serializers.ModelSerializer):
+    """관리자용 사용자 시리얼라이저 - 모든 정보 노출"""
     class Meta:
         model = User
         fields = ['id', 'email', 'company_name', 'name', 'phone', 'role', 'social_provider',
                  'last_login', 'created_at', 'updated_at']
-        read_only_fields = ['id', 'email', 'role', 'social_provider', 'last_login', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at', 'last_login']
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
