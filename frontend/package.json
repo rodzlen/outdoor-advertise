@@ -16,7 +16,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
-    "playwright:install": "playwright install --with-deps"
+    "playwright:install": "playwright install --with-deps",
+    "tokript": "tokript2",
+    "gen:api": "tokript2 gen:api"
   },
   "keywords": [],
   "author": "",
@@ -37,6 +39,7 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@tailwindcss/postcss": "^4.1.13",
+    "@tanstack/react-query": "^5.90.2",
     "axios": "^1.12.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -58,6 +61,8 @@
     "@testing-library/jest-dom": "^6.8.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
+    "@toktokhan-dev/cli": "^0.0.11",
+    "@toktokhan-dev/cli-plugin-gen-api-react-query": "^0.1.6",
     "@types/navermaps": "^3.9.1",
     "@types/node": "^24.3.3",
     "@types/react": "^19.1.13",
@@ -74,7 +79,9 @@
     "jsdom": "^27.0.0",
     "postcss": "^8.5.6",
     "prettier": "^3.6.2",
+    "prettier-plugin-organize-imports": "^4.3.0",
     "prettier-plugin-tailwindcss": "^0.6.14",
+    "swagger-typescript-api": "^13.2.13",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
