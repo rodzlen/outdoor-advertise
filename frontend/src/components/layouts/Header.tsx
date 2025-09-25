@@ -59,7 +59,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   return (
     <header className="sticky top-0 z-50 max-w-full bg-white">
       <div className="mx-auto w-full max-w-full">
-        <div className="flex h-20 items-center justify-between px-2 sm:px-4 md:px-8 lg:px-20 relative">
+        <div className="flex h-20 items-center justify-between px-2 sm:px-20 md:px-20 lg:px-20 relative">
           {/* 로고 */}
           <Link
             href="/"

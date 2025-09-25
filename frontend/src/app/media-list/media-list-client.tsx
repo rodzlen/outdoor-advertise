@@ -166,32 +166,32 @@ export default function MediaListClient({
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 pt-5">
+      <header className="bg-white pt-5">
         {/* Category Tabs */}
-        <div className="border-b border-gray-200">
-          <div className="container mx-auto max-w-full">
-            <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
-              {mediaCategories.map((category) => (
-                <button
-                  key={category.key}
-                  onClick={() => router.push(`/media-list?type=${category.key}`)}
-                  className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
-                    mediaType === category.key
-                      ? 'border-gray-900 font-semibold text-gray-900'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  {category.label}
-                </button>
-              ))}
-            </div>
+        <div className="container mx-auto max-w-full px-4 lg:px-8">
+          <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
+            {mediaCategories.map((category) => (
+              <button
+                key={category.key}
+                onClick={() => router.push(`/media-list?type=${category.key}`)}
+                className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
+                  mediaType === category.key
+                    ? 'border-gray-900 font-semibold text-gray-900'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
           </div>
         </div>
 
+        {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
+        <div className="-mx-5 sm:-mx-20 border-b border-gray-200"></div>
+
         {/* Filter Bar */}
-        <div className="border-gray-200">
-          <div className="container mx-auto max-w-full">
-            <div className="flex items-center justify-between gap-4 py-4">
+        <div className="container mx-auto max-w-full px-4 lg:px-8">
+          <div className="flex items-center justify-between gap-4 py-4">
               {/* Location Filters - 3개의 독립적인 드롭다운 */}
               <div className="flex items-center gap-3">
                 {/* 첫 번째 드롭다운: 대한민국 전 지역 또는 시/도 선택 */}
@@ -247,14 +247,16 @@ export default function MediaListClient({
                   placeholder={`${getMediaTitle()} 광고 검색`}
                   className="flex-1 outline-none text-gray-700 placeholder-gray-400"
                 />
-              </div>
             </div>
           </div>
         </div>
+
+        {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
+        <div className="-mx-5 sm:-mx-20 border-b border-gray-200"></div>
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto py-8 max-w-full">
+      <main className="container mx-auto py-8 max-w-full px-4 lg:px-8">
         {/* Page Title */}
         {!showMap && (
           <div className="mb-6">

@@ -110,30 +110,31 @@ export default function MediaBookmarkClient() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header with Category Tabs */}
-      <header className="bg-white border-b border-gray-200 w-full pt-5">
-        <div>
-          <div className="container mx-auto  max-w-full">
-            <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
-              {mediaCategories.map((category) => (
-                <button
-                  key={category.key}
-                  onClick={() => setSelectedCategory(category.key as MediaCategory)}
-                  className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
-                    selectedCategory === category.key
-                      ? 'border-gray-900 font-semibold text-gray-900'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  {category.label}
-                </button>
-              ))}
-            </div>
+      <header className="bg-white pt-5">
+        <div className="container mx-auto max-w-full px-4 lg:px-8">
+          <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
+            {mediaCategories.map((category) => (
+              <button
+                key={category.key}
+                onClick={() => setSelectedCategory(category.key as MediaCategory)}
+                className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
+                  selectedCategory === category.key
+                    ? 'border-gray-900 font-semibold text-gray-900'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
           </div>
         </div>
+
+        {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
+        <div className="-mx-5 sm:-mx-20 border-b border-gray-200"></div>
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto py-8 max-w-full">
+      <main className="container mx-auto py-8 max-w-full px-4 lg:px-8">
         {isLoading ? (
           // Loading State
           <div className="flex items-center justify-center py-20">
