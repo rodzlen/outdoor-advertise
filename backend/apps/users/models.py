@@ -89,6 +89,12 @@ class UserTerm(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, db_column="user_id")
     term = models.ForeignKey(Term, on_delete=models.CASCADE, db_column="term_id")
     agreed_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "user_terms"
+
+    @property
+    def is_active(self):
+        """현재 동의 상태인지 확인"""
+        return self.revoked_at is None

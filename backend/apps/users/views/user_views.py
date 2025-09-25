@@ -3,7 +3,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import login
-from drf_spectacular.utils import extend_schema
+from django.db import transaction
+from drf_spectacular.utils import extend_schema, OpenApiExample
 from ..models import User
 from ..serializers.user_serializers import (
     UserSignupSerializer,
@@ -12,18 +13,40 @@ from ..serializers.user_serializers import (
     UserUpdateSerializer,
     PasswordChangeSerializer,
 )
+from ..utils.terms import save_terms_agreements
 
 
 @extend_schema(
-    tags=["[User] 회원가입"],
+    tags=["[User] 사용자"],
     summary="회원가입",
     description=(
         "새로운 사용자 계정을 생성합니다.\n\n"
         "- 이메일, 비밀번호, 닉네임 필수\n"
         "- 이메일 중복 확인\n"
-        "- 비밀번호 보안 정책 적용"
+        "- 비밀번호 보안 정책 적용\n"
+        "- 약관 동의 내역 저장"
     ),
     request=UserSignupSerializer,
+    examples=[
+        OpenApiExample(
+            name="회원가입 예시",
+            description="회원가입 요청 데이터 예시",
+            value={
+                "email": "user@example.com",
+                "password": "securePassword123!",
+                "password_confirm": "securePassword123!",
+                "company_name": "회사명",
+                "name": "사용자명",
+                "phone": "010-1234-5678",
+                "terms_agreed": {
+                    "tos": True,
+                    "privacy": True,
+                    "marketing": False
+                }
+            },
+            request_only=True
+        )
+    ],
     responses={
         201: UserProfileSerializer,
         400: "입력 데이터 오류"
@@ -34,21 +57,35 @@ class UserSignupView(generics.CreateAPIView):
     serializer_class = UserSignupSerializer
     permission_classes = [AllowAny]
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
+        # 약관 동의 검증
+        terms_agreed = request.data.get('terms_agreed', {})
+
+        # 필수 약관 확인
+        if not terms_agreed.get('tos', False):
+            return Response({
+                'error': '이용약관 동의는 필수입니다.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if not terms_agreed.get('privacy', False):
+            return Response({
+                'error': '개인정보처리방침 동의는 필수입니다.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # 사용자 생성
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+
+        # 약관 동의 내역 저장
+        save_terms_agreements(user, terms_agreed)
 
         refresh = RefreshToken.for_user(user)
 
         return Response({
             'message': '회원가입이 완료되었습니다.',
-            'user': {
-                'id': str(user.id),
-                'email': user.email,
-                'name': user.name,
-                'company_name': user.company_name
-            },
+            'user': UserProfileSerializer(user).data,
             'tokens': {
                 'refresh': str(refresh),
                 'access': str(refresh.access_token),
@@ -56,8 +93,9 @@ class UserSignupView(generics.CreateAPIView):
         }, status=status.HTTP_201_CREATED)
 
 
+
 @extend_schema(
-    tags=["[User] 로그인"],
+    tags=["[User] 사용자"],
     summary="로그인",
     description=(
         "이메일과 비밀번호로 로그인합니다.\n\n"
@@ -87,13 +125,7 @@ class UserLoginView(generics.GenericAPIView):
 
         return Response({
             'message': '로그인이 완료되었습니다.',
-            'user': {
-                'id': str(user.id),
-                'email': user.email,
-                'name': user.name,
-                'company_name': user.company_name,
-                'role': user.role
-            },
+            'user': UserProfileSerializer(user).data,
             'tokens': {
                 'refresh': str(refresh),
                 'access': str(refresh.access_token),
@@ -102,7 +134,7 @@ class UserLoginView(generics.GenericAPIView):
 
 
 @extend_schema(
-    tags=["[User] 마이페이지 조회"],
+    tags=["[User] 사용자"],
     summary="프로필 조회",
     description=(
         "현재 로그인한 사용자의 프로필 정보를 조회합니다.\n\n"
@@ -123,7 +155,7 @@ class UserProfileView(generics.RetrieveAPIView):
 
 
 @extend_schema(
-    tags=["[User] 마이페이지 수정"],
+    tags=["[User] 사용자"],
     summary="프로필 정보 수정",
     description=(
         "사용자의 프로필 정보를 수정합니다.\n\n"
@@ -160,7 +192,7 @@ class UserUpdateView(generics.UpdateAPIView):
 
 
 @extend_schema(
-    tags=["[User] 회원 탈퇴"],
+    tags=["[User] 사용자"],
     summary="회원탈퇴",
     description=(
         "사용자 계정을 영구적으로 삭제합니다.\n\n"
@@ -189,7 +221,7 @@ class UserDeleteView(generics.DestroyAPIView):
 
 
 @extend_schema(
-    tags=["[User] 비밀번호 변경"],
+    tags=["[User] 사용자"],
     summary="비밀번호 변경",
     description=(
         "사용자의 비밀번호를 변경합니다.\n\n"
