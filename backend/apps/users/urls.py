@@ -23,6 +23,14 @@ from .views.term_views import (
     UserAgreedTermsView,
     UserTermToggleView
 )
+from .views.auth_views import (
+    KakaoCallbackView,
+    NaverCallbackView,
+    GoogleCallbackView,
+    KakaoLoginStartView,
+    NaverLoginStartView,
+    GoogleLoginStartView
+)
 
 app_name = "users"
 
@@ -30,6 +38,16 @@ urlpatterns = [
     # User Authentication
     path('auth/signup/', UserSignupView.as_view(), name='signup'),
     path('auth/login/', UserLoginView.as_view(), name='login'),
+
+    # Social Authentication - Start
+    path('auth/kakao/', KakaoLoginStartView.as_view(), name='kakao-start'),
+    path('auth/naver/', NaverLoginStartView.as_view(), name='naver-start'),
+    path('auth/google/', GoogleLoginStartView.as_view(), name='google-start'),
+
+    # Social Authentication - Callback
+    path('auth/kakao/callback/', KakaoCallbackView.as_view(), name='kakao-login'),
+    path('auth/naver/callback/', NaverCallbackView.as_view(), name='naver-login'),
+    path('auth/google/callback/', GoogleCallbackView.as_view(), name='google-login'),
 
     # User Profile
     path('me/', UserProfileView.as_view(), name='profile'),
