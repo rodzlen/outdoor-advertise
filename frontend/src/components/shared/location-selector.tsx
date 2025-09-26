@@ -269,25 +269,30 @@ export function LocationSelector({
       </div>
 
       {/* Selected Areas Display - Chips Style (다중 선택) */}
-      {allowMultiple && selectedAreas.length > 0 && selectedDisplayStyle === 'chips' && (
+      {allowMultiple &&
+       selectedAreas.length > 0 &&
+       selectedDisplayStyle === 'chips' &&
+       selectedAreas.some(area => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area)) && (
         <div className="flex flex-wrap gap-2 pt-6">
-          {selectedAreas.map((area, index) => (
-            <div
-              key={index}
-              className="inline-flex items-center gap-2 px-5 py-3 bg-[#f8f8f8] text-[#111111] rounded-[100px] text-[14px] tracking-[-0.35px]"
-            >
-              <span>{area}</span>
-              <button
-                onClick={() => handleRemoveLocation(area)}
-                className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-[#767676] hover:text-[#111111] flex items-center justify-center transition-colors duration-150"
-                aria-label={`${area} 제거`}
+          {selectedAreas
+            .filter(area => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area))
+            .map((area, index) => (
+              <div
+                key={index}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#f8f8f8] text-[#111111] rounded-[100px] text-[14px] tracking-[-0.35px]"
               >
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-          ))}
+                <span>{area}</span>
+                <button
+                  onClick={() => handleRemoveLocation(area)}
+                  className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-[#767676] hover:text-[#111111] flex items-center justify-center transition-colors duration-150"
+                  aria-label={`${area} 제거`}
+                >
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            ))}
         </div>
       )}
 

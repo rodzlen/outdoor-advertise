@@ -3,13 +3,12 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, Search, Bookmark, X } from 'lucide-react'
+import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/features/media/components/location-filter'
 import type { MediaCategory, Location } from '@/lib/server/mockDb'
 import type { MediaListResponse } from '@/lib/api/services/mediaService'
-import { NaverMap, type MapMarker } from '@/features/map/components'
+import { MediaListMap } from '@/features/map/components'
 import { useBookmarks } from '@/hooks/use-bookmarks'
-import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 
 interface MediaListClientProps {
   initialData: MediaListResponse
@@ -36,8 +35,6 @@ export default function MediaListClient({
   const { isBookmarked, toggleBookmark } = useBookmarks()
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
-  const [isMapExpanded, setIsMapExpanded] = useState(false)
-  const [zoomLevel, setZoomLevel] = useState(13)
   const [searchInput, setSearchInput] = useState(searchQuery)
 
   const getMediaTitle = () => {
@@ -57,6 +54,8 @@ export default function MediaListClient({
     { key: 'apartment', label: '아파트 엘리베이터 광고' }
   ]
 
+  const [showMap, setShowMap] = useState(false)
+
   const formatPrice = (price: number) => {
     if (price >= 100000000) {
       return `${Math.floor(price / 100000000)}억`
@@ -72,35 +71,20 @@ export default function MediaListClient({
     return price.toLocaleString()
   }
 
-  // 지도용 마커 데이터 변환
-  const mapMarkers: MapMarker[] = initialData.data.map((media) => ({
-    id: media.id,
-    lat: media.location.lat,
-    lng: media.location.lng,
-    title: media.name,
-    exposureInfo: media.exposureInfo || '20초 (1일 100회)',
-    price: `${formatPrice(media.price)}원/${media.priceUnit === 'month' ? '월' : media.priceUnit === 'week' ? '주' : '일'}`,
-    imageUrl: media.imageUrl,
+  // 미디어 데이터를 MediaListMap 형식으로 변환
+  const mediaListData = initialData.data.map(media => ({
+    media_id: Number(media.id),
+    name: media.name,
+    latitude: media.location.lat,
+    longitude: media.location.lng,
+    media_types: [{ name: media.category }],
+    daily_impressions: media.exposureInfo ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100 : undefined,
+    price: media.price,
+    images: media.imageUrl ? [{ image_url: media.imageUrl }] : []
   }))
 
-  // 지도 중심점 계산
-  const mapCenter = mapMarkers.length > 0
-    ? {
-        lat: mapMarkers.reduce((sum, m) => sum + m.lat, 0) / mapMarkers.length,
-        lng: mapMarkers.reduce((sum, m) => sum + m.lng, 0) / mapMarkers.length,
-      }
-    : DEFAULT_LOCATIONS.GANGNAM_STATION
-
-  const handleZoomIn = () => {
-    setZoomLevel((prev) => Math.min(prev + 1, 18))
-  }
-
-  const handleZoomOut = () => {
-    setZoomLevel((prev) => Math.max(prev - 1, 10))
-  }
-
-  const handleMapToggle = () => {
-    setIsMapExpanded(!isMapExpanded)
+  const handleMediaSelect = (mediaId: number) => {
+    window.open(`/media-detail/${mediaId}`, '_blank')
   }
 
   const handleSearch = () => {
@@ -182,32 +166,32 @@ export default function MediaListClient({
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="bg-white pt-5">
         {/* Category Tabs */}
-        <div className="border-b border-gray-200">
-          <div className="container mx-auto max-w-full">
-            <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
-              {mediaCategories.map((category) => (
-                <button
-                  key={category.key}
-                  onClick={() => router.push(`/media-list?type=${category.key}`)}
-                  className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
-                    mediaType === category.key
-                      ? 'border-gray-900 font-semibold text-gray-900'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  {category.label}
-                </button>
-              ))}
-            </div>
+        <div className="container mx-auto max-w-full">
+          <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
+            {mediaCategories.map((category) => (
+              <button
+                key={category.key}
+                onClick={() => router.push(`/media-list?type=${category.key}`)}
+                className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
+                  mediaType === category.key
+                    ? 'border-gray-900 font-semibold text-gray-900'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
           </div>
         </div>
 
+        {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
+        <div className="-mx-5 sm:-mx-20 border-b border-gray-200"></div>
+
         {/* Filter Bar */}
-        <div className="border-gray-200">
-          <div className="container mx-auto max-w-full">
-            <div className="flex items-center justify-between gap-4 py-4">
+        <div className="container mx-auto max-w-full">
+          <div className="flex items-center justify-between gap-4 py-4">
               {/* Location Filters - 3개의 독립적인 드롭다운 */}
               <div className="flex items-center gap-3">
                 {/* 첫 번째 드롭다운: 대한민국 전 지역 또는 시/도 선택 */}
@@ -263,16 +247,18 @@ export default function MediaListClient({
                   placeholder={`${getMediaTitle()} 광고 검색`}
                   className="flex-1 outline-none text-gray-700 placeholder-gray-400"
                 />
-              </div>
             </div>
           </div>
         </div>
+
+        {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
+        <div className="-mx-5 sm:-mx-20 border-b border-gray-200"></div>
       </header>
 
       {/* Main Content */}
       <main className="container mx-auto py-8 max-w-full">
         {/* Page Title */}
-        {!isMapExpanded && (
+        {!showMap && (
           <div className="mb-6">
             <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">{getMediaTitle()} 광고</h2>
             <p className="mt-2 text-sm text-gray-600">총 {initialData.total}개의 매체</p>
@@ -280,59 +266,35 @@ export default function MediaListClient({
         )}
 
         {/* Map and Media Grid Container */}
-        <div className={`${isMapExpanded ? 'h-[calc(100vh-200px)]' : ''}`}>
+        <div className={`${showMap ? 'h-[calc(100vh-200px)]' : ''}`}>
           {/* Map Section - Show when expanded */}
-          {isMapExpanded && (
+          {showMap && (
             <div className="h-full w-full rounded-[24px] overflow-hidden relative">
-              <NaverMap
-                width="100%"
-                height="100%"
-                center={mapCenter}
-                zoom={zoomLevel}
-                markers={mapMarkers}
-                className="rounded-[24px]"
+              <MediaListMap
+                media={mediaListData}
+                onMediaSelect={handleMediaSelect}
+                className="h-full"
               />
 
-              {/* Map Controls */}
-              <div className="absolute top-4 right-4 flex flex-col gap-4">
-                {/* Close Button */}
-                <button
-                  onClick={handleMapToggle}
-                  className="w-10 h-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] flex items-center justify-center hover:bg-gray-50"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-
-                {/* Zoom Controls */}
-                <div className="flex flex-col w-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] overflow-hidden">
-                  <button
-                    onClick={handleZoomIn}
-                    className="h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]"
-                  >
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                      <path d="M12 5v14M5 12h14" stroke="#111111" strokeWidth="2" strokeLinecap="round"/>
-                    </svg>
-                  </button>
-                  <button
-                    onClick={handleZoomOut}
-                    className="h-10 flex items-center justify-center hover:bg-gray-50"
-                  >
-                    <div className="w-[8.889px] h-[1.111px] bg-[#111111] rounded-[500px]" />
-                  </button>
-                </div>
-              </div>
+              {/* Close Button - Positioned over the map */}
+              <button
+                onClick={() => setShowMap(false)}
+                className="absolute top-4 right-4 z-50 w-10 h-10 bg-white rounded-[100px] shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] flex items-center justify-center hover:bg-gray-50"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
           )}
 
           {/* Media Grid - Show when not expanded */}
-          {!isMapExpanded && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 mb-20">
+          {!showMap && (
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6 mb-20">
               {initialData.data.map((item) => (
             <div
               key={item.id}
               className={"group relative hover:scale-[1.02] transition-transform duration-200 cursor-pointer"}
               onClick={() => {
-                router.push(`/media-detail/${item.id}`)
+                window.open(`/media-detail/${item.id}`, '_blank')
               }}
             >
               <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4 group-hover:shadow-lg transition-shadow">
@@ -356,7 +318,7 @@ export default function MediaListClient({
                   <Bookmark
                     className={`w-5 h-5 transition-colors ${
                       isBookmarked(item.id)
-                        ? 'fill-yellow-400 text-yellow-400'
+                        ? 'fill-[#6040B0] text-[#6040B0]'
                         : 'text-gray-600 hover:text-gray-900'
                     }`}
                   />
@@ -386,7 +348,7 @@ export default function MediaListClient({
         </div>
 
         {/* Pagination */}
-        {!isMapExpanded && initialData.totalPages >= 1 && (
+        {!showMap && initialData.totalPages >= 1 && (
           <div className="flex items-center justify-center gap-2 pb-20">
             <button
               className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 cursor-pointer"
@@ -448,15 +410,15 @@ export default function MediaListClient({
       </main>
 
       {/* Floating Map Button - Hide when map is expanded */}
-      {/* {!isMapExpanded && (
+      {!showMap && (
         <button
-          className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-40 flex items-center gap-2 px-6 py-3 bg-white rounded-full shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] border border-gray-900 hover:shadow-xl transition-shadow"
-          onClick={handleMapToggle}
+          className="fixed bottom-8 right-1/3 transform -translate-x-1/2 z-40 flex items-center gap-2 px-6 py-3 bg-white rounded-full shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] border border-gray-900 hover:shadow-xl transition-shadow"
+          onClick={() => setShowMap(true)}
         >
           <Map className="w-5 h-5" />
           <span className="font-semibold">지도</span>
         </button>
-      )} */}
+      )}
     </div>
   )
 }

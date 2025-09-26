@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, Bookmark, Search, Trash2 } from 'lucide-react'
+import { ChevronLeft, Bookmark, Search } from 'lucide-react'
 import { bookmarkService, type BookmarkedMedia } from '@/lib/services/bookmark-service'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import type { MediaCategory } from '@/lib/server/mockDb'
@@ -110,31 +110,31 @@ export default function MediaBookmarkClient() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header with Category Tabs */}
-      <header className="bg-white border-b border-gray-200 w-full">
-        {/* Category Tabs */}
-        <div className="border-b border-gray-200">
-          <div className="container mx-auto  max-w-full">
-            <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
-              {mediaCategories.map((category) => (
-                <button
-                  key={category.key}
-                  onClick={() => setSelectedCategory(category.key as MediaCategory)}
-                  className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
-                    selectedCategory === category.key
-                      ? 'border-gray-900 font-semibold text-gray-900'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  {category.label}
-                </button>
-              ))}
-            </div>
+      <header className="bg-white pt-5">
+        <div className="container mx-auto max-w-full">
+          <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide">
+            {mediaCategories.map((category) => (
+              <button
+                key={category.key}
+                onClick={() => setSelectedCategory(category.key as MediaCategory)}
+                className={`py-3 px-1 border-b-2 cursor-pointer whitespace-nowrap transition-all ${
+                  selectedCategory === category.key
+                    ? 'border-gray-900 font-semibold text-gray-900'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
           </div>
         </div>
+
+        {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
+        <div className="-mx-5 sm:-mx-20 border-b border-gray-200"></div>
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto py-8 px-4 max-w-full">
+      <main className="container mx-auto py-8 max-w-full">
         {isLoading ? (
           // Loading State
           <div className="flex items-center justify-center py-20">
@@ -182,16 +182,16 @@ export default function MediaBookmarkClient() {
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                     />
 
-                    {/* Remove Button */}
+                    {/* Bookmark Remove Button - 활성화된 상태 */}
                     <button
                       onClick={(e) => {
                         e.stopPropagation()
                         handleRemoveBookmark(item)
                       }}
-                      className="absolute top-2 right-2 p-2 bg-white/90 backdrop-blur rounded-full hover:bg-white transition-all group/btn"
-                      title="북마크 제거"
+                      className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
+                      title="관심 매체에서 제거"
                     >
-                      <Trash2 className="w-4 h-4 text-gray-600 group-hover/btn:text-red-500 transition-colors" />
+                      <Bookmark className="w-5 h-5 fill-[#6040B0] text-[#6040B0]" />
                     </button>
                   </div>
 

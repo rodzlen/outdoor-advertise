@@ -2,12 +2,11 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Bookmark, Share2, Plus, Minus, Maximize2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Bookmark, Share2, Plus, Minus, X } from 'lucide-react'
 import type { Media, Location } from '@/lib/server/mockDb'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
-import { NaverMap, type MapMarker } from '@/features/map/components'
+import { MediaDetailMap } from '@/features/map/components'
 import { ModalVariants } from '@/components/ui/modal/modal-variants'
 import { AddCampaignModal } from './add-campaign-modal'
 import LoginModal from '@/components/shared/auth/login-modal'
@@ -65,8 +64,7 @@ const mockImages = [
   'https://picsum.photos/1200/700?random=5',
 ]
 
-export default function MediaDetailClient({ media, locations }: MediaDetailClientProps) {
-  const router = useRouter()
+export default function MediaDetailClient({ media }: MediaDetailClientProps) {
   const { isBookmarked, toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
 
@@ -80,7 +78,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
   const [showShareModal, setShowShareModal] = useState(false)
   const [showCampaignModal, setShowCampaignModal] = useState(false)
   const [showLoginModal, setShowLoginModal] = useState(false)
-  const [isMapExpanded, setIsMapExpanded] = useState(false)
+  const [isMapExpanded, setIsMapExpanded] = useState(false) // 지도 확장 상태
 
   // 실제 매체 이미지가 있으면 사용, 없으면 자동 생성된 다양한 이미지 사용
   const images = media.images || (media.imageUrl
@@ -168,26 +166,38 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
     })
   }
 
-  // 지도용 마커 데이터
-  const mapMarker: MapMarker = {
-    id: media.id,
-    lat: media.location.lat,
-    lng: media.location.lng,
-    title: media.name,
-    exposureInfo: media.exposureInfo || '20초 (1일 100회)',
-    price: `${formatPrice(media.price)}원/${media.priceUnit === 'month' ? '월' : media.priceUnit === 'week' ? '주' : '일'}`,
-    imageUrl: media.imageUrl,
+  // MediaDetailMap용 데이터 변환
+  const mediaDetailData = {
+    media_id: Number(media.id),
+    name: media.name,
+    address: media.location.address,
+    latitude: media.location.lat,
+    longitude: media.location.lng,
+    media_types: [{ name: media.category }],
+    daily_impressions: media.exposureInfo ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100 : undefined,
+    price: media.price,
+    images: media.imageUrl ? [{ image_url: media.imageUrl }] : []
   }
 
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="px-6 sm:px-8 lg:px-10 py-4 sm:py-6 lg:py-8 max-w-full mx-auto">
-        <div className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row'} gap-6 lg:gap-8 xl:gap-12`}>
-          {/* Left Column - Image Gallery & Map - 50% on desktop or full width when expanded */}
-          <div className={`${isMapExpanded ? 'h-[calc(100vh-200px)]' : 'w-full lg:w-1/2'}`}>
-            {/* Image Gallery - Hide when map is expanded */}
-            {!isMapExpanded && (
+      <main className="py-4 sm:py-6 lg:py-8 max-w-full mx-auto">
+        {/* 지도 확장 시 GNB 아래부터 화면 하단까지 */}
+        {isMapExpanded && !isSubway ? (
+          <div className="fixed top-20 left-0 right-0 bottom-0 z-[9999] bg-white p-4">
+            <MediaDetailMap
+              media={mediaDetailData}
+              className="w-full h-full"
+              isExpanded={isMapExpanded}
+              onExpandChange={setIsMapExpanded}
+            />
+          </div>
+        ) : (
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 xl:gap-12">
+          {/* Left Column - Image Gallery & Map - 50% on desktop */}
+          <div className="w-full lg:w-1/2">
+            {/* Image Gallery */}
               <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] lg:aspect-[16/9] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 mb-4 sm:mb-6 lg:mb-8">
               <Image
                 src={images[currentImageIndex] || '/images/placeholder.jpg'}
@@ -226,42 +236,35 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
                 {currentImageIndex + 1} / {images.length}
               </div>
             </div>
-            )}
 
             {/* Map Section or Subway Floor Plan */}
-            <div className={`w-full ${isMapExpanded ? 'h-full' : 'h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px]'} rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden relative`}>
-              {isSubway ? (
-                // Subway Floor Plan for subway media
-                <div className="w-full h-full bg-gray-100 flex items-center justify-center relative">
-                  <Image
-                    src="/image/지하철-평면도-1.png"
-                    alt={`${media.name} 지하철 평면도`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
-                    className="object-contain"
-                    priority
-                  />
-                </div>
-              ) : (
-                // Map for other media types
-                <NaverMap
-                  width="100%"
-                  height="100%"
-                  center={{ lat: media.location.lat, lng: media.location.lng }}
-                  zoom={15}
-                  markers={[mapMarker]}
-                  className="rounded-[24px]"
-                  showControls={true}
-                  onExpand={() => setIsMapExpanded(!isMapExpanded)}
-                  isExpanded={isMapExpanded}
+            {isSubway ? (
+              // Subway Floor Plan for subway media
+              <div className="w-full h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 flex items-center justify-center relative">
+                <Image
+                  src="/image/지하철-평면도-1.png"
+                  alt={`${media.name} 지하철 평면도`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
+                  className="object-contain"
+                  priority
                 />
-              )}
-            </div>
+              </div>
+            ) : (
+              // Map for other media types
+              <div className="w-full h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px]">
+                <MediaDetailMap
+                  media={mediaDetailData}
+                  className="w-full h-full"
+                  isExpanded={isMapExpanded}
+                  onExpandChange={setIsMapExpanded}
+                />
+              </div>
+            )}
           </div>
 
-          {/* Right Column - Media Info - 50% on desktop - Hide when map is expanded */}
-          {!isMapExpanded && (
-            <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12">
+          {/* Right Column - Media Info - 50% on desktop */}
+          <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12 mb-10">
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
               <div>
@@ -282,7 +285,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
             {/* Detail Info Link */}
             <button
               onClick={() => setShowDetailModal(true)}
-              className="text-xs sm:text-sm text-[#111111] underline mb-2 hover:text-gray-700 transition-colors"
+              className="text-xs sm:text-sm text-[#111111] underline mb-6 hover:text-gray-700 transition-colors"
             >
               광고 상세 정보
             </button>
@@ -308,7 +311,7 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
             </div>
 
             {/* Delivery Options or Media Selection for Subway */}
-            <div className="mb-6 sm:mb-8">
+            <div className="mb-8 sm:mb-10 border-t-1 pt-7 border-[#E5E5EC]">
               <h3 className="text-sm sm:text-base text-[#111111] mb-3 sm:mb-4">
                 {isSubway ? '매체 선택 (다중 선택 가능)' : '송출 방식'}
               </h3>
@@ -386,15 +389,13 @@ export default function MediaDetailClient({ media, locations }: MediaDetailClien
               </div>
             </div>
           </div>
-          )}
         </div>
 
-        {/* 모바일에서 플로팅 버튼이 컨텐츠를 가리지 않도록 하단 여백 추가 */}
-        <div className="h-20 sm:hidden" aria-hidden="true"></div>
+        )}
       </main>
 
       {/* Floating CTA - Mobile Bottom Bar */}
-      <div className="fixed bottom-0 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-0 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-50 left-0 sm:left-auto">
+      <div className="fixed bottom-0 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-0 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-101 left-0 sm:left-auto">
         <div
           className="bg-white rounded-none sm:rounded-full px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-full sm:w-auto h-auto sm:h-14 md:h-16"
           style={{

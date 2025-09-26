@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import Header from './Header'
 
 export default function ConditionalHeader() {
@@ -53,11 +54,20 @@ export default function ConditionalHeader() {
     checkAuth()
   }, [])
 
-  // 위자드 페이지 경로들에서는 Header를 렌더링하지 않음
+  // 위자드 페이지 경로들에서는 로고만 표시
   const isWizardPage = pathname?.startsWith('/campaign/enterprise') || pathname?.startsWith('/campaign/local')
 
   if (isWizardPage) {
-    return null
+    return (
+      <div className="fixed top-6 left-8 lg:left-20 z-50">
+        <Link
+          href="/"
+          className="flex items-center"
+        >
+          <span className="text-2xl font-bold text-[#111111]">adrover</span>
+        </Link>
+      </div>
+    )
   }
 
   // 항상 Header를 표시 (초기값은 false, localStorage/API 확인 후 업데이트)
