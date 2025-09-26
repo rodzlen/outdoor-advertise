@@ -57,7 +57,7 @@ export function MapViewSection({ report }: MapViewSectionProps) {
 
     return {
       id: report.id,
-      title: report.title || '캠페인',
+      title: report.campaignName || '캠페인',
       media: transformedMedia,
       categories: Array.from(new Set(transformedMedia.map(m => m.category)))
     }
