@@ -140,7 +140,7 @@ class NaverCallbackView(APIView):
                 "state": state,
             }
 
-            token_response = requests.get(token_url, params=token_data)
+            token_response = requests.post(token_url, data=token_data)
             token_json = token_response.json()
 
             if "access_token" not in token_json:
