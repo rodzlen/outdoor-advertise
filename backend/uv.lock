@@ -55,6 +55,7 @@ dependencies = [
     { name = "drf-spectacular" },
     { name = "psycopg", extra = ["binary"] },
     { name = "python-dotenv" },
+    { name = "requests" },
     { name = "the-new-hotness" },
 ]
 
@@ -78,6 +79,7 @@ requires-dist = [
     { name = "drf-spectacular", specifier = ">=0.28.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2.10" },
     { name = "python-dotenv", specifier = ">=1.1.1" },
+    { name = "requests", specifier = ">=2.31.0" },
     { name = "the-new-hotness", specifier = ">=1.3.0" },
 ]
 
