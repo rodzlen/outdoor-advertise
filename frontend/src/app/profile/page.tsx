@@ -9,14 +9,8 @@ import { z } from 'zod'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Modal } from '@/components/ui/modal-v2/core/modal'
+import { ConfirmModal } from '@/components/ui/modal-v2/variants/confirm-modal'
 import { useAuth } from '@/hooks/use-auth'
 
 // Zod 스키마 정의
@@ -369,15 +363,22 @@ export default function ProfilePage() {
       </div>
 
       {/* 비밀번호 변경 다이얼로그 */}
-      <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-semibold">비밀번호 변경</DialogTitle>
-            <DialogDescription className="text-[#767676] mt-2">
-              안전한 새 비밀번호를 입력해주세요
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmitPassword(onSubmitPasswordChange)} className="space-y-5 py-6">
+      <Modal
+        open={showPasswordDialog}
+        onClose={() => {
+          setShowPasswordDialog(false)
+          resetPassword()
+        }}
+        size="md"
+        closeOnOverlayClick={!isChangingPassword}
+        closeOnEsc={!isChangingPassword}
+      >
+        <Modal.Header>비밀번호 변경</Modal.Header>
+        <Modal.Description className="text-center mb-6 text-[#767676]">
+          안전한 새 비밀번호를 입력해주세요
+        </Modal.Description>
+        <Modal.Body>
+          <form onSubmit={handleSubmitPassword(onSubmitPasswordChange)} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="current-password" className="text-base font-medium text-[#111111]">
                 현재 비밀번호
@@ -429,59 +430,48 @@ export default function ProfilePage() {
                 <p className="text-sm text-red-500 mt-1">{passwordErrors.confirmPassword.message}</p>
               )}
             </div>
-            <DialogFooter className="gap-3 pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setShowPasswordDialog(false)
-                  resetPassword()
-                }}
-                className="h-12 px-6 border-[#e5e5ec] hover:bg-[#f7f7fb]"
-                disabled={isChangingPassword}
-              >
-                취소
-              </Button>
-              <Button
-                type="submit"
-                className="h-12 px-6 bg-[#111111] text-white"
-                disabled={isChangingPassword}
-              >
-                {isChangingPassword ? '변경 중...' : '변경하기'}
-              </Button>
-            </DialogFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setShowPasswordDialog(false)
+              resetPassword()
+            }}
+            className="h-12 px-6 border-[#e5e5ec] hover:bg-[#f7f7fb]"
+            disabled={isChangingPassword}
+          >
+            취소
+          </Button>
+          <Button
+            onClick={handleSubmitPassword(onSubmitPasswordChange)}
+            className="h-12 px-6 bg-[#111111] text-white"
+            disabled={isChangingPassword}
+          >
+            {isChangingPassword ? '변경 중...' : '변경하기'}
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       {/* 회원 탈퇴 다이얼로그 */}
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="w-[420px] rounded-3xl p-0 border-0">
-          <div className="pt-16 pb-6 px-10 text-center">
-            <DialogTitle className="text-base font-semibold text-black mb-2.5">
-              회원 탈퇴하시겠습니까?
-            </DialogTitle>
-            <DialogDescription className="text-sm text-[#dc0000] leading-[1.5]">
-              <span className="block">회원 탈퇴 시 모든 캠페인 리스트가 삭제되며,</span>
-              <span className="block">계정 복구가 불가능합니다.</span>
-            </DialogDescription>
-          </div>
-          <div className="flex items-center justify-center gap-3.5 px-0 py-6">
-            <Button
-              onClick={handleDeleteAccount}
-              className="h-12 w-[120px] bg-[#f7f7fb] hover:bg-gray-100 text-[#555555] rounded-full text-base font-medium border-0"
-            >
-              네
-            </Button>
-            <Button
-              onClick={() => setShowDeleteDialog(false)}
-              className="h-12 w-[120px] bg-[#111111] hover:bg-gray-800 text-white rounded-full text-base font-medium border-0"
-            >
-              아니오
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ConfirmModal
+        open={showDeleteDialog}
+        onClose={() => setShowDeleteDialog(false)}
+        title="회원 탈퇴하시겠습니까?"
+        message={
+          <span className="text-[#dc0000]">
+            회원 탈퇴 시 모든 캠페인 리스트가 삭제되며,
+            <br />
+            계정 복구가 불가능합니다.
+          </span>
+        }
+        confirmText="네"
+        cancelText="아니오"
+        onConfirm={handleDeleteAccount}
+        variant="danger"
+      />
     </div>
   )
 }

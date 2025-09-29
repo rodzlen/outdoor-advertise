@@ -12,8 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import LoginModal from '@/components/shared/auth/login-modal'
-import SignupModal from '@/components/shared/auth/signup-modal'
+import { useAuthModal } from '@/components/ui/modal-v2'
 
 interface HeaderProps {
   isAuthenticated?: boolean
@@ -22,8 +21,7 @@ interface HeaderProps {
 
 export default function Header({ isAuthenticated = false, userName }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
-  const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
+  const { openLoginModal, openSignupModal } = useAuthModal()
   const pathname = usePathname()
 
   // 매체 찾기 관련 페이지인지 확인
@@ -39,21 +37,6 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
-  }
-
-  const handleOpenLoginModal = () => {
-    setIsLoginModalOpen(true)
-    setIsSignupModalOpen(false)
-  }
-
-  const handleOpenSignupModal = () => {
-    setIsSignupModalOpen(true)
-    setIsLoginModalOpen(false)
-  }
-
-  const handleCloseModals = () => {
-    setIsLoginModalOpen(false)
-    setIsSignupModalOpen(false)
   }
 
   return (
@@ -160,7 +143,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
               <Button
                 variant="ghost"
                 className="text-base font-semibold text-[#767676] hover:text-[#111111]"
-                onClick={handleOpenLoginModal}
+                onClick={openLoginModal}
               >
                 로그인/회원가입
               </Button>
@@ -274,7 +257,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                     className="w-full text-base font-semibold text-[#767676] hover:text-[#111111]"
                     onClick={() => {
                       setIsMobileMenuOpen(false)
-                      handleOpenLoginModal()
+                      openLoginModal()
                     }}
                   >
                     로그인/회원가입
@@ -285,18 +268,6 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
           </div>
         )}
       </div>
-
-      {/* 모달 */}
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={handleCloseModals}
-        onSwitchToSignup={handleOpenSignupModal}
-      />
-      <SignupModal
-        isOpen={isSignupModalOpen}
-        onClose={handleCloseModals}
-        onSwitchToLogin={handleOpenLoginModal}
-      />
     </header>
   )
 }
