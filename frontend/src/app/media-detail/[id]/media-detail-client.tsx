@@ -8,7 +8,7 @@ import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
 import { MediaDetailMap } from '@/features/map/components'
 import { ModalVariants } from '@/components/ui/modal/modal-variants'
-import { AddCampaignModal } from './add-campaign-modal'
+import { AddCampaignModal } from '@/components/ui/modal-v2/variants/campaign/add-campaign-modal'
 import LoginModal from '@/components/shared/auth/login-modal'
 
 interface MediaDetailClientProps {
