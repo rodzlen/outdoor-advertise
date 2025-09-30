@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Image from 'next/image'
+import { formatKoreanValue } from '@/lib/utils/price'
 import type { MediaItem, CampaignFeatures } from '../../types'
 
 export interface MediaCardProps {
@@ -65,18 +66,7 @@ export function MediaCard({
     }, 300)
   }
 
-  // 가격 포맷팅
-  const formatPrice = (price: number) => {
-    if (price >= 10000000) {
-      return `${Math.floor(price / 10000000)}천만원`
-    } else if (price >= 1000000) {
-      return `${Math.floor(price / 1000000)}백만원`
-    } else if (price >= 10000) {
-      return `${Math.floor(price / 10000)}만원`
-    } else {
-      return `${price.toLocaleString()}원`
-    }
-  }
+  // 가격 포맷은 공통 유틸 사용
 
   // 총액 계산
   const totalPrice = media.price * localQuantity
@@ -157,7 +147,7 @@ export function MediaCard({
         {/* 가격 정보 */}
         {showPrice && (
           <div className="mb-3 flex items-baseline gap-1">
-            <span className="text-[20px] font-bold text-[#111111]">{formatPrice(media.price)}</span>
+            <span className="text-[20px] font-bold text-[#111111]">{formatKoreanValue(media.price)}원</span>
             <span className="text-[12px] text-[#767676]">/ 4주</span>
           </div>
         )}
@@ -204,7 +194,7 @@ export function MediaCard({
               </div>
             </div>
             <span className="text-[14px] font-semibold text-[#111111]">
-              {formatPrice(totalPrice)}
+              {formatKoreanValue(totalPrice)}원
             </span>
           </div>
         )}

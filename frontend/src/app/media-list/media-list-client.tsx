@@ -56,20 +56,7 @@ export default function MediaListClient({
 
   const [showMap, setShowMap] = useState(false)
 
-  const formatPrice = (price: number) => {
-    if (price >= 100000000) {
-      return `${Math.floor(price / 100000000)}억`
-    } else if (price >= 10000000) {
-      const eok = Math.floor(price / 100000000)
-      const cheon = Math.floor((price % 100000000) / 10000000)
-      return eok > 0 ? `${eok}억 ${cheon}천만` : `${cheon}천만`
-    } else if (price >= 1000000) {
-      return `${Math.floor(price / 1000000)}백만`
-    } else if (price >= 10000) {
-      return `${Math.floor(price / 10000)}만`
-    }
-    return price.toLocaleString()
-  }
+  // 가격 포맷은 공통 MediaCard에서 처리하므로 이 파일에서는 유틸 사용 또는 표시 없음
 
   // 미디어 데이터를 MediaListMap 형식으로 변환
   const mediaListData = initialData.data.map(media => ({

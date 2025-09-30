@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { formatKoreanValue, formatPriceParts, formatSubtotal, getPriceUnitText } from '@/lib/utils/price'
 
 export type PriceUnit = 'month' | 'week' | 'day' | string
 
@@ -64,28 +65,6 @@ export interface MediaCardProps {
   currencySuffix?: string
 }
 
-// NOTE: 가격 표기는 후속 단계에서 lib/utils/price 유틸로 통일 예정.
-function formatKoreanPriceRough(price: number): string {
-  if (price >= 100_000_000) {
-    const eok = Math.floor(price / 100_000_000)
-    const man = Math.floor((price % 100_000_000) / 10_000)
-    if (man >= 1000) {
-      const cheon = Math.floor(man / 1000)
-      return `${eok}억 ${cheon}천만`
-    }
-    return `${eok}억`
-  } else if (price >= 10_000_000) {
-    const cheon = Math.floor(price / 10_000_000)
-    return `${cheon}천만`
-  } else if (price >= 1_000_000) {
-    const baek = Math.floor(price / 1_000_000)
-    return `${baek}백만`
-  } else if (price >= 10_000) {
-    const man = Math.floor(price / 10_000)
-    return `${man}만`
-  }
-  return price.toLocaleString()
-}
 
 function getVariantClasses(variant: MediaCardVariant) {
   // 컨테이너/이미지 래퍼/텍스트 패딩 등 핵심 클래스 맵핑
@@ -180,6 +159,8 @@ export function MediaCard({
   const deleteButtonRef = useRef<HTMLButtonElement>(null)
 
   const unit = priceUnitOverride ?? media.priceUnit ?? 'month'
+  const normalizedUnit: 'day' | 'week' | 'month' | 'year' =
+    unit === 'day' || unit === 'week' || unit === 'month' || unit === 'year' ? unit : 'month'
 
   // 수량 변경
   const changeQuantity = (delta: number) => {
@@ -215,8 +196,9 @@ export function MediaCard({
 
   const classes = getVariantClasses(variant)
 
-  const priceText = formatKoreanPriceRough(media.price)
-  const totalPrice = formatKoreanPriceRough(media.price * (localQuantity || 1))
+  // 공통 값 포맷
+  const priceValueKorean = formatKoreanValue(media.price)
+  const totalValueKorean = formatKoreanValue(media.price * (localQuantity || 1))
 
   // 위치 문자열 조합
   const locationText = typeof media.location === 'string'
@@ -289,12 +271,15 @@ export function MediaCard({
         {/* 가격/수량 표현: variant별 분기 */}
         {(variant === 'ai-report' || variant === 'campaign-detail') ? (
           <>
-            {showPrice && (
-              <p className={classes.priceUnitClass}>
-                {priceText} 원/{unit === 'month' ? '월' : unit === 'week' ? '주' : unit === 'day' ? '일' : unit}
-              </p>
-            )}
-            <div className={classes.priceValueClass}>{totalPrice}원</div>
+            {showPrice && (() => {
+              const parts = formatPriceParts(media.price, normalizedUnit, { style: 'korean', includeWon: true, tightSlash: true })
+              return (
+                <p className={classes.priceUnitClass}>
+                  {parts.value} {parts.suffix}
+                </p>
+              )
+            })()}
+            <div className={classes.priceValueClass}>{formatSubtotal(media.price, (localQuantity || 1), { style: 'korean', includeWon: true })}</div>
             {showQuantity && (
               <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2 mt-1 sm:mt-1.5 lg:mt-2">
                 <button
@@ -340,12 +325,15 @@ export function MediaCard({
           <>
             {showPrice && (
               <div className="mb-2 flex items-baseline gap-1">
-                <span className={classes.priceValueClass}>{priceText}{variant === 'media-list' || variant === 'bookmark-grid' ? (currencySuffix ?? '원') : ''}</span>
+                <span className={classes.priceValueClass}>
+                  {priceValueKorean}{(variant === 'media-list' || variant === 'bookmark-grid') ? (currencySuffix ?? '원') : ''}
+                </span>
                 <span className={classes.priceUnitClass}>
-                  {unit === 'month' ? (variant === 'media-list' || variant === 'bookmark-grid' ? '/월' : '/ 월')
-                    : unit === 'week' ? (variant === 'media-list' || variant === 'bookmark-grid' ? '/주' : '/ 주')
-                    : unit === 'day' ? (variant === 'media-list' || variant === 'bookmark-grid' ? '/일' : '/ 일')
-                    : ` / ${unit}`}
+                  {(() => {
+                    const t = getPriceUnitText(normalizedUnit)
+                    if (variant === 'media-list' || variant === 'bookmark-grid') return `/${t}`
+                    return ` / ${t}`
+                  })()}
                 </span>
               </div>
             )}
@@ -379,7 +367,7 @@ export function MediaCard({
                     </button>
                   </div>
                 </div>
-                <span className="text-[14px] font-semibold text-[#111111]">{totalPrice}</span>
+                <span className="text-[14px] font-semibold text-[#111111]">{totalValueKorean}</span>
               </div>
             )}
           </>
