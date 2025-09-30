@@ -1,42 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { mediaTypesService } from '@/lib/api/services/mediaTypesService';
 import type { MediaType } from '@/lib/server/mockDb';
-
-interface MediaCardProps {
-  id: string;
-  title: string;
-  imageUrl: string;
-}
-
-function MediaCard({ id, title, imageUrl }: MediaCardProps) {
-  return (
-    <Link href={`/media-list?type=${id}`} className="relative group cursor-pointer block">
-      {/* Card Container */}
-      <div className="relative aspect-square rounded-3xl overflow-hidden bg-gray-100 shadow-sm group-hover:shadow-lg transition-shadow duration-300">
-        <Image
-          src={imageUrl}
-          alt={title}
-          fill
-          className="object-cover group-hover:scale-105 transition-transform duration-300"
-          sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          priority={id === 'billboard'}
-        />
-
-        {/* Hover Overlay */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
-      </div>
-
-      {/* Title */}
-      <h3 className="mt-6 text-2xl font-normal text-[#111111] text-left leading-tight">
-        {title}
-      </h3>
-    </Link>
-  );
-}
+import { MediaCard } from '@/features/media/components/media-card';
 
 export default function MediaSearchPage() {
   const [mediaTypes, setMediaTypes] = useState<MediaType[]>([]);
@@ -79,14 +47,25 @@ export default function MediaSearchPage() {
         {/* Media Type Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 lg:gap-10">
           {mediaTypes
-            .filter(media => media.id !== 'all') // 'all' 타입 제외
+            .filter(media => media.id !== 'all')
             .map((media) => (
-              <MediaCard
+              <Link
                 key={media.id}
-                id={media.id}
-                title={media.title}
-                imageUrl={media.imageUrl}
-              />
+                href={`/media-list?type=${media.id}`}
+                className="relative group cursor-pointer block"
+              >
+                <MediaCard
+                  media={{ id: media.id, name: media.title, imageUrl: media.imageUrl, price: 0 }}
+                  variant="search-tile"
+                  showPrice={false}
+                  showQuantity={false}
+                  showActions={false}
+                  showName={false}
+                />
+                <h3 className="mt-6 text-2xl font-normal text-[#111111] text-left leading-tight">
+                  {media.title}
+                </h3>
+              </Link>
             ))}
         </div>
       </main>

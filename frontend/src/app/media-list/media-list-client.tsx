@@ -2,12 +2,12 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import Image from 'next/image'
 import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/features/media/components/location-filter'
 import type { MediaCategory, Location } from '@/lib/server/mockDb'
 import type { MediaListResponse } from '@/lib/api/services/mediaService'
 import { MediaListMap } from '@/features/map/components'
+import { MediaCard } from '@/features/media/components/media-card'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 
 interface MediaListClientProps {
@@ -56,20 +56,7 @@ export default function MediaListClient({
 
   const [showMap, setShowMap] = useState(false)
 
-  const formatPrice = (price: number) => {
-    if (price >= 100000000) {
-      return `${Math.floor(price / 100000000)}억`
-    } else if (price >= 10000000) {
-      const eok = Math.floor(price / 100000000)
-      const cheon = Math.floor((price % 100000000) / 10000000)
-      return eok > 0 ? `${eok}억 ${cheon}천만` : `${cheon}천만`
-    } else if (price >= 1000000) {
-      return `${Math.floor(price / 1000000)}백만`
-    } else if (price >= 10000) {
-      return `${Math.floor(price / 10000)}만`
-    }
-    return price.toLocaleString()
-  }
+  // 가격 포맷은 공통 MediaCard에서 처리하므로 이 파일에서는 유틸 사용 또는 표시 없음
 
   // 미디어 데이터를 MediaListMap 형식으로 변환
   const mediaListData = initialData.data.map(media => ({
@@ -290,58 +277,39 @@ export default function MediaListClient({
           {!showMap && (
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6 mb-20">
               {initialData.data.map((item) => (
-            <div
-              key={item.id}
-              className={"group relative hover:scale-[1.02] transition-transform duration-200 cursor-pointer"}
-              onClick={() => {
-                window.open(`/media-detail/${item.id}`, '_blank')
-              }}
-            >
-              <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4 group-hover:shadow-lg transition-shadow">
-                <Image
-                  src={item.imageUrl || '/api/placeholder/400/300'}
-                  alt={item.name}
-                  fill
-                  className="object-contain w-full h-full"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                  priority={false}
-                />
-
-                {/* Bookmark Button */}
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    toggleBookmark(item)
+                <MediaCard
+                  key={item.id}
+                  variant="media-list"
+                  media={{
+                    id: String(item.id),
+                    name: item.name,
+                    imageUrl: item.imageUrl || '/api/placeholder/400/300',
+                    price: item.price,
+                    priceUnit: item.priceUnit,
+                    location: item.location,
                   }}
-                  className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
-                >
-                  <Bookmark
-                    className={`w-5 h-5 transition-colors ${
-                      isBookmarked(item.id)
-                        ? 'fill-[#6040B0] text-[#6040B0]'
-                        : 'text-gray-600 hover:text-gray-900'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              <div className="px-2">
-                <h3 className="font-semibold text-gray-900 text-sm mb-1 line-clamp-1">
-                  {item.name}
-                </h3>
-                <p className="text-gray-600 text-sm mb-2.5">
-                  {item.location.district || item.location.city || item.location.address}
-                </p>
-                <div className="flex items-center justify-between">
-                  <p className="font-bold text-gray-900 text-lg">
-                    {formatPrice(item.price)}
-                    <span className="font-bold text-lg ml-0.5">
-                      {item.priceUnit === 'month' ? '원/월' : item.priceUnit === 'week' ? '원/주' : '원/일'}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
+                  showQuantity={false}
+                  showActions={false}
+                  onClick={() => window.open(`/media-detail/${item.id}`, '_blank')}
+                  overlay={(
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleBookmark(item)
+                      }}
+                      className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
+                      title={isBookmarked(item.id) ? '관심 해제' : '관심 등록'}
+                    >
+                      <Bookmark
+                        className={`w-5 h-5 transition-colors ${
+                          isBookmarked(item.id)
+                            ? 'fill-[#6040B0] text-[#6040B0]'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      />
+                    </button>
+                  )}
+                />
               ))}
             </div>
           )}

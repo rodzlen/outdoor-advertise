@@ -5,7 +5,7 @@ import { CampaignLayout } from '@/features/campaign/components/campaign-layout/c
 import { MediaFilters } from '@/features/campaign/components/media-showcase/media-filters'
 import { FloatingActionBar } from '@/app/campaign/ai-report/_components/floating-action-bar'
 import { MapViewSection } from '@/app/campaign/ai-report/_components/map-view-section'
-import { MediaCard } from '@/app/campaign/ai-report/_components/media-card'
+import { MediaCard } from '@/features/media/components/media-card'
 import { MediaEditControls } from '@/app/campaign/ai-report/_components/media-edit-controls'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
@@ -48,7 +48,10 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     setReport,
     report,
     campaignName,
-    setCampaignName
+    setCampaignName,
+    isEditMode,
+    deleteMedia,
+    canDeleteMedia,
   } = useAICampaignReportStore()
 
   const [mediaList, setMediaList] = useState<Media[]>([])
@@ -250,10 +253,28 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                         return (
                           <MediaCard
                             key={media.id}
-                            media={media}
-                            quantity={quantity}
+                            variant="campaign-detail"
+                            media={{
+                              id: media.id,
+                              name: media.name,
+                              imageUrl: media.imageUrl,
+                              price: media.price,
+                              priceUnit: media.priceUnit,
+                              exposureInfo: media.exposureInfo,
+                              location: media.location,
+                              category: media.category,
+                              quantity,
+                            }}
+                            isEditMode={isEditMode}
+                            canDelete={canDeleteMedia()}
+                            onDelete={(id) => deleteMedia(id)}
+                            showPrice={true}
+                            showQuantity={true}
+                            minQuantity={1}
+                            maxQuantity={12}
+                            quantityDisabled={campaign.status !== 'planning'}
                             onQuantityChange={updateMediaQuantity}
-                            reportStatus={campaign.status}
+                            onImageClick={(id) => { if (!isEditMode) window.location.href = `/media-detail/${id}` }}
                           />
                         )
                       })}

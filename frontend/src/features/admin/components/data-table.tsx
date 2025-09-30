@@ -39,7 +39,7 @@ export interface ColumnDef<T> {
   label: string
   sortable?: boolean
   searchable?: boolean
-  render?: (value: unknown, row: T) => React.ReactNode
+  render?: (value: any, row: T) => React.ReactNode
   width?: string | number
   align?: 'left' | 'center' | 'right'
 }
@@ -67,7 +67,7 @@ export interface BulkAction<T> {
   condition?: (rows: T[]) => boolean
 }
 
-interface DataTableProps<T> {
+interface DataTableProps<T extends Record<string, any>> {
   columns: ColumnDef<T>[]
   data: T[]
   searchKey?: string
@@ -86,7 +86,7 @@ interface DataTableProps<T> {
 
 type SortDirection = 'asc' | 'desc' | null
 
-export function DataTable<T extends Record<string, unknown>>({
+export function DataTable<T extends Record<string, any>>({
   columns,
   data,
   searchKey,

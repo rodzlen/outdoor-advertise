@@ -103,26 +103,36 @@ export const formatPrice = (
     return includeWon ? `${formatted}원` : formatted
   }
 
-  // 한글 단위 포맷
-  const jo = Math.floor(price / 1000000000000)
-  const eok = Math.floor((price % 1000000000000) / 100000000)
-  const cheonman = Math.floor((price % 100000000) / 10000000)
-  const baekman = Math.floor((price % 10000000) / 1000000)
-  const man = Math.floor((price % 1000000) / 10000)
-  const cheon = Math.floor((price % 10000) / 1000)
-
+  // 한글 단위 포맷 (만 단위를 한 묶음으로 처리)
   const parts: string[] = []
+  const jo = Math.floor(price / 1_000_000_000_000) // 조
+  const eok = Math.floor((price % 1_000_000_000_000) / 100_000_000) // 억
+  const manUnits = Math.floor((price % 100_000_000) / 10_000) // 만(개수, 0~9999)
+
   if (jo > 0) parts.push(`${jo}조`)
   if (eok > 0) parts.push(`${eok}억`)
-  if (cheonman > 0) parts.push(`${cheonman}천만`)
-  if (baekman > 0) parts.push(`${baekman}백만`)
-  if (man > 0) parts.push(`${man}만`)
 
-  // 최소 단위에 따라 표시
+  if (manUnits > 0) {
+    const thousands = Math.floor(manUnits / 1000) // 천만 단위의 천 자리(예: 4500 -> 4)
+    const hundreds = Math.floor((manUnits % 1000) / 100) // 백만 단위의 백 자리(예: 4500 -> 5)
+    const rest = manUnits % 100 // 십만/만 자리(예: 1250 -> 50)
+
+    const manSegments: string[] = []
+    if (thousands > 0) manSegments.push(`${thousands}천`)
+    if (hundreds > 0) manSegments.push(`${hundreds}백`)
+    if (rest > 0) manSegments.push(`${rest}`) // 십/일 자리수는 숫자로 표기: 50만, 12만 등
+
+    const manPart = `${manSegments.join('') || ''}만`
+    parts.push(manPart)
+  }
+
+  // 만 단위 미만(천/원) 처리
+  const belowMan = price % 10_000
   if (minUnit === '원' || minUnit === '천') {
+    const cheon = Math.floor(belowMan / 1000) // 천원 단위
     if (cheon > 0) parts.push(`${cheon}천`)
     if (minUnit === '원') {
-      const won = price % 1000
+      const won = belowMan % 1000
       if (won > 0 && parts.length === 0) parts.push(won.toString())
     }
   }
@@ -202,4 +212,79 @@ export const getPriceUnitText = (unit: 'day' | 'week' | 'month' | 'year'): strin
     'year': '년'
   }
   return unitMap[unit] || '월'
+}
+
+/**
+ * 내부 헬퍼: 숫자 → 값 문자열 (한글 단위 or 콤마)
+ */
+export type PriceFormatStyle = 'korean' | 'comma'
+
+const formatValueByStyle = (
+  price: number,
+  style: PriceFormatStyle,
+  opts?: { minUnit?: '원' | '천' | '만' | '천만' | '억' }
+): string => {
+  if (style === 'comma') {
+    return price.toLocaleString('ko-KR')
+  }
+  // korean style
+  return formatPrice(price, { includeWon: false, useComma: false, minUnit: opts?.minUnit })
+}
+
+/**
+ * 한글 단위 기반 값만 반환(접미사/단위 제외)
+ * 예) 120000000 => "1억 2천만"
+ */
+export const formatKoreanValue = (
+  price: number,
+  opts?: { minUnit?: '원' | '천' | '만' | '천만' | '억' }
+): string => {
+  return formatValueByStyle(price, 'korean', { minUnit: opts?.minUnit })
+}
+
+/**
+ * 값/접미사를 분리해서 반환
+ * - value: 값 문자열("1천만" 또는 "10,000")
+ * - suffix: 
+ *   - includeWon=true: "원/월" 또는 "원 / 월"(tightSlash 여부)
+ *   - includeWon=false: "/월" 또는 "/ 월"
+ */
+export const formatPriceParts = (
+  price: number,
+  unit: 'day' | 'week' | 'month' | 'year',
+  opts?: {
+    style?: PriceFormatStyle
+    includeWon?: boolean
+    tightSlash?: boolean
+    minUnit?: '원' | '천' | '만' | '천만' | '억'
+  }
+): { value: string; suffix: string } => {
+  const style = opts?.style ?? 'korean'
+  const includeWon = opts?.includeWon ?? true
+  const tightSlash = opts?.tightSlash ?? true
+
+  const value = formatValueByStyle(price, style, { minUnit: opts?.minUnit })
+  const unitText = getPriceUnitText(unit)
+
+  const slash = tightSlash ? '/' : ' / '
+  const won = includeWon ? '원' : ''
+
+  const suffix = includeWon ? `${won}${slash}${unitText}` : `${slash}${unitText}`
+  return { value, suffix }
+}
+
+/**
+ * 합계 값 포맷
+ * - 예: 120000000, 2 → "2억 4천만 원"(style='korean', includeWon=true)
+ */
+export const formatSubtotal = (
+  price: number,
+  quantity: number,
+  opts?: { style?: PriceFormatStyle; includeWon?: boolean; minUnit?: '원' | '천' | '만' | '천만' | '억' }
+): string => {
+  const style = opts?.style ?? 'korean'
+  const includeWon = opts?.includeWon ?? true
+  const total = Math.max(0, Math.floor((price || 0) * (quantity || 0)))
+  const value = formatValueByStyle(total, style, { minUnit: opts?.minUnit })
+  return includeWon ? `${value}원` : value
 }

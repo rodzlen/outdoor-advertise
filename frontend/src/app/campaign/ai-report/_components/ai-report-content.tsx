@@ -13,7 +13,7 @@ import { AIAnalysisReport } from './ai-analysis-report'
 import { MediaEditControls } from './media-edit-controls'
 import { MapViewSection } from './map-view-section'
 import { FloatingActionBar } from './floating-action-bar'
-import { MediaCard } from './media-card'
+import { MediaCard } from '@/features/media/components/media-card'
 import type { Media, MediaCategory } from '@/lib/server/mockDb'
 
 export function AIReportContent() {
@@ -32,7 +32,10 @@ export function AIReportContent() {
     setSelectedCategory,
     mediaQuantities,
     updateMediaQuantity,
-    deletedMediaIds
+    deletedMediaIds,
+    isEditMode,
+    deleteMedia,
+    canDeleteMedia,
   } = useAICampaignReportStore()
   const [mediaList, setMediaList] = useState<Media[]>([])
 
@@ -252,10 +255,28 @@ export function AIReportContent() {
                           return (
                             <MediaCard
                               key={media.id}
-                              media={media}
-                              quantity={quantity}
+                              variant="ai-report"
+                              media={{
+                                id: media.id,
+                                name: media.name,
+                                imageUrl: media.imageUrl,
+                                price: media.price,
+                                priceUnit: media.priceUnit,
+                                exposureInfo: media.exposureInfo,
+                                location: media.location,
+                                category: media.category,
+                                quantity,
+                              }}
+                              isEditMode={isEditMode}
+                              canDelete={canDeleteMedia()}
+                              onDelete={(id) => deleteMedia(id)}
+                              showPrice={true}
+                              showQuantity={true}
+                              minQuantity={1}
+                              maxQuantity={12}
+                              quantityDisabled={report.status !== 'planning'}
                               onQuantityChange={updateMediaQuantity}
-                              reportStatus={report.status}
+                              onImageClick={(id) => { if (!isEditMode) window.location.href = `/media-detail/${id}` }}
                             />
                           )
                         })}

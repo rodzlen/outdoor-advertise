@@ -1,0 +1,391 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import { formatKoreanValue, formatPriceParts, formatSubtotal, getPriceUnitText } from '@/lib/utils/price'
+
+export type PriceUnit = 'month' | 'week' | 'day' | string
+
+export interface MediaLikeLocationObject {
+  address?: string
+  city?: string
+  district?: string
+  lat?: number
+  lng?: number
+}
+
+export interface MediaLike {
+  id: string
+  name: string
+  imageUrl?: string
+  price: number
+  priceUnit?: PriceUnit
+  location?: string | MediaLikeLocationObject
+  exposureInfo?: string
+  category?: string
+  quantity?: number
+}
+
+export type MediaCardVariant =
+  | 'ai-report'
+  | 'grid-item'
+  | 'search-tile'
+  | 'bookmark-grid'
+  | 'campaign-detail'
+  | 'media-list'
+
+export interface MediaCardAriaLabels {
+  delete?: string
+  decrease?: string
+  increase?: string
+  select?: string
+}
+
+export interface MediaCardProps {
+  media: MediaLike
+  variant?: MediaCardVariant
+  className?: string
+  showPrice?: boolean
+  showName?: boolean
+  priceUnitOverride?: PriceUnit
+  showQuantity?: boolean
+  showActions?: boolean
+  isEditMode?: boolean
+  canDelete?: boolean
+  quantityDisabled?: boolean
+  minQuantity?: number
+  maxQuantity?: number
+  onQuantityChange?: (mediaId: string, quantity: number) => void
+  onDelete?: (mediaId: string) => void
+  onSelect?: (mediaId: string) => void
+  onClick?: (mediaId: string) => void
+  onImageClick?: (mediaId: string) => void
+  ariaLabels?: MediaCardAriaLabels
+  overlay?: React.ReactNode
+  currencySuffix?: string
+}
+
+
+function getVariantClasses(variant: MediaCardVariant) {
+  // 컨테이너/이미지 래퍼/텍스트 패딩 등 핵심 클래스 맵핑
+  switch (variant) {
+    case 'ai-report':
+    case 'campaign-detail':
+      return {
+        container:
+          'flex flex-col gap-2 sm:gap-3 lg:gap-4 w-full transition-all duration-300',
+        imageWrap:
+          'relative aspect-square w-full rounded-lg sm:rounded-xl lg:rounded-2xl xl:rounded-3xl overflow-hidden bg-gray-100 cursor-pointer',
+        contentWrap: 'flex flex-col gap-1 sm:gap-1.5 lg:gap-2 px-1 sm:px-2 lg:px-3',
+        titleClass: 'text-xs sm:text-sm lg:text-base font-semibold text-gray-900 leading-tight tracking-tight line-clamp-1',
+        metaClass: 'text-[10px] sm:text-xs lg:text-sm text-gray-500 leading-tight tracking-tight',
+        priceValueClass: 'text-sm sm:text-base lg:text-lg font-bold text-gray-900 leading-tight tracking-tight',
+        priceUnitClass: 'text-[10px] sm:text-xs lg:text-sm text-gray-500 leading-tight tracking-tight',
+      }
+    case 'search-tile':
+      return {
+        container:
+          'relative group cursor-pointer block transition-all duration-300',
+        imageWrap:
+          'relative aspect-square rounded-3xl overflow-hidden bg-gray-100 shadow-sm group-hover:shadow-lg transition-shadow duration-300',
+        contentWrap: 'mt-6',
+        titleClass: 'text-2xl font-normal text-[#111111] leading-tight',
+        metaClass: 'text-sm text-[#767676]',
+        priceValueClass: 'text-lg font-bold text-[#111111]',
+        priceUnitClass: 'text-sm text-[#767676]',
+      }
+    case 'bookmark-grid':
+      return {
+        container: 'group relative',
+        imageWrap:
+          'relative aspect-square rounded-lg overflow-hidden bg-gray-100 mb-4',
+        contentWrap: 'px-2',
+        titleClass: 'font-semibold text-gray-900 text-sm mb-1 line-clamp-1',
+        metaClass: 'text-gray-600 text-sm mb-2.5',
+        priceValueClass: 'font-bold text-gray-900 text-lg',
+        priceUnitClass: 'font-bold text-lg ml-0.5',
+      }
+    case 'media-list':
+      return {
+        container: 'group relative hover:scale-[1.02] transition-transform duration-200 cursor-pointer',
+        imageWrap:
+          'relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4 group-hover:shadow-lg transition-shadow',
+        contentWrap: 'px-2',
+        titleClass: 'font-semibold text-gray-900 text-sm mb-1 line-clamp-1',
+        metaClass: 'text-gray-600 text-sm mb-2.5',
+        priceValueClass: 'font-bold text-gray-900 text-lg',
+        priceUnitClass: 'font-bold text-lg ml-0.5',
+      }
+    case 'grid-item':
+    default:
+      return {
+        container: 'relative overflow-hidden rounded-2xl bg-white transition-all duration-300',
+        imageWrap:
+          'relative aspect-square rounded-2xl overflow-hidden bg-gray-100 mb-4',
+        contentWrap: 'p-4',
+        titleClass: 'text-[16px] font-semibold text-[#111111] line-clamp-1',
+        metaClass: 'text-[14px] text-[#767676] line-clamp-1',
+        priceValueClass: 'text-[20px] font-bold text-[#111111]',
+        priceUnitClass: 'text-[12px] text-[#767676]',
+      }
+  }
+}
+
+export function MediaCard({
+  media,
+  variant = 'grid-item',
+  className = '',
+  showPrice = true,
+  showName = true,
+  priceUnitOverride,
+  showQuantity = true,
+  showActions = true,
+  isEditMode = false,
+  canDelete = true,
+  quantityDisabled,
+  minQuantity = 1,
+  maxQuantity = 12,
+  onQuantityChange,
+  onDelete,
+  onSelect,
+  onClick,
+  onImageClick,
+  ariaLabels = {},
+  overlay,
+  currencySuffix,
+}: MediaCardProps) {
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [localQuantity, setLocalQuantity] = useState(media.quantity ?? 1)
+  const deleteButtonRef = useRef<HTMLButtonElement>(null)
+
+  const unit = priceUnitOverride ?? media.priceUnit ?? 'month'
+  const normalizedUnit: 'day' | 'week' | 'month' | 'year' =
+    unit === 'day' || unit === 'week' || unit === 'month' || unit === 'year' ? unit : 'month'
+
+  // 수량 변경
+  const changeQuantity = (delta: number) => {
+    const next = Math.max(minQuantity, Math.min(maxQuantity, localQuantity + delta))
+    setLocalQuantity(next)
+    onQuantityChange?.(media.id, next)
+  }
+
+  // 삭제
+  const handleDelete = () => {
+    if (!canDelete) return
+    setIsDeleting(true)
+    setTimeout(() => {
+      onDelete?.(media.id)
+      // 포커스 다음 카드로 이동
+      const nextCard = document.querySelector('[data-media-card]:not([data-deleting="true"])') as HTMLElement | null
+      if (nextCard) {
+        const nextButton = nextCard.querySelector('[aria-label*="삭제"]') as HTMLButtonElement | null
+        nextButton?.focus()
+      }
+    }, 300)
+  }
+
+  // 편집 모드 진입 시 첫 번째 X 버튼 포커스
+  useEffect(() => {
+    if (isEditMode && deleteButtonRef.current) {
+      const allDeleteButtons = document.querySelectorAll('[aria-label*="삭제"]')
+      if (allDeleteButtons[0] === deleteButtonRef.current) {
+        deleteButtonRef.current.focus()
+      }
+    }
+  }, [isEditMode])
+
+  const classes = getVariantClasses(variant)
+
+  // 공통 값 포맷
+  const priceValueKorean = formatKoreanValue(media.price)
+  const totalValueKorean = formatKoreanValue(media.price * (localQuantity || 1))
+
+  // 위치 문자열 조합
+  const locationText = typeof media.location === 'string'
+    ? media.location
+    : media.location?.address || media.location?.district || media.location?.city || ''
+
+  return (
+    <div
+      data-media-card
+      data-media-id={media.id}
+      data-deleting={isDeleting}
+      className={`${classes.container} ${isDeleting ? 'opacity-0 scale-95' : ''} ${className}`}
+      onClick={() => onClick?.(media.id)}
+      role={onClick ? 'button' : undefined}
+    >
+      {/* 삭제 버튼: 편집 모드 + 액션 표시 시 */}
+      {isEditMode && showActions && (
+        <button
+          ref={deleteButtonRef}
+          onClick={(e) => { e.stopPropagation(); handleDelete() }}
+          className={(variant === 'ai-report' || variant === 'campaign-detail')
+            ? 'absolute top-2 right-2 sm:top-3 sm:right-3 lg:top-4 lg:right-4 xl:top-5 xl:right-5 z-10 w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors duration-200'
+            : 'absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#111111] text-white transition-colors hover:bg-gray-800'}
+          aria-label={ariaLabels.delete || `${media.name} 삭제`}
+          disabled={!canDelete}
+        >
+          {(variant === 'ai-report' || variant === 'campaign-detail') ? (
+            <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4" viewBox="0 0 16 16" fill="none">
+              <path d="M12 4L4 12M4 4L12 12" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="white" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          )}
+        </button>
+      )}
+
+      {/* 이미지 영역 */}
+      <div className={classes.imageWrap} onClick={(e) => { e.stopPropagation(); onImageClick?.(media.id) }}>
+        {media.imageUrl ? (
+          <Image
+            src={media.imageUrl}
+            alt={media.name}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-gray-400">
+            이미지 없음
+          </div>
+        )}
+        {variant === 'search-tile' && (
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
+        )}
+        {overlay}
+      </div>
+
+      {/* 정보 영역 */}
+      <div className={classes.contentWrap}>
+        {/* 제목/부제 */}
+        {showName && (
+          <h3 className={classes.titleClass}>{media.name}</h3>
+        )}
+        {media.exposureInfo || locationText ? (
+          <p className={classes.metaClass}>{media.exposureInfo || locationText}</p>
+        ) : null}
+
+        {/* 가격/수량 표현: variant별 분기 */}
+        {(variant === 'ai-report' || variant === 'campaign-detail') ? (
+          <>
+            {showPrice && (() => {
+              const parts = formatPriceParts(media.price, normalizedUnit, { style: 'korean', includeWon: true, tightSlash: true })
+              return (
+                <p className={classes.priceUnitClass}>
+                  {parts.value} {parts.suffix}
+                </p>
+              )
+            })()}
+            <div className={classes.priceValueClass}>{formatSubtotal(media.price, (localQuantity || 1), { style: 'korean', includeWon: true })}</div>
+            {showQuantity && (
+              <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2 mt-1 sm:mt-1.5 lg:mt-2">
+                <button
+                  onClick={(e) => { e.stopPropagation(); changeQuantity(-1) }}
+                  disabled={!!quantityDisabled || localQuantity <= minQuantity}
+                  aria-label={ariaLabels.decrease || `${media.name} 개월 수 감소`}
+                  aria-disabled={!!quantityDisabled || localQuantity <= minQuantity}
+                  className={`w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-white border sm:border-2 flex items-center justify-center transition-all hover:scale-105 ${
+                    !!quantityDisabled || localQuantity <= minQuantity
+                      ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                      : 'border-gray-300 text-gray-900 hover:bg-gray-50 hover:border-gray-400'
+                  }`}
+                >
+                  <div className="w-2 sm:w-2.5 lg:w-3 h-0.5 bg-gray-900 rounded-full" />
+                </button>
+                <span
+                  aria-live="polite"
+                  aria-atomic="true"
+                  className="text-xs sm:text-sm font-medium text-gray-900 min-w-[45px] sm:min-w-[50px] lg:min-w-[60px] text-center tracking-tight"
+                >
+                  {localQuantity}개월
+                </span>
+                <button
+                  onClick={(e) => { e.stopPropagation(); changeQuantity(1) }}
+                  disabled={!!quantityDisabled || localQuantity >= maxQuantity}
+                  aria-label={ariaLabels.increase || `${media.name} 개월 수 증가`}
+                  aria-disabled={!!quantityDisabled || localQuantity >= maxQuantity}
+                  className={`w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-white border sm:border-2 flex items-center justify-center transition-all hover:scale-105 ${
+                    !!quantityDisabled || localQuantity >= maxQuantity
+                      ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                      : 'border-gray-300 text-gray-900 hover:bg-gray-50 hover:border-gray-400'
+                  }`}
+                >
+                  <div className="relative w-2 h-2 sm:w-2.5 sm:h-2.5 lg:w-3 lg:h-3">
+                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-gray-900 rounded-full" />
+                    <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-gray-900 rounded-full" />
+                  </div>
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            {showPrice && (
+              <div className="mb-2 flex items-baseline gap-1">
+                <span className={classes.priceValueClass}>
+                  {priceValueKorean}{(variant === 'media-list' || variant === 'bookmark-grid') ? (currencySuffix ?? '원') : ''}
+                </span>
+                <span className={classes.priceUnitClass}>
+                  {(() => {
+                    const t = getPriceUnitText(normalizedUnit)
+                    if (variant === 'media-list' || variant === 'bookmark-grid') return `/${t}`
+                    return ` / ${t}`
+                  })()}
+                </span>
+              </div>
+            )}
+            {showQuantity && (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="text-[14px] text-[#555555]">수량</span>
+                  <div className="flex items-center gap-0">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); changeQuantity(-1) }}
+                      className="flex h-8 w-8 items-center justify-center rounded-l-lg border border-r-0 border-[#E5E5EC] text-[#999999] transition-colors hover:bg-gray-100"
+                      aria-label={ariaLabels.decrease || '수량 감소'}
+                      disabled={!!quantityDisabled || localQuantity <= minQuantity || isEditMode}
+                    >
+                      <svg width="12" height="2" viewBox="0 0 12 2" fill="none">
+                        <path d="M1 1H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </button>
+                    <div className="flex h-8 w-12 items-center justify-center border-t border-b border-[#E5E5EC] text-[14px] font-medium text-[#111111]">
+                      {localQuantity}
+                    </div>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); changeQuantity(1) }}
+                      className="flex h-8 w-8 items-center justify-center rounded-r-lg border border-l-0 border-[#E5E5EC] text-[#999999] transition-colors hover:bg-gray-100"
+                      aria-label={ariaLabels.increase || '수량 증가'}
+                      disabled={!!quantityDisabled || isEditMode || localQuantity >= maxQuantity}
+                    >
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M6 1V11M1 6H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <span className="text-[14px] font-semibold text-[#111111]">{totalValueKorean}</span>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* 선택 버튼 */}
+        {onSelect && !isEditMode && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onSelect?.(media.id) }}
+            className="mt-3 w-full rounded-lg bg-[#F7F7FB] py-2 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#E5E5EC]"
+            aria-label={ariaLabels.select || '선택하기'}
+          >
+            선택하기
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default MediaCard
