@@ -1,24 +1,31 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { Search, Eye, CheckCircle, Clock, AlertCircle } from 'lucide-react'
+import { Eye, CheckCircle, Clock, AlertCircle } from 'lucide-react'
 import Link from 'next/link'
-import { formatDate } from '@/lib/utils'
+import { DataTable, type ColumnDef, type TableAction } from '@/features/admin/components/data-table'
 
 // Mock data - 승인 대기 중인 캠페인만
-const mockPendingCampaigns = [
+interface PendingCampaign {
+  id: string
+  name: string
+  advertiser: string
+  advertiserType: string
+  status: string
+  budget: number
+  startDate: string
+  endDate: string
+  mediaCount: number
+  createdAt: string
+  priority: string
+  waitingDays: number
+}
+
+const mockPendingCampaigns: PendingCampaign[] = [
   {
     id: '1',
     name: '여름 시즌 프로모션',
@@ -50,12 +57,8 @@ const mockPendingCampaigns = [
 ]
 
 export default function CampaignsPendingPage() {
-  const [searchTerm, setSearchTerm] = useState('')
-
-  const filteredCampaigns = mockPendingCampaigns.filter((campaign) =>
-    campaign.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    campaign.advertiser.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const router = useRouter()
+  const [campaigns] = useState<PendingCampaign[]>(mockPendingCampaigns)
 
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
@@ -96,6 +99,83 @@ export default function CampaignsPendingPage() {
     }
   }
 
+  // DataTable 컬럼 정의
+  const columns: ColumnDef<PendingCampaign>[] = [
+    {
+      key: 'priority',
+      label: '우선순위',
+      sortable: true,
+      width: 100,
+      render: (value: string) => getPriorityBadge(value),
+    },
+    {
+      key: 'name',
+      label: '캠페인명',
+      sortable: true,
+      searchable: true,
+      render: (value: string) => <span className="font-medium">{value}</span>,
+    },
+    {
+      key: 'advertiser',
+      label: '광고주',
+      sortable: true,
+      searchable: true,
+    },
+    {
+      key: 'advertiserType',
+      label: '유형',
+      sortable: true,
+      render: (value: string) => getAdvertiserTypeBadge(value),
+    },
+    {
+      key: 'budget',
+      label: '예산',
+      sortable: true,
+      align: 'right' as const,
+      render: (value: number) => `₩${value.toLocaleString()}`,
+    },
+    {
+      key: 'startDate',
+      label: '기간',
+      render: (_, row) => `${row.startDate} ~ ${row.endDate}`,
+    },
+    {
+      key: 'mediaCount',
+      label: '매체 수',
+      align: 'center' as const,
+      render: (value: number) => `${value}개`,
+    },
+    {
+      key: 'waitingDays',
+      label: '대기일',
+      sortable: true,
+      align: 'center' as const,
+      render: (value: number) => (
+        <span className={value > 2 ? 'text-red-600 font-medium' : ''}>
+          {value}일
+        </span>
+      ),
+    },
+  ]
+
+  // DataTable 액션 정의
+  const actions: TableAction<PendingCampaign>[] = [
+    {
+      label: '검토',
+      icon: <Eye className="h-4 w-4" />,
+      onClick: (row) => router.push(`/admin/campaigns/${row.id}`),
+      variant: 'default',
+    },
+    {
+      label: '승인',
+      icon: <CheckCircle className="h-4 w-4" />,
+      onClick: (row) => router.push(`/admin/campaigns/${row.id}`),
+      variant: 'outline',
+    },
+  ]
+
+  const hasUrgentCampaigns = campaigns.some((c) => c.waitingDays > 2)
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -103,7 +183,7 @@ export default function CampaignsPendingPage() {
         <div className="flex items-center gap-4">
           <Badge variant="destructive" className="text-lg px-3 py-1">
             <Clock className="mr-2 h-4 w-4" />
-            대기 중: {filteredCampaigns.length}건
+            대기 중: {campaigns.length}건
           </Badge>
           <Link href="/admin/campaigns/list">
             <Button variant="outline">전체 목록 보기</Button>
@@ -111,81 +191,19 @@ export default function CampaignsPendingPage() {
         </div>
       </div>
 
-      <Card className="p-4">
-        <div className="flex gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="캠페인명 또는 광고주 검색..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-        </div>
-      </Card>
+      <DataTable<PendingCampaign>
+        columns={columns}
+        data={campaigns}
+        searchKey="name"
+        actions={actions}
+        onRowClick={(row) => router.push(`/admin/campaigns/${row.id}`)}
+        exportable
+        pageSize={25}
+        pageSizeOptions={[10, 25, 50]}
+        emptyMessage="승인 대기 중인 캠페인이 없습니다."
+      />
 
-      <Card>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>우선순위</TableHead>
-              <TableHead>캠페인명</TableHead>
-              <TableHead>광고주</TableHead>
-              <TableHead>유형</TableHead>
-              <TableHead>예산</TableHead>
-              <TableHead>기간</TableHead>
-              <TableHead>매체 수</TableHead>
-              <TableHead>대기일</TableHead>
-              <TableHead>액션</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredCampaigns.map((campaign) => (
-              <TableRow key={campaign.id}>
-                <TableCell>{getPriorityBadge(campaign.priority)}</TableCell>
-                <TableCell className="font-medium">{campaign.name}</TableCell>
-                <TableCell>{campaign.advertiser}</TableCell>
-                <TableCell>{getAdvertiserTypeBadge(campaign.advertiserType)}</TableCell>
-                <TableCell>₩{campaign.budget.toLocaleString()}</TableCell>
-                <TableCell>
-                  {campaign.startDate} ~ {campaign.endDate}
-                </TableCell>
-                <TableCell>{campaign.mediaCount}개</TableCell>
-                <TableCell>
-                  <span className={campaign.waitingDays > 2 ? 'text-red-600 font-medium' : ''}>
-                    {campaign.waitingDays}일
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <div className="flex gap-2">
-                    <Link href={`/admin/campaigns/${campaign.id}`}>
-                      <Button size="sm">
-                        <Eye className="h-4 w-4 mr-1" />
-                        검토
-                      </Button>
-                    </Link>
-                    <Link href={`/admin/campaigns/${campaign.id}`}>
-                      <Button size="sm" variant="outline" className="text-green-600 hover:text-green-700">
-                        <CheckCircle className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-            {filteredCampaigns.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground">
-                  승인 대기 중인 캠페인이 없습니다.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      {filteredCampaigns.length > 0 && (
+      {hasUrgentCampaigns && (
         <Card className="p-4 bg-yellow-50 border-yellow-200">
           <div className="flex items-start gap-2">
             <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
