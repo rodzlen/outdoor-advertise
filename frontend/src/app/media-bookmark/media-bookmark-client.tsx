@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, Bookmark, Search } from 'lucide-react'
+import { MediaCard } from '@/features/media/components/media-card'
 import { bookmarkService, type BookmarkedMedia } from '@/lib/services/bookmark-service'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import type { MediaCategory } from '@/lib/server/mockDb'
@@ -165,54 +166,33 @@ export default function MediaBookmarkClient() {
           // Media Grid
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
             {filteredMedia.map((item) => (
-              <div
+              <MediaCard
                 key={item.id}
-                className="group relative"
-              >
-                <div
-                  className="cursor-pointer"
-                  onClick={() => router.push(`/media-detail/${item.id}`)}
-                >
-                  <div className="relative aspect-square rounded-lg overflow-hidden bg-gray-100 mb-4">
-                    <Image
-                      src={item.imageUrl || '/api/placeholder/400/300'}
-                      alt={item.name}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                    />
-
-                    {/* Bookmark Remove Button - 활성화된 상태 */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleRemoveBookmark(item)
-                      }}
-                      className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
-                      title="관심 매체에서 제거"
-                    >
-                      <Bookmark className="w-5 h-5 fill-[#6040B0] text-[#6040B0]" />
-                    </button>
-                  </div>
-
-                  <div className="px-2">
-                    <h3 className="font-semibold text-gray-900 text-sm mb-1 line-clamp-1">
-                      {item.name}
-                    </h3>
-                    <p className="text-gray-600 text-sm mb-2.5">
-                      {item.location.district || item.location.city || item.location.address}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <p className="font-bold text-gray-900 text-lg">
-                        {formatPrice(item.price)}
-                        <span className="font-bold text-lg ml-0.5">
-                          {item.priceUnit === 'month' ? '원/월' : item.priceUnit === 'week' ? '원/주' : '원/일'}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                variant="bookmark-grid"
+                media={{
+                  id: String(item.id),
+                  name: item.name,
+                  imageUrl: item.imageUrl || '/api/placeholder/400/300',
+                  price: item.price,
+                  priceUnit: item.priceUnit,
+                  location: item.location,
+                }}
+                showQuantity={false}
+                showActions={false}
+                onClick={() => router.push(`/media-detail/${item.id}`)}
+                overlay={(
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleRemoveBookmark(item)
+                    }}
+                    className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
+                    title="관심 매체에서 제거"
+                  >
+                    <Bookmark className="w-5 h-5 fill-[#6040B0] text-[#6040B0]" />
+                  </button>
+                )}
+              />
             ))}
           </div>
         )}

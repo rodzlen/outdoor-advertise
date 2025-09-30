@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { MediaCard } from './media-card'
+import { MediaCard } from '@/features/media/components/media-card'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 
@@ -10,7 +10,7 @@ interface MediaListSectionProps {
 }
 
 export function MediaListSection({ report }: MediaListSectionProps) {
-  const { selectedCategory, mediaQuantities, updateMediaQuantity, deletedMediaIds } = useAICampaignReportStore()
+  const { selectedCategory, mediaQuantities, updateMediaQuantity, deletedMediaIds, isEditMode, deleteMedia, canDeleteMedia, report } = useAICampaignReportStore()
   const [mediaList, setMediaList] = useState<Media[]>([])
 
   useEffect(() => {
@@ -50,10 +50,28 @@ export function MediaListSection({ report }: MediaListSectionProps) {
           return (
             <MediaCard
               key={media.id}
-              media={media}
-              quantity={quantity}
+              variant="ai-report"
+              media={{
+                id: media.id,
+                name: media.name,
+                imageUrl: media.imageUrl,
+                price: media.price,
+                priceUnit: media.priceUnit,
+                exposureInfo: media.exposureInfo,
+                location: media.location,
+                category: media.category,
+                quantity,
+              }}
+              isEditMode={isEditMode}
+              canDelete={canDeleteMedia()}
+              onDelete={(id) => deleteMedia(id)}
+              showPrice={true}
+              showQuantity={true}
+              minQuantity={1}
+              maxQuantity={12}
+              quantityDisabled={report.status !== 'planning'}
               onQuantityChange={updateMediaQuantity}
-              reportStatus={report.status}
+              onImageClick={(id) => { if (!isEditMode) window.location.href = `/media-detail/${id}` }}
             />
           )
         })}
