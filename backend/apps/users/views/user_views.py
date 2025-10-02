@@ -1,3 +1,5 @@
+import logging
+
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -15,6 +17,7 @@ from ..serializers.user_serializers import (
 )
 from ..utils.terms import save_terms_agreements
 
+logger = logging.getLogger(__name__)
 
 @extend_schema(
     tags=["[User] 사용자"],
@@ -83,6 +86,8 @@ class UserSignupView(generics.CreateAPIView):
 
         refresh = RefreshToken.for_user(user)
 
+        logger.info(f"User Joined - {user.id}")
+
         return Response({
             'message': '회원가입이 완료되었습니다.',
             'user': UserProfileSerializer(user).data,
@@ -119,9 +124,10 @@ class UserLoginView(generics.GenericAPIView):
         serializer.is_valid(raise_exception=True)
 
         user = serializer.validated_data['user']
-        login(request, user)
 
         refresh = RefreshToken.for_user(user)
+
+        logger.info(f"User Login - {user.id}")
 
         return Response({
             'message': '로그인이 완료되었습니다.',
@@ -184,6 +190,8 @@ class UserUpdateView(generics.UpdateAPIView):
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+
+
 
         return Response({
             'message': '프로필이 성공적으로 업데이트되었습니다.',
