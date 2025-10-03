@@ -1,0 +1,265 @@
+{
+  "version": "1.0.0",
+  "description": "Import path mappings for frontend restructuring migration",
+  "mappings": {
+    "features": {
+      "@/features/admin": {
+        "target": "@/app/admin/_source",
+        "files": [
+          "features/admin/components/**",
+          "features/admin/hooks/**",
+          "features/admin/types/**"
+        ],
+        "affectedPages": [
+          "app/(admin)/admin/campaigns/page.tsx",
+          "app/(admin)/admin/campaigns/[id]/page.tsx",
+          "app/(admin)/admin/campaigns/create/page.tsx"
+        ]
+      },
+      "@/features/campaign": {
+        "target": "@/app/(user)/campaign/_source",
+        "subMappings": {
+          "@/features/campaign/components/enterprise": "@/app/(user)/campaign/enterprise/_source/components",
+          "@/features/campaign/components/local": "@/app/(user)/campaign/local/_source/components",
+          "@/features/campaign/components/campaign-layout": "@/app/(user)/campaign/_source/components/campaign-layout",
+          "@/features/campaign/components/media-showcase": "@/app/(user)/campaign/_source/components/media-showcase",
+          "@/features/campaign/hooks": "@/hooks/campaign",
+          "@/features/campaign/types": "@/types/campaign",
+          "@/features/campaign/utils": "@/utils/campaign"
+        },
+        "files": [
+          "features/campaign/**"
+        ],
+        "affectedPages": [
+          "app/campaign/enterprise/step-1/page.tsx",
+          "app/campaign/enterprise/step-2/page.tsx",
+          "app/campaign/enterprise/step-3/page.tsx",
+          "app/campaign/enterprise/step-4/page.tsx",
+          "app/campaign/local/step-1/page.tsx",
+          "app/campaign/local/step-2/page.tsx",
+          "app/campaign/local/step-3/page.tsx",
+          "app/campaign/ai-report/_components/ai-report-content.tsx",
+          "app/campaigns/[id]/_components/campaign-detail-content.tsx"
+        ]
+      },
+      "@/features/map/components": {
+        "target": "@/components/map",
+        "note": "Map uses index.ts re-export pattern, move entire structure to components/map",
+        "subMappings": {
+          "@/features/map/components/specialized/MediaListMap": "@/domains/media/components/media-list-map",
+          "@/features/map/components/specialized/CampaignMap": "@/domains/campaign/components/campaign-map",
+          "@/features/map/components/specialized/MediaDetailMap": "@/domains/media/components/media-detail-map"
+        },
+        "files": [
+          "features/map/components/specialized/**",
+          "features/map/components/core/**",
+          "features/map/components/base/**",
+          "features/map/components/composites/**"
+        ],
+        "affectedPages": [
+          "app/media-list/media-list-client.tsx",
+          "app/media-detail/[id]/media-detail-client.tsx",
+          "app/campaign/ai-report/_components/map-view-section.tsx"
+        ]
+      },
+      "@/features/map": {
+        "target": "@/components/map",
+        "note": "Map context, types, hooks move to components/map structure",
+        "files": [
+          "features/map/context/**",
+          "features/map/types/**",
+          "features/map/hooks/**"
+        ]
+      },
+      "@/features/home": {
+        "target": "@/app/_source/components/home",
+        "files": [
+          "features/home/components/**"
+        ],
+        "affectedPages": [
+          "app/page.tsx"
+        ]
+      },
+      "@/features/auth": {
+        "target": "SPLIT",
+        "note": "Auth features split into hooks, types, utils",
+        "subMappings": {
+          "@/features/auth/hooks": "@/hooks/auth",
+          "@/features/auth/types": "@/types/auth",
+          "@/features/auth/utils": "@/utils/auth",
+          "@/features/auth/components": "@/domains/auth/components"
+        },
+        "files": [
+          "features/auth/**"
+        ]
+      },
+      "@/features/user": {
+        "target": "SPLIT",
+        "note": "User features split into hooks, types, utils",
+        "subMappings": {
+          "@/features/user/hooks": "@/hooks/user",
+          "@/features/user/types": "@/types/user",
+          "@/features/user/utils": "@/utils/user",
+          "@/features/user/components": "@/domains/user/components"
+        },
+        "files": [
+          "features/user/**"
+        ]
+      },
+      "@/features/media": {
+        "target": {
+          "@/features/media/components/media-card": "@/domains/media/components/media-card",
+          "@/features/media/components/location-filter": "@/domains/media/components/location-filter"
+        },
+        "files": [
+          "features/media/**"
+        ],
+        "affectedPages": [
+          "app/media-search/page.tsx",
+          "app/media-bookmark/media-bookmark-client.tsx",
+          "app/campaign/ai-report/_components/ai-report-content.tsx",
+          "app/campaign/ai-report/_components/media-list-section.tsx",
+          "app/media-list/media-list-client.tsx"
+        ]
+      }
+    },
+    "components": {
+      "@/components/ui/modal": {
+        "target": "@/components/dialog.tsx",
+        "note": "Consolidate modal and modal-v2 into single dialog.tsx using Radix Dialog",
+        "files": [
+          "components/ui/modal/**",
+          "components/ui/modal-v2/**"
+        ],
+        "affectedFiles": [
+          "app/media-detail/[id]/media-detail-client.tsx",
+          "app/campaign/ai-report/_components/floating-action-bar.tsx",
+          "app/campaign/ai-report/_components/media-edit-controls.tsx",
+          "app/campaign/ai-report/_components/media-filter-tabs.tsx"
+        ]
+      },
+      "@/components/ui/modal-v2": {
+        "target": "@/components/dialog.tsx",
+        "note": "Consolidate into dialog.tsx",
+        "files": [
+          "components/ui/modal-v2/**"
+        ]
+      },
+      "@/components/shared/auth": {
+        "target": "@/domains/auth/components",
+        "files": [
+          "components/shared/auth/login-modal.tsx",
+          "components/shared/auth/signup-modal.tsx"
+        ],
+        "affectedFiles": [
+          "app/media-detail/[id]/media-detail-client.tsx",
+          "app/campaign/enterprise/step-4/page.tsx",
+          "app/campaign/local/step-3/page.tsx"
+        ]
+      },
+      "@/components/layouts": {
+        "target": "@/@layout",
+        "files": [
+          "components/layouts/**"
+        ],
+        "affectedFiles": [
+          "app/layout.tsx"
+        ]
+      },
+      "@/components/shared/location-selector": {
+        "target": "@/domains/location/components/location-selector",
+        "files": [
+          "components/shared/location-selector.tsx"
+        ],
+        "affectedFiles": [
+          "app/campaign/local/step-1/page.tsx"
+        ]
+      }
+    },
+    "lib": {
+      "@/lib/api/services": {
+        "target": "@/generated/swagger",
+        "action": "DELETE_AND_USE_SWAGGER",
+        "files": [
+          "lib/api/services/mediaTypesService.ts",
+          "lib/api/services/ai-campaign-report-service.ts",
+          "lib/api/services/campaign-service.ts",
+          "lib/api/services/mediaService.ts",
+          "lib/api/services/enterprise-campaign-service.ts",
+          "lib/api/services/locationsService.ts"
+        ],
+        "affectedFiles": [
+          "app/media-search/page.tsx",
+          "app/campaign/ai-report/_components/floating-action-bar.tsx",
+          "app/campaign/ai-report/_components/ai-report-content.tsx",
+          "app/media-list/media-list-client.tsx"
+        ],
+        "swaggerEquivalents": {
+          "mediaTypesService": "@/generated/swagger/media-categories/MediaCategories.query.ts",
+          "aiCampaignReportService": "@/generated/swagger/ai-campaign-report/AiCampaignReport.query.ts",
+          "campaignService": "@/generated/swagger/campaigns/Campaigns.query.ts",
+          "mediaService": "@/generated/swagger/media/Media.query.ts",
+          "enterpriseCampaignService": "@/generated/swagger/enterprise-campaigns/EnterpriseCampaigns.query.ts",
+          "locationsService": "@/generated/swagger/locations/Locations.query.ts"
+        }
+      },
+      "@/lib/server/repositories": {
+        "target": "@/actions",
+        "files": [
+          "lib/server/repositories/**"
+        ]
+      },
+      "@/lib/constants": {
+        "target": "@/constants",
+        "files": [
+          "lib/constants/**"
+        ]
+      },
+      "@/lib/utils": {
+        "target": "@/utils",
+        "files": [
+          "lib/utils.ts",
+          "lib/utils/**"
+        ]
+      }
+    },
+    "swagger": {
+      "Admin사용자": {
+        "target": "admin-users",
+        "files": [
+          "generated/swagger/Admin사용자/**"
+        ]
+      },
+      "Admin약관": {
+        "target": "admin-terms",
+        "files": [
+          "generated/swagger/Admin약관/**"
+        ]
+      },
+      "Media카테고리": {
+        "target": "media-categories",
+        "files": [
+          "generated/swagger/Media카테고리/**"
+        ]
+      },
+      "User사용자": {
+        "target": "user-users",
+        "files": [
+          "generated/swagger/User사용자/**"
+        ]
+      },
+      "User약관": {
+        "target": "user-terms",
+        "files": [
+          "generated/swagger/User약관/**"
+        ]
+      }
+    }
+  },
+  "statistics": {
+    "totalFeatureImports": 54,
+    "totalLibApiImports": 5,
+    "totalComponentImports": "~100+",
+    "estimatedImpactedFiles": 150
+  }
+}

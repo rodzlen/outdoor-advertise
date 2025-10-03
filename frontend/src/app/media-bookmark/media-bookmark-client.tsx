@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, Bookmark, Search } from 'lucide-react'
-import { MediaCard } from '@/features/media/components/media-card'
+import { MediaCard } from '@/domains/media/components/media-card'
 import { bookmarkService, type BookmarkedMedia } from '@/lib/services/bookmark-service'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import type { MediaCategory } from '@/lib/server/mockDb'
@@ -166,7 +166,8 @@ export default function MediaBookmarkClient() {
                 }}
                 showQuantity={false}
                 showActions={false}
-                onClick={() => router.push(`/media-detail/${item.id}`)}
+                onClick={() => window.open(`/media-detail/${item.id}`, '_blank')}
+                onImageClick={() => window.open(`/media-detail/${item.id}`, '_blank')}
                 overlay={(
                   <button
                     onClick={(e) => {

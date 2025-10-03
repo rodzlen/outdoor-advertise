@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { MediaCategory } from '@/lib/server/mockDb'
-import { ModalVariants, useModal } from '@/components/ui/modal'
+import { ModalVariants } from '@/components/ui/modal/modal-variants'
 
+import { useModal } from '@/components/ui/modal/use-modal'
 const categories: { value: MediaCategory; label: string }[] = [
   { value: 'all', label: '전체' },
   { value: 'billboard', label: '전광판 광고' },

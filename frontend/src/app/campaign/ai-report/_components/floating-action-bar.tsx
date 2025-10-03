@@ -5,7 +5,8 @@ import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
 import { campaignService } from '@/lib/api/services/campaign-service'
-import { ModalVariants, useModal } from '@/components/ui/modal'
+import { ModalVariants } from '@/components/ui/modal/modal-variants'
+import { useModal } from '@/components/ui/modal/use-modal'
 
 interface FloatingActionBarProps {
   report: AICampaignReport

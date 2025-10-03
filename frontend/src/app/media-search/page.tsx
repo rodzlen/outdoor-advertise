@@ -2,27 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { mediaTypesService } from '@/lib/api/services/mediaTypesService';
 import type { MediaType } from '@/lib/server/mockDb';
-import { MediaCard } from '@/features/media/components/media-card';
+import { MediaCard } from '@/domains/media/components/media-card';
+import { db } from '@/lib/server/mockDb';
 
 export default function MediaSearchPage() {
   const [mediaTypes, setMediaTypes] = useState<MediaType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMediaTypes = async () => {
-      try {
-        const { data } = await mediaTypesService.list();
-        setMediaTypes(data);
-      } catch (error) {
-        console.error('Failed to fetch media types:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchMediaTypes();
+    // Use mockDb data directly
+    setMediaTypes(db.mediaTypes);
+    setIsLoading(false);
   }, []);
 
   if (isLoading) {

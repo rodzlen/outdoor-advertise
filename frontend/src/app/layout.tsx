@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import '@/styles/globals.css'
 import ConditionalHeader from '@/components/layouts/ConditionalHeader'
-import { AuthModalProvider } from '@/components/ui/modal-v2'
+import { AuthModalProvider } from '@/components/ui/modal-v2/variants/auth/auth-modal-provider'
 
 const inter = Inter({
   subsets: ['latin'],

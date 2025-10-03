@@ -1,16 +1,16 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { CampaignLayout } from '@/features/campaign/components/campaign-layout/campaign-layout'
-import { MediaFilters } from '@/features/campaign/components/media-showcase/media-filters'
+import { CampaignLayout } from '@/app/(user)/campaign/_source/components/campaign-layout/campaign-layout'
+import { MediaFilters } from '@/app/(user)/campaign/_source/components/media-showcase/media-filters'
 import { FloatingActionBar } from '@/app/campaign/ai-report/_components/floating-action-bar'
 import { MapViewSection } from '@/app/campaign/ai-report/_components/map-view-section'
-import { MediaCard } from '@/features/media/components/media-card'
+import { MediaCard } from '@/domains/media/components/media-card'
 import { MediaEditControls } from '@/app/campaign/ai-report/_components/media-edit-controls'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import type { CampaignFeatures, MediaCategory } from '@/features/campaign/types'
+import type { CampaignFeatures, MediaCategory } from '@/types/campaign'
 import type { Media, AICampaignReport } from '@/lib/server/mockDb'
 import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 import { parseKoreanPrice } from '@/lib/utils/price'
@@ -274,7 +274,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             maxQuantity={12}
                             quantityDisabled={campaign.status !== 'planning'}
                             onQuantityChange={updateMediaQuantity}
-                            onImageClick={(id) => { if (!isEditMode) window.location.href = `/media-detail/${id}` }}
+                            onClick={(id) => { if (!isEditMode) window.open(`/media-detail/${id}`, '_blank') }}
+                            onImageClick={(id) => { if (!isEditMode) window.open(`/media-detail/${id}`, '_blank') }}
                           />
                         )
                       })}

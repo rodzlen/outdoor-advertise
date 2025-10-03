@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { ModalVariants, useModal } from '@/components/ui/modal'
+import { ModalVariants } from '@/components/ui/modal/modal-variants'
+import { useModal } from '@/components/ui/modal/use-modal'
 
 export function MediaEditControls() {
   const router = useRouter()

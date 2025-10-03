@@ -18,7 +18,15 @@
     "test:e2e:debug": "playwright test --debug",
     "playwright:install": "playwright install --with-deps",
     "tokript": "tokript2",
-    "gen:api": "tokript2 gen:api"
+    "gen:api": "tokript2 gen:api",
+    "migrate:analyze": "tsx scripts/migrate/01-analyze-imports.ts",
+    "migrate:rename-swagger": "tsx scripts/migrate/02-rename-swagger-dirs.ts",
+    "migrate:move-features": "tsx scripts/migrate/03-move-features.ts",
+    "migrate:update-imports": "tsx scripts/migrate/04-update-imports.ts",
+    "migrate:validate": "tsx scripts/migrate/05-validate.ts",
+    "migrate:report": "tsx scripts/migrate/06-generate-report.ts",
+    "migrate:dry-run": "tsx scripts/migrate/02-rename-swagger-dirs.ts --dry-run && tsx scripts/migrate/03-move-features.ts --dry-run && tsx scripts/migrate/04-update-imports.ts --dry-run",
+    "migrate:run": "tsx scripts/migrate/02-rename-swagger-dirs.ts && tsx scripts/migrate/03-move-features.ts && tsx scripts/migrate/04-update-imports.ts"
   },
   "keywords": [],
   "author": "",
@@ -76,6 +84,7 @@
     "eslint": "^9.35.0",
     "eslint-config-next": "^15.5.3",
     "eslint-config-prettier": "^10.1.8",
+    "glob": "^11.0.3",
     "happy-dom": "^18.0.1",
     "jsdom": "^27.0.0",
     "postcss": "^8.5.6",
@@ -84,6 +93,7 @@
     "prettier-plugin-tailwindcss": "^0.6.14",
     "swagger-typescript-api": "^13.2.13",
     "tailwindcss": "^4.1.13",
+    "tsx": "^4.20.6",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
   }

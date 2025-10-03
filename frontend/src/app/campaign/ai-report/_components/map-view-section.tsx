@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { CampaignMap } from '@/features/map/components'
+import { CampaignMap } from '@/domains/campaign/components/campaign-map'
 
 interface MapViewSectionProps {
   report: AICampaignReport

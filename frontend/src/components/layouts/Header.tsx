@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { useAuthModal } from '@/components/ui/modal-v2'
+import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
 
 interface HeaderProps {
   isAuthenticated?: boolean

@@ -3,11 +3,18 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
-import { LocationFilter } from '@/features/media/components/location-filter'
-import type { MediaCategory, Location } from '@/lib/server/mockDb'
-import type { MediaListResponse } from '@/lib/api/services/mediaService'
-import { MediaListMap } from '@/features/map/components'
-import { MediaCard } from '@/features/media/components/media-card'
+import { LocationFilter } from '@/domains/media/components/location-filter'
+import type { MediaCategory, Location, Media } from '@/lib/server/mockDb'
+// TODO: Media API가 생성되면 import 추가
+// import type { MediaListResponse } from '@/generated/swagger/media/Media.query.ts'
+interface MediaListResponse {
+  data: Media[]
+  total: number
+  page: number
+  totalPages: number
+}
+import { MediaListMap } from '@/domains/media/components/media-list-map'
+import { MediaCard } from '@/domains/media/components/media-card'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 
 interface MediaListClientProps {
@@ -276,7 +283,7 @@ export default function MediaListClient({
           {/* Media Grid - Show when not expanded */}
           {!showMap && (
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6 mb-20">
-              {initialData.data.map((item) => (
+              {initialData.data.map((item: Media) => (
                 <MediaCard
                   key={item.id}
                   variant="media-list"
@@ -291,6 +298,7 @@ export default function MediaListClient({
                   showQuantity={false}
                   showActions={false}
                   onClick={() => window.open(`/media-detail/${item.id}`, '_blank')}
+                  onImageClick={() => window.open(`/media-detail/${item.id}`, '_blank')}
                   overlay={(
                     <button
                       onClick={(e) => {

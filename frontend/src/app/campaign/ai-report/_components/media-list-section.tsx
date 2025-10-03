@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { MediaCard } from '@/features/media/components/media-card'
+import { MediaCard } from '@/domains/media/components/media-card'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { AICampaignReport, Media } from '@/lib/server/mockDb'
 
@@ -10,7 +10,7 @@ interface MediaListSectionProps {
 }
 
 export function MediaListSection({ report }: MediaListSectionProps) {
-  const { selectedCategory, mediaQuantities, updateMediaQuantity, deletedMediaIds, isEditMode, deleteMedia, canDeleteMedia, report } = useAICampaignReportStore()
+  const { selectedCategory, mediaQuantities, updateMediaQuantity, deletedMediaIds, isEditMode, deleteMedia, canDeleteMedia } = useAICampaignReportStore()
   const [mediaList, setMediaList] = useState<Media[]>([])
 
   useEffect(() => {
