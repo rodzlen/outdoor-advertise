@@ -1,0 +1,59 @@
+from langgraph.graph import StateGraph, START, END
+
+from .model.state import CampaignRecommendAgentState
+from .nodes import (
+    SupervisorNode,
+    PlannerNode,
+    RetrieverNode,
+    OptimizerNode,
+    RecommenderNode
+)
+
+
+def create_campaign_recommend_graph():
+    """캠페인 추천 그래프 생성"""
+
+    # 노드 초기화
+    supervisor = SupervisorNode()
+    planner = PlannerNode()
+    retriever = RetrieverNode()
+    optimizer = OptimizerNode()
+    recommender = RecommenderNode()
+
+    # 그래프 빌더 생성
+    builder = StateGraph(CampaignRecommendAgentState)
+
+    # 노드 추가
+    builder.add_node("supervisor", supervisor)
+    builder.add_node("planner", planner)
+    builder.add_node("retriever", retriever)
+    builder.add_node("optimizer", optimizer)
+    builder.add_node("recommender", recommender)
+
+    # 엣지 연결
+    # START → planner (처음은 검색 전략부터)
+    builder.add_edge(START, "planner")
+
+    # supervisor → 조건부 라우팅
+    builder.add_conditional_edges(
+        "supervisor",
+        lambda state: state["next"],
+        {
+            "planner": "planner",
+            "retriever": "retriever",
+            "optimizer": "optimizer",
+            "recommender": "recommender",
+            "FINISH": END
+        }
+    )
+
+    # 각 노드 → supervisor
+    builder.add_edge("planner", "supervisor")
+    builder.add_edge("retriever", "supervisor")
+    builder.add_edge("optimizer", "supervisor")
+    builder.add_edge("recommender", "supervisor")
+
+    # 그래프 컴파일
+    graph = builder.compile()
+
+    return graph
