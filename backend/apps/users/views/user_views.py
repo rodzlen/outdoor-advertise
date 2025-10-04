@@ -1,23 +1,25 @@
 import logging
 
-from rest_framework import generics, status
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated, AllowAny
-from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import login
 from django.db import transaction
-from drf_spectacular.utils import extend_schema, OpenApiExample
+from drf_spectacular.utils import OpenApiExample, extend_schema
+from rest_framework import generics, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
+
 from ..models import User
 from ..serializers.user_serializers import (
-    UserSignupSerializer,
+    PasswordChangeSerializer,
     UserLoginSerializer,
     UserProfileSerializer,
+    UserSignupSerializer,
     UserUpdateSerializer,
-    PasswordChangeSerializer,
 )
 from ..utils.terms import save_terms_agreements
 
 logger = logging.getLogger(__name__)
+
 
 @extend_schema(
     tags=["[User] 사용자"],
@@ -41,19 +43,12 @@ logger = logging.getLogger(__name__)
                 "company_name": "회사명",
                 "name": "사용자명",
                 "phone": "010-1234-5678",
-                "terms_agreed": {
-                    "tos": True,
-                    "privacy": True,
-                    "marketing": False
-                }
+                "terms_agreed": {"tos": True, "privacy": True, "marketing": False},
             },
-            request_only=True
+            request_only=True,
         )
     ],
-    responses={
-        201: UserProfileSerializer,
-        400: "입력 데이터 오류"
-    },
+    responses={201: UserProfileSerializer, 400: "입력 데이터 오류"},
 )
 class UserSignupView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -63,18 +58,14 @@ class UserSignupView(generics.CreateAPIView):
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         # 약관 동의 검증
-        terms_agreed = request.data.get('terms_agreed', {})
+        terms_agreed = request.data.get("terms_agreed", {})
 
         # 필수 약관 확인
-        if not terms_agreed.get('tos', False):
-            return Response({
-                'error': '이용약관 동의는 필수입니다.'
-            }, status=status.HTTP_400_BAD_REQUEST)
+        if not terms_agreed.get("tos", False):
+            return Response({"error": "이용약관 동의는 필수입니다."}, status=status.HTTP_400_BAD_REQUEST)
 
-        if not terms_agreed.get('privacy', False):
-            return Response({
-                'error': '개인정보처리방침 동의는 필수입니다.'
-            }, status=status.HTTP_400_BAD_REQUEST)
+        if not terms_agreed.get("privacy", False):
+            return Response({"error": "개인정보처리방침 동의는 필수입니다."}, status=status.HTTP_400_BAD_REQUEST)
 
         # 사용자 생성
         serializer = self.get_serializer(data=request.data)
@@ -88,32 +79,27 @@ class UserSignupView(generics.CreateAPIView):
 
         logger.info(f"User Joined - {user.id}")
 
-        return Response({
-            'message': '회원가입이 완료되었습니다.',
-            'user': UserProfileSerializer(user).data,
-            'tokens': {
-                'refresh': str(refresh),
-                'access': str(refresh.access_token),
-            }
-        }, status=status.HTTP_201_CREATED)
-
+        return Response(
+            {
+                "message": "회원가입이 완료되었습니다.",
+                "user": UserProfileSerializer(user).data,
+                "tokens": {
+                    "refresh": str(refresh),
+                    "access": str(refresh.access_token),
+                },
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 @extend_schema(
     tags=["[User] 사용자"],
     summary="로그인",
     description=(
-        "이메일과 비밀번호로 로그인합니다.\n\n"
-        "- JWT 토큰 발급\n"
-        "- 로그인 이력 기록\n"
-        "- 실패 시 잠금 정책 적용"
+        "이메일과 비밀번호로 로그인합니다.\n\n" "- JWT 토큰 발급\n" "- 로그인 이력 기록\n" "- 실패 시 잠금 정책 적용"
     ),
     request=UserLoginSerializer,
-    responses={
-        200: "로그인 성공",
-        401: "인증 실패",
-        423: "계정 잠금"
-    },
+    responses={200: "로그인 성공", 401: "인증 실패", 423: "계정 잠금"},
 )
 class UserLoginView(generics.GenericAPIView):
     serializer_class = UserLoginSerializer
@@ -123,34 +109,30 @@ class UserLoginView(generics.GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        user = serializer.validated_data['user']
+        user = serializer.validated_data["user"]
 
         refresh = RefreshToken.for_user(user)
 
         logger.info(f"User Login - {user.id}")
 
-        return Response({
-            'message': '로그인이 완료되었습니다.',
-            'user': UserProfileSerializer(user).data,
-            'tokens': {
-                'refresh': str(refresh),
-                'access': str(refresh.access_token),
-            }
-        }, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "message": "로그인이 완료되었습니다.",
+                "user": UserProfileSerializer(user).data,
+                "tokens": {
+                    "refresh": str(refresh),
+                    "access": str(refresh.access_token),
+                },
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 @extend_schema(
     tags=["[User] 사용자"],
     summary="프로필 조회",
-    description=(
-        "현재 로그인한 사용자의 프로필 정보를 조회합니다.\n\n"
-        "- 본인 정보만 조회 가능\n"
-        "- 인증 토큰 필요"
-    ),
-    responses={
-        200: UserProfileSerializer,
-        401: "인증 필요"
-    },
+    description=("현재 로그인한 사용자의 프로필 정보를 조회합니다.\n\n" "- 본인 정보만 조회 가능\n" "- 인증 토큰 필요"),
+    responses={200: UserProfileSerializer, 401: "인증 필요"},
 )
 class UserProfileView(generics.RetrieveAPIView):
     serializer_class = UserProfileSerializer
@@ -170,14 +152,10 @@ class UserProfileView(generics.RetrieveAPIView):
         "- 인증 토큰 필요"
     ),
     request=UserUpdateSerializer,
-    responses={
-        200: UserProfileSerializer,
-        401: "인증 필요",
-        403: "권한 없음"
-    },
+    responses={200: UserProfileSerializer, 401: "인증 필요", 403: "권한 없음"},
 )
 class UserUpdateView(generics.UpdateAPIView):
-    http_method_names = ['patch', 'options', 'head']
+    http_method_names = ["patch", "options", "head"]
     serializer_class = UserUpdateSerializer
     permission_classes = [IsAuthenticated]
 
@@ -185,18 +163,16 @@ class UserUpdateView(generics.UpdateAPIView):
         return self.request.user
 
     def update(self, request, *args, **kwargs):
-        partial = kwargs.pop('partial', False)
+        partial = kwargs.pop("partial", False)
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
-
-
-        return Response({
-            'message': '프로필이 성공적으로 업데이트되었습니다.',
-            'user': UserProfileSerializer(instance).data
-        }, status=status.HTTP_200_OK)
+        return Response(
+            {"message": "프로필이 성공적으로 업데이트되었습니다.", "user": UserProfileSerializer(instance).data},
+            status=status.HTTP_200_OK,
+        )
 
 
 @extend_schema(
@@ -208,11 +184,7 @@ class UserUpdateView(generics.UpdateAPIView):
         "- 삭제된 데이터는 복구 불가\n"
         "- 관련된 모든 데이터 함께 삭제"
     ),
-    responses={
-        204: "삭제 완료",
-        401: "인증 필요",
-        403: "권한 없음"
-    },
+    responses={204: "삭제 완료", 401: "인증 필요", 403: "권한 없음"},
 )
 class UserDeleteView(generics.DestroyAPIView):
     permission_classes = [IsAuthenticated]
@@ -223,9 +195,7 @@ class UserDeleteView(generics.DestroyAPIView):
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         instance.delete()
-        return Response({
-            'message': '회원탈퇴가 완료되었습니다.'
-        }, status=status.HTTP_204_NO_CONTENT)
+        return Response({"message": "회원탈퇴가 완료되었습니다."}, status=status.HTTP_204_NO_CONTENT)
 
 
 @extend_schema(
@@ -238,21 +208,15 @@ class UserDeleteView(generics.DestroyAPIView):
         "- 변경 후 모든 세션 무효화"
     ),
     request=PasswordChangeSerializer,
-    responses={
-        200: "비밀번호 변경 완료",
-        400: "입력 데이터 오류",
-        401: "인증 필요"
-    },
+    responses={200: "비밀번호 변경 완료", 400: "입력 데이터 오류", 401: "인증 필요"},
 )
 class PasswordChangeView(generics.GenericAPIView):
     serializer_class = PasswordChangeSerializer
     permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data, context={'request': request})
+        serializer = self.get_serializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
-        return Response({
-            'message': '비밀번호가 성공적으로 변경되었습니다.'
-        }, status=status.HTTP_200_OK)
+        return Response({"message": "비밀번호가 성공적으로 변경되었습니다."}, status=status.HTTP_200_OK)

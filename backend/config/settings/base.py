@@ -195,7 +195,6 @@ SPECTACULAR_SETTINGS = {
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-
     # 1. 포맷터 (Formatter): 로그 메시지 출력 형식 정의
     "formatters": {
         "standard": {
@@ -203,7 +202,6 @@ LOGGING = {
             "style": "{",
         },
     },
-
     # 2. 핸들러 (Handler): 로그를 어디로 보낼지 정의 (콘솔)
     "handlers": {
         "console": {
@@ -211,7 +209,6 @@ LOGGING = {
             "formatter": "standard",
         },
     },
-
     # 3. 로거 (Logger): 로그 레벨 및 핸들러 정의
     "loggers": {
         # 최상위 로거: __name__으로 가져오는 모든 애플리케이션 로그의 기본값
@@ -220,21 +217,18 @@ LOGGING = {
             "level": "INFO",  # 기본적으로 INFO 레벨
             "propagate": True,
         },
-
         # Django 시스템 로거 (기본값): INFO 레벨
         "django": {
             "handlers": ["console"],
             "level": "INFO",
             "propagate": False,  # 상위 로거로 전달하지 않음
         },
-
         # DRF/HTTP 요청 로거: DEBUG로 설정하여 상세 요청/응답 확인 가능
         "django.request": {
             "handlers": ["console"],
             "level": "DEBUG",
             "propagate": False,
         },
-
         # DB 쿼리 로거: DEBUG로 설정하면 모든 SQL 쿼리를 콘솔에 출력 (N+1 확인용)
         "django.db.backends": {
             "handlers": ["console"],
