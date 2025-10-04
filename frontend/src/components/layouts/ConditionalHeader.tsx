@@ -64,7 +64,7 @@ export default function ConditionalHeader() {
           href="/"
           className="flex items-center"
         >
-          <span className="text-2xl font-bold text-[#111111]">adrover</span>
+          <span className="text-2xl font-bold text-neutral-800">adrover</span>
         </Link>
       </div>
     )

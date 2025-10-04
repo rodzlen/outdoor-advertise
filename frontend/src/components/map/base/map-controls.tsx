@@ -94,7 +94,7 @@ export function MapControls({
           {onZoomIn && (
             <button
               onClick={onZoomIn}
-              className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 transition-colors border-b border-[#E5E5EC]"
+              className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 transition-colors border-b border-neutral-200"
               aria-label="확대"
             >
               <svg

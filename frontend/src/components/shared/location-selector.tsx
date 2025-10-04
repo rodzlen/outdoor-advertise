@@ -178,14 +178,14 @@ export function LocationSelector({
       {/* 간편 선택 섹션 - 기업 광고주용 */}
       {showQuickSelect && (
         <div>
-          <h3 className="text-sm sm:text-base font-semibold text-[#111111] mb-4 sm:mb-6 tracking-[-0.4px]">간편 선택</h3>
+          <h3 className="text-sm sm:text-base font-semibold text-neutral-800 mb-4 sm:mb-6 tracking-[-0.4px]">간편 선택</h3>
           <div className="flex flex-wrap gap-2 sm:gap-3">
             <button
               onClick={() => handleQuickSelect('대한민국 전 지역')}
               className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
                 selectedQuickOption === '대한민국 전 지역'
-                  ? 'bg-white text-[#111111] border-[1.5px] border-[#111111]'
-                  : 'bg-white text-[#555555] border border-[#e5e5ec]'
+                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
+                  : 'bg-white text-neutral-600 border border-neutral-200'
               }`}
             >
               대한민국 전 지역
@@ -194,8 +194,8 @@ export function LocationSelector({
               onClick={() => handleQuickSelect('서울특별시')}
               className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
                 selectedQuickOption === '서울특별시'
-                  ? 'bg-white text-[#111111] border-[1.5px] border-[#111111]'
-                  : 'bg-white text-[#555555] border border-[#e5e5ec]'
+                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
+                  : 'bg-white text-neutral-600 border border-neutral-200'
               }`}
             >
               서울
@@ -204,8 +204,8 @@ export function LocationSelector({
               onClick={() => handleQuickSelect('부산광역시')}
               className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
                 selectedQuickOption === '부산광역시'
-                  ? 'bg-white text-[#111111] border-[1.5px] border-[#111111]'
-                  : 'bg-white text-[#555555] border border-[#e5e5ec]'
+                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
+                  : 'bg-white text-neutral-600 border border-neutral-200'
               }`}
             >
               부산
@@ -217,13 +217,13 @@ export function LocationSelector({
       {/* Search Section */}
       <div>
         {showQuickSelect && (
-          <h3 className="text-sm sm:text-base font-semibold text-[#111111] mb-4 sm:mb-6 tracking-[-0.4px]">
+          <h3 className="text-sm sm:text-base font-semibold text-neutral-800 mb-4 sm:mb-6 tracking-[-0.4px]">
             원하는 지역이 없으신가요?
           </h3>
         )}
         <div className="relative">
           <div className="relative">
-            <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-5 sm:w-6 h-5 sm:h-6 text-[#999999]" />
+            <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-5 sm:w-6 h-5 sm:h-6 text-neutral-400" />
             <input
               ref={searchInputRef}
               type="text"
@@ -235,7 +235,7 @@ export function LocationSelector({
                 }
               }}
               placeholder={searchPlaceholder}
-              className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 sm:py-4 border border-[#e5e5ec] rounded-[100px] focus:ring-2 focus:ring-[#111111] focus:border-transparent outline-none transition-all duration-200 text-sm sm:text-base placeholder:text-[#999999] tracking-[-0.4px]"
+              className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 sm:py-4 border border-neutral-200 rounded-[100px] focus:ring-2 focus:ring-[#111111] focus:border-transparent outline-none transition-all duration-200 text-sm sm:text-base placeholder:text-neutral-400 tracking-[-0.4px]"
             />
             {!allowMultiple && selectedLocation && (
               <button
@@ -243,7 +243,7 @@ export function LocationSelector({
                 onClick={handleClearSingleSelection}
                 className="absolute right-4 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-full transition-colors"
               >
-                <X className="w-4 h-4 text-[#767676]" />
+                <X className="w-4 h-4 text-neutral-500" />
               </button>
             )}
           </div>
@@ -252,15 +252,15 @@ export function LocationSelector({
           {isDropdownOpen && filteredLocations.length > 0 && (
             <div
               ref={dropdownRef}
-              className="absolute z-10 left-0 right-0 mt-2 bg-white border border-[#e5e5ec] rounded-2xl shadow-lg overflow-hidden max-h-[320px] overflow-y-auto"
+              className="absolute z-10 left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-2xl shadow-lg overflow-hidden max-h-[320px] overflow-y-auto"
             >
               {filteredLocations.map((location, index) => (
                 <button
                   key={index}
                   onClick={() => handleSearchSelect(location)}
-                  className="w-full text-left px-6 py-3 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors duration-150 border-b border-[#f1f1f5] last:border-b-0"
+                  className="w-full text-left px-6 py-3 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors duration-150 border-b border-neutral-100 last:border-b-0"
                 >
-                  <span className="text-[#111111] text-[16px] tracking-[-0.4px]">{location}</span>
+                  <span className="text-neutral-800 text-[16px] tracking-[-0.4px]">{location}</span>
                 </button>
               ))}
             </div>
@@ -279,12 +279,12 @@ export function LocationSelector({
             .map((area, index) => (
               <div
                 key={index}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#f8f8f8] text-[#111111] rounded-[100px] text-[14px] tracking-[-0.35px]"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-neutral-50 text-neutral-800 rounded-[100px] text-[14px] tracking-[-0.35px]"
               >
                 <span>{area}</span>
                 <button
                   onClick={() => handleRemoveLocation(area)}
-                  className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-[#767676] hover:text-[#111111] flex items-center justify-center transition-colors duration-150"
+                  className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-neutral-500 hover:text-neutral-800 flex items-center justify-center transition-colors duration-150"
                   aria-label={`${area} 제거`}
                 >
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,11 +299,11 @@ export function LocationSelector({
       {/* Selected Location Display - Single Selection (로컬 광고주) */}
       {!allowMultiple && selectedLocation && (
         <div className="flex flex-wrap gap-2 pt-6">
-          <div className="inline-flex items-center gap-2 px-5 py-3 bg-[#f8f8f8] text-[#111111] rounded-[100px] text-[14px] tracking-[-0.35px]">
+          <div className="inline-flex items-center gap-2 px-5 py-3 bg-neutral-50 text-neutral-800 rounded-[100px] text-[14px] tracking-[-0.35px]">
             <span>{selectedLocation}</span>
             <button
               onClick={handleClearSingleSelection}
-              className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-[#767676] hover:text-[#111111] flex items-center justify-center transition-colors duration-150"
+              className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-neutral-500 hover:text-neutral-800 flex items-center justify-center transition-colors duration-150"
               aria-label={`${selectedLocation} 제거`}
             >
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

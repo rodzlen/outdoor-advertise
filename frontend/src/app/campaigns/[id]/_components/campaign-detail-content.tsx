@@ -167,7 +167,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     const getStatusColor = (status: typeof campaign.status) => {
       switch (status) {
         case 'planning':
-          return 'border-[#E5E5EC] text-[#555555]'
+          return 'border-neutral-200 text-neutral-600'
         case 'inquiring':
           return 'border-orange-400 text-orange-600'
         case 'active':
@@ -175,7 +175,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         case 'completed':
           return 'border-gray-400 text-gray-500'
         default:
-          return 'border-[#E5E5EC] text-[#555555]'
+          return 'border-neutral-200 text-neutral-600'
       }
     }
 

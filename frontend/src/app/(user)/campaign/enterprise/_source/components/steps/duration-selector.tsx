@@ -105,7 +105,7 @@ export function DurationSelector() {
           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
           ${months <= 1
             ? 'border-gray-300 text-gray-300 cursor-not-allowed'
-            : 'border-[#E5E5EC] text-gray-700 hover:border-gray-400 hover:text-gray-900 active:scale-95'
+            : 'border-neutral-200 text-gray-700 hover:border-gray-400 hover:text-gray-900 active:scale-95'
           }
         `}
         aria-label="기간 감소"
@@ -125,7 +125,7 @@ export function DurationSelector() {
           onFocus={handleInputFocus}
           onKeyDown={handleKeyDown}
           className={`
-            w-20 h-16 text-center text-[32px] font-semibold border-2 border-[#111111] rounded-lg
+            w-20 h-16 text-center text-[32px] font-semibold border-2 border-neutral-800 rounded-lg
             focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
             transition-all duration-200 bg-white
             [-webkit-appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
@@ -144,7 +144,7 @@ export function DurationSelector() {
           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
           ${months >= 12
             ? 'border-gray-300 text-gray-300 cursor-not-allowed'
-            : 'border-[#E5E5EC] text-gray-700 hover:border-gray-400 hover:text-gray-900 active:scale-95'
+            : 'border-neutral-200 text-gray-700 hover:border-gray-400 hover:text-gray-900 active:scale-95'
           }
         `}
         aria-label="기간 증가"

@@ -145,10 +145,10 @@ export default function Step4Page() {
         <div className="w-full max-w-[950px] px-4 sm:px-6 lg:px-8">
           {/* Step Title */}
           <div className="mb-6 sm:mb-8 lg:mb-10 text-center">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-semibold text-[#111111] leading-tight sm:leading-snug lg:leading-[1.3] tracking-tight sm:tracking-[-0.5px] lg:tracking-[-1px]">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-semibold text-neutral-800 leading-tight sm:leading-snug lg:leading-[1.3] tracking-tight sm:tracking-[-0.5px] lg:tracking-[-1px]">
               광고 목적에 대해 알려주세요
             </h1>
-            <p className="text-base sm:text-lg md:text-xl lg:text-[20px] text-[#555555] mt-2 sm:mt-3 lg:mt-4 tracking-normal sm:tracking-[-0.25px] lg:tracking-[-0.5px]">
+            <p className="text-base sm:text-lg md:text-xl lg:text-[20px] text-neutral-600 mt-2 sm:mt-3 lg:mt-4 tracking-normal sm:tracking-[-0.25px] lg:tracking-[-0.5px]">
               AI가 캠페인 플래닝을 도와드립니다
             </p>
           </div>

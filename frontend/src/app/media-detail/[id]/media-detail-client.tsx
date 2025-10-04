@@ -268,24 +268,24 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h1 className="text-xl sm:text-2xl lg:text-[28px] font-normal text-[#111111] mb-2">
+                <h1 className="text-xl sm:text-2xl lg:text-[28px] font-normal text-neutral-800 mb-2">
                   {media.name}
                 </h1>
-                <p className="text-base sm:text-lg text-[#111111]">
+                <p className="text-base sm:text-lg text-neutral-800">
                   {media.location.address}
                 </p>
               </div>
             </div>
 
             {/* Description */}
-            <p className="text-xs sm:text-sm text-[#767676] leading-relaxed mb-4">
+            <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed mb-4">
               {media.description || '테헤란로와 영동대로가 교차하는 삼성역 사거리에 위치, 하루 약 100만 명의 유동인구가 오가는 독보적인 입지를 자랑합니다. 강남 비즈니스 중심지에서 최고의 광고 효과를 경험하세요.'}
             </p>
 
             {/* Detail Info Link */}
             <button
               onClick={() => setShowDetailModal(true)}
-              className="text-xs sm:text-sm text-[#111111] underline mb-6 hover:text-gray-700 transition-colors"
+              className="text-xs sm:text-sm text-neutral-800 underline mb-6 hover:text-gray-700 transition-colors"
             >
               광고 상세 정보
             </button>
@@ -294,25 +294,25 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
             <div className="flex gap-2 mb-8">
               <button
                 onClick={() => toggleBookmark(media)}
-                className="w-10 h-10 rounded-full border border-[#E5E5EC] flex items-center justify-center hover:bg-gray-50 transition-colors"
+                className="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-gray-50 transition-colors"
               >
                 <Bookmark
                   className={`w-5 h-5 ${
-                    isBookmarked(media.id) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'
+                    isBookmarked(media.id) ? 'fill-brand-primary text-brand-primary' : 'text-gray-600'
                   }`}
                 />
               </button>
               <button
                 onClick={handleShare}
-                className="w-10 h-10 rounded-full border border-[#E5E5EC] flex items-center justify-center hover:bg-gray-50 transition-colors"
+                className="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-gray-50 transition-colors"
               >
                 <Share2 className="w-5 h-5 text-gray-600" />
               </button>
             </div>
 
             {/* Delivery Options or Media Selection for Subway */}
-            <div className="mb-8 sm:mb-10 border-t-1 pt-7 border-[#E5E5EC]">
-              <h3 className="text-sm sm:text-base text-[#111111] mb-3 sm:mb-4">
+            <div className="mb-8 sm:mb-10 border-t-1 pt-7 border-neutral-200">
+              <h3 className="text-sm sm:text-base text-neutral-800 mb-3 sm:mb-4">
                 {isSubway ? '매체 선택 (다중 선택 가능)' : '송출 방식'}
               </h3>
               <div className="space-y-3">
@@ -326,15 +326,15 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
                         onClick={() => toggleSubwayOption(option)}
                         className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
                           isSelected
-                            ? 'bg-white border border-[#111111]'
-                            : 'bg-white border border-[#E5E5EC] hover:bg-[#F7F7FB]'
+                            ? 'bg-white border border-neutral-800'
+                            : 'bg-white border border-neutral-200 hover:bg-neutral-50'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 w-full">
-                          <span className="text-xs sm:text-sm text-[#111111] text-left flex-1">
+                          <span className="text-xs sm:text-sm text-neutral-800 text-left flex-1">
                             {option.name} - {option.location}
                           </span>
-                          <span className="text-xs sm:text-sm text-[#111111] text-right whitespace-nowrap flex-shrink-0">
+                          <span className="text-xs sm:text-sm text-neutral-800 text-right whitespace-nowrap flex-shrink-0">
                             {formatPrice(option.price)}원/{option.priceUnit === 'month' ? '월' : option.priceUnit === 'week' ? '주' : '일'}
                           </span>
                         </div>
@@ -349,15 +349,15 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
                       onClick={() => setSelectedOption(option)}
                       className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
                         selectedOption.id === option.id
-                          ? 'bg-white border border-[#111111]'
-                          : 'bg-white border border-[#E5E5EC] hover:bg-[#F7F7FB]'
+                          ? 'bg-white border border-neutral-800'
+                          : 'bg-white border border-neutral-200 hover:bg-neutral-50'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 w-full">
-                        <span className="text-xs sm:text-sm text-[#111111] text-left flex-1">
+                        <span className="text-xs sm:text-sm text-neutral-800 text-left flex-1">
                           {option.name} ({option.description})
                         </span>
-                        <span className="text-xs sm:text-sm text-[#111111] text-right whitespace-nowrap flex-shrink-0">
+                        <span className="text-xs sm:text-sm text-neutral-800 text-right whitespace-nowrap flex-shrink-0">
                           {formatPrice(option.price)}원/{option.priceUnit === 'month' ? '월' : option.priceUnit === 'week' ? '주' : '일'}
                         </span>
                       </div>
@@ -369,20 +369,20 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
 
             {/* Duration Selection */}
             <div className="mb-6 sm:mb-8">
-              <h3 className="text-sm sm:text-base text-[#111111] mb-3 sm:mb-4">기간</h3>
+              <h3 className="text-sm sm:text-base text-neutral-800 mb-3 sm:mb-4">기간</h3>
               <div className="flex items-center gap-4">
                 <button
                   onClick={handleDecreaseDuration}
                   disabled={duration <= 1}
-                  className="w-10 h-10 rounded-full border border-[#E5E5EC] flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="text-sm text-[#191919]">{duration}개월</span>
+                <span className="text-sm text-neutral-800">{duration}개월</span>
                 <button
                   onClick={handleIncreaseDuration}
                   disabled={duration >= 12}
-                  className="w-10 h-10 rounded-full border border-[#E5E5EC] flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -403,17 +403,17 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
           }}
         >
           <div className="flex flex-col h-10 sm:h-11 md:h-12 justify-center mb-1.5 sm:mb-0">
-            <div className="text-sm sm:text-base md:text-lg font-semibold text-[#222222] leading-tight tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.45px]">
+            <div className="text-sm sm:text-base md:text-lg font-semibold text-neutral-700 leading-tight tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.45px]">
               {formatPrice(totalPrice)}원
             </div>
-            <div className="text-[10px] sm:text-[11px] md:text-xs font-light text-[#767676] leading-tight tracking-[-0.2px] sm:tracking-[-0.3px]">
+            <div className="text-[10px] sm:text-[11px] md:text-xs font-light text-neutral-500 leading-tight tracking-[-0.2px] sm:tracking-[-0.3px]">
               부가세 별도
             </div>
           </div>
 
           <button
             onClick={handleAddToCampaign}
-            className="px-3 sm:px-4 py-1.5 sm:py-2 md:py-2.5 lg:py-3 h-8 sm:h-10 md:h-11 lg:h-12 rounded-full font-semibold text-xs sm:text-sm md:text-[15px] lg:text-base tracking-tight sm:tracking-[-0.2px] md:tracking-[-0.3px] lg:tracking-[-0.4px] leading-snug w-full sm:w-[180px] md:w-[200px] lg:w-[212px] bg-[#6040B0] text-white hover:bg-[#4F3599] transition-colors"
+            className="px-3 sm:px-4 py-1.5 sm:py-2 md:py-2.5 lg:py-3 h-8 sm:h-10 md:h-11 lg:h-12 rounded-full font-semibold text-xs sm:text-sm md:text-[15px] lg:text-base tracking-tight sm:tracking-[-0.2px] md:tracking-[-0.3px] lg:tracking-[-0.4px] leading-snug w-full sm:w-[180px] md:w-[200px] lg:w-[212px] bg-brand-primary text-white hover:bg-brand-primary-light transition-colors"
           >
             캠페인 추가
           </button>
@@ -425,7 +425,7 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl sm:rounded-[24px] w-full max-w-[760px] max-h-[80vh] overflow-hidden">
             <div className="h-16 bg-white flex items-center justify-center relative border-b border-gray-200">
-              <h2 className="text-xl text-[#111111]">광고 상세 정보</h2>
+              <h2 className="text-xl text-neutral-800">광고 상세 정보</h2>
               <button
                 onClick={() => setShowDetailModal(false)}
                 className="absolute right-6 top-5"
@@ -436,8 +436,8 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
             <div className="p-4 sm:p-6 lg:p-8 overflow-y-auto max-h-[calc(80vh-64px)]">
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-[#222222] mb-3">매체 사양</h3>
-                  <p className="text-sm text-[#767676] leading-relaxed">
+                  <h3 className="text-lg font-semibold text-neutral-700 mb-3">매체 사양</h3>
+                  <p className="text-sm text-neutral-500 leading-relaxed">
                     화면 크기: 100m² (가로 20m × 세로 5m)<br />
                     해상도: 4K UHD (3840 × 2160)<br />
                     위치: 삼성역 2번 출구 정면<br />
@@ -445,8 +445,8 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-[#222222] mb-3">운영 정보</h3>
-                  <p className="text-sm text-[#767676] leading-relaxed">
+                  <h3 className="text-lg font-semibold text-neutral-700 mb-3">운영 정보</h3>
+                  <p className="text-sm text-neutral-500 leading-relaxed">
                     운영 시간: 06:00 - 24:00 (18시간)<br />
                     송출 횟수: 시간당 4-6회<br />
                     일일 노출: 약 72-108회<br />
@@ -454,8 +454,8 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-[#222222] mb-3">가격 정책</h3>
-                  <p className="text-sm text-[#767676] leading-relaxed">
+                  <h3 className="text-lg font-semibold text-neutral-700 mb-3">가격 정책</h3>
+                  <p className="text-sm text-neutral-500 leading-relaxed">
                     기본 요금: 월 1억 8천만원 (30초 기준)<br />
                     장기 계약 할인: 6개월 이상 10%, 12개월 이상 15%<br />
                     성수기 할증: 12월 20%, 7-8월 10%<br />
@@ -463,8 +463,8 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
                   </p>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-[#222222] mb-3">기술 사양</h3>
-                  <p className="text-sm text-[#767676] leading-relaxed">
+                  <h3 className="text-lg font-semibold text-neutral-700 mb-3">기술 사양</h3>
+                  <p className="text-sm text-neutral-500 leading-relaxed">
                     파일 포맷: MP4, AVI, MOV<br />
                     최대 파일 크기: 2GB<br />
                     권장 비트레이트: 40Mbps<br />

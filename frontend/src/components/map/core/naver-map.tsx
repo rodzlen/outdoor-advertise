@@ -372,7 +372,7 @@ export function NaverMap({
             <div className="flex flex-col bg-white rounded-full shadow-md overflow-hidden">
               <button
                 onClick={handleZoomIn}
-                className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 border-b border-[#E5E5EC]"
+                className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 border-b border-neutral-200"
               >
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>

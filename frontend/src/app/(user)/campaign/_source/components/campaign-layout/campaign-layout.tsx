@@ -64,7 +64,7 @@ const Header = ({ children, title, subtitle, actions, className = '' }: HeaderPr
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
             {title && (
-              <h1 className="text-[20px] sm:text-[24px] md:text-[28px] lg:text-[32px] font-semibold text-[#111111] tracking-[-0.8px] leading-[1.4]">
+              <h1 className="text-[20px] sm:text-[24px] md:text-[28px] lg:text-[32px] font-semibold text-neutral-800 tracking-[-0.8px] leading-[1.4]">
                 {title}
               </h1>
             )}
@@ -120,7 +120,7 @@ const MediaSection = ({ children, title = '추천 미디어', className = '' }: 
   return (
     <section className={`${className}`}>
       {title && (
-        <h2 className="text-[20px] font-semibold text-[#111111] mb-4">
+        <h2 className="text-[20px] font-semibold text-neutral-800 mb-4">
           {title}
         </h2>
       )}
@@ -144,7 +144,7 @@ const MapSection = ({ children, title = '미디어 위치', className = '' }: Ma
   return (
     <section className={`${className}`}>
       {title && (
-        <h2 className="text-[20px] font-semibold text-[#111111] mb-4">
+        <h2 className="text-[20px] font-semibold text-neutral-800 mb-4">
           {title}
         </h2>
       )}
@@ -170,11 +170,11 @@ const AnalysisSection = ({ children, title = 'AI 분석 리포트', className = 
   return (
     <section className={`${className}`}>
       {title && (
-        <h2 className="text-[20px] font-semibold text-[#111111] mb-4">
+        <h2 className="text-[20px] font-semibold text-neutral-800 mb-4">
           {title}
         </h2>
       )}
-      <div className="bg-[#F7F7FB] rounded-2xl p-2">
+      <div className="bg-neutral-50 rounded-2xl p-2">
         {children}
       </div>
     </section>

@@ -78,10 +78,10 @@ export function MediaFilters({
                 disabled={isDisabled}
                 className={`px-4 py-2.5 h-10 rounded-[100px] border transition-all duration-200 text-[14px] tracking-[-0.35px] ${
                   selectedCategory === category.value
-                    ? 'border-[#111111] border-[1.5px] bg-white text-[#111111] font-normal'
+                    ? 'border-neutral-800 border-[1.5px] bg-white text-neutral-800 font-normal'
                     : isDisabled
-                    ? 'border-[#F5F5F5] bg-[#FAFAFA] text-[#CCCCCC] cursor-not-allowed'
-                    : 'border-[#E5E5EC] bg-white text-[#555555] hover:border-gray-400'
+                    ? 'border-neutral-100 bg-neutral-50 text-neutral-300 cursor-not-allowed'
+                    : 'border-neutral-200 bg-white text-neutral-600 hover:border-gray-400'
                 }`}
               >
                 {category.label}
@@ -99,14 +99,14 @@ export function MediaFilters({
             value={searchTerm}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="미디어명 또는 위치로 검색"
-            className="w-full px-4 py-3 pr-10 bg-[#F7F7FB] rounded-lg text-[14px] text-[#111111] placeholder:text-[#999999] focus:outline-none focus:ring-2 focus:ring-[#6040B0] focus:bg-white transition-colors"
+            className="w-full px-4 py-3 pr-10 bg-neutral-50 rounded-lg text-[14px] text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#6040B0] focus:bg-white transition-colors"
           />
           <svg
             width="20"
             height="20"
             viewBox="0 0 20 20"
             fill="none"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#999999]"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400"
           >
             <path
               d="M9 17A8 8 0 109 1a8 8 0 000 16zM19 19l-4.35-4.35"
@@ -122,9 +122,9 @@ export function MediaFilters({
       {/* 가격 범위 필터 (선택적) */}
       {showPriceRange && (
         <div className="flex items-center gap-2">
-          <span className="text-[14px] text-[#555555]">가격 범위:</span>
+          <span className="text-[14px] text-neutral-600">가격 범위:</span>
           <select
-            className="px-3 py-2 border border-[#E5E5EC] rounded-lg text-[14px] text-[#111111] focus:outline-none focus:border-[#6040B0]"
+            className="px-3 py-2 border border-neutral-200 rounded-lg text-[14px] text-neutral-800 focus:outline-none focus:border-brand-primary"
             onChange={(e) => {
               const value = e.target.value
               if (value === 'all') {

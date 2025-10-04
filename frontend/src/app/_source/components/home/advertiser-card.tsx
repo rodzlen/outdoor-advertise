@@ -40,7 +40,7 @@ export default function AdvertiserCard({
         </div>
 
         <Link href={href}>
-          <button className="bg-[#6040b0] hover:bg-[#4d3390] text-white inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full font-semibold text-[15px] leading-[1.5] tracking-[-0.375px] transition-all duration-300 hover:gap-3 whitespace-nowrap">
+          <button className="bg-brand-primary hover:bg-brand-primary-dark text-white inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full font-semibold text-[15px] leading-[1.5] tracking-[-0.375px] transition-all duration-300 hover:gap-3 whitespace-nowrap">
             캠페인 생성하기
             <ArrowRight className="w-6 h-6" />
           </button>

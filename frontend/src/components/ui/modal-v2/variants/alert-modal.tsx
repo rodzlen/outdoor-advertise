@@ -20,7 +20,7 @@ export const AlertModal = ({
         {title}
       </Modal.Header>
       <Modal.Body className="text-center">
-        <p className="text-[16px] text-[#555555]">{message}</p>
+        <p className="text-[16px] text-neutral-600">{message}</p>
       </Modal.Body>
       <Modal.Footer>
         <Button

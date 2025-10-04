@@ -139,10 +139,10 @@ export default function LocalCampaignStep3Page() {
       <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)] py-8">
         <div className="w-full max-w-[800px] px-4 sm:px-6 lg:px-8">
           {/* 타이틀 */}
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-semibold text-[#111111] text-center mb-2 sm:mb-3 leading-tight sm:leading-snug lg:leading-[1.3] tracking-tight sm:tracking-[-0.5px] lg:tracking-[-1px]">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-semibold text-neutral-800 text-center mb-2 sm:mb-3 leading-tight sm:leading-snug lg:leading-[1.3] tracking-tight sm:tracking-[-0.5px] lg:tracking-[-1px]">
             광고 목적에 대해 알려주세요
           </h1>
-          <p className="text-base sm:text-lg md:text-xl lg:text-[20px] text-[#555555] text-center mb-6 sm:mb-8 md:mb-10 lg:mb-12 tracking-normal sm:tracking-[-0.25px] lg:tracking-[-0.5px]">
+          <p className="text-base sm:text-lg md:text-xl lg:text-[20px] text-neutral-600 text-center mb-6 sm:mb-8 md:mb-10 lg:mb-12 tracking-normal sm:tracking-[-0.25px] lg:tracking-[-0.5px]">
             AI가 캠페인 플래닝을 도와드립니다
           </p>
 
@@ -163,13 +163,13 @@ export default function LocalCampaignStep3Page() {
                         }
                       }}
                       placeholder="e.g.) 회신제품 런칭을 위한 브랜드 인지도 향상이 목적입니다. 20-30대 직장인을 타겟으로 하며, 지하철역이나 버스정류장 등 대중교통 이용객이 많은 곳에 광고를 집행하고 싶습니다. 깔끔하고 모던한 디자인을 선호합니다."
-                      className={`w-full h-[200px] sm:h-[250px] md:h-[280px] lg:h-[300px] px-3 sm:px-4 py-3 sm:py-4 bg-white border rounded-xl sm:rounded-2xl lg:rounded-[20px] text-sm sm:text-base text-[#111111] placeholder-[#999999] resize-none transition-colors leading-relaxed tracking-[-0.2px] sm:tracking-[-0.3px] lg:tracking-[-0.4px] ${
-                        errors.aiPrompt ? 'border-red-500' : value ? 'border-[#e5e5ec]' : 'border-[#e5e5ec] hover:bg-[#f7f7fb] focus:border-[#111111] focus:hover:bg-white'
+                      className={`w-full h-[200px] sm:h-[250px] md:h-[280px] lg:h-[300px] px-3 sm:px-4 py-3 sm:py-4 bg-white border rounded-xl sm:rounded-2xl lg:rounded-[20px] text-sm sm:text-base text-neutral-800 placeholder-[#999999] resize-none transition-colors leading-relaxed tracking-[-0.2px] sm:tracking-[-0.3px] lg:tracking-[-0.4px] ${
+                        errors.aiPrompt ? 'border-red-500' : value ? 'border-neutral-200' : 'border-neutral-200 hover:bg-neutral-50 focus:border-neutral-800 focus:hover:bg-white'
                       }`}
                       style={{ outline: 'none' }}
                     />
                     {/* 글자 수 카운터 및 에러 메시지 */}
-                    <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 lg:bottom-4 lg:right-4 text-xs sm:text-sm text-[#999999]">
+                    <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 lg:bottom-4 lg:right-4 text-xs sm:text-sm text-neutral-400">
                       {value.length}/500
                     </div>
                     {errors.aiPrompt && (

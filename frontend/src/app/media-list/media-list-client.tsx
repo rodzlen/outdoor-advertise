@@ -311,7 +311,7 @@ export default function MediaListClient({
                       <Bookmark
                         className={`w-5 h-5 transition-colors ${
                           isBookmarked(item.id)
-                            ? 'fill-[#6040B0] text-[#6040B0]'
+                            ? 'fill-[#6040B0] text-brand-primary'
                             : 'text-gray-600 hover:text-gray-900'
                         }`}
                       />

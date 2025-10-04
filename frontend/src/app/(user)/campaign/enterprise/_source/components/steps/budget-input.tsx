@@ -111,13 +111,13 @@ export function BudgetInput({
 
   const decreaseButtonStyle = cn(
     buttonBaseStyle,
-    'border-[#E5E5EC] hover:border-gray-400',
+    'border-neutral-200 hover:border-gray-400',
     'disabled:opacity-50 disabled:cursor-not-allowed'
   )
 
   const increaseButtonStyle = cn(
     buttonBaseStyle,
-    'border-[#E5E5EC] hover:border-gray-400'
+    'border-neutral-200 hover:border-gray-400'
   )
 
   return (
@@ -131,8 +131,8 @@ export function BudgetInput({
           className={decreaseButtonStyle}
           aria-label="1억 감소"
         >
-          <Minus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-[#111111]" />
-          <span className="text-sm sm:text-[15px] md:text-base text-[#111111] font-normal">1억</span>
+          <Minus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-neutral-800" />
+          <span className="text-sm sm:text-[15px] md:text-base text-neutral-800 font-normal">1억</span>
         </button>
         <button
           onClick={() => onChange(formatter.decrementByTenMillion())}
@@ -140,15 +140,15 @@ export function BudgetInput({
           className={decreaseButtonStyle}
           aria-label="1천만 감소"
         >
-          <Minus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-[#111111]" />
-          <span className="text-sm sm:text-[15px] md:text-base text-[#111111] font-normal">1천</span>
+          <Minus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-neutral-800" />
+          <span className="text-sm sm:text-[15px] md:text-base text-neutral-800 font-normal">1천</span>
         </button>
       </div>
 
       {/* 중앙 예산 표시 박스 */}
       <div
         className={cn(
-          'relative px-6 sm:px-8 md:px-10 py-4 sm:py-5 border-[1.5px] border-[#111111] rounded-xl',
+          'relative px-6 sm:px-8 md:px-10 py-4 sm:py-5 border-[1.5px] border-neutral-800 rounded-xl',
           'bg-white cursor-pointer transition-all',
           'hover:shadow-md',
           'min-w-[240px] sm:min-w-[260px] md:min-w-[280px]'
@@ -251,8 +251,8 @@ export function BudgetInput({
           )}
           aria-label="1천만 증가"
         >
-          <Plus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-[#111111]" />
-          <span className="text-sm sm:text-[15px] md:text-base text-[#111111] font-normal">1천</span>
+          <Plus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-neutral-800" />
+          <span className="text-sm sm:text-[15px] md:text-base text-neutral-800 font-normal">1천</span>
         </button>
         <button
           onClick={() => onChange(formatter.incrementByBillion())}
@@ -263,8 +263,8 @@ export function BudgetInput({
           )}
           aria-label="1억 증가"
         >
-          <Plus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-[#111111]" />
-          <span className="text-sm sm:text-[15px] md:text-base text-[#111111] font-normal">1억</span>
+          <Plus className="w-4 sm:w-5 md:w-6 h-4 sm:h-5 md:h-6 text-neutral-800" />
+          <span className="text-sm sm:text-[15px] md:text-base text-neutral-800 font-normal">1억</span>
         </button>
       </div>
     </div>

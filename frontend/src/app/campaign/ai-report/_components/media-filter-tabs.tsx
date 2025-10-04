@@ -129,8 +129,8 @@ export function MediaFilterTabs() {
             onClick={() => setSelectedCategory(category.value)}
             className={`px-4 py-2.5 h-10 rounded-[100px] border transition-all duration-200 text-[14px] tracking-[-0.35px] ${
               selectedCategory === category.value
-                ? 'border-[#111111] border-[1.5px] bg-white text-[#111111] font-normal'
-                : 'border-[#E5E5EC] bg-white text-[#555555] hover:border-gray-400'
+                ? 'border-neutral-800 border-[1.5px] bg-white text-neutral-800 font-normal'
+                : 'border-neutral-200 bg-white text-neutral-600 hover:border-gray-400'
             }`}
           >
             {category.label}
@@ -145,8 +145,8 @@ export function MediaFilterTabs() {
             aria-label={isEditMode ? '수정 완료하기' : '수정 모드 시작하기'}
             className={`flex items-center gap-2 px-4 py-2 h-10 rounded-[100px] text-[14px] tracking-[-0.35px] transition-all duration-200 ${
               isEditMode
-                ? 'bg-[#111111] text-white'
-                : 'bg-[#F7F7FB] text-[#111111]'
+                ? 'bg-neutral-800 text-white'
+                : 'bg-neutral-50 text-neutral-800'
             }`}
           >
             {isEditMode ? '수정 완료' : '수정하기'}
@@ -154,7 +154,7 @@ export function MediaFilterTabs() {
           {!isEditMode && (
             <button
               onClick={moreMenuModal.open}
-              className="flex items-center justify-center w-10 h-10 bg-[#F7F7FB] rounded-[100px] hover:bg-[#E5E5EC] transition-colors"
+              className="flex items-center justify-center w-10 h-10 bg-neutral-50 rounded-[100px] hover:bg-neutral-200 transition-colors"
               aria-label="더보기 메뉴"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -207,12 +207,12 @@ export function MediaFilterTabs() {
           moreMenuModal.open()
         }}
         formContent={
-          <div className="bg-white border border-[#E5E5EC] rounded-full px-4 py-4">
+          <div className="bg-white border border-neutral-200 rounded-full px-4 py-4">
             <input
               type="text"
               value={tempCampaignName}
               onChange={(e) => setTempCampaignName(e.target.value)}
-              className="w-full text-[16px] text-[#111111] outline-none"
+              className="w-full text-[16px] text-neutral-800 outline-none"
               placeholder="캠페인 이름을 입력하세요"
             />
           </div>

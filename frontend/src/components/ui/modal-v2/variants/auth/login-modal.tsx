@@ -121,7 +121,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="space-y-4">
             <div>
-              <Label htmlFor="email" className="mb-2 block text-base font-semibold text-[#111111]">
+              <Label htmlFor="email" className="mb-2 block text-base font-semibold text-neutral-800">
                 아이디(이메일)
               </Label>
               <Input
@@ -129,21 +129,21 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
                 type="email"
                 placeholder="아이디(이메일) 입력"
                 {...register('email')}
-                className={`h-14 rounded-lg px-4 text-base placeholder:text-[#999999] ${
+                className={`h-14 rounded-lg px-4 text-base placeholder:text-neutral-400 ${
                   errors.email
-                    ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
-                    : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                    ? 'border-error focus:border-error focus:ring-[#dc0000]'
+                    : 'border-neutral-200 focus:border-neutral-800 focus:ring-[#111111]'
                 }`}
               />
               {errors.email && (
-                <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.email.message}</p>
+                <p className="mt-2 px-1 text-[13px] text-error">{errors.email.message}</p>
               )}
             </div>
 
             <div>
               <Label
                 htmlFor="password"
-                className="mb-2 block text-base font-semibold text-[#111111]"
+                className="mb-2 block text-base font-semibold text-neutral-800"
               >
                 비밀번호
               </Label>
@@ -153,23 +153,23 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
                   type={showPassword ? 'text' : 'password'}
                   placeholder="비밀번호 입력"
                   {...register('password')}
-                  className={`h-14 rounded-lg px-4 pr-12 text-base placeholder:text-[#999999] ${
+                  className={`h-14 rounded-lg px-4 pr-12 text-base placeholder:text-neutral-400 ${
                     errors.password
-                      ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
-                      : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                      ? 'border-error focus:border-error focus:ring-[#dc0000]'
+                      : 'border-neutral-200 focus:border-neutral-800 focus:ring-[#111111]'
                   }`}
                 />
                 {password && password.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute top-[28px] right-4 -translate-y-1/2 text-[#999999] hover:text-[#555555]"
+                    className="absolute top-[28px] right-4 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
                 )}
                 {errors.password && (
-                  <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.password.message}</p>
+                  <p className="mt-2 px-1 text-[13px] text-error">{errors.password.message}</p>
                 )}
               </div>
             </div>
@@ -179,23 +179,23 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
                 <Checkbox
                   id="remember"
                   onCheckedChange={(checked) => setValue('rememberMe', checked as boolean)}
-                  className="h-5 w-5 rounded border-[#e5e5ec] data-[state=checked]:border-[#111111] data-[state=checked]:bg-[#111111]"
+                  className="h-5 w-5 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
                 />
                 <label
                   htmlFor="remember"
-                  className="cursor-pointer text-sm font-normal text-[#555555]"
+                  className="cursor-pointer text-sm font-normal text-neutral-600"
                 >
                   자동로그인
                 </label>
               </div>
-              <Link href="#" className="text-sm text-[#555555] underline underline-offset-2">
+              <Link href="#" className="text-sm text-neutral-600 underline underline-offset-2">
                 비밀번호 재설정
               </Link>
             </div>
           </div>
 
           {serverError && (
-            <div className="rounded border border-[#dc0000] bg-red-50 px-4 py-3 text-sm text-[#dc0000]">
+            <div className="rounded border border-error bg-red-50 px-4 py-3 text-sm text-error">
               {serverError}
             </div>
           )}
@@ -206,8 +206,8 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
               disabled={!isValid || isSubmitting}
               className={`h-12 w-full rounded-lg text-[16px] font-semibold transition-colors ${
                 isValid && !isSubmitting
-                  ? 'bg-[#6040B0] text-white hover:bg-[#5030A0] active:bg-[#4020A0]'
-                  : 'cursor-not-allowed bg-[#f1f1f5] text-[#999999]'
+                  ? 'bg-brand-primary text-white hover:bg-brand-primary-dark active:bg-brand-primary-dark'
+                  : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
               }`}
             >
               {isSubmitting ? '로그인 중...' : '로그인'}
@@ -216,7 +216,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
               type="button"
               variant="outline"
               onClick={onSwitchToSignup}
-              className="h-12 w-full rounded-lg border-[#111111] text-[16px] font-semibold text-[#111111] hover:bg-[#6040B0] hover:text-white"
+              className="h-12 w-full rounded-lg border-neutral-800 text-[16px] font-semibold text-neutral-800 hover:bg-brand-primary hover:text-white"
             >
               회원가입
             </Button>
@@ -224,10 +224,10 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-[#f1f1f5]" />
+              <span className="w-full border-t border-neutral-100" />
             </div>
             <div className="relative flex justify-center">
-              <span className="bg-white px-2.5 text-[13px] text-[#999999]">간편 로그인</span>
+              <span className="bg-white px-2.5 text-[13px] text-neutral-400">간편 로그인</span>
             </div>
           </div>
 

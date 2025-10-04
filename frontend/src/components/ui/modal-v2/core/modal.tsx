@@ -138,7 +138,7 @@ const ModalRoot = forwardRef<HTMLDivElement, ModalProps>(
                 {showOverlay && (
                   <Dialog.Overlay asChild forceMount>
                     <motion.div
-                      className={cn('fixed inset-0 z-50 bg-[#111111]/60', overlayClassName)}
+                      className={cn('fixed inset-0 z-50 bg-neutral-800/60', overlayClassName)}
                       initial="hidden"
                       animate="visible"
                       exit="hidden"
@@ -236,7 +236,7 @@ export const ModalHeader = ({
         <button
           type="button"
           onClick={onBack || onClose}
-          className="absolute top-1/2 left-6 -translate-y-1/2 rounded-full p-1 transition-colors hover:bg-[#F7F7FB]"
+          className="absolute top-1/2 left-6 -translate-y-1/2 rounded-full p-1 transition-colors hover:bg-neutral-50"
           aria-label="뒤로가기"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -252,7 +252,7 @@ export const ModalHeader = ({
       )}
 
       <Dialog.Title asChild>
-        <h2 className="text-2xl font-semibold text-[#111111]">{children}</h2>
+        <h2 className="text-2xl font-semibold text-neutral-800">{children}</h2>
       </Dialog.Title>
 
       {showCloseButton && (
@@ -260,12 +260,12 @@ export const ModalHeader = ({
           <button
             type="button"
             className={cn(
-              'absolute top-5 right-6 rounded-full p-1 transition-colors hover:bg-[#F7F7FB]',
+              'absolute top-5 right-6 rounded-full p-1 transition-colors hover:bg-neutral-50',
               closeButtonClassName
             )}
             aria-label="닫기"
           >
-            <X className="h-6 w-6 text-[#111111]" />
+            <X className="h-6 w-6 text-neutral-800" />
           </button>
         </Dialog.Close>
       )}

@@ -31,7 +31,7 @@ export function LoadingState({
   if (variant === 'minimal') {
     return (
       <div className={`flex items-center justify-center p-4 ${className}`}>
-        <Loader2 className={`${sizeClasses[size]} animate-spin text-[#6040B0]`} />
+        <Loader2 className={`${sizeClasses[size]} animate-spin text-brand-primary`} />
       </div>
     )
   }
@@ -40,7 +40,7 @@ export function LoadingState({
     return (
       <div className={`${containerClasses} flex items-center justify-center ${className}`}>
         <div className="text-center">
-          <div className={`animate-spin rounded-full ${sizeClasses[size]} border-b-2 border-[#6040B0] mx-auto mb-4`}></div>
+          <div className={`animate-spin rounded-full ${sizeClasses[size]} border-b-2 border-brand-primary mx-auto mb-4`}></div>
           {message && (
             <p className="text-gray-600 text-sm">{message}</p>
           )}
@@ -54,7 +54,7 @@ export function LoadingState({
       <div className="text-center">
         <div className="relative inline-flex">
           <div className={`${sizeClasses[size]} rounded-full border-4 border-gray-200`}></div>
-          <div className={`${sizeClasses[size]} rounded-full border-4 border-[#6040B0] border-t-transparent animate-spin absolute top-0 left-0`}></div>
+          <div className={`${sizeClasses[size]} rounded-full border-4 border-brand-primary border-t-transparent animate-spin absolute top-0 left-0`}></div>
         </div>
         {message && (
           <p className="mt-4 text-gray-600 text-sm">{message}</p>

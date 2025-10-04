@@ -30,7 +30,7 @@ export default function MediaSearchPage() {
       <main className="max-w-full mx-auto py-8 sm:py-12 lg:py-16">
         {/* Page Title */}
         <div className="mb-6 sm:mb-8 lg:mb-10">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#111111]">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-800">
             매체 유형
           </h1>
         </div>
@@ -53,7 +53,7 @@ export default function MediaSearchPage() {
                   showActions={false}
                   showName={false}
                 />
-                <h3 className="mt-6 text-2xl font-normal text-[#111111] text-left leading-tight">
+                <h3 className="mt-6 text-2xl font-normal text-neutral-800 text-left leading-tight">
                   {media.title}
                 </h3>
               </Link>

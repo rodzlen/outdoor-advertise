@@ -88,7 +88,7 @@ export function MediaCard({
         <button
           ref={deleteButtonRef}
           onClick={handleDelete}
-          className="absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#111111] text-white transition-colors hover:bg-gray-800"
+          className="absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-neutral-800 text-white transition-colors hover:bg-gray-800"
           aria-label={`${media.name} 삭제`}
           disabled={!canDelete}
         >
@@ -139,16 +139,16 @@ export function MediaCard({
 
       {/* 정보 영역 */}
       <div className="p-4">
-        <h3 className="mb-1 line-clamp-1 text-[16px] font-semibold text-[#111111]">{media.name}</h3>
-        <p className="mb-3 line-clamp-1 text-[14px] text-[#767676]">
+        <h3 className="mb-1 line-clamp-1 text-[16px] font-semibold text-neutral-800">{media.name}</h3>
+        <p className="mb-3 line-clamp-1 text-[14px] text-neutral-500">
           {typeof media.location === 'string' ? media.location : media.location.address}
         </p>
 
         {/* 가격 정보 */}
         {showPrice && (
           <div className="mb-3 flex items-baseline gap-1">
-            <span className="text-[20px] font-bold text-[#111111]">{formatKoreanValue(media.price)}원</span>
-            <span className="text-[12px] text-[#767676]">/ 4주</span>
+            <span className="text-[20px] font-bold text-neutral-800">{formatKoreanValue(media.price)}원</span>
+            <span className="text-[12px] text-neutral-500">/ 4주</span>
           </div>
         )}
 
@@ -156,11 +156,11 @@ export function MediaCard({
         {showQuantity && (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="text-[14px] text-[#555555]">수량</span>
+              <span className="text-[14px] text-neutral-600">수량</span>
               <div className="flex items-center gap-0">
                 <button
                   onClick={() => handleQuantityChange(-1)}
-                  className="flex h-8 w-8 items-center justify-center rounded-l-lg border border-r-0 border-[#E5E5EC] text-[#999999] transition-colors hover:bg-gray-100"
+                  className="flex h-8 w-8 items-center justify-center rounded-l-lg border border-r-0 border-neutral-200 text-neutral-400 transition-colors hover:bg-gray-100"
                   aria-label="수량 감소"
                   disabled={localQuantity <= 1 || isEditMode}
                 >
@@ -173,12 +173,12 @@ export function MediaCard({
                     />
                   </svg>
                 </button>
-                <div className="flex h-8 w-12 items-center justify-center border-t border-b border-[#E5E5EC] text-[14px] font-medium text-[#111111]">
+                <div className="flex h-8 w-12 items-center justify-center border-t border-b border-neutral-200 text-[14px] font-medium text-neutral-800">
                   {localQuantity}
                 </div>
                 <button
                   onClick={() => handleQuantityChange(1)}
-                  className="flex h-8 w-8 items-center justify-center rounded-r-lg border border-l-0 border-[#E5E5EC] text-[#999999] transition-colors hover:bg-gray-100"
+                  className="flex h-8 w-8 items-center justify-center rounded-r-lg border border-l-0 border-neutral-200 text-neutral-400 transition-colors hover:bg-gray-100"
                   aria-label="수량 증가"
                   disabled={isEditMode}
                 >
@@ -193,7 +193,7 @@ export function MediaCard({
                 </button>
               </div>
             </div>
-            <span className="text-[14px] font-semibold text-[#111111]">
+            <span className="text-[14px] font-semibold text-neutral-800">
               {formatKoreanValue(totalPrice)}원
             </span>
           </div>
@@ -203,7 +203,7 @@ export function MediaCard({
         {onSelect && !isEditMode && (
           <button
             onClick={() => onSelect(media.id)}
-            className="mt-3 w-full rounded-lg bg-[#F7F7FB] py-2 text-[14px] font-medium text-[#111111] transition-colors hover:bg-[#E5E5EC]"
+            className="mt-3 w-full rounded-lg bg-neutral-50 py-2 text-[14px] font-medium text-neutral-800 transition-colors hover:bg-neutral-200"
           >
             선택하기
           </button>

@@ -65,8 +65,8 @@ export function WizardNavigation({
             disabled={isSubmitting}
             className={`px-5 py-3.5 rounded-[100px] text-[14px] font-normal transition-all duration-200 tracking-[-0.35px] min-w-[121px] ${
               isSubmitting
-                ? 'bg-white text-[#999999] border border-[#f1f1f5] cursor-not-allowed'
-                : 'bg-white text-[#555555] border border-[#f1f1f5] hover:border-[#e5e5ec]'
+                ? 'bg-white text-neutral-400 border border-neutral-100 cursor-not-allowed'
+                : 'bg-white text-neutral-600 border border-neutral-100 hover:border-neutral-200'
             }`}
           >
             이전
@@ -83,8 +83,8 @@ export function WizardNavigation({
               (!isCurrentStepCompleted && !isLastStep) ||
               (isLastStep && !allStepsCompleted) ||
               isSubmitting
-                ? 'bg-[#e5e5ec] text-[#999999] cursor-not-allowed'
-                : 'bg-[#111111] text-white hover:bg-gray-800'
+                ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
+                : 'bg-neutral-800 text-white hover:bg-gray-800'
             }`}
           >
             {isSubmitting ? (

@@ -120,10 +120,10 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
           }}
         >
           <div className="flex flex-col h-10 sm:h-11 md:h-12 justify-center mb-1.5 sm:mb-0">
-            <div className="text-sm sm:text-base md:text-lg font-semibold text-[#222222] leading-tight tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.45px]">
+            <div className="text-sm sm:text-base md:text-lg font-semibold text-neutral-700 leading-tight tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.45px]">
               {formatTotalAmount(totalAmount)}
             </div>
-            <div className="text-[10px] sm:text-[11px] md:text-xs font-light text-[#767676] leading-tight tracking-[-0.2px] sm:tracking-[-0.3px]">
+            <div className="text-[10px] sm:text-[11px] md:text-xs font-light text-neutral-500 leading-tight tracking-[-0.2px] sm:tracking-[-0.3px]">
               부가세 별도
             </div>
           </div>
@@ -133,8 +133,8 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
             disabled={isSubmitting || report.status !== 'planning' || isEditMode}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 md:py-2.5 lg:py-3 h-8 sm:h-10 md:h-11 lg:h-12 rounded-full font-semibold text-xs sm:text-sm md:text-[15px] lg:text-base tracking-tight sm:tracking-[-0.2px] md:tracking-[-0.3px] lg:tracking-[-0.4px] leading-snug w-full sm:w-[180px] md:w-[200px] lg:w-[212px] transition-colors ${
               report.status === 'planning' && !isEditMode
-                ? 'bg-[#6040B0] text-white hover:bg-[#4F3599]'
-                : 'bg-[#F1F1F5] text-[#999999] cursor-not-allowed'
+                ? 'bg-brand-primary text-white hover:bg-brand-primary-light'
+                : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'
             } disabled:opacity-50`}
           >
             {isSubmitting ? '처리 중...' :

@@ -30,7 +30,7 @@ export function CampaignSuccessModal({
 
       <Modal.Body className="px-10 py-6">
         <div className="text-center">
-          <p className="text-[16px] font-semibold text-[#222222] leading-[24px]">
+          <p className="text-[16px] font-semibold text-neutral-700 leading-[24px]">
             {isNewCampaign
               ? '새 캠페인이 생성되었습니다.'
               : '캠페인에 매체가 추가되었습니다.'}
@@ -44,13 +44,13 @@ export function CampaignSuccessModal({
         <Button
           onClick={onClose}
           variant="ghost"
-          className="w-[120px] h-12 bg-[#F7F7FB] text-[#555555] text-[16px] font-medium rounded-full hover:bg-gray-200"
+          className="w-[120px] h-12 bg-neutral-50 text-neutral-600 text-[16px] font-medium rounded-full hover:bg-gray-200"
         >
           닫기
         </Button>
         <Button
           onClick={onConfirm}
-          className="w-[120px] h-12 bg-[#111111] text-white text-[16px] font-medium rounded-full hover:bg-black"
+          className="w-[120px] h-12 bg-neutral-800 text-white text-[16px] font-medium rounded-full hover:bg-black"
         >
           바로가기
         </Button>

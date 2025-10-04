@@ -161,7 +161,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           {/* 회사명 */}
           <div>
-            <Label htmlFor="company" className="mb-2 block text-base font-semibold text-[#111111]">
+            <Label htmlFor="company" className="mb-2 block text-base font-semibold text-neutral-800">
               회사명
             </Label>
             <Input
@@ -169,20 +169,20 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               type="text"
               placeholder="회사명 입력"
               {...register('company')}
-              className={`h-14 rounded-lg px-4 text-base placeholder:text-[#999999] ${
+              className={`h-14 rounded-lg px-4 text-base placeholder:text-neutral-400 ${
                 errors.company
-                  ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
-                  : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                  ? 'border-error focus:border-error focus:ring-[#dc0000]'
+                  : 'border-neutral-200 focus:border-neutral-800 focus:ring-[#111111]'
               }`}
             />
             {errors.company && (
-              <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.company.message}</p>
+              <p className="mt-2 px-1 text-[13px] text-error">{errors.company.message}</p>
             )}
           </div>
 
           {/* 이름 */}
           <div>
-            <Label htmlFor="name" className="mb-2 block text-base font-semibold text-[#111111]">
+            <Label htmlFor="name" className="mb-2 block text-base font-semibold text-neutral-800">
               이름
             </Label>
             <Input
@@ -190,63 +190,63 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               type="text"
               placeholder="이름 입력"
               {...register('name')}
-              className={`h-14 rounded-lg px-4 text-base placeholder:text-[#999999] ${
+              className={`h-14 rounded-lg px-4 text-base placeholder:text-neutral-400 ${
                 errors.name
-                  ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
-                  : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                  ? 'border-error focus:border-error focus:ring-[#dc0000]'
+                  : 'border-neutral-200 focus:border-neutral-800 focus:ring-[#111111]'
               }`}
             />
             {errors.name && (
-              <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.name.message}</p>
+              <p className="mt-2 px-1 text-[13px] text-error">{errors.name.message}</p>
             )}
           </div>
 
           {/* 전화번호 */}
           <div>
-            <Label htmlFor="phone" className="mb-2 block text-base font-semibold text-[#111111]">
-              전화번호<span className="text-[#dc0000]">*</span>
+            <Label htmlFor="phone" className="mb-2 block text-base font-semibold text-neutral-800">
+              전화번호<span className="text-error">*</span>
             </Label>
             <Input
               id="phone"
               type="tel"
               placeholder="010-0000-0000"
               {...register('phone')}
-              className={`h-14 rounded-lg px-4 text-base placeholder:text-[#999999] ${
+              className={`h-14 rounded-lg px-4 text-base placeholder:text-neutral-400 ${
                 errors.phone
-                  ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
-                  : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                  ? 'border-error focus:border-error focus:ring-[#dc0000]'
+                  : 'border-neutral-200 focus:border-neutral-800 focus:ring-[#111111]'
               }`}
             />
             {errors.phone && (
-              <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.phone.message}</p>
+              <p className="mt-2 px-1 text-[13px] text-error">{errors.phone.message}</p>
             )}
           </div>
 
           {/* 아이디(이메일) */}
           <div>
-            <Label htmlFor="email" className="mb-2 block text-base font-semibold text-[#111111]">
-              아이디(이메일)<span className="text-[#dc0000]">*</span>
+            <Label htmlFor="email" className="mb-2 block text-base font-semibold text-neutral-800">
+              아이디(이메일)<span className="text-error">*</span>
             </Label>
             <Input
               id="email"
               type="email"
               placeholder="아이디(이메일) 입력"
               {...register('email')}
-              className={`h-14 rounded-lg px-4 text-base placeholder:text-[#999999] ${
+              className={`h-14 rounded-lg px-4 text-base placeholder:text-neutral-400 ${
                 errors.email
-                  ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
-                  : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                  ? 'border-error focus:border-error focus:ring-[#dc0000]'
+                  : 'border-neutral-200 focus:border-neutral-800 focus:ring-[#111111]'
               }`}
             />
             {errors.email && (
-              <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.email.message}</p>
+              <p className="mt-2 px-1 text-[13px] text-error">{errors.email.message}</p>
             )}
           </div>
 
           {/* 비밀번호 */}
           <div>
-            <Label htmlFor="password" className="mb-2 block text-base font-semibold text-[#111111]">
-              비밀번호<span className="text-[#dc0000]">*</span>
+            <Label htmlFor="password" className="mb-2 block text-base font-semibold text-neutral-800">
+              비밀번호<span className="text-error">*</span>
             </Label>
             <div className="relative space-y-2.5">
               <Input
@@ -254,23 +254,23 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 type={showPassword ? 'text' : 'password'}
                 placeholder="비밀번호 입력"
                 {...register('password')}
-                className={`h-14 rounded-lg px-4 pr-12 text-base placeholder:text-[#999999] ${
+                className={`h-14 rounded-lg px-4 pr-12 text-base placeholder:text-neutral-400 ${
                   errors.password
-                    ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
-                    : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                    ? 'border-error focus:border-error focus:ring-[#dc0000]'
+                    : 'border-neutral-200 focus:border-neutral-800 focus:ring-[#111111]'
                 }`}
               />
               {password && password.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute top-[28px] right-4 -translate-y-1/2 text-[#999999] hover:text-[#555555]"
+                  className="absolute top-[28px] right-4 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               )}
               {errors.password && (
-                <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.password.message}</p>
+                <p className="mt-2 px-1 text-[13px] text-error">{errors.password.message}</p>
               )}
             </div>
             <div className="relative mt-2.5">
@@ -279,17 +279,17 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 type={showConfirmPassword ? 'text' : 'password'}
                 placeholder="비밀번호 입력 확인"
                 {...register('confirmPassword')}
-                className={`h-14 rounded-lg px-4 pr-12 text-base placeholder:text-[#999999] ${
+                className={`h-14 rounded-lg px-4 pr-12 text-base placeholder:text-neutral-400 ${
                   errors.confirmPassword
-                    ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
-                    : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                    ? 'border-error focus:border-error focus:ring-[#dc0000]'
+                    : 'border-neutral-200 focus:border-neutral-800 focus:ring-[#111111]'
                 }`}
               />
               {confirmPassword && confirmPassword.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute top-[28px] right-4 -translate-y-1/2 text-[#999999] hover:text-[#555555]"
+                  className="absolute top-[28px] right-4 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -299,7 +299,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 </button>
               )}
               {errors.confirmPassword && (
-                <p className="mt-2 px-1 text-[13px] text-[#dc0000]">
+                <p className="mt-2 px-1 text-[13px] text-error">
                   {errors.confirmPassword.message}
                 </p>
               )}
@@ -313,11 +313,11 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 id="all-terms"
                 checked={allTerms.every(Boolean)}
                 onCheckedChange={handleAllTermsChange}
-                className="h-6 w-6 rounded border-[#e5e5ec] data-[state=checked]:border-[#111111] data-[state=checked]:bg-[#111111]"
+                className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
               <label
                 htmlFor="all-terms"
-                className="cursor-pointer text-base font-semibold text-[#111111]"
+                className="cursor-pointer text-base font-semibold text-neutral-800"
               >
                 약관 전체동의
               </label>
@@ -328,14 +328,14 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 id="terms"
                 checked={watch('termsOfService')}
                 onCheckedChange={(checked) => setValue('termsOfService', checked as boolean, { shouldValidate: true })}
-                className="h-6 w-6 rounded border-[#e5e5ec] data-[state=checked]:border-[#111111] data-[state=checked]:bg-[#111111]"
+                className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
-              <label htmlFor="terms" className="cursor-pointer text-[14px] text-[#111111]">
+              <label htmlFor="terms" className="cursor-pointer text-[14px] text-neutral-800">
                 이용약관 동의 (필수)
               </label>
             </div>
             {errors.termsOfService && (
-              <p className="ml-8 text-[12px] text-[#dc0000]">{errors.termsOfService.message}</p>
+              <p className="ml-8 text-[12px] text-error">{errors.termsOfService.message}</p>
             )}
 
             <div className="flex items-center space-x-2.5">
@@ -343,14 +343,14 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 id="privacy"
                 checked={watch('privacyPolicy')}
                 onCheckedChange={(checked) => setValue('privacyPolicy', checked as boolean, { shouldValidate: true })}
-                className="h-6 w-6 rounded border-[#e5e5ec] data-[state=checked]:border-[#111111] data-[state=checked]:bg-[#111111]"
+                className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
-              <label htmlFor="privacy" className="cursor-pointer text-[14px] text-[#111111]">
+              <label htmlFor="privacy" className="cursor-pointer text-[14px] text-neutral-800">
                 개인정보 수집 및 이용동의 (필수)
               </label>
             </div>
             {errors.privacyPolicy && (
-              <p className="ml-8 text-[12px] text-[#dc0000]">{errors.privacyPolicy.message}</p>
+              <p className="ml-8 text-[12px] text-error">{errors.privacyPolicy.message}</p>
             )}
 
             <div className="flex items-center space-x-2.5">
@@ -358,16 +358,16 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 id="marketing"
                 checked={watch('marketing')}
                 onCheckedChange={(checked) => setValue('marketing', checked as boolean, { shouldValidate: true })}
-                className="h-6 w-6 rounded border-[#e5e5ec] data-[state=checked]:border-[#111111] data-[state=checked]:bg-[#111111]"
+                className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
-              <label htmlFor="marketing" className="cursor-pointer text-[14px] text-[#111111]">
+              <label htmlFor="marketing" className="cursor-pointer text-[14px] text-neutral-800">
                 홍보 및 마케팅 정보 수신 동의 (선택)
               </label>
             </div>
           </div>
 
           {serverError && (
-            <div className="rounded border border-[#dc0000] bg-red-50 px-4 py-3 text-sm text-[#dc0000]">
+            <div className="rounded border border-error bg-red-50 px-4 py-3 text-sm text-error">
               {serverError}
             </div>
           )}
@@ -378,8 +378,8 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               disabled={!isValid || isSubmitting}
               className={`h-12 w-full rounded-lg text-[14px] font-semibold transition-colors ${
                 isValid && !isSubmitting
-                  ? 'bg-[#6040B0] text-white hover:bg-[#5030A0] active:bg-[#4020A0]'
-                  : 'cursor-not-allowed bg-[#f1f1f5] text-[#999999]'
+                  ? 'bg-brand-primary text-white hover:bg-brand-primary-dark active:bg-brand-primary-dark'
+                  : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
               }`}
             >
               {isSubmitting ? '가입 중...' : '가입하기'}
@@ -388,7 +388,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               type="button"
               variant="outline"
               onClick={onSwitchToLogin}
-              className="h-12 w-full rounded-lg border-[#111111] text-[16px] font-semibold text-[#111111] transition-colors hover:border-[#6040B0] hover:bg-[#6040B0] hover:text-white"
+              className="h-12 w-full rounded-lg border-neutral-800 text-[16px] font-semibold text-neutral-800 transition-colors hover:border-brand-primary hover:bg-brand-primary hover:text-white"
             >
               로그인으로 돌아가기
             </Button>

@@ -177,7 +177,7 @@ export default function MediaBookmarkClient() {
                     className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
                     title="관심 매체에서 제거"
                   >
-                    <Bookmark className="w-5 h-5 fill-[#6040B0] text-[#6040B0]" />
+                    <Bookmark className="w-5 h-5 fill-[#6040B0] text-brand-primary" />
                   </button>
                 )}
               />
