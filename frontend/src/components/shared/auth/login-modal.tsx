@@ -16,6 +16,28 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Eye, EyeOff } from 'lucide-react'
+import {
+  Kakao,
+  Naver,
+  Google,
+  GOOGLE_AUTH_SCOPE,
+  useOauthPopupListener,
+} from '@toktokhan-dev/react-web'
+import { ENV } from '@/configs/env'
+
+const kakao = new Kakao(ENV.KAKAO_CLIENT_ID)
+const naver = new Naver(ENV.NAVER_CLIENT_ID)
+const google = new Google(ENV.GOOGLE_CLIENT_ID)
+
+interface OauthCallbackState {
+  returnUrl: string
+  type: 'kakao' | 'naver' | 'google'
+}
+
+export interface OauthCallback {
+  code: string
+  state: OauthCallbackState
+}
 
 // Zod 스키마 정의
 const loginSchema = z.object({
@@ -61,6 +83,68 @@ export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSucces
   })
 
   const password = watch('password')
+
+  // 소셜 로그인 팝업 리스너
+  useOauthPopupListener<OauthCallbackState>({
+    onSuccess: async (res) => {
+      console.log('소셜 로그인 성공:', res)
+
+      if (!res?.code || !res?.state) {
+        setServerError('소셜 로그인 데이터가 올바르지 않습니다.')
+        return
+      }
+
+      const { code, state } = res
+      const socialType = state.type
+
+      try {
+        // TODO: 백엔드 API 호출하여 토큰 저장
+        // const response = await fetch('/api/auth/social', {
+        //   method: 'POST',
+        //   headers: { 'Content-Type': 'application/json' },
+        //   body: JSON.stringify({
+        //     code,
+        //     type: socialType,
+        //   }),
+        // })
+        // const data = await response.json()
+
+        // 임시: localStorage에 저장
+        localStorage.setItem('isAuthenticated', 'true')
+        localStorage.setItem('socialLoginType', socialType)
+
+        if (onSuccess) {
+          onSuccess()
+        } else {
+          window.location.reload()
+        }
+      } catch (error) {
+        console.error('소셜 로그인 처리 오류:', error)
+        setServerError('소셜 로그인 처리 중 오류가 발생했습니다.')
+      }
+    },
+    onFail: () => {
+      console.error('소셜 로그인 실패')
+      setServerError('소셜 로그인에 실패했습니다.')
+    },
+  })
+
+  // 소셜 로그인 핸들러
+  const handleSocialLogin = (type: 'kakao' | 'naver' | 'google') => {
+    const providers = { kakao, naver, google }
+    const provider = providers[type]
+
+    provider.loginToPopup({
+      redirect_uri: `${window.origin}/social/callback`,
+      ...(type === 'google' && {
+        scope: [GOOGLE_AUTH_SCOPE.email, GOOGLE_AUTH_SCOPE.profile],
+      }),
+      state: {
+        returnUrl: window.location.pathname,
+        type,
+      },
+    })
+  }
 
   const onSubmit = async (data: LoginFormData) => {
     setIsSubmitting(true)
@@ -242,13 +326,25 @@ export default function LoginModal({ isOpen, onClose, onSwitchToSignup, onSucces
             </div>
 
             <div className="flex justify-center gap-5">
-              <button type="button" className="relative w-12 h-12 rounded-full overflow-hidden hover:opacity-80 transition-opacity">
+              <button
+                type="button"
+                onClick={() => handleSocialLogin('kakao')}
+                className="relative w-12 h-12 rounded-full overflow-hidden hover:opacity-80 transition-opacity"
+              >
                 <Image src="/image/kakaotalk-login.svg" alt="카카오 로그인" fill className="object-cover" />
               </button>
-              <button type="button" className="relative w-12 h-12 rounded-full overflow-hidden hover:opacity-80 transition-opacity">
+              <button
+                type="button"
+                onClick={() => handleSocialLogin('google')}
+                className="relative w-12 h-12 rounded-full overflow-hidden hover:opacity-80 transition-opacity"
+              >
                 <Image src="/image/google-login.svg" alt="구글 로그인" fill className="object-cover" />
               </button>
-              <button type="button" className="relative w-12 h-12 rounded-full overflow-hidden hover:opacity-80 transition-opacity">
+              <button
+                type="button"
+                onClick={() => handleSocialLogin('naver')}
+                className="relative w-12 h-12 rounded-full overflow-hidden hover:opacity-80 transition-opacity"
+              >
                 <Image src="/image/naver-login.svg" alt="네이버 로그인" fill className="object-cover" />
               </button>
             </div>

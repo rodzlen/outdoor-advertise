@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { SocialButton } from '@/domains/auth/components/social-button'
 
 const loginSchema = z.object({
   email: z.string().email('올바른 이메일 형식을 입력해주세요'),
@@ -164,6 +165,23 @@ export default function AdminLoginPage() {
               )}
             </button>
           </form>
+
+          {/* Social Login */}
+          <div className="mt-6">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-300"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">또는 소셜 로그인</span>
+              </div>
+            </div>
+            <div className="mt-6">
+              <Suspense fallback={<div className="text-center text-sm text-gray-500">로딩 중...</div>}>
+                <SocialButton />
+              </Suspense>
+            </div>
+          </div>
 
           {/* Demo Notice */}
           <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">

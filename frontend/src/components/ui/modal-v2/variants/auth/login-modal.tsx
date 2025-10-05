@@ -12,6 +12,28 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Eye, EyeOff } from 'lucide-react'
+import {
+  Kakao,
+  Naver,
+  Google,
+  GOOGLE_AUTH_SCOPE,
+  useOauthPopupListener,
+} from '@toktokhan-dev/react-web'
+import { ENV } from '@/configs/env'
+
+const kakao = new Kakao(ENV.KAKAO_CLIENT_ID)
+const naver = new Naver(ENV.NAVER_CLIENT_ID)
+const google = new Google(ENV.GOOGLE_CLIENT_ID)
+
+interface OauthCallbackState {
+  returnUrl: string
+  type: 'kakao' | 'naver' | 'google'
+}
+
+export interface OauthCallback {
+  code: string
+  state: OauthCallbackState
+}
 
 // Zod 스키마 정의
 const loginSchema = z.object({
@@ -54,6 +76,57 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
   })
 
   const password = watch('password')
+
+  // 소셜 로그인 팝업 리스너
+  useOauthPopupListener<OauthCallbackState>({
+    onSuccess: async (res) => {
+      console.log('소셜 로그인 성공:', res)
+
+      if (!res?.code || !res?.state) {
+        setServerError('소셜 로그인 데이터가 올바르지 않습니다.')
+        return
+      }
+
+      const { code, state } = res
+      const socialType = state.type
+
+      try {
+        // TODO: 백엔드 API 호출하여 토큰 저장
+        localStorage.setItem('isAuthenticated', 'true')
+        localStorage.setItem('socialLoginType', socialType)
+
+        if (onSuccess) {
+          onSuccess()
+        } else {
+          window.location.reload()
+        }
+      } catch (error) {
+        console.error('소셜 로그인 처리 오류:', error)
+        setServerError('소셜 로그인 처리 중 오류가 발생했습니다.')
+      }
+    },
+    onFail: () => {
+      console.error('소셜 로그인 실패')
+      setServerError('소셜 로그인에 실패했습니다.')
+    },
+  })
+
+  // 소셜 로그인 핸들러
+  const handleSocialLogin = (type: 'kakao' | 'naver' | 'google') => {
+    const providers = { kakao, naver, google }
+    const provider = providers[type]
+
+    provider.loginToPopup({
+      redirect_uri: `${window.origin}/social/callback`,
+      ...(type === 'google' && {
+        scope: [GOOGLE_AUTH_SCOPE.email, GOOGLE_AUTH_SCOPE.profile],
+      }),
+      state: {
+        returnUrl: window.location.pathname,
+        type,
+      },
+    })
+  }
 
   const onSubmit = async (data: LoginFormData) => {
     setIsSubmitting(true)
@@ -121,7 +194,10 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="space-y-4">
             <div>
-              <Label htmlFor="email" className="mb-2 block text-base font-semibold text-neutral-800">
+              <Label
+                htmlFor="email"
+                className="mb-2 block text-base font-semibold text-neutral-800"
+              >
                 아이디(이메일)
               </Label>
               <Input
@@ -136,7 +212,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
                 }`}
               />
               {errors.email && (
-                <p className="mt-2 px-1 text-[13px] text-error">{errors.email.message}</p>
+                <p className="text-error mt-2 px-1 text-[13px]">{errors.email.message}</p>
               )}
             </div>
 
@@ -169,7 +245,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
                   </button>
                 )}
                 {errors.password && (
-                  <p className="mt-2 px-1 text-[13px] text-error">{errors.password.message}</p>
+                  <p className="text-error mt-2 px-1 text-[13px]">{errors.password.message}</p>
                 )}
               </div>
             </div>
@@ -195,7 +271,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
           </div>
 
           {serverError && (
-            <div className="rounded border border-error bg-red-50 px-4 py-3 text-sm text-error">
+            <div className="border-error text-error rounded border bg-red-50 px-4 py-3 text-sm">
               {serverError}
             </div>
           )}
@@ -206,7 +282,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
               disabled={!isValid || isSubmitting}
               className={`h-12 w-full rounded-lg text-[16px] font-semibold transition-colors ${
                 isValid && !isSubmitting
-                  ? 'bg-brand-primary text-white hover:bg-brand-primary-dark active:bg-brand-primary-dark'
+                  ? 'bg-brand-primary hover:bg-brand-primary-dark active:bg-brand-primary-dark text-white'
                   : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
               }`}
             >
@@ -216,7 +292,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
               type="button"
               variant="outline"
               onClick={onSwitchToSignup}
-              className="h-12 w-full rounded-lg border-neutral-800 text-[16px] font-semibold text-neutral-800 hover:bg-brand-primary hover:text-white"
+              className="hover:bg-brand-primary h-12 w-full rounded-lg border-neutral-800 text-[16px] font-semibold text-neutral-800 hover:text-white"
             >
               회원가입
             </Button>
@@ -234,6 +310,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
           <div className="!mt-10 flex justify-center gap-5">
             <button
               type="button"
+              onClick={() => handleSocialLogin('kakao')}
               className="relative h-12 w-12 overflow-hidden rounded-full transition-opacity hover:opacity-80"
             >
               <Image
@@ -245,6 +322,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
             </button>
             <button
               type="button"
+              onClick={() => handleSocialLogin('google')}
               className="relative h-12 w-12 overflow-hidden rounded-full transition-opacity hover:opacity-80"
             >
               <Image
@@ -256,6 +334,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
             </button>
             <button
               type="button"
+              onClick={() => handleSocialLogin('naver')}
               className="relative h-12 w-12 overflow-hidden rounded-full transition-opacity hover:opacity-80"
             >
               <Image
