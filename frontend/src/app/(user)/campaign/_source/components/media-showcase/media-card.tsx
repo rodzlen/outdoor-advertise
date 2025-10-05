@@ -76,12 +76,9 @@ export function MediaCard({
       data-media-card
       data-media-id={media.id}
       data-deleting={isDeleting}
-      className={`relative overflow-hidden rounded-2xl bg-white transition-all duration-300 ${
+      className={`relative overflow-hidden rounded-card bg-white shadow-elevation-2 transition-all duration-normal ${
         isDeleting ? 'scale-95 opacity-0' : ''
       } ${className}`}
-      style={{
-        boxShadow: '0px 2px 8px 0px rgba(0,0,0,0.08)',
-      }}
     >
       {/* 수정 모드 삭제 버튼 */}
       {isEditMode && showActions && (

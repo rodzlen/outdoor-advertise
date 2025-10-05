@@ -9,6 +9,7 @@
 ---
 
 ## 📋 목차
+
 1. [현황 분석](#현황-분석)
 2. [확장 항목 정의](#확장-항목-정의)
 3. [우선순위 및 로드맵](#우선순위-및-로드맵)
@@ -24,10 +25,12 @@
 ## 🔍 현황 분석
 
 ### 전반적 상황
+
 ✅ **완료**: 색상 시스템 (Color System)
 🔲 **미완료**: Typography, Shadow, Border Radius, Transition, Z-index, Icon Size
 
 ### 사용 현황 통계
+
 ```
 Typography (font-size, line-height, tracking): 84개 파일, 319건
 Shadow & Border Radius: 75개 파일, 233건
@@ -36,6 +39,7 @@ Shadow & Border Radius: 75개 파일, 233건
 ### 문제점 식별
 
 #### 1. Typography 문제
+
 ```tsx
 // ❌ 현재: 하드코딩된 픽셀값 + letter-spacing
 <h1 className="text-[32px] tracking-[-0.8px]">제목</h1>
@@ -53,6 +57,7 @@ Shadow & Border Radius: 75개 파일, 233건
 ```
 
 #### 2. Shadow 문제
+
 ```tsx
 // ❌ 현재: 인라인 스타일
 <div style={{ boxShadow: '0px 2px 8px 0px rgba(0,0,0,0.08)' }}>
@@ -64,6 +69,7 @@ Shadow & Border Radius: 75개 파일, 233건
 ```
 
 #### 3. Border Radius 문제
+
 ```tsx
 // ❌ 현재: 컴포넌트별로 다른 값
 <div className="rounded-xl">   // 카드
@@ -77,6 +83,7 @@ Shadow & Border Radius: 75개 파일, 233건
 ```
 
 #### 4. Transition 문제
+
 ```tsx
 // ❌ 현재: 개별 설정
 <div className="transition-colors duration-300">
@@ -88,6 +95,7 @@ Shadow & Border Radius: 75개 파일, 233건
 ```
 
 #### 5. Spacing (padding/margin) 문제
+
 ```tsx
 // ❌ 현재: 반복되는 패턴이지만 표준화 안됨
 <button className="px-3 sm:px-4 py-1.5 sm:py-2.5">
@@ -100,6 +108,7 @@ Shadow & Border Radius: 75개 파일, 233건
 ```
 
 #### 6. Focus Ring 문제
+
 ```tsx
 // ❌ 현재: 하드코딩된 focus 스타일
 focus-visible:ring-2 focus-visible:ring-[#111111]/20
@@ -117,11 +126,13 @@ focus:ring-2 focus:ring-[#6040B0]
 ### 1. Typography System ⭐⭐⭐ (최우선)
 
 #### 목표
+
 - 일관된 타이포그래피 스케일 적용
 - 반응형 타이포그래피 간소화
 - 가독성 향상 (line-height, letter-spacing 포함)
 
 #### 적용 범위
+
 ```typescript
 // tailwind.config.ts
 fontSize: {
@@ -157,6 +168,7 @@ fontSize: {
 ```
 
 #### 추가: Focus Ring System
+
 ```typescript
 // tailwind.config.ts - extend
 ringColor: {
@@ -174,6 +186,7 @@ ringWidth: {
 ```
 
 #### 예상 효과
+
 - 코드 가독성 향상
 - 반응형 타이포그래피 간소화
 - 일관된 텍스트 계층 구조
@@ -183,11 +196,13 @@ ringWidth: {
 ### 2. Shadow System ⭐⭐⭐ (최우선)
 
 #### 목표
+
 - 인라인 스타일 제거
 - 엘리베이션(깊이감) 일관성 확보
 - 다크모드 대응 용이성
 
 #### 적용 범위
+
 ```typescript
 // tailwind.config.ts
 boxShadow: {
@@ -211,6 +226,7 @@ boxShadow: {
 ```
 
 #### 예상 효과
+
 - 인라인 스타일 233건 → 0건
 - 디자인 일관성 대폭 향상
 - CSS-in-JS에서 Tailwind로 통일
@@ -220,10 +236,12 @@ boxShadow: {
 ### 3. Border Radius System ⭐⭐ (중요)
 
 #### 목표
+
 - 컴포넌트 타입별 일관된 border-radius
 - 의미론적 네이밍으로 목적 명확화
 
 #### 적용 범위
+
 ```typescript
 // tailwind.config.ts
 borderRadius: {
@@ -254,6 +272,7 @@ borderRadius: {
 ```
 
 #### 예상 효과
+
 - 컴포넌트 타입별 일관성 확보
 - 가독성 향상 (`rounded-button` vs `rounded-[100px]`)
 
@@ -262,10 +281,12 @@ borderRadius: {
 ### 4. Transition System ⭐⭐ (중요)
 
 #### 목표
+
 - 일관된 애니메이션 속도
 - 사용자 경험 향상
 
 #### 적용 범위
+
 ```typescript
 // tailwind.config.ts
 transitionDuration: {
@@ -290,10 +311,12 @@ transitionTimingFunction: {
 ### 5. Z-index System ⭐ (보통)
 
 #### 목표
+
 - 레이어링 명확화
 - z-index 충돌 방지
 
 #### 적용 범위
+
 ```typescript
 // tailwind.config.ts
 zIndex: {
@@ -318,10 +341,12 @@ zIndex: {
 ### 6. Icon Size System ⭐ (선택)
 
 #### 목표
+
 - SVG 아이콘 크기 일관성
 - 재사용 가능한 아이콘 컴포넌트
 
 #### 적용 범위
+
 ```typescript
 // globals.css (CSS 변수)
 :root {
@@ -359,55 +384,67 @@ height: {
 ## 🗓️ 우선순위 및 로드맵
 
 ### Phase 1: Typography System (2일) ⭐⭐⭐
+
 **목표**: 하드코딩된 폰트 사이즈 제거
 
 **작업 내용**:
+
 1. tailwind.config.ts에 fontSize 정의
 2. 자주 사용되는 컴포넌트부터 적용 (Button, Input, Card)
 3. 페이지별로 점진적 마이그레이션
 
 **측정 지표**:
+
 - `text-[XXpx]` 패턴 사용: 319건 → 0건
 - Typography 토큰 사용률: 100%
 
 ---
 
 ### Phase 2: Shadow System (1일) ⭐⭐⭐
+
 **목표**: 인라인 스타일 제거, 일관된 elevation
 
 **작업 내용**:
+
 1. tailwind.config.ts에 boxShadow 정의
 2. 인라인 스타일 검색 및 교체
 3. 컴포넌트별 적절한 elevation 레벨 적용
 
 **측정 지표**:
+
 - 인라인 boxShadow 스타일: 233건 → 0건
 - Shadow 토큰 사용률: 100%
 
 ---
 
 ### Phase 3: Border Radius & Transition (1일) ⭐⭐
+
 **목표**: 컴포넌트별 일관성 확보
 
 **작업 내용**:
+
 1. tailwind.config.ts에 borderRadius, transitionDuration 정의
 2. 컴포넌트 타입별 적절한 radius 적용
 3. transition 속도 통일
 
 **측정 지표**:
+
 - `rounded-[XXpx]` 패턴 감소
 - transition 속도 일관성 확보
 
 ---
 
 ### Phase 4: Z-index & Icon (0.5일) ⭐
+
 **목표**: 레이어링 및 아이콘 일관성
 
 **작업 내용**:
+
 1. zIndex 시스템 정의
 2. 아이콘 크기 표준화
 
 **측정 지표**:
+
 - z-index 충돌: 0건
 - 아이콘 크기 일관성: 100%
 
@@ -619,7 +656,7 @@ export default config
     --shadow-elevation-2: 0px 2px 8px 0px rgba(0, 0, 0, 0.08);
     --shadow-elevation-3: 0px 4px 12px 0px rgba(0, 0, 0, 0.12);
     --shadow-elevation-4: 0px 8px 24px 0px rgba(0, 0, 0, 0.16);
-    --shadow-elevation-5: 0px 16px 32px 0px rgba(0, 0, 0, 0.20);
+    --shadow-elevation-5: 0px 16px 32px 0px rgba(0, 0, 0, 0.2);
 
     /* ========================================
        Icon Sizes
@@ -641,6 +678,7 @@ export default config
 ### Button 컴포넌트 전체 마이그레이션 예시
 
 #### Before (현재 코드)
+
 ```tsx
 // src/components/ui/button.tsx
 import * as React from "react"
@@ -700,6 +738,7 @@ export { Button, buttonVariants }
 ```
 
 #### After (디자인 시스템 적용)
+
 ```tsx
 // src/components/ui/button.tsx
 import * as React from "react"
@@ -760,16 +799,17 @@ export { Button, buttonVariants }
 ```
 
 #### 변경 사항 요약
-| 항목 | Before | After |
-|------|--------|-------|
-| Font Size (default) | `text-[16px]` | `text-body-lg` (16px + line-height + tracking) |
-| Font Size (sm) | `text-[14px]` | `text-body-md` (14px + line-height + tracking) |
-| Font Size (lg) | `text-[18px]` | `text-heading-xs` (18px + line-height + tracking) |
-| Border Radius | `rounded-full` | `rounded-button` (9999px, 의미론적) |
-| Focus Ring | `ring-[#111111]/20` | `ring-focus-neutral` (토큰 사용) |
-| Transition Duration | 기본값 | `duration-fast` (150ms) |
-| Error Color | `bg-red-600` | `bg-error` (디자인 시스템 토큰) |
-| Primary Color | `bg-neutral-700` | `bg-brand-primary` (브랜드 토큰) |
+
+| 항목                | Before              | After                                             |
+| ------------------- | ------------------- | ------------------------------------------------- |
+| Font Size (default) | `text-[16px]`       | `text-body-lg` (16px + line-height + tracking)    |
+| Font Size (sm)      | `text-[14px]`       | `text-body-md` (14px + line-height + tracking)    |
+| Font Size (lg)      | `text-[18px]`       | `text-heading-xs` (18px + line-height + tracking) |
+| Border Radius       | `rounded-full`      | `rounded-button` (9999px, 의미론적)               |
+| Focus Ring          | `ring-[#111111]/20` | `ring-focus-neutral` (토큰 사용)                  |
+| Transition Duration | 기본값              | `duration-fast` (150ms)                           |
+| Error Color         | `bg-red-600`        | `bg-error` (디자인 시스템 토큰)                   |
+| Primary Color       | `bg-neutral-700`    | `bg-brand-primary` (브랜드 토큰)                  |
 
 ---
 
@@ -780,6 +820,7 @@ export { Button, buttonVariants }
 많은 공통 컴포넌트가 CVA를 사용하고 있습니다. CVA 기반 컴포넌트 마이그레이션 전략:
 
 #### 1. Base 클래스 마이그레이션
+
 ```tsx
 // ❌ Before
 const cardVariants = cva(
@@ -795,6 +836,7 @@ const cardVariants = cva(
 ```
 
 #### 2. Variant 내부 클래스 마이그레이션
+
 ```tsx
 // ❌ Before
 const alertVariants = cva(
@@ -824,6 +866,7 @@ const alertVariants = cva(
 ```
 
 #### 3. Size Variant 마이그레이션
+
 ```tsx
 // ❌ Before
 const inputVariants = cva(
@@ -992,70 +1035,7 @@ export function Heading({
 
 ## 🧪 테스트 및 검증
 
-### 1. 시각적 회귀 테스트 (Visual Regression Testing)
-
-#### Storybook + Chromatic 활용 (권장)
-
-```bash
-# 1. Storybook 설정 (이미 있다면 skip)
-npx storybook@latest init
-
-# 2. Button 스토리 작성
-# src/components/ui/button.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react'
-import { Button } from './button'
-
-const meta: Meta<typeof Button> = {
-  title: 'UI/Button',
-  component: Button,
-  parameters: {
-    layout: 'centered',
-  },
-}
-
-export default meta
-type Story = StoryObj<typeof Button>
-
-export const Default: Story = {
-  args: {
-    children: '버튼',
-  },
-}
-
-export const AllVariants: Story = {
-  render: () => (
-    <div className="flex flex-col gap-4">
-      <Button variant="default">Default</Button>
-      <Button variant="primary">Primary</Button>
-      <Button variant="destructive">Destructive</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="link">Link</Button>
-    </div>
-  ),
-}
-
-export const AllSizes: Story = {
-  render: () => (
-    <div className="flex items-center gap-4">
-      <Button size="sm">Small</Button>
-      <Button size="default">Default</Button>
-      <Button size="lg">Large</Button>
-    </div>
-  ),
-}
-```
-
-```bash
-# 3. 스토리북 실행 및 비교
-npm run storybook
-
-# 4. Chromatic으로 시각적 회귀 테스트 (선택)
-npx chromatic --project-token=<your-token>
-```
-
-### 2. 반응형 테스트
+### 1. 반응형 테스트
 
 #### Playwright를 활용한 자동화 테스트
 
@@ -1125,31 +1105,37 @@ test.describe('Button Accessibility', () => {
 
 ```markdown
 ## Typography 검증
+
 - [ ] 모든 폰트 크기가 디자인 시스템 토큰 사용
 - [ ] line-height 누락 없음
 - [ ] letter-spacing 일관성 확인
 - [ ] 반응형 Typography 올바르게 작동
 
 ## Shadow 검증
+
 - [ ] 인라인 boxShadow 스타일 0건
 - [ ] elevation 레벨이 컴포넌트에 맞게 적용됨
 - [ ] 호버 시 elevation 변화 확인
 
 ## Border Radius 검증
+
 - [ ] rounded-[XXpx] 패턴 0건
 - [ ] 컴포넌트별로 의미론적 클래스 사용 (rounded-button, rounded-card 등)
 
 ## Focus Ring 검증
+
 - [ ] 모든 인터랙티브 요소에 focus 스타일 적용
 - [ ] focus-visible:ring-focus 사용
 - [ ] 색상 하드코딩 없음
 
 ## 반응형 검증
+
 - [ ] 모바일 (375px): 텍스트 가독성 확인
 - [ ] 태블릿 (768px): 레이아웃 깨짐 없음
 - [ ] 데스크톱 (1280px+): 모든 요소 올바르게 표시
 
 ## 브라우저 호환성
+
 - [ ] Chrome: 정상 작동
 - [ ] Safari: 정상 작동
 - [ ] Firefox: 정상 작동
@@ -1161,6 +1147,7 @@ test.describe('Button Accessibility', () => {
 ## 🔄 마이그레이션 전략
 
 ### 우선순위 기준
+
 1. **재사용 빈도가 높은 컴포넌트** (Button, Input, Card 등)
 2. **하드코딩이 많은 파일** (media-card.tsx, campaign 관련 페이지)
 3. **사용자에게 가장 많이 노출되는 페이지** (홈, 미디어 리스트)
@@ -1170,6 +1157,7 @@ test.describe('Button Accessibility', () => {
 #### Phase 1: Typography (2일)
 
 **Day 1: 공통 컴포넌트 적용**
+
 ```bash
 # 1. Button 컴포넌트
 src/components/ui/button.tsx
@@ -1206,6 +1194,7 @@ src/components/ui/card.tsx
 ```
 
 **Day 2: 페이지별 적용**
+
 ```bash
 # 우선순위 파일 목록
 1. src/domains/media/components/media-card.tsx (18건)
@@ -1215,6 +1204,7 @@ src/components/ui/card.tsx
 ```
 
 **자동화 스크립트 (선택적)**
+
 ```bash
 # text-[16px] → text-body-lg 일괄 변경
 find src -name "*.tsx" -exec sed -i '' 's/text-\[16px\]/text-body-lg/g' {} +
@@ -1229,6 +1219,7 @@ find src -name "*.tsx" -exec sed -i '' 's/text-\[12px\]/text-caption-lg/g' {} +
 #### Phase 2: Shadow (1일)
 
 **검색 및 교체**
+
 ```bash
 # 1. 인라인 스타일 검색
 grep -r "boxShadow:" src/
@@ -1242,6 +1233,7 @@ className="shadow-elevation-2"
 ```
 
 **파일별 작업**
+
 ```bash
 1. src/app/(user)/campaign/_source/components/media-showcase/media-card.tsx
 2. src/domains/media/components/media-card.tsx
@@ -1253,6 +1245,7 @@ className="shadow-elevation-2"
 #### Phase 3: Border Radius & Transition (1일)
 
 **Border Radius**
+
 ```bash
 # Before
 <button className="rounded-[100px]">버튼</button>
@@ -1264,6 +1257,7 @@ className="shadow-elevation-2"
 ```
 
 **Transition**
+
 ```bash
 # Before
 <div className="transition-colors duration-300">
@@ -1277,6 +1271,7 @@ className="shadow-elevation-2"
 #### Phase 4: Z-index & Icon (0.5일)
 
 **Z-index**
+
 ```bash
 # Before
 <div className="z-10">드롭다운</div>
@@ -1286,6 +1281,7 @@ className="shadow-elevation-2"
 ```
 
 **Icon Size**
+
 ```bash
 # Before
 <svg width="14" height="14">
@@ -1299,6 +1295,7 @@ className="shadow-elevation-2"
 ## ✅ 체크리스트
 
 ### Phase 1: Typography System
+
 - [ ] tailwind.config.ts에 fontSize 정의 추가
 - [ ] Button 컴포넌트 적용
 - [ ] Input 컴포넌트 적용
@@ -1310,6 +1307,7 @@ className="shadow-elevation-2"
 - [ ] 반응형 타이포그래피 테스트 (모바일, 태블릿, 데스크톱)
 
 ### Phase 2: Shadow System
+
 - [ ] tailwind.config.ts에 boxShadow 정의 추가
 - [ ] 인라인 boxShadow 스타일 검색 (`grep -r "boxShadow:" src/`)
 - [ ] media-card.tsx 인라인 스타일 제거
@@ -1318,6 +1316,7 @@ className="shadow-elevation-2"
 - [ ] 다크모드 대응 테스트 (선택적)
 
 ### Phase 3: Border Radius & Transition
+
 - [ ] tailwind.config.ts에 borderRadius 정의 추가
 - [ ] tailwind.config.ts에 transitionDuration 정의 추가
 - [ ] Button: `rounded-button` 적용
@@ -1327,12 +1326,14 @@ className="shadow-elevation-2"
 - [ ] Transition 속도 통일 확인
 
 ### Phase 4: Z-index & Icon
+
 - [ ] tailwind.config.ts에 zIndex 정의 추가
 - [ ] tailwind.config.ts에 width/height (icon) 정의 추가
 - [ ] 드롭다운/모달 z-index 적용
 - [ ] SVG 아이콘 크기 통일
 
 ### 최종 검증
+
 - [ ] 빌드 에러 없음 확인
 - [ ] Lighthouse 성능 점수 변화 확인
 - [ ] 디자인 QA (디자이너 검토)
@@ -1344,6 +1345,7 @@ className="shadow-elevation-2"
 ## 📊 예상 결과
 
 ### Before (현재)
+
 ```tsx
 // ❌ Typography: 하드코딩 319건
 <h1 className="text-[32px]">제목</h1>
@@ -1361,6 +1363,7 @@ className="shadow-elevation-2"
 ```
 
 ### After (목표)
+
 ```tsx
 // ✅ Typography: 시맨틱 네이밍
 <h1 className="text-heading-xl">제목</h1>
@@ -1378,24 +1381,27 @@ className="shadow-elevation-2"
 ```
 
 ### 측정 지표
-| 항목 | Before | After | 개선율 |
-|------|--------|-------|--------|
-| Typography 하드코딩 | 319건 | 0건 | 100% |
-| 인라인 boxShadow | 233건 | 0건 | 100% |
-| Border Radius 일관성 | 낮음 | 높음 | - |
-| Transition 일관성 | 낮음 | 높음 | - |
-| 코드 가독성 | 낮음 | 높음 | - |
+
+| 항목                 | Before | After | 개선율 |
+| -------------------- | ------ | ----- | ------ |
+| Typography 하드코딩  | 319건  | 0건   | 100%   |
+| 인라인 boxShadow     | 233건  | 0건   | 100%   |
+| Border Radius 일관성 | 낮음   | 높음  | -      |
+| Transition 일관성    | 낮음   | 높음  | -      |
+| 코드 가독성          | 낮음   | 높음  | -      |
 
 ---
 
 ## 📚 참고 자료
 
 ### 디자인 시스템 예시
+
 - [Material Design - Typography](https://m3.material.io/styles/typography/overview)
 - [Apple Human Interface Guidelines - Typography](https://developer.apple.com/design/human-interface-guidelines/typography)
 - [Tailwind CSS - Typography Plugin](https://tailwindcss.com/docs/typography-plugin)
 
 ### 관련 문서
+
 - [색상 시스템 구축 계획](./design-system-implementation-plan.md)
 - [COLOR_SYSTEM.md](./COLOR_SYSTEM.md)
 

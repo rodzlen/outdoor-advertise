@@ -56,7 +56,7 @@ export function AIReportContent() {
       fetchMediaData()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [report])
+  }, [report, deletedMediaIds])
 
   const loadReport = async (id: string) => {
     try {

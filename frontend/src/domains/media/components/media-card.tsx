@@ -214,31 +214,30 @@ export function MediaCard({
       onClick={() => onClick?.(media.id)}
       role={onClick ? 'button' : undefined}
     >
-      {/* 삭제 버튼: 편집 모드 + 액션 표시 시 */}
-      {isEditMode && showActions && (
-        <button
-          ref={deleteButtonRef}
-          onClick={(e) => { e.stopPropagation(); handleDelete() }}
-          className={(variant === 'ai-report' || variant === 'campaign-detail')
-            ? 'absolute top-2 right-2 sm:top-3 sm:right-3 lg:top-4 lg:right-4 xl:top-5 xl:right-5 z-10 w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors duration-200'
-            : 'absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-neutral-800 text-white transition-colors hover:bg-gray-800'}
-          aria-label={ariaLabels.delete || `${media.name} 삭제`}
-          disabled={!canDelete}
-        >
-          {(variant === 'ai-report' || variant === 'campaign-detail') ? (
-            <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4" viewBox="0 0 16 16" fill="none">
-              <path d="M12 4L4 12M4 4L12 12" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          ) : (
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="white" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          )}
-        </button>
-      )}
-
       {/* 이미지 영역 */}
       <div className={classes.imageWrap} onClick={(e) => { e.stopPropagation(); onImageClick?.(media.id) }}>
+        {/* 삭제 버튼: 편집 모드 + 액션 표시 시 - 이미지 영역 내부로 이동 */}
+        {isEditMode && showActions && (
+          <button
+            ref={deleteButtonRef}
+            onClick={(e) => { e.stopPropagation(); handleDelete() }}
+            className={(variant === 'ai-report' || variant === 'campaign-detail')
+              ? 'absolute top-2 right-2 sm:top-3 sm:right-3 lg:top-4 lg:right-4 xl:top-5 xl:right-5 z-10 w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 bg-black/60 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors duration-fast'
+              : 'absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-neutral-800 text-white transition-colors hover:bg-gray-800'}
+            aria-label={ariaLabels.delete || `${media.name} 삭제`}
+            disabled={!canDelete}
+          >
+            {(variant === 'ai-report' || variant === 'campaign-detail') ? (
+              <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4" viewBox="0 0 16 16" fill="none">
+                <path d="M12 4L4 12M4 4L12 12" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="white" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            )}
+          </button>
+        )}
         {media.imageUrl ? (
           <Image
             src={media.imageUrl}
