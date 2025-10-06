@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
-import { WizardHeader } from '@/app/(user)/campaign/enterprise/_source/components/wizard-header'
-import { WizardNavigation } from '@/app/(user)/campaign/enterprise/_source/components/wizard-navigation'
-import { BudgetInput } from '@/app/(user)/campaign/enterprise/_source/components/steps/budget-input'
+import { WizardHeader } from '@/app/campaign/enterprise/_source/components/wizard-header'
+import { WizardNavigation } from '@/app/campaign/enterprise/_source/components/wizard-navigation'
+import { BudgetInput } from '@/app/campaign/enterprise/_source/components/steps/budget-input'
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
 
 type FormData = {
