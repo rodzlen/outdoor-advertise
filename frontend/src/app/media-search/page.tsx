@@ -2,27 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { mediaTypesService } from '@/lib/api/services/mediaTypesService';
 import type { MediaType } from '@/lib/server/mockDb';
-import { MediaCard } from '@/features/media/components/media-card';
+import { MediaCard } from '@/domains/media/components/media-card';
+import { db } from '@/lib/server/mockDb';
 
 export default function MediaSearchPage() {
   const [mediaTypes, setMediaTypes] = useState<MediaType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMediaTypes = async () => {
-      try {
-        const { data } = await mediaTypesService.list();
-        setMediaTypes(data);
-      } catch (error) {
-        console.error('Failed to fetch media types:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchMediaTypes();
+    // Use mockDb data directly
+    setMediaTypes(db.mediaTypes);
+    setIsLoading(false);
   }, []);
 
   if (isLoading) {
@@ -39,7 +30,7 @@ export default function MediaSearchPage() {
       <main className="max-w-full mx-auto py-8 sm:py-12 lg:py-16">
         {/* Page Title */}
         <div className="mb-6 sm:mb-8 lg:mb-10">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#111111]">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-neutral-800">
             매체 유형
           </h1>
         </div>
@@ -62,7 +53,7 @@ export default function MediaSearchPage() {
                   showActions={false}
                   showName={false}
                 />
-                <h3 className="mt-6 text-2xl font-normal text-[#111111] text-left leading-tight">
+                <h3 className="mt-6 text-2xl font-normal text-neutral-800 text-left leading-tight">
                   {media.title}
                 </h3>
               </Link>

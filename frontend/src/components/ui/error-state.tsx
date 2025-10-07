@@ -47,7 +47,7 @@ export function ErrorState({
           <Button
             onClick={onRetry}
             variant="default"
-            className="bg-[#6040B0] hover:bg-[#5030A0]"
+            className="bg-brand-primary hover:bg-brand-primary-dark"
           >
             <RefreshCcw className="w-4 h-4 mr-2" />
             다시 시도

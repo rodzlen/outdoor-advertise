@@ -19,9 +19,9 @@ const Button = ({
   ...props
 }: ButtonProps) => {
   const variantClasses = {
-    primary: 'bg-[#111111] text-white hover:bg-gray-800',
-    secondary: 'bg-white text-[#555555] border border-[#E5E5EC] hover:bg-gray-50',
-    ghost: 'bg-transparent text-[#555555] hover:bg-gray-50'
+    primary: 'bg-neutral-800 text-white hover:bg-gray-800',
+    secondary: 'bg-white text-neutral-600 border border-neutral-200 hover:bg-gray-50',
+    ghost: 'bg-transparent text-neutral-600 hover:bg-gray-50'
   }
 
   const sizeClasses = {
@@ -99,7 +99,7 @@ const ConfirmModal = ({
         <Modal.Header showCloseButton={false}>{title}</Modal.Header>
         <Modal.Body className="flex flex-col items-center text-center py-8">
           {typeof message === 'string' ? (
-            <p className="text-[14px] text-[#767676]">{message}</p>
+            <p className="text-[14px] text-neutral-500">{message}</p>
           ) : (
             message
           )}
@@ -158,12 +158,12 @@ const AlertModal = ({
       <Modal.Content size={size}>
         <div className="h-[60px]" /> {/* 빈 헤더 */}
         <Modal.Body className="flex flex-col items-center text-center py-8">
-          <h3 className="text-[16px] font-semibold text-[#111111] mb-2">
+          <h3 className="text-[16px] font-semibold text-neutral-800 mb-2">
             {title}
           </h3>
           {message && (
             typeof message === 'string' ? (
-              <p className="text-[14px] text-[#767676]">{message}</p>
+              <p className="text-[14px] text-neutral-500">{message}</p>
             ) : (
               message
             )
@@ -297,14 +297,14 @@ const MenuModal = ({
           {menuItems.map((item, index) => (
             <React.Fragment key={index}>
               {item.divider && index > 0 && (
-                <div className="h-px bg-[#F1F1F5] mx-6 my-0" />
+                <div className="h-px bg-neutral-100 mx-6 my-0" />
               )}
               <button
                 className={cn(
                   "w-full px-6 py-3 flex items-center justify-between transition-colors",
                   item.disabled
                     ? "opacity-50 cursor-not-allowed"
-                    : "hover:bg-[#F7F7FB]"
+                    : "hover:bg-neutral-50"
                 )}
                 onClick={() => {
                   if (!item.disabled) {
@@ -318,7 +318,7 @@ const MenuModal = ({
                   {item.icon && (
                     <span className="flex-shrink-0">{item.icon}</span>
                   )}
-                  <span className="text-[16px] text-[#111111]">
+                  <span className="text-[16px] text-neutral-800">
                     {item.label}
                   </span>
                 </div>
@@ -383,13 +383,13 @@ const ShareModal = ({
         <Modal.Body className="flex flex-col items-center gap-3 py-10">
           <button
             onClick={handleCopyLink}
-            className="flex flex-col items-center gap-3 p-4 hover:bg-[#F7F7FB] rounded-lg transition-colors"
+            className="flex flex-col items-center gap-3 p-4 hover:bg-neutral-50 rounded-lg transition-colors"
           >
-            <div className="w-12 h-12 bg-[#CCCCCC] rounded-full flex items-center justify-center relative">
-              <div className="absolute w-[14px] h-[18px] bg-white border border-[#CCCCCC] rounded-sm left-[13px] top-[18px]"></div>
-              <div className="absolute w-[14px] h-[18px] bg-white border border-[#CCCCCC] rounded-sm left-[20px] top-[12px]"></div>
+            <div className="w-12 h-12 bg-neutral-300 rounded-full flex items-center justify-center relative">
+              <div className="absolute w-[14px] h-[18px] bg-white border border-neutral-300 rounded-sm left-[13px] top-[18px]"></div>
+              <div className="absolute w-[14px] h-[18px] bg-white border border-neutral-300 rounded-sm left-[20px] top-[12px]"></div>
             </div>
-            <span className="text-[16px] text-[#111111]">링크복사</span>
+            <span className="text-[16px] text-neutral-800">링크복사</span>
           </button>
         </Modal.Body>
       </Modal.Content>
@@ -412,8 +412,8 @@ const LoadingModal = ({
       <Modal.Overlay />
       <Modal.Content size="sm">
         <Modal.Body className="flex flex-col items-center py-8">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#111111] mb-4" />
-          <p className="text-[14px] text-[#767676]">{message}</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-neutral-800 mb-4" />
+          <p className="text-[14px] text-neutral-500">{message}</p>
         </Modal.Body>
       </Modal.Content>
     </Modal>

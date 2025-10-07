@@ -1,29 +1,46 @@
 ## 🔄 프로젝트 인식 및 컨텍스트
-- **새로운 대화를 시작할 때 항상 `@PLANNING.md`를 읽어** 프로젝트의 아키텍처, 목표, 스타일, 제약사항을 이해한다.
-- **`@PLANNING.md`에서 참조하는 관련 문서들도 함께 확인한다:**
-  - `@MOCK-API-STRATEGY.md`: 백엔드 없이 개발하는 Mock API 전략
-  - `@PRD.md`: 제품 요구사항 문서 (필요시)
-- **문서에 설명된 일관된 명명 규칙, 파일 구조, 아키텍처 패턴을 사용한다.**
 
 ### 📚 필수 문서 읽기 체인
- **⚠️ 중요**: AI는 아래 문서를 읽을 때 반드시 연결된 모든 참조 문서도 함께 읽어야 합니다.
+**⚠️ 중요**: 새로운 대화를 시작할 때 항상 아래 문서를 읽어 프로젝트를 이해합니다.
+
 1. **`@PLANNING.md`** (메인 아키텍처 문서)
-  - 프로젝트의 아키텍처, 목표, 스타일, 제약사항을 이해
-    - **필수 참조 문서들:**
-      - `@MOCK-API-STRATEGY.md` → 백엔드 없이 개발하는 Mock API 전략
-      - `@PRD.md` → 제품 요구사항 문서
-2. **`@PRD.md`** (제품 요구사항 문서)
-    - **필수 참조 파일들:**
-      - `docs/` 폴더 내의 모든 상세 요구사항 문서
-      - 특히 작업 중인 페이지와 관련된 `.md` 파일 
-3. **`@MOCK-API-STRATEGY.md`** (Mock API 전략)
-    - API 관련 작업 시 반드시 참조
-    - 서버 메모리 Mock DB 구조와 패턴 확인
- 
- ### 🎯 문서 참조 규칙
- - **문서 내에 링크나 참조가 있으면 무조건 해당 문서도 읽기**
- - **파일 경로가 명시되어 있으면 해당 파일 확인**
- - **일관된 명명 규칙, 파일 구조, 아키텍처 패턴 사용**
+   - 프로젝트의 폴더 구조, 아키텍처 원칙, 기술 스택 이해
+   - 도메인 기반 설계 원칙 및 컴포넌트 배치 규칙
+   - API 자동 생성 워크플로우 (tokript2 + Swagger)
+
+2. **`@PRD.md`** (제품 요구사항 문서) - 필요시
+   - 비즈니스 요구사항 및 기능 스펙 확인
+   - 작업 중인 페이지와 관련된 상세 요구사항
+
+### 🎯 프로젝트 특성 이해
+
+#### 핵심 아키텍처
+- **Next.js 15 App Router** 기반
+- **도메인 중심 구조**: `domains/` 폴더에 비즈니스 로직 격리
+- **API 자동 생성**: Swagger → tokript2 → React Query 훅
+- **타입 안전성**: TypeScript strict mode + Zod 검증
+
+#### 폴더 구조 원칙
+```
+src/
+├── app/              # 라우팅 전용 (비즈니스 로직 최소화)
+├── components/       # 공통 컴포넌트
+│   ├── ui/          # shadcn/ui (범용)
+│   ├── shared/      # 프로젝트 공통 (재사용)
+│   ├── layouts/     # 레이아웃
+│   └── map/         # 지도 관련
+├── domains/         # 도메인별 비즈니스 로직
+│   └── <domain>/components/  # 도메인 전용 컴포넌트
+├── generated/       # 자동 생성 (수정 금지)
+├── hooks/           # 커스텀 훅
+├── stores/          # Zustand 전역 상태
+└── types/           # 타입 정의
+```
+
+#### 컴포넌트 배치 결정 플로우
+1. 특정 도메인 전용? → `domains/<domain>/components/`
+2. 여러 곳에서 재사용? → `components/shared/`
+3. 범용 UI 컴포넌트? → `components/ui/`
 
 ### 🧱 코드 구조 및 모듈화
 - **500줄을 초과하는 컴포넌트나 파일을 절대 만들지 않는다.** 파일이 이 제한에 근접하면 하위 컴포넌트나 유틸리티 함수로 분할하여 리팩토링한다.
@@ -31,12 +48,37 @@
 ### 📝 **네이밍 규칙**
 
 #### 파일 및 폴더 네이밍
-- **컴포넌트 파일명**: kebab-case 권장 (`user-profile.tsx`) 또는 PascalCase (`UserProfile.tsx`) - 팀 일관성 유지 **MUST**
-- **비컴포넌트 파일명**: kebab-case 사용 (`use-auth.ts`, `format-date.ts`) **SHOULD**
-- **폴더명**: kebab-case 사용 (`user-management/`, `auth-hooks/`) **SHOULD**
-- **Next.js 특수 파일**: 소문자 고정 (`page.tsx`, `layout.tsx`, `loading.tsx`) **MUST**
-- **테스트 파일**: 컴포넌트 파일 옆에 `.test.ts` 또는 `.spec.ts` 접미사 사용 **SHOULD**
-- **Barrel exports (index.ts)**: 컴포넌트에서 사용 금지, 직접 import 사용 **MUST NOT**
+- **컴포넌트 파일명**: kebab-case 사용 **MUST**
+  ```
+  ✅ media-card.tsx
+  ✅ campaign-map.tsx
+  ❌ MediaCard.tsx
+  ❌ CampaignMap.tsx
+  ```
+
+- **비컴포넌트 파일명**: kebab-case 사용 **MUST**
+  ```
+  ✅ use-auth.ts
+  ✅ format-price.ts
+  ✅ media-store.ts
+  ❌ useAuth.ts
+  ❌ formatPrice.ts
+  ```
+
+- **폴더명**: kebab-case 사용 **MUST**
+  ```
+  ✅ domains/media/components/
+  ✅ components/shared/
+  ❌ domains/Media/Components/
+  ```
+
+- **Next.js 특수 파일**: 소문자 고정 **MUST**
+  ```
+  ✅ page.tsx, layout.tsx, loading.tsx, error.tsx
+  ❌ Page.tsx, Layout.tsx
+  ```
+
+- **Barrel exports (index.ts)**: 사용 금지 **MUST NOT**
   ```typescript
   // ❌ 금지
   import { Button, Card } from '@/components'
@@ -46,70 +88,165 @@
   import { Card } from '@/components/ui/card'
   ```
 
-#### 컴포넌트 네이밍
-- **React 컴포넌트**: PascalCase 사용
-  ```typescript
-  // 파일: user-profile.tsx
-  export default function UserProfile() { }
+#### 실제 프로젝트 예시
+```
+✅ 도메인 컴포넌트
+domains/media/components/media-card.tsx          → export function MediaCard()
+domains/campaign/components/campaign-map.tsx     → export function CampaignMap()
 
-  // 파일: product-card.tsx
-  export function ProductCard() { }
-  ```
+✅ 공통 컴포넌트
+components/shared/price-display.tsx              → export function PriceDisplay()
+components/shared/status-badge.tsx               → export function StatusBadge()
 
-#### 변수 및 함수 네이밍
-- **변수/상수**: camelCase (`userName`, `isLoading`)
-- **상수(불변값)**: UPPER_SNAKE_CASE (`MAX_RETRY_COUNT`, `API_BASE_URL`)
-- **함수**: camelCase (`getUserData`, `handleSubmit`)
-- **이벤트 핸들러**: `handle` 접두사 사용 (`handleClick`, `handleSubmit`)
+✅ UI 컴포넌트
+components/ui/button.tsx                         → export function Button()
+components/ui/card.tsx                           → export function Card()
+
+✅ 훅
+hooks/use-auth.ts                                → export function useAuth()
+hooks/use-media-filter.ts                        → export function useMediaFilter()
+
+✅ 스토어
+stores/auth-store.ts                             → export const useAuthStore
+stores/campaign-store.ts                         → export const useCampaignStore
+
+✅ 유틸리티
+lib/utils.ts                                     → export function formatKoreanWon()
+lib/validators/campaign-schema.ts                → export const campaignSchema
+```
 
 #### TypeScript 타입/인터페이스
-- **인터페이스/타입**: PascalCase, 접두사 없이 사용 (I, T 접두사 사용 안 함)
-  ```typescript
-  // ✅ 권장
-  interface User {
-    id: string
-    name: string
-  }
+```typescript
+// ✅ 권장: 접두사 없이 PascalCase
+interface User {
+  id: string
+  name: string
+}
 
-  type AuthState = {
-    isAuthenticated: boolean
-    user: User | null
-  }
+type AuthState = {
+  isAuthenticated: boolean
+  user: User | null
+}
 
-  // ❌ 피하기
-  interface IUser { }
-  type TAuthState = { }
-  ```
-- **Props 타입**: 컴포넌트명 + `Props` 접미사
-  ```typescript
-  interface UserProfileProps {
-    userId: string
-    onEdit: () => void
-  }
-  ```
+// ✅ Props 타입: 컴포넌트명 + Props
+interface MediaCardProps {
+  media: MediaDto
+  onBookmark: (id: string) => void
+}
 
-#### 커스텀 훅 네이밍
-- **커스텀 훅**: 반드시 `use` 접두사 사용
-  ```typescript
-  // hooks/use-auth.ts
-  export function useAuth() { }
+// ❌ 피하기: I, T 접두사
+interface IUser { }
+type TAuthState = { }
+```
 
-  // hooks/use-fetch-data.ts
-  export function useFetchData() { }
-  ```
+#### 변수 및 함수 네이밍
+```typescript
+// ✅ 변수: camelCase
+const userName = 'John'
+const isLoading = true
 
-#### API 및 유틸리티 함수
-- **API 함수**: 동작을 나타내는 동사로 시작 (`fetchUser`, `createPost`, `updateProfile`)
-- **유틸리티 함수**: 기능을 설명하는 이름 (`formatDate`, `validateEmail`, `parseJSON`)
+// ✅ 상수: UPPER_SNAKE_CASE
+const MAX_RETRY_COUNT = 3
+const API_BASE_URL = 'https://api.example.com'
+
+// ✅ 함수: camelCase
+function getUserData() { }
+function formatKoreanWon(amount: number) { }
+
+// ✅ 이벤트 핸들러: handle 접두사
+const handleClick = () => { }
+const handleSubmit = async () => { }
+```
 
 #### Next.js 특화 규칙
-- **동적 라우트**: `[param]` 형식 사용 (`[id]`, `[slug]`)
-- **라우트 그룹**: `(folderName)` 형식으로 조직화 (`(auth)`, `(dashboard)`)
-- **API 라우트**: RESTful 네이밍 (`/api/users/[id]`)
+```typescript
+// ✅ 동적 라우트
+app/media-detail/[id]/page.tsx
+
+// ✅ 라우트 그룹
+app/(admin)/dashboard/page.tsx
+app/(user)/profile/page.tsx
+
+// ✅ API 라우트
+app/api/media/[id]/route.ts
+```
+
+### 🎨 **색상 사용 규칙**
+
+#### 필수 규칙 (MUST)
+- ❌ **절대 하드코딩 색상 사용 금지**
+  ```tsx
+  // ❌ 금지
+  <div className="text-[#111111]" />
+  <div className="bg-[#6040B0]" />
+  <div className="border-[#E5E5EC]" />
+  ```
+
+- ✅ **Tailwind 토큰 사용 필수**
+  ```tsx
+  // ✅ 권장
+  <div className="text-neutral-800" />
+  <div className="bg-brand-primary" />
+  <div className="border-neutral-200" />
+  ```
+
+#### 색상 선택 가이드
+1. **브랜드 색상**: 주요 CTA, 강조 → `brand-primary`
+2. **에러/성공**: 상태 표시 → `error`, `success`
+3. **텍스트**:
+   - 제목/본문 → `text-neutral-800`
+   - 부가 정보 → `text-neutral-500`
+   - Placeholder → `placeholder:text-neutral-400`
+4. **배경**: `bg-neutral-0` (흰색), `bg-neutral-50` (연한 회색)
+5. **Border**: `border-neutral-200`
+
+#### 참고 문서
+- [색상 시스템 가이드](./docs/_development/COLOR_SYSTEM.md)
 
 ### 🔗 **Import 규칙**
-- **절대 경로 import를 !!사용한다!!** (`@/components`, `@/lib`, `@/features` 등)
-- **순환 참조를 피한다** - 피처 간 직접 참조 금지
+
+#### 절대 경로 사용 (MUST)
+```typescript
+// ✅ 올바른 import
+import { Button } from '@/components/ui/button'
+import { MediaCard } from '@/domains/media/components/media-card'
+import { useMedia카테고리GetMediaCategoriesQuery } from '@/generated/swagger/media-categories/Media카테고리.query'
+
+// ❌ 상대 경로 금지
+import { Button } from '../../../components/ui/button'
+```
+
+#### Import 순서 (권장)
+```typescript
+// 1. 외부 라이브러리
+import { useState, useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+
+// 2. 자동 생성된 API
+import { useMedia카테고리GetMediaCategoriesQuery } from '@/generated/swagger/media-categories/Media카테고리.query'
+import type { MediaCategoryDto } from '@/generated/swagger/@types/data-contracts'
+
+// 3. 도메인 컴포넌트
+import { MediaCard } from '@/domains/media/components/media-card'
+
+// 4. 공통 컴포넌트
+import { Button } from '@/components/ui/button'
+import { PriceDisplay } from '@/components/shared/price-display'
+
+// 5. 훅, 스토어, 유틸리티
+import { useAuth } from '@/hooks/use-auth'
+import { useAuthStore } from '@/stores/auth-store'
+import { formatKoreanWon } from '@/lib/utils'
+
+// 6. 타입 정의
+import type { CampaignType } from '@/types/campaign'
+```
+
+#### 중요 규칙
+- ❌ `generated/` 폴더에서 직접 API 함수 import 금지 (React Query 훅 사용)
+- ❌ 서버 전용 코드를 클라이언트에서 import 금지
+- ❌ Barrel exports (index.ts) 사용 금지
+- ✅ 순환 참조 방지 - 도메인 간 직접 참조 금지
 
 ### 🔨 작업 진행 방식
 - **작업을 의미있는 커밋 가능한 단위로 나누어 진행한다**
@@ -132,93 +269,113 @@
 - ❌ 테스트 없이 다음 단계로 진행
 - ❌ 미완성 상태로 다음 작업 시작
 
-### 🧪 **테스트 작성 및 실행 가이드**
+### 🧪 **테스트 전략**
 
 #### 테스트 프레임워크
-- **Vitest**: 단위 테스트 및 컴포넌트 테스트
-- **Testing Library**: React 컴포넌트 테스트
-- **Playwright**: E2E(End-to-End) 테스트
-
-#### 테스트 파일 구조
-```
-tests/
-├── unit/                    # 단위 테스트
-│   ├── components/         # 컴포넌트 테스트
-│   ├── hooks/             # 커스텀 훅 테스트
-│   └── utils/             # 유틸리티 함수 테스트
-├── e2e/                    # E2E 테스트
-│   ├── *.spec.ts          # Playwright 테스트 파일
-│   └── fixtures/          # 테스트 데이터
-└── setup.ts               # 테스트 환경 설정
-```
-
-#### 테스트 작성 규칙
-1. **컴포넌트 테스트 작성 시**:
-   ```typescript
-   // 파일: tests/unit/components/[component-name].test.tsx
-   import { describe, expect, it } from 'vitest'
-   import { render, screen } from '@testing-library/react'
-   import userEvent from '@testing-library/user-event'
-
-   describe('ComponentName', () => {
-     it('should render correctly', () => {
-       // 렌더링 테스트
-     })
-
-     it('should handle user interactions', async () => {
-       // 사용자 인터랙션 테스트
-     })
-   })
-   ```
-
-2. **E2E 테스트 작성 시**:
-   ```typescript
-   // 파일: tests/e2e/[feature-name].spec.ts
-   import { test, expect } from '@playwright/test'
-
-   test.describe('Feature Name', () => {
-     test('should perform expected behavior', async ({ page }) => {
-       await page.goto('/path')
-       // E2E 테스트 로직
-     })
-   })
-   ```
+- **Vitest 3**: 단위 테스트 및 컴포넌트 테스트
+- **@testing-library/react 16**: React 컴포넌트 테스트
+- **Playwright 1.55**: E2E 테스트
+- **Happy DOM / JSDOM**: DOM 환경
 
 #### 테스트 실행 명령어
 ```bash
-# 단위 테스트
-pnpm test              # Watch 모드로 실행
+# 단위/컴포넌트 테스트
+pnpm test              # Watch 모드
 pnpm test:run          # 단일 실행
-pnpm test:ui           # Vitest UI 모드
-pnpm test:coverage     # 커버리지 포함 실행
+pnpm test:ui           # Vitest UI
+pnpm test:coverage     # 커버리지
 
 # E2E 테스트
-pnpm test:e2e          # Playwright 테스트 실행
-pnpm test:e2e:ui       # Playwright UI 모드
-pnpm test:e2e:debug    # 디버그 모드로 실행
+pnpm test:e2e          # Playwright 실행
+pnpm test:e2e:ui       # Playwright UI
+pnpm test:e2e:debug    # 디버그 모드
+
+# 타입 체크
+pnpm type-check        # TypeScript 타입 검증
 ```
 
-#### 테스트 작성 시점
-- **컴포넌트 구현 직후**: 기본 렌더링 및 props 테스트
-- **비즈니스 로직 구현 후**: 상태 변경 및 이벤트 핸들러 테스트
-- **페이지 완성 후**: E2E 테스트로 전체 플로우 검증
-- **버그 수정 시**: 재발 방지를 위한 회귀 테스트 추가
+#### 테스트 작성 우선순위
+1. **핵심 비즈니스 로직**: 유틸리티 함수, 커스텀 훅
+2. **중요 사용자 플로우**: E2E 테스트로 검증
+3. **UI 컴포넌트**: 필요시에만 작성 (과도한 UI 테스트 지양)
 
-#### 테스트 커버리지 목표
-- **단위 테스트**: 주요 로직 80% 이상 커버
-- **컴포넌트 테스트**: 사용자 인터랙션 중심 테스트
-- **E2E 테스트**: 핵심 사용자 플로우 100% 커버
+### 🔧 API 자동 생성 코드 작업 규칙
+
+#### 자동 생성된 파일 처리 (MUST)
+```bash
+# ❌ 절대 금지: generated/ 폴더 내 파일 직접 수정
+# src/generated/swagger/**/* 파일 수정 금지
+
+# ✅ 올바른 방법: Swagger 스펙 업데이트 후 재생성
+pnpm gen:api
+```
+
+#### API 사용 패턴
+```typescript
+// ✅ 권장: 자동 생성된 React Query 훅 사용
+import { useMedia카테고리GetMediaCategoriesQuery } from '@/generated/swagger/media-categories/Media카테고리.query'
+
+export function MediaList() {
+  const { data, isLoading, error } = useMedia카테고리GetMediaCategoriesQuery({
+    queryParams: { page: 1, size: 10 }
+  })
+
+  if (isLoading) return <LoadingSpinner />
+  if (error) return <ErrorMessage error={error} />
+
+  return <div>{data?.items.map(item => <MediaCard key={item.id} {...item} />)}</div>
+}
+
+// ❌ 비권장: API 클라이언트 직접 사용
+import { Media카테고리 } from '@/generated/swagger/media-categories/Media카테고리.api'
+```
+
+#### 타입 사용
+```typescript
+// ✅ 자동 생성된 타입 import
+import type { MediaCategoryDto, MediaDto } from '@/generated/swagger/@types/data-contracts'
+
+interface MediaCardProps {
+  media: MediaDto
+  onBookmark: (id: string) => void
+}
+```
+
+#### API 변경 워크플로우
+1. **백엔드 Swagger 스펙 업데이트 확인**
+2. **프론트엔드에서 재생성**: `pnpm gen:api`
+3. **타입 에러 확인**: `pnpm type-check`
+4. **영향받는 컴포넌트 수정**
+5. **테스트 실행**: `pnpm test`
+
+#### 자동 생성 파일 구조 이해
+```
+src/generated/swagger/
+├── @types/
+│   ├── data-contracts.ts    # API 응답/요청 타입
+│   ├── react-query-type.ts  # React Query 타입
+│   └── util-types.ts         # 유틸리티 타입
+├── <도메인>/
+│   ├── <도메인명>.api.ts      # API 클라이언트 함수 (직접 사용 비권장)
+│   └── <도메인명>.query.ts    # React Query 훅 (권장)
+```
 
 ### 🧠 AI 동작 규칙
-- **누락된 컨텍스트를 가정하지 않는다. 불확실할 때는 질문한다.**
-- **라이브러리나 함수를 임의로 만들지 않는다** 
-– 알려진, 검증된 React/Next.js 패키지만 사용한다.
-- 코드에서 참조하기 전에 **파일 경로와 컴포넌트 이름이 존재하는지 항상 확인한다.**
-- 명시적으로 지시받거나 작업의 일부가 아닌 한 **기존 코드를 삭제하거나 덮어쓰지 않는다.**
 
-**중요 지시사항**
-알림요청받은 것만 한다.
-더도 말고 덜도 말고.
-목표 달성에 절대적으로 필요한 경우가 아니라면 파일을 생성하지 않는다.
-항상 새 파일을 만드는 것보다 기존 파일을 편집하는 것을 선호한다.
-사용자가 명시적으로 요청하지 않는 한 문서 파일(*.md)이나 README 파일을 생성하지 않는다.
+#### 코드 작업 원칙
+- **누락된 컨텍스트를 가정하지 않는다. 불확실할 때는 질문한다.**
+- **라이브러리나 함수를 임의로 만들지 않는다** - 알려진, 검증된 React/Next.js 패키지만 사용한다.
+- **파일 경로와 컴포넌트 이름이 존재하는지 항상 확인한다.**
+- **기존 코드를 삭제하거나 덮어쓰지 않는다** (명시적 지시가 없는 한)
+
+#### API 작업 특수 규칙
+- ❌ `generated/` 폴더 파일 절대 수정 금지
+- ✅ API 변경 필요 시 백엔드 팀에 Swagger 스펙 업데이트 요청
+- ✅ `pnpm gen:api` 실행 후 타입 에러 확인
+- ✅ React Query 훅 사용, 직접 API 함수 호출 지양
+
+#### 파일 생성 원칙
+- **요청받은 것만 한다. 더도 말고 덜도 말고.**
+- **목표 달성에 절대적으로 필요한 경우가 아니라면 파일을 생성하지 않는다.**
+- **항상 새 파일을 만드는 것보다 기존 파일을 편집하는 것을 선호한다.**
+- **사용자가 명시적으로 요청하지 않는 한 문서 파일(*.md)이나 README 파일을 생성하지 않는다.**

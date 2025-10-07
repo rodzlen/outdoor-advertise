@@ -179,7 +179,7 @@ const Header = ({
         </button>
       )}
 
-      <h2 className="text-[16px] font-semibold text-[#111111]">
+      <h2 className="text-[16px] font-semibold text-neutral-800">
         {children}
       </h2>
 

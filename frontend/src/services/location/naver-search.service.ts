@@ -1,0 +1,127 @@
+// 네이버 Local Search & Reverse Geocoding API Service
+
+// 타입 정의
+export interface LocalSearchResult {
+  title: string;
+  address: string;
+  roadAddress: string;
+  mapx: string;
+  mapy: string;
+  category: string;
+  telephone?: string;
+}
+
+export interface ReverseGeocodeResult {
+  legalCode: string; // 법정동코드
+  adminCode: string; // 행정동코드
+  region: {
+    sido: string; // 시/도
+    sigungu: string; // 시/군/구
+    dong: string; // 동
+  };
+}
+
+export interface LocationPreview {
+  displayName: string;
+  displayAddress: string;
+  coordinates: { x: string; y: string };
+  category?: string;
+}
+
+export interface LocationDetail {
+  // 화면 표시용
+  displayAddress: string;
+  displayName: string;
+
+  // 백엔드 전송용
+  legalCode: string;
+  adminCode: string;
+  region: ReverseGeocodeResult['region'];
+
+  // 추가 정보
+  coordinates: { x: string; y: string };
+  category?: string;
+}
+
+/**
+ * 좌표 변환: 네이버 지도 좌표(KATEC) → 경위도(WGS84)
+ * mapx, mapy를 10^7로 나누면 경위도로 변환됨
+ */
+function convertToLatLng(mapx: string, mapy: string): string {
+  const lng = Number(mapx) / 10000000;
+  const lat = Number(mapy) / 10000000;
+  return `${lng},${lat}`;
+}
+
+/**
+ * Step 1: 장소 검색 (미리보기)
+ * Local Search API를 통해 장소 목록을 반환
+ */
+export async function searchLocationPreview(query: string): Promise<LocationPreview[]> {
+  try {
+    const response = await fetch(`/api/location/search?query=${encodeURIComponent(query)}`);
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Local Search API 호출 실패');
+    }
+
+    const data = await response.json();
+    const searchResults = data.items || [];
+
+    return searchResults.map((place: LocalSearchResult) => ({
+      displayName: place.title.replace(/<\/?b>/g, ''), // HTML 태그 제거
+      displayAddress: place.address,
+      coordinates: { x: place.mapx, y: place.mapy },
+      category: place.category,
+    }));
+  } catch (error) {
+    console.error('Location preview search failed:', error);
+    throw error;
+  }
+}
+
+/**
+ * Step 2: 선택된 장소의 상세 정보 조회 (지연 로딩)
+ * Reverse Geocoding API를 통해 법정동/행정동 코드 조회
+ */
+export async function getLocationDetail(
+  preview: LocationPreview
+): Promise<LocationDetail> {
+  try {
+    // 좌표 변환
+    const coords = convertToLatLng(preview.coordinates.x, preview.coordinates.y);
+
+    // Reverse Geocoding API 호출
+    const response = await fetch(`/api/location/geocode?coords=${encodeURIComponent(coords)}`);
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Reverse Geocoding API 호출 실패');
+    }
+
+    const data = await response.json();
+    const result = data.results?.[0];
+
+    if (!result) {
+      throw new Error('Reverse Geocoding 결과 없음');
+    }
+
+    return {
+      displayAddress: preview.displayAddress,
+      displayName: preview.displayName,
+      legalCode: result.code.id,
+      adminCode: result.code.mappingId,
+      region: {
+        sido: result.region.area1.name,
+        sigungu: result.region.area2.name,
+        dong: result.region.area3?.name || '',
+      },
+      coordinates: preview.coordinates,
+      category: preview.category,
+    };
+  } catch (error) {
+    console.error('Location detail loading failed:', error);
+    throw error;
+  }
+}

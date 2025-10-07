@@ -15,7 +15,7 @@ import { Eye, MessageSquare, Calendar, User, Tag } from 'lucide-react'
 import type { Inquiry } from '@/lib/server/mockDb'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
-import { DataTable, type ColumnDef, type TableAction } from '@/features/admin/components/data-table'
+import { DataTable, type ColumnDef, type TableAction } from '@/app/admin/_source/components/data-table'
 
 export default function InquiriesListPage() {
   const router = useRouter()

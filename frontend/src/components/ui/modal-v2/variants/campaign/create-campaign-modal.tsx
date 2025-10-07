@@ -39,13 +39,13 @@ export function CreateCampaignModal({ open, onClose, onConfirm }: CreateCampaign
       </Modal.Header>
 
       <Modal.Body className="px-6 pb-6">
-        <div className="bg-white rounded-full border border-[#E5E5EC] px-4 py-4">
+        <div className="bg-white rounded-full border border-neutral-200 px-4 py-4">
           <input
             type="text"
             value={campaignName}
             onChange={(e) => setCampaignName(e.target.value)}
             placeholder="캠페인명"
-            className="w-full text-[16px] text-[#111111] placeholder:text-[#999999] outline-none bg-transparent"
+            className="w-full text-[16px] text-neutral-800 placeholder:text-neutral-400 outline-none bg-transparent"
             autoFocus
           />
         </div>
@@ -55,13 +55,13 @@ export function CreateCampaignModal({ open, onClose, onConfirm }: CreateCampaign
         <Button
           onClick={handleClose}
           variant="ghost"
-          className="w-[120px] h-12 bg-[#F7F7FB] text-[#555555] text-[16px] font-medium rounded-full hover:bg-gray-200"
+          className="w-[120px] h-12 bg-neutral-50 text-neutral-600 text-[16px] font-medium rounded-full hover:bg-gray-200"
         >
           취소
         </Button>
         <Button
           onClick={handleSubmit}
-          className="w-[120px] h-12 bg-[#222222] text-white text-[16px] font-medium rounded-full hover:bg-black"
+          className="w-[120px] h-12 bg-neutral-700 text-white text-[16px] font-medium rounded-full hover:bg-black"
         >
           새로 만들기
         </Button>

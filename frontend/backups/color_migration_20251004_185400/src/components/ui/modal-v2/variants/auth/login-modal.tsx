@@ -1,0 +1,273 @@
+'use client'
+
+import { useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Modal } from '../../core/modal'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Eye, EyeOff } from 'lucide-react'
+
+// Zod 스키마 정의
+const loginSchema = z.object({
+  email: z
+    .string()
+    .min(1, '아이디(이메일)를 입력해 주세요.')
+    .email('올바른 형식의 이메일 주소를 입력해 주세요.'),
+  password: z.string().min(1, '비밀번호를 입력해 주세요.').min(8, '8자 이상 입력해 주세요.'),
+  rememberMe: z.boolean(),
+})
+
+type LoginFormData = z.infer<typeof loginSchema>
+
+interface LoginModalProps {
+  isOpen: boolean
+  onClose: () => void
+  onSwitchToSignup?: () => void
+  onSuccess?: () => void
+}
+
+export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: LoginModalProps) {
+  const [showPassword, setShowPassword] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isValid },
+    watch,
+    setValue,
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    mode: 'onChange',
+    defaultValues: {
+      email: '',
+      password: '',
+      rememberMe: false,
+    },
+  })
+
+  const password = watch('password')
+
+  const onSubmit = async (data: LoginFormData) => {
+    setIsSubmitting(true)
+    setServerError(null)
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+        }),
+      })
+
+      const responseData = await response.json()
+
+      if (response.ok) {
+        // 로그인 성공
+        console.log('로그인 성공:', responseData.user)
+
+        // localStorage에 인증 정보 저장
+        localStorage.setItem('isAuthenticated', 'true')
+        localStorage.setItem('userName', responseData.user.name)
+
+        // 관리자 계정인 경우 관리자 페이지로 리다이렉트
+        if (responseData.redirectTo === '/admin/media') {
+          window.location.href = '/admin/media'
+          return
+        }
+
+        // 일반 사용자 - onSuccess 콜백 호출 (있는 경우)
+        if (onSuccess) {
+          onSuccess()
+        } else {
+          // 기본 동작: 페이지 새로고침
+          window.location.reload()
+        }
+
+        onClose()
+      } else {
+        // 로그인 실패
+        setServerError(responseData.message || '로그인에 실패했습니다.')
+      }
+    } catch (error) {
+      setServerError('서버 연결에 실패했습니다.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      size="md"
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEsc={!isSubmitting}
+    >
+      <Modal.Header>옥외광고</Modal.Header>
+
+      <Modal.Body>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="email" className="mb-2 block text-base font-semibold text-[#111111]">
+                아이디(이메일)
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="아이디(이메일) 입력"
+                {...register('email')}
+                className={`h-14 rounded-lg px-4 text-base placeholder:text-[#999999] ${
+                  errors.email
+                    ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
+                    : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                }`}
+              />
+              {errors.email && (
+                <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div>
+              <Label
+                htmlFor="password"
+                className="mb-2 block text-base font-semibold text-[#111111]"
+              >
+                비밀번호
+              </Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="비밀번호 입력"
+                  {...register('password')}
+                  className={`h-14 rounded-lg px-4 pr-12 text-base placeholder:text-[#999999] ${
+                    errors.password
+                      ? 'border-[#dc0000] focus:border-[#dc0000] focus:ring-[#dc0000]'
+                      : 'border-[#e5e5ec] focus:border-[#111111] focus:ring-[#111111]'
+                  }`}
+                />
+                {password && password.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute top-[28px] right-4 -translate-y-1/2 text-[#999999] hover:text-[#555555]"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                )}
+                {errors.password && (
+                  <p className="mt-2 px-1 text-[13px] text-[#dc0000]">{errors.password.message}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="remember"
+                  onCheckedChange={(checked) => setValue('rememberMe', checked as boolean)}
+                  className="h-5 w-5 rounded border-[#e5e5ec] data-[state=checked]:border-[#111111] data-[state=checked]:bg-[#111111]"
+                />
+                <label
+                  htmlFor="remember"
+                  className="cursor-pointer text-sm font-normal text-[#555555]"
+                >
+                  자동로그인
+                </label>
+              </div>
+              <Link href="#" className="text-sm text-[#555555] underline underline-offset-2">
+                비밀번호 재설정
+              </Link>
+            </div>
+          </div>
+
+          {serverError && (
+            <div className="rounded border border-[#dc0000] bg-red-50 px-4 py-3 text-sm text-[#dc0000]">
+              {serverError}
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <Button
+              type="submit"
+              disabled={!isValid || isSubmitting}
+              className={`h-12 w-full rounded-lg text-[16px] font-semibold transition-colors ${
+                isValid && !isSubmitting
+                  ? 'bg-[#6040B0] text-white hover:bg-[#5030A0] active:bg-[#4020A0]'
+                  : 'cursor-not-allowed bg-[#f1f1f5] text-[#999999]'
+              }`}
+            >
+              {isSubmitting ? '로그인 중...' : '로그인'}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onSwitchToSignup}
+              className="h-12 w-full rounded-lg border-[#111111] text-[16px] font-semibold text-[#111111] hover:bg-[#6040B0] hover:text-white"
+            >
+              회원가입
+            </Button>
+          </div>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-[#f1f1f5]" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-white px-2.5 text-[13px] text-[#999999]">간편 로그인</span>
+            </div>
+          </div>
+
+          <div className="!mt-10 flex justify-center gap-5">
+            <button
+              type="button"
+              className="relative h-12 w-12 overflow-hidden rounded-full transition-opacity hover:opacity-80"
+            >
+              <Image
+                src="/image/kakaotalk-login.svg"
+                alt="카카오 로그인"
+                fill
+                className="object-cover"
+              />
+            </button>
+            <button
+              type="button"
+              className="relative h-12 w-12 overflow-hidden rounded-full transition-opacity hover:opacity-80"
+            >
+              <Image
+                src="/image/google-login.svg"
+                alt="구글 로그인"
+                fill
+                className="object-cover"
+              />
+            </button>
+            <button
+              type="button"
+              className="relative h-12 w-12 overflow-hidden rounded-full transition-opacity hover:opacity-80"
+            >
+              <Image
+                src="/image/naver-login.svg"
+                alt="네이버 로그인"
+                fill
+                className="object-cover"
+              />
+            </button>
+          </div>
+        </form>
+      </Modal.Body>
+    </Modal>
+  )
+}

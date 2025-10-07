@@ -1,0 +1,242 @@
+'use client'
+
+import React, { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Modal } from '../../core/modal'
+import { Button } from '@/components/ui/button'
+import { CreateCampaignModal } from './create-campaign-modal'
+import { CampaignSuccessModal } from './campaign-success-modal'
+import Image from 'next/image'
+
+interface Campaign {
+  id: string
+  name: string
+  thumbnail?: string
+  status: 'planning' | 'inquiring' | 'active' | 'completed'
+  createdAt: string
+}
+
+interface MediaData {
+  mediaId: string
+  mediaName: string
+  optionIds: string[]
+  options: Array<{ id: string; name: string; price?: number }>
+  duration: number
+  totalPrice: number
+}
+
+interface AddCampaignModalProps {
+  open: boolean
+  onClose: () => void
+  mediaData: MediaData
+}
+
+export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalProps) {
+  const router = useRouter()
+  const [campaigns, setCampaigns] = useState<Campaign[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [addingToCampaign, setAddingToCampaign] = useState<string | null>(null)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const [newCampaignId, setNewCampaignId] = useState<string | null>(null)
+  const [isNewCampaign, setIsNewCampaign] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      fetchCampaigns()
+    }
+  }, [open])
+
+  const fetchCampaigns = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/campaigns')
+      if (!response.ok) {
+        throw new Error('캠페인 목록을 불러올 수 없습니다.')
+      }
+      const data = await response.json()
+      // API 응답이 페이지네이션 형태인 경우 data 속성을 사용
+      const campaignList = Array.isArray(data) ? data : data.data || data.campaigns || []
+      setCampaigns(campaignList)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '오류가 발생했습니다.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleAddToCampaign = async (campaignId: string) => {
+    setAddingToCampaign(campaignId)
+    try {
+      const response = await fetch(`/api/campaigns/${campaignId}/media`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...mediaData,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error('매체 추가에 실패했습니다.')
+      }
+
+      setNewCampaignId(campaignId)
+      setIsNewCampaign(false)
+      setShowSuccessModal(true)
+      onClose()
+    } catch (err) {
+      alert(err instanceof Error ? err.message : '오류가 발생했습니다.')
+    } finally {
+      setAddingToCampaign(null)
+    }
+  }
+
+  const handleCreateNewCampaign = () => {
+    setShowCreateModal(true)
+  }
+
+  const handleConfirmCreate = async (campaignName: string) => {
+    try {
+      const response = await fetch('/api/campaigns', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: campaignName,
+          media: [mediaData],
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error('캠페인 생성에 실패했습니다.')
+      }
+
+      const newCampaign = await response.json()
+      setNewCampaignId(newCampaign.id)
+      setIsNewCampaign(true)
+      setShowCreateModal(false)
+      setShowSuccessModal(true)
+      onClose()
+    } catch (err) {
+      alert(err instanceof Error ? err.message : '오류가 발생했습니다.')
+    }
+  }
+
+  const handleSuccessConfirm = () => {
+    if (newCampaignId) {
+      router.push(`/campaigns/${newCampaignId}`)
+    }
+    setShowSuccessModal(false)
+  }
+
+  return (
+    <>
+      <Modal
+        open={open}
+        onClose={onClose}
+        size="md"
+        position="center"
+        overlayClassName="z-[101]"
+        contentClassName="z-[101]"
+      >
+        <Modal.Header>캠페인 추가</Modal.Header>
+
+        <Modal.Body className="px-6 py-6">
+          {loading ? (
+            <div className="flex h-96 items-center justify-center">
+              <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-gray-900"></div>
+            </div>
+          ) : error ? (
+            <div className="py-8 text-center">
+              <p className="mb-4 text-red-500">{error}</p>
+              <Button onClick={fetchCampaigns} variant="outline">
+                다시 시도
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="max-h-[500px] overflow-y-auto">
+                {campaigns.length === 0 ? (
+                  <div className="py-8 text-center text-gray-500">
+                    <p>아직 생성된 캠페인이 없습니다.</p>
+                    <p className="mt-2 text-sm">새 캠페인을 만들어보세요!</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 justify-items-center gap-4">
+                    {campaigns.map((campaign) => (
+                      <button
+                        key={campaign.id}
+                        onClick={() => handleAddToCampaign(campaign.id)}
+                        disabled={addingToCampaign === campaign.id}
+                        className="group flex flex-col items-center gap-4 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <div className="relative h-[160px] w-[160px] overflow-hidden rounded-3xl bg-gray-100">
+                          {campaign.thumbnail ? (
+                            <Image
+                              src={campaign.thumbnail}
+                              alt={campaign.name}
+                              fill
+                              className="object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300">
+                              <span className="text-2xl font-medium text-gray-500">
+                                {campaign.name.charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                          )}
+                          {addingToCampaign === campaign.id && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                              <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-white"></div>
+                            </div>
+                          )}
+                        </div>
+                        <div className="w-[160px] text-center">
+                          <p className="line-clamp-2 text-sm leading-normal font-normal tracking-tight text-gray-900">
+                            {campaign.name}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </Modal.Body>
+
+        <Modal.Footer className="px-6 pb-6">
+          <button
+            onClick={handleCreateNewCampaign}
+            className="w-full rounded-full bg-gray-900 px-5 py-3 transition-colors hover:bg-black"
+          >
+            <span className="text-sm font-semibold tracking-tight whitespace-nowrap text-white">
+              캠페인 만들기
+            </span>
+          </button>
+        </Modal.Footer>
+      </Modal>
+
+      <CreateCampaignModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onConfirm={handleConfirmCreate}
+      />
+
+      <CampaignSuccessModal
+        open={showSuccessModal}
+        isNewCampaign={isNewCampaign}
+        onClose={() => {
+          setShowSuccessModal(false)
+          setNewCampaignId(null)
+        }}
+        onConfirm={handleSuccessConfirm}
+      />
+    </>
+  )
+}
