@@ -1,9 +1,11 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
+import type { LocationDetail } from '@/services/location/naver-search.service'
 
 export interface LocalCampaignStep1Data {
   searchAddress: string
   selectedLocation: string | null
+  locationDetail: LocationDetail | null
 }
 
 export interface LocalCampaignStep2Data {
@@ -36,6 +38,7 @@ const initialState: LocalCampaignData = {
   step1: {
     searchAddress: '',
     selectedLocation: null,
+    locationDetail: null,
   },
   step2: {
     monthlyBudget: 1000000, // 기본값 100만원

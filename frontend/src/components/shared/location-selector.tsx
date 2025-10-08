@@ -2,13 +2,16 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Search, X } from 'lucide-react'
-import { MOCK_LOCATIONS } from '@/constants/locations'
+import { searchLocationPreview, getLocationDetail, type LocationPreview, type LocationDetail } from '@/services/location/naver-search.service'
+import { useSearchDebounce } from '@/hooks/useSearchDebounce'
 
 export interface LocationSelectorProps {
   // 선택된 지역들
   selectedAreas?: string[]
   // 지역 선택 시 콜백
   onLocationSelect?: (location: string) => void
+  // 지역 상세 정보 선택 시 콜백
+  onLocationDetailSelect?: (detail: LocationDetail) => void
   // 지역 제거 시 콜백
   onLocationRemove?: (location: string) => void
   // 빠른 선택 옵션 표시 여부
@@ -34,6 +37,7 @@ const EMPTY_ARRAY: string[] = []
 export function LocationSelector({
   selectedAreas = EMPTY_ARRAY,
   onLocationSelect,
+  onLocationDetailSelect,
   onLocationRemove,
   showQuickSelect = false,
   allowMultiple = false,
@@ -44,53 +48,57 @@ export function LocationSelector({
   selectedLocation,
   onSearchQueryChange,
 }: LocationSelectorProps) {
-  const [searchQuery, setSearchQuery] = useState(initialSearchQuery || '')
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-  const [filteredLocations, setFilteredLocations] = useState<string[]>([])
   const [selectedQuickOption, setSelectedQuickOption] = useState<string | null>(null)
+  const [isDetailLoading, setIsDetailLoading] = useState(false)
+
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Create stable reference for selected areas
+  const selectedAreasKey = selectedAreas.join(',')
+  const selectedAreasSet = useMemo(() => new Set(selectedAreas), [selectedAreasKey])
+
+  // 한글 IME를 고려한 검색 디바운스 훅
+  const {
+    results: rawSearchResults,
+    isLoading,
+    isDropdownOpen: hookDropdownOpen,
+    handleSearchChange: hookHandleSearchChange,
+    handleSearchFocus: hookHandleSearchFocus,
+    closeDropdown,
+    setSearchQuery,
+    searchQuery,
+    _setIsComposing,
+  } = useSearchDebounce<LocationPreview>({
+    searchFn: searchLocationPreview,
+    delay: 600,
+    minLength: 2,
+    maxResults,
+  })
+
+  // Filter already selected locations in multi-select mode
+  const searchResults = useMemo(() => {
+    if (allowMultiple) {
+      return rawSearchResults.filter(result => !selectedAreasSet.has(result.displayName))
+    }
+    return rawSearchResults
+  }, [rawSearchResults, allowMultiple, selectedAreasSet])
+
+  // Control dropdown visibility based on hook state and selection state
+  const isDropdownOpen = useMemo(() => {
+    // Don't show dropdown if the search query matches the selected location in single selection mode
+    if (!allowMultiple && selectedLocation && searchQuery === selectedLocation) {
+      return false
+    }
+    return hookDropdownOpen && searchResults.length > 0
+  }, [hookDropdownOpen, searchResults, allowMultiple, selectedLocation, searchQuery])
 
   // Update searchQuery when selectedLocation changes in single selection mode
   useEffect(() => {
     if (!allowMultiple && selectedLocation) {
       setSearchQuery(selectedLocation)
     }
-  }, [allowMultiple, selectedLocation])
-
-  const searchInputRef = useRef<HTMLInputElement>(null)
-  const dropdownRef = useRef<HTMLDivElement>(null)
-
-  // Create stable reference for selected areas - use JSON.stringify for deep comparison
-  const selectedAreasKey = selectedAreas.join(',')
-  const selectedAreasSet = useMemo(() => new Set(selectedAreas), [selectedAreasKey])
-
-  // Filter locations based on search query
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setFilteredLocations([])
-      setIsDropdownOpen(false)
-      return
-    }
-
-    // Don't show dropdown if the search query matches the selected location in single selection mode
-    if (!allowMultiple && selectedLocation && searchQuery === selectedLocation) {
-      setFilteredLocations([])
-      setIsDropdownOpen(false)
-      return
-    }
-
-    const filtered = MOCK_LOCATIONS
-      .filter(location => {
-        const isMatch = location.toLowerCase().includes(searchQuery.toLowerCase())
-        if (allowMultiple) {
-          return isMatch && !selectedAreasSet.has(location)
-        }
-        return isMatch
-      })
-      .slice(0, maxResults)
-
-    setFilteredLocations(filtered)
-    setIsDropdownOpen(filtered.length > 0)
-  }, [searchQuery, selectedAreasSet, allowMultiple, maxResults, selectedLocation])
+  }, [allowMultiple, selectedLocation, setSearchQuery])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -101,7 +109,7 @@ export function LocationSelector({
         searchInputRef.current &&
         !searchInputRef.current.contains(event.target as Node)
       ) {
-        setIsDropdownOpen(false)
+        closeDropdown()
       }
     }
 
@@ -109,7 +117,7 @@ export function LocationSelector({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [])
+  }, [closeDropdown])
 
   // Handle quick select
   const handleQuickSelect = (value: string) => {
@@ -118,27 +126,61 @@ export function LocationSelector({
     }
     setSelectedQuickOption(value)
     setSearchQuery('')
-    setIsDropdownOpen(false)
+    closeDropdown()
   }
 
   // Handle search result selection
-  const handleSearchSelect = (location: string) => {
-    if (onLocationSelect) {
-      onLocationSelect(location)
-    }
+  const handleSearchSelect = async (preview: LocationPreview) => {
+    try {
+      console.log('📍 [Location Selection] Selected preview:', preview)
 
-    if (!allowMultiple) {
-      setSearchQuery(location)
-    } else {
-      setSearchQuery('')
-    }
+      setIsDetailLoading(true)
 
-    setSelectedQuickOption(null)
-    // Always close dropdown after selection
-    setIsDropdownOpen(false)
-    // Remove focus from input to prevent dropdown from reopening
-    if (searchInputRef.current) {
-      searchInputRef.current.blur()
+      // Get detailed location information with legal/admin codes
+      const detail = await getLocationDetail(preview)
+
+      console.log('✅ [Location Selection] Detail loaded:', detail)
+      console.log('🏛️ [Location Selection] Legal Code:', detail.legalCode)
+      console.log('🏛️ [Location Selection] Admin Code:', detail.adminCode)
+      console.log('🗺️ [Location Selection] Region:', detail.region)
+      console.log('💾 [Store Save] Data to be saved:', {
+        displayName: detail.displayName,
+        displayAddress: detail.displayAddress,
+        legalCode: detail.legalCode,
+        adminCode: detail.adminCode,
+        region: detail.region,
+        coordinates: detail.coordinates,
+      })
+
+      // Call onLocationSelect with display name for store save
+      if (onLocationSelect) {
+        onLocationSelect(detail.displayName)
+        console.log('✅ [Store Save] onLocationSelect called with:', detail.displayName)
+      }
+
+      // Call onLocationDetailSelect with full detail for store save
+      if (onLocationDetailSelect) {
+        onLocationDetailSelect(detail)
+        console.log('✅ [Store Save] onLocationDetailSelect called with full detail:', detail)
+      }
+
+      if (!allowMultiple) {
+        setSearchQuery(detail.displayName)
+      } else {
+        setSearchQuery('')
+      }
+
+      setSelectedQuickOption(null)
+      // Always close dropdown after selection
+      closeDropdown()
+      // Remove focus from input to prevent dropdown from reopening
+      if (searchInputRef.current) {
+        searchInputRef.current.blur()
+      }
+    } catch (error) {
+      console.error('❌ [Location Selection] Failed to get detail:', error)
+    } finally {
+      setIsDetailLoading(false)
     }
   }
 
@@ -155,7 +197,7 @@ export function LocationSelector({
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
-    setSearchQuery(value)
+    hookHandleSearchChange(e)
 
     if (onSearchQueryChange) {
       onSearchQueryChange(value)
@@ -171,6 +213,21 @@ export function LocationSelector({
     if (onLocationRemove && selectedLocation) {
       onLocationRemove(selectedLocation)
     }
+  }
+
+  // IME composition 이벤트 핸들러
+  const handleCompositionStart = () => {
+    console.log('🎤 [IME] Composition started')
+    _setIsComposing(true)
+  }
+
+  const handleCompositionEnd = () => {
+    console.log('✅ [IME] Composition ended')
+    // compositionEnd와 onChange 이벤트 타이밍 이슈 해결
+    // onChange가 먼저 처리되도록 약간의 지연 추가
+    setTimeout(() => {
+      _setIsComposing(false)
+    }, 0)
   }
 
   return (
@@ -229,15 +286,21 @@ export function LocationSelector({
               type="text"
               value={searchQuery}
               onChange={handleSearchChange}
-              onFocus={() => {
-                if (filteredLocations.length > 0) {
-                  setIsDropdownOpen(true)
-                }
-              }}
+              onCompositionStart={handleCompositionStart}
+              onCompositionEnd={handleCompositionEnd}
+              onFocus={hookHandleSearchFocus}
               placeholder={searchPlaceholder}
-              className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 sm:py-4 border border-neutral-200 rounded-[100px] focus:ring-2 focus:ring-[#111111] focus:border-transparent outline-none transition-all duration-200 text-sm sm:text-base placeholder:text-neutral-400 tracking-[-0.4px]"
+              className="w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 border border-neutral-200 rounded-[100px] focus:ring-2 focus:ring-[#111111] focus:border-transparent outline-none transition-all duration-200 text-sm sm:text-base placeholder:text-neutral-400 tracking-[-0.4px]"
+              disabled={isLoading || isDetailLoading}
             />
-            {!allowMultiple && selectedLocation && (
+            {/* Loading Spinner */}
+            {(isLoading || isDetailLoading) && (
+              <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                <div className="w-5 h-5 border-2 border-neutral-300 border-t-black rounded-full animate-spin" />
+              </div>
+            )}
+            {/* Clear button for single selection */}
+            {!allowMultiple && selectedLocation && !isLoading && !isDetailLoading && (
               <button
                 type="button"
                 onClick={handleClearSingleSelection}
@@ -249,18 +312,23 @@ export function LocationSelector({
           </div>
 
           {/* Autocomplete Dropdown */}
-          {isDropdownOpen && filteredLocations.length > 0 && (
+          {isDropdownOpen && searchResults.length > 0 && !isLoading && !isDetailLoading && (
             <div
               ref={dropdownRef}
               className="absolute z-10 left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-2xl shadow-lg overflow-hidden max-h-[320px] overflow-y-auto"
             >
-              {filteredLocations.map((location, index) => (
+              {searchResults.map((result, index) => (
                 <button
                   key={index}
-                  onClick={() => handleSearchSelect(location)}
+                  onClick={() => handleSearchSelect(result)}
                   className="w-full text-left px-6 py-3 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors duration-150 border-b border-neutral-100 last:border-b-0"
                 >
-                  <span className="text-neutral-800 text-[16px] tracking-[-0.4px]">{location}</span>
+                  <div className="font-medium text-neutral-800 text-[16px] tracking-[-0.4px]">
+                    {result.displayName}
+                  </div>
+                  <div className="text-sm text-neutral-500 mt-1">
+                    {result.displayAddress}
+                  </div>
                 </button>
               ))}
             </div>

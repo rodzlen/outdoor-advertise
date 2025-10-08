@@ -1,3 +1,5 @@
+import type { LocationDetail } from '@/services/location/naver-search.service'
+
 // Enterprise Campaign Type Definitions
 export interface AdRange {
   /** 광고 기간 시작일 (YYYY-MM-DD) */
@@ -13,6 +15,8 @@ export interface AdRange {
 export interface LocationSelection {
   /** 선택된 지역 목록 */
   selectedAreas: string[]
+  /** 선택된 지역 상세 정보 목록 */
+  locationDetails?: LocationDetail[]
   /** 지도 좌표 (선택사항) */
   coordinates?: {
     lat: number
