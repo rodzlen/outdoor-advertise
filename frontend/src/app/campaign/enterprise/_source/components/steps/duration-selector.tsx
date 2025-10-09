@@ -109,7 +109,7 @@ export function DurationSelector() {
                   type="number"
                   min="1"
                   max="12"
-                  className="w-12 sm:w-14 md:w-[60px] text-heading-xl font-semibold text-neutral-800 leading-none bg-transparent outline-none text-center appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  className="w-16 sm:w-20 md:w-24 text-2xl sm:text-3xl md:text-[32px] font-semibold text-neutral-800 leading-none bg-transparent outline-none text-center appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   onChange={(e) => {
                     const value = parseInt(e.target.value, 10)
                     if (!isNaN(value) && value >= 1 && value <= 12) {
@@ -124,7 +124,7 @@ export function DurationSelector() {
                     }
                   }}
                 />
-                <span className="text-heading-lg font-light text-neutral-800 leading-none pb-[2px]">
+                <span className="text-xl sm:text-2xl md:text-[28px] font-light text-neutral-800 leading-none pb-[2px]">
                   개월
                 </span>
               </>

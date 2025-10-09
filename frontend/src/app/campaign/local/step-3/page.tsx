@@ -7,8 +7,8 @@ import { z } from 'zod'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
 import { WizardHeader } from '@/app/campaign/local/_source/components/wizard-header'
 import { WizardNavigation } from '@/app/campaign/local/_source/components/wizard-navigation'
-import LoginModal from '@/components/shared/auth/login-modal'
-import SignupModal from '@/components/shared/auth/signup-modal'
+import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
+import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal'
 
 // Zod 스키마 정의
 const aiPromptSchema = z.object({

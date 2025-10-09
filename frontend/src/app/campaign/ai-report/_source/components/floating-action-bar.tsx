@@ -6,8 +6,8 @@ import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 // TODO: Mock API 제거로 인해 임시 주석 처리
 // import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
 // import { campaignService } from '@/lib/api/services/campaign-service'
-import { ModalVariants } from '@/components/ui/modal/modal-variants'
-import { useModal } from '@/components/ui/modal/use-modal'
+import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
+import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 import { MOCK_MEDIA_LIST } from '@/fixtures'
 
 interface FloatingActionBarProps {
@@ -139,7 +139,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
       </div>
 
       {/* 예약 문의 확인 모달 */}
-      <ModalVariants.Alert
+      <AlertModal
         open={confirmModal.isOpen}
         onClose={confirmModal.close}
         title="예약 문의가 접수되었습니다"

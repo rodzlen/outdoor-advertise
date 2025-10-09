@@ -22,6 +22,16 @@ export const MOCK_USERS: User[] = [
     type: 'local',
     createdAt: '2024-01-01T00:00:00Z',
   },
+  {
+    id: 'user-3',
+    email: 'test@test.com',
+    password: 'test123!',
+    name: '테스트',
+    company: '테스트 회사',
+    phone: '010-0000-0000',
+    type: 'enterprise',
+    createdAt: '2024-01-01T00:00:00Z',
+  },
 ]
 
 export const MOCK_ADMINS: Admin[] = [

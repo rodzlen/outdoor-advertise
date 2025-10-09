@@ -6,7 +6,7 @@ import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 interface PageHeaderProps {
   report: AICampaignReport
 }
-import { useModal } from '@/components/ui/modal/use-modal'
+import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 
 export function PageHeader({ report }: PageHeaderProps) {
   const { campaignName } = useAICampaignReportStore()

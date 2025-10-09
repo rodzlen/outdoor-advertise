@@ -6,7 +6,7 @@ interface AIAnalysisReportProps {
   report: AICampaignReport
 }
 
-import { useModal } from '@/components/ui/modal/use-modal'
+import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 export function AIAnalysisReport({ report }: AIAnalysisReportProps) {
   // Figma 디자인의 AI 분석 텍스트를 조합
   const analysisText = `이번 캠페인의 타겟인 20~30대 직장인은 출퇴근 동선에서 반복 노출되는 광고에 민감하게 반응하며, 강남·역삼·선릉역의 해당 유입 비중은 약 58%에 달합니다. 또한, 교통 광고 노출 후 평균 24.5%가 브랜드 검색이나 방문으로 이어진다는 통계가 있습니다.
