@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import '@/styles/globals.css'
 import ConditionalHeader from '@/components/layouts/ConditionalHeader'
+import Footer from '@/components/layouts/Footer'
 import { AuthModalProvider } from '@/components/ui/modal-v2/variants/auth/auth-modal-provider'
 
 const inter = Inter({
@@ -24,6 +25,7 @@ export default function RootLayout({
       <body className={`${inter.className} font-sans`}>
         <ConditionalHeader />
         <main className="min-h-screen px-5 sm:px-20 mb-28">{children}</main>
+        <Footer />
         <AuthModalProvider />
       </body>
     </html>
