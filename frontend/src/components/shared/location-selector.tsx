@@ -2,13 +2,21 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Search, X } from 'lucide-react'
-import { MOCK_LOCATIONS } from '@/constants/locations'
+import {
+  searchLocationPreview,
+  getLocationDetail,
+  type LocationPreview,
+  type LocationDetail,
+} from '@/services/location/naver-search.service'
+import { useSearchDebounce } from '@/hooks/useSearchDebounce'
 
 export interface LocationSelectorProps {
   // 선택된 지역들
   selectedAreas?: string[]
   // 지역 선택 시 콜백
   onLocationSelect?: (location: string) => void
+  // 지역 상세 정보 선택 시 콜백
+  onLocationDetailSelect?: (detail: LocationDetail) => void
   // 지역 제거 시 콜백
   onLocationRemove?: (location: string) => void
   // 빠른 선택 옵션 표시 여부
@@ -34,6 +42,7 @@ const EMPTY_ARRAY: string[] = []
 export function LocationSelector({
   selectedAreas = EMPTY_ARRAY,
   onLocationSelect,
+  onLocationDetailSelect,
   onLocationRemove,
   showQuickSelect = false,
   allowMultiple = false,
@@ -44,53 +53,57 @@ export function LocationSelector({
   selectedLocation,
   onSearchQueryChange,
 }: LocationSelectorProps) {
-  const [searchQuery, setSearchQuery] = useState(initialSearchQuery || '')
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-  const [filteredLocations, setFilteredLocations] = useState<string[]>([])
   const [selectedQuickOption, setSelectedQuickOption] = useState<string | null>(null)
+  const [isDetailLoading, setIsDetailLoading] = useState(false)
+
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Create stable reference for selected areas
+  const selectedAreasKey = selectedAreas.join(',')
+  const selectedAreasSet = useMemo(() => new Set(selectedAreas), [selectedAreasKey])
+
+  // 한글 IME를 고려한 검색 디바운스 훅
+  const {
+    results: rawSearchResults,
+    isLoading,
+    isDropdownOpen: hookDropdownOpen,
+    handleSearchChange: hookHandleSearchChange,
+    handleSearchFocus: hookHandleSearchFocus,
+    closeDropdown,
+    setSearchQuery,
+    searchQuery,
+    _setIsComposing,
+  } = useSearchDebounce<LocationPreview>({
+    searchFn: searchLocationPreview,
+    delay: 600,
+    minLength: 2,
+    maxResults,
+  })
+
+  // Filter already selected locations in multi-select mode
+  const searchResults = useMemo(() => {
+    if (allowMultiple) {
+      return rawSearchResults.filter((result) => !selectedAreasSet.has(result.displayName))
+    }
+    return rawSearchResults
+  }, [rawSearchResults, allowMultiple, selectedAreasSet])
+
+  // Control dropdown visibility based on hook state and selection state
+  const isDropdownOpen = useMemo(() => {
+    // Don't show dropdown if the search query matches the selected location in single selection mode
+    if (!allowMultiple && selectedLocation && searchQuery === selectedLocation) {
+      return false
+    }
+    return hookDropdownOpen && searchResults.length > 0
+  }, [hookDropdownOpen, searchResults, allowMultiple, selectedLocation, searchQuery])
 
   // Update searchQuery when selectedLocation changes in single selection mode
   useEffect(() => {
     if (!allowMultiple && selectedLocation) {
       setSearchQuery(selectedLocation)
     }
-  }, [allowMultiple, selectedLocation])
-
-  const searchInputRef = useRef<HTMLInputElement>(null)
-  const dropdownRef = useRef<HTMLDivElement>(null)
-
-  // Create stable reference for selected areas - use JSON.stringify for deep comparison
-  const selectedAreasKey = selectedAreas.join(',')
-  const selectedAreasSet = useMemo(() => new Set(selectedAreas), [selectedAreasKey])
-
-  // Filter locations based on search query
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setFilteredLocations([])
-      setIsDropdownOpen(false)
-      return
-    }
-
-    // Don't show dropdown if the search query matches the selected location in single selection mode
-    if (!allowMultiple && selectedLocation && searchQuery === selectedLocation) {
-      setFilteredLocations([])
-      setIsDropdownOpen(false)
-      return
-    }
-
-    const filtered = MOCK_LOCATIONS
-      .filter(location => {
-        const isMatch = location.toLowerCase().includes(searchQuery.toLowerCase())
-        if (allowMultiple) {
-          return isMatch && !selectedAreasSet.has(location)
-        }
-        return isMatch
-      })
-      .slice(0, maxResults)
-
-    setFilteredLocations(filtered)
-    setIsDropdownOpen(filtered.length > 0)
-  }, [searchQuery, selectedAreasSet, allowMultiple, maxResults, selectedLocation])
+  }, [allowMultiple, selectedLocation, setSearchQuery])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -101,7 +114,7 @@ export function LocationSelector({
         searchInputRef.current &&
         !searchInputRef.current.contains(event.target as Node)
       ) {
-        setIsDropdownOpen(false)
+        closeDropdown()
       }
     }
 
@@ -109,7 +122,7 @@ export function LocationSelector({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [])
+  }, [closeDropdown])
 
   // Handle quick select
   const handleQuickSelect = (value: string) => {
@@ -118,27 +131,61 @@ export function LocationSelector({
     }
     setSelectedQuickOption(value)
     setSearchQuery('')
-    setIsDropdownOpen(false)
+    closeDropdown()
   }
 
   // Handle search result selection
-  const handleSearchSelect = (location: string) => {
-    if (onLocationSelect) {
-      onLocationSelect(location)
-    }
+  const handleSearchSelect = async (preview: LocationPreview) => {
+    try {
+      console.log('📍 [Location Selection] Selected preview:', preview)
 
-    if (!allowMultiple) {
-      setSearchQuery(location)
-    } else {
-      setSearchQuery('')
-    }
+      setIsDetailLoading(true)
 
-    setSelectedQuickOption(null)
-    // Always close dropdown after selection
-    setIsDropdownOpen(false)
-    // Remove focus from input to prevent dropdown from reopening
-    if (searchInputRef.current) {
-      searchInputRef.current.blur()
+      // Get detailed location information with legal/admin codes
+      const detail = await getLocationDetail(preview)
+
+      console.log('✅ [Location Selection] Detail loaded:', detail)
+      console.log('🏛️ [Location Selection] Legal Code:', detail.legalCode)
+      console.log('🏛️ [Location Selection] Admin Code:', detail.adminCode)
+      console.log('🗺️ [Location Selection] Region:', detail.region)
+      console.log('💾 [Store Save] Data to be saved:', {
+        displayName: detail.displayName,
+        displayAddress: detail.displayAddress,
+        legalCode: detail.legalCode,
+        adminCode: detail.adminCode,
+        region: detail.region,
+        coordinates: detail.coordinates,
+      })
+
+      // Call onLocationSelect with display name for store save
+      if (onLocationSelect) {
+        onLocationSelect(detail.displayName)
+        console.log('✅ [Store Save] onLocationSelect called with:', detail.displayName)
+      }
+
+      // Call onLocationDetailSelect with full detail for store save
+      if (onLocationDetailSelect) {
+        onLocationDetailSelect(detail)
+        console.log('✅ [Store Save] onLocationDetailSelect called with full detail:', detail)
+      }
+
+      if (!allowMultiple) {
+        setSearchQuery(detail.displayName)
+      } else {
+        setSearchQuery('')
+      }
+
+      setSelectedQuickOption(null)
+      // Always close dropdown after selection
+      closeDropdown()
+      // Remove focus from input to prevent dropdown from reopening
+      if (searchInputRef.current) {
+        searchInputRef.current.blur()
+      }
+    } catch (error) {
+      console.error('❌ [Location Selection] Failed to get detail:', error)
+    } finally {
+      setIsDetailLoading(false)
     }
   }
 
@@ -155,7 +202,7 @@ export function LocationSelector({
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
-    setSearchQuery(value)
+    hookHandleSearchChange(e)
 
     if (onSearchQueryChange) {
       onSearchQueryChange(value)
@@ -173,39 +220,56 @@ export function LocationSelector({
     }
   }
 
+  // IME composition 이벤트 핸들러
+  const handleCompositionStart = () => {
+    console.log('🎤 [IME] Composition started')
+    _setIsComposing(true)
+  }
+
+  const handleCompositionEnd = () => {
+    console.log('✅ [IME] Composition ended')
+    // compositionEnd와 onChange 이벤트 타이밍 이슈 해결
+    // onChange가 먼저 처리되도록 약간의 지연 추가
+    setTimeout(() => {
+      _setIsComposing(false)
+    }, 0)
+  }
+
   return (
     <div className="space-y-8">
       {/* 간편 선택 섹션 - 기업 광고주용 */}
       {showQuickSelect && (
         <div>
-          <h3 className="text-sm sm:text-base font-semibold text-neutral-800 mb-4 sm:mb-6 tracking-[-0.4px]">간편 선택</h3>
+          <h3 className="mb-4 text-sm font-semibold tracking-[-0.4px] text-neutral-800 sm:mb-6 sm:text-base">
+            간편 선택
+          </h3>
           <div className="flex flex-wrap gap-2 sm:gap-3">
             <button
               onClick={() => handleQuickSelect('대한민국 전 지역')}
-              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
+              className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
                 selectedQuickOption === '대한민국 전 지역'
-                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
-                  : 'bg-white text-neutral-600 border border-neutral-200'
+                  ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
+                  : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
             >
               대한민국 전 지역
             </button>
             <button
               onClick={() => handleQuickSelect('서울특별시')}
-              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
+              className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
                 selectedQuickOption === '서울특별시'
-                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
-                  : 'bg-white text-neutral-600 border border-neutral-200'
+                  ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
+                  : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
             >
               서울
             </button>
             <button
               onClick={() => handleQuickSelect('부산광역시')}
-              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
+              className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
                 selectedQuickOption === '부산광역시'
-                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
-                  : 'bg-white text-neutral-600 border border-neutral-200'
+                  ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
+                  : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
             >
               부산
@@ -217,50 +281,59 @@ export function LocationSelector({
       {/* Search Section */}
       <div>
         {showQuickSelect && (
-          <h3 className="text-sm sm:text-base font-semibold text-neutral-800 mb-4 sm:mb-6 tracking-[-0.4px]">
+          <h3 className="mb-4 text-sm font-semibold tracking-[-0.4px] text-neutral-800 sm:mb-6 sm:text-base">
             원하는 지역이 없으신가요?
           </h3>
         )}
         <div className="relative">
           <div className="relative">
-            <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-5 sm:w-6 h-5 sm:h-6 text-neutral-400" />
+            <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-neutral-400 sm:left-4 sm:h-6 sm:w-6" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={handleSearchChange}
-              onFocus={() => {
-                if (filteredLocations.length > 0) {
-                  setIsDropdownOpen(true)
-                }
-              }}
+              onCompositionStart={handleCompositionStart}
+              onCompositionEnd={handleCompositionEnd}
+              onFocus={hookHandleSearchFocus}
               placeholder={searchPlaceholder}
-              className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-3 sm:py-4 border border-neutral-200 rounded-[100px] focus:ring-2 focus:ring-[#111111] focus:border-transparent outline-none transition-all duration-200 text-sm sm:text-base placeholder:text-neutral-400 tracking-[-0.4px]"
+              className="w-full rounded-[100px] border border-neutral-200 py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 focus:border-transparent focus:ring-2 focus:ring-[#111111] sm:py-4 sm:pr-12 sm:pl-12 sm:text-base"
+              disabled={isLoading || isDetailLoading}
             />
-            {!allowMultiple && selectedLocation && (
+            {/* Loading Spinner */}
+            {(isLoading || isDetailLoading) && (
+              <div className="absolute top-1/2 right-4 -translate-y-1/2">
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-neutral-300 border-t-black" />
+              </div>
+            )}
+            {/* Clear button for single selection */}
+            {!allowMultiple && selectedLocation && !isLoading && !isDetailLoading && (
               <button
                 type="button"
                 onClick={handleClearSingleSelection}
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-full transition-colors"
+                className="absolute top-1/2 right-4 -translate-y-1/2 rounded-full p-1 transition-colors hover:bg-gray-100"
               >
-                <X className="w-4 h-4 text-neutral-500" />
+                <X className="h-4 w-4 text-neutral-500" />
               </button>
             )}
           </div>
 
           {/* Autocomplete Dropdown */}
-          {isDropdownOpen && filteredLocations.length > 0 && (
+          {isDropdownOpen && searchResults.length > 0 && !isLoading && !isDetailLoading && (
             <div
               ref={dropdownRef}
-              className="absolute z-10 left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-2xl shadow-lg overflow-hidden max-h-[320px] overflow-y-auto"
+              className="absolute right-0 left-0 z-10 mt-2 max-h-[320px] overflow-hidden overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-lg"
             >
-              {filteredLocations.map((location, index) => (
+              {searchResults.map((result, index) => (
                 <button
                   key={index}
-                  onClick={() => handleSearchSelect(location)}
-                  className="w-full text-left px-6 py-3 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors duration-150 border-b border-neutral-100 last:border-b-0"
+                  onClick={() => handleSearchSelect(result)}
+                  className="w-full border-b border-neutral-100 px-6 py-3 text-left transition-colors duration-150 last:border-b-0 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
                 >
-                  <span className="text-neutral-800 text-[16px] tracking-[-0.4px]">{location}</span>
+                  <div className="text-[16px] font-medium tracking-[-0.4px] text-neutral-800">
+                    {result.displayName}
+                  </div>
+                  <div className="mt-1 text-sm text-neutral-500">{result.displayAddress}</div>
                 </button>
               ))}
             </div>
@@ -270,44 +343,56 @@ export function LocationSelector({
 
       {/* Selected Areas Display - Chips Style (다중 선택) */}
       {allowMultiple &&
-       selectedAreas.length > 0 &&
-       selectedDisplayStyle === 'chips' &&
-       selectedAreas.some(area => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area)) && (
-        <div className="flex flex-wrap gap-2 pt-6">
-          {selectedAreas
-            .filter(area => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area))
-            .map((area, index) => (
-              <div
-                key={index}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-neutral-50 text-neutral-800 rounded-[100px] text-[14px] tracking-[-0.35px]"
-              >
-                <span>{area}</span>
-                <button
-                  onClick={() => handleRemoveLocation(area)}
-                  className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-neutral-500 hover:text-neutral-800 flex items-center justify-center transition-colors duration-150"
-                  aria-label={`${area} 제거`}
+        selectedAreas.length > 0 &&
+        selectedDisplayStyle === 'chips' &&
+        selectedAreas.some(
+          (area) => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area)
+        ) && (
+          <div className="flex flex-wrap gap-2">
+            {selectedAreas
+              .filter((area) => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area))
+              .map((area, index) => (
+                <div
+                  key={index}
+                  className="inline-flex items-center gap-2 rounded-[100px] bg-neutral-50 px-5 py-3 text-[14px] tracking-[-0.35px] text-neutral-800"
                 >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            ))}
-        </div>
-      )}
+                  <span>{area}</span>
+                  <button
+                    onClick={() => handleRemoveLocation(area)}
+                    className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-gray-200 hover:text-neutral-800"
+                    aria-label={`${area} 제거`}
+                  >
+                    <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              ))}
+          </div>
+        )}
 
       {/* Selected Location Display - Single Selection (로컬 광고주) */}
       {!allowMultiple && selectedLocation && (
         <div className="flex flex-wrap gap-2 pt-6">
-          <div className="inline-flex items-center gap-2 px-5 py-3 bg-neutral-50 text-neutral-800 rounded-[100px] text-[14px] tracking-[-0.35px]">
+          <div className="inline-flex items-center gap-2 rounded-[100px] bg-neutral-50 px-5 py-3 text-[14px] tracking-[-0.35px] text-neutral-800">
             <span>{selectedLocation}</span>
             <button
               onClick={handleClearSingleSelection}
-              className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-neutral-500 hover:text-neutral-800 flex items-center justify-center transition-colors duration-150"
+              className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-gray-200 hover:text-neutral-800"
               aria-label={`${selectedLocation} 제거`}
             >
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>

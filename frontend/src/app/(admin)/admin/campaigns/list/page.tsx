@@ -16,7 +16,7 @@ import {
 import { FileText, MessageSquare, Play, CheckCircle, Plus, Eye } from 'lucide-react'
 import Link from 'next/link'
 import { formatDate } from '@/lib/utils'
-import type { Campaign } from '@/lib/server/mockDb'
+import type { Campaign } from '@/types/entities'
 import { DataTable, type ColumnDef, type TableAction } from '@/app/admin/_source/components/data-table'
 
 

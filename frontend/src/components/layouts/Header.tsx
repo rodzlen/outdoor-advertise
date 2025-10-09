@@ -25,9 +25,10 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   const pathname = usePathname()
 
   // 매체 찾기 관련 페이지인지 확인
-  const isMediaPage = pathname?.startsWith('/media-search') ||
-                      pathname?.startsWith('/media-list') ||
-                      pathname?.startsWith('/media-detail')
+  const isMediaPage =
+    pathname?.startsWith('/media-search') ||
+    pathname?.startsWith('/media-list') ||
+    pathname?.startsWith('/media-detail')
 
   // 캠페인 관련 페이지인지 확인
   const isCampaignPage = pathname?.startsWith('/campaigns')
@@ -42,24 +43,21 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   return (
     <header className="sticky top-0 z-50 max-w-full bg-white">
       <div className="mx-auto w-full max-w-full">
-        <div className="flex h-20 items-center justify-between px-2 sm:px-20 md:px-20 lg:px-20 relative">
+        <div className="relative flex h-20 items-center justify-between px-2 sm:px-10 md:px-10 lg:px-10">
           {/* 로고 */}
-          <Link
-            href="/"
-            className="flex items-center"
-          >
+          <Link href="/" className="flex items-center">
             <span className="text-2xl font-bold text-neutral-800">adrover</span>
           </Link>
 
           {/* 중앙 네비게이션 - 데스크톱 */}
-          <nav className="hidden md:flex items-center gap-6 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <nav className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-6 md:flex">
             <Link
               href="/"
-              className="text-base font-normal text-neutral-500 hover:text-neutral-800 transition-colors"
+              className="text-base font-normal text-neutral-500 transition-colors hover:text-neutral-800"
             >
               캠페인 생성
             </Link>
-            <div className="w-px h-[10px] bg-neutral-200" />
+            <div className="h-[10px] w-px bg-neutral-200" />
             <Link
               href="/media-search"
               className={`text-base transition-colors ${
@@ -72,7 +70,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
             </Link>
             {isAuthenticated && (
               <>
-                <div className="w-px h-[10px] bg-neutral-200" />
+                <div className="h-[10px] w-px bg-neutral-200" />
                 <Link
                   href="/campaigns"
                   className={`text-base transition-colors ${
@@ -83,7 +81,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                 >
                   캠페인
                 </Link>
-                <div className="w-px h-[10px] bg-neutral-200" />
+                <div className="h-[10px] w-px bg-neutral-200" />
                 <Link
                   href="/media-bookmark"
                   className={`text-base transition-colors ${
@@ -99,11 +97,14 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
           </nav>
 
           {/* 우측 사용자 메뉴 - 데스크톱 */}
-          <div className="hidden md:flex items-center">
+          <div className="hidden items-center md:flex">
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-[42px] w-[42px] rounded-full p-0 hover:bg-neutral-50 border border-neutral-100">
+                  <Button
+                    variant="ghost"
+                    className="relative h-[42px] w-[42px] rounded-full border border-neutral-100 p-0 hover:bg-neutral-50"
+                  >
                     <Avatar className="h-full w-full">
                       <AvatarImage src="/image/placeholder.jpg" alt={userName} />
                       <AvatarFallback className="bg-neutral-50 text-neutral-500">
@@ -112,15 +113,21 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[160px] rounded-xl bg-white shadow-lg border-0 p-2">
-                  <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2 text-sm font-normal text-neutral-800 hover:bg-gray-100">
+                <DropdownMenuContent
+                  align="end"
+                  className="w-[160px] rounded-xl border-0 bg-white p-2 shadow-lg"
+                >
+                  <DropdownMenuItem
+                    asChild
+                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-normal text-neutral-800 hover:bg-gray-100"
+                  >
                     <Link href="/profile" className="flex items-center gap-2">
                       <User className="h-4 w-4" />
                       프로필
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className="cursor-pointer rounded-lg px-3 py-2 text-sm font-normal text-error hover:bg-gray-100"
+                    className="text-error cursor-pointer rounded-lg px-3 py-2 text-sm font-normal hover:bg-gray-100"
                     onClick={async () => {
                       try {
                         const response = await fetch('/api/auth/logout', {
@@ -153,31 +160,27 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
           {/* 모바일 메뉴 버튼 */}
           <button
             onClick={toggleMobileMenu}
-            className="md:hidden p-2 text-neutral-500 hover:text-neutral-800 transition-colors"
+            className="p-2 text-neutral-500 transition-colors hover:text-neutral-800 md:hidden"
             aria-label="메뉴 열기"
           >
-            {isMobileMenuOpen ? (
-              <X className="h-6 w-6" />
-            ) : (
-              <Menu className="h-6 w-6" />
-            )}
+            {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
 
         {/* 모바일 메뉴 */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-neutral-200 px-6 py-4">
+          <div className="border-t border-neutral-200 px-6 py-4 md:hidden">
             <nav className="flex flex-col space-y-4">
               <Link
                 href="/"
-                className="text-base font-normal text-neutral-500 hover:text-neutral-800 transition-colors px-2 py-1"
+                className="px-2 py-1 text-base font-normal text-neutral-500 transition-colors hover:text-neutral-800"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 캠페인 생성
               </Link>
               <Link
                 href="/media-search"
-                className={`text-base transition-colors px-2 py-1 ${
+                className={`px-2 py-1 text-base transition-colors ${
                   isMediaPage
                     ? 'font-bold text-neutral-800'
                     : 'font-normal text-neutral-500 hover:text-neutral-800'
@@ -190,7 +193,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                 <>
                   <Link
                     href="/campaigns"
-                    className={`text-base transition-colors px-2 py-1 ${
+                    className={`px-2 py-1 text-base transition-colors ${
                       isCampaignPage
                         ? 'font-bold text-neutral-800'
                         : 'font-normal text-neutral-500 hover:text-neutral-800'
@@ -201,7 +204,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                   </Link>
                   <Link
                     href="/media-bookmark"
-                    className={`text-base transition-colors px-2 py-1 ${
+                    className={`px-2 py-1 text-base transition-colors ${
                       isBookmarkPage
                         ? 'font-bold text-neutral-800'
                         : 'font-normal text-neutral-500 hover:text-neutral-800'
@@ -213,7 +216,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                 </>
               )}
 
-              <div className="border-t border-neutral-200 pt-4 space-y-3">
+              <div className="space-y-3 border-t border-neutral-200 pt-4">
                 {isAuthenticated ? (
                   <>
                     <div className="flex items-center gap-3 px-2">
@@ -225,7 +228,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                       </Avatar>
                       <span className="text-sm text-neutral-800">{userName || '사용자'}님</span>
                     </div>
-                    <Button variant="ghost" className="w-full justify-start text-neutral-800" asChild>
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start text-neutral-800"
+                      asChild
+                    >
                       <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)}>
                         <User className="mr-2 h-4 w-4" />
                         프로필
@@ -233,7 +240,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                     </Button>
                     <Button
                       variant="ghost"
-                      className="w-full justify-start text-error hover:text-error hover:bg-red-50"
+                      className="text-error hover:text-error w-full justify-start hover:bg-red-50"
                       onClick={async () => {
                         try {
                           const response = await fetch('/api/auth/logout', {

@@ -10,7 +10,7 @@ afterEach(() => {
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
-  value: vi.fn().mockImplementation(query => ({
+  value: vi.fn().mockImplementation((query) => ({
     matches: false,
     media: query,
     onchange: null,
@@ -78,3 +78,10 @@ vi.mock('next/image', () => ({
 
 // Set up environment variables for tests
 process.env.NEXT_PUBLIC_API_URL = 'http://localhost:3000/api'
+
+// Load Naver API credentials from .env.local for integration tests
+// These values are loaded from .env.local file in the project root
+process.env.NEXT_PUBLIC_NAVER_CLIENT_ID = process.env.NEXT_PUBLIC_NAVER_CLIENT_ID
+process.env.NEXT_PUBLIC_NAVER_CLIENT_SECRET = process.env.NEXT_PUBLIC_NAVER_CLIENT_SECRET
+process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID
+process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_SECRET = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_SECRET

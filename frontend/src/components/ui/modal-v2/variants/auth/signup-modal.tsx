@@ -157,11 +157,14 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
     >
       <Modal.Header>옥외광고</Modal.Header>
 
-      <Modal.Body className="max-h-[70vh]">
+      <Modal.Body>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           {/* 회사명 */}
           <div>
-            <Label htmlFor="company" className="mb-2 block text-base font-semibold text-neutral-800">
+            <Label
+              htmlFor="company"
+              className="mb-2 block text-base font-semibold text-neutral-800"
+            >
               회사명
             </Label>
             <Input
@@ -176,7 +179,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               }`}
             />
             {errors.company && (
-              <p className="mt-2 px-1 text-[13px] text-error">{errors.company.message}</p>
+              <p className="text-error mt-2 px-1 text-[13px]">{errors.company.message}</p>
             )}
           </div>
 
@@ -197,7 +200,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               }`}
             />
             {errors.name && (
-              <p className="mt-2 px-1 text-[13px] text-error">{errors.name.message}</p>
+              <p className="text-error mt-2 px-1 text-[13px]">{errors.name.message}</p>
             )}
           </div>
 
@@ -218,7 +221,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               }`}
             />
             {errors.phone && (
-              <p className="mt-2 px-1 text-[13px] text-error">{errors.phone.message}</p>
+              <p className="text-error mt-2 px-1 text-[13px]">{errors.phone.message}</p>
             )}
           </div>
 
@@ -239,13 +242,16 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               }`}
             />
             {errors.email && (
-              <p className="mt-2 px-1 text-[13px] text-error">{errors.email.message}</p>
+              <p className="text-error mt-2 px-1 text-[13px]">{errors.email.message}</p>
             )}
           </div>
 
           {/* 비밀번호 */}
           <div>
-            <Label htmlFor="password" className="mb-2 block text-base font-semibold text-neutral-800">
+            <Label
+              htmlFor="password"
+              className="mb-2 block text-base font-semibold text-neutral-800"
+            >
               비밀번호<span className="text-error">*</span>
             </Label>
             <div className="relative space-y-2.5">
@@ -270,7 +276,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 </button>
               )}
               {errors.password && (
-                <p className="mt-2 px-1 text-[13px] text-error">{errors.password.message}</p>
+                <p className="text-error mt-2 px-1 text-[13px]">{errors.password.message}</p>
               )}
             </div>
             <div className="relative mt-2.5">
@@ -299,9 +305,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 </button>
               )}
               {errors.confirmPassword && (
-                <p className="mt-2 px-1 text-[13px] text-error">
-                  {errors.confirmPassword.message}
-                </p>
+                <p className="text-error mt-2 px-1 text-[13px]">{errors.confirmPassword.message}</p>
               )}
             </div>
           </div>
@@ -327,7 +331,9 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               <Checkbox
                 id="terms"
                 checked={watch('termsOfService')}
-                onCheckedChange={(checked) => setValue('termsOfService', checked as boolean, { shouldValidate: true })}
+                onCheckedChange={(checked) =>
+                  setValue('termsOfService', checked as boolean, { shouldValidate: true })
+                }
                 className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
               <label htmlFor="terms" className="cursor-pointer text-[14px] text-neutral-800">
@@ -335,14 +341,16 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               </label>
             </div>
             {errors.termsOfService && (
-              <p className="ml-8 text-[12px] text-error">{errors.termsOfService.message}</p>
+              <p className="text-error ml-8 text-[12px]">{errors.termsOfService.message}</p>
             )}
 
             <div className="flex items-center space-x-2.5">
               <Checkbox
                 id="privacy"
                 checked={watch('privacyPolicy')}
-                onCheckedChange={(checked) => setValue('privacyPolicy', checked as boolean, { shouldValidate: true })}
+                onCheckedChange={(checked) =>
+                  setValue('privacyPolicy', checked as boolean, { shouldValidate: true })
+                }
                 className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
               <label htmlFor="privacy" className="cursor-pointer text-[14px] text-neutral-800">
@@ -350,14 +358,16 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               </label>
             </div>
             {errors.privacyPolicy && (
-              <p className="ml-8 text-[12px] text-error">{errors.privacyPolicy.message}</p>
+              <p className="text-error ml-8 text-[12px]">{errors.privacyPolicy.message}</p>
             )}
 
             <div className="flex items-center space-x-2.5">
               <Checkbox
                 id="marketing"
                 checked={watch('marketing')}
-                onCheckedChange={(checked) => setValue('marketing', checked as boolean, { shouldValidate: true })}
+                onCheckedChange={(checked) =>
+                  setValue('marketing', checked as boolean, { shouldValidate: true })
+                }
                 className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
               <label htmlFor="marketing" className="cursor-pointer text-[14px] text-neutral-800">
@@ -367,7 +377,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
           </div>
 
           {serverError && (
-            <div className="rounded border border-error bg-red-50 px-4 py-3 text-sm text-error">
+            <div className="border-error text-error rounded border bg-red-50 px-4 py-3 text-sm">
               {serverError}
             </div>
           )}
@@ -378,7 +388,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               disabled={!isValid || isSubmitting}
               className={`h-12 w-full rounded-lg text-[14px] font-semibold transition-colors ${
                 isValid && !isSubmitting
-                  ? 'bg-brand-primary text-white hover:bg-brand-primary-dark active:bg-brand-primary-dark'
+                  ? 'bg-brand-primary hover:bg-brand-primary-dark active:bg-brand-primary-dark text-white'
                   : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
               }`}
             >
@@ -388,7 +398,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               type="button"
               variant="outline"
               onClick={onSwitchToLogin}
-              className="h-12 w-full rounded-lg border-neutral-800 text-[16px] font-semibold text-neutral-800 transition-colors hover:border-brand-primary hover:bg-brand-primary hover:text-white"
+              className="h-12 w-full rounded-lg text-[16px] font-semibold text-neutral-800 transition-colors hover:bg-[#F1F1F5]"
             >
               로그인으로 돌아가기
             </Button>

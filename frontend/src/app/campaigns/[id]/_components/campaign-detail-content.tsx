@@ -11,7 +11,7 @@ import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { CampaignFeatures, MediaCategory } from '@/types/campaign'
-import type { Media, AICampaignReport } from '@/lib/server/mockDb'
+import type { Media, AICampaignReport } from '@/types/entities'
 import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 import { parseKoreanPrice } from '@/lib/utils/price'
 

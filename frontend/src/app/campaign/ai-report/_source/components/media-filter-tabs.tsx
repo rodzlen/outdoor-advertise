@@ -3,10 +3,9 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import type { MediaCategory } from '@/lib/server/mockDb'
-import { ModalVariants } from '@/components/ui/modal/modal-variants'
-
-import { useModal } from '@/components/ui/modal/use-modal'
+import type { MediaCategory } from '@/types/entities'
+import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
+import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 const categories: { value: MediaCategory; label: string }[] = [
   { value: 'all', label: '전체' },
   { value: 'billboard', label: '전광판 광고' },
@@ -168,7 +167,7 @@ export function MediaFilterTabs() {
       </div>
 
       {/* Cancel Confirmation Modal */}
-      <ModalVariants.Confirm
+      <ConfirmModal
         open={cancelModal.isOpen}
         onClose={cancelModal.close}
         title="변경사항 취소"
@@ -178,94 +177,10 @@ export function MediaFilterTabs() {
         onConfirm={confirmCancel}
       />
 
-      {/* More Menu Modal */}
-      <ModalVariants.Menu
-        open={moreMenuModal.isOpen}
-        onClose={moreMenuModal.close}
-        title="더보기"
-        menuItems={menuItems}
-      />
-
-      {/* Share Modal */}
-      <ModalVariants.Share
-        open={shareModal.isOpen}
-        onClose={shareModal.close}
-        onBack={() => {
-          shareModal.close()
-          moreMenuModal.open()
-        }}
-      />
-
-      {/* Rename Modal */}
-      <ModalVariants.Form
-        open={renameModal.isOpen}
-        onClose={renameModal.close}
-        title="캠페인 이름 변경"
-        showBackButton
-        onBack={() => {
-          renameModal.close()
-          moreMenuModal.open()
-        }}
-        formContent={
-          <div className="bg-white border border-neutral-200 rounded-full px-4 py-4">
-            <input
-              type="text"
-              value={tempCampaignName}
-              onChange={(e) => setTempCampaignName(e.target.value)}
-              className="w-full text-[16px] text-neutral-800 outline-none"
-              placeholder="캠페인 이름을 입력하세요"
-            />
-          </div>
-        }
-        submitText={isRenaming ? "저장 중..." : "저장"}
-        cancelText="취소"
-        onSubmit={async () => {
-          setIsRenaming(true)
-          try {
-            // API call to update campaign name
-            const campaignId = report?.campaignId || report?.id
-
-            if (!campaignId) {
-              throw new Error('캠페인 ID를 찾을 수 없습니다.')
-            }
-
-            if (!tempCampaignName.trim()) {
-              throw new Error('캠페인 이름을 입력해주세요.')
-            }
-
-            // Update campaign name via API
-            const response = await fetch(`/api/campaigns/${campaignId}`, {
-              method: 'PUT',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                name: tempCampaignName.trim()
-              }),
-            })
-
-            if (!response.ok) {
-              const errorData = await response.json()
-              throw new Error(errorData.error || '캠페인 이름 변경에 실패했습니다.')
-            }
-
-            // Update local state - 이제 store의 setCampaignName이 report도 함께 업데이트함
-            setGlobalCampaignName(tempCampaignName)
-
-            renameModal.close()
-            renameCompleteModal.open()
-          } catch (error) {
-            console.error('Failed to rename campaign:', error)
-            renameModal.close()
-            alert(error instanceof Error ? error.message : '캠페인 이름 변경에 실패했습니다.')
-          } finally {
-            setIsRenaming(false)
-          }
-        }}
-      />
+      {/* TODO: Menu, Share, Rename modals - implement when needed */}
 
       {/* Delete Confirmation Modal */}
-      <ModalVariants.Confirm
+      <ConfirmModal
         open={deleteModal.isOpen}
         onClose={deleteModal.close}
         title="이 캠페인을 삭제하시겠어요?"
@@ -306,7 +221,7 @@ export function MediaFilterTabs() {
       />
 
       {/* Delete Complete Modal */}
-      <ModalVariants.Alert
+      <AlertModal
         open={deleteCompleteModal.isOpen}
         onClose={deleteCompleteModal.close}
         title="삭제가 완료되었습니다"
@@ -318,7 +233,7 @@ export function MediaFilterTabs() {
       />
 
       {/* Error Modal */}
-      <ModalVariants.Alert
+      <AlertModal
         open={errorModal.isOpen}
         onClose={errorModal.close}
         title="삭제에 실패했습니다"
@@ -327,7 +242,7 @@ export function MediaFilterTabs() {
       />
 
       {/* Rename Complete Modal */}
-      <ModalVariants.Alert
+      <AlertModal
         open={renameCompleteModal.isOpen}
         onClose={renameCompleteModal.close}
         title="변경이 완료되었습니다"

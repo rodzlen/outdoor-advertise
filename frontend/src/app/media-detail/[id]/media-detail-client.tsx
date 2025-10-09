@@ -3,13 +3,12 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Bookmark, Share2, Plus, Minus, X } from 'lucide-react'
-import type { Media, Location } from '@/lib/server/mockDb'
+import type { Media, Location } from '@/types/entities'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
 import { MediaDetailMap } from '@/domains/media/components/media-detail-map'
-import { ModalVariants } from '@/components/ui/modal/modal-variants'
 import { AddCampaignModal } from '@/components/ui/modal-v2/variants/campaign/add-campaign-modal'
-import LoginModal from '@/components/shared/auth/login-modal'
+import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 
 interface MediaDetailClientProps {
   media: Media & {

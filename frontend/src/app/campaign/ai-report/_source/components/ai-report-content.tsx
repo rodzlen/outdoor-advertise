@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
+// TODO: Mock API 제거로 인해 임시 주석 처리 - 백엔드 준비되면 복원 필요
+// import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
 import { CampaignLayout } from '@/app/campaign/_source/components/campaign-layout/campaign-layout'
 import type { CampaignFeatures } from '@/types/campaign'
-import { useModal } from '@/components/ui/modal/use-modal'
+import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/media-filters'
 import { ErrorState } from '@/components/ui/error-state'
 import { LoadingState } from '@/components/ui/loading-state'
@@ -15,7 +16,7 @@ import { MediaEditControls } from './media-edit-controls'
 import { MapViewSection } from './map-view-section'
 import { FloatingActionBar } from './floating-action-bar'
 import { MediaCard } from '@/domains/media/components/media-card'
-import type { Media, MediaCategory } from '@/lib/server/mockDb'
+import type { Media, MediaCategory } from '@/types/entities'
 
 export function AIReportContent() {
   const searchParams = useSearchParams()
@@ -61,8 +62,14 @@ export function AIReportContent() {
   const loadReport = async (id: string) => {
     try {
       setLoading(true)
-      const data = await aiCampaignReportService.get(id)
-      setReport(data)
+      const response = await fetch(`/api/ai-campaign-reports/${id}`)
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch report')
+      }
+
+      const result = await response.json()
+      setReport(result.data)
     } catch (err) {
       setError('리포트를 불러오는데 실패했습니다.')
       console.error(err)
@@ -74,16 +81,29 @@ export function AIReportContent() {
   const createMockReport = async () => {
     try {
       setLoading(true)
-      // 테스트용 Mock 데이터
-      const mockData = await aiCampaignReportService.generateFromWizard({
-        campaignName: '여름 프로모션 캠페인',
-        prompt: '20-30대 여성을 타겟으로 한 여름 시즌 패션 브랜드 홍보',
-        region: ['강남구', '서초구', '마포구'],
-        startDate: '2024-07-01',
-        endDate: '2024-08-31',
-        budget: 30000000,
+
+      // 테스트용 Mock 데이터로 리포트 생성
+      const response = await fetch('/api/ai-campaign-reports/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          campaignName: '여름 프로모션 캠페인',
+          prompt: '20-30대 여성을 타겟으로 한 여름 시즌 패션 브랜드 홍보',
+          region: ['강남구', '서초구', '마포구'],
+          startDate: '2024-07-01',
+          endDate: '2024-08-31',
+          budget: 30000000,
+        }),
       })
-      setReport(mockData)
+
+      if (!response.ok) {
+        throw new Error('Failed to generate report')
+      }
+
+      const result = await response.json()
+      setReport(result.data)
     } catch (err) {
       setError('Mock 리포트 생성에 실패했습니다.')
       console.error(err)

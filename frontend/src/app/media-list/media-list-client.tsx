@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/domains/media/components/location-filter'
-import type { MediaCategory, Location, Media } from '@/lib/server/mockDb'
+import type { MediaCategory, Location, Media } from '@/types/entities'
 // TODO: Media API가 생성되면 import 추가
 // import type { MediaListResponse } from '@/generated/swagger/media/Media.query.ts'
 interface MediaListResponse {

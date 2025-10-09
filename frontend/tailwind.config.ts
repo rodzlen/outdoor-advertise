@@ -142,6 +142,7 @@ const config: Config = {
         'elevation-3': '0px 4px 12px 0px rgba(0, 0, 0, 0.12)',
         'elevation-4': '0px 8px 24px 0px rgba(0, 0, 0, 0.16)',
         'elevation-5': '0px 16px 32px 0px rgba(0, 0, 0, 0.20)',
+        'floating': '0 0 1px 0 rgba(0, 0, 0, 0.02), 0 6px 8px 0 rgba(0, 0, 0, 0.10), 0 16px 56px 0 rgba(0, 0, 0, 0.20)',
         'inner': 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)',
       },
 

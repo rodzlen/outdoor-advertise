@@ -2,17 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import type { MediaType } from '@/lib/server/mockDb';
+import type { MediaType } from '@/types/entities';
 import { MediaCard } from '@/domains/media/components/media-card';
-import { db } from '@/lib/server/mockDb';
+import { MOCK_MEDIA_TYPES } from '@/fixtures';
 
 export default function MediaSearchPage() {
   const [mediaTypes, setMediaTypes] = useState<MediaType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Use mockDb data directly
-    setMediaTypes(db.mediaTypes);
+    // Use fixture data directly
+    setMediaTypes(MOCK_MEDIA_TYPES);
     setIsLoading(false);
   }, []);
 

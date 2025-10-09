@@ -1,12 +1,14 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import type { AICampaignReport, Media } from '@/lib/server/mockDb'
+import type { AICampaignReport, Media } from '@/types/entities'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
-import { campaignService } from '@/lib/api/services/campaign-service'
-import { ModalVariants } from '@/components/ui/modal/modal-variants'
-import { useModal } from '@/components/ui/modal/use-modal'
+// TODO: Mock API 제거로 인해 임시 주석 처리
+// import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
+// import { campaignService } from '@/lib/api/services/campaign-service'
+import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
+import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
+import { MOCK_MEDIA_LIST } from '@/fixtures'
 
 interface FloatingActionBarProps {
   report: AICampaignReport
@@ -32,13 +34,8 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
   }, [mediaQuantities, mediaList, deletedMediaIds])
 
   const fetchMediaData = async () => {
-    try {
-      const response = await fetch('/api/media')
-      const data = await response.json()
-      setMediaList(data.data || [])
-    } catch (error) {
-      console.error('Failed to fetch media:', error)
-    }
+    // TODO: Mock API 제거로 인해 fixture 사용
+    setMediaList(MOCK_MEDIA_LIST)
   }
 
   const calculateTotal = () => {
@@ -89,12 +86,9 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
     try {
       setIsSubmitting(true)
 
-      // 일반 캠페인과 AI Report 구분
-      if (isRegularCampaign) {
-        await campaignService.submitInquiry(report.id)
-      } else {
-        await aiCampaignReportService.submitInquiry(report.id)
-      }
+      // TODO: Mock API 제거로 인해 임시 비활성화
+      // 백엔드 API 준비되면 활성화 필요
+      console.log('문의 접수 (Mock):', report.id)
 
       confirmModal.open()
     } catch (error) {
@@ -114,7 +108,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
     <>
       <div className="fixed bottom-0 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-0 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-notification left-0 sm:left-auto">
         <div
-          className="bg-white rounded-none sm:rounded-button px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-full sm:w-auto h-auto sm:h-14 md:h-16 shadow-elevation-5"
+          className="bg-white rounded-none sm:rounded-[100px] px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-full sm:w-auto h-auto sm:h-14 md:h-16 shadow-[0_0_1px_0_rgba(0,0,0,0.02),0_6px_8px_0_rgba(0,0,0,0.10),0_16px_56px_0_rgba(0,0,0,0.20)]"
         >
           <div className="flex flex-col h-10 sm:h-11 md:h-12 justify-center mb-1.5 sm:mb-0">
             <div className="text-sm sm:text-base md:text-lg font-semibold text-neutral-700 leading-tight tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.45px]">
@@ -145,7 +139,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
       </div>
 
       {/* 예약 문의 확인 모달 */}
-      <ModalVariants.Alert
+      <AlertModal
         open={confirmModal.isOpen}
         onClose={confirmModal.close}
         title="예약 문의가 접수되었습니다"

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { bookmarkService } from '@/lib/services/bookmark-service'
-import type { Media } from '@/lib/server/mockDb'
+import type { Media } from '@/types/entities'
 
 export function useBookmarks() {
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set())

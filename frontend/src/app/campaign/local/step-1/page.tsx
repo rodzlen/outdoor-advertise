@@ -5,6 +5,7 @@ import { useLocalCampaignStore } from '@/stores/local-campaign-store'
 import { LocationSelector } from '@/components/shared/location-selector'
 import { WizardHeader } from '@/app/campaign/local/_source/components/wizard-header'
 import { WizardNavigation } from '@/app/campaign/local/_source/components/wizard-navigation'
+import type { LocationDetail } from '@/services/location/naver-search.service'
 
 export default function LocalCampaignStep1Page() {
   const { step1, updateStep1, setCurrentStep } = useLocalCampaignStore()
@@ -22,11 +23,23 @@ export default function LocalCampaignStep1Page() {
     })
   }
 
+  const handleLocationDetailSelect = (detail: LocationDetail) => {
+    console.log('🏪 [Local Campaign Store] Saving full location detail:', detail)
+    setSelectedLocation(detail.displayName)
+    updateStep1({
+      searchAddress: detail.displayName,
+      selectedLocation: detail.displayName,
+      locationDetail: detail
+    })
+    console.log('✅ [Local Campaign Store] Location detail saved successfully')
+  }
+
   const handleLocationRemove = () => {
     setSelectedLocation(null)
     updateStep1({
       searchAddress: '',
-      selectedLocation: null
+      selectedLocation: null,
+      locationDetail: null
     })
   }
 
@@ -52,6 +65,7 @@ export default function LocalCampaignStep1Page() {
           <LocationSelector
             selectedLocation={selectedLocation}
             onLocationSelect={handleLocationSelect}
+            onLocationDetailSelect={handleLocationDetailSelect}
             onLocationRemove={handleLocationRemove}
             allowMultiple={false}
             showQuickSelect={false}

@@ -2,7 +2,7 @@
 
 import { useState, use, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import type { Campaign } from '@/lib/server/mockDb'
+import type { Campaign } from '@/types/entities'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'

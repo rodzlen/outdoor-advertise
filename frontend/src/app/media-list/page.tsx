@@ -1,7 +1,8 @@
 import { Suspense } from 'react'
-import { MediaCategory } from '@/lib/server/mockDb'
-import { mediaRepository } from '@/lib/server/repositories/media'
-import { locationsRepository } from '@/lib/server/repositories/locations'
+import { MediaCategory } from '@/types/entities'
+import { MOCK_MEDIA_LIST } from '@/fixtures'
+import { filterMedia } from '@/lib/utils/mock-helpers'
+import { paginate } from '@/lib/utils/pagination'
 import MediaListClient from './media-list-client'
 
 interface PageProps {
@@ -24,19 +25,19 @@ export default async function MediaListPage({ searchParams }: PageProps) {
   const dong = params.dong
   const searchQuery = params.q
 
-  // Repository를 직접 사용 (API 호출 대신)
-  const [mediaData, locationsData] = await Promise.all([
-    mediaRepository.list({
-      category: mediaType,
-      city,
-      district,
-      dong,
-      searchQuery,
-      page,
-      limit: 20,
-    }),
-    locationsRepository.list()
-  ])
+  // Use mock data with client-side filtering
+  const filteredMedia = filterMedia(MOCK_MEDIA_LIST, {
+    category: mediaType,
+    city,
+    district,
+    dong,
+    searchQuery,
+  })
+
+  const mediaData = paginate(filteredMedia, page, 20)
+
+  // TODO: locations 데이터도 fixture로 대체 필요
+  const locationsData: any[] = []
 
   return (
     <Suspense fallback={<div>Loading...</div>}>

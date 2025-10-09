@@ -29,7 +29,7 @@ import {
   Send,
   Save
 } from 'lucide-react'
-import type { Inquiry } from '@/lib/server/mockDb'
+import type { Inquiry } from '@/types/entities'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
 

@@ -1,5 +1,6 @@
 import { CampaignListContent } from './_components/campaign-list-content'
-import { campaignRepository } from '@/lib/server/repositories/campaign'
+import { MOCK_CAMPAIGNS } from '@/fixtures'
+import { filterCampaigns } from '@/lib/utils/mock-helpers'
 
 interface SearchParams {
   status?: 'planning' | 'inquiring' | 'active' | 'completed'
@@ -13,10 +14,10 @@ export default async function CampaignsPage({
   // Next.js 15에서는 searchParams가 Promise
   const params = await searchParams
 
-  // Repository를 직접 사용 (API 호출 대신)
-  const result = await campaignRepository.list({ status: params.status || 'planning' })
-
-  const campaigns = result.data
+  // Use mock data with filtering
+  const campaigns = filterCampaigns(MOCK_CAMPAIGNS, {
+    status: params.status || 'planning'
+  })
 
   return (
     <div className="min-h-screen bg-white">

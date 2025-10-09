@@ -20,9 +20,9 @@ export default function Step2Page() {
       <WizardHeader />
 
       {/* Main Content */}
-      <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)] px-4 py-8 sm:py-12 md:py-16">
+      <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center px-4 py-8 sm:py-12 md:py-16">
         {/* Title */}
-        <h1 className="text-responsive-heading-xl text-neutral-800 mb-12 sm:mb-16 md:mb-20 text-center">
+        <h1 className="text-2xl sm:text-3xl md:text-[40px] font-semibold text-neutral-800 text-center mb-12 sm:mb-16 md:mb-[88px] tracking-tight sm:tracking-[-0.5px] md:tracking-[-1px]">
           광고 집행 기간을 알려주세요
         </h1>
 
