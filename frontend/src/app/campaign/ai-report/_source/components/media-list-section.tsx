@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { MediaCard } from '@/domains/media/components/media-card'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import type { AICampaignReport, Media } from '@/lib/server/mockDb'
+import type { AICampaignReport, Media } from '@/types/entities'
 
 interface MediaListSectionProps {
   report: AICampaignReport

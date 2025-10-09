@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
+// TODO: Mock API 제거로 인해 임시 주석 처리 - 백엔드 준비되면 복원 필요
+// import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
 import { CampaignLayout } from '@/app/campaign/_source/components/campaign-layout/campaign-layout'
 import type { CampaignFeatures } from '@/types/campaign'
 import { useModal } from '@/components/ui/modal/use-modal'
@@ -15,7 +16,7 @@ import { MediaEditControls } from './media-edit-controls'
 import { MapViewSection } from './map-view-section'
 import { FloatingActionBar } from './floating-action-bar'
 import { MediaCard } from '@/domains/media/components/media-card'
-import type { Media, MediaCategory } from '@/lib/server/mockDb'
+import type { Media, MediaCategory } from '@/types/entities'
 
 export function AIReportContent() {
   const searchParams = useSearchParams()

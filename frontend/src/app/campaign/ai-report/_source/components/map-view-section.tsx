@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import type { AICampaignReport, Media } from '@/lib/server/mockDb'
+import type { AICampaignReport, Media } from '@/types/entities'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { CampaignMap } from '@/domains/campaign/components/campaign-map'
 

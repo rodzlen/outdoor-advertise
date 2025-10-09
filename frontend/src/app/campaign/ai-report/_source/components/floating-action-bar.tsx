@@ -1,12 +1,14 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import type { AICampaignReport, Media } from '@/lib/server/mockDb'
+import type { AICampaignReport, Media } from '@/types/entities'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
-import { campaignService } from '@/lib/api/services/campaign-service'
+// TODO: Mock API 제거로 인해 임시 주석 처리
+// import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
+// import { campaignService } from '@/lib/api/services/campaign-service'
 import { ModalVariants } from '@/components/ui/modal/modal-variants'
 import { useModal } from '@/components/ui/modal/use-modal'
+import { MOCK_MEDIA_LIST } from '@/fixtures'
 
 interface FloatingActionBarProps {
   report: AICampaignReport
@@ -32,13 +34,8 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
   }, [mediaQuantities, mediaList, deletedMediaIds])
 
   const fetchMediaData = async () => {
-    try {
-      const response = await fetch('/api/media')
-      const data = await response.json()
-      setMediaList(data.data || [])
-    } catch (error) {
-      console.error('Failed to fetch media:', error)
-    }
+    // TODO: Mock API 제거로 인해 fixture 사용
+    setMediaList(MOCK_MEDIA_LIST)
   }
 
   const calculateTotal = () => {
@@ -89,12 +86,9 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
     try {
       setIsSubmitting(true)
 
-      // 일반 캠페인과 AI Report 구분
-      if (isRegularCampaign) {
-        await campaignService.submitInquiry(report.id)
-      } else {
-        await aiCampaignReportService.submitInquiry(report.id)
-      }
+      // TODO: Mock API 제거로 인해 임시 비활성화
+      // 백엔드 API 준비되면 활성화 필요
+      console.log('문의 접수 (Mock):', report.id)
 
       confirmModal.open()
     } catch (error) {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { ChevronDown } from 'lucide-react'
-import type { Location } from '@/lib/server/mockDb'
+import type { Location } from '@/types/entities'
 
 interface LocationFilterProps {
   locations: Location[]

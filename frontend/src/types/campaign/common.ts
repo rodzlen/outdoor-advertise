@@ -1,5 +1,5 @@
 // Campaign 관련 공통 타입 정의
-import type { Media, MediaCategory } from '@/lib/server/mockDb'
+import type { Media, MediaCategory } from '@/types/entities'
 
 // Re-export MediaCategory
 export type { MediaCategory }

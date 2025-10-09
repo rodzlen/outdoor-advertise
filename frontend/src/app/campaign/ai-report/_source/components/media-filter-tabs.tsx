@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import type { MediaCategory } from '@/lib/server/mockDb'
+import type { MediaCategory } from '@/types/entities'
 import { ModalVariants } from '@/components/ui/modal/modal-variants'
 
 import { useModal } from '@/components/ui/modal/use-modal'

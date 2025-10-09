@@ -7,7 +7,7 @@ import { ChevronLeft, Bookmark, Search } from 'lucide-react'
 import { MediaCard } from '@/domains/media/components/media-card'
 import { bookmarkService, type BookmarkedMedia } from '@/lib/services/bookmark-service'
 import { useBookmarks } from '@/hooks/use-bookmarks'
-import type { MediaCategory } from '@/lib/server/mockDb'
+import type { MediaCategory } from '@/types/entities'
 
 export default function MediaBookmarkClient() {
   const router = useRouter()

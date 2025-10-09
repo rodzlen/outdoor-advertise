@@ -1,6 +1,6 @@
 'use client'
 
-import type { AICampaignReport } from '@/lib/server/mockDb'
+import type { AICampaignReport } from '@/types/entities'
 
 interface AIAnalysisReportProps {
   report: AICampaignReport

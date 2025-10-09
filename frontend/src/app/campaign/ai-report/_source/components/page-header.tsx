@@ -1,6 +1,6 @@
 'use client'
 
-import type { AICampaignReport } from '@/lib/server/mockDb'
+import type { AICampaignReport } from '@/types/entities'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 
 interface PageHeaderProps {

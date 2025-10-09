@@ -1,6 +1,6 @@
 import MediaDetailClient from './media-detail-client'
-import { mediaRepository } from '@/lib/server/repositories/media'
-import { locationsRepository } from '@/lib/server/repositories/locations'
+import { MOCK_MEDIA_LIST } from '@/fixtures'
+import { getMockMediaById } from '@/fixtures/media.fixture'
 import { notFound } from 'next/navigation'
 
 export default async function MediaDetailPage({
@@ -8,20 +8,22 @@ export default async function MediaDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  try {
-    const { id } = await params
+  const { id } = await params
 
-    // Repository를 직접 사용 (API 호출 대신)
-    const media = await mediaRepository.get(id)
-    const locations = await locationsRepository.list()
+  // Use mock data
+  const media = getMockMediaById(id)
 
-    return (
-      <MediaDetailClient
-        media={media}
-        locations={locations}
-      />
-    )
-  } catch (error) {
+  if (!media) {
     notFound()
   }
+
+  // TODO: locations 데이터도 fixture로 대체 필요
+  const locations: any[] = []
+
+  return (
+    <MediaDetailClient
+      media={media}
+      locations={locations}
+    />
+  )
 }

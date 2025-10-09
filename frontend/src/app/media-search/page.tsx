@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import type { MediaType } from '@/lib/server/mockDb';
+import type { MediaType } from '@/types/entities';
 import { MediaCard } from '@/domains/media/components/media-card';
-import { db } from '@/lib/server/mockDb';
+import { db } from '@/types/entities';
 
 export default function MediaSearchPage() {
   const [mediaTypes, setMediaTypes] = useState<MediaType[]>([]);
