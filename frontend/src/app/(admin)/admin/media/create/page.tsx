@@ -14,9 +14,9 @@ import {
   FileUploadField,
   FormSection,
   FormGroup,
-} from '@/app/admin/_source/components/form-fields'
-import { LoadingButton } from '@/app/admin/_source/components/loading'
-import { useNotification } from '@/app/admin/_source/components/notification'
+} from '../../_components/form-fields'
+import { LoadingButton } from '../../_components/loading'
+import { useNotification } from '../../_components/notification'
 import { ArrowLeft, Save } from 'lucide-react'
 
 const mediaSchema = z.object({

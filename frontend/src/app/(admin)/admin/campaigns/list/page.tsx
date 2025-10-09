@@ -17,7 +17,7 @@ import { FileText, MessageSquare, Play, CheckCircle, Plus, Eye } from 'lucide-re
 import Link from 'next/link'
 import { formatDate } from '@/lib/utils'
 import type { Campaign } from '@/types/entities'
-import { DataTable, type ColumnDef, type TableAction } from '@/app/admin/_source/components/data-table'
+import { DataTable, type ColumnDef, type TableAction } from '../../_components/data-table'
 
 
 export default function CampaignsListPage() {

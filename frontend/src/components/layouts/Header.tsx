@@ -134,6 +134,8 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                           method: 'POST',
                         })
                         if (response.ok) {
+                          localStorage.removeItem('isAuthenticated')
+                          localStorage.removeItem('userName')
                           window.location.href = '/'
                         }
                       } catch (error) {
@@ -247,6 +249,8 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                             method: 'POST',
                           })
                           if (response.ok) {
+                            localStorage.removeItem('isAuthenticated')
+                            localStorage.removeItem('userName')
                             window.location.href = '/'
                           }
                         } catch (error) {
