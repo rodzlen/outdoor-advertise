@@ -6,6 +6,7 @@
 import { mediaHandlers } from './media.handlers'
 import { campaignsHandlers } from './campaigns.handlers'
 import { authHandlers } from './auth.handlers'
+import { aiCampaignReportHandlers } from './ai-campaign-report.handlers'
 
 /**
  * 모든 API mock handlers
@@ -15,4 +16,5 @@ export const handlers = [
   ...authHandlers,
   ...mediaHandlers,
   ...campaignsHandlers,
+  ...aiCampaignReportHandlers,
 ]

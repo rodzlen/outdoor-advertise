@@ -82,9 +82,10 @@ export interface AlertModalProps {
   open: boolean
   onClose: () => void
   title: string
-  message: string | ReactNode
+  message?: string | ReactNode
   type?: 'info' | 'success' | 'warning' | 'error'
   buttonText?: string
+  onConfirm?: () => void | Promise<void>
 }
 
 // Form Modal Props

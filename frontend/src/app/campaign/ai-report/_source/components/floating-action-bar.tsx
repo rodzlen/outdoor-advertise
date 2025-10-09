@@ -108,7 +108,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
     <>
       <div className="fixed bottom-0 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-0 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-notification left-0 sm:left-auto">
         <div
-          className="bg-white rounded-none sm:rounded-button px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-full sm:w-auto h-auto sm:h-14 md:h-16 shadow-elevation-5"
+          className="bg-white rounded-none sm:rounded-[100px] px-3 sm:px-4 lg:px-5 pr-2 py-2 flex flex-col sm:flex-row items-center justify-between min-w-[280px] sm:min-w-[320px] md:min-w-[380px] lg:min-w-[440px] w-full sm:w-auto h-auto sm:h-14 md:h-16 shadow-[0_0_1px_0_rgba(0,0,0,0.02),0_6px_8px_0_rgba(0,0,0,0.10),0_16px_56px_0_rgba(0,0,0,0.20)]"
         >
           <div className="flex flex-col h-10 sm:h-11 md:h-12 justify-center mb-1.5 sm:mb-0">
             <div className="text-sm sm:text-base md:text-lg font-semibold text-neutral-700 leading-tight tracking-tight sm:tracking-[-0.3px] md:tracking-[-0.45px]">

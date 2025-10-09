@@ -11,8 +11,15 @@ export const AlertModal = ({
   title,
   message,
   type = 'info',
-  buttonText = '확인'
+  buttonText = '확인',
+  onConfirm
 }: AlertModalProps) => {
+  const handleConfirm = async () => {
+    if (onConfirm) {
+      await onConfirm()
+    }
+    onClose()
+  }
 
   return (
     <Modal open={open} onClose={onClose} size="sm">
@@ -20,12 +27,12 @@ export const AlertModal = ({
         {title}
       </Modal.Header>
       <Modal.Body className="text-center">
-        <p className="text-[16px] text-neutral-600">{message}</p>
+        {message && <p className="text-[16px] text-neutral-600">{message}</p>}
       </Modal.Body>
       <Modal.Footer>
         <Button
           variant={type === 'error' ? 'destructive' : 'primary'}
-          onClick={onClose}
+          onClick={handleConfirm}
           className="w-full"
         >
           {buttonText}

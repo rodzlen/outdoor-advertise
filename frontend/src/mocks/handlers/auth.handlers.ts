@@ -48,6 +48,26 @@ export const authHandlers = [
 
   // GET /api/auth/me - 현재 사용자 정보
   http.get('/api/auth/me', () => {
+    // localStorage 확인을 위한 브라우저 환경 체크
+    if (typeof window !== 'undefined') {
+      const isAuthenticated = localStorage.getItem('isAuthenticated')
+      const userName = localStorage.getItem('userName')
+
+      if (isAuthenticated === 'true' && userName) {
+        // localStorage에 인증 정보가 있으면 해당 사용자 반환
+        // 첫 번째 사용자를 기본으로 반환 (실제로는 userName으로 찾아야 함)
+        const user = MOCK_USERS[0]
+        const { password: _, ...userWithoutPassword } = user
+
+        return HttpResponse.json({
+          user: {
+            ...userWithoutPassword,
+            name: userName,
+          }
+        })
+      }
+    }
+
     if (!currentSession) {
       return HttpResponse.json(
         { error: 'Not authenticated', code: 'NOT_AUTHENTICATED' },
@@ -65,7 +85,7 @@ export const authHandlers = [
 
     const { password: _, ...userWithoutPassword } = user
 
-    return HttpResponse.json(userWithoutPassword)
+    return HttpResponse.json({ user: userWithoutPassword })
   }),
 
   // POST /api/auth/register - 회원가입
@@ -99,7 +119,7 @@ export const authHandlers = [
       )
     }
 
-    const body = await request.json()
+    const body = await request.json() as Record<string, any>
     const user = getMockUserByEmail(currentSession.email)
 
     if (!user) {

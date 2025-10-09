@@ -2,7 +2,12 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Search, X } from 'lucide-react'
-import { searchLocationPreview, getLocationDetail, type LocationPreview, type LocationDetail } from '@/services/location/naver-search.service'
+import {
+  searchLocationPreview,
+  getLocationDetail,
+  type LocationPreview,
+  type LocationDetail,
+} from '@/services/location/naver-search.service'
 import { useSearchDebounce } from '@/hooks/useSearchDebounce'
 
 export interface LocationSelectorProps {
@@ -79,7 +84,7 @@ export function LocationSelector({
   // Filter already selected locations in multi-select mode
   const searchResults = useMemo(() => {
     if (allowMultiple) {
-      return rawSearchResults.filter(result => !selectedAreasSet.has(result.displayName))
+      return rawSearchResults.filter((result) => !selectedAreasSet.has(result.displayName))
     }
     return rawSearchResults
   }, [rawSearchResults, allowMultiple, selectedAreasSet])
@@ -235,34 +240,36 @@ export function LocationSelector({
       {/* 간편 선택 섹션 - 기업 광고주용 */}
       {showQuickSelect && (
         <div>
-          <h3 className="text-sm sm:text-base font-semibold text-neutral-800 mb-4 sm:mb-6 tracking-[-0.4px]">간편 선택</h3>
+          <h3 className="mb-4 text-sm font-semibold tracking-[-0.4px] text-neutral-800 sm:mb-6 sm:text-base">
+            간편 선택
+          </h3>
           <div className="flex flex-wrap gap-2 sm:gap-3">
             <button
               onClick={() => handleQuickSelect('대한민국 전 지역')}
-              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
+              className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
                 selectedQuickOption === '대한민국 전 지역'
-                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
-                  : 'bg-white text-neutral-600 border border-neutral-200'
+                  ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
+                  : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
             >
               대한민국 전 지역
             </button>
             <button
               onClick={() => handleQuickSelect('서울특별시')}
-              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
+              className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
                 selectedQuickOption === '서울특별시'
-                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
-                  : 'bg-white text-neutral-600 border border-neutral-200'
+                  ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
+                  : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
             >
               서울
             </button>
             <button
               onClick={() => handleQuickSelect('부산광역시')}
-              className={`px-3 sm:px-4 md:px-5 py-3 sm:py-4 rounded-[100px] text-sm sm:text-base transition-all tracking-[-0.4px] ${
+              className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
                 selectedQuickOption === '부산광역시'
-                  ? 'bg-white text-neutral-800 border-[1.5px] border-neutral-800'
-                  : 'bg-white text-neutral-600 border border-neutral-200'
+                  ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
+                  : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
             >
               부산
@@ -274,13 +281,13 @@ export function LocationSelector({
       {/* Search Section */}
       <div>
         {showQuickSelect && (
-          <h3 className="text-sm sm:text-base font-semibold text-neutral-800 mb-4 sm:mb-6 tracking-[-0.4px]">
+          <h3 className="mb-4 text-sm font-semibold tracking-[-0.4px] text-neutral-800 sm:mb-6 sm:text-base">
             원하는 지역이 없으신가요?
           </h3>
         )}
         <div className="relative">
           <div className="relative">
-            <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-5 sm:w-6 h-5 sm:h-6 text-neutral-400" />
+            <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-neutral-400 sm:left-4 sm:h-6 sm:w-6" />
             <input
               ref={searchInputRef}
               type="text"
@@ -290,13 +297,13 @@ export function LocationSelector({
               onCompositionEnd={handleCompositionEnd}
               onFocus={hookHandleSearchFocus}
               placeholder={searchPlaceholder}
-              className="w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 border border-neutral-200 rounded-[100px] focus:ring-2 focus:ring-[#111111] focus:border-transparent outline-none transition-all duration-200 text-sm sm:text-base placeholder:text-neutral-400 tracking-[-0.4px]"
+              className="w-full rounded-[100px] border border-neutral-200 py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 focus:border-transparent focus:ring-2 focus:ring-[#111111] sm:py-4 sm:pr-12 sm:pl-12 sm:text-base"
               disabled={isLoading || isDetailLoading}
             />
             {/* Loading Spinner */}
             {(isLoading || isDetailLoading) && (
-              <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                <div className="w-5 h-5 border-2 border-neutral-300 border-t-black rounded-full animate-spin" />
+              <div className="absolute top-1/2 right-4 -translate-y-1/2">
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-neutral-300 border-t-black" />
               </div>
             )}
             {/* Clear button for single selection */}
@@ -304,9 +311,9 @@ export function LocationSelector({
               <button
                 type="button"
                 onClick={handleClearSingleSelection}
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-full transition-colors"
+                className="absolute top-1/2 right-4 -translate-y-1/2 rounded-full p-1 transition-colors hover:bg-gray-100"
               >
-                <X className="w-4 h-4 text-neutral-500" />
+                <X className="h-4 w-4 text-neutral-500" />
               </button>
             )}
           </div>
@@ -315,20 +322,18 @@ export function LocationSelector({
           {isDropdownOpen && searchResults.length > 0 && !isLoading && !isDetailLoading && (
             <div
               ref={dropdownRef}
-              className="absolute z-10 left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-2xl shadow-lg overflow-hidden max-h-[320px] overflow-y-auto"
+              className="absolute right-0 left-0 z-10 mt-2 max-h-[320px] overflow-hidden overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-lg"
             >
               {searchResults.map((result, index) => (
                 <button
                   key={index}
                   onClick={() => handleSearchSelect(result)}
-                  className="w-full text-left px-6 py-3 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none transition-colors duration-150 border-b border-neutral-100 last:border-b-0"
+                  className="w-full border-b border-neutral-100 px-6 py-3 text-left transition-colors duration-150 last:border-b-0 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
                 >
-                  <div className="font-medium text-neutral-800 text-[16px] tracking-[-0.4px]">
+                  <div className="text-[16px] font-medium tracking-[-0.4px] text-neutral-800">
                     {result.displayName}
                   </div>
-                  <div className="text-sm text-neutral-500 mt-1">
-                    {result.displayAddress}
-                  </div>
+                  <div className="mt-1 text-sm text-neutral-500">{result.displayAddress}</div>
                 </button>
               ))}
             </div>
@@ -338,44 +343,56 @@ export function LocationSelector({
 
       {/* Selected Areas Display - Chips Style (다중 선택) */}
       {allowMultiple &&
-       selectedAreas.length > 0 &&
-       selectedDisplayStyle === 'chips' &&
-       selectedAreas.some(area => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area)) && (
-        <div className="flex flex-wrap gap-2 pt-6">
-          {selectedAreas
-            .filter(area => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area))
-            .map((area, index) => (
-              <div
-                key={index}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-neutral-50 text-neutral-800 rounded-[100px] text-[14px] tracking-[-0.35px]"
-              >
-                <span>{area}</span>
-                <button
-                  onClick={() => handleRemoveLocation(area)}
-                  className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-neutral-500 hover:text-neutral-800 flex items-center justify-center transition-colors duration-150"
-                  aria-label={`${area} 제거`}
+        selectedAreas.length > 0 &&
+        selectedDisplayStyle === 'chips' &&
+        selectedAreas.some(
+          (area) => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area)
+        ) && (
+          <div className="flex flex-wrap gap-2">
+            {selectedAreas
+              .filter((area) => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area))
+              .map((area, index) => (
+                <div
+                  key={index}
+                  className="inline-flex items-center gap-2 rounded-[100px] bg-neutral-50 px-5 py-3 text-[14px] tracking-[-0.35px] text-neutral-800"
                 >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            ))}
-        </div>
-      )}
+                  <span>{area}</span>
+                  <button
+                    onClick={() => handleRemoveLocation(area)}
+                    className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-gray-200 hover:text-neutral-800"
+                    aria-label={`${area} 제거`}
+                  >
+                    <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              ))}
+          </div>
+        )}
 
       {/* Selected Location Display - Single Selection (로컬 광고주) */}
       {!allowMultiple && selectedLocation && (
         <div className="flex flex-wrap gap-2 pt-6">
-          <div className="inline-flex items-center gap-2 px-5 py-3 bg-neutral-50 text-neutral-800 rounded-[100px] text-[14px] tracking-[-0.35px]">
+          <div className="inline-flex items-center gap-2 rounded-[100px] bg-neutral-50 px-5 py-3 text-[14px] tracking-[-0.35px] text-neutral-800">
             <span>{selectedLocation}</span>
             <button
               onClick={handleClearSingleSelection}
-              className="flex-shrink-0 w-5 h-5 rounded-full hover:bg-gray-200 text-neutral-500 hover:text-neutral-800 flex items-center justify-center transition-colors duration-150"
+              className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-gray-200 hover:text-neutral-800"
               aria-label={`${selectedLocation} 제거`}
             >
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>

@@ -157,7 +157,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
     >
       <Modal.Header>옥외광고</Modal.Header>
 
-      <Modal.Body className="max-h-[70vh]">
+      <Modal.Body>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           {/* 회사명 */}
           <div>
@@ -398,7 +398,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               type="button"
               variant="outline"
               onClick={onSwitchToLogin}
-              className="hover:border-brand-primary hover:bg-brand-primary h-12 w-full rounded-lg border-neutral-800 text-[16px] font-semibold text-neutral-800 transition-colors hover:text-white"
+              className="h-12 w-full rounded-lg text-[16px] font-semibold text-neutral-800 transition-colors hover:bg-[#F1F1F5]"
             >
               로그인으로 돌아가기
             </Button>
