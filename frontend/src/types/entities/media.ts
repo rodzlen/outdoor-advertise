@@ -1,0 +1,59 @@
+export type MediaCategory = 'all' | 'billboard' | 'subway' | 'busStop' | 'apartment'
+
+export interface DeliveryOption {
+  id: string
+  name: string
+  description: string
+  price: number
+  priceUnit: 'day' | 'week' | 'month'
+}
+
+export interface SubwayMediaOption {
+  id: string
+  name: string  // "B1", "B2", "B3" 등
+  location: string  // "대합실", "승강장", "환승통로" 등
+  price: number
+  priceUnit: 'day' | 'week' | 'month'
+}
+
+export interface Media {
+  id: string
+  name: string
+  category: MediaCategory
+  location: {
+    lat: number
+    lng: number
+    address: string
+    district?: string
+    city?: string
+    dong?: string
+  }
+  price: number
+  priceUnit: 'day' | 'week' | 'month'
+  availability: 'available' | 'booked' | 'maintenance'
+  imageUrl?: string
+  specifications: {
+    width?: number
+    height?: number
+    resolution?: string
+    format?: string
+  }
+  exposureInfo?: string  // e.g., "20초 (1일 100회)"
+  rating?: number
+  tags?: string[]
+  description?: string  // 매체 설명
+  detailInfo?: string  // 상세 정보
+  images?: string[]  // 이미지 갤러리
+  deliveryOptions?: DeliveryOption[]  // 일반 매체용 송출 옵션
+  mediaOptions?: SubwayMediaOption[]  // 지하철용 매체 옵션
+  createdAt?: string  // 생성일
+  updatedAt?: string  // 수정일
+}
+
+export interface MediaType {
+  id: MediaCategory
+  title: string
+  description?: string
+  imageUrl: string
+  displayOrder: number
+}
