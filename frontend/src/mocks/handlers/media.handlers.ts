@@ -6,6 +6,7 @@
 import { http, HttpResponse } from 'msw'
 import { MOCK_MEDIA_LIST, getMockMediaById } from '@/fixtures'
 import { filterMedia, searchMedia } from '@/lib/utils/mock-helpers'
+import type { MediaCategory } from '@/types/entities/media'
 
 export const mediaHandlers = [
   // GET /api/media - 미디어 목록 조회 (필터링 지원)
@@ -23,7 +24,7 @@ export const mediaHandlers = [
 
     if (category || city || district || searchQuery) {
       filteredMedia = filterMedia(MOCK_MEDIA_LIST, {
-        category: category || undefined,
+        category: (category as MediaCategory) || undefined,
         city: city || undefined,
         district: district || undefined,
         searchQuery: searchQuery || undefined,
@@ -91,8 +92,8 @@ export const mediaHandlers = [
       { id: 'all', name: '전체', count: MOCK_MEDIA_LIST.length },
       { id: 'billboard', name: '옥외광고', count: MOCK_MEDIA_LIST.filter(m => m.category === 'billboard').length },
       { id: 'subway', name: '지하철', count: MOCK_MEDIA_LIST.filter(m => m.category === 'subway').length },
-      { id: 'bus', name: '버스', count: MOCK_MEDIA_LIST.filter(m => m.category === 'bus').length },
-      { id: 'digital', name: '디지털', count: MOCK_MEDIA_LIST.filter(m => m.category === 'digital').length },
+      { id: 'busStop', name: '버스', count: MOCK_MEDIA_LIST.filter(m => m.category === 'busStop').length },
+      { id: 'apartment', name: '아파트', count: MOCK_MEDIA_LIST.filter(m => m.category === 'apartment').length },
     ]
 
     return HttpResponse.json(categories)
