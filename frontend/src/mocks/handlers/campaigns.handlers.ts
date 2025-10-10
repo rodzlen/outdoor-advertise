@@ -58,7 +58,7 @@ export const campaignsHandlers = [
 
   // POST /api/campaigns - 캠페인 생성
   http.post('/api/campaigns', async ({ request }) => {
-    const body = await request.json()
+    const body = await request.json() as Record<string, any>
 
     const newCampaign = {
       id: `campaign-${Date.now()}`,
@@ -74,7 +74,7 @@ export const campaignsHandlers = [
   // PUT /api/campaigns/:id - 캠페인 수정
   http.put('/api/campaigns/:id', async ({ params, request }) => {
     const { id } = params
-    const body = await request.json()
+    const body = await request.json() as Record<string, any>
     const campaign = getCampaignById(MOCK_CAMPAIGNS, id as string)
 
     if (!campaign) {
