@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { WizardHeader } from '@/app/campaign/enterprise/_source/components/wizard-header'
-import { WizardNavigation } from '@/app/campaign/enterprise/_source/components/wizard-navigation'
-import { DurationSelector } from '@/app/campaign/enterprise/_source/components/steps/duration-selector'
+import { WizardHeader } from '@/app/campaign/enterprise/_source/components/WizardHeader'
+import { WizardNavigation } from '@/app/campaign/enterprise/_source/components/WizardNavigation'
+import { DurationSelector } from '@/app/campaign/enterprise/_source/components/steps/DurationSelector'
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
 
 export default function Step2Page() {

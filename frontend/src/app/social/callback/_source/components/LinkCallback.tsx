@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useOauthLinkCallback } from '@toktokhan-dev/react-web'
-import { OauthCallback } from './social-button'
+import { OauthCallback } from '@/components/SocialButton'
 
 export const LinkCallback = () => {
   const router = useRouter()

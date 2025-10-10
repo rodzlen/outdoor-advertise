@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { MediaType } from '@/types/entities';
-import { MediaCard } from '@/domains/media/components/media-card';
+import { MediaCard } from '@/components/MediaCard';
 import { MOCK_MEDIA_TYPES } from '@/fixtures';
 
 export default function MediaSearchPage() {

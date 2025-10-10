@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react'
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
-import { WizardHeader } from '@/app/campaign/enterprise/_source/components/wizard-header'
-import { WizardNavigation } from '@/app/campaign/enterprise/_source/components/wizard-navigation'
-import { LocationSelector } from '@/app/campaign/enterprise/_source/components/steps/location-selector'
+import { WizardHeader } from '@/app/campaign/enterprise/_source/components/WizardHeader'
+import { WizardNavigation } from '@/app/campaign/enterprise/_source/components/WizardNavigation'
+import { LocationSelector } from '@/app/campaign/enterprise/_source/components/steps/LocationSelector'
 
 export default function Step1Page() {
   const { setCurrentStep } = useEnterpriseCampaignWizardStore()

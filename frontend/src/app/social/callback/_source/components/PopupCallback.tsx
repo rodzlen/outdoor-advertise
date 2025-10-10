@@ -1,5 +1,5 @@
 import { useOauthPopupCallback } from '@toktokhan-dev/react-web'
-import { OauthCallback } from './social-button'
+import { OauthCallback } from '@/components/SocialButton'
 
 export const PopupCallback = () => {
   useOauthPopupCallback<OauthCallback>({

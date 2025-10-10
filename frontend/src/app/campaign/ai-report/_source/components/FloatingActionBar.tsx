@@ -142,8 +142,8 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
       <AlertModal
         open={confirmModal.isOpen}
         onClose={confirmModal.close}
-        title="예약 문의가 접수되었습니다"
-        message="담당자가 곧 연락드릴 예정입니다."
+        title="예약 문의가 접수되었습니다."
+        message="영업일 기준 24시간 이내에 연락 드리겠습니다."
         onConfirm={handleConfirmClose}
       />
     </>

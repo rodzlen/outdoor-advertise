@@ -1,9 +1,9 @@
 // Media Showcase Components
-export { MediaCard } from './media-card'
-export type { MediaCardProps } from './media-card'
+export { MediaCard } from './MediaCard'
+export type { MediaCardProps } from './MediaCard'
 
-export { MediaList } from './media-list'
-export type { MediaListProps } from './media-list'
+export { MediaList } from './MediaList'
+export type { MediaListProps } from './MediaList'
 
-export { MediaFilters } from './media-filters'
-export type { MediaFiltersProps } from './media-filters'
+export { MediaFilters } from './MediaFilters'
+export type { MediaFiltersProps } from './MediaFilters'

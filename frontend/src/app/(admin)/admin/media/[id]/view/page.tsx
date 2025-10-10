@@ -16,9 +16,9 @@ import {
   Info,
   Image as ImageIcon,
 } from 'lucide-react'
-import { LoadingPage } from '@/app/admin/_source/components/loading'
-import { ErrorPage } from '@/app/admin/_source/components/error'
-import { useNotification } from '@/app/admin/_source/components/notification'
+import { LoadingPage } from '../../../_components/loading'
+import { ErrorPage } from '../../../_components/error'
+import { useNotification } from '../../../_components/notification'
 
 interface Media {
   id: string

@@ -14,7 +14,7 @@ import {
   Home
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { NotificationProvider } from '@/app/admin/_source/components/notification'
+import { NotificationProvider } from './_components/notification'
 
 interface AdminLayoutProps {
   children: React.ReactNode

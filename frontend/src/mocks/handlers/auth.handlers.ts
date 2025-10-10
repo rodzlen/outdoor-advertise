@@ -10,6 +10,12 @@ import { MOCK_USERS, MOCK_ADMINS, getMockUserByEmail } from '@/fixtures'
 let currentSession: { userId: string; email: string; type: 'user' | 'admin' } | null = null
 
 export const authHandlers = [
+  // POST /api/admin/logout - 관리자 로그아웃
+  http.post('/api/admin/logout', () => {
+    currentSession = null
+    return HttpResponse.json({ success: true })
+  }),
+
   // POST /api/auth/login - 사용자 로그인
   http.post('/api/auth/login', async ({ request }) => {
     const body = await request.json() as { email: string; password: string }
@@ -19,25 +25,43 @@ export const authHandlers = [
 
     if (!user || user.password !== password) {
       return HttpResponse.json(
-        { error: 'Invalid email or password', code: 'INVALID_CREDENTIALS' },
+        { message: '이메일 또는 비밀번호가 올바르지 않습니다.' },
         { status: 401 }
       )
     }
+
+    // 관리자 여부 확인
+    const isAdmin = MOCK_ADMINS.some(admin => admin.email === email)
 
     // 세션 생성
     currentSession = {
       userId: user.id,
       email: user.email,
-      type: 'email' in user && user.email.includes('admin') ? 'admin' : 'user',
+      type: isAdmin ? 'admin' : 'user',
     }
 
     // 비밀번호 제외하고 반환
     const { password: _, ...userWithoutPassword } = user
 
-    return HttpResponse.json({
+    // 관리자인 경우 리다이렉트 경로 포함
+    const response: any = {
       user: userWithoutPassword,
       token: `mock-token-${user.id}`,
-    })
+    }
+
+    if (isAdmin) {
+      response.redirectTo = '/admin/media'
+    }
+
+    // 관리자인 경우 쿠키 설정
+    const headers = new Headers()
+    if (isAdmin) {
+      const cookieValue = `admin_session=admin_session_${user.id}; HttpOnly; Path=/; Max-Age=${60 * 60 * 24 * 7}; SameSite=Lax`
+      headers.append('Set-Cookie', cookieValue)
+      console.log('🔑 [MSW] Setting admin cookie:', cookieValue)
+    }
+
+    return HttpResponse.json(response, { headers })
   }),
 
   // POST /api/auth/logout - 로그아웃

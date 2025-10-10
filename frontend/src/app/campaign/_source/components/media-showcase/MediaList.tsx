@@ -1,6 +1,6 @@
 'use client'
 
-import { MediaCard, type MediaCardProps } from './media-card'
+import { MediaCard, type MediaCardProps } from './MediaCard'
 import type { MediaItem, MediaFilter, CampaignFeatures } from '@/types/campaign'
 
 export interface MediaListProps {

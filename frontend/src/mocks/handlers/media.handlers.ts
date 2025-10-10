@@ -98,4 +98,87 @@ export const mediaHandlers = [
 
     return HttpResponse.json(categories)
   }),
+
+  // GET /api/admin/media - 관리자 매체 목록 조회
+  http.get('/api/admin/media', ({ request }) => {
+    const url = new URL(request.url)
+    const limit = Number(url.searchParams.get('limit')) || 50
+    const offset = Number(url.searchParams.get('offset')) || 0
+
+    const total = MOCK_MEDIA_LIST.length
+    const data = MOCK_MEDIA_LIST.slice(offset, offset + limit)
+
+    return HttpResponse.json({
+      data,
+      total,
+      limit,
+      offset,
+    })
+  }),
+
+  // GET /api/admin/media/:id - 관리자 매체 상세 조회
+  http.get('/api/admin/media/:id', ({ params }) => {
+    const { id } = params
+    const media = getMockMediaById(id as string)
+
+    if (!media) {
+      return HttpResponse.json(
+        { error: 'Media not found', code: 'MEDIA_NOT_FOUND' },
+        { status: 404 }
+      )
+    }
+
+    return HttpResponse.json(media)
+  }),
+
+  // DELETE /api/admin/media/:id - 관리자 매체 삭제
+  http.delete('/api/admin/media/:id', ({ params }) => {
+    const { id } = params
+    const media = getMockMediaById(id as string)
+
+    if (!media) {
+      return HttpResponse.json(
+        { error: 'Media not found', code: 'MEDIA_NOT_FOUND' },
+        { status: 404 }
+      )
+    }
+
+    return HttpResponse.json({ success: true, message: '매체가 삭제되었습니다.' })
+  }),
+
+  // POST /api/admin/media - 관리자 매체 생성
+  http.post('/api/admin/media', async ({ request }) => {
+    const body = await request.json() as Record<string, unknown>
+
+    const newMedia = {
+      id: `media-${Date.now()}`,
+      ...body,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+
+    return HttpResponse.json(newMedia, { status: 201 })
+  }),
+
+  // PUT /api/admin/media/:id - 관리자 매체 수정
+  http.put('/api/admin/media/:id', async ({ params, request }) => {
+    const { id } = params
+    const body = await request.json() as Record<string, unknown>
+    const media = getMockMediaById(id as string)
+
+    if (!media) {
+      return HttpResponse.json(
+        { error: 'Media not found', code: 'MEDIA_NOT_FOUND' },
+        { status: 404 }
+      )
+    }
+
+    const updatedMedia = {
+      ...media,
+      ...body,
+      updatedAt: new Date().toISOString(),
+    }
+
+    return HttpResponse.json(updatedMedia)
+  }),
 ]

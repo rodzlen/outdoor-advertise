@@ -33,6 +33,8 @@ export function CreateCampaignModal({ open, onClose, onConfirm }: CreateCampaign
       onClose={handleClose}
       size="md"
       position="center"
+      overlayClassName="z-[102]"
+      contentClassName="z-[102]"
     >
       <Modal.Header showCloseButton={false}>
         캠페인 만들기

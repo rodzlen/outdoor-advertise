@@ -6,9 +6,10 @@ import { ChevronLeft, ChevronRight, Bookmark, Share2, Plus, Minus, X } from 'luc
 import type { Media, Location } from '@/types/entities'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
-import { MediaDetailMap } from '@/domains/media/components/media-detail-map'
+import { MediaDetailMap } from './_source/components/MediaDetailMap'
 import { AddCampaignModal } from '@/components/ui/modal-v2/variants/campaign/add-campaign-modal'
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
+import { AlertModal } from '@/components/ui/modal-v2'
 
 interface MediaDetailClientProps {
   media: Media & {
@@ -476,10 +477,16 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
         </div>
       )}
 
-      {/* Share Modal - Using Common Component */}
-      <ModalVariants.Share
+      {/* Share Modal */}
+      <AlertModal
         open={showShareModal}
         onClose={() => setShowShareModal(false)}
+        title="공유하기"
+        message="URL이 클립보드에 복사되었습니다."
+        buttonText="확인"
+        onConfirm={() => {
+          navigator.clipboard.writeText(window.location.href)
+        }}
       />
 
       {/* Add Campaign Modal */}

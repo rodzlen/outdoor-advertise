@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Eye, CheckCircle, Clock, AlertCircle } from 'lucide-react'
 import Link from 'next/link'
-import { DataTable, type ColumnDef, type TableAction } from '@/app/admin/_source/components/data-table'
+import { DataTable, type ColumnDef, type TableAction } from '../../_components/data-table'
 
 // Mock data - 승인 대기 중인 캠페인만
 interface PendingCampaign {

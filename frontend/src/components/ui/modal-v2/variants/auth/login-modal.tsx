@@ -156,8 +156,12 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
 
         // 관리자 계정인 경우 관리자 페이지로 리다이렉트
         if (responseData.redirectTo === '/admin/media') {
+          localStorage.setItem('isAdmin', 'true')
           window.location.href = '/admin/media'
           return
+        } else {
+          // 일반 사용자는 isAdmin 플래그 제거
+          localStorage.removeItem('isAdmin')
         }
 
         // 일반 사용자 - onSuccess 콜백 호출 (있는 경우)

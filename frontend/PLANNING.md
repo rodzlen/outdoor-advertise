@@ -1,304 +1,519 @@
-# 프로젝트 아키텍처 계획 - Adrover 옥외광고 플랫폼
+# Adrover 프로젝트 - 아키텍처 계획서
 
-## 프로젝트 개요
+> **똑똑한개발자 Next.js Starter 기반**
+> AI 기반 옥외광고 캠페인 플랫폼
+
+---
+
+## 📌 프로젝트 개요
+
 **Adrover** - AI 기반 옥외광고 캠페인 플랫폼
+
+### 핵심 기능
 - AI 기술을 활용한 최적화된 옥외광고 캠페인 추천
 - 기업 광고주와 로컬 광고주를 위한 맞춤형 UX
-- 네이버 지도 기반 매체 위치 관리
+- 네이버 지도 기반 매체 위치 관리 및 시각화
+- 실시간 매체 검색 및 필터링
+- 관심 매체 북마크 시스템
 
-## 아키텍처 패턴: Next.js 15 App Router (단순화된 구조)
+### 사용자 유형
+- **기업 광고주**: 대규모 캠페인, 복합 매체 관리
+- **로컬 광고주**: 지역 기반 소규모 캠페인
+- **관리자**: 매체 및 사용자 관리
+
+---
+
+## 🏗️ 아키텍처 원칙 (회사 표준)
 
 ### 핵심 원칙
-- **src 일원화**: 모든 소스 코드는 `src/` 하위에 배치
-- **app은 라우팅만**: 비즈니스 로직은 외부로 분리
-- **코로케이션 허용**: 페이지 전용 컴포넌트는 해당 라우트 폴더에 함께 배치
-- **Server Components 우선**: Client Components는 꼭 필요한 경우만 사용
-- **점진적 복잡도**: 필요할 때만 추상화, 너무 이른 모듈화 회피
+1. **Next.js 15 App Router** - 최신 Next.js 기능 활용
+2. **`_source` 패턴** - 페이지별 소스 체계적 관리
+3. **Server Components 우선** - Client Components는 필요시만
+4. **tokript2 자동화** - API/아이콘/이미지/테마 자동 생성
+5. **타입 안정성** - TypeScript strict mode 철저히 준수
 
-## 📁 폴더 구조
+### 폴더 구조 철학
+- **src 일원화** - 모든 소스 코드는 `src/` 하위에 배치
+- **app은 라우팅만** - 비즈니스 로직은 `_source`로 분리
+- **명확한 책임 분리** - 컴포넌트/훅/유틸 각각의 역할 명확히
+- **재사용성 우선** - 공용 컴포넌트는 `components/`에 배치
+- **자동 생성 보호** - `generated/` 폴더는 절대 수정/삭제 금지
+
+---
+
+## 📁 표준 폴더 구조
 
 ```
 frontend/
 ├── src/
-│   ├── app/                      # Next.js 15 App Router (라우팅 전용)
-│   │   ├── (admin)/             # 관리자 페이지 라우트 그룹
-│   │   ├── (user)/              # 사용자 페이지 라우트 그룹
-│   │   ├── admin/               # 관리자 대시보드
-│   │   ├── campaign/            # 캠페인 관련 페이지
-│   │   ├── media-search/        # 매체 검색
-│   │   ├── media-detail/        # 매체 상세
-│   │   ├── media-bookmark/      # 관심 매체
-│   │   ├── profile/             # 프로필
-│   │   ├── api/                 # API 라우트 핸들러
-│   │   ├── layout.tsx           # 루트 레이아웃
-│   │   └── page.tsx             # 홈 페이지
+│   ├── app/                    # App Router (라우팅 전용)
+│   │   ├── _source/           # 앱 전역 소스
+│   │   │   ├── components/   # 전역 공용 컴포넌트
+│   │   │   └── context/      # React Context
+│   │   │
+│   │   ├── media-search/      # 매체 검색 페이지
+│   │   │   ├── _source/
+│   │   │   │   ├── components/
+│   │   │   │   ├── hooks/
+│   │   │   │   └── types/
+│   │   │   └── page.tsx
+│   │   │
+│   │   ├── media-detail/      # 매체 상세 페이지
+│   │   │   └── [id]/
+│   │   │       ├── _source/
+│   │   │       │   ├── components/
+│   │   │       │   └── hooks/
+│   │   │       └── page.tsx
+│   │   │
+│   │   ├── media-bookmark/    # 관심 매체 페이지
+│   │   │   ├── _source/
+│   │   │   └── page.tsx
+│   │   │
+│   │   ├── campaign/          # 캠페인 페이지
+│   │   │   ├── enterprise/   # 기업 캠페인
+│   │   │   ├── local/        # 로컬 캠페인
+│   │   │   └── ai-report/    # AI 리포트
+│   │   │
+│   │   ├── profile/           # 프로필 페이지
+│   │   │   ├── _source/
+│   │   │   └── page.tsx
+│   │   │
+│   │   ├── admin/             # 관리자 페이지
+│   │   │   ├── _source/
+│   │   │   └── page.tsx
+│   │   │
+│   │   ├── api/               # API Routes
+│   │   │   └── auth/
+│   │   │
+│   │   ├── layout.tsx         # 루트 레이아웃
+│   │   ├── page.tsx           # 홈 페이지
+│   │   ├── not-found.tsx      # 404 페이지
+│   │   └── error.tsx          # 에러 페이지
 │   │
-│   ├── components/              # 공통 컴포넌트
-│   │   ├── ui/                  # shadcn/ui 기반 UI 컴포넌트
+│   ├── actions/                # Server Actions
+│   │   ├── auth.ts
+│   │   └── media.ts
+│   │
+│   ├── components/             # 공용 컴포넌트
+│   │   ├── ui/                # shadcn/ui 컴포넌트
 │   │   │   ├── button.tsx
 │   │   │   ├── card.tsx
 │   │   │   ├── dialog.tsx
+│   │   │   ├── input.tsx
 │   │   │   └── ...
-│   │   ├── shared/              # 프로젝트 공통 컴포넌트
-│   │   │   ├── price-display.tsx
-│   │   │   ├── status-badge.tsx
-│   │   │   └── data-table.tsx
-│   │   ├── layouts/             # 레이아웃 컴포넌트
-│   │   │   ├── header.tsx
-│   │   │   └── footer.tsx
-│   │   └── map/                 # 지도 관련 컴포넌트
-│   │       ├── naver-map.tsx
-│   │       └── map-marker.tsx
+│   │   ├── @layout/           # 레이아웃 컴포넌트
+│   │   │   ├── Header.tsx
+│   │   │   ├── Footer.tsx
+│   │   │   └── Sidebar.tsx
+│   │   ├── @modal/            # 모달 컴포넌트
+│   │   ├── @drawer/           # 드로어 컴포넌트
+│   │   └── @template/         # 템플릿 컴포넌트
 │   │
-│   ├── domains/                 # 도메인별 비즈니스 로직 (Feature-based)
-│   │   ├── auth/
-│   │   │   └── components/      # 인증 관련 컴포넌트
-│   │   ├── campaign/
-│   │   │   └── components/      # 캠페인 도메인 컴포넌트
-│   │   │       └── campaign-map.tsx
-│   │   ├── media/
-│   │   │   └── components/      # 매체 도메인 컴포넌트
-│   │   │       ├── media-card.tsx
-│   │   │       ├── media-list-map.tsx
-│   │   │       ├── media-detail-map.tsx
-│   │   │       └── location-filter.tsx
-│   │   └── user/
-│   │       └── components/      # 사용자 도메인 컴포넌트
+│   ├── configs/               # 앱 설정
+│   │   ├── fetch/            # Fetch 클라이언트 설정
+│   │   ├── react-query/      # TanStack Query 설정
+│   │   └── env.ts            # 환경변수 타입
 │   │
-│   ├── generated/               # 자동 생성된 코드 (수정 금지)
-│   │   └── swagger/
-│   │       ├── @types/          # 타입 정의
-│   │       │   ├── data-contracts.ts
-│   │       │   ├── react-query-type.ts
-│   │       │   └── util-types.ts
-│   │       ├── @http-client/    # HTTP 클라이언트
-│   │       ├── @utils/          # 유틸리티
-│   │       ├── admin-terms/     # 관리자 약관 API
-│   │       │   ├── Admin약관.api.ts
-│   │       │   └── Admin약관.query.ts
-│   │       ├── admin-users/     # 관리자 사용자 API
-│   │       ├── media-categories/# 매체 카테고리 API
-│   │       ├── user-terms/      # 사용자 약관 API
-│   │       └── user-users/      # 사용자 API
+│   ├── constants/             # 상수 정의
+│   │   ├── routes.ts         # 라우트 상수
+│   │   └── api.ts            # API 엔드포인트
 │   │
-│   ├── hooks/                   # 커스텀 훅
+│   ├── generated/             # ⚠️ 자동 생성 (수정/삭제 절대 금지)
+│   │   ├── swagger/          # API 자동 생성 (pnpm gen:api)
+│   │   │   ├── @types/
+│   │   │   │   ├── data-contracts.ts
+│   │   │   │   ├── react-query-type.ts
+│   │   │   │   └── util-types.ts
+│   │   │   ├── @http-client/
+│   │   │   ├── @utils/
+│   │   │   ├── media-categories/
+│   │   │   │   ├── MediaCategory.api.ts
+│   │   │   │   └── MediaCategory.query.ts
+│   │   │   ├── admin-users/
+│   │   │   ├── user-users/
+│   │   │   └── ...
+│   │   ├── fonts/            # 폰트 설정
+│   │   ├── icons/            # SVG 아이콘 컴포넌트
+│   │   ├── path/             # 이미지/라우트 경로 객체
+│   │   └── tokens/           # 테마 타입 정의
+│   │
+│   ├── hooks/                 # 공용 훅
 │   │   ├── use-auth.ts
-│   │   ├── use-media-filter.ts
+│   │   ├── use-media.ts
 │   │   └── use-campaign.ts
 │   │
-│   ├── lib/                     # 유틸리티 라이브러리
-│   │   ├── api/                 # API 클라이언트 설정
-│   │   ├── utils.ts             # 유틸리티 함수
-│   │   └── validators/          # 검증 함수
+│   ├── lib/                   # 유틸리티 라이브러리
+│   │   ├── utils.ts          # 유틸리티 함수
+│   │   └── validators/       # 검증 함수
 │   │
-│   ├── stores/                  # Zustand 전역 상태 관리
-│   │   ├── auth-store.ts
-│   │   ├── campaign-store.ts
-│   │   └── media-store.ts
+│   ├── providers/             # Context Providers
+│   │   ├── app-provider.tsx
+│   │   └── query-provider.tsx
 │   │
-│   ├── types/                   # TypeScript 타입 정의
-│   │   ├── campaign/
-│   │   │   ├── common.ts
-│   │   │   ├── enterprise.ts
-│   │   │   └── index.ts
-│   │   └── advertiser.ts
+│   ├── stores/                # Zustand 전역 상태
+│   │   ├── cookie/           # 쿠키 상태
+│   │   ├── global/           # 전역 상태
+│   │   ├── local/            # localStorage 연동
+│   │   └── session/          # sessionStorage 연동
 │   │
-│   ├── constants/               # 상수 정의
-│   ├── configs/                 # 설정 파일
-│   ├── styles/                  # 전역 스타일
-│   └── providers/               # React Providers
+│   ├── types/                 # 공용 타입 정의
+│   │   ├── campaign.ts
+│   │   ├── media.ts
+│   │   └── user.ts
+│   │
+│   └── utils/                 # 유틸리티 함수
+│       ├── format.ts
+│       └── validate.ts
 │
-├── public/                      # 정적 파일
-├── scripts/                     # 빌드/마이그레이션 스크립트
-├── .env.local                   # 환경 변수
-├── next.config.js              # Next.js 설정
-├── tailwind.config.ts          # Tailwind CSS 설정
-├── tsconfig.json               # TypeScript 설정
-└── package.json                # 프로젝트 설정
+├── public/                    # 정적 파일
+│   ├── fonts/                # 폰트 파일
+│   ├── icons/                # SVG 아이콘
+│   └── images/               # 이미지 파일
+│
+├── .env.local                 # 환경 변수
+├── next.config.js            # Next.js 설정
+├── tailwind.config.ts        # Tailwind CSS 설정
+├── tsconfig.json             # TypeScript 설정
+└── package.json              # 프로젝트 설정
 ```
 
-## 🚀 단순화된 아키텍처 전략
+---
 
-### 1. **폴더 구조 원칙**
-- **src 일원화**: 모든 소스는 `src/` 하위에 통일
-- **라우팅 분리**: `src/app`은 라우팅만, 로직은 외부로
-- **도메인 기반 설계**: `src/domains/`에 도메인별 비즈니스 로직 배치
-- **공용/전용 구분**: 재사용은 `src/components`, 도메인 전용은 `src/domains/<domain>/components`
+## 🎯 `_source` 패턴 (회사 표준)
 
-### 2. **API 자동 생성 워크플로우 (tokript2 + Swagger)**
+### 개념
 
-#### Swagger 기반 API 자동 생성
+페이지별 전용 소스를 체계적으로 관리하는 패턴입니다.
+
+### 언제 사용?
+
+페이지에 **3개 이상의 전용 파일**이 필요할 때 `_source/` 폴더를 생성합니다.
+
+### 구조 예시
+
+```
+app/media-search/
+├── _source/
+│   ├── components/          # 이 페이지 전용 컴포넌트
+│   │   ├── MediaSearchForm.tsx
+│   │   ├── MediaFilterPanel.tsx
+│   │   └── MediaResultList.tsx
+│   ├── hooks/               # 이 페이지 전용 훅
+│   │   ├── useMediaSearch.ts
+│   │   └── useMediaFilter.ts
+│   ├── types/               # 이 페이지 전용 타입
+│   │   └── search.ts
+│   └── utils/               # 이 페이지 전용 유틸
+│       └── filterMedia.ts
+└── page.tsx
+```
+
+### 파일명 규칙
+
+**`_source/` 내부는 PascalCase:**
+```
+_source/components/MediaSearchForm.tsx  ✅
+_source/components/media-search-form.tsx ❌
+```
+
+**일반 폴더는 kebab-case:**
+```
+app/media-search/  ✅
+app/MediaSearch/   ❌
+```
+
+### 사용 예시
+
+```tsx
+// app/media-search/page.tsx
+import { MediaSearchForm } from './_source/components/MediaSearchForm'
+import { MediaFilterPanel } from './_source/components/MediaFilterPanel'
+import { MediaResultList } from './_source/components/MediaResultList'
+
+export default function MediaSearchPage() {
+  return (
+    <div>
+      <MediaSearchForm />
+      <MediaFilterPanel />
+      <MediaResultList />
+    </div>
+  )
+}
+```
+
+```tsx
+// app/media-search/_source/components/MediaSearchForm.tsx
+import { Button } from '@/components/ui/button'
+import { useMediaSearch } from '../hooks/useMediaSearch'
+
+export function MediaSearchForm() {
+  const { handleSearch } = useMediaSearch()
+
+  return (
+    <form onSubmit={handleSearch}>
+      <Button type="submit">검색</Button>
+    </form>
+  )
+}
+```
+
+### 주의사항
+
+- `_source/` 내부 파일은 **해당 페이지 전용**
+- 다른 페이지에서 재사용 필요 시 `components/` 또는 `hooks/`로 이동
+- 절대 경로 import 사용 (`@/` 별칭)
+
+---
+
+## 🚀 API 자동 생성 (tokript2)
+
+### 자동 생성 명령어
+
 ```bash
-# API 스펙 변경 후 자동 생성
+# API 자동 생성 (Swagger → TypeScript + React Query)
 pnpm gen:api
 
-# 생성되는 파일
-# src/generated/swagger/<도메인>/
-#   ├── <도메인명>.api.ts      # API 클라이언트 함수
-#   └── <도메인명>.query.ts    # React Query 훅
+# 아이콘 컴포넌트 생성 (SVG → React)
+pnpm tokript gen:icon
+
+# 이미지 경로 객체 생성
+pnpm tokript gen:img
+
+# 테마 타입 생성
+pnpm tokript gen:theme
 ```
 
-#### 사용 예시
-```tsx
-// ✅ 자동 생성된 React Query 훅 사용
-import { useMedia카테고리GetMediaCategoriesQuery } from '@/generated/swagger/media-categories/Media카테고리.query'
+### 생성 파일 구조
 
-export function MediaList() {
-  const { data, isLoading, error } = useMedia카테고리GetMediaCategoriesQuery({
+```
+generated/swagger/
+├── @types/
+│   ├── data-contracts.ts      # API 타입 정의
+│   ├── react-query-type.ts    # React Query 타입
+│   └── util-types.ts           # 유틸리티 타입
+├── @http-client/               # HTTP 클라이언트
+├── @utils/                     # 유틸리티
+└── <도메인>/
+    ├── <도메인명>.api.ts       # API 함수 (직접 사용 비권장)
+    └── <도메인명>.query.ts     # React Query 훅 (권장)
+```
+
+### 실제 예시
+
+```
+generated/swagger/
+├── media-categories/
+│   ├── MediaCategory.api.ts
+│   └── MediaCategory.query.ts
+├── admin-users/
+│   ├── AdminUser.api.ts
+│   └── AdminUser.query.ts
+└── user-users/
+    ├── UserUser.api.ts
+    └── UserUser.query.ts
+```
+
+### 사용 방법
+
+```tsx
+// ✅ 올바른 사용 - React Query 훅
+import { useMediaCategoryGetMediaCategoriesQuery } from '@/generated/swagger/media-categories/MediaCategory.query'
+import type { MediaCategoryDto } from '@/generated/swagger/@types/data-contracts'
+
+export function MediaCategoryList() {
+  const { data, isLoading, error } = useMediaCategoryGetMediaCategoriesQuery({
     queryParams: { page: 1, size: 10 }
   })
 
   if (isLoading) return <div>로딩 중...</div>
   if (error) return <div>에러 발생</div>
 
-  return <div>{data?.items.map(/* ... */)}</div>
+  return (
+    <ul>
+      {data?.items.map((item) => (
+        <li key={item.id}>{item.name}</li>
+      ))}
+    </ul>
+  )
 }
 ```
-
-#### 중요 규칙
-- ❌ `generated/` 폴더 내 파일 직접 수정 금지
-- ✅ API 변경은 Swagger 스펙 업데이트 → `pnpm gen:api` 재실행
-- ✅ `@tanstack/react-query` 자동 통합
-- ✅ TypeScript 타입 자동 생성
-
-### 3. **도메인 기반 설계 원칙**
-
-#### `domains/` vs `components/` 구분 기준
-
-**`domains/<domain>/components/`** - 도메인 특화 컴포넌트
-- 특정 비즈니스 도메인에만 사용
-- 해당 도메인의 비즈니스 로직 포함
-- 다른 도메인에서 재사용 불가능
 
 ```tsx
-// ✅ domains/media/components/media-card.tsx
-// 매체 도메인 전용, 매체 관련 비즈니스 로직 포함
-export function MediaCard({ media }: { media: Media }) {
-  const { addToBookmark } = useMediaBookmark()
-  // 매체 특화 로직...
-}
+// ❌ 잘못된 사용 - API 함수 직접 호출
+import { MediaCategory } from '@/generated/swagger/media-categories/MediaCategory.api'
+
+const data = await MediaCategory.getMediaCategories()  // 이렇게 하지 마세요!
 ```
 
-**`components/shared/`** - 프로젝트 공통 컴포넌트
-- 여러 도메인에서 재사용
-- 비즈니스 로직 최소화, 표현에 집중
-- 프로젝트 컨텍스트 의존
+### ⚠️ 절대 금지 규칙
 
-```tsx
-// ✅ components/shared/price-display.tsx
-// 여러 도메인에서 가격 표시에 사용
-export function PriceDisplay({ amount }: { amount: number }) {
-  return <span>{formatKoreanWon(amount)}</span>
-}
+**generated/ 폴더:**
+- ❌ 파일 직접 수정
+- ❌ 파일 삭제
+- ❌ 폴더 삭제
+- ❌ 수동으로 파일 추가
+
+**API 변경 시:**
+1. 백엔드 Swagger 스펙 업데이트 확인
+2. `pnpm gen:api` 실행
+3. `pnpm type-check` 실행
+4. 영향받는 컴포넌트 수정
+5. `pnpm test` 실행
+
+---
+
+## 📝 컴포넌트 배치 전략
+
+### 결정 플로우
+
 ```
+새 컴포넌트 생성 시:
 
-**`components/ui/`** - 범용 UI 컴포넌트
-- shadcn/ui 기반 디자인 시스템
-- 프로젝트 무관, 완전히 재사용 가능
-- 비즈니스 로직 없음
+1. 특정 페이지 전용?
+   YES → app/<페이지>/_source/components/
 
-```tsx
-// ✅ components/ui/button.tsx
-// shadcn/ui 기반, 어디서나 사용 가능
-export function Button({ children, ...props }: ButtonProps) {
-  return <button {...props}>{children}</button>
-}
-```
+2. 여러 페이지에서 재사용?
+   YES → components/ 에 배치
 
-#### 컴포넌트 배치 결정 플로우
-```
-컴포넌트 생성 시 질문:
-
-1. 특정 도메인에만 사용?
-   YES → domains/<domain>/components/
-   NO  → 2번 질문으로
-
-2. 프로젝트 특화 로직 포함?
-   YES → components/shared/
+3. 프로젝트 특화 로직 포함?
+   YES → components/@<카테고리>/
    NO  → components/ui/
 ```
 
-### 4. **상태 관리 위치**
-- **전역 상태**: `src/stores/` (Zustand) - 인증, 테마 등
-- **서버 상태**: React Query (자동 생성된 API 훅 사용)
-- **로컬 상태**: 컴포넌트 내부 useState
+### 예시
 
-### 5. **데이터 페칭 전략**
 ```tsx
-// ✅ Client Component에서 자동 생성된 훅 사용
-'use client'
-import { useMedia카테고리GetMediaCategoriesQuery } from '@/generated/swagger/media-categories/Media카테고리.query'
+// ✅ 페이지 전용
+app/media-search/_source/components/MediaSearchForm.tsx
+
+// ✅ 프로젝트 공용 (카테고리별)
+components/@layout/Header.tsx
+components/@modal/ConfirmModal.tsx
+
+// ✅ 범용 UI
+components/ui/button.tsx
+components/ui/card.tsx
+```
+
+---
+
+## 🗂️ 상태 관리 전략
+
+### 상태 분류
+
+| 상태 타입 | 관리 방법 | 위치 |
+|---------|---------|------|
+| **서버 상태** | React Query | `generated/swagger/` 자동 생성 |
+| **전역 상태** | Zustand | `stores/global/` |
+| **쿠키 상태** | Zustand | `stores/cookie/` |
+| **로컬 상태** | Zustand | `stores/local/` (localStorage 연동) |
+| **세션 상태** | Zustand | `stores/session/` (sessionStorage 연동) |
+| **컴포넌트 상태** | useState | 컴포넌트 내부 |
+
+### 사용 예시
+
+```tsx
+// 서버 상태 - React Query
+import { useMediaCategoryGetMediaCategoriesQuery } from '@/generated/swagger/media-categories/MediaCategory.query'
 
 export function MediaList() {
-  const { data } = useMedia카테고리GetMediaCategoriesQuery()
+  const { data } = useMediaCategoryGetMediaCategoriesQuery()
   return <div>{/* ... */}</div>
 }
 
-// ✅ Server Component에서 직접 fetch (필요시)
-export default async function Page() {
-  const data = await fetch('...', { cache: 'no-store' })
-  return <div>...</div>
+// 전역 상태 - Zustand
+import { useAuthStore } from '@/stores/global/auth-store'
+
+export function Header() {
+  const { user, logout } = useAuthStore()
+  return <div>{/* ... */}</div>
+}
+
+// 로컬 상태 - useState
+import { useState } from 'react'
+
+export function Counter() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>{count}</button>
 }
 ```
 
-### 6. **점진적 복잡도 증가**
-- 처음엔 단순하게 시작
-- 필요할 때만 `domains/` 폴더로 추출
-- 너무 이른 추상화와 모듈화 피하기
+---
+
+## 🔄 데이터 페칭 전략
+
+### Server Components (기본)
+
+```tsx
+// Server Component - 서버에서 데이터 페칭
+export default async function MediaListPage() {
+  const data = await fetch('https://api.example.com/media', {
+    cache: 'no-store' // 또는 { next: { revalidate: 60 } }
+  })
+
+  return <MediaList data={data} />
+}
+```
+
+### Client Components (상호작용 필요)
+
+```tsx
+'use client'
+
+import { useMediaCategoryGetMediaCategoriesQuery } from '@/generated/swagger/media-categories/MediaCategory.query'
+
+export function MediaList() {
+  const { data, isLoading } = useMediaCategoryGetMediaCategoriesQuery()
+
+  if (isLoading) return <div>로딩 중...</div>
+
+  return <div>{/* ... */}</div>
+}
+```
+
+---
 
 ## 📝 기술 스택
 
-### 프레임워크 & 빌드
-- **Next.js 15**: React 19 지원, App Router, Turbopack
-- **TypeScript 5**: 타입 안정성
-- **pnpm**: 빠른 패키지 관리
+### 프레임워크
+- **Next.js 15** - App Router, React 19, Turbopack
+- **React 19** - 최신 React 기능
+- **TypeScript 5** - strict mode
 
-### API 자동 생성
-- **@toktokhan-dev/cli**: tokript2 CLI 도구
-- **@toktokhan-dev/cli-plugin-gen-api-react-query**: React Query 플러그인
-- **swagger-typescript-api**: Swagger to TypeScript 변환
-
-### 데이터 페칭
-- **@tanstack/react-query 5**: 서버 상태 관리
-- **axios**: HTTP 클라이언트
+### 데이터 페칭 & 상태 관리
+- **@tanstack/react-query 5** - 서버 상태
+- **Zustand 5** - 클라이언트 상태
+- **axios** - HTTP 클라이언트
 
 ### 스타일링
-- **Tailwind CSS 4**: Utility-first CSS
-- **tailwindcss-animate**: 애니메이션
-- **clsx + tailwind-merge**: 조건부 클래스
+- **Tailwind CSS 4** - Utility-first CSS
+- **shadcn/ui** - 컴포넌트 시스템
+- **Radix UI** - 헤드리스 컴포넌트
+- **Framer Motion** - 애니메이션
 
-### 상태 관리
-- **Zustand 5**: 전역 클라이언트 상태 관리
-- **React Query**: 서버 상태 관리 (자동 생성)
-
-### 폼 & 유효성 검사
-- **React Hook Form 7**: 폼 관리
-- **Zod 4**: 스키마 검증
-- **@hookform/resolvers**: RHF + Zod 통합
-
-### UI 컴포넌트
-- **Radix UI**: 헤드리스 접근성 컴포넌트
-- **shadcn/ui**: 커스터마이징 가능한 컴포넌트 시스템
-- **Lucide React**: 아이콘
-- **Framer Motion**: 애니메이션
-
-### 지도
-- **네이버 지도 API**: Web Dynamic Map
-- **@types/navermaps**: TypeScript 타입
+### 폼 & 검증
+- **React Hook Form 7** - 폼 관리
+- **Zod 4** - 스키마 검증
+- **@hookform/resolvers** - 통합
 
 ### 개발 도구
-- **ESLint 9**: 코드 품질
-- **Prettier 3**: 코드 포매팅
-- **TypeScript ESLint**: TypeScript 린팅
+- **@toktokhan-dev/cli** - tokript2 CLI
+- **swagger-typescript-api** - API 자동 생성
+- **ESLint 9** - 린팅
+- **Prettier 3** - 포매팅
 
 ### 테스팅
-- **Vitest 3**: 유닛 테스트 프레임워크
-- **@testing-library/react 16**: 컴포넌트 테스트
-- **@vitest/ui**: 테스트 UI 대시보드
-- **Playwright 1.55**: E2E 테스트 및 브라우저 자동화
-- **Happy DOM / JSDOM**: DOM 환경
+- **Vitest 3** - 유닛 테스트
+- **@testing-library/react 16** - 컴포넌트 테스트
+- **Playwright 1.55** - E2E 테스트
 
-## 📝 tsconfig.json 경로 별칭 설정
+### 지도
+- **네이버 지도 API** - Web Dynamic Map
+- **@types/navermaps** - TypeScript 타입
+
+---
+
+## 🔗 tsconfig.json 경로 별칭
 
 ```json
 {
@@ -306,109 +521,79 @@ export default async function Page() {
     "baseUrl": "src",
     "paths": {
       "@/*": ["./*"]
-    },
-    // 기타 설정...
+    }
   }
 }
 ```
 
-사용 예시:
+**사용 예시:**
 ```typescript
 import { Button } from '@/components/ui/button'
-import { api } from '@/lib/api/client'
-import { useAuth } from '@/hooks/useAuth'
-```
-
-## 🔄 Import 규칙
-
-```typescript
-// ✅ 올바른 import 예시
-
-// 1. 도메인 컴포넌트
-import { MediaCard } from '@/domains/media/components/media-card'
-import { CampaignMap } from '@/domains/campaign/components/campaign-map'
-
-// 2. 공통 컴포넌트
-import { Button } from '@/components/ui/button'
-import { PriceDisplay } from '@/components/shared/price-display'
-import { Header } from '@/components/layouts/header'
-
-// 3. 자동 생성된 API
-import { useMedia카테고리GetMediaCategoriesQuery } from '@/generated/swagger/media-categories/Media카테고리.query'
-import type { MediaCategoryDto } from '@/generated/swagger/@types/data-contracts'
-
-// 4. 훅, 스토어, 유틸리티
 import { useAuth } from '@/hooks/use-auth'
-import { useAuthStore } from '@/stores/auth-store'
-import { formatKoreanWon } from '@/lib/utils'
-
-// 5. 타입 정의
-import type { CampaignType } from '@/types/campaign'
-
-// ❌ 피해야 할 import
-
-// 상대 경로 사용
-import { Button } from '../../../components/ui/button'
-
-// generated 폴더에서 직접 API 함수 import (query 훅 사용 권장)
-import { Media카테고리 } from '@/generated/swagger/media-categories/Media카테고리.api'
-
-// 서버 전용 코드를 클라이언트에서 import
-import { db } from '@/lib/server/db'
+import { MediaCategory } from '@/generated/swagger/media-categories/MediaCategory.query'
 ```
-
-## 📋 체크리스트
-
-### 구조적 요구사항
-- [ ] src 폴더 일원화
-- [ ] 절대 경로 import (@/) 사용
-- [ ] 코로케이션 패턴 적용
-- [ ] Server/Client 컴포넌트 적절히 구분
-
-### PRD 요구사항
-- [ ] 기업/로컬 광고주 구분
-- [ ] AI 리포트 기능
-- [ ] 매체 검색 및 관리
-- [ ] 네이버 지도 통합
-- [ ] 관심 매체 북마크
-
-### Next.js 15 활용
-- [ ] App Router 사용
-- [ ] Server Components 기본
-- [ ] Server Actions 활용
-- [ ] Metadata API 사용
-- [ ] Turbopack 활용
-
-### 기술 스택
-- [ ] Next.js 15 설정
-- [ ] TypeScript 5 strict mode
-- [ ] Tailwind CSS 4 설정
-- [ ] Zustand 스토어
-- [ ] React Hook Form + Zod
-- [ ] shadcn/ui 컴포넌트
-- [ ] 네이버 지도 API
-
-### 코드 품질
-- [ ] ESLint 규칙 준수
-- [ ] Prettier 포매팅
-- [ ] 일관된 네이밍 컨벤션
-- [ ] 타입 안정성
-
-### 성능
-- [ ] 코드 스플리팅
-- [ ] 이미지 최적화
-- [ ] 폰트 최적화
-- [ ] 번들 사이즈 최적화
-
-## 🔗 참고 자료
-
-- [Next.js 15 App Router 문서](https://nextjs.org/docs/app)
-- [shadcn/ui 컴포넌트](https://ui.shadcn.com/)
-- [Zustand 문서](https://zustand-demo.pmnd.rs/)
-- [네이버 지도 API 문서](https://www.ncloud.com/product/applicationService/maps)
-- [React Hook Form](https://react-hook-form.com/)
-- [Zod](https://zod.dev/)
 
 ---
 
-*이 문서는 PRD.md를 기반으로 작성되었으며 지속적으로 업데이트됩니다.*
+## 📋 마이그레이션 가이드
+
+### 현재 구조 → 회사 표준
+
+**변경 필요 사항:**
+
+1. **`domains/` → `app/_source/` 패턴으로 전환**
+   ```
+   기존: domains/media/components/media-card.tsx
+   변경: app/media-search/_source/components/MediaCard.tsx
+   ```
+
+2. **`components/shared/` → `components/` 직접 사용**
+   ```
+   기존: components/shared/price-display.tsx
+   변경: components/PriceDisplay.tsx
+   ```
+
+3. **`components/layouts/` → `components/@layout/`**
+   ```
+   기존: components/layouts/header.tsx
+   변경: components/@layout/Header.tsx
+   ```
+
+4. **파일명 규칙 통일**
+   - `_source/` 내부: PascalCase
+   - 일반 폴더: kebab-case
+   - API 파일: 자동 생성 유지
+
+---
+
+## ⚠️ 중요 규칙
+
+### 절대 금지
+- ❌ `generated/` 폴더 수정/삭제
+- ❌ 상대 경로 import
+- ❌ Barrel exports (`index.ts`)
+- ❌ 500줄 이상 파일
+- ❌ 한글 파일명 (자동 생성 제외)
+
+### 필수 준수
+- ✅ 회사 표준 폴더 구조
+- ✅ `_source` 패턴 활용
+- ✅ tokript2 자동 생성 도구 사용
+- ✅ 절대 경로 import
+- ✅ TypeScript strict mode
+- ✅ 테스트 작성
+
+---
+
+## 🔗 참고 문서
+
+- **회사 템플릿**: `/README.md` (똑똑한개발자 표준)
+- **AI 작업 가이드**: `@CLAUDE.md`
+- **제품 요구사항**: `@PRD.md`
+- **Next.js 공식 문서**: https://nextjs.org/docs
+- **shadcn/ui**: https://ui.shadcn.com/
+
+---
+
+**마지막 업데이트**: 2025-01-10
+**문서 버전**: 2.0 (회사 표준 준수)
