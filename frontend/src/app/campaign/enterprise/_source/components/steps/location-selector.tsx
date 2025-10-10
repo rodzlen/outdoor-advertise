@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
-import { LocationSelector as SharedLocationSelector } from '@/components/shared/location-selector'
+import { LocationSelector as SharedLocationSelector } from '@/components/LocationSelector'
 import type { LocationDetail } from '@/services/location/naver-search.service'
 
 // Keep original component for backward compatibility

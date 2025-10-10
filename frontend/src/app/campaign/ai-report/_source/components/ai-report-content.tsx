@@ -15,7 +15,7 @@ import { AIAnalysisReport } from './ai-analysis-report'
 import { MediaEditControls } from './media-edit-controls'
 import { MapViewSection } from './map-view-section'
 import { FloatingActionBar } from './floating-action-bar'
-import { MediaCard } from '@/domains/media/components/media-card'
+import { MediaCard } from '@/components/MediaCard'
 import type { Media, MediaCategory } from '@/types/entities'
 
 export function AIReportContent() {

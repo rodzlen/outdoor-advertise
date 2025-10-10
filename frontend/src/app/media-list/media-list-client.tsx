@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
-import { LocationFilter } from '@/domains/media/components/location-filter'
+import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location, Media } from '@/types/entities'
 // TODO: Media API가 생성되면 import 추가
 // import type { MediaListResponse } from '@/generated/swagger/media/Media.query.ts'
@@ -13,8 +13,8 @@ interface MediaListResponse {
   page: number
   totalPages: number
 }
-import { MediaListMap } from '@/domains/media/components/media-list-map'
-import { MediaCard } from '@/domains/media/components/media-card'
+import { MediaListMap } from './_source/components/MediaListMap'
+import { MediaCard } from '@/components/MediaCard'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 
 interface MediaListClientProps {

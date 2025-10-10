@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Bookmark, Share2, Plus, Minus, X } from 'luc
 import type { Media, Location } from '@/types/entities'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
-import { MediaDetailMap } from '@/domains/media/components/media-detail-map'
+import { MediaDetailMap } from './_source/components/MediaDetailMap'
 import { AddCampaignModal } from '@/components/ui/modal-v2/variants/campaign/add-campaign-modal'
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { AlertModal } from '@/components/ui/modal-v2'

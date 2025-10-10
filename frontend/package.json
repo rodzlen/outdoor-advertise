@@ -18,15 +18,7 @@
     "test:e2e:debug": "playwright test --debug",
     "playwright:install": "playwright install --with-deps",
     "tokript": "tokript2",
-    "gen:api": "tokript2 gen:api",
-    "migrate:analyze": "tsx scripts/migrate/01-analyze-imports.ts",
-    "migrate:rename-swagger": "tsx scripts/migrate/02-rename-swagger-dirs.ts",
-    "migrate:move-features": "tsx scripts/migrate/03-move-features.ts",
-    "migrate:update-imports": "tsx scripts/migrate/04-update-imports.ts",
-    "migrate:validate": "tsx scripts/migrate/05-validate.ts",
-    "migrate:report": "tsx scripts/migrate/06-generate-report.ts",
-    "migrate:dry-run": "tsx scripts/migrate/02-rename-swagger-dirs.ts --dry-run && tsx scripts/migrate/03-move-features.ts --dry-run && tsx scripts/migrate/04-update-imports.ts --dry-run",
-    "migrate:run": "tsx scripts/migrate/02-rename-swagger-dirs.ts && tsx scripts/migrate/03-move-features.ts && tsx scripts/migrate/04-update-imports.ts"
+    "gen:api": "tokript2 gen:api"
   },
   "keywords": [],
   "author": "",

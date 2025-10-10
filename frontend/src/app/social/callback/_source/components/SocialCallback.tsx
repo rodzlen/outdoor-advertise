@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { LinkCallback } from './link-callback'
-import { PopupCallback } from './popup-callback'
+import { LinkCallback } from './LinkCallback'
+import { PopupCallback } from './PopupCallback'
 
 export const SocialCallback = () => {
   const [isPopup, setIsPopup] = useState(true)

@@ -1,4 +1,4 @@
-import { SocialCallback } from '@/domains/auth/components/social-callback'
+import { SocialCallback } from './_source/components/SocialCallback'
 
 export default function SocialCallbackPage() {
   return <SocialCallback />

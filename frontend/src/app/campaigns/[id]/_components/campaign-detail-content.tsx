@@ -5,7 +5,7 @@ import { CampaignLayout } from '@/app/campaign/_source/components/campaign-layou
 import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/media-filters'
 import { FloatingActionBar } from '@/app/campaign/ai-report/_source/components/floating-action-bar'
 import { MapViewSection } from '@/app/campaign/ai-report/_source/components/map-view-section'
-import { MediaCard } from '@/domains/media/components/media-card'
+import { MediaCard } from '@/components/MediaCard'
 import { MediaEditControls } from '@/app/campaign/ai-report/_source/components/media-edit-controls'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'

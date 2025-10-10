@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { MediaCard } from '@/domains/media/components/media-card'
+import { MediaCard } from '@/components/MediaCard'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { AICampaignReport, Media } from '@/types/entities'
 
