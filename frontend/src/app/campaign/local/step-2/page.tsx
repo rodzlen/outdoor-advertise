@@ -3,8 +3,8 @@
 import { useEffect, useState, useRef } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
-import { WizardHeader } from '@/app/campaign/local/_source/components/wizard-header'
-import { WizardNavigation } from '@/app/campaign/local/_source/components/wizard-navigation'
+import { WizardHeader } from '@/app/campaign/local/_source/components/WizardHeader'
+import { WizardNavigation } from '@/app/campaign/local/_source/components/WizardNavigation'
 
 export default function LocalCampaignStep2Page() {
   const { step2, updateStep2, setCurrentStep } = useLocalCampaignStore()

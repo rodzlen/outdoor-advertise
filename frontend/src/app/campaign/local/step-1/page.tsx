@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
 import { LocationSelector } from '@/components/LocationSelector'
-import { WizardHeader } from '@/app/campaign/local/_source/components/wizard-header'
-import { WizardNavigation } from '@/app/campaign/local/_source/components/wizard-navigation'
+import { WizardHeader } from '@/app/campaign/local/_source/components/WizardHeader'
+import { WizardNavigation } from '@/app/campaign/local/_source/components/WizardNavigation'
 import type { LocationDetail } from '@/services/location/naver-search.service'
 
 export default function LocalCampaignStep1Page() {

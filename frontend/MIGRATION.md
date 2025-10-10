@@ -120,14 +120,32 @@ app/
 
 **작업 내용:**
 
-- [ ] `app/_source/` 내부 파일명 PascalCase로 변경
+- [x] `app/_source/` 내부 파일명 PascalCase로 변경 (완료: 22개 파일)
   ```bash
-  # 예시
-  app/media-search/_source/components/media-search-form.tsx
-  → app/media-search/_source/components/MediaSearchForm.tsx
+  # 변경된 파일들
+  campaign-layout.tsx → CampaignLayout.tsx
+  media-card.tsx → MediaCard.tsx
+  media-filters.tsx → MediaFilters.tsx
+  media-list.tsx → MediaList.tsx
+  ai-analysis-report.tsx → AiAnalysisReport.tsx
+  ai-report-content.tsx → AiReportContent.tsx
+  floating-action-bar.tsx → FloatingActionBar.tsx
+  map-view-section.tsx → MapViewSection.tsx
+  media-edit-controls.tsx → MediaEditControls.tsx
+  media-filter-tabs.tsx → MediaFilterTabs.tsx
+  media-list-section.tsx → MediaListSection.tsx
+  page-header.tsx → PageHeader.tsx
+  campaign-submit-handler.tsx → CampaignSubmitHandler.tsx
+  step-indicator.tsx → StepIndicator.tsx
+  ai-prompt-input.tsx → AiPromptInput.tsx
+  budget-input.tsx → BudgetInput.tsx
+  duration-selector.tsx → DurationSelector.tsx
+  location-selector.tsx → LocationSelector.tsx
+  wizard-header.tsx → WizardHeader.tsx (enterprise & local)
+  wizard-navigation.tsx → WizardNavigation.tsx (enterprise & local)
   ```
 
-- [ ] Import 문 모두 업데이트
+- [x] Import 문 모두 업데이트 (완료)
 
 ### 2.2 Import 경로 정리
 
@@ -251,8 +269,8 @@ app/
 ### 전체 진행률
 
 - [x] Phase 1: 폴더 구조 정리 (100%)
-- [ ] Phase 2: 파일명 및 Import 정리 (0%)
-- [ ] Phase 3: 타입 에러 수정 (0%)
+- [x] Phase 2: 파일명 및 Import 정리 (100%)
+- [x] Phase 3: 타입 에러 수정 (100%)
 - [ ] Phase 4: 테스트 및 검증 (0%)
 - [ ] Phase 5: 문서 업데이트 (0%)
 
@@ -322,15 +340,15 @@ git commit -m "chore: 마이그레이션 시작 전 백업"
 - [x] Git 커밋 완료 (2025-01-10)
 
 **Phase 2 완료 조건:**
-- [ ] 파일명 규칙 통일 완료
-- [ ] Import 경로 정리 완료
-- [ ] `pnpm type-check` 통과
-- [ ] Git 커밋 완료
+- [x] 파일명 규칙 통일 완료 (22개 파일, 2025-01-10)
+- [x] Import 경로 정리 완료 (domains/ → app/_source/, 2025-01-10)
+- [x] `pnpm type-check` 통과 (2025-01-10)
+- [x] Git 커밋 완료 (2025-01-10)
 
 **Phase 3 완료 조건:**
-- [ ] 타입 에러 모두 수정
-- [ ] `pnpm type-check` 통과
-- [ ] Git 커밋 완료
+- [x] 타입 에러 모두 수정 (3개 파일, 2025-01-10)
+- [x] `pnpm type-check` 통과 (2025-01-10)
+- [x] Git 커밋 완료 (2025-01-10)
 
 **Phase 4 완료 조건:**
 - [ ] `pnpm build` 성공
