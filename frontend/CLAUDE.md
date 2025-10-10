@@ -88,7 +88,8 @@ src/
 
 | 카테고리         | 규칙       | 예시                                   |
 | ---------------- | ---------- | -------------------------------------- |
-| **컴포넌트**     | kebab-case | `media-card.tsx`, `campaign-map.tsx`   |
+| **컴포넌트 (일반)** | kebab-case | `media-card.tsx`, `campaign-map.tsx`   |
+| **컴포넌트 (_source)** | PascalCase | `MediaCard.tsx`, `CampaignMap.tsx`   |
 | **API 파일**     | PascalCase | `ExampleApi.ts`, `ExampleApi.query.ts` |
 | **훅**           | kebab-case | `use-auth.ts`, `use-media.ts`          |
 | **스토어**       | kebab-case | `auth-store.ts`, `media-store.ts`      |
