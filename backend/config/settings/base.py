@@ -15,7 +15,7 @@ if not SECRET_KEY:
     raise ValueError("DJANGO_SECRET_KEY environment variable not set")
 
 DEBUG = False
-ALLOWED_HOSTS= os.environ.get("ALLOWED_HOSTS", "")
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "")
 CORS_ALLOWED_ORIGINS: list[str] = []
 CSRF_TRUSTED_ORIGINS: list[str] = []
 
