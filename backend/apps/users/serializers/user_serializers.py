@@ -10,10 +10,10 @@ class UserSignupSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])
     password_confirm = serializers.CharField(write_only=True)
     terms_agreed = serializers.DictField(child=serializers.BooleanField(), write_only=True, required=False)
-
+    is_active = serializers.BooleanField(default=True)
     class Meta:
         model = User
-        fields = ["email", "password", "password_confirm", "company_name", "name", "phone", "terms_agreed"]
+        fields = ["email", "password", "password_confirm", "company_name", "name", "phone", "terms_agreed", "is_active"]
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
@@ -24,6 +24,7 @@ class UserSignupSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop("password_confirm", None)
         validated_data.pop("terms_agreed", {})  # 약관 데이터는 뷰에서 처리
+
 
         user = User.objects.create_user(**validated_data)
         return user

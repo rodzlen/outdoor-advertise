@@ -16,6 +16,7 @@ from ..serializers.user_serializers import (
     UserSignupSerializer,
     UserUpdateSerializer,
 )
+from ..tokens import CustomRefreshToken
 from ..utils.terms import save_terms_agreements
 
 logger = logging.getLogger(__name__)
@@ -75,7 +76,7 @@ class UserSignupView(generics.CreateAPIView):
         # 약관 동의 내역 저장
         save_terms_agreements(user, terms_agreed)
 
-        refresh = RefreshToken.for_user(user)
+        refresh = CustomRefreshToken.for_user(user)
 
         logger.info(f"User Joined - {user.id}")
 
@@ -111,7 +112,7 @@ class UserLoginView(generics.GenericAPIView):
 
         user = serializer.validated_data["user"]
 
-        refresh = RefreshToken.for_user(user)
+        refresh = CustomRefreshToken.for_user(user)
 
         logger.info(f"User Login - {user.id}")
 
