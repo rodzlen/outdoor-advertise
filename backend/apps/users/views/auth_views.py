@@ -9,16 +9,16 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from ..tokens import CustomRefreshToken
-
 
 from ..serializers.auth_serializers import (
     SocialLoginResponseSerializer,
     SocialLoginStartSerializer,
     UserInfoSerializer,
 )
+from ..tokens import CustomRefreshToken
 
 User = get_user_model()
+
 
 @extend_schema(
     tags=["[User] 소셜 인증"],
