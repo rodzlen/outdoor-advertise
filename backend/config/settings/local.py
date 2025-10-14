@@ -14,4 +14,4 @@ INSTALLED_APPS += [
     "django_extensions",
 ]
 
-URLCONF = "config.urls.dev"
+ROOT_URLCONF = "config.urls.dev"

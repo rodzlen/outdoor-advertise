@@ -15,7 +15,6 @@ if not SECRET_KEY:
     raise ValueError("DJANGO_SECRET_KEY environment variable not set")
 
 DEBUG = False
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "")
 
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = "/static/"
