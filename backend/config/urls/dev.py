@@ -1,32 +1,12 @@
-from django.conf import settings
-from django.contrib import admin
-from django.urls import include, path
-from drf_spectacular.views import (
-    SpectacularAPIView,
-    SpectacularRedocView,
-    SpectacularSwaggerView,
-)
+import debug_toolbar
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
-urlpatterns = [
-    path("api/v1/users/", include("apps.users.urls")),
-    path("api/v1/medias/", include("apps.medias.urls")),
+from .base import *
+
+urlpatterns += [
+    path("__debug__/", include(debug_toolbar.urls)),
+    # swagger 설정
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/swagger/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
+    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ]
-
-
-if settings.DEBUG:
-    if "debug_toolbar" in settings.INSTALLED_APPS:
-        urlpatterns += [path("__debug__/", include("debug_toolbar.urls"))]
-    if "drf_spectacular" in settings.INSTALLED_APPS:
-        urlpatterns += [
-            path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-            path(
-                "api/schema/swagger-ui/",
-                SpectacularSwaggerView.as_view(url_name="schema"),
-                name="swagger-ui",
-            ),
-            path(
-                "api/schema/redoc/",
-                SpectacularRedocView.as_view(url_name="schema"),
-                name="redoc",
-            ),
-        ]

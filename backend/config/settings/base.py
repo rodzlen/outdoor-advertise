@@ -7,17 +7,15 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+
 load_dotenv(dotenv_path=BASE_DIR / "env/.local.env")
 
-SECRET_KEY: Optional[str] = os.getenv("DJANGO_SECRET_KEY")
+SECRET_KEY: Optional[str] = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ValueError("DJANGO_SECRET_KEY environment variable not set")
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-
 DEBUG = False
-
-ALLOWED_HOSTS: list[str] = []
+ALLOWED_HOSTS= os.environ.get("ALLOWED_HOSTS", "")
 CORS_ALLOWED_ORIGINS: list[str] = []
 CSRF_TRUSTED_ORIGINS: list[str] = []
 
@@ -33,7 +31,7 @@ DJANGO_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
-    # "django.contrib.sessions",
+    "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
 ]
@@ -57,7 +55,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "config.urls"
+ROOT_URLCONF = "config.urls.dev"
 
 TEMPLATES = [
     {
