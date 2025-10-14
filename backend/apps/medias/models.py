@@ -177,3 +177,11 @@ class BusAd(Media):
 
     class Meta:
         db_table = "bus_ad"
+
+class Bookmark(TimeStampedModel):
+    bookmark_id = models.AutoField(primary_key=True)
+    user_id = models.ForeignKey(User, related_name="bookmarks", on_delete=models.CASCADE)
+    media_id = models.ForeignKey(Media, related_name="bookmarks", on_delete=models.CASCADE)
+
+    class Meta:
+        db_table = "bookmark"
