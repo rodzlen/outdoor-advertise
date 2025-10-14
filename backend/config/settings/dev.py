@@ -8,6 +8,7 @@ ALLOWED_HOSTS: list[str] = os.getenv("DJANGO_ALLOWED_HOSTS", "*").split(" ")
 THIRD_PARTY_APPS += [
     "debug_toolbar",
     "drf_spectacular",
+    "django_extensions",
 ]
 
 INTERNAL_IPS = [
