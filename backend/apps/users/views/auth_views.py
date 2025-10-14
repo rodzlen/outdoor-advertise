@@ -3,14 +3,14 @@ from urllib.parse import urlencode
 
 import requests
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
+from ..tokens import CustomRefreshToken
 
-from apps.users.models import User
 
 from ..serializers.auth_serializers import (
     SocialLoginResponseSerializer,
@@ -18,6 +18,7 @@ from ..serializers.auth_serializers import (
     UserInfoSerializer,
 )
 
+User = get_user_model()
 
 @extend_schema(
     tags=["[User] 소셜 인증"],
@@ -81,8 +82,8 @@ class KakaoCallbackView(APIView):
                 },
             )
 
-            # JWT 토큰 생성
-            refresh = RefreshToken.for_user(user)
+            # JWT 토큰 생성 (is_active 포함)
+            refresh = CustomRefreshToken.for_user(user)
 
             return Response(
                 {
@@ -170,8 +171,8 @@ class NaverCallbackView(APIView):
                 },
             )
 
-            # JWT 토큰 생성
-            refresh = RefreshToken.for_user(user)
+            # JWT 토큰 생성 (is_active 포함)
+            refresh = CustomRefreshToken.for_user(user)
 
             return Response(
                 {
@@ -249,8 +250,8 @@ class GoogleCallbackView(APIView):
                 },
             )
 
-            # JWT 토큰 생성
-            refresh = RefreshToken.for_user(user)
+            # JWT 토큰 생성 (is_active 포함)
+            refresh = CustomRefreshToken.for_user(user)
 
             return Response(
                 {
