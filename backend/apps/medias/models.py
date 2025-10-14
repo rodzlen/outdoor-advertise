@@ -62,8 +62,8 @@ class MediaOption(TimeStampedModel):
     매체, 옵션 중계 테이블
     """
 
-    media_id = models.ForeignKey(Media, related_name="options", on_delete=models.CASCADE)
-    option_id = models.ForeignKey(Option, related_name="options", on_delete=models.CASCADE)
+    media = models.ForeignKey(Media, related_name="options", on_delete=models.CASCADE)
+    option = models.ForeignKey(Option, related_name="options", on_delete=models.CASCADE)
 
 
 class BilboardAD(Media):
@@ -136,7 +136,7 @@ class BusStop(TimeStampedModel):
 
 class BusShelter(TimeStampedModel):
     bus_shelter_id = models.AutoField(primary_key=True)
-    bus_stop_id = models.ForeignKey(BusStop, related_name="shelters", on_delete=models.CASCADE)
+    bus_stop = models.ForeignKey(BusStop, related_name="shelters", on_delete=models.CASCADE)
     code = models.IntegerField(help_text="쉘터 코드")
     base_price = models.IntegerField(help_text="임대 기본가 (월)")
 
@@ -146,7 +146,7 @@ class BusShelter(TimeStampedModel):
 
 class BusPanel(TimeStampedModel):
     bus_panel_id = models.AutoField(primary_key=True)
-    shelter_id = models.ForeignKey(BusShelter, related_name="panels", on_delete=models.CASCADE)
+    shelter = models.ForeignKey(BusShelter, related_name="panels", on_delete=models.CASCADE)
     code = models.IntegerField(help_text="패널 코드")
     type = models.CharField(max_length=10, help_text="패널 타입")
     unit_price = models.IntegerField(help_text="단가")
@@ -158,8 +158,8 @@ class BusPanel(TimeStampedModel):
 
 class BusPanelItem(TimeStampedModel):
     bus_panel_item_id = models.AutoField(primary_key=True)
-    bus_panel_id = models.ForeignKey(BusPanel, related_name="items", on_delete=models.CASCADE)
-    media_id = models.ForeignKey(Media, related_name="items", on_delete=models.CASCADE)
+    bus_panel = models.ForeignKey(BusPanel, related_name="items", on_delete=models.CASCADE)
+    media = models.ForeignKey(Media, related_name="items", on_delete=models.CASCADE)
 
 
 class BusAd(Media):
@@ -181,8 +181,8 @@ class BusAd(Media):
 
 class Bookmark(TimeStampedModel):
     bookmark_id = models.AutoField(primary_key=True)
-    user_id = models.ForeignKey(User, related_name="bookmarks", on_delete=models.CASCADE)
-    media_id = models.ForeignKey(Media, related_name="bookmarks", on_delete=models.CASCADE)
+    user = models.ForeignKey(User, related_name="bookmarks", on_delete=models.CASCADE)
+    media = models.ForeignKey(Media, related_name="bookmarks", on_delete=models.CASCADE)
 
     class Meta:
         db_table = "bookmark"

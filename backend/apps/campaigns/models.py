@@ -16,7 +16,7 @@ class Campaign(TimeStampedModel):
     TYPE_CHOICES = [("user", "user"), ("ai", "ai")]
 
     campaign_id = models.AutoField(primary_key=True)
-    user_id = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
     title = models.CharField(max_length=30)
     status = models.CharField(max_length=30, choices=STATUS_CHOICES)
     type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="생성 타입")
@@ -50,7 +50,7 @@ class CampaignMedia(TimeStampedModel):
     """
 
     campaign_item_id = models.AutoField(primary_key=True)
-    campaign_id = models.ForeignKey(Campaign, on_delete=models.CASCADE)
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE)
     media = models.ForeignKey(Media, on_delete=models.CASCADE)
     price = models.IntegerField(help_text="등록 시점 단가")
 
