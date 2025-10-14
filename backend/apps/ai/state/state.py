@@ -24,8 +24,8 @@ class CampaignRecommendAgentState(TypedDict):
     messages: Annotated[List[BaseMessage], "노드 간 메시지 통신"]
 
     # --- 중간 과정 ---
-    search_plan: str # LLM이 세운 검색 계획
-    sql_queries: List[str] # 생성된 SQL 쿼리 목록
+    search_plan: dict # LLM이 세운 구조화된 검색 계획 (SearchPlan)
+    sql_queries: List[str] # 생성된 SQL 쿼리 목록 (참고용, 실제로는 ORM 사용)
     media_results: List[dict] # DB에서 조회한 원본 미디어 데이터
 
     # --- 최종 결과 ---
@@ -33,4 +33,4 @@ class CampaignRecommendAgentState(TypedDict):
     final_recommendation: str # 사용자에게 보여줄 최종 추천 문장
 
     # 슈퍼바이저
-    next: Literal['planner', 'retriever', 'optimizer', 'recommender', 'FINISH']
+    next: Literal['planner', 'retriever', 'selector', 'recommender', 'FINISH']

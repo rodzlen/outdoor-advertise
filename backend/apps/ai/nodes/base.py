@@ -1,11 +1,10 @@
 from abc import ABC, abstractmethod
 from typing import Any, Dict
-import logging
 
 from langchain_core.messages import HumanMessage, AIMessage
 
-from ..model.state import CampaignRecommendAgentState
-from ..utils.logger import get_logger
+from apps.ai.state import CampaignRecommendAgentState
+from apps.ai.utils import get_logger
 
 
 class BaseNode(ABC):

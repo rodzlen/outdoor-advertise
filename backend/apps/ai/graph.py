@@ -1,11 +1,11 @@
 from langgraph.graph import StateGraph, START, END
 
-from .model.state import CampaignRecommendAgentState
+from apps.ai.state import CampaignRecommendAgentState
 from .nodes import (
     SupervisorNode,
     PlannerNode,
     RetrieverNode,
-    OptimizerNode,
+    SelectorNode,
     RecommenderNode
 )
 
@@ -17,7 +17,7 @@ def create_campaign_recommend_graph():
     supervisor = SupervisorNode()
     planner = PlannerNode()
     retriever = RetrieverNode()
-    optimizer = OptimizerNode()
+    selector = SelectorNode()
     recommender = RecommenderNode()
 
     # 그래프 빌더 생성
@@ -27,7 +27,7 @@ def create_campaign_recommend_graph():
     builder.add_node("supervisor", supervisor)
     builder.add_node("planner", planner)
     builder.add_node("retriever", retriever)
-    builder.add_node("optimizer", optimizer)
+    builder.add_node("selector", selector)
     builder.add_node("recommender", recommender)
 
     # 엣지 연결
@@ -41,7 +41,7 @@ def create_campaign_recommend_graph():
         {
             "planner": "planner",
             "retriever": "retriever",
-            "optimizer": "optimizer",
+            "selector": "selector",
             "recommender": "recommender",
             "FINISH": END
         }
@@ -50,7 +50,7 @@ def create_campaign_recommend_graph():
     # 각 노드 → supervisor
     builder.add_edge("planner", "supervisor")
     builder.add_edge("retriever", "supervisor")
-    builder.add_edge("optimizer", "supervisor")
+    builder.add_edge("selector", "supervisor")
     builder.add_edge("recommender", "supervisor")
 
     # 그래프 컴파일

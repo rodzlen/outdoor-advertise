@@ -2,7 +2,7 @@ from .base import BaseNode
 from .planner import PlannerNode
 from .supervisor import SupervisorNode
 from .retriever import RetrieverNode
-from .optimizer import OptimizerNode
+from .selector import SelectorNode
 from .recommender import RecommenderNode
 
 __all__ = [
@@ -10,6 +10,6 @@ __all__ = [
     'PlannerNode',
     'SupervisorNode',
     'RetrieverNode',
-    'OptimizerNode',
+    'SelectorNode',
     'RecommenderNode'
 ]

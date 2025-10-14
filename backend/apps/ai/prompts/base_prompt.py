@@ -1,16 +1,26 @@
 from abc import ABC, abstractmethod
 from langchain_core.prompts import PromptTemplate
 
-from ..utils.logger import get_logger
+from apps.ai.utils import get_logger
+from .prompt_input import PromptInput
 
 
 class BasePrompt(ABC):
-    """모든 프롬프트가 상속받는 베이스 클래스"""
+    """모든 프롬프트가 상속받는 베이스 클래스
 
-    def __init__(self, name: str):
+    모든 프롬프트는 PromptInput 객체를 받아서 필요한 데이터를 추출합니다.
+    """
+
+    def __init__(self, prompt_input: PromptInput):
+        self.input = prompt_input
+        self.name = ""  # 자식 클래스에서 설정
+        self.logger = None  # 자식 클래스에서 설정
+        self.prompt_template: PromptTemplate = None
+
+    def _init_logger(self, name: str):
+        """로거 초기화 (자식 클래스에서 호출)"""
         self.name = name
         self.logger = get_logger(f"ai.prompts.{name}")
-        self.prompt_template: PromptTemplate = None
 
     @abstractmethod
     def _get_template(self) -> str:

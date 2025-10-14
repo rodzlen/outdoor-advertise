@@ -1,6 +1,6 @@
-from .base import BasePrompt
-from .planner import PlannerPrompt
-from .supervisor import SupervisorPrompt
-from .optimizer import OptimizerPrompt
+from .prompt_provider import PromptProvider, get_prompt_provider
 
-__all__ = ['BasePrompt', 'PlannerPrompt', 'SupervisorPrompt', 'OptimizerPrompt']
+__all__ = [
+    'PromptProvider',
+    'get_prompt_provider'
+]

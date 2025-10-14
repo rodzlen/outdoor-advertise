@@ -1,22 +1,69 @@
 from typing import Any, Dict
 
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage
+
 from .base import BaseNode
-from ..model.state import CampaignRecommendAgentState
+from apps.ai.state import CampaignRecommendAgentState
+from ..prompts.prompt_provider import get_prompt_provider
 
 
 class RecommenderNode(BaseNode):
-    """최종 추천 문구를 생성하는 노드"""
+    """최종 추천 문구를 생성하는 노드
 
-    def __init__(self):
+    OptimizerNode가 만든 패키지를 기반으로 자연스러운 한국어 추천 문구를 생성합니다.
+    """
+
+    def __init__(self, model_name: str = "gpt-4o-mini", temperature: float = 0.7):
         super().__init__(name="recommender")
+        # temperature를 0.7로 설정하여 자연스럽고 다양한 표현 사용
+        self.llm = ChatOpenAI(model=model_name, temperature=temperature)
+        self.prompt_provider = get_prompt_provider()
 
     def execute(self, state: CampaignRecommendAgentState) -> Dict[str, Any]:
-        """최종 추천 문구 생성 (아직 구현 안됨)"""
-        self.logger.warning("⚠️ Recommender 노드는 아직 구현되지 않았습니다. (더미 데이터 반환)")
-
+        """최종 추천 문구 생성"""
         packages = state.get("recommended_packages", [])
-        dummy_recommendation = f"총 {len(packages)}개의 패키지를 추천드립니다. (더미 응답)"
+        user_data = state["user_data"]
+        state_messages = state.get("messages", [])
+
+        # 패키지가 없으면 에러 메시지 반환
+        if not packages:
+            self.logger.warning("추천 패키지가 없습니다.")
+            return {
+                "final_recommendation": (
+                    "죄송합니다. 현재 조건에 맞는 광고 매체를 찾지 못했습니다. "
+                    "예산이나 지역 조건을 조정해 보시거나, 고객센터로 문의해 주세요."
+                )
+            }
+
+        # Supervisor 피드백 추출
+        feedback_messages = [
+            msg for msg in state_messages
+            if isinstance(msg, HumanMessage) and getattr(msg, "name", None) == "supervisor"
+        ]
+
+        # PromptProvider를 통해 프롬프트 생성 (Facade 패턴)
+        base_prompt = self.prompt_provider.get_recommender_prompt(
+            user_data=user_data,
+            packages=packages,
+            feedback_messages=feedback_messages
+        )
+
+        # HumanMessage 리스트 생성 (chatbot 파인튜닝된 LLM에 최적화)
+        messages = [HumanMessage(content=base_prompt)]
+
+        # Supervisor 피드백이 있으면 추가
+        if feedback_messages:
+            messages.extend(feedback_messages)
+            self.logger.info(f"Supervisor 피드백 {len(feedback_messages)}개 반영")
+
+        # LLM 호출
+        self.logger.info("LLM에게 추천 문구 생성 요청")
+        response = self.llm.invoke(messages)
+        recommendation = response.content.strip()
+
+        self.logger.info(f"추천 문구 생성 완료 (길이: {len(recommendation)}자)")
 
         return {
-            "final_recommendation": dummy_recommendation
+            "final_recommendation": recommendation
         }
