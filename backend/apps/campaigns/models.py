@@ -1,26 +1,19 @@
 from django.contrib.auth import get_user_model
-
-from apps.common.models import TimeStampedModel
 from django.db import models
 
+from apps.common.models import TimeStampedModel
 from apps.medias.models import Media
 
 User = get_user_model()
+
 
 class Campaign(TimeStampedModel):
     """
     캠페인 테이블
     """
-    STATUS_CHOICES = [
-        ("계획중","계획중"),
-        ("문의중","문의중"),
-        ("진행중","진행중"),
-        ("종료", "종료")
-    ]
-    TYPE_CHOICES = [
-        ("user", "user"),
-        ("ai", "ai")
-    ]
+
+    STATUS_CHOICES = [("계획중", "계획중"), ("문의중", "문의중"), ("진행중", "진행중"), ("종료", "종료")]
+    TYPE_CHOICES = [("user", "user"), ("ai", "ai")]
 
     campaign_id = models.AutoField(primary_key=True)
     user_id = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -31,14 +24,13 @@ class Campaign(TimeStampedModel):
     class Meta:
         db_table = "campaign"
 
+
 class CampaignHistory(TimeStampedModel):
     """
     캠페인 수정 내역 테이블
     """
-    STATUS_CHOICES = [
-        ("미확인", "미확인"),
-        ("확인", "확인")
-    ]
+
+    STATUS_CHOICES = [("미확인", "미확인"), ("확인", "확인")]
     MODIFIED_BY_CHOICES = [
         ("user", "user"),
         ("admin", "admin"),
@@ -47,16 +39,20 @@ class CampaignHistory(TimeStampedModel):
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE)
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, help_text="확인 상태")
     modified_by = models.CharField(max_length=30, choices=MODIFIED_BY_CHOICES, help_text="수정자")
+
     class Meta:
         db_table = "campaign_history"
+
 
 class CampaignMedia(TimeStampedModel):
     """
     캠페인 미디어 1:N 테이블
     """
+
     campaign_item_id = models.AutoField(primary_key=True)
     campaign_id = models.ForeignKey(Campaign, on_delete=models.CASCADE)
     media = models.ForeignKey(Media, on_delete=models.CASCADE)
     price = models.IntegerField(help_text="등록 시점 단가")
+
     class Meta:
         db_table = "campaign_media"
