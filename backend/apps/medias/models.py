@@ -1,82 +1,169 @@
+from optparse import check_choice
+
+from django.contrib.auth import get_user_model
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
-from apps.users.models import District, User
+from apps.common.models import TimeStampedModel
 
+User = get_user_model()
 
-class MetroStation(models.Model):
-    district = models.ForeignKey(District, on_delete=models.CASCADE, db_column="district_id")
-    title = models.CharField(max_length=255)
-    line = models.CharField(max_length=255)
-    lat = models.FloatField()
-    lon = models.FloatField()
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+class Location(models.Model):
+    """
+    지역 정보 테이블
+    """
+    location_code = models.IntegerField(primary_key=True, help_text="지역 코드")
+    city= models.CharField(max_length=10, blank=True, null=True, help_text="시/도")
+    district = models.CharField(max_length=10, blank=True, null=True, help_text="시/군/구")
+    town = models.CharField(max_length=10, blank=True, null=True, help_text="읍/면/동")
+    n = models.CharField(max_length=10, blank=True, null=True, help_text="리")
 
-    class Meta:
-        db_table = "metro_station"
-
-
-class MediaCategory(models.Model):
-    CODE_CHOICES = [
-        ("billboard", "Billboard"),
-        ("subway_ad", "Subway Ad"),
-        ("bus_stop_ad", "Bus Stop Ad"),
-        ("elevator_ad", "Elevator Ad"),
+class Media(TimeStampedModel):
+    """
+    매체 부모 테이블
+    """
+    CATEGORY_CHOICES = [
+        ("elevator", "elevator"),
+        ("bilboard", "bilboard"),
+        ("bus", "bus")
     ]
-
-    code = models.CharField(max_length=20, choices=CODE_CHOICES, default="billboard")
-    title = models.CharField(max_length=255)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    media_id = models.AutoField(primary_key=True)
+    media_category = models.CharField(max_length=10,choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
+    name = models.CharField(max_length=50, help_text="광고(매체) 이름")
+    title = models.CharField(max_length=100, help_text="SEO 메타 타이틀")
+    address = models.CharField(max_length=50, help_text="도로명 주소")
+    description = models.TextField(help_text="매체 설명")
+    uri = models.CharField(max_length=255, help_text="SEO 메타 uri")
+    image_url = ArrayField(models.CharField(max_length=255, blank=True, null=True, help_text="이미지 url"))
+    image_alt = models.CharField(max_length=255, blank=True, null=True, help_text="이미지 설명")
+    start_at = models.TimeField(help_text="가동 시작 시간")
+    end_at = models.TimeField(help_text="가동 종료 시간")
+    lat = models.FloatField(blank=True, null=True, help_text="위도")
+    lon = models.FloatField(blank=True, null=True, help_text="경도")
 
     class Meta:
-        db_table = "media_categories"
+        db_table = "medias"
+        ordering = ['-created_at']
 
+class Option(TimeStampedModel):
+    """
+    옵션 테이블
+    """
+    option_id = models.AutoField(primary_key=True)
+    transmission_second = models.IntegerField(help_text="송출 시간")
+    transmission_per_day = models.IntegerField(help_text="일별 송출 횟수")
+    price = models.IntegerField(help_text="가격")
 
-class Media(models.Model):
-    BROADCAST_TYPE_CHOICES = [
-        ("video", "영상"),
-        ("image", "이미지"),
-        ("mixed", "혼합"),
+class MediaOption(TimeStampedModel):
+    """
+    매체, 옵션 중계 테이블
+    """
+    media_id = models.ForeignKey(Media, related_name="options", on_delete=models.CASCADE)
+    option_id = models.ForeignKey(Option, related_name="options", on_delete=models.CASCADE)
+
+class BilboardAD(Media):
+    """
+    전광판 광고
+    미디어와 1대1로 media_id를 pk/fk 상속
+    """
+    TYPE_CHOICES = [
+        ("가로형", "가로형"),
+        ("세로형", "세로형"),
+        ("커브형", "커브형"),
+        ("와이드형", "와이드형"),
+        ("지주형", "지주형")
     ]
-
-    category = models.ForeignKey(MediaCategory, on_delete=models.CASCADE, db_column="category_id")
-    station = models.ForeignKey(MetroStation, on_delete=models.CASCADE, db_column="station_id")
-    district = models.ForeignKey(District, on_delete=models.CASCADE, db_column="district_id")
-    title = models.CharField(max_length=255)
-    content = models.TextField()
-    content_detail = models.TextField()
-    lat = models.FloatField()
-    lon = models.FloatField()
-    address_road = models.CharField(max_length=255)
-    address_jibun = models.CharField(max_length=255)
-    address_detail = models.CharField(max_length=255)
-    spec_width = models.IntegerField()
-    spec_height = models.IntegerField()
-    price_base = models.IntegerField()
-    broadcast_type = models.CharField(max_length=10, choices=BROADCAST_TYPE_CHOICES, null=True, blank=True)
-    is_single_selection = models.BooleanField(default=False, null=True, blank=True)
-    bus_stop_name = models.CharField(max_length=255, null=True, blank=True)
-    sub_location = models.CharField(max_length=255, null=True, blank=True)
-    subway_line = models.IntegerField(null=True, blank=True)
-    subway_station = models.CharField(max_length=255, null=True, blank=True)
-    subway_exit_no = models.IntegerField(null=True, blank=True)
-    is_multi_selection = models.BooleanField(null=True, blank=True)
-    is_active = models.BooleanField()
-    starts_at = models.DateTimeField()
-    ends_at = models.DateTimeField()
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    type = models.CharField(max_length=20, choices=TYPE_CHOICES)
+    width = models.FloatField(help_text="가로 규격")
+    height = models.FloatField(help_text="세로 규격")
+    device_amount = models.IntegerField(help_text="장비 개수")
+    surface_amount = models.IntegerField(help_text="면 개수")
+    pixel_weight = models.IntegerField(help_text="픽셀 가로")
+    pixel_height = models.IntegerField(help_text="픽셀 세로")
 
     class Meta:
-        db_table = "media"
+        db_table = "bilboard_ad"
 
+class ElevatorAD(Media):
+    """
+    엘레베이터 광고
+    단일 상품 + 패키지 상품
+    미디어와 1대1로 media_id를 pk/fk 상속
+    """
 
-class Bookmark(models.Model):
-    media = models.ForeignKey(Media, on_delete=models.CASCADE, db_column="media_id")
-    user = models.ForeignKey(User, on_delete=models.CASCADE, db_column="user_id")
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    complex_name = models.CharField(max_length=30, help_text="단지 명")
+    brand = models.CharField(max_length=20, help_text="브랜드 명")
+    building_type = models.CharField(max_length=20, help_text="건물 유형")
+    occupancy_year = models.IntegerField(help_text="입주 년도")
+    households = models.IntegerField(help_text="세대 수")
+    ev_internal_monitor = models.IntegerField(blank=True, null=True,help_text="EV 내부 모니터 개수")
+    waiting_area_monitor = models.IntegerField(blank=True, null=True,help_text="대기 공간 모니터 개수")
+    total_structure= models.IntegerField(help_text="총 구좌 수")
+    unit_price = models.IntegerField(help_text="단가")
+    spec = models.IntegerField(help_text="규격(인치)")
+    resolution_width = models.IntegerField(help_text="해상도 가로")
+    resolution_height = models.IntegerField(help_text="해상도 세로")
+    region_desc = models.TextField(blank=True, null=True, help_text="지역 설명(패키지 상품일 경우)")
+    total_monitor = models.IntegerField(blank=True, null=True, help_text="총 모니터 대수(패키지 상품일 경우)")
+    is_package = models.BooleanField(default=False, help_text="패키지 상품 여부")
 
     class Meta:
-        db_table = "bookmark"
+        db_table = "elevator_ad"
+
+class BuaAD(Media):
+     pass
+
+
+class BusStop(TimeStampedModel):
+    bus_station_id = models.AutoField(primary_key=True)
+    code = models.IntegerField(help_text="버스 정류장 고유 코드")
+    name = models.CharField(max_length=20, help_text="정류장 명")
+    type = models.CharField(max_length=20, help_text="버스 정류장 타입")
+    lon =models.FloatField(help_text="경도")
+    lat = models.FloatField(help_text="위도")
+
+    class Meta:
+        db_table = "bus_stop"
+
+class BusShelter(TimeStampedModel):
+    bus_shelter_id = models.AutoField(primary_key=True)
+    bus_stop_id = models.ForeignKey(BusStop, related_name="shelters", on_delete=models.CASCADE)
+    code = models.IntegerField(help_text="쉘터 코드")
+    base_price = models.IntegerField(help_text="임대 기본가 (월)")
+
+    class Meta:
+        db_table = "bus_shelter"
+
+class BusPanel(TimeStampedModel):
+    bus_panel_id = models.AutoField(primary_key=True)
+    shelter_id = models.ForeignKey(BusShelter, related_name="panels", on_delete=models.CASCADE)
+    code = models.IntegerField(help_text="패널 코드")
+    type = models.CharField(max_length=10 ,help_text="패널 타입")
+    unit_price = models.IntegerField(help_text="단가")
+    production_price = models.IntegerField(help_text="제작 단가")
+
+    class Meta:
+        db_table = "bus_panel"
+
+class BusPanelItem(TimeStampedModel):
+    bus_panel_item_id = models.AutoField(primary_key=True)
+    bus_panel_id = models.ForeignKey(BusPanel, related_name="items", on_delete=models.CASCADE)
+    media_id = models.ForeignKey(Media, related_name="items", on_delete=models.CASCADE)
+
+class BusAd(Media):
+    """
+    버스 광고
+    미디어와 1대1로 media_id를 pk/fk 상속
+    """
+    TYPE_CHOICES = [
+        ("스마트쉘터", "스마트쉘터"),
+        ("디지털쉘터", "다지털쉘터")
+    ]
+    type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="쉘터 타입")
+    ad_space = models.IntegerField(help_text="광고 면")
+    total_structure_count = models.IntegerField("총 구좌 수")
+    spec = models.CharField(max_length=20, help_text="규격")
+    resolution = models.CharField(max_length=30, help_text="해상도")
+
+    class Meta:
+        db_table = "bus_ad"
