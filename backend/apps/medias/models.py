@@ -34,7 +34,7 @@ class Media(TimeStampedModel):
     address = models.CharField(max_length=50, help_text="도로명 주소")
     description = models.TextField(help_text="매체 설명")
     uri = models.CharField(max_length=255, help_text="SEO 메타 uri")
-    image_url = ArrayField(models.CharField(max_length=255, blank=True, null=True, help_text="이미지 url"))
+    image_url = ArrayField( models.CharField(max_length=255, blank=True, null=True, help_text="이미지 url"),blank=True, null=True)
     image_alt = models.CharField(max_length=255, blank=True, null=True, help_text="이미지 설명")
     start_at = models.TimeField(help_text="가동 시작 시간")
     end_at = models.TimeField(help_text="가동 종료 시간")
