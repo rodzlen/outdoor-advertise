@@ -1,5 +1,3 @@
-from optparse import check_choice
-
 from django.contrib.auth import get_user_model
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
@@ -65,7 +63,7 @@ class MediaOption(TimeStampedModel):
     """
 
     media = models.ForeignKey(Media, related_name="options", on_delete=models.CASCADE)
-    option = models.ForeignKey(Option, related_name="options", on_delete=models.CASCADE)
+    option = models.ForeignKey(Option, related_name="media_options", on_delete=models.CASCADE)
 
 
 class BilboardAD(Media):
@@ -121,7 +119,18 @@ class ElevatorAD(Media):
 
 
 class BuaAD(Media):
-    pass
+    SHELTER_TYPE_CHOICES = [
+        ("디지털쉘터", "디지털쉘터"),
+        ("스마트쉘터", "스마트쉘터")
+    ]
+
+    type = models.CharField(max_length=20, choices=SHELTER_TYPE_CHOICES, help_text="쉘터 타입")
+    ad_space = models.CharField(max_length=10, help_text="광고 면")
+    total_structure_count = models.IntegerField(help_text="총 구좌 수")
+    resolution = models.CharField(max_length=20, help_text="해상도")
+
+    class Meta:
+        db_table = "bua_ad"
 
 
 class BusStop(TimeStampedModel):
@@ -163,6 +172,9 @@ class BusPanelItem(TimeStampedModel):
     bus_panel = models.ForeignKey(BusPanel, related_name="items", on_delete=models.CASCADE)
     media = models.ForeignKey(Media, related_name="items", on_delete=models.CASCADE)
 
+    class Meta:
+        db_table = "bus_panel_item"
+
 
 class BusAd(Media):
     """
@@ -184,7 +196,7 @@ class BusAd(Media):
 class Bookmark(TimeStampedModel):
     bookmark_id = models.AutoField(primary_key=True)
     user = models.ForeignKey(User, related_name="bookmarks", on_delete=models.CASCADE)
-    media = models.ForeignKey(Media, related_name="bookmarks", on_delete=models.CASCADE)
+    media = models.ForeignKey(Media, related_name="media_bookmarks", on_delete=models.CASCADE)
 
     class Meta:
         db_table = "bookmark"
