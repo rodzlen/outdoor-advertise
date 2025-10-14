@@ -21,16 +21,6 @@ class UserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
 
-class District(models.Model):
-    area_si = models.CharField(max_length=255)
-    area_gu = models.CharField(max_length=255, null=True, blank=True)
-    area_dong = models.CharField(max_length=255, null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "district"
-
 
 class User(AbstractBaseUser, PermissionsMixin):
     ROLE_CHOICES = [
