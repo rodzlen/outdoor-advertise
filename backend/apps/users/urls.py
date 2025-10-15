@@ -26,6 +26,7 @@ from .views.term_views import (
 )
 from .views.user_views import (
     PasswordChangeView,
+    ProfileCompleteView,
     UserDeleteView,
     UserLoginView,
     UserProfileView,
@@ -52,6 +53,7 @@ urlpatterns = [
     path("me/update/", UserUpdateView.as_view(), name="profile-update"),
     path("me/delete/", UserDeleteView.as_view(), name="profile-delete"),
     path("password/change/", PasswordChangeView.as_view(), name="password-change"),
+    path("me/register/", ProfileCompleteView.as_view(), name="profile-register"),
     # Admin User Management
     path("admin/users/", AdminUserListView.as_view(), name="admin-users-list"),
     path("admin/users/<uuid:user_id>/", AdminUserDetailView.as_view(), name="admin-users-detail"),
