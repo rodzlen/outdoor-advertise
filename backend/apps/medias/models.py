@@ -25,6 +25,7 @@ class Media(TimeStampedModel):
     """
 
     CATEGORY_CHOICES = [("elevator", "elevator"), ("bilboard", "bilboard"), ("bus", "bus")]
+    PERIOD_TYPE_CHOICES = [("월","월"), ("주","주")]
     media_id = models.AutoField(primary_key=True)
     location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias")
     media_category = models.CharField(max_length=10, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
@@ -41,6 +42,8 @@ class Media(TimeStampedModel):
     end_at = models.TimeField(help_text="가동 종료 시간")
     lat = models.FloatField(blank=True, null=True, help_text="위도")
     lon = models.FloatField(blank=True, null=True, help_text="경도")
+    period_value = models.IntegerField(help_text="최소 계약 단위 값")
+    period_type = models.CharField(max_length=10, choices=PERIOD_TYPE_CHOICES, help_text="계약 단위 타입")
 
     class Meta:
         db_table = "medias"
