@@ -85,6 +85,6 @@ class BillBoardDetailSerializer(serializers.ModelSerializer):
     def get_options(self, obj: Media) -> list | None:
         option_queryset = [media_option.option_id for media_option in obj.options.all() if media_option.option_id]
         serializer = OptionDetailSerializer(
-            option_queryset, many=True, context=self.context  # 🌟 여러 객체를 처리하도록 지정
+            option_queryset, many=True, context=self.context
         )
         return serializer.data
