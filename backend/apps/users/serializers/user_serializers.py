@@ -10,11 +10,11 @@ class UserSignupSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])
     password_confirm = serializers.CharField(write_only=True)
     terms_agreed = serializers.DictField(child=serializers.BooleanField(), write_only=True, required=False)
-    is_active = serializers.BooleanField(default=True)
+    is_profile_completed = serializers.BooleanField(default=True)
 
     class Meta:
         model = User
-        fields = ["email", "password", "password_confirm", "company_name", "name", "phone", "terms_agreed", "is_active"]
+        fields = ["email", "password", "password_confirm", "company_name", "name", "phone", "terms_agreed", "is_profile_completed"]
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
@@ -114,3 +114,26 @@ class PasswordChangeSerializer(serializers.Serializer):
         user.set_password(self.validated_data["new_password"])
         user.save()
         return user
+
+class UserProfileCompleteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["company_name", "name", "phone"]
+        read_only_fields = ["id", "email"]
+
+    def validate(self, attrs):
+        if attrs["company_name"].strip() == "":
+            raise serializers.ValidationError("회사명을 입력해 주세요")
+        if attrs["name"].strip() == "":
+            raise serializers.ValidationError("이름을 입력해 주세요")
+        if attrs["phone"].strip() == "":
+            raise serializers.ValidationError("전화번호를 입력해 주세요")
+        return attrs
+
+    def update(self, instance, validated_data):
+        instance.company_name = validated_data.get("company_name", instance.company_name)
+        instance.name = validated_data.get("name", instance.name)
+        instance.phone = validated_data.get("phone", instance.phone)
+        instance.is_profile_completed = True
+        instance.save()
+        return instance
