@@ -12,9 +12,10 @@ from ..models import User
 from ..serializers.user_serializers import (
     PasswordChangeSerializer,
     UserLoginSerializer,
+    UserProfileCompleteSerializer,
     UserProfileSerializer,
     UserSignupSerializer,
-    UserUpdateSerializer, UserProfileCompleteSerializer,
+    UserUpdateSerializer,
 )
 from ..tokens import CustomRefreshToken
 from ..utils.terms import save_terms_agreements
@@ -222,17 +223,13 @@ class PasswordChangeView(generics.GenericAPIView):
 
         return Response({"message": "비밀번호가 성공적으로 변경되었습니다."}, status=status.HTTP_200_OK)
 
+
 @extend_schema(
     tags=["[User] 사용자"],
     summary="프로필 추가 정보 입력",
-    description=(
-        "사용자의 프로필을 변경합니다.\n\n"
-        "- company_name 검증\n"
-        "- name 검증\n"
-        "- phone 검증"
-    ),
+    description=("사용자의 프로필을 변경합니다.\n\n" "- company_name 검증\n" "- name 검증\n" "- phone 검증"),
     request=UserProfileCompleteSerializer,
-    responses={200:"프로필 변경 완료", 400:"입력 데이터 오류", 401: "인증 필요"}
+    responses={200: "프로필 변경 완료", 400: "입력 데이터 오류", 401: "인증 필요"},
 )
 class ProfileCompleteView(generics.UpdateAPIView):
     serializer_class = UserProfileCompleteSerializer

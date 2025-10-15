@@ -14,7 +14,16 @@ class UserSignupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["email", "password", "password_confirm", "company_name", "name", "phone", "terms_agreed", "is_profile_completed"]
+        fields = [
+            "email",
+            "password",
+            "password_confirm",
+            "company_name",
+            "name",
+            "phone",
+            "terms_agreed",
+            "is_profile_completed",
+        ]
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
@@ -114,6 +123,7 @@ class PasswordChangeSerializer(serializers.Serializer):
         user.set_password(self.validated_data["new_password"])
         user.save()
         return user
+
 
 class UserProfileCompleteSerializer(serializers.ModelSerializer):
     class Meta:
