@@ -198,4 +198,3 @@ class Bookmark(TimeStampedModel):
 
     class Meta:
         db_table = "bookmark"
-
