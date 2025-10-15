@@ -66,7 +66,7 @@ class MediaOption(TimeStampedModel):
     option = models.ForeignKey(Option, related_name="media_options", on_delete=models.CASCADE)
 
 
-class BilboardAD(Media):
+class BillboardAD(Media):
     """
     전광판 광고
     미디어와 1대1로 media_id를 pk/fk 상속
