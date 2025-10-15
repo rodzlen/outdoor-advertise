@@ -1,14 +1,18 @@
 from django.db.models import Min
 from rest_framework import serializers
 
-from apps.medias.models import Media, Option, BillboardAD, Location
-from apps.medias.serializers.common_serializer import LocationSerializer, OptionDetailSerializer
+from apps.medias.models import BillboardAD, Location, Media, Option
+from apps.medias.serializers.common_serializer import (
+    LocationSerializer,
+    OptionDetailSerializer,
+)
 
 
 class BillBoardListSerializer(serializers.ModelSerializer):
     """
     전광판 광고 목록 Serializer
     """
+
     # 1. 최소 가격 필드: N:M 관계(MediaOption)의 최소 price를 가져옴
     min_price = serializers.SerializerMethodField()
 
@@ -36,7 +40,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
         """
         # obj.options.all()은 MediaOption 중계 모델의 related_name='options'를 통해 접근한다고 가정
         # related_name이 'options'라고 되어 있었으므로, 'options__option_id__price'로 접근 가능합니다.
-        min_price = obj.options.aggregate(min_price=Min('option_id__price'))['min_price']
+        min_price = obj.options.aggregate(min_price=Min("option_id__price"))["min_price"]
         return min_price if min_price is not None else 0
 
     def get_image(self, obj: Media) -> str | None:
@@ -55,35 +59,32 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
         if location_instance:
             return {
-                'city': location_instance.city,
-                'district': location_instance.district,
-                'town': location_instance.town,
+                "city": location_instance.city,
+                "district": location_instance.district,
+                "town": location_instance.town,
             }
         return None
 
 
 class BillBoardSerializer(serializers.ModelSerializer):
     location = LocationSerializer(read_only=True)
+
     class Meta:
         model = BillboardAD
         fields = "__all__"
 
+
 class BillBoardDetailSerializer(serializers.ModelSerializer):
     billboard_info = BillBoardSerializer()
     options = serializers.SerializerMethodField()
+
     class Meta:
         model = Media
         fields = ["billboard_info", "options"]
 
     def get_options(self, obj: Media) -> list | None:
-        option_queryset = [
-            media_option.option_id
-            for media_option in obj.options.all()
-            if media_option.option_id
-        ]
+        option_queryset = [media_option.option_id for media_option in obj.options.all() if media_option.option_id]
         serializer = OptionDetailSerializer(
-            option_queryset,
-            many=True,  # 🌟 여러 객체를 처리하도록 지정
-            context=self.context
+            option_queryset, many=True, context=self.context  # 🌟 여러 객체를 처리하도록 지정
         )
         return serializer.data
