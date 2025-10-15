@@ -240,10 +240,11 @@ class ProfileCompleteView(generics.UpdateAPIView):
         return self.request.user
 
     def update(self, request, *args, **kwargs):
-        partial = kwargs.pop("partial", True)
+        partial = kwargs.pop("partial", False)
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
 
+        logger.info(f"User profile updated - {self.request.user.id}")
         return Response({"message": "프로필 변경이 성공적으로 완료되었습니다."}, status=status.HTTP_200_OK)
