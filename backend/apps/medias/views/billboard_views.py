@@ -4,7 +4,7 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
 from apps.medias.models import Media, MediaOption
-from apps.medias.serializers.billboard_serializer import BillBoardListSerializer
+from apps.medias.serializers.billboard_serializer import BillBoardListSerializer, BillBoardDetailSerializer
 
 
 @extend_schema(
@@ -22,6 +22,24 @@ class BillboardListView(generics.ListAPIView):
     def get_queryset(self):
         return (
             Media.objects.filter(billboardad__isnull=False)
+            .select_related("billboardad", "location")
+            .prefetch_related(Prefetch("options", queryset=MediaOption.objects.select_related("option")))
+        )
+
+@extend_schema(
+    tags=["[Media] BillboardAd"],
+    summary="전광판 광고 상세",
+    description=(
+        "전광판 광고 상세 항목을 조회합니다."
+    ),
+    responses={200: BillBoardDetailSerializer},
+)
+class BillboardDetailView(generics.RetrieveAPIView):
+    permission_classes = [AllowAny]
+    serializer_class = BillBoardDetailSerializer
+    def get_queryset(self):
+        return (
+            Media.objects.filter(billboardad=self.kwargs["pk"])
             .select_related("billboardad", "location")
             .prefetch_related(Prefetch("options", queryset=MediaOption.objects.select_related("option")))
         )
