@@ -26,6 +26,7 @@ class Media(TimeStampedModel):
 
     CATEGORY_CHOICES = [("elevator", "elevator"), ("bilboard", "bilboard"), ("bus", "bus")]
     media_id = models.AutoField(primary_key=True)
+    location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias")
     media_category = models.CharField(max_length=10, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
     name = models.CharField(max_length=50, help_text="광고(매체) 이름")
     title = models.CharField(max_length=100, help_text="SEO 메타 타이틀")
