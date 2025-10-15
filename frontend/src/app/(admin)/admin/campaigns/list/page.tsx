@@ -198,7 +198,7 @@ export default function CampaignsListPage() {
         <h1 className="text-3xl font-bold">캠페인 관리</h1>
         <div className="flex items-center gap-3">
           <Link href="/admin/campaigns/create">
-            <Button className="bg-purple-600 hover:bg-purple-700">
+            <Button className="bg-brand-primary hover:bg-brand-primary-light rounded-full">
               <Plus className="h-4 w-4 mr-2" />
               캠페인 등록
             </Button>
