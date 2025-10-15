@@ -25,7 +25,7 @@ class Media(TimeStampedModel):
     """
 
     CATEGORY_CHOICES = [("elevator", "elevator"), ("bilboard", "bilboard"), ("bus", "bus")]
-    PERIOD_TYPE_CHOICES = [("월","월"), ("주","주")]
+    PERIOD_TYPE_CHOICES = [("월", "월"), ("주", "주")]
     media_id = models.AutoField(primary_key=True)
     location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias")
     media_category = models.CharField(max_length=10, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
