@@ -223,7 +223,7 @@ export function DataTable<T extends Record<string, any>>({
       ),
     ].join('\n')
 
-    const blob = new Blob([csv], { type: 'text/csvs' })
+    const blob = new Blob([csv], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
