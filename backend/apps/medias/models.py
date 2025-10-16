@@ -12,7 +12,8 @@ class Location(models.Model):
     지역 정보 테이블
     """
 
-    location_code = models.IntegerField(primary_key=True, help_text="지역 코드")
+    location_id = models.BigAutoField(primary_key=True)
+    location_code = models.CharField(max_length=255, help_text="지역 코드", unique=True)
     city = models.CharField(max_length=10, blank=True, null=True, help_text="시/도")
     district = models.CharField(max_length=10, blank=True, null=True, help_text="시/군/구")
     town = models.CharField(max_length=10, blank=True, null=True, help_text="읍/면/동")
@@ -30,11 +31,11 @@ class Media(TimeStampedModel):
     CATEGORY_CHOICES = [("elevator", "elevator"), ("billboard", "billboard"), ("bus", "bus")]
     PERIOD_TYPE_CHOICES = [("월", "월"), ("주", "주")]
     media_id = models.AutoField(primary_key=True)
-    location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias")
+    location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias", null=True)
     media_category = models.CharField(max_length=10, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
-    name = models.CharField(max_length=50, help_text="광고(매체) 이름")
-    title = models.CharField(max_length=100, help_text="SEO 메타 타이틀")
-    address = models.CharField(max_length=50, help_text="도로명 주소")
+    name = models.CharField(max_length=255, help_text="광고(매체) 이름")
+    title = models.CharField(max_length=255, help_text="SEO 메타 타이틀")
+    address = models.CharField(max_length=255, help_text="도로명 주소")
     description = models.TextField(help_text="매체 설명")
     uri = models.CharField(max_length=255, help_text="SEO 메타 uri")
     image_url = ArrayField(
@@ -97,11 +98,11 @@ class BillboardAD(Media):
     height = models.FloatField(help_text="세로 규격")
     device_amount = models.IntegerField(help_text="장비 개수")
     surface_amount = models.IntegerField(help_text="면 개수")
-    pixel_weight = models.IntegerField(help_text="픽셀 가로")
-    pixel_height = models.IntegerField(help_text="픽셀 세로")
+    pixel_height = models.IntegerField(help_text="픽셀 세로", blank=True, null=True)
+    pixel_weight = models.IntegerField(help_text="픽셀 가로", blank=True, null=True)
 
     class Meta:
-        db_table = "bilboard_ad"
+        db_table = "billboard_ad"
 
 
 class ElevatorAD(Media):
@@ -131,25 +132,13 @@ class ElevatorAD(Media):
         db_table = "elevator_ad"
 
 
-class BuaAD(Media):
-    SHELTER_TYPE_CHOICES = [("디지털쉘터", "디지털쉘터"), ("스마트쉘터", "스마트쉘터")]
-
-    type = models.CharField(max_length=20, choices=SHELTER_TYPE_CHOICES, help_text="쉘터 타입")
-    ad_space = models.CharField(max_length=10, help_text="광고 면")
-    total_structure_count = models.IntegerField(help_text="총 구좌 수")
-    resolution = models.CharField(max_length=20, help_text="해상도")
-
-    class Meta:
-        db_table = "bua_ad"
-
-
 class BusStop(TimeStampedModel):
     bus_station_id = models.AutoField(primary_key=True)
-    code = models.IntegerField(help_text="버스 정류장 고유 코드")
-    name = models.CharField(max_length=20, help_text="정류장 명")
-    type = models.CharField(max_length=20, help_text="버스 정류장 타입")
-    lon = models.FloatField(help_text="경도")
-    lat = models.FloatField(help_text="위도")
+    code = models.IntegerField(help_text="버스 정류장 고유 코드", unique=True)
+    name = models.CharField(max_length=50, help_text="정류장 명")
+    type = models.CharField(max_length=20, help_text="버스 정류장 타입", null=True)
+    lon = models.FloatField(help_text="경도", null=True)
+    lat = models.FloatField(help_text="위도", null=True)
 
     class Meta:
         db_table = "bus_stop"
@@ -158,7 +147,7 @@ class BusStop(TimeStampedModel):
 class BusShelter(TimeStampedModel):
     bus_shelter_id = models.AutoField(primary_key=True)
     bus_stop = models.ForeignKey(BusStop, related_name="shelters", on_delete=models.CASCADE)
-    code = models.IntegerField(help_text="쉘터 코드")
+    code = models.IntegerField(help_text="쉘터 코드", unique=True)
     base_price = models.IntegerField(help_text="임대 기본가 (월)")
 
     class Meta:
@@ -168,7 +157,7 @@ class BusShelter(TimeStampedModel):
 class BusPanel(TimeStampedModel):
     bus_panel_id = models.AutoField(primary_key=True)
     shelter = models.ForeignKey(BusShelter, related_name="panels", on_delete=models.CASCADE)
-    code = models.IntegerField(help_text="패널 코드")
+    code = models.IntegerField(help_text="패널 코드", unique=True)
     type = models.CharField(max_length=10, help_text="패널 타입")
     unit_price = models.IntegerField(help_text="단가")
     production_price = models.IntegerField(help_text="제작 단가")
@@ -194,7 +183,8 @@ class BusAd(Media):
 
     TYPE_CHOICES = [("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "다지털쉘터")]
     type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="쉘터 타입")
-    ad_space = models.IntegerField(help_text="광고 면")
+    device = models.IntegerField(help_text="쉘터 개수")
+    surface = models.IntegerField(help_text="패널 개수")
     total_structure_count = models.IntegerField("총 구좌 수")
     spec = models.CharField(max_length=20, help_text="규격")
     resolution = models.CharField(max_length=30, help_text="해상도")

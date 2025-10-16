@@ -1,0 +1,81 @@
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.medias.models import ElevatorAD, Media
+from apps.medias.serializers.common_serializer import (
+    LocationSerializer,
+    OptionDetailSerializer,
+)
+
+
+class ElevatorListSerializer(serializers.ModelSerializer):
+    """
+    엘레베이터 광고 목록 Serializer
+    """
+
+    # 1. 최소 가격 필드: N:M 관계(MediaOption)의 최소 price를 가져옴
+    min_price = serializers.IntegerField(read_only=True)
+
+    # 2. 대표 이미지 필드: ArrayField의 첫 번째 요소만 가져옴
+    image = serializers.SerializerMethodField()
+
+    # 3. Location 필드: Media의 FK를 직접 참조하여 원하는 필드만 중첩 Serializer로 보여줌
+    location = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Media
+        fields = [
+            "media_id",
+            "name",
+            "min_price",
+            "image",
+            "location",
+            "period_value",
+            "period_type",
+        ]
+
+    def get_image(self, obj: Media) -> str | None:
+        """
+        image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다.
+        """
+        if obj.image_url and isinstance(obj.image_url, list) and len(obj.image_url) > 0:
+            return obj.image_url[0]
+        return None
+
+    def get_location(self, obj: Media) -> dict | None:
+        """
+        city, district, town만 반환합니다.
+        """
+        location_instance = obj.location  # Media.location (FK) 직접 참조
+
+        if location_instance:
+            return {
+                "city": location_instance.city,
+                "district": location_instance.district,
+                "town": location_instance.town,
+            }
+        return None
+
+
+class ElevatorSerializer(serializers.ModelSerializer):
+    location = LocationSerializer(read_only=True)
+
+    class Meta:
+        model = ElevatorAD
+        fields = "__all__"
+
+
+class ElevatorDetailSerializer(serializers.ModelSerializer):
+    elevatorad = ElevatorSerializer(read_only=True)
+
+    option = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Media
+        fields = ["elevatorad", "option"]
+
+    @extend_schema_field(OptionDetailSerializer(many=True))  # swagger를 위한 decorator
+    def get_option(self, obj: Media) -> list | None:
+        option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
+        serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)
+        return serializer.data
