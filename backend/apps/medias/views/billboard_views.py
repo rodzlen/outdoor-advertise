@@ -42,7 +42,7 @@ class BillboardDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return (
-            Media.objects.filter(billboardad=self.kwargs["pk"])
+            Media.objects.filter(billboardad=self.kwargs["pk"], billboardad__isnull=False)
             .select_related("billboardad", "location")
             .prefetch_related(Prefetch("options", queryset=MediaOption.objects.select_related("option")))
         )
