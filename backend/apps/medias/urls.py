@@ -1,7 +1,7 @@
 from django.urls import path
 
 from apps.medias.views.billboard_views import BillboardDetailView, BillboardListView
-from apps.medias.views.elevator_views import ElevatorListView, ElevatorDetailView
+from apps.medias.views.elevator_views import ElevatorDetailView, ElevatorListView
 
 app_name = "medias"
 

@@ -1,11 +1,14 @@
 from django.db.models import Prefetch
 from django.db.models.aggregates import Min
-from rest_framework import generics
 from drf_spectacular.utils import extend_schema
+from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
 from apps.medias.models import Media, MediaOption
-from apps.medias.serializers.elevator_serializer import ElevatorListSerializer, ElevatorDetailSerializer
+from apps.medias.serializers.elevator_serializer import (
+    ElevatorDetailSerializer,
+    ElevatorListSerializer,
+)
 
 
 @extend_schema(
@@ -16,6 +19,7 @@ from apps.medias.serializers.elevator_serializer import ElevatorListSerializer, 
 class ElevatorListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = ElevatorListSerializer
+
     def get_queryset(self):
         return (
             Media.objects.filter(elevatorad__isnull=False)
@@ -23,6 +27,7 @@ class ElevatorListView(generics.ListAPIView):
             .select_related("elevatorad", "location")
             .prefetch_related(Prefetch("options", queryset=MediaOption.objects.select_related("option")))
         )
+
 
 @extend_schema(
     tags=["[Media] ElevatorAd"],

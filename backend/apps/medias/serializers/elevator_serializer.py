@@ -1,8 +1,11 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.medias.models import Media, ElevatorAD
-from apps.medias.serializers.common_serializer import LocationSerializer, OptionDetailSerializer
+from apps.medias.models import ElevatorAD, Media
+from apps.medias.serializers.common_serializer import (
+    LocationSerializer,
+    OptionDetailSerializer,
+)
 
 
 class ElevatorListSerializer(serializers.ModelSerializer):
@@ -52,6 +55,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
                 "town": location_instance.town,
             }
         return None
+
 
 class ElevatorSerializer(serializers.ModelSerializer):
     location = LocationSerializer(read_only=True)
