@@ -64,7 +64,7 @@ class CampaignOption(TimeStampedModel):
     """
 
     campaign_option_id = models.AutoField(primary_key=True)
-    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE)
+    campaign_media = models.ForeignKey(CampaignMedia, on_delete=models.CASCADE)
     option = models.ForeignKey(Option, on_delete=models.CASCADE)
 
     class Meta:
