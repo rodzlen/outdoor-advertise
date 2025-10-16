@@ -16,7 +16,7 @@ def clean(value):
 
 
 def import_locations():
-    file_path = os.path.join(os.path.dirname(__file__), "../csv/location.csv")
+    file_path = os.path.join(os.path.dirname(__file__), "../csvs/location.csv")
 
     with open(file_path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
