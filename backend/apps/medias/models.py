@@ -27,7 +27,7 @@ class Media(TimeStampedModel):
     매체 부모 테이블
     """
 
-    CATEGORY_CHOICES = [("elevator", "elevator"), ("bilboard", "bilboard"), ("bus", "bus")]
+    CATEGORY_CHOICES = [("elevator", "elevator"), ("billboard", "billboard"), ("bus", "bus")]
     PERIOD_TYPE_CHOICES = [("월", "월"), ("주", "주")]
     media_id = models.AutoField(primary_key=True)
     location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias")
