@@ -1,17 +1,19 @@
-import django
-import os
 import csv
+import os
 import re
 from datetime import datetime
+
+import django
 from django.db import transaction
 
 # --- Django 환경 설정 ---
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
 
-from apps.medias.models import Location, ElevatorAD, Option, MediaOption
+from apps.medias.models import ElevatorAD, Location, MediaOption, Option
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/elevator.csv")
+
 
 def parse_time(time_str):
     """시간 문자열 처리 (24:00 -> 00:00)"""
@@ -23,6 +25,7 @@ def parse_time(time_str):
     except Exception:
         return None
 
+
 def parse_transmissions(trans_str):
     """예: '15초(1일 100회)' -> transmission_second=15, transmission_per_day=100"""
     try:
@@ -33,6 +36,7 @@ def parse_transmissions(trans_str):
         return transmission_second, transmission_per_day
     except Exception:
         return None, None
+
 
 def parse_period(period_str):
     """예: '1개월' -> (1, '월'), '4주' -> (4, '주')"""
@@ -47,6 +51,7 @@ def parse_period(period_str):
     except Exception:
         return 1, "월"
 
+
 def to_int(value, default=0):
     """숫자 추출 후 int 변환, 실패 시 default"""
     if not value:
@@ -57,6 +62,7 @@ def to_int(value, default=0):
         return int(num_match.group(1)) if num_match else default
     except Exception:
         return default
+
 
 def migrate_elevator():
     with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:
@@ -143,6 +149,7 @@ def migrate_elevator():
                         price=price,
                     )
                     MediaOption.objects.create(media=media, option=option_obj)
+
 
 if __name__ == "__main__":
     migrate_elevator()

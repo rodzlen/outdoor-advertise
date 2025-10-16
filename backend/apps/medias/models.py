@@ -131,6 +131,7 @@ class ElevatorAD(Media):
     class Meta:
         db_table = "elevator_ad"
 
+
 class BusStop(TimeStampedModel):
     bus_station_id = models.AutoField(primary_key=True)
     code = models.IntegerField(help_text="버스 정류장 고유 코드", unique=True)
