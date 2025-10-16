@@ -1,14 +1,15 @@
-import django
-import os
 import csv
+import os
 from datetime import datetime
+
+import django
 from django.db import transaction
 
 # --- Django 환경 설정 ---
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
 
-from apps.medias.models import Location, MediaOption, Option, BillboardAD
+from apps.medias.models import BillboardAD, Location, MediaOption, Option
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../csv/billboard.csv")
 
@@ -65,14 +66,16 @@ def migrate_billboard():
                     price_str = row.get(f"price{i}")
                     if opt_str and price_str:
                         try:
-                            transmission_second = int(''.join(filter(str.isdigit, opt_str.split("초")[0])))
-                            transmission_per_day = int(''.join(filter(str.isdigit, opt_str.split("일")[1])))
+                            transmission_second = int("".join(filter(str.isdigit, opt_str.split("초")[0])))
+                            transmission_per_day = int("".join(filter(str.isdigit, opt_str.split("일")[1])))
                             price = int(price_str.replace(",", "").strip())
-                            options_data.append({
-                                "transmission_second": transmission_second,
-                                "transmission_per_day": transmission_per_day,
-                                "price": price,
-                            })
+                            options_data.append(
+                                {
+                                    "transmission_second": transmission_second,
+                                    "transmission_per_day": transmission_per_day,
+                                    "price": price,
+                                }
+                            )
                         except Exception as e:
                             print(f"[WARN] option parsing 실패 row: {row}, error: {e}")
 

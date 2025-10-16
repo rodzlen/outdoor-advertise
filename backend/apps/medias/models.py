@@ -11,6 +11,7 @@ class Location(models.Model):
     """
     지역 정보 테이블
     """
+
     location_id = models.BigAutoField(primary_key=True)
     location_code = models.CharField(max_length=255, help_text="지역 코드")
     city = models.CharField(max_length=10, blank=True, null=True, help_text="시/도")

@@ -1,6 +1,7 @@
-import os
-import django
 import csv
+import os
+
+import django
 
 # --- Django 환경 설정 ---
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")  # 프로젝트 이름에 맞게 수정
@@ -17,7 +18,7 @@ def clean(value):
 def import_locations():
     file_path = os.path.join(os.path.dirname(__file__), "../csv/location.csv")
 
-    with open(file_path, newline='', encoding='utf-8-sig') as f:
+    with open(file_path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         locations = []
 
