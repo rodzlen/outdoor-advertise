@@ -64,5 +64,5 @@ class PlannerPrompt(BasePrompt):
             "budget": f"{user_data['budget']:,}",
             "campaign_duration": user_data["campaign_duration"],
             "location": location_str,
-            "campaign_purpose": user_data["campaign_purpose"]
+            "campaign_purpose": user_data["campaign_purpose"],
         }

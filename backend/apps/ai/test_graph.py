@@ -1,14 +1,24 @@
 """그래프 테스트 스크립트"""
 
 from pathlib import Path
+
 from dotenv import load_dotenv
 
-# .env 파일 로드
-env_path = Path(__file__).parent.parent.parent / '.env'
+# .env 파일 로드 (backend/../.env = outsourcing/.env)
+env_path = Path(__file__).parent.parent.parent.parent / ".env"
 load_dotenv(env_path)
 
+# Django 초기화
+import os
+
+import django
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
+django.setup()
+
+from apps.ai.state import Location, UserData
+
 from .graph import create_campaign_recommend_graph
-from apps.ai.state import UserData, Location
 
 
 def test_planner_and_supervisor():
@@ -18,14 +28,9 @@ def test_planner_and_supervisor():
     user_data: UserData = {
         "budget": 500,  # 500만원
         "campaign_duration": 3,  # 3개월
-        "campaign_location": Location(
-            city="서울특별시",
-            district="강남구",
-            town=None,
-            n=None
-        ),
+        "campaign_location": Location(city="서울특별시", district="강남구", town=None, n=None),
         "campaign_purpose": "20대 여성을 타겟으로 한 신규 카페 브랜드 인지도 상승",
-        "is_local": True  # 로컬 광고주
+        "is_local": True,  # 로컬 광고주
     }
 
     # 초기 상태 설정
@@ -36,12 +41,11 @@ def test_planner_and_supervisor():
         "sql_queries": [],
         "media_results": [],
         "recommended_packages": [],
-        "final_recommendation": ""
+        "final_recommendation": "",
     }
 
     # 그래프 생성
     graph = create_campaign_recommend_graph()
-
 
     for i, output in enumerate(graph.stream(initial_state)):
         node_name, node_result = list(output.items())[0]

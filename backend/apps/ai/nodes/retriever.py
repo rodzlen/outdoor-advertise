@@ -1,8 +1,10 @@
 from typing import Any, Dict, List
 
-from .base import BaseNode
 from apps.ai.state import CampaignRecommendAgentState, Location
-from apps.medias.models import Media, Location as LocationModel, Option, MediaOption
+from apps.medias.models import Location as LocationModel
+from apps.medias.models import Media, MediaOption, Option
+
+from .base import BaseNode
 
 
 class RetrieverNode(BaseNode):
@@ -40,23 +42,16 @@ class RetrieverNode(BaseNode):
 
         # 단계적 검색
         result = self._search_with_fallback(
-            user_data["campaign_location"],
-            monthly_budget,
-            included_cats,
-            excluded_cats
+            user_data["campaign_location"], monthly_budget, included_cats, excluded_cats
         )
 
         return {
             "media_results": result["media_results"],
-            "sql_queries": [result["strategy"]]  # 어떤 전략으로 찾았는지 기록
+            "sql_queries": [result["strategy"]],  # 어떤 전략으로 찾았는지 기록
         }
 
     def _search_with_fallback(
-        self,
-        location: Location,
-        monthly_budget: float,
-        included_cats: List[str],
-        excluded_cats: List[str]
+        self, location: Location, monthly_budget: float, included_cats: List[str], excluded_cats: List[str]
     ) -> Dict[str, Any]:
         """단계적 완화 전략으로 매체 검색"""
 
@@ -93,13 +88,13 @@ class RetrieverNode(BaseNode):
             return {"media_results": results, "strategy": "city_level_budget_+50%"}
 
         # 6단계: 예산 무제한 (시 단위)
-        results = self._search(location, "city", monthly_budget, float('inf'), included_cats, excluded_cats)
+        results = self._search(location, "city", monthly_budget, float("inf"), included_cats, excluded_cats)
         if results:
             self.logger.info(f"✅ 6단계 성공: 시 단위, 예산 무제한 ({len(results)}개)")
             return {"media_results": results, "strategy": "city_level_unlimited_budget"}
 
         # 7단계: 전국 검색
-        results = self._search(location, "nationwide", monthly_budget, float('inf'), included_cats, excluded_cats)
+        results = self._search(location, "nationwide", monthly_budget, float("inf"), included_cats, excluded_cats)
         if results:
             self.logger.info(f"✅ 7단계 성공: 전국 검색 ({len(results)}개)")
             return {"media_results": results, "strategy": "nationwide_unlimited"}
@@ -116,22 +111,20 @@ class RetrieverNode(BaseNode):
         monthly_budget: float,
         budget_multiplier: float,
         included_cats: List[str],
-        excluded_cats: List[str]
+        excluded_cats: List[str],
     ) -> List[Dict]:
         """실제 Django ORM 쿼리 실행 (ERD 기반)"""
 
         # 카테고리 매핑: Planner 출력 → Django Models 값
         # Django Models: "elevator", "bilboard" (오타 주의!), "bus"
         category_map = {
-            "billboard": "bilboard",      # Django Models의 오타에 맞춤
+            "billboard": "bilboard",  # Django Models의 오타에 맞춤
             "bus_stop_ad": "bus",
-            "elevator_ad": "elevator"
+            "elevator_ad": "elevator",
         }
 
         # 기본 쿼리: N+1 방지를 위한 최적화
-        queryset = Media.objects.select_related('location').prefetch_related(
-            'options__option'
-        )
+        queryset = Media.objects.select_related("location").prefetch_related("options__option")
 
         # 카테고리 필터링
         if included_cats:
@@ -145,14 +138,12 @@ class RetrieverNode(BaseNode):
         queryset = self._apply_location_filter(queryset, location, location_level)
 
         # 예산 필터링 (Media → MediaOption → Option.price)
-        if budget_multiplier != float('inf'):
+        if budget_multiplier != float("inf"):
             max_price = monthly_budget * budget_multiplier
-            queryset = queryset.filter(
-                options__option__price__lte=max_price
-            ).distinct()  # JOIN으로 인한 중복 제거
+            queryset = queryset.filter(options__option__price__lte=max_price).distinct()  # JOIN으로 인한 중복 제거
 
         # 가격 낮은 순 정렬 후 상위 50개만 (Selector 부담 감소)
-        queryset = queryset.order_by('options__option__price')[:50]
+        queryset = queryset.order_by("options__option__price")[:50]
 
         # 결과 변환
         return self._convert_to_dict(queryset)
@@ -171,26 +162,16 @@ class RetrieverNode(BaseNode):
         if level == "exact":
             # 정확한 위치 매칭 (동 → 구 → 시 순으로 fallback)
             if town:
-                return queryset.filter(
-                    location__city=city,
-                    location__district=district,
-                    location__town=town
-                )
+                return queryset.filter(location__city=city, location__district=district, location__town=town)
             elif district:
-                return queryset.filter(
-                    location__city=city,
-                    location__district=district
-                )
+                return queryset.filter(location__city=city, location__district=district)
             elif city:
                 return queryset.filter(location__city=city)
 
         elif level == "district":
             # 구 단위 (동 무시)
             if district:
-                return queryset.filter(
-                    location__city=city,
-                    location__district=district
-                )
+                return queryset.filter(location__city=city, location__district=district)
             elif city:
                 return queryset.filter(location__city=city)
 
@@ -212,30 +193,28 @@ class RetrieverNode(BaseNode):
             monthly_cost = media_option.option.price if media_option else 0
 
             # 카테고리 역매핑 (DB 값 → 출력용)
-            category_reverse_map = {
-                "bilboard": "billboard",
-                "bus": "bus_stop_ad",
-                "elevator": "elevator_ad"
-            }
+            category_reverse_map = {"bilboard": "billboard", "bus": "bus_stop_ad", "elevator": "elevator_ad"}
             media_type = category_reverse_map.get(media.media_category, media.media_category)
 
-            results.append({
-                "media_id": media.media_id,
-                "media_name": media.name,  # models.py의 name 필드
-                "media_type": media_type,
-                "location": {
-                    "city": media.location.city,
-                    "district": media.location.district,
-                    "town": media.location.town,
-                    "n": media.location.n
-                },
-                "monthly_cost": monthly_cost,
-                "address": media.address,
-                "lat": media.lat,
-                "lon": media.lon,
-                "period_value": media.period_value,
-                "period_type": media.period_type
-            })
+            results.append(
+                {
+                    "media_id": media.media_id,
+                    "media_name": media.name,  # models.py의 name 필드
+                    "media_type": media_type,
+                    "location": {
+                        "city": media.location.city,
+                        "district": media.location.district,
+                        "town": media.location.town,
+                        "n": media.location.n,
+                    },
+                    "monthly_cost": monthly_cost,
+                    "address": media.address,
+                    "lat": media.lat,
+                    "lon": media.lon,
+                    "period_value": media.period_value,
+                    "period_type": media.period_type,
+                }
+            )
         return results
 
     def _get_all_media(self, included_cats: List[str], excluded_cats: List[str]) -> List[Dict]:
@@ -244,16 +223,10 @@ class RetrieverNode(BaseNode):
         self.logger.warning("⚠️ 최종 폴백: 모든 매체 반환")
 
         # 카테고리 매핑
-        category_map = {
-            "billboard": "bilboard",
-            "bus_stop_ad": "bus",
-            "elevator_ad": "elevator"
-        }
+        category_map = {"billboard": "bilboard", "bus_stop_ad": "bus", "elevator_ad": "elevator"}
 
         # N+1 방지
-        queryset = Media.objects.select_related('location').prefetch_related(
-            'options__option'
-        )
+        queryset = Media.objects.select_related("location").prefetch_related("options__option")
 
         # 카테고리 필터링
         if included_cats:
@@ -264,6 +237,6 @@ class RetrieverNode(BaseNode):
             queryset = queryset.exclude(media_category__in=db_cats)
 
         # 가격 낮은 순으로 상위 50개만
-        queryset = queryset.order_by('options__option__price').distinct()[:50]
+        queryset = queryset.order_by("options__option__price").distinct()[:50]
 
         return self._convert_to_dict(queryset)

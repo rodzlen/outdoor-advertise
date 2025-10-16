@@ -1,16 +1,18 @@
 from typing import Any, Dict, List
+
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage
-
-from .base import BaseNode
 from apps.ai.state import CampaignRecommendAgentState
+
 from ..prompts.prompt_provider import get_prompt_provider
+from .base import BaseNode
 
 
 class SelectedMedia(BaseModel):
     """선택된 매체 정보"""
+
     media_id: int = Field(description="매체 ID")
     purpose_score: int = Field(description="목적 적합도 점수 (0-100)", ge=0, le=100)
     reason: str = Field(description="선택 이유")
@@ -18,6 +20,7 @@ class SelectedMedia(BaseModel):
 
 class MediaSelection(BaseModel):
     """LLM의 매체 선택 결과"""
+
     selected_medias: List[SelectedMedia] = Field(description="선택된 매체 목록")
     total_estimated_cost: int = Field(description="예상 총 비용 (만원)")
 
@@ -58,23 +61,19 @@ class SelectorNode(BaseNode):
         return {"recommended_packages": [package]}
 
     def _select_medias_with_llm(
-        self,
-        media_results: List[Dict],
-        user_data: Dict,
-        state_messages: List = None
+        self, media_results: List[Dict], user_data: Dict, state_messages: List = None
     ) -> MediaSelection:
         """LLM으로 campaign_purpose 기반 매체 선별 및 점수 평가"""
         # Supervisor 피드백 추출
         feedback_messages = [
-            msg for msg in (state_messages or [])
+            msg
+            for msg in (state_messages or [])
             if isinstance(msg, HumanMessage) and getattr(msg, "name", None) == "supervisor"
         ]
 
         # PromptProvider를 통해 프롬프트 생성 (Facade 패턴)
         base_prompt = self.prompt_provider.get_selector_prompt(
-            user_data=user_data,
-            media_results=media_results,
-            feedback_messages=feedback_messages
+            user_data=user_data, media_results=media_results, feedback_messages=feedback_messages
         )
 
         # HumanMessage 리스트 생성 (chatbot 파인튜닝된 LLM에 최적화)
@@ -91,12 +90,7 @@ class SelectorNode(BaseNode):
         self.logger.info(f"LLM이 {len(selection.selected_medias)}개 매체 선별 완료")
         return selection
 
-    def _create_package(
-        self,
-        selection: MediaSelection,
-        media_results: List[Dict],
-        user_data: Dict
-    ) -> Dict:
+    def _create_package(self, selection: MediaSelection, media_results: List[Dict], user_data: Dict) -> Dict:
         """선별된 매체로 패키지 생성"""
         media_map = {m["media_id"]: m for m in media_results}
 
@@ -117,17 +111,19 @@ class SelectorNode(BaseNode):
             # LLM이 평가한 purpose_score 사용
             score = item.purpose_score
 
-            package_medias.append({
-                "media_id": media["media_id"],
-                "media_name": media["media_name"],
-                "media_type": media["media_type"],
-                "location": media["location"],
-                "monthly_cost": media["monthly_cost"],
-                "duration_months": user_data["campaign_duration"],
-                "total_cost": media_total_cost,
-                "score": score,
-                "selection_reason": item.reason
-            })
+            package_medias.append(
+                {
+                    "media_id": media["media_id"],
+                    "media_name": media["media_name"],
+                    "media_type": media["media_type"],
+                    "location": media["location"],
+                    "monthly_cost": media["monthly_cost"],
+                    "duration_months": user_data["campaign_duration"],
+                    "total_cost": media_total_cost,
+                    "score": score,
+                    "selection_reason": item.reason,
+                }
+            )
 
             total_cost += media_total_cost
             total_score += score
@@ -138,5 +134,5 @@ class SelectorNode(BaseNode):
             "package_id": "pkg_001",
             "total_cost": total_cost,
             "total_score": round(avg_score, 1),
-            "medias": package_medias
+            "medias": package_medias,
         }

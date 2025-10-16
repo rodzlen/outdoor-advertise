@@ -2,8 +2,9 @@ from typing import Any, Dict
 
 from langchain_core.messages import HumanMessage
 
-from .base import BaseNode
 from apps.ai.state import CampaignRecommendAgentState
+
+from .base import BaseNode
 
 
 class SupervisorNode(BaseNode):
@@ -128,7 +129,10 @@ class SupervisorNode(BaseNode):
 
         total_cost = first_package.get("total_cost", 0)
         if total_cost > total_budget * 1.5:  # 50% 초과는 경고
-            return (False, f"패키지 비용({total_cost:,}만원)이 예산({total_budget:,}만원)을 크게 초과합니다. 더 저렴한 조합을 찾으세요.")
+            return (
+                False,
+                f"패키지 비용({total_cost:,}만원)이 예산({total_budget:,}만원)을 크게 초과합니다. 더 저렴한 조합을 찾으세요.",
+            )
 
         return (True, None)
 
@@ -215,8 +219,6 @@ class SupervisorNode(BaseNode):
         if feedback:
             if "messages" not in result:
                 result["messages"] = []
-            result["messages"].append(
-                HumanMessage(content=feedback, name="supervisor")
-            )
+            result["messages"].append(HumanMessage(content=feedback, name="supervisor"))
 
         return result

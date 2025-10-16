@@ -1,26 +1,23 @@
 from typing import Any, Dict, List
+
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage
-
-from .base import BaseNode
 from apps.ai.state import CampaignRecommendAgentState
+
 from ..prompts.prompt_provider import get_prompt_provider
+from .base import BaseNode
 
 
 class SearchPlan(BaseModel):
     """LLM이 생성한 구조화된 검색 전략"""
+
     included_categories: List[str] = Field(
         description="포함할 매체 타입 코드 리스트 (billboard: 전광판, bus_stop_ad: 버스 정류장, elevator_ad: 엘리베이터)"
     )
-    excluded_categories: List[str] = Field(
-        description="제외할 매체 타입 코드 리스트",
-        default_factory=list
-    )
-    reasoning: str = Field(
-        description="이런 검색 전략을 선택한 이유"
-    )
+    excluded_categories: List[str] = Field(description="제외할 매체 타입 코드 리스트", default_factory=list)
+    reasoning: str = Field(description="이런 검색 전략을 선택한 이유")
 
 
 class PlannerNode(BaseNode):
@@ -36,14 +33,14 @@ class PlannerNode(BaseNode):
         """검색 전략 수립"""
         # Supervisor 피드백 추출
         feedback_messages = [
-            msg for msg in state.get("messages", [])
+            msg
+            for msg in state.get("messages", [])
             if isinstance(msg, HumanMessage) and getattr(msg, "name", None) == "supervisor"
         ]
 
         # PromptProvider를 통해 프롬프트 생성 (Facade 패턴)
         base_prompt = self.prompt_provider.get_planner_prompt(
-            user_data=state["user_data"],
-            feedback_messages=feedback_messages
+            user_data=state["user_data"], feedback_messages=feedback_messages
         )
 
         # HumanMessage 리스트 생성 (chatbot 파인튜닝된 LLM에 최적화)
@@ -61,6 +58,4 @@ class PlannerNode(BaseNode):
         self.logger.info(f"검색 전략: 포함={search_plan.included_categories}, 제외={search_plan.excluded_categories}")
 
         # Pydantic 모델을 dict로 변환
-        return {
-            "search_plan": search_plan.model_dump()
-        }
+        return {"search_plan": search_plan.model_dump()}

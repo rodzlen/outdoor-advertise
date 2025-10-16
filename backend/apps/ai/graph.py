@@ -1,12 +1,13 @@
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import END, START, StateGraph
 
 from apps.ai.state import CampaignRecommendAgentState
+
 from .nodes import (
-    SupervisorNode,
     PlannerNode,
+    RecommenderNode,
     RetrieverNode,
     SelectorNode,
-    RecommenderNode
+    SupervisorNode,
 )
 
 
@@ -43,8 +44,8 @@ def create_campaign_recommend_graph():
             "retriever": "retriever",
             "selector": "selector",
             "recommender": "recommender",
-            "FINISH": END
-        }
+            "FINISH": END,
+        },
     )
 
     # 각 노드 → supervisor

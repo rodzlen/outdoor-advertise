@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Any, Dict
 
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 
 from apps.ai.state import CampaignRecommendAgentState
 from apps.ai.utils import get_logger
@@ -50,10 +50,7 @@ class BaseNode(ABC):
             result["messages"] = []
 
         # AI 메시지 추가 (노드 실행 결과)
-        result_message = AIMessage(
-            content=f"{self.name} 노드 완료: {self._format_result(result)}",
-            name=self.name
-        )
+        result_message = AIMessage(content=f"{self.name} 노드 완료: {self._format_result(result)}", name=self.name)
         result["messages"].append(result_message)
 
         self.logger.info(f"{self.name} 노드 실행 완료")

@@ -60,7 +60,7 @@ class SelectorPrompt(BasePrompt):
                 media["location"].get("city"),
                 media["location"].get("district"),
                 media["location"].get("town"),
-                media["location"].get("n")
+                media["location"].get("n"),
             ]
             location_str = " ".join([p for p in location_parts if p])
 
@@ -82,5 +82,5 @@ class SelectorPrompt(BasePrompt):
             "budget": f"{user_data['budget']:,}",
             "campaign_duration": user_data["campaign_duration"],
             "monthly_budget": f"{monthly_budget:,.0f}",
-            "media_list": self._format_media_list()
+            "media_list": self._format_media_list(),
         }

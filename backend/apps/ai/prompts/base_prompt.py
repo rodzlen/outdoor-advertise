@@ -1,7 +1,9 @@
 from abc import ABC, abstractmethod
+
 from langchain_core.prompts import PromptTemplate
 
 from apps.ai.utils import get_logger
+
 from .prompt_input import PromptInput
 
 

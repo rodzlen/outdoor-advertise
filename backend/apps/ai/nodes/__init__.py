@@ -1,15 +1,8 @@
 from .base import BaseNode
 from .planner import PlannerNode
-from .supervisor import SupervisorNode
+from .recommender import RecommenderNode
 from .retriever import RetrieverNode
 from .selector import SelectorNode
-from .recommender import RecommenderNode
+from .supervisor import SupervisorNode
 
-__all__ = [
-    'BaseNode',
-    'PlannerNode',
-    'SupervisorNode',
-    'RetrieverNode',
-    'SelectorNode',
-    'RecommenderNode'
-]
+__all__ = ["BaseNode", "PlannerNode", "SupervisorNode", "RetrieverNode", "SelectorNode", "RecommenderNode"]

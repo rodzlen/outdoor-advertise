@@ -118,5 +118,5 @@ class RecommenderPrompt(BasePrompt):
             "campaign_duration": user_data["campaign_duration"],
             "location": location_str,
             "campaign_purpose": user_data["campaign_purpose"],
-            "packages_info": packages_info
+            "packages_info": packages_info,
         }

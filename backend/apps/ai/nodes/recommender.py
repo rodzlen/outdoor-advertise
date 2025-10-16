@@ -1,11 +1,12 @@
 from typing import Any, Dict
 
-from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
 
-from .base import BaseNode
 from apps.ai.state import CampaignRecommendAgentState
+
 from ..prompts.prompt_provider import get_prompt_provider
+from .base import BaseNode
 
 
 class RecommenderNode(BaseNode):
@@ -38,15 +39,14 @@ class RecommenderNode(BaseNode):
 
         # Supervisor 피드백 추출
         feedback_messages = [
-            msg for msg in state_messages
+            msg
+            for msg in state_messages
             if isinstance(msg, HumanMessage) and getattr(msg, "name", None) == "supervisor"
         ]
 
         # PromptProvider를 통해 프롬프트 생성 (Facade 패턴)
         base_prompt = self.prompt_provider.get_recommender_prompt(
-            user_data=user_data,
-            packages=packages,
-            feedback_messages=feedback_messages
+            user_data=user_data, packages=packages, feedback_messages=feedback_messages
         )
 
         # HumanMessage 리스트 생성 (chatbot 파인튜닝된 LLM에 최적화)
@@ -64,6 +64,4 @@ class RecommenderNode(BaseNode):
 
         self.logger.info(f"추천 문구 생성 완료 (길이: {len(recommendation)}자)")
 
-        return {
-            "final_recommendation": recommendation
-        }
+        return {"final_recommendation": recommendation}

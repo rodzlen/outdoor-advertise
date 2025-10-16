@@ -4,11 +4,11 @@ KST 시간대 지원 및 컬러 출력 기능 포함
 """
 
 import logging
-import sys
 import os
+import sys
 from datetime import datetime
-from zoneinfo import ZoneInfo
 from typing import Dict
+from zoneinfo import ZoneInfo
 
 
 class ColoredFormatter(logging.Formatter):
@@ -16,27 +16,27 @@ class ColoredFormatter(logging.Formatter):
 
     # ANSI 색상 코드
     COLORS = {
-        'DEBUG': '\033[36m',     # Cyan
-        'INFO': '\033[32m',      # Green
-        'WARNING': '\033[33m',   # Yellow
-        'ERROR': '\033[31m',     # Red
-        'CRITICAL': '\033[35m',  # Magenta
+        "DEBUG": "\033[36m",  # Cyan
+        "INFO": "\033[32m",  # Green
+        "WARNING": "\033[33m",  # Yellow
+        "ERROR": "\033[31m",  # Red
+        "CRITICAL": "\033[35m",  # Magenta
     }
-    RESET = '\033[0m'
+    RESET = "\033[0m"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # 환경변수로 시간대 설정 가능 (기본값: Asia/Seoul)
-        self.timezone = ZoneInfo(os.getenv('TZ', 'Asia/Seoul'))
+        self.timezone = ZoneInfo(os.getenv("TZ", "Asia/Seoul"))
 
     def formatTime(self, record, datefmt=None):
         """시간 포맷팅 (KST 적용)"""
-        dt = datetime.fromtimestamp(record.created, tz=ZoneInfo('UTC'))
+        dt = datetime.fromtimestamp(record.created, tz=ZoneInfo("UTC"))
         kst_dt = dt.astimezone(self.timezone)
 
         if datefmt:
             formatted_time = kst_dt.strftime(datefmt)
-            tz_name = kst_dt.tzname() if kst_dt.tzname() else 'KST'
+            tz_name = kst_dt.tzname() if kst_dt.tzname() else "KST"
             return f"{formatted_time} {tz_name}"
         else:
             return kst_dt.isoformat()
@@ -73,8 +73,8 @@ class LoggerManager:
             return logger
 
         # 로그 포맷 정의
-        log_format = '%(levelname)s - %(asctime)s - %(name)s:%(funcName)s:%(lineno)d - %(message)s'
-        date_format = '%Y-%m-%d %H:%M:%S'
+        log_format = "%(levelname)s - %(asctime)s - %(name)s:%(funcName)s:%(lineno)d - %(message)s"
+        date_format = "%Y-%m-%d %H:%M:%S"
 
         # INFO, DEBUG, WARNING용 stdout 핸들러
         stdout_handler = logging.StreamHandler(sys.stdout)
@@ -99,7 +99,9 @@ class LoggerManager:
     def get_logger(self, name: str) -> logging.Logger:
         """로거 인스턴스 가져오기 (name 필수)"""
         if not name:
-            raise ValueError("Logger name is required. Please provide a name to identify where the logger is being used.")
+            raise ValueError(
+                "Logger name is required. Please provide a name to identify where the logger is being used."
+            )
 
         if name not in self._loggers:
             self._loggers[name] = self._setup_logger(name)
