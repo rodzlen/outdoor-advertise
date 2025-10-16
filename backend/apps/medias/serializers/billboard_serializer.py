@@ -15,13 +15,14 @@ class BillBoardListSerializer(serializers.ModelSerializer):
     """
 
     # 1. 최소 가격 필드: N:M 관계(MediaOption)의 최소 price를 가져옴
-    min_price = serializers.SerializerMethodField()
+    min_price = serializers.IntegerField(read_only=True)
 
     # 2. 대표 이미지 필드: ArrayField의 첫 번째 요소만 가져옴
     image = serializers.SerializerMethodField()
 
     # 3. Location 필드: Media의 FK를 직접 참조하여 원하는 필드만 중첩 Serializer로 보여줌
     location = serializers.SerializerMethodField()
+
 
     class Meta:
         model = Media
@@ -35,14 +36,14 @@ class BillBoardListSerializer(serializers.ModelSerializer):
             "period_type",
         ]
 
-    def get_min_price(self, obj: Media) -> int | None:
-        """
-        연결된 옵션들 중 최소 가격을 반환합니다.
-        """
-        # obj.options.all()은 MediaOption 중계 모델의 related_name='options'를 통해 접근한다고 가정
-        # related_name이 'options'라고 되어 있었으므로, 'options__option_id__price'로 접근 가능합니다.
-        min_price = obj.options.aggregate(min_price=Min("option_id__price"))["min_price"]
-        return min_price if min_price is not None else 0
+    # def get_min_price(self, obj: Media) -> int | None:
+    #     """
+    #     연결된 옵션들 중 최소 가격을 반환합니다.
+    #     """
+    #     # obj.options.all()은 MediaOption 중계 모델의 related_name='options'를 통해 접근한다고 가정
+    #     # related_name이 'options'라고 되어 있었으므로, 'options__option_id__price'로 접근 가능합니다.
+    #     min_price = obj.options.aggregate(min_price=Min("option_id__price"))["min_price"]
+    #     return min_price if min_price is not None else 0
 
     def get_image(self, obj: Media) -> str | None:
         """

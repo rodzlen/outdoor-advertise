@@ -1,4 +1,5 @@
 from django.db.models import Prefetch
+from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
@@ -23,6 +24,7 @@ class BillboardListView(generics.ListAPIView):
     def get_queryset(self):
         return (
             Media.objects.filter(billboardad__isnull=False)
+            .annotate(min_price=Min('options__option__price'))
             .select_related("billboardad", "location")
             .prefetch_related(Prefetch("options", queryset=MediaOption.objects.select_related("option")))
         )
