@@ -1,4 +1,5 @@
 from django.db.models import Min
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.medias.models import BillboardAD, Location, Media, Option
@@ -75,15 +76,21 @@ class BillBoardSerializer(serializers.ModelSerializer):
 
 
 class BillBoardDetailSerializer(serializers.ModelSerializer):
-    billboard_info = BillBoardSerializer()
-    options = serializers.SerializerMethodField()
+    billboardad = BillBoardSerializer(read_only=True)
+
+    option = serializers.SerializerMethodField()
 
     class Meta:
         model = Media
-        fields = ["billboard_info", "options"]
+        fields = ["billboardad", "option"]
 
-    def get_options(self, obj: Media) -> list | None:
-        option_queryset = [media_option.option_id for media_option in obj.options.all() if media_option.option_id]
+    @extend_schema_field(OptionDetailSerializer(many=True)) # swagger를 위한 decorator
+    def get_option(self, obj: Media) -> list | None:
+        option_queryset = [
+            media_option.option
+            for media_option in obj.options.all()
+            if media_option.option
+        ]
         serializer = OptionDetailSerializer(
             option_queryset, many=True, context=self.context
         )
