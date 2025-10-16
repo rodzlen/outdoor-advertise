@@ -2,7 +2,7 @@ from langgraph.graph import END, START, StateGraph
 
 from apps.ai.state import CampaignRecommendAgentState
 
-from .nodes import (
+from ai.nodes import (
     PlannerNode,
     RecommenderNode,
     RetrieverNode,

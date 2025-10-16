@@ -68,6 +68,9 @@ class LoggerManager:
         env_log_level = os.getenv("LOG_LEVEL", "INFO").upper()
         logger.setLevel(getattr(logging, env_log_level, logging.INFO))
 
+        # 상위 로거로 전파 방지 (Django 핸들러와 중복 방지)
+        logger.propagate = False
+
         # 이미 핸들러가 설정되어 있으면 중복 설정 방지
         if logger.handlers:
             return logger

@@ -134,5 +134,5 @@ class SelectorNode(BaseNode):
             "package_id": "pkg_001",
             "total_cost": total_cost,
             "total_score": round(avg_score, 1),
-            "medias": package_medias,
+            "selected_medias": package_medias,  # Supervisor가 기대하는 필드명
         }
