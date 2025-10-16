@@ -84,14 +84,8 @@ class BillBoardDetailSerializer(serializers.ModelSerializer):
         model = Media
         fields = ["billboardad", "option"]
 
-    @extend_schema_field(OptionDetailSerializer(many=True)) # swagger를 위한 decorator
+    @extend_schema_field(OptionDetailSerializer(many=True))  # swagger를 위한 decorator
     def get_option(self, obj: Media) -> list | None:
-        option_queryset = [
-            media_option.option
-            for media_option in obj.options.all()
-            if media_option.option
-        ]
-        serializer = OptionDetailSerializer(
-            option_queryset, many=True, context=self.context
-        )
+        option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
+        serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)
         return serializer.data

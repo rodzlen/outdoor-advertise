@@ -21,6 +21,7 @@ class Location(models.Model):
     class Meta:
         db_table = "location"
 
+
 class Media(TimeStampedModel):
     """
     매체 부모 테이블
