@@ -11,8 +11,8 @@ class Location(models.Model):
     """
     지역 정보 테이블
     """
-
-    location_code = models.IntegerField(primary_key=True, help_text="지역 코드")
+    location_id = models.BigAutoField(primary_key=True)
+    location_code = models.CharField(max_length=255, help_text="지역 코드")
     city = models.CharField(max_length=10, blank=True, null=True, help_text="시/도")
     district = models.CharField(max_length=10, blank=True, null=True, help_text="시/군/구")
     town = models.CharField(max_length=10, blank=True, null=True, help_text="읍/면/동")
@@ -32,9 +32,9 @@ class Media(TimeStampedModel):
     media_id = models.AutoField(primary_key=True)
     location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias")
     media_category = models.CharField(max_length=10, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
-    name = models.CharField(max_length=50, help_text="광고(매체) 이름")
-    title = models.CharField(max_length=100, help_text="SEO 메타 타이틀")
-    address = models.CharField(max_length=50, help_text="도로명 주소")
+    name = models.CharField(max_length=255, help_text="광고(매체) 이름")
+    title = models.CharField(max_length=255, help_text="SEO 메타 타이틀")
+    address = models.CharField(max_length=255, help_text="도로명 주소")
     description = models.TextField(help_text="매체 설명")
     uri = models.CharField(max_length=255, help_text="SEO 메타 uri")
     image_url = ArrayField(
@@ -97,11 +97,11 @@ class BillboardAD(Media):
     height = models.FloatField(help_text="세로 규격")
     device_amount = models.IntegerField(help_text="장비 개수")
     surface_amount = models.IntegerField(help_text="면 개수")
-    pixel_weight = models.IntegerField(help_text="픽셀 가로")
-    pixel_height = models.IntegerField(help_text="픽셀 세로")
+    pixel_height = models.IntegerField(help_text="픽셀 세로", blank=True, null=True)
+    pixel_weight = models.IntegerField(help_text="픽셀 가로", blank=True, null=True)
 
     class Meta:
-        db_table = "bilboard_ad"
+        db_table = "billboard_ad"
 
 
 class ElevatorAD(Media):
