@@ -23,7 +23,6 @@ class BillBoardListSerializer(serializers.ModelSerializer):
     # 3. Location 필드: Media의 FK를 직접 참조하여 원하는 필드만 중첩 Serializer로 보여줌
     location = serializers.SerializerMethodField()
 
-
     class Meta:
         model = Media
         fields = [

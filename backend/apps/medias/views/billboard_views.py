@@ -24,7 +24,7 @@ class BillboardListView(generics.ListAPIView):
     def get_queryset(self):
         return (
             Media.objects.filter(billboardad__isnull=False)
-            .annotate(min_price=Min('options__option__price'))
+            .annotate(min_price=Min("options__option__price"))
             .select_related("billboardad", "location")
             .prefetch_related(Prefetch("options", queryset=MediaOption.objects.select_related("option")))
         )
