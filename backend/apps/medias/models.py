@@ -18,6 +18,8 @@ class Location(models.Model):
     town = models.CharField(max_length=10, blank=True, null=True, help_text="읍/면/동")
     n = models.CharField(max_length=10, blank=True, null=True, help_text="리")
 
+    class Meta:
+        db_table = "location"
 
 class Media(TimeStampedModel):
     """
@@ -60,6 +62,9 @@ class Option(TimeStampedModel):
     transmission_per_day = models.IntegerField(help_text="일별 송출 횟수")
     price = models.IntegerField(help_text="가격")
 
+    class Meta:
+        db_table = "option"
+
 
 class MediaOption(TimeStampedModel):
     """
@@ -68,6 +73,9 @@ class MediaOption(TimeStampedModel):
 
     media = models.ForeignKey(Media, related_name="options", on_delete=models.CASCADE)
     option = models.ForeignKey(Option, related_name="media_options", on_delete=models.CASCADE)
+
+    class Meta:
+        db_table = "media_option"
 
 
 class BillboardAD(Media):
