@@ -53,6 +53,8 @@ class CampaignMedia(TimeStampedModel):
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE)
     media = models.ForeignKey(Media, on_delete=models.CASCADE)
     price = models.IntegerField(help_text="등록 시점 단가")
+    start_date = models.DateField()
+    end_date = models.DateField()
 
     class Meta:
         db_table = "campaign_media"
