@@ -3,7 +3,7 @@
 	"type"	VARCHAR		NOT NULL,
 	"width"	FLOAT		NOT NULL,
 	"height"	FLOAT		NOT NULL,
-	"device"	INT		NOT NULL,
+	"device_amount"	INT		NOT NULL,
 	"surface"	INT		NOT NULL,
 	"pixel_weight"	INT		NULL,
 	"pixel_height"	INT		NULL,
@@ -116,8 +116,8 @@ planned, inquiry, active, closed';
 
 COMMENT ON COLUMN "campaign"."type" IS 'user, ai';
 
-CREATE TABLE "reservation" (
-	"reservation_id"	INT		NOT NULL,
+CREATE TABLE "campaign_history" (
+	"campaign_history_id"	INT		NOT NULL,
 	"campaign_id"	INT		NOT NULL,
 	"status"	ENUM		NULL,
 	"period"	INT		NOT NULL,
@@ -127,9 +127,9 @@ CREATE TABLE "reservation" (
 	"updated_at"	DATETIME		NOT NULL
 );
 
-COMMENT ON COLUMN "reservation"."status" IS '0:미확인, 1:확인';
+COMMENT ON COLUMN "campaign_history"."status" IS '0:미확인, 1:확인';
 
-COMMENT ON COLUMN "reservation"."modified_by" IS '0:관리자, 1:유저';
+COMMENT ON COLUMN "campaign_history"."modified_by" IS '0:관리자, 1:유저';
 
 CREATE TABLE "campaign_media" (
 	"campaign_item_id"	INT		NOT NULL,
@@ -163,7 +163,7 @@ CREATE TABLE "panel" (
 	"shelter_id"	INT		NOT NULL,
 	"code"	VARCHAR		NOT NULL,
 	"type"	ENUM		NOT NULL,
-	"price"	INT		NOT NULL,
+	"unit_price"	INT		NOT NULL,
 	"production_cost"	INT		NOT NULL,
 	"created_at"	DATETIME		NOT NULL,
 	"updated_at"	DATETIME		NOT NULL
@@ -185,16 +185,10 @@ CREATE TABLE "shelter" (
 	"shelter_id"	INT		NOT NULL,
 	"station_id"	INT		NOT NULL,
 	"code"	VARCHAR		NOT NULL,
-	"facility"	VARCHAR		NOT NULL,
-	"grade"	VARCHAR		NOT NULL,
 	"base_price"	INT		NOT NULL,
 	"created_at"	DATETIME		NOT NULL,
 	"updated_at"	DATETIME		NOT NULL
 );
-
-COMMENT ON COLUMN "shelter"."facility" IS 'A, B, 기설 광고형 승차대, 광역쉘터, 중앙차로';
-
-COMMENT ON COLUMN "shelter"."grade" IS 'SA+, SA, SA-V,  A, L';
 
 CREATE TABLE "elevator_ad" (
 	"media_id"	INT		NOT NULL,
@@ -231,6 +225,12 @@ COMMENT ON COLUMN "elevator_ad"."total_monitor" IS '패키지 상품일 경우 �
 
 COMMENT ON COLUMN "elevator_ad"."is_package" IS '패키지 상품 여부 불린 필드';
 
+CREATE TABLE "CampaignOption" (
+	"campaign_option_id"	INT		NOT NULL,
+	"campaign_item"	INT		NOT NULL,
+	"option"	INT		NOT NULL
+);
+
 CREATE TABLE "option" (
 	"option_id"	INT		NOT NULL,
 	"transmission_second"	INT		NOT NULL,
@@ -251,6 +251,7 @@ CREATE TABLE "user" (
 	"phone"	VARCHAR		NOT NULL,
 	"social_provider"	VARCHAR	DEFAULT local	NOT NULL,
 	"last_login"	DATETIME		NULL,
+	"is_active"	BOOL	DEFAULT false	NOT NULL,
 	"created_at"	DATETIME		NULL,
 	"updated_at"	DATETIME		NULL
 );
@@ -260,6 +261,8 @@ COMMENT ON COLUMN "user"."email" IS 'UNIQUE';
 COMMENT ON COLUMN "user"."role" IS 'user, admin';
 
 COMMENT ON COLUMN "user"."social_provider" IS 'local, kakao, naver, google';
+
+COMMENT ON COLUMN "user"."is_active" IS '추가 정보 입력 여부에 따라 활성화';
 
 ALTER TABLE "billboard_ad" ADD CONSTRAINT "PK_BILLBOARD_AD" PRIMARY KEY (
 	"media_id"
@@ -293,8 +296,8 @@ ALTER TABLE "campaign" ADD CONSTRAINT "PK_CAMPAIGN" PRIMARY KEY (
 	"campaign_id"
 );
 
-ALTER TABLE "reservation" ADD CONSTRAINT "PK_RESERVATION" PRIMARY KEY (
-	"reservation_id"
+ALTER TABLE "campaign_history" ADD CONSTRAINT "PK_CAMPAIGN_HISTORY" PRIMARY KEY (
+	"campaign_history_id"
 );
 
 ALTER TABLE "campaign_media" ADD CONSTRAINT "PK_CAMPAIGN_MEDIA" PRIMARY KEY (
@@ -323,6 +326,10 @@ ALTER TABLE "shelter" ADD CONSTRAINT "PK_SHELTER" PRIMARY KEY (
 
 ALTER TABLE "elevator_ad" ADD CONSTRAINT "PK_ELEVATOR_AD" PRIMARY KEY (
 	"media_id"
+);
+
+ALTER TABLE "CampaignOption" ADD CONSTRAINT "PK_CAMPAIGNOPTION" PRIMARY KEY (
+	"campaign_option_id"
 );
 
 ALTER TABLE "option" ADD CONSTRAINT "PK_OPTION" PRIMARY KEY (

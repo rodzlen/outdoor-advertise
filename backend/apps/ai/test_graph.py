@@ -1,6 +1,5 @@
 """그래프 테스트 스크립트"""
 
-import os
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -9,7 +8,7 @@ env_path = Path(__file__).parent.parent.parent / '.env'
 load_dotenv(env_path)
 
 from .graph import create_campaign_recommend_graph
-from .model.state import UserData, Location
+from apps.ai.state import UserData, Location
 
 
 def test_planner_and_supervisor():

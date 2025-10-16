@@ -2,9 +2,7 @@ from typing import Any, Dict, List
 
 from .base import BaseNode
 from apps.ai.state import CampaignRecommendAgentState, Location
-
-# ERD 기반 모델 import (백엔드 models.py 업데이트 후 활성화)
-# from apps.medias.models import Media, Location as LocationModel, Option, MediaOptionItem
+from apps.medias.models import Media, Location as LocationModel, Option, MediaOption
 
 
 class RetrieverNode(BaseNode):
@@ -122,152 +120,150 @@ class RetrieverNode(BaseNode):
     ) -> List[Dict]:
         """실제 Django ORM 쿼리 실행 (ERD 기반)"""
 
-        # TODO: 백엔드 models.py 업데이트 후 아래 주석 해제
-        self.logger.warning("⚠️ ERD 기반 models 업데이트 대기 중. 더미 데이터 반환")
-        return []
+        # 카테고리 매핑: Planner 출력 → Django Models 값
+        # Django Models: "elevator", "bilboard" (오타 주의!), "bus"
+        category_map = {
+            "billboard": "bilboard",      # Django Models의 오타에 맞춤
+            "bus_stop_ad": "bus",
+            "elevator_ad": "elevator"
+        }
 
-        # ===== ERD 기반 ORM 쿼리 (models 업데이트 후 활성화) =====
-        #
-        # from apps.medias.models import Media
-        #
-        # # 기본 쿼리: 모든 매체
-        # queryset = Media.objects.all()
-        #
-        # # 카테고리 필터링 (ERD: media.media_category)
-        # # 코드 → 한글명 매핑
-        # category_map = {
-        #     "billboard": "전광판",
-        #     "bus_stop_ad": "버스정류장",
-        #     "elevator_ad": "아파트"  # 엘리베이터 광고
-        # }
-        #
-        # if included_cats:
-        #     korean_cats = [category_map.get(c, c) for c in included_cats]
-        #     queryset = queryset.filter(media_category__in=korean_cats)
-        # if excluded_cats:
-        #     korean_cats = [category_map.get(c, c) for c in excluded_cats]
-        #     queryset = queryset.exclude(media_category__in=korean_cats)
-        #
-        # # 위치 필터링 (ERD: media.location → location 테이블)
-        # queryset = self._apply_location_filter(queryset, location, location_level)
-        #
-        # # 예산 필터링 (ERD: media → media_option_item → option.price)
-        # if budget_multiplier != float('inf'):
-        #     max_price = monthly_budget * budget_multiplier
-        #     queryset = queryset.filter(
-        #         mediaoption__option__price__lte=max_price
-        #     ).distinct()  # JOIN으로 인한 중복 제거
-        #
-        # # 결과 변환
-        # return self._convert_to_dict(queryset)
+        # 기본 쿼리: N+1 방지를 위한 최적화
+        queryset = Media.objects.select_related('location').prefetch_related(
+            'options__option'
+        )
+
+        # 카테고리 필터링
+        if included_cats:
+            db_cats = [category_map.get(c, c) for c in included_cats]
+            queryset = queryset.filter(media_category__in=db_cats)
+        if excluded_cats:
+            db_cats = [category_map.get(c, c) for c in excluded_cats]
+            queryset = queryset.exclude(media_category__in=db_cats)
+
+        # 위치 필터링
+        queryset = self._apply_location_filter(queryset, location, location_level)
+
+        # 예산 필터링 (Media → MediaOption → Option.price)
+        if budget_multiplier != float('inf'):
+            max_price = monthly_budget * budget_multiplier
+            queryset = queryset.filter(
+                options__option__price__lte=max_price
+            ).distinct()  # JOIN으로 인한 중복 제거
+
+        # 가격 낮은 순 정렬 후 상위 50개만 (Selector 부담 감소)
+        queryset = queryset.order_by('options__option__price')[:50]
+
+        # 결과 변환
+        return self._convert_to_dict(queryset)
 
     def _apply_location_filter(self, queryset, location: Location, level: str):
         """위치 레벨에 따라 필터 적용 (ERD 기반)"""
 
-        # TODO: models 업데이트 후 활성화
-        return queryset
+        if level == "nationwide":
+            return queryset  # 전국: 필터 없음
 
-        # ===== ERD 기반 위치 필터링 =====
-        #
-        # if level == "nationwide":
-        #     return queryset  # 전국: 필터 없음
-        #
-        # city = location.get("city")
-        # district = location.get("district")
-        # town = location.get("town")
-        #
-        # # ERD: media.location → location 테이블
-        # if level == "exact":
-        #     # 정확한 위치 매칭
-        #     if town:
-        #         return queryset.filter(
-        #             location__city=city,
-        #             location__district=district,
-        #             location__town=town
-        #         )
-        #     elif district:
-        #         return queryset.filter(
-        #             location__city=city,
-        #             location__district=district
-        #         )
-        #     elif city:
-        #         return queryset.filter(location__city=city)
-        #
-        # elif level == "district":
-        #     # 구 단위
-        #     if district:
-        #         return queryset.filter(
-        #             location__city=city,
-        #             location__district=district
-        #         )
-        #     elif city:
-        #         return queryset.filter(location__city=city)
-        #
-        # elif level == "city":
-        #     # 시 단위
-        #     if city:
-        #         return queryset.filter(location__city=city)
-        #
-        # return queryset
+        city = location.get("city")
+        district = location.get("district")
+        town = location.get("town")
+
+        # Media.location (FK) → Location 테이블
+        if level == "exact":
+            # 정확한 위치 매칭 (동 → 구 → 시 순으로 fallback)
+            if town:
+                return queryset.filter(
+                    location__city=city,
+                    location__district=district,
+                    location__town=town
+                )
+            elif district:
+                return queryset.filter(
+                    location__city=city,
+                    location__district=district
+                )
+            elif city:
+                return queryset.filter(location__city=city)
+
+        elif level == "district":
+            # 구 단위 (동 무시)
+            if district:
+                return queryset.filter(
+                    location__city=city,
+                    location__district=district
+                )
+            elif city:
+                return queryset.filter(location__city=city)
+
+        elif level == "city":
+            # 시 단위 (구/동 무시)
+            if city:
+                return queryset.filter(location__city=city)
+
+        return queryset
 
     def _convert_to_dict(self, queryset) -> List[Dict]:
         """QuerySet을 dict 리스트로 변환 (ERD 기반)"""
 
-        # TODO: models 업데이트 후 활성화
-        return []
+        results = []
+        for media in queryset:
+            # Media → MediaOption → Option.price 경로로 가격 조회
+            # prefetch_related로 이미 로드되어 있어 추가 쿼리 없음
+            media_option = media.options.first()  # 첫 번째 옵션 사용
+            monthly_cost = media_option.option.price if media_option else 0
 
-        # ===== ERD 기반 변환 =====
-        #
-        # results = []
-        # for media in queryset:
-        #     # media_option_item을 통해 가격 조회
-        #     option_item = media.mediaoption_set.first()  # 첫 번째 옵션 사용
-        #     monthly_cost = option_item.option.price if option_item else 0
-        #
-        #     results.append({
-        #         "media_id": media.media_id,
-        #         "media_name": media.title,
-        #         "media_type": media.media_category,  # "전광판", "버스정류장", "아파트"
-        #         "location": {
-        #             "city": media.location.city,
-        #             "district": media.location.district,
-        #             "town": media.location.town,
-        #             "n": media.location.n
-        #         },
-        #         "monthly_cost": monthly_cost,
-        #         "address": media.address,
-        #         "lat": media.lat,
-        #         "lon": media.lon,
-        #         "period_value": media.period_value,
-        #         "period_type": media.period_type
-        #     })
-        # return results
+            # 카테고리 역매핑 (DB 값 → 출력용)
+            category_reverse_map = {
+                "bilboard": "billboard",
+                "bus": "bus_stop_ad",
+                "elevator": "elevator_ad"
+            }
+            media_type = category_reverse_map.get(media.media_category, media.media_category)
+
+            results.append({
+                "media_id": media.media_id,
+                "media_name": media.name,  # models.py의 name 필드
+                "media_type": media_type,
+                "location": {
+                    "city": media.location.city,
+                    "district": media.location.district,
+                    "town": media.location.town,
+                    "n": media.location.n
+                },
+                "monthly_cost": monthly_cost,
+                "address": media.address,
+                "lat": media.lat,
+                "lon": media.lon,
+                "period_value": media.period_value,
+                "period_type": media.period_type
+            })
+        return results
 
     def _get_all_media(self, included_cats: List[str], excluded_cats: List[str]) -> List[Dict]:
         """최종 폴백: 모든 매체 반환 (ERD 기반)"""
 
-        # TODO: models 업데이트 후 활성화
-        self.logger.warning("⚠️ 최종 폴백: models 업데이트 대기 중")
-        return []
+        self.logger.warning("⚠️ 최종 폴백: 모든 매체 반환")
 
-        # ===== ERD 기반 쿼리 =====
-        #
-        # from apps.medias.models import Media
-        #
-        # queryset = Media.objects.all()
-        #
-        # # 카테고리 필터링
-        # category_map = {
-        #     "billboard": "전광판",
-        #     "bus_stop_ad": "버스정류장",
-        #     "elevator_ad": "아파트"
-        # }
-        #
-        # if included_cats:
-        #     korean_cats = [category_map.get(c, c) for c in included_cats]
-        #     queryset = queryset.filter(media_category__in=korean_cats)
-        # if excluded_cats:
-        #     korean_cats = [category_map.get(c, c) for c in excluded_cats]
-        #     queryset = queryset.exclude(media_category__in=korean_cats)
-        #
-        # return self._convert_to_dict(queryset)
+        # 카테고리 매핑
+        category_map = {
+            "billboard": "bilboard",
+            "bus_stop_ad": "bus",
+            "elevator_ad": "elevator"
+        }
+
+        # N+1 방지
+        queryset = Media.objects.select_related('location').prefetch_related(
+            'options__option'
+        )
+
+        # 카테고리 필터링
+        if included_cats:
+            db_cats = [category_map.get(c, c) for c in included_cats]
+            queryset = queryset.filter(media_category__in=db_cats)
+        if excluded_cats:
+            db_cats = [category_map.get(c, c) for c in excluded_cats]
+            queryset = queryset.exclude(media_category__in=db_cats)
+
+        # 가격 낮은 순으로 상위 50개만
+        queryset = queryset.order_by('options__option__price').distinct()[:50]
+
+        return self._convert_to_dict(queryset)
