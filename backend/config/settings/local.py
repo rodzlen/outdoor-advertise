@@ -10,7 +10,6 @@ INTERNAL_IPS = [
 INSTALLED_APPS += [
     "drf_spectacular",
     "debug_toolbar",
-    "drf_yasg",
     "django_extensions",
 ]
 
