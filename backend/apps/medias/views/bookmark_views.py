@@ -1,7 +1,7 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.views import APIView,Response
+from rest_framework.views import APIView, Response
 
 from apps.medias.models import Bookmark
 from apps.medias.serializers.bookmark_serializer import BookmarkSerializer

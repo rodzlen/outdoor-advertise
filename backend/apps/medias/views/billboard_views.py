@@ -1,10 +1,10 @@
-from django.db.models import Prefetch, Exists, OuterRef
+from django.db.models import Exists, OuterRef, Prefetch
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
-from apps.medias.models import Media, MediaOption, Bookmark
+from apps.medias.models import Bookmark, Media, MediaOption
 from apps.medias.serializers.billboard_serializer import (
     BillBoardDetailSerializer,
     BillBoardListSerializer,
@@ -36,11 +36,7 @@ class BillboardListView(generics.ListAPIView):
 
         # 로그인 유저가 있으면 북마크 여부 annotate
         if user and not user.is_anonymous:
-            return base_qs.annotate(
-                is_bookmarked=Exists(
-                    Bookmark.objects.filter(user=user, media=OuterRef("pk"))
-                )
-            )
+            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media=OuterRef("pk"))))
 
         return base_qs
 
@@ -69,10 +65,6 @@ class BillboardDetailView(generics.RetrieveAPIView):
         )
 
         if user and not user.is_anonymous:
-            return base_qs.annotate(
-                is_bookmarked=Exists(
-                    Bookmark.objects.filter(user=user, media=OuterRef("pk"))
-                )
-            )
+            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media=OuterRef("pk"))))
 
         return base_qs

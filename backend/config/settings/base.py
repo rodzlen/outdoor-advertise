@@ -152,7 +152,6 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
     "http://localhost:3000",
-
 ]
 
 # drf 관련 설정
@@ -184,7 +183,6 @@ SPECTACULAR_SETTINGS = {
     "SERVERS": [
         {"url": "http://127.0.0.1:8000", "description": "Local server"},
         {"url": "http://localhost:8000", "description": "Local server - localhost"},
-
     ],
     "SECURITY": [
         {

@@ -1,14 +1,15 @@
-from django.db.models import Prefetch, Exists, OuterRef
+from django.db.models import Exists, OuterRef, Prefetch
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
-from apps.medias.models import Media, MediaOption, Bookmark
+from apps.medias.models import Bookmark, Media, MediaOption
 from apps.medias.serializers.elevator_serializer import (
     ElevatorDetailSerializer,
     ElevatorListSerializer,
 )
+
 
 @extend_schema(
     tags=["[Media] ElevatorAd"],
@@ -33,11 +34,7 @@ class ElevatorListView(generics.ListAPIView):
         )
 
         if user and not user.is_anonymous:
-            return base_qs.annotate(
-                is_bookmarked=Exists(
-                    Bookmark.objects.filter(user=user, media=OuterRef("pk"))
-                )
-            )
+            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media=OuterRef("pk"))))
         return base_qs
 
 
@@ -64,9 +61,5 @@ class ElevatorDetailView(generics.RetrieveAPIView):
         )
 
         if user and not user.is_anonymous:
-            return base_qs.annotate(
-                is_bookmarked=Exists(
-                    Bookmark.objects.filter(user=user, media=OuterRef("pk"))
-                )
-            )
+            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media=OuterRef("pk"))))
         return base_qs

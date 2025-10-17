@@ -26,16 +26,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Media
-        fields = [
-            "media_id",
-            "name",
-            "min_price",
-            "image",
-            "location",
-            "period_value",
-            "period_type",
-            "is_bookmarked"
-        ]
+        fields = ["media_id", "name", "min_price", "image", "location", "period_value", "period_type", "is_bookmarked"]
 
     # def get_min_price(self, obj: Media) -> int | None:
     #     """
@@ -88,8 +79,6 @@ class BillBoardDetailSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(OptionDetailSerializer(many=True))
     def get_option(self, obj: Media):
-        option_queryset = [
-            media_option.option for media_option in obj.options.all() if media_option.option
-        ]
+        option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
         serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)
         return serializer.data

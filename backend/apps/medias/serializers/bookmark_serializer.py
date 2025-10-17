@@ -7,4 +7,4 @@ class BookmarkSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Bookmark
-        fields = ["user","media_id"]
+        fields = ["user", "media_id"]
