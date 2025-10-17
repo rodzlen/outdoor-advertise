@@ -12,11 +12,11 @@ import {
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
-export class User약관Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
+export class UserTermsApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
    * @description 현재 로그인한 사용자의 약관 동의 내역을 조회합니다. - 인증 필요 - 본인의 동의 내역만 조회 가능
    *
-   * @tags [User] 약관
+   * @tags [User] Terms
    * @name V1UsersMeTermsList
    * @summary 사용자 약관 동의 내역 조회
    * @request GET:/api/v1/users/me/terms/
@@ -41,7 +41,7 @@ export class User약관Api<SecurityDataType = unknown> extends HttpClient<Securi
   /**
    * @description 특정 약관 동의를 취소하거나 재동의합니다. - 인증 필요 - UserTerm ID로 토글 - 마케팅 약관만 취소/재동의 가능 - 필수 약관(이용약관, 개인정보처리방침)은 취소 불가 - 취소된 약관을 다시 호출하면 재동의됨
    *
-   * @tags [User] 약관
+   * @tags [User] Terms
    * @name V1UsersMeTermsTogglePartialUpdate
    * @summary 약관 동의 취소/재동의
    * @request PATCH:/api/v1/users/me/terms/{user_term_id}/toggle/
@@ -59,7 +59,7 @@ export class User약관Api<SecurityDataType = unknown> extends HttpClient<Securi
   /**
    * @description 사용자가 약관 목록을 조회합니다. - 인증 불필요 - 모든 활성 약관 조회 가능 - 쿼리 파라미터: ?type=tos, ?type=privacy, ?type=marketing
    *
-   * @tags [User] 약관
+   * @tags [User] Terms
    * @name V1UsersTermsList
    * @summary 약관 목록 조회
    * @request GET:/api/v1/users/terms/
@@ -84,7 +84,7 @@ export class User약관Api<SecurityDataType = unknown> extends HttpClient<Securi
   /**
    * @description ID로 특정 약관을 조회합니다. - 인증 불필요 - 버전에 관계없이 특정 약관 조회 가능
    *
-   * @tags [User] 약관
+   * @tags [User] Terms
    * @name V1UsersTermsRetrieve
    * @summary 특정 약관 상세 조회
    * @request GET:/api/v1/users/terms/{id}/

@@ -3,6 +3,7 @@ import { DeepOmitReadOnly } from '../@types/util-types'
 
 import {
   PasswordChangeRequestType,
+  PatchedUserProfileCompleteRequestType,
   PatchedUserUpdateRequestType,
   UserLoginRequestType,
   UserProfileType,
@@ -15,11 +16,11 @@ import {
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
-export class User사용자Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
+export class UserUserApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
    * @description 이메일과 비밀번호로 로그인합니다. - JWT 토큰 발급 - 로그인 이력 기록 - 실패 시 잠금 정책 적용
    *
-   * @tags [User] 사용자
+   * @tags [User] User
    * @name V1UsersAuthLoginCreate
    * @summary 로그인
    * @request POST:/api/v1/users/auth/login/
@@ -42,7 +43,7 @@ export class User사용자Api<SecurityDataType = unknown> extends HttpClient<Sec
   /**
    * @description 새로운 사용자 계정을 생성합니다. - 이메일, 비밀번호, 닉네임 필수 - 이메일 중복 확인 - 비밀번호 보안 정책 적용 - 약관 동의 내역 저장
    *
-   * @tags [User] 사용자
+   * @tags [User] User
    * @name V1UsersAuthSignupCreate
    * @summary 회원가입
    * @request POST:/api/v1/users/auth/signup/
@@ -65,7 +66,7 @@ export class User사용자Api<SecurityDataType = unknown> extends HttpClient<Sec
   /**
    * @description 현재 로그인한 사용자의 프로필 정보를 조회합니다. - 본인 정보만 조회 가능 - 인증 토큰 필요
    *
-   * @tags [User] 사용자
+   * @tags [User] User
    * @name V1UsersMeRetrieve
    * @summary 프로필 조회
    * @request GET:/api/v1/users/me/
@@ -83,7 +84,7 @@ export class User사용자Api<SecurityDataType = unknown> extends HttpClient<Sec
   /**
    * @description 사용자 계정을 영구적으로 삭제합니다. - 본인 계정만 삭제 가능 - 삭제된 데이터는 복구 불가 - 관련된 모든 데이터 함께 삭제
    *
-   * @tags [User] 사용자
+   * @tags [User] User
    * @name V1UsersMeDeleteDestroy
    * @summary 회원탈퇴
    * @request DELETE:/api/v1/users/me/delete/
@@ -99,9 +100,32 @@ export class User사용자Api<SecurityDataType = unknown> extends HttpClient<Sec
     })
 
   /**
+   * @description 사용자의 프로필을 변경합니다. - company_name 검증 - name 검증 - phone 검증
+   *
+   * @tags [User] User
+   * @name V1UsersMeRegisterPartialUpdate
+   * @summary 프로필 추가 정보 입력
+   * @request PATCH:/api/v1/users/me/register/
+   * @secure
+   */
+  v1UsersMeRegisterPartialUpdate = (variables: {
+    data: DeepOmitReadOnly<PatchedUserProfileCompleteRequestType>
+    params?: RequestParams
+  }) =>
+    this.request<Record<string, any>, Record<string, any>>({
+      path: `/api/v1/users/me/register/`,
+      method: 'PATCH',
+      body: variables.data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
    * @description 사용자의 프로필 정보를 수정합니다. - 닉네임, 프로필 이미지 등 수정 가능 - 본인 계정만 수정 가능 - 인증 토큰 필요
    *
-   * @tags [User] 사용자
+   * @tags [User] User
    * @name V1UsersMeUpdatePartialUpdate
    * @summary 프로필 정보 수정
    * @request PATCH:/api/v1/users/me/update/
@@ -124,7 +148,7 @@ export class User사용자Api<SecurityDataType = unknown> extends HttpClient<Sec
   /**
    * @description 사용자의 비밀번호를 변경합니다. - 기존 비밀번호 확인 필요 - 새 비밀번호 보안 정책 적용 - 변경 후 모든 세션 무효화
    *
-   * @tags [User] 사용자
+   * @tags [User] User
    * @name V1UsersPasswordChangeCreate
    * @summary 비밀번호 변경
    * @request POST:/api/v1/users/password/change/

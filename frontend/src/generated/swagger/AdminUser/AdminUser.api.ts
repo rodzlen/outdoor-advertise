@@ -8,11 +8,11 @@ import { AdminUserType, PaginatedAdminUserListType } from '../@types/data-contra
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
-export class Admin사용자Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
+export class AdminUserApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
    * @description 관리자가 모든 사용자 목록을 조회합니다. - 관리자 권한 필요 - 페이지네이션 지원 - 모든 사용자 정보 조회 가능
    *
-   * @tags [Admin] 사용자
+   * @tags [Admin] User
    * @name V1UsersAdminUsersList
    * @summary 사용자 목록 조회
    * @request GET:/api/v1/users/admin/users/
@@ -37,7 +37,7 @@ export class Admin사용자Api<SecurityDataType = unknown> extends HttpClient<Se
   /**
    * @description 관리자가 특정 사용자의 상세 정보를 조회합니다. - 관리자 권한 필요 - 모든 사용자 정보 조회 가능
    *
-   * @tags [Admin] 사용자
+   * @tags [Admin] User
    * @name V1UsersAdminUsersRetrieve
    * @summary 특정 사용자 조회
    * @request GET:/api/v1/users/admin/users/{user_id}/

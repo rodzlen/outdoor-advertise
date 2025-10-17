@@ -25,7 +25,7 @@ module.exports = {
      * - ../backend/swagger.json
      * - ./swagger/api-spec.json
      */
-    swaggerSchemaUrl: './swagger.json',
+    swaggerSchemaUrl: '../backend/schema.yml',
 
     /**
      * HTTP 클라이언트 타입 선택

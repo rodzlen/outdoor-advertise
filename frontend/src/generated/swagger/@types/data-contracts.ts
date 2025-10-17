@@ -4,9 +4,6 @@
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
-/**
- * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
- */
 export interface AdminUserType {
   /** @format uuid */
   readonly id: string
@@ -41,15 +38,438 @@ export interface AdminUserType {
   readonly updated_at: string | null
 }
 
-export type BlankEnumType = '' // X-enumName Values Missing
-
-export interface MediaCategoryType {
-  readonly id: number
-  /** @maxLength 255 */
+export interface BillBoardType {
+  readonly media_id: number
+  readonly location: LocationType
+  /** @format date-time */
+  readonly created_at: string
+  /** @format date-time */
+  readonly updated_at: string | null
+  /**
+   * 광고 매체 카테고리
+   *
+   * * `elevator` - elevator
+   * * `billboard` - billboard
+   * * `bus` - bus
+   */
+  media_category: MediaCategoryEnumType
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
   title: string
+  /**
+   * 도로명 주소
+   * @maxLength 255
+   */
+  address: string
+  /** 매체 설명 */
+  description: string
+  /**
+   * SEO 메타 uri
+   * @maxLength 255
+   */
+  uri: string
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 가동 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 가동 종료 시간
+   * @format time
+   */
+  end_at: string
+  /**
+   * 위도
+   * @format double
+   */
+  lat?: number | null
+  /**
+   * 경도
+   * @format double
+   */
+  lon?: number | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  /**
+   * * `가로형` - 가로형
+   * * `세로형` - 세로형
+   * * `커브형` - 커브형
+   * * `와이드형` - 와이드형
+   * * `지주형` - 지주형
+   */
+  type: BillBoardTypeEnumType
+  /**
+   * 가로 규격
+   * @format double
+   */
+  width: number
+  /**
+   * 세로 규격
+   * @format double
+   */
+  height: number
+  /**
+   * 장비 개수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  device_amount: number
+  /**
+   * 면 개수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  surface_amount: number
+  /**
+   * 픽셀 세로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  pixel_height?: number | null
+  /**
+   * 픽셀 가로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  pixel_weight?: number | null
 }
 
+export interface BillBoardDetailType {
+  readonly billboardad: BillBoardType
+  readonly option: OptionDetailType[]
+  readonly is_bookmarked: boolean
+}
+
+/**
+ * 전광판 광고 목록 Serializer
+ */
+
+export interface BillBoardListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  readonly min_price: number
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  /** city, district, town만 반환합니다. */
+  readonly location: Record<string, any>
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  readonly is_bookmarked: boolean
+}
+
+/**
+ * * `가로형` - 가로형
+ * `세로형` - 세로형
+ * `커브형` - 커브형
+ * `와이드형` - 와이드형
+ * `지주형` - 지주형
+ */
+
+export type BillBoardTypeEnumType = '가로형' | '세로형' | '커브형' | '와이드형' | '지주형' // X-enumName Values Missing
+
+export type BlankEnumType = '' // X-enumName Values Missing
+
+export interface BookmarkResponseType {
+  media: number
+  is_bookmarked: boolean
+}
+
+export interface ElevatorType {
+  readonly media_id: number
+  readonly location: LocationType
+  /** @format date-time */
+  readonly created_at: string
+  /** @format date-time */
+  readonly updated_at: string | null
+  /**
+   * 광고 매체 카테고리
+   *
+   * * `elevator` - elevator
+   * * `billboard` - billboard
+   * * `bus` - bus
+   */
+  media_category: MediaCategoryEnumType
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /**
+   * 도로명 주소
+   * @maxLength 255
+   */
+  address: string
+  /** 매체 설명 */
+  description: string
+  /**
+   * SEO 메타 uri
+   * @maxLength 255
+   */
+  uri: string
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 가동 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 가동 종료 시간
+   * @format time
+   */
+  end_at: string
+  /**
+   * 위도
+   * @format double
+   */
+  lat?: number | null
+  /**
+   * 경도
+   * @format double
+   */
+  lon?: number | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  /**
+   * 단지 명
+   * @maxLength 30
+   */
+  complex_name: string
+  /**
+   * 브랜드 명
+   * @maxLength 20
+   */
+  brand: string
+  /**
+   * 건물 유형
+   * @maxLength 20
+   */
+  building_type: string
+  /**
+   * 입주 년도
+   * @min -2147483648
+   * @max 2147483647
+   */
+  occupancy_year: number
+  /**
+   * 세대 수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  households: number
+  /**
+   * EV 내부 모니터 개수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  ev_internal_monitor?: number | null
+  /**
+   * 대기 공간 모니터 개수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  waiting_area_monitor?: number | null
+  /**
+   * 총 구좌 수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  total_structure: number
+  /**
+   * 단가
+   * @min -2147483648
+   * @max 2147483647
+   */
+  unit_price: number
+  /**
+   * 규격(인치)
+   * @min -2147483648
+   * @max 2147483647
+   */
+  spec: number
+  /**
+   * 해상도 가로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  resolution_width: number
+  /**
+   * 해상도 세로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  resolution_height: number
+  /** 지역 설명(패키지 상품일 경우) */
+  region_desc?: string | null
+  /**
+   * 총 모니터 대수(패키지 상품일 경우)
+   * @min -2147483648
+   * @max 2147483647
+   */
+  total_monitor?: number | null
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+}
+
+export interface ElevatorDetailType {
+  readonly elevatorad: ElevatorType
+  readonly option: OptionDetailType[]
+  readonly is_bookmarked: boolean
+}
+
+/**
+ * 엘레베이터 광고 목록 Serializer
+ */
+
+export interface ElevatorListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  readonly min_price: number
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  /** city, district, town만 반환합니다. */
+  readonly location: Record<string, any>
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  readonly is_bookmarked: boolean
+}
+
+/**
+ * 지역 정보를 보여주는 공통 Serializer
+ */
+
+export interface LocationType {
+  /**
+   * 지역 코드
+   * @maxLength 255
+   */
+  location_code: string
+  /**
+   * 시/도
+   * @maxLength 10
+   */
+  city?: string | null
+  /**
+   * 시/군/구
+   * @maxLength 10
+   */
+  district?: string | null
+  /**
+   * 읍/면/동
+   * @maxLength 10
+   */
+  town?: string | null
+}
+
+/**
+ * * `elevator` - elevator
+ * `billboard` - billboard
+ * `bus` - bus
+ */
+
+export type MediaCategoryEnumType = 'elevator' | 'billboard' | 'bus' // X-enumName Values Missing
+
 export type NullEnumType = null
+
+/**
+ * 옵션 상세 정보를 보여주는 공통 Serializer
+ */
+
+export interface OptionDetailType {
+  readonly option_id: number
+  /**
+   * 송출 시간
+   * @min -2147483648
+   * @max 2147483647
+   */
+  transmission_second: number
+  /**
+   * 일별 송출 횟수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  transmission_per_day: number
+  /**
+   * 가격
+   * @min -2147483648
+   * @max 2147483647
+   */
+  price: number
+}
 
 export interface PaginatedAdminUserListType {
   /** @example 123 */
@@ -65,6 +485,38 @@ export interface PaginatedAdminUserListType {
    */
   previous?: string | null
   results: AdminUserType[]
+}
+
+export interface PaginatedBillBoardListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BillBoardListType[]
+}
+
+export interface PaginatedElevatorListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: ElevatorListType[]
 }
 
 export interface PaginatedTermAdminListType {
@@ -125,10 +577,28 @@ export interface PasswordChangeRequestType {
 }
 
 export interface PatchedTermAdminRequestType {
-  type?: TypeEnumType | BlankEnumType | NullEnumType | null
+  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
   content?: string | null
   /** @maxLength 255 */
   version?: string | null
+}
+
+export interface PatchedUserProfileCompleteRequestType {
+  /**
+   * @minLength 1
+   * @maxLength 255
+   */
+  company_name?: string
+  /**
+   * @minLength 1
+   * @maxLength 255
+   */
+  name?: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  phone?: string
 }
 
 export interface PatchedUserUpdateRequestType {
@@ -150,10 +620,45 @@ export interface PatchedUserUpdateRequestType {
 }
 
 /**
+ * * `월` - 월
+ * `주` - 주
+ */
+
+export type PeriodTypeEnumType = '월' | '주' // X-enumName Values Missing
+
+/**
  * * `user` - User
  * `admin` - Admin
  */
+
 export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
+
+/**
+ * 소셜 로그인 응답 시리얼라이저
+ */
+
+export interface SocialLoginResponseType {
+  /** 응답 메시지 */
+  message: string
+  /** 사용자 정보 */
+  user: UserInfoType
+  /** JWT 토큰 */
+  tokens: TokensType
+}
+
+/**
+ * 소셜 로그인 시작 응답 시리얼라이저
+ */
+
+export interface SocialLoginStartType {
+  /**
+   * 소셜 로그인 인증 URL
+   * @format uri
+   */
+  auth_url: string
+  /** CSRF 방지를 위한 상태값 */
+  state?: string
+}
 
 /**
  * * `local` - Local
@@ -161,12 +666,13 @@ export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
  * `naver` - Naver
  * `google` - Google
  */
+
 export type SocialProviderEnumType = 'local' | 'kakao' | 'naver' | 'google' // X-enumName Values Missing
 
 export interface TermAdminType {
   /** @format uuid */
   readonly id: string
-  type?: TypeEnumType | BlankEnumType | NullEnumType | null
+  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
   content?: string | null
   /** @maxLength 255 */
   version?: string | null
@@ -175,7 +681,7 @@ export interface TermAdminType {
 }
 
 export interface TermAdminRequestType {
-  type?: TypeEnumType | BlankEnumType | NullEnumType | null
+  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
   content?: string | null
   /** @maxLength 255 */
   version?: string | null
@@ -184,9 +690,20 @@ export interface TermAdminRequestType {
 export interface TermUserType {
   /** @format uuid */
   readonly id: string
-  readonly type: TypeEnumType | NullEnumType | null
+  readonly type: Type63AEnumType | NullEnumType | null
   readonly content: string | null
   readonly version: string | null
+}
+
+/**
+ * 토큰 시리얼라이저
+ */
+
+export interface TokensType {
+  /** 리프레시 토큰 */
+  refresh: string
+  /** 액세스 토큰 */
+  access: string
 }
 
 /**
@@ -194,7 +711,33 @@ export interface TermUserType {
  * `privacy` - 개인정보
  * `marketing` - 마케팅
  */
-export type TypeEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
+
+export type Type63AEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
+
+/**
+ * 사용자 정보 시리얼라이저
+ */
+
+export interface UserInfoType {
+  /**
+   * 사용자 ID
+   * @format uuid
+   */
+  id: string
+  /**
+   * 이메일 주소
+   * @format email
+   */
+  email: string
+  /** 사용자 이름 */
+  name: string
+  /** 전화번호 */
+  phone: string
+  /** 회사명 */
+  company_name: string
+  /** 소셜 로그인 제공자 (kakao, naver, google) */
+  social_provider: string
+}
 
 export interface UserLoginRequestType {
   /**
@@ -209,6 +752,7 @@ export interface UserLoginRequestType {
 /**
  * 일반 사용자용 프로필 시리얼라이저 - 최소한의 정보만 노출
  */
+
 export interface UserProfileType {
   /** @format uuid */
   readonly id: string
@@ -249,6 +793,8 @@ export interface UserSignupRequestType {
    */
   phone: string
   terms_agreed?: Record<string, boolean>
+  /** @default true */
+  is_profile_completed?: boolean
 }
 
 export interface UserTermType {
@@ -257,3 +803,7 @@ export interface UserTermType {
   /** @format date-time */
   readonly agreed_at: string
 }
+
+/**
+ * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
+ */
