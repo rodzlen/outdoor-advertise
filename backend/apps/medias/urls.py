@@ -11,5 +11,5 @@ urlpatterns = [
     path("billboard/<int:pk>/", BillboardDetailView.as_view(), name="billboard-detail"),
     # 엘리베이터 광고
     path("elevator/", ElevatorListView.as_view(), name="elevator-list"),
-    path("elevator/<int:pk>", ElevatorDetailView.as_view(), name="elevator-detail"),
+    path("elevator/<int:pk>/", ElevatorDetailView.as_view(), name="elevator-detail"),
 ]
