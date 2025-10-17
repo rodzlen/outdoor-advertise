@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.medias.views.billboard_views import BillboardDetailView, BillboardListView
+from apps.medias.views.bookmark_views import BookmarkView
 from apps.medias.views.elevator_views import ElevatorDetailView, ElevatorListView
 
 app_name = "medias"
@@ -12,4 +13,6 @@ urlpatterns = [
     # 엘리베이터 광고
     path("elevator/", ElevatorListView.as_view(), name="elevator-list"),
     path("elevator/<int:pk>/", ElevatorDetailView.as_view(), name="elevator-detail"),
+    # 북마크 등록/해제
+    path("bookmark/<int:media_id>/", BookmarkView.as_view(), name="bookmark"),
 ]

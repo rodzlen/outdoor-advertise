@@ -21,7 +21,7 @@ User = get_user_model()
 
 
 @extend_schema(
-    tags=["[User] 소셜 인증"],
+    tags=["[User] Social Login"],
     summary="카카오 로그인 콜백 (자동 호출용)",
     parameters=[
         OpenApiParameter(name="code", description="카카오 인증 코드", required=True, type=str),
@@ -104,7 +104,7 @@ class KakaoCallbackView(APIView):
 
 
 @extend_schema(
-    tags=["[User] 소셜 인증"],
+    tags=["[User] Social Login"],
     summary="네이버 로그인 콜백 (자동 호출용)",
     responses={
         200: SocialLoginResponseSerializer,
@@ -193,7 +193,7 @@ class NaverCallbackView(APIView):
 
 
 @extend_schema(
-    tags=["[User] 소셜 인증"],
+    tags=["[User] Social Login"],
     summary="구글 로그인 콜백 (자동 호출용)",
     parameters=[
         OpenApiParameter(name="code", description="구글 인증 코드", required=True, type=str),
@@ -273,7 +273,7 @@ class GoogleCallbackView(APIView):
 
 # Social Login Start Views
 @extend_schema(
-    tags=["[User] 소셜 인증"],
+    tags=["[User] Social Login"],
     summary="카카오 회원가입 및 로그인",
     responses={
         200: SocialLoginStartSerializer,
@@ -325,7 +325,7 @@ class KakaoLoginStartView(APIView):
 
 
 @extend_schema(
-    tags=["[User] 소셜 인증"],
+    tags=["[User] Social Login"],
     summary="네이버 회원가입 및 로그인",
     responses={
         200: SocialLoginStartSerializer,
@@ -377,7 +377,7 @@ class NaverLoginStartView(APIView):
 
 
 @extend_schema(
-    tags=["[User] 소셜 인증"],
+    tags=["[User] Social Login"],
     summary="구글 회원가입 및 로그인",
     responses={
         200: SocialLoginStartSerializer,

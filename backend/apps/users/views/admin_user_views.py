@@ -9,7 +9,7 @@ from ..serializers.user_serializers import AdminUserSerializer
 
 
 @extend_schema(
-    tags=["[Admin] 사용자"],
+    tags=["[Admin] User"],
     summary="사용자 목록 조회",
     description=(
         "관리자가 모든 사용자 목록을 조회합니다.\n\n"
@@ -26,7 +26,7 @@ class AdminUserListView(generics.ListAPIView):
 
 
 @extend_schema(
-    tags=["[Admin] 사용자"],
+    tags=["[Admin] User"],
     summary="특정 사용자 조회",
     description=(
         "관리자가 특정 사용자의 상세 정보를 조회합니다.\n\n" "- 관리자 권한 필요\n" "- 모든 사용자 정보 조회 가능"

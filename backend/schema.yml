@@ -61,6 +61,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/BillBoardDetail'
           description: ''
+  /api/v1/medias/bookmark/{media_id}/:
+    post:
+      operationId: v1_medias_bookmark_create
+      description: "media_id를 쿼리 파라미터로 받습니다.\n해당 파라미터와 request.user 를 사용하여 북마크 여부를\
+        \ 조회합니다.\n이미 북마크 데이터가 있을 경우 media_id와 is_bookmarked=false로 반환됩니다. \n북마크 데이터가\
+        \ 없을 경우 media_id와 is_bookmarked=true를 반환합니다."
+      summary: 북마크 등록 /해제
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - '[Media] Bookmark'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bookmark'
+          description: ''
   /api/v1/medias/elevator/:
     get:
       operationId: v1_medias_elevator_list
@@ -90,7 +118,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedElevatorListList'
           description: ''
-  /api/v1/medias/elevator/{id}:
+  /api/v1/medias/elevator/{id}/:
     get:
       operationId: v1_medias_elevator_retrieve
       description: 엘레베이터 광고 상세 항목을 조회합니다.
@@ -134,7 +162,7 @@ paths:
         schema:
           type: integer
       tags:
-      - '[Admin] 약관'
+      - '[Admin] Terms'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -181,7 +209,7 @@ paths:
           format: uuid
         required: true
       tags:
-      - '[Admin] 약관'
+      - '[Admin] Terms'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -236,7 +264,7 @@ paths:
           format: uuid
         required: true
       tags:
-      - '[Admin] 약관'
+      - '[Admin] Terms'
       requestBody:
         content:
           application/json:
@@ -303,7 +331,7 @@ paths:
         - 약관 타입: tos(이용약관), privacy(개인정보), marketing(마케팅)
       summary: 약관 등록
       tags:
-      - '[Admin] 약관'
+      - '[Admin] Terms'
       requestBody:
         content:
           application/json:
@@ -370,7 +398,7 @@ paths:
         schema:
           type: integer
       tags:
-      - '[Admin] 사용자'
+      - '[Admin] User'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -417,7 +445,7 @@ paths:
         description: 조회할 사용자 ID
         required: true
       tags:
-      - '[Admin] 사용자'
+      - '[Admin] User'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -462,7 +490,7 @@ paths:
         \    "
       summary: 구글 회원가입 및 로그인
       tags:
-      - '[User] 소셜 인증'
+      - '[User] Social Login'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -495,7 +523,7 @@ paths:
           type: string
         description: CSRF 방지용 상태값
       tags:
-      - '[User] 소셜 인증'
+      - '[User] Social Login'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -518,7 +546,7 @@ paths:
         \  "
       summary: 카카오 회원가입 및 로그인
       tags:
-      - '[User] 소셜 인증'
+      - '[User] Social Login'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -551,7 +579,7 @@ paths:
           type: string
         description: CSRF 방지용 상태값
       tags:
-      - '[User] 소셜 인증'
+      - '[User] Social Login'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -577,7 +605,7 @@ paths:
         - 실패 시 잠금 정책 적용
       summary: 로그인
       tags:
-      - '[User] 사용자'
+      - '[User] User'
       requestBody:
         content:
           application/json:
@@ -630,7 +658,7 @@ paths:
         \  "
       summary: 네이버 회원가입 및 로그인
       tags:
-      - '[User] 소셜 인증'
+      - '[User] Social Login'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -651,7 +679,7 @@ paths:
       description: 네이버 로그인 후 콜백 처리를 합니다.
       summary: 네이버 로그인 콜백 (자동 호출용)
       tags:
-      - '[User] 소셜 인증'
+      - '[User] Social Login'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -678,7 +706,7 @@ paths:
         - 약관 동의 내역 저장
       summary: 회원가입
       tags:
-      - '[User] 사용자'
+      - '[User] User'
       requestBody:
         content:
           application/json:
@@ -738,7 +766,7 @@ paths:
         - 인증 토큰 필요
       summary: 프로필 조회
       tags:
-      - '[User] 사용자'
+      - '[User] User'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -771,7 +799,7 @@ paths:
         - 관련된 모든 데이터 함께 삭제
       summary: 회원탈퇴
       tags:
-      - '[User] 사용자'
+      - '[User] User'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -814,7 +842,7 @@ paths:
         - phone 검증
       summary: 프로필 추가 정보 입력
       tags:
-      - '[User] 사용자'
+      - '[User] User'
       requestBody:
         content:
           application/json:
@@ -874,7 +902,7 @@ paths:
         schema:
           type: integer
       tags:
-      - '[User] 약관'
+      - '[User] Terms'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -916,7 +944,7 @@ paths:
         description: 취소할 동의 내역 ID (UserTerm ID)
         required: true
       tags:
-      - '[User] 약관'
+      - '[User] Terms'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -975,7 +1003,7 @@ paths:
         - 인증 토큰 필요
       summary: 프로필 정보 수정
       tags:
-      - '[User] 사용자'
+      - '[User] User'
       requestBody:
         content:
           application/json:
@@ -1027,7 +1055,7 @@ paths:
         - 변경 후 모든 세션 무효화
       summary: 비밀번호 변경
       tags:
-      - '[User] 사용자'
+      - '[User] User'
       requestBody:
         content:
           application/json:
@@ -1089,7 +1117,7 @@ paths:
         schema:
           type: integer
       tags:
-      - '[User] 약관'
+      - '[User] Terms'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -1121,7 +1149,7 @@ paths:
           format: uuid
         required: true
       tags:
-      - '[User] 약관'
+      - '[User] Terms'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -1350,8 +1378,12 @@ components:
           items:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
+        is_bookmarked:
+          type: boolean
+          readOnly: true
       required:
       - billboardad
+      - is_bookmarked
       - option
     BillBoardList:
       type: object
@@ -1391,8 +1423,12 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_bookmarked:
+          type: boolean
+          readOnly: true
       required:
       - image
+      - is_bookmarked
       - location
       - media_id
       - min_price
@@ -1416,6 +1452,18 @@ components:
     BlankEnum:
       enum:
       - ''
+    Bookmark:
+      type: object
+      properties:
+        user:
+          type: string
+          format: uuid
+        media_id:
+          type: integer
+          readOnly: true
+      required:
+      - media_id
+      - user
     Elevator:
       type: object
       properties:
@@ -1616,8 +1664,12 @@ components:
           items:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
+        is_bookmarked:
+          type: boolean
+          readOnly: true
       required:
       - elevatorad
+      - is_bookmarked
       - option
     ElevatorList:
       type: object
@@ -1657,8 +1709,12 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_bookmarked:
+          type: boolean
+          readOnly: true
       required:
       - image
+      - is_bookmarked
       - location
       - media_id
       - min_price
@@ -2223,3 +2279,5 @@ components:
 servers:
 - url: http://127.0.0.1:8000
   description: Local server
+- url: http://localhost:8000
+  description: Local server - localhost

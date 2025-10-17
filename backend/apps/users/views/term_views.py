@@ -13,7 +13,7 @@ from ..utils.terms import save_terms_agreements
 
 
 @extend_schema(
-    tags=["[User] 약관"],
+    tags=["[User] Terms"],
     summary="약관 목록 조회",
     description=(
         "사용자가 약관 목록을 조회합니다.\n\n"
@@ -43,7 +43,7 @@ class UserTermListView(generics.ListAPIView):
 
 
 @extend_schema(
-    tags=["[User] 약관"],
+    tags=["[User] Terms"],
     summary="특정 약관 상세 조회",
     description=("ID로 특정 약관을 조회합니다.\n\n" "- 인증 불필요\n" "- 버전에 관계없이 특정 약관 조회 가능"),
     responses={200: TermUserSerializer, 404: "약관을 찾을 수 없음"},
@@ -56,7 +56,7 @@ class UserTermDetailView(generics.RetrieveAPIView):
 
 
 @extend_schema(
-    tags=["[User] 약관"],
+    tags=["[User] Terms"],
     summary="사용자 약관 동의 내역 조회",
     description=(
         "현재 로그인한 사용자의 약관 동의 내역을 조회합니다.\n\n" "- 인증 필요\n" "- 본인의 동의 내역만 조회 가능"
@@ -73,7 +73,7 @@ class UserAgreedTermsView(generics.ListAPIView):
 
 
 @extend_schema(
-    tags=["[User] 약관"],
+    tags=["[User] Terms"],
     summary="약관 동의 취소/재동의",
     description=(
         "특정 약관 동의를 취소하거나 재동의합니다.\n\n"
