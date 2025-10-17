@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 @extend_schema(
-    tags=["[User] 사용자"],
+    tags=["[User] User"],
     summary="회원가입",
     description=(
         "새로운 사용자 계정을 생성합니다.\n\n"
@@ -95,7 +95,7 @@ class UserSignupView(generics.CreateAPIView):
 
 
 @extend_schema(
-    tags=["[User] 사용자"],
+    tags=["[User] User"],
     summary="로그인",
     description=(
         "이메일과 비밀번호로 로그인합니다.\n\n" "- JWT 토큰 발급\n" "- 로그인 이력 기록\n" "- 실패 시 잠금 정책 적용"
@@ -131,7 +131,7 @@ class UserLoginView(generics.GenericAPIView):
 
 
 @extend_schema(
-    tags=["[User] 사용자"],
+    tags=["[User] User"],
     summary="프로필 조회",
     description=("현재 로그인한 사용자의 프로필 정보를 조회합니다.\n\n" "- 본인 정보만 조회 가능\n" "- 인증 토큰 필요"),
     responses={200: UserProfileSerializer, 401: "인증 필요"},
@@ -145,7 +145,7 @@ class UserProfileView(generics.RetrieveAPIView):
 
 
 @extend_schema(
-    tags=["[User] 사용자"],
+    tags=["[User] User"],
     summary="프로필 정보 수정",
     description=(
         "사용자의 프로필 정보를 수정합니다.\n\n"
@@ -178,7 +178,7 @@ class UserUpdateView(generics.UpdateAPIView):
 
 
 @extend_schema(
-    tags=["[User] 사용자"],
+    tags=["[User] User"],
     summary="회원탈퇴",
     description=(
         "사용자 계정을 영구적으로 삭제합니다.\n\n"
@@ -201,7 +201,7 @@ class UserDeleteView(generics.DestroyAPIView):
 
 
 @extend_schema(
-    tags=["[User] 사용자"],
+    tags=["[User] User"],
     summary="비밀번호 변경",
     description=(
         "사용자의 비밀번호를 변경합니다.\n\n"
@@ -225,7 +225,7 @@ class PasswordChangeView(generics.GenericAPIView):
 
 
 @extend_schema(
-    tags=["[User] 사용자"],
+    tags=["[User] User"],
     summary="프로필 추가 정보 입력",
     description=("사용자의 프로필을 변경합니다.\n\n" "- company_name 검증\n" "- name 검증\n" "- phone 검증"),
     request=UserProfileCompleteSerializer,
