@@ -176,6 +176,9 @@ SPECTACULAR_SETTINGS = {
         "filter": True,  # True 이면 Swagger UI에서 'Filter by Tag' 검색이 가능합니다
     },
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "SERVERS": [
+        {"url": "http://127.0.0.1:8000", "description": "Local server"},
+    ],
     "SECURITY": [
         {
             "BearerAuth": {
