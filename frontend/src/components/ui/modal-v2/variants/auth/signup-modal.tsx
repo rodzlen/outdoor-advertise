@@ -113,12 +113,19 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          company: data.company,
-          name: data.name,
+          // 백엔드 요구 스키마로 변환
           email: data.email,
-          phone: data.phone,
           password: data.password,
-          marketing: data.marketing,
+          password_confirm: data.confirmPassword,
+          company_name: data.company,
+          name: data.name,
+          phone: data.phone,
+          terms_agreed: {
+            tos: getValues('termsOfService'),
+            privacy: getValues('privacyPolicy'),
+            marketing: getValues('marketing'),
+          },
+          is_profile_completed: true,
         }),
       })
 

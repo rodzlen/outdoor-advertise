@@ -1,7 +1,8 @@
 export const ENV = {
   /** For App */
   NODE_ENV: process.env.NODE_ENV,
-  API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+  // Unified to use NEXT_PUBLIC_API_URL across the app
+  API_BASE_URL: process.env.NEXT_PUBLIC_API_URL,
   APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
 
   /** For Login */

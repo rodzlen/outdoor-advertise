@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { AuthService } from '@/services/auth.service'
 
 export interface User {
   id: string
@@ -21,14 +22,16 @@ export function useAuth() {
     const fetchUser = async () => {
       try {
         setIsLoading(true)
-        const response = await fetch('/api/auth/me')
-
-        if (response.ok) {
-          const data = await response.json()
-          setUser(data.user)
-        } else {
-          setUser(null)
-        }
+        const data = await AuthService.me()
+        setUser({
+          id: String(data.id),
+          email: data.email,
+          name: data.name,
+          company: (data as any).company_name,
+          phone: data.phone,
+          type: 'local',
+          createdAt: new Date().toISOString(),
+        })
       } catch (err) {
         console.error('Failed to fetch user:', err)
         setError('사용자 정보를 불러오는데 실패했습니다.')
@@ -45,22 +48,32 @@ export function useAuth() {
     if (!user) return
 
     try {
-      const response = await fetch('/api/auth/profile', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(updates),
-      })
+      const payload: any = {}
+      if (typeof updates.company !== 'undefined') payload.company_name = updates.company
+      if (typeof updates.name !== 'undefined') payload.name = updates.name
+      if (typeof updates.phone !== 'undefined') payload.phone = updates.phone
 
-      if (response.ok) {
-        const data = await response.json()
-        setUser(data.user)
-        return { success: true }
-      } else {
-        const error = await response.json()
-        return { success: false, error: error.message || error.error }
+      const resp = await fetch('/api/auth/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}))
+        return { success: false, error: err?.error || '업데이트 실패' }
       }
+      const data = await resp.json()
+      const user = data.user
+      setUser({
+        id: String(user.id),
+        email: user.email,
+        name: user.name,
+        company: (user as any).company_name,
+        phone: user.phone,
+        type: 'local',
+        createdAt: new Date().toISOString(),
+      })
+      return { success: true }
     } catch (err) {
       console.error('Failed to update user:', err)
       return { success: false, error: '사용자 정보 업데이트에 실패했습니다.' }
@@ -69,21 +82,21 @@ export function useAuth() {
 
   const changePassword = async (passwordData: { currentPassword: string; newPassword: string }) => {
     try {
-      const response = await fetch('/api/auth/profile', {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(passwordData),
+      const resp = await fetch('/api/auth/password-change', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          current_password: passwordData.currentPassword,
+          new_password: passwordData.newPassword,
+          new_password_confirm: passwordData.newPassword,
+        }),
       })
-
-      if (response.ok) {
-        const data = await response.json()
-        return { success: true, message: data.message }
-      } else {
-        const error = await response.json()
-        return { success: false, error: error.error }
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}))
+        return { success: false, error: err?.error || '비밀번호 변경 실패' }
       }
+      const data = await resp.json().catch(() => ({}))
+      return { success: true, message: data?.message || '비밀번호가 성공적으로 변경되었습니다.' }
     } catch (err) {
       console.error('Failed to change password:', err)
       return { success: false, error: '비밀번호 변경에 실패했습니다.' }

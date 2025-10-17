@@ -20,6 +20,7 @@ import {
   useOauthPopupListener,
 } from '@toktokhan-dev/react-web'
 import { ENV } from '@/configs/env'
+import { AuthService } from '@/services/auth.service'
 
 const kakao = new Kakao(ENV.KAKAO_CLIENT_ID)
 const naver = new Naver(ENV.NAVER_CLIENT_ID)
@@ -133,52 +134,23 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
     setServerError(null)
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: data.email,
-          password: data.password,
-        }),
-      })
+      const { user } = await AuthService.login({ email: data.email, password: data.password })
 
-      const responseData = await response.json()
+      // 로그인 성공
+      console.log('로그인 성공:', user)
 
-      if (response.ok) {
-        // 로그인 성공
-        console.log('로그인 성공:', responseData.user)
-
-        // localStorage에 인증 정보 저장
-        localStorage.setItem('isAuthenticated', 'true')
-        localStorage.setItem('userName', responseData.user.name)
-
-        // 관리자 계정인 경우 관리자 페이지로 리다이렉트
-        if (responseData.redirectTo === '/admin/media') {
-          localStorage.setItem('isAdmin', 'true')
-          window.location.href = '/admin/media'
-          return
-        } else {
-          // 일반 사용자는 isAdmin 플래그 제거
-          localStorage.removeItem('isAdmin')
-        }
-
-        // 일반 사용자 - onSuccess 콜백 호출 (있는 경우)
-        if (onSuccess) {
-          onSuccess()
-        } else {
-          // 기본 동작: 페이지 새로고침
-          window.location.reload()
-        }
-
-        onClose()
+      // 일반 사용자 - onSuccess 콜백 호출 (있는 경우)
+      if (onSuccess) {
+        onSuccess()
       } else {
-        // 로그인 실패
-        setServerError(responseData.message || '로그인에 실패했습니다.')
+        // 기본 동작: 페이지 새로고침
+        window.location.reload()
       }
-    } catch (error) {
-      setServerError('서버 연결에 실패했습니다.')
+
+      onClose()
+    } catch (error: any) {
+      const message = error?.response?.data?.message || error?.message || '로그인에 실패했습니다.'
+      setServerError(message)
     } finally {
       setIsSubmitting(false)
     }

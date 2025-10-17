@@ -12,7 +12,9 @@ export function MSWProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     async function initMSW() {
-      if (process.env.NODE_ENV === 'development') {
+      const apiMode = process.env.NEXT_PUBLIC_API_MODE
+      const shouldUseMock = process.env.NODE_ENV === 'development' && apiMode === 'mock'
+      if (shouldUseMock) {
         try {
           const { startMockServiceWorker } = await import('@/mocks/browser')
           await startMockServiceWorker()
