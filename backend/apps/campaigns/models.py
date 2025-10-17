@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.db import models
 
 from apps.common.models import TimeStampedModel
-from apps.medias.models import Media
+from apps.medias.models import Media, Option
 
 User = get_user_model()
 
@@ -53,6 +53,21 @@ class CampaignMedia(TimeStampedModel):
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE)
     media = models.ForeignKey(Media, on_delete=models.CASCADE)
     price = models.IntegerField(help_text="등록 시점 단가")
+    start_date = models.DateField()
+    end_date = models.DateField()
 
     class Meta:
         db_table = "campaign_media"
+
+
+class CampaignOption(TimeStampedModel):
+    """
+    캠페인 옵션 1:N 테이블
+    """
+
+    campaign_option_id = models.AutoField(primary_key=True)
+    campaign_media = models.ForeignKey(CampaignMedia, on_delete=models.CASCADE)
+    option = models.ForeignKey(Option, on_delete=models.CASCADE)
+
+    class Meta:
+        db_table = "campaign_option"

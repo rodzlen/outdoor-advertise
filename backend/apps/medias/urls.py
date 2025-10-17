@@ -1,5 +1,15 @@
 from django.urls import path
 
+from apps.medias.views.billboard_views import BillboardDetailView, BillboardListView
+from apps.medias.views.elevator_views import ElevatorDetailView, ElevatorListView
+
 app_name = "medias"
 
-urlpatterns = []
+urlpatterns = [
+    # 전광판 광고
+    path("billboard/", BillboardListView.as_view(), name="billboard-ad-list"),
+    path("billboard/<int:pk>/", BillboardDetailView.as_view(), name="billboard-detail"),
+    # 엘리베이터 광고
+    path("elevator/", ElevatorListView.as_view(), name="elevator-list"),
+    path("elevator/<int:pk>/", ElevatorDetailView.as_view(), name="elevator-detail"),
+]
