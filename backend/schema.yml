@@ -87,7 +87,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Bookmark'
+                $ref: '#/components/schemas/BookmarkResponse'
           description: ''
   /api/v1/medias/elevator/:
     get:
@@ -1452,18 +1452,16 @@ components:
     BlankEnum:
       enum:
       - ''
-    Bookmark:
+    BookmarkResponse:
       type: object
       properties:
-        user:
-          type: string
-          format: uuid
-        media_id:
+        media:
           type: integer
-          readOnly: true
+        is_bookmarked:
+          type: boolean
       required:
-      - media_id
-      - user
+      - is_bookmarked
+      - media
     Elevator:
       type: object
       properties:
