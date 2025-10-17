@@ -22,6 +22,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
     # 3. Location 필드: Media의 FK를 직접 참조하여 원하는 필드만 중첩 Serializer로 보여줌
     location = serializers.SerializerMethodField()
+    is_bookmarked = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Media
@@ -33,6 +34,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
             "location",
             "period_value",
             "period_type",
+            "is_bookmarked"
         ]
 
     # def get_min_price(self, obj: Media) -> int | None:
@@ -77,15 +79,17 @@ class BillBoardSerializer(serializers.ModelSerializer):
 
 class BillBoardDetailSerializer(serializers.ModelSerializer):
     billboardad = BillBoardSerializer(read_only=True)
-
     option = serializers.SerializerMethodField()
+    is_bookmarked = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Media
-        fields = ["billboardad", "option"]
+        fields = ["billboardad", "option", "is_bookmarked"]
 
-    @extend_schema_field(OptionDetailSerializer(many=True))  # swagger를 위한 decorator
-    def get_option(self, obj: Media) -> list | None:
-        option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
+    @extend_schema_field(OptionDetailSerializer(many=True))
+    def get_option(self, obj: Media):
+        option_queryset = [
+            media_option.option for media_option in obj.options.all() if media_option.option
+        ]
         serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)
         return serializer.data

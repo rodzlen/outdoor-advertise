@@ -1,15 +1,14 @@
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Exists, OuterRef
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
-from apps.medias.models import Media, MediaOption
+from apps.medias.models import Media, MediaOption, Bookmark
 from apps.medias.serializers.elevator_serializer import (
     ElevatorDetailSerializer,
     ElevatorListSerializer,
 )
-
 
 @extend_schema(
     tags=["[Media] ElevatorAd"],
@@ -21,12 +20,25 @@ class ElevatorListView(generics.ListAPIView):
     serializer_class = ElevatorListSerializer
 
     def get_queryset(self):
-        return (
+        user = self.request.user
+
+        base_qs = (
             Media.objects.filter(elevatorad__isnull=False)
             .annotate(min_price=Min("options__option__price"))
             .select_related("elevatorad", "location")
-            .prefetch_related(Prefetch("options", queryset=MediaOption.objects.select_related("option")))
+            .prefetch_related(
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                "media_bookmarks",  # 북마크 Prefetch
+            )
         )
+
+        if user and not user.is_anonymous:
+            return base_qs.annotate(
+                is_bookmarked=Exists(
+                    Bookmark.objects.filter(user=user, media=OuterRef("pk"))
+                )
+            )
+        return base_qs
 
 
 @extend_schema(
@@ -40,8 +52,21 @@ class ElevatorDetailView(generics.RetrieveAPIView):
     serializer_class = ElevatorDetailSerializer
 
     def get_queryset(self):
-        return (
+        user = self.request.user
+
+        base_qs = (
             Media.objects.filter(elevatorad=self.kwargs["pk"], elevatorad__isnull=False)
             .select_related("elevatorad", "location")
-            .prefetch_related(Prefetch("options", queryset=MediaOption.objects.select_related("option")))
+            .prefetch_related(
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                "media_bookmarks",
+            )
         )
+
+        if user and not user.is_anonymous:
+            return base_qs.annotate(
+                is_bookmarked=Exists(
+                    Bookmark.objects.filter(user=user, media=OuterRef("pk"))
+                )
+            )
+        return base_qs

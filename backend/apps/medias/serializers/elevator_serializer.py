@@ -21,6 +21,8 @@ class ElevatorListSerializer(serializers.ModelSerializer):
 
     # 3. Location 필드: Media의 FK를 직접 참조하여 원하는 필드만 중첩 Serializer로 보여줌
     location = serializers.SerializerMethodField()
+    is_bookmarked = serializers.BooleanField(read_only=True)
+
 
     class Meta:
         model = Media
@@ -32,6 +34,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
             "location",
             "period_value",
             "period_type",
+            "is_bookmarked"
         ]
 
     def get_image(self, obj: Media) -> str | None:
@@ -67,12 +70,13 @@ class ElevatorSerializer(serializers.ModelSerializer):
 
 class ElevatorDetailSerializer(serializers.ModelSerializer):
     elevatorad = ElevatorSerializer(read_only=True)
+    is_bookmarked = serializers.BooleanField(read_only=True)
 
     option = serializers.SerializerMethodField()
 
     class Meta:
         model = Media
-        fields = ["elevatorad", "option"]
+        fields = ["elevatorad", "option", "is_bookmarked"]
 
     @extend_schema_field(OptionDetailSerializer(many=True))  # swagger를 위한 decorator
     def get_option(self, obj: Media) -> list | None:
