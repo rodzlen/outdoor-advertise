@@ -50,7 +50,7 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false)
 
   // 회원 탈퇴 Mutation
-  const { mutateAsync: deleteAccountMutation, isPending: isDeletingAccount } = useV1UsersMeDeleteDestroyMutation()
+  const { mutateAsync: deleteAccountMutation } = useV1UsersMeDeleteDestroyMutation()
 
   // Profile Form with React Hook Form
   const {
