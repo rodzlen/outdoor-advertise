@@ -134,20 +134,19 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
     setServerError(null)
 
     try {
-      const { user } = await AuthService.login({ email: data.email, password: data.password })
+      await AuthService.login({ email: data.email, password: data.password })
 
-      // 로그인 성공
-      console.log('로그인 성공:', user)
+      // 모달 닫기
+      onClose()
 
-      // 일반 사용자 - onSuccess 콜백 호출 (있는 경우)
+      // 토큰이 쿠키에 설정될 시간을 주고 (100ms),
+      // useAuth의 폴링이 감지하도록 기다림
+      await new Promise((resolve) => setTimeout(resolve, 100))
+
+      // 콜백 호출 (있는 경우)
       if (onSuccess) {
         onSuccess()
-      } else {
-        // 기본 동작: 페이지 새로고침
-        window.location.reload()
       }
-
-      onClose()
     } catch (error: any) {
       const message = error?.response?.data?.message || error?.message || '로그인에 실패했습니다.'
       setServerError(message)

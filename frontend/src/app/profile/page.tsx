@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal-v2/core/modal'
 import { ConfirmModal } from '@/components/ui/modal-v2/variants/confirm-modal'
 import { useAuth } from '@/hooks/use-auth'
+import { AuthService } from '@/services/auth.service'
+import { useV1UsersMeDeleteDestroyMutation } from '@/generated/swagger/UserUser/UserUser.query'
 
 // Zod 스키마 정의
 const profileSchema = z.object({
@@ -27,8 +29,9 @@ const profileSchema = z.object({
 const passwordChangeSchema = z.object({
   currentPassword: z.string().min(1, '현재 비밀번호를 입력해주세요'),
   newPassword: z.string()
-    .min(8, '비밀번호는 최소 8자 이상이어야 합니다')
-    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, '비밀번호는 대문자, 소문자, 숫자를 포함해야 합니다'),
+    .min(1, '비밀번호를 입력해 주세요.')
+    .min(8, '비밀번호는 8자 이상 입력해 주세요.')
+    .regex(/^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*])/, '영문, 숫자, 특수문자를 포함해 주세요.'),
   confirmPassword: z.string().min(1, '새 비밀번호를 다시 입력해주세요')
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: '새 비밀번호가 일치하지 않습니다',
@@ -41,10 +44,13 @@ type PasswordChangeFormData = z.infer<typeof passwordChangeSchema>
 
 export default function ProfilePage() {
   const router = useRouter()
-  const { user, isLoading, isAuthenticated, updateUser, changePassword, deleteAccount } = useAuth()
+  const { user, isLoading, isAuthenticated, updateUser, changePassword } = useAuth()
   const [showPasswordDialog, setShowPasswordDialog] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
+
+  // 회원 탈퇴 Mutation
+  const { mutateAsync: deleteAccountMutation } = useV1UsersMeDeleteDestroyMutation()
 
   // Profile Form with React Hook Form
   const {
@@ -84,7 +90,8 @@ export default function ProfilePage() {
         email: user.email || ''
       })
     }
-  }, [user, resetProfile])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
 
   // 로그인되지 않은 경우 리다이렉트
   useEffect(() => {
@@ -174,10 +181,7 @@ export default function ProfilePage() {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' })
-      localStorage.removeItem('isAuthenticated')
-      localStorage.removeItem('userName')
-      localStorage.removeItem('isAdmin')
+      await AuthService.logout()
       window.location.href = '/'
     } catch (error) {
       console.error('Logout error:', error)
@@ -185,22 +189,24 @@ export default function ProfilePage() {
   }
 
   const handleDeleteAccount = async () => {
-    if (!deleteAccount) return
-
     try {
-      const result = await deleteAccount()
-      if (result?.success) {
-        // 성공 시 다이얼로그 닫기 및 홈으로 리다이렉트
-        setShowDeleteDialog(false)
-        alert('회원탈퇴가 완료되었습니다.')
-        window.location.href = '/'
-      } else {
-        // 에러 처리
-        alert(result?.error || '회원탈퇴에 실패했습니다.')
-      }
-    } catch (error) {
+      // 회원 탈퇴 API 호출
+      await deleteAccountMutation({})
+
+      // 성공 시 로그아웃 처리
+      await AuthService.logout()
+
+      // 모달 닫기
+      setShowDeleteDialog(false)
+
+      // 홈으로 리다이렉트
+      alert('회원 탈퇴가 완료되었습니다.')
+      window.location.href = '/'
+    } catch (error: any) {
       console.error('Delete account error:', error)
-      alert('회원탈퇴 처리 중 오류가 발생했습니다.')
+      const errorMessage = error?.response?.data?.message || '회원 탈퇴에 실패했습니다.'
+      alert(errorMessage)
+      setShowDeleteDialog(false)
     }
   }
 

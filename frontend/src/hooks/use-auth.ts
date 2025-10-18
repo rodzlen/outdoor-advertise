@@ -1,7 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { AuthService } from '@/services/auth.service'
+import { useEffect, useState, useMemo } from 'react'
+import {
+  useV1UsersMeRetrieveQuery,
+  useV1UsersMeUpdatePartialUpdateMutation,
+  useV1UsersPasswordChangeCreateMutation,
+} from '@/generated/swagger/UserUser/UserUser.query'
+import type { UserProfileType } from '@/generated/swagger/@types/data-contracts'
 
 export interface User {
   id: string
@@ -10,107 +15,115 @@ export interface User {
   company?: string
   phone?: string
   type: 'enterprise' | 'local' | 'admin'
-  createdAt: string
+  createdAt?: string
+}
+
+// 쿠키에서 토큰 가져오기
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null
+  const value = `; ${document.cookie}`
+  const parts = value.split(`; ${name}=`)
+  if (parts.length === 2) return parts.pop()?.split(';').shift() || null
+  return null
+}
+
+// UserProfileType을 User 타입으로 변환
+function mapProfileToUser(profile: UserProfileType): User {
+  return {
+    id: profile.id,
+    email: profile.email,
+    name: profile.name,
+    company: profile.company_name || '',
+    phone: profile.phone || '',
+    type: 'local',
+    // createdAt은 백엔드에서 제공하지 않으므로 생략
+  }
 }
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  // 토큰 존재 여부 확인 (클라이언트에서만)
+  const [hasToken, setHasToken] = useState(false)
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        setIsLoading(true)
-        const data = await AuthService.me()
-        setUser({
-          id: String(data.id),
-          email: data.email,
-          name: data.name,
-          company: (data as any).company_name,
-          phone: data.phone,
-          type: 'local',
-          createdAt: new Date().toISOString(),
-        })
-      } catch (err) {
-        console.error('Failed to fetch user:', err)
-        setError('사용자 정보를 불러오는데 실패했습니다.')
-        setUser(null)
-      } finally {
-        setIsLoading(false)
-      }
-    }
+    const token = getCookie('access_token')
+    setHasToken(!!token)
 
-    fetchUser()
+    // 토큰 변경 감지를 위한 폴링 (1초마다 체크)
+    const interval = setInterval(() => {
+      const currentToken = getCookie('access_token')
+      setHasToken(!!currentToken)
+    }, 1000)
+
+    return () => clearInterval(interval)
   }, [])
 
+  // 프로필 조회 Query - 토큰이 있을 때만 실행
+  const {
+    data: profileData,
+    isLoading,
+    error: queryError,
+    refetch,
+  } = useV1UsersMeRetrieveQuery({
+    options: {
+      enabled: hasToken, // ⭐ 토큰이 있을 때만 Query 실행
+      staleTime: 1000 * 60 * 5, // 5분
+      // retry, refetchOnWindowFocus 등은 QueryProvider에서 전역 설정됨
+    },
+  })
+
+  // 프로필 수정 Mutation
+  const { mutateAsync: updateProfileMutation } = useV1UsersMeUpdatePartialUpdateMutation({
+    options: {
+      onSuccess: () => {
+        // 프로필 수정 성공 시 데이터 다시 가져오기
+        refetch()
+      },
+    },
+  })
+
+  // 비밀번호 변경 Mutation
+  const { mutateAsync: changePasswordMutation } = useV1UsersPasswordChangeCreateMutation({})
+
+  // useMemo로 user 객체를 메모이제이션하여 불필요한 재생성 방지
+  const user = useMemo(() => {
+    return profileData ? mapProfileToUser(profileData) : null
+  }, [profileData])
+
+  const error = queryError ? '사용자 정보를 불러오는데 실패했습니다.' : null
+
   const updateUser = async (updates: Partial<User>) => {
-    if (!user) return
+    if (!user) return { success: false, error: '사용자 정보가 없습니다.' }
 
     try {
-      const payload: any = {}
-      if (typeof updates.company !== 'undefined') payload.company_name = updates.company
-      if (typeof updates.name !== 'undefined') payload.name = updates.name
-      if (typeof updates.phone !== 'undefined') payload.phone = updates.phone
-
-      const resp = await fetch('/api/auth/profile', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({}))
-        return { success: false, error: err?.error || '업데이트 실패' }
-      }
-      const data = await resp.json()
-      const user = data.user
-      setUser({
-        id: String(user.id),
-        email: user.email,
-        name: user.name,
-        company: (user as any).company_name,
-        phone: user.phone,
-        type: 'local',
-        createdAt: new Date().toISOString(),
+      await updateProfileMutation({
+        data: {
+          company_name: updates.company,
+          name: updates.name,
+          phone: updates.phone,
+        },
       })
       return { success: true }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to update user:', err)
-      return { success: false, error: '사용자 정보 업데이트에 실패했습니다.' }
+      const errorMessage = err?.response?.data?.error || '사용자 정보 업데이트에 실패했습니다.'
+      return { success: false, error: errorMessage }
     }
   }
 
   const changePassword = async (passwordData: { currentPassword: string; newPassword: string }) => {
     try {
-      const resp = await fetch('/api/auth/password-change', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      await changePasswordMutation({
+        data: {
           current_password: passwordData.currentPassword,
           new_password: passwordData.newPassword,
           new_password_confirm: passwordData.newPassword,
-        }),
+        },
       })
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({}))
-        return { success: false, error: err?.error || '비밀번호 변경 실패' }
-      }
-      const data = await resp.json().catch(() => ({}))
-      return { success: true, message: data?.message || '비밀번호가 성공적으로 변경되었습니다.' }
-    } catch (err) {
+      return { success: true, message: '비밀번호가 성공적으로 변경되었습니다.' }
+    } catch (err: any) {
       console.error('Failed to change password:', err)
-      return { success: false, error: '비밀번호 변경에 실패했습니다.' }
-    }
-  }
-
-  const deleteAccount = async () => {
-    try {
-      await AuthService.deleteAccount()
-      setUser(null)
-      return { success: true }
-    } catch (err) {
-      console.error('Failed to delete account:', err)
-      return { success: false, error: err instanceof Error ? err.message : '회원탈퇴에 실패했습니다.' }
+      const errorMessage = err?.response?.data?.error || '비밀번호 변경에 실패했습니다.'
+      return { success: false, error: errorMessage }
     }
   }
 
@@ -121,6 +134,6 @@ export function useAuth() {
     isAuthenticated: !!user,
     updateUser,
     changePassword,
-    deleteAccount,
+    refetch,
   }
 }
