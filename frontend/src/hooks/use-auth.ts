@@ -103,6 +103,17 @@ export function useAuth() {
     }
   }
 
+  const deleteAccount = async () => {
+    try {
+      await AuthService.deleteAccount()
+      setUser(null)
+      return { success: true }
+    } catch (err) {
+      console.error('Failed to delete account:', err)
+      return { success: false, error: err instanceof Error ? err.message : '회원탈퇴에 실패했습니다.' }
+    }
+  }
+
   return {
     user,
     isLoading,
@@ -110,5 +121,6 @@ export function useAuth() {
     isAuthenticated: !!user,
     updateUser,
     changePassword,
+    deleteAccount,
   }
 }

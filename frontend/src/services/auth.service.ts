@@ -33,4 +33,18 @@ export const AuthService = {
       localStorage.removeItem('isAdmin')
     }
   },
+
+  async deleteAccount() {
+    const resp = await fetch('/api/auth/delete', { method: 'DELETE' })
+    const data = await resp.json()
+    if (!resp.ok) throw new Error(data?.message || '회원탈퇴에 실패했습니다.')
+
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('isAuthenticated')
+      localStorage.removeItem('userName')
+      localStorage.removeItem('isAdmin')
+    }
+
+    return { message: data.message }
+  },
 }
