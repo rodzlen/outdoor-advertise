@@ -41,7 +41,7 @@ type PasswordChangeFormData = z.infer<typeof passwordChangeSchema>
 
 export default function ProfilePage() {
   const router = useRouter()
-  const { user, isLoading, isAuthenticated, updateUser, changePassword } = useAuth()
+  const { user, isLoading, isAuthenticated, updateUser, changePassword, deleteAccount } = useAuth()
   const [showPasswordDialog, setShowPasswordDialog] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
@@ -185,8 +185,23 @@ export default function ProfilePage() {
   }
 
   const handleDeleteAccount = async () => {
-    // API 호출 로직
-    setShowDeleteDialog(false)
+    if (!deleteAccount) return
+
+    try {
+      const result = await deleteAccount()
+      if (result?.success) {
+        // 성공 시 다이얼로그 닫기 및 홈으로 리다이렉트
+        setShowDeleteDialog(false)
+        alert('회원탈퇴가 완료되었습니다.')
+        window.location.href = '/'
+      } else {
+        // 에러 처리
+        alert(result?.error || '회원탈퇴에 실패했습니다.')
+      }
+    } catch (error) {
+      console.error('Delete account error:', error)
+      alert('회원탈퇴 처리 중 오류가 발생했습니다.')
+    }
   }
 
   return (
