@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Eye, EyeOff } from 'lucide-react'
+import { useV1UsersAuthSignupCreateMutation } from '@/generated/swagger/UserUser/UserUser.query'
 
 // Zod 스키마 정의
 const signupSchema = z
@@ -66,8 +67,10 @@ interface SignupModalProps {
 export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: SignupModalProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
+
+  // 자동 생성된 회원가입 Mutation Hook
+  const { mutateAsync: signup, isPending: isSubmitting } = useV1UsersAuthSignupCreateMutation({})
 
   const {
     register,
@@ -103,17 +106,11 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
   }
 
   const onSubmit = async (data: SignupFormData) => {
-    setIsSubmitting(true)
     setServerError(null)
 
     try {
-      const response = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          // 백엔드 요구 스키마로 변환
+      await signup({
+        data: {
           email: data.email,
           password: data.password,
           password_confirm: data.confirmPassword,
@@ -126,31 +123,24 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
             marketing: getValues('marketing'),
           },
           is_profile_completed: true,
-        }),
+        },
       })
 
-      const responseData = await response.json()
+      // 회원가입 성공
+      console.log('회원가입 성공')
 
-      if (response.ok) {
-        // 회원가입 성공
-        console.log('회원가입 성공:', responseData)
-
-        if (onSuccess) {
-          onSuccess()
-        }
-
-        // 로그인 페이지로 전환
-        if (onSwitchToLogin) {
-          onSwitchToLogin()
-        }
-      } else {
-        // 회원가입 실패
-        setServerError(responseData.message || '회원가입에 실패했습니다.')
+      if (onSuccess) {
+        onSuccess()
       }
-    } catch (error) {
-      setServerError('서버 연결에 실패했습니다.')
-    } finally {
-      setIsSubmitting(false)
+
+      // 로그인 페이지로 전환
+      if (onSwitchToLogin) {
+        onSwitchToLogin()
+      }
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || '회원가입에 실패했습니다.'
+      setServerError(errorMessage)
+      console.error('회원가입 실패:', error)
     }
   }
 
