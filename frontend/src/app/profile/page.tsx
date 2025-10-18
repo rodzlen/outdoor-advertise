@@ -174,12 +174,11 @@ export default function ProfilePage() {
 
   const handleLogout = async () => {
     try {
-      const response = await fetch('/api/auth/logout', {
-        method: 'POST',
-      })
-      if (response.ok) {
-        window.location.href = '/'
-      }
+      await fetch('/api/auth/logout', { method: 'POST' })
+      localStorage.removeItem('isAuthenticated')
+      localStorage.removeItem('userName')
+      localStorage.removeItem('isAdmin')
+      window.location.href = '/'
     } catch (error) {
       console.error('Logout error:', error)
     }

@@ -130,14 +130,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                     className="text-error cursor-pointer rounded-lg px-3 py-2 text-sm font-normal hover:bg-gray-100"
                     onClick={async () => {
                       try {
-                        const response = await fetch('/api/auth/logout', {
-                          method: 'POST',
-                        })
-                        if (response.ok) {
-                          localStorage.removeItem('isAuthenticated')
-                          localStorage.removeItem('userName')
-                          window.location.href = '/'
-                        }
+                        await fetch('/api/auth/logout', { method: 'POST' })
+                        localStorage.removeItem('isAuthenticated')
+                        localStorage.removeItem('userName')
+                        localStorage.removeItem('isAdmin')
+                        window.location.href = '/'
                       } catch (error) {
                         console.error('Logout error:', error)
                       }

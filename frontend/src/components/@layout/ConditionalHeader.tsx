@@ -27,21 +27,13 @@ export default function ConditionalHeader() {
     // 인증 상태 확인 (항상 실행하여 최신 상태 유지)
     const checkAuth = async () => {
       try {
-        const response = await fetch('/api/auth/me')
-        if (response.ok) {
-          const data = await response.json()
-          setIsAuthenticated(true)
-          setUserName(data.user.name)
-          // localStorage에 저장
-          localStorage.setItem('isAuthenticated', 'true')
-          localStorage.setItem('userName', data.user.name)
-        } else {
-          setIsAuthenticated(false)
-          setUserName(undefined)
-          // localStorage에서 제거
-          localStorage.removeItem('isAuthenticated')
-          localStorage.removeItem('userName')
-        }
+        const resp = await fetch('/api/auth/me')
+        if (!resp.ok) throw new Error('unauthenticated')
+        const { user } = await resp.json()
+        setIsAuthenticated(true)
+        setUserName(user.name)
+        localStorage.setItem('isAuthenticated', 'true')
+        localStorage.setItem('userName', user.name)
       } catch (error) {
         console.error('Auth check error:', error)
         setIsAuthenticated(false)
