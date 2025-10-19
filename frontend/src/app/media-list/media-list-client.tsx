@@ -5,17 +5,16 @@ import { useState, useEffect } from 'react'
 import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location, Media } from '@/types/entities'
-// TODO: Media API가 생성되면 import 추가
-// import type { MediaListResponse } from '@/generated/swagger/media/Media.query.ts'
+import { MediaListMap } from './_source/components/MediaListMap'
+import { MediaCard } from '@/components/MediaCard'
+import { useBookmarks } from '@/hooks/use-bookmarks'
+
 interface MediaListResponse {
   data: Media[]
   total: number
   page: number
   totalPages: number
 }
-import { MediaListMap } from './_source/components/MediaListMap'
-import { MediaCard } from '@/components/MediaCard'
-import { useBookmarks } from '@/hooks/use-bookmarks'
 
 interface MediaListClientProps {
   initialData: MediaListResponse
@@ -26,6 +25,7 @@ interface MediaListClientProps {
   selectedDistrict?: string
   selectedDong?: string
   searchQuery?: string
+  error?: string | null
 }
 
 export default function MediaListClient({
@@ -36,7 +36,8 @@ export default function MediaListClient({
   selectedCity,
   selectedDistrict,
   selectedDong,
-  searchQuery = ''
+  searchQuery = '',
+  error
 }: MediaListClientProps) {
   const router = useRouter()
   const { isBookmarked, toggleBookmark } = useBookmarks()
@@ -159,6 +160,16 @@ export default function MediaListClient({
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Error Display */}
+      {error && (
+        <div className="container mx-auto max-w-full py-4">
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <p className="font-medium">데이터를 불러오는 중 오류가 발생했습니다</p>
+            <p className="text-sm mt-1">{error}</p>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <header className="bg-white pt-5">
         {/* Category Tabs */}
