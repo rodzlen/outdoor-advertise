@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Bookmark, Share2, Plus, Minus, X } from 'lucide-react'
 import type { Media, Location } from '@/types/entities'
@@ -10,16 +10,10 @@ import { MediaDetailMap } from './_source/components/MediaDetailMap'
 import { AddCampaignModal } from '@/components/ui/modal-v2/variants/campaign/add-campaign-modal'
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { AlertModal } from '@/components/ui/modal-v2'
+import { useV1MediasBillboardRetrieveQuery } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 
 interface MediaDetailClientProps {
-  media: Media & {
-    images?: string[]
-    deliveryOptions?: DeliveryOption[]
-    mediaOptions?: SubwayMediaOption[]  // 지하철용 매체 옵션
-    description?: string
-    detailInfo?: string
-  }
-  locations: Location[]
+  mediaId: string
 }
 
 interface DeliveryOption {
@@ -38,64 +32,142 @@ interface SubwayMediaOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
-// Mock delivery options - 실제로는 API에서 받아옴
-const mockDeliveryOptions: DeliveryOption[] = [
-  { id: '1', name: '30초', description: '1일 70회', price: 180000000, priceUnit: 'month' },
-  { id: '2', name: '20초', description: '1일 100회', price: 150000000, priceUnit: 'month' },
-  { id: '3', name: '15초', description: '1일 130회', price: 120000000, priceUnit: 'month' },
-]
-
-// Mock subway media options - 지하철 매체 옵션
-const mockSubwayOptions: SubwayMediaOption[] = [
-  { id: '1', name: 'B1', location: '대합실 벽면', price: 50000000, priceUnit: 'month' },
-  { id: '2', name: 'B2', location: '승강장 스크린도어', price: 80000000, priceUnit: 'month' },
-  { id: '3', name: 'B3', location: '환승통로 전광판', price: 100000000, priceUnit: 'month' },
-  { id: '4', name: 'B4', location: '에스컬레이터 벽면', price: 60000000, priceUnit: 'month' },
-  { id: '5', name: 'B5', location: '출입구 디지털 사이니지', price: 120000000, priceUnit: 'month' },
-]
-
-// Mock images - 실제로는 media.images에서 받아옴
-// Picsum 서비스 사용 (더 안정적이고 다양한 이미지 제공)
-const mockImages = [
-  'https://picsum.photos/1200/700?random=1',
-  'https://picsum.photos/1200/700?random=2',
-  'https://picsum.photos/1200/700?random=3',
-  'https://picsum.photos/1200/700?random=4',
-  'https://picsum.photos/1200/700?random=5',
-]
-
-export default function MediaDetailClient({ media }: MediaDetailClientProps) {
+export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
+  // ⚠️ 모든 Hook은 조건문 이전에 선언해야 함
   const { isBookmarked, toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
 
+  // API 호출
+  const { data: apiData, isLoading, error } = useV1MediasBillboardRetrieveQuery({
+    variables: { id: Number(mediaId) },
+    options: {
+      enabled: !!mediaId,
+    }
+  })
+
+  // State 선언 (모든 Hook을 먼저 선언)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const [selectedOption, setSelectedOption] = useState<DeliveryOption | SubwayMediaOption>(
-    media.category === 'subway' ? mockSubwayOptions[0] : mockDeliveryOptions[0]
-  )
-  const [selectedSubwayOptions, setSelectedSubwayOptions] = useState<SubwayMediaOption[]>([]) // 지하철 다중 선택
+  const [selectedOption, setSelectedOption] = useState<DeliveryOption | SubwayMediaOption | null>(null)
+  const [selectedSubwayOptions, setSelectedSubwayOptions] = useState<SubwayMediaOption[]>([])
   const [duration, setDuration] = useState(1)
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showShareModal, setShowShareModal] = useState(false)
   const [showCampaignModal, setShowCampaignModal] = useState(false)
   const [showLoginModal, setShowLoginModal] = useState(false)
-  const [isMapExpanded, setIsMapExpanded] = useState(false) // 지도 확장 상태
+  const [isMapExpanded, setIsMapExpanded] = useState(false)
 
-  // 실제 매체 이미지가 있으면 사용, 없으면 자동 생성된 다양한 이미지 사용
-  const images = media.images || (media.imageUrl
-    ? [
-        media.imageUrl,
-        `/image/광고예제-2.png`,
-        `/image/광고예제-3.png`,
-        `https://picsum.photos/1200/700?random=${media.id}1`,
-        `https://picsum.photos/1200/700?random=${media.id}2`,
-      ]
-    : mockImages)
-  // mockDB에서 받은 데이터를 우선 사용, 없을 경우에만 기본값 사용
-  const deliveryOptions = media.deliveryOptions && media.deliveryOptions.length > 0 ? media.deliveryOptions : mockDeliveryOptions
-  const subwayOptions = media.mediaOptions && media.mediaOptions.length > 0 ? media.mediaOptions : mockSubwayOptions
+  // 초기 옵션 설정 - useEffect로 무한 루프 방지
+  useEffect(() => {
+    if (!selectedOption && apiData && apiData.option.length > 0) {
+      setSelectedOption({
+        id: String(apiData.option[0].option_id),
+        name: `${apiData.option[0].transmission_second}초`,
+        description: `1일 ${apiData.option[0].transmission_per_day}회`,
+        price: apiData.option[0].price,
+        priceUnit: 'month' as const,
+      })
+    }
+  }, [selectedOption, apiData])
+
+  // 로딩 상태
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-lg text-neutral-600">로딩 중...</div>
+        </div>
+      </div>
+    )
+  }
+
+  // 에러 상태
+  if (error) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-lg text-red-600 mb-2">데이터를 불러오는데 실패했습니다</div>
+          <div className="text-sm text-neutral-500">{error.message}</div>
+        </div>
+      </div>
+    )
+  }
+
+  // API 데이터가 없는 경우
+  if (!apiData) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-lg text-neutral-600">매체 정보를 찾을 수 없습니다</div>
+        </div>
+      </div>
+    )
+  }
+
+  // API 데이터를 Media 타입으로 변환
+  const media = {
+    id: String(apiData.billboardad.media_id),
+    name: apiData.billboardad.name,
+    category: 'billboard' as const,
+    location: {
+      address: apiData.billboardad.address,
+      lat: apiData.billboardad.lat || 0,
+      lng: apiData.billboardad.lon || 0,
+    },
+    price: apiData.option[0]?.price || 0,
+    priceUnit: 'month' as const,
+    imageUrl: apiData.billboardad.image_url?.[0] || undefined,
+    exposureInfo: `1일 ${apiData.option[0]?.transmission_per_day || 0}회`,
+    availability: 'available' as const,
+    specifications: {
+      width: apiData.billboardad.width,
+      height: apiData.billboardad.height,
+      type: apiData.billboardad.type,
+    },
+    // 추가 필드
+    images: apiData.billboardad.image_url?.filter((url): url is string => url !== null && url !== '') || [],
+    description: apiData.billboardad.description,
+    deliveryOptions: apiData.option.map(opt => ({
+      id: String(opt.option_id),
+      name: `${opt.transmission_second}초`,
+      description: `1일 ${opt.transmission_per_day}회`,
+      price: opt.price,
+      priceUnit: 'month' as const,
+    })),
+    mediaOptions: undefined, // 전광판은 지하철 옵션이 없음
+  }
+
+  // selectedOption이 아직 null일 경우 임시로 첫 번째 옵션 사용
+  const currentOption = selectedOption || media.deliveryOptions[0]
+
+  // 실제 매체 이미지 사용 - 유효한 URL만 필터링
+  const validateImageUrl = (url: string | undefined): boolean => {
+    if (!url || url.trim() === '') return false
+    // 상대 경로는 허용
+    if (url.startsWith('/')) return true
+    // 절대 URL 검증
+    try {
+      new URL(url)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  const images = media.images && media.images.length > 0
+    ? media.images.filter(validateImageUrl)
+    : media.imageUrl && validateImageUrl(media.imageUrl)
+      ? [media.imageUrl]
+      : []
+
+  // 이미지가 하나도 없으면 회색 박스 표시 (placeholder 이미지 없음)
+  const displayImages = images.length > 0 ? images : []
+
+  // API에서 받은 데이터 사용
+  const deliveryOptions = media.deliveryOptions
+  const subwayOptions: SubwayMediaOption[] = [] // 전광판은 지하철 옵션이 없음
 
   // 매체 타입에 따른 옵션 선택
-  const isSubway = media.category === 'subway'
+  const isSubway = false // 전광판은 항상 false
 
   const formatPrice = (price: number) => {
     if (price >= 100000000) {
@@ -113,14 +185,14 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
   // 총 가격 계산 - 지하철은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
   const totalPrice = isSubway
     ? selectedSubwayOptions.reduce((sum, opt) => sum + opt.price, 0) * duration
-    : selectedOption.price * duration
+    : currentOption.price * duration
 
   const handlePrevImage = () => {
-    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
+    setCurrentImageIndex((prev) => (prev === 0 ? displayImages.length - 1 : prev - 1))
   }
 
   const handleNextImage = () => {
-    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
+    setCurrentImageIndex((prev) => (prev === displayImages.length - 1 ? 0 : prev + 1))
   }
 
   const handleIncreaseDuration = () => {
@@ -199,42 +271,55 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
           <div className="w-full lg:w-1/2">
             {/* Image Gallery */}
               <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] lg:aspect-[16/9] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 mb-4 sm:mb-6 lg:mb-8">
-              <Image
-                src={images[currentImageIndex] || '/images/placeholder.jpg'}
-                alt={`${media.name} - Image ${currentImageIndex + 1}`}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
-                className="object-contain"
-                priority
-                onError={(e) => {
-                  // 이미지 로드 실패 시 대체 이미지 사용
-                  const target = e.target as HTMLImageElement
-                  target.src = '/images/placeholder.jpg'
-                }}
-              />
+              {displayImages.length > 0 ? (
+                <Image
+                  src={displayImages[currentImageIndex]}
+                  alt={`${media.name} - Image ${currentImageIndex + 1}`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
+                  className="object-contain"
+                  priority
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                  <div className="text-center text-gray-500">
+                    <div className="text-lg mb-2">이미지 없음</div>
+                    <div className="text-sm">매체 이미지가 제공되지 않았습니다</div>
+                  </div>
+                </div>
+              )}
 
-              {/* Gradient Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/20 to-transparent" />
+              {/* 이미지가 있을 때만 네비게이션 표시 */}
+              {displayImages.length > 0 && (
+                <>
+                  {/* Gradient Overlay */}
+                  <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/20 to-transparent" />
 
-              {/* Navigation Arrows */}
-              <button
-                onClick={handlePrevImage}
-                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-black/30 hover:bg-black/50 transition-colors flex items-center justify-center text-white"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
+                  {/* Navigation Arrows - 이미지가 2개 이상일 때만 표시 */}
+                  {displayImages.length > 1 && (
+                    <>
+                      <button
+                        onClick={handlePrevImage}
+                        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-black/30 hover:bg-black/50 transition-colors flex items-center justify-center text-white"
+                      >
+                        <ChevronLeft className="w-6 h-6" />
+                      </button>
 
-              <button
-                onClick={handleNextImage}
-                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-black/30 hover:bg-black/50 transition-colors flex items-center justify-center text-white"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
+                      <button
+                        onClick={handleNextImage}
+                        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-full bg-black/30 hover:bg-black/50 transition-colors flex items-center justify-center text-white"
+                      >
+                        <ChevronRight className="w-6 h-6" />
+                      </button>
 
-              {/* Page Indicator */}
-              <div className="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 px-3 sm:px-5 py-2 sm:py-3 bg-black/30 rounded-full text-white text-sm sm:text-base">
-                {currentImageIndex + 1} / {images.length}
-              </div>
+                      {/* Page Indicator */}
+                      <div className="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 px-3 sm:px-5 py-2 sm:py-3 bg-black/30 rounded-full text-white text-sm sm:text-base">
+                        {currentImageIndex + 1} / {displayImages.length}
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
             </div>
 
             {/* Map Section or Subway Floor Plan */}
@@ -348,7 +433,7 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
                       key={option.id}
                       onClick={() => setSelectedOption(option)}
                       className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
-                        selectedOption.id === option.id
+                        currentOption.id === option.id
                           ? 'bg-white border border-neutral-800'
                           : 'bg-white border border-neutral-200 hover:bg-neutral-50'
                       }`}
@@ -496,8 +581,8 @@ export default function MediaDetailClient({ media }: MediaDetailClientProps) {
         mediaData={{
           mediaId: media.id,
           mediaName: media.name,
-          optionIds: isSubway ? selectedSubwayOptions.map(o => o.id) : [selectedOption.id],
-          options: isSubway ? selectedSubwayOptions : [selectedOption],
+          optionIds: isSubway ? selectedSubwayOptions.map(o => o.id) : [currentOption.id],
+          options: isSubway ? selectedSubwayOptions : [currentOption],
           duration,
           totalPrice
         }}
