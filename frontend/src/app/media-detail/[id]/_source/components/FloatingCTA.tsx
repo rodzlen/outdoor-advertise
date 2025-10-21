@@ -1,10 +1,11 @@
+import { formatPrice } from '@/lib/utils/price'
+
 interface FloatingCTAProps {
   totalPrice: number
   onAddToCampaign: () => void
-  formatPrice: (price: number) => string
 }
 
-export function FloatingCTA({ totalPrice, onAddToCampaign, formatPrice }: FloatingCTAProps) {
+export function FloatingCTA({ totalPrice, onAddToCampaign }: FloatingCTAProps) {
   return (
     <div className="fixed bottom-0 sm:bottom-6 md:bottom-10 lg:bottom-16 xl:bottom-20 right-0 sm:right-6 md:right-10 lg:right-16 xl:right-20 z-101 left-0 sm:left-auto">
       <div

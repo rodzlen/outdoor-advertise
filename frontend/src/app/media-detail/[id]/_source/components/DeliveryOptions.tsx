@@ -1,3 +1,5 @@
+import { formatPrice } from '@/lib/utils/price'
+
 interface DeliveryOption {
   id: string
   name: string
@@ -22,7 +24,6 @@ interface DeliveryOptionsProps {
   selectedSubwayOptions: SubwayMediaOption[]
   onSelectOption: (option: DeliveryOption) => void
   onToggleSubwayOption: (option: SubwayMediaOption) => void
-  formatPrice: (price: number) => string
 }
 
 export function DeliveryOptions({
@@ -33,7 +34,6 @@ export function DeliveryOptions({
   selectedSubwayOptions,
   onSelectOption,
   onToggleSubwayOption,
-  formatPrice,
 }: DeliveryOptionsProps) {
   const getPriceUnitLabel = (priceUnit: 'day' | 'week' | 'month') => {
     switch (priceUnit) {

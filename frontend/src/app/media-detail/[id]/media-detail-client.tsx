@@ -19,6 +19,8 @@ import { useMediaData } from './_source/hooks/use-media-data'
 import { useImageGallery } from './_source/hooks/use-image-gallery'
 import { useOptionSelection } from './_source/hooks/use-option-selection'
 import { useModalState } from './_source/hooks/use-modal-state'
+import { validateImageUrl } from '@/lib/utils/image'
+import { transformMediaToDetailData } from '@/lib/utils/media'
 
 interface MediaDetailClientProps {
   mediaId: string
@@ -97,19 +99,6 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   const currentOption = selectedOption || (media.deliveryOptions?.[0] ?? null)
 
   // 실제 매체 이미지 사용 - 유효한 URL만 필터링
-  const validateImageUrl = (url: string | undefined): boolean => {
-    if (!url || url.trim() === '') return false
-    // 상대 경로는 허용
-    if (url.startsWith('/')) return true
-    // 절대 URL 검증
-    try {
-      new URL(url)
-      return true
-    } catch {
-      return false
-    }
-  }
-
   const images = media.images && media.images.length > 0
     ? media.images.filter(validateImageUrl)
     : media.imageUrl && validateImageUrl(media.imageUrl)
@@ -125,19 +114,6 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
 
   // 매체 타입에 따른 옵션 선택
   const isSubway = false // 전광판은 항상 false
-
-  const formatPrice = (price: number) => {
-    if (price >= 100000000) {
-      const eok = Math.floor(price / 100000000)
-      const cheon = Math.floor((price % 100000000) / 10000000)
-      return eok > 0 && cheon > 0 ? `${eok}억 ${cheon}천만` : eok > 0 ? `${eok}억` : `${cheon}천만`
-    } else if (price >= 10000000) {
-      return `${Math.floor(price / 10000000)}천만`
-    } else if (price >= 10000) {
-      return `${Math.floor(price / 10000)}만`
-    }
-    return price.toLocaleString()
-  }
 
   // 이미지 갤러리 관리
   const { currentImageIndex, handlePrevious, handleNext } = useImageGallery(displayImages.length)
@@ -179,17 +155,7 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   }
 
   // MediaDetailMap용 데이터 변환
-  const mediaDetailData = {
-    media_id: Number(media.id),
-    name: media.name,
-    address: media.location.address,
-    latitude: media.location.lat,
-    longitude: media.location.lng,
-    media_types: [{ name: media.category }],
-    daily_impressions: media.exposureInfo ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100 : undefined,
-    price: media.price,
-    images: media.imageUrl ? [{ image_url: media.imageUrl }] : []
-  }
+  const mediaDetailData = transformMediaToDetailData(media)
 
   return (
     <div className="min-h-screen bg-white">
@@ -262,7 +228,6 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
               selectedSubwayOptions={selectedSubwayOptions}
               onSelectOption={setSelectedOption}
               onToggleSubwayOption={toggleSubwayOption}
-              formatPrice={formatPrice}
             />
 
             {/* Duration Selection */}
@@ -295,7 +260,6 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
       <FloatingCTA
         totalPrice={totalPrice}
         onAddToCampaign={handleAddToCampaign}
-        formatPrice={formatPrice}
       />
 
       <DetailModal isOpen={modalStates.detail} onClose={() => closeModal('detail')} />
