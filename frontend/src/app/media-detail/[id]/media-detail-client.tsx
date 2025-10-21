@@ -15,7 +15,10 @@ import { DetailModal } from './_source/components/DetailModal'
 import { AddCampaignModal } from '@/components/ui/modal-v2/variants/campaign/add-campaign-modal'
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { AlertModal } from '@/components/ui/modal-v2'
-import { useV1MediasBillboardRetrieveQuery } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
+import { useMediaData } from './_source/hooks/use-media-data'
+import { useImageGallery } from './_source/hooks/use-image-gallery'
+import { useOptionSelection } from './_source/hooks/use-option-selection'
+import { useModalState } from './_source/hooks/use-modal-state'
 
 interface MediaDetailClientProps {
   mediaId: string
@@ -42,37 +45,19 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   const { isBookmarked, toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
 
-  // API 호출
-  const { data: apiData, isLoading, error } = useV1MediasBillboardRetrieveQuery({
-    variables: { id: Number(mediaId) },
-    options: {
-      enabled: !!mediaId,
-    }
-  })
+  // API 데이터 가져오기 및 변환
+  const { media, isLoading, error } = useMediaData(mediaId)
+
+  // 옵션 선택 관리
+  const { selectedOption, selectedSubwayOptions, setSelectedOption, toggleSubwayOption } =
+    useOptionSelection(media?.deliveryOptions)
+
+  // 모달 상태 관리
+  const { modalStates, openModal, closeModal } = useModalState()
 
   // State 선언 (모든 Hook을 먼저 선언)
-  const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const [selectedOption, setSelectedOption] = useState<DeliveryOption | null>(null)
-  const [selectedSubwayOptions, setSelectedSubwayOptions] = useState<SubwayMediaOption[]>([])
   const [duration, setDuration] = useState(1)
-  const [showDetailModal, setShowDetailModal] = useState(false)
-  const [showShareModal, setShowShareModal] = useState(false)
-  const [showCampaignModal, setShowCampaignModal] = useState(false)
-  const [showLoginModal, setShowLoginModal] = useState(false)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
-
-  // 초기 옵션 설정 - useEffect로 무한 루프 방지
-  useEffect(() => {
-    if (!selectedOption && apiData && apiData.option.length > 0) {
-      setSelectedOption({
-        id: String(apiData.option[0].option_id),
-        name: `${apiData.option[0].transmission_second}초`,
-        description: `1일 ${apiData.option[0].transmission_per_day}회`,
-        price: apiData.option[0].price,
-        priceUnit: 'month' as const,
-      })
-    }
-  }, [selectedOption, apiData])
 
   // 로딩 상태
   if (isLoading) {
@@ -98,7 +83,7 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   }
 
   // API 데이터가 없는 경우
-  if (!apiData) {
+  if (!media) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
@@ -108,41 +93,8 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
     )
   }
 
-  // API 데이터를 Media 타입으로 변환
-  const media = {
-    id: String(apiData.billboardad.media_id),
-    name: apiData.billboardad.name,
-    category: 'billboard' as const,
-    location: {
-      address: apiData.billboardad.address,
-      lat: apiData.billboardad.lat || 0,
-      lng: apiData.billboardad.lon || 0,
-    },
-    price: apiData.option[0]?.price || 0,
-    priceUnit: 'month' as const,
-    imageUrl: apiData.billboardad.image_url?.[0] || undefined,
-    exposureInfo: `1일 ${apiData.option[0]?.transmission_per_day || 0}회`,
-    availability: 'available' as const,
-    specifications: {
-      width: apiData.billboardad.width,
-      height: apiData.billboardad.height,
-      type: apiData.billboardad.type,
-    },
-    // 추가 필드
-    images: apiData.billboardad.image_url?.filter((url): url is string => url !== null && url !== '') || [],
-    description: apiData.billboardad.description,
-    deliveryOptions: apiData.option.map(opt => ({
-      id: String(opt.option_id),
-      name: `${opt.transmission_second}초`,
-      description: `1일 ${opt.transmission_per_day}회`,
-      price: opt.price,
-      priceUnit: 'month' as const,
-    })),
-    mediaOptions: undefined, // 전광판은 지하철 옵션이 없음
-  }
-
   // selectedOption이 아직 null일 경우 임시로 첫 번째 옵션 사용
-  const currentOption = selectedOption || media.deliveryOptions[0]
+  const currentOption = selectedOption || (media.deliveryOptions?.[0] ?? null)
 
   // 실제 매체 이미지 사용 - 유효한 URL만 필터링
   const validateImageUrl = (url: string | undefined): boolean => {
@@ -168,7 +120,7 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   const displayImages = images.length > 0 ? images : []
 
   // API에서 받은 데이터 사용
-  const deliveryOptions = media.deliveryOptions
+  const deliveryOptions = media.deliveryOptions ?? []
   const subwayOptions: SubwayMediaOption[] = [] // 전광판은 지하철 옵션이 없음
 
   // 매체 타입에 따른 옵션 선택
@@ -187,18 +139,13 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
     return price.toLocaleString()
   }
 
+  // 이미지 갤러리 관리
+  const { currentImageIndex, handlePrevious, handleNext } = useImageGallery(displayImages.length)
+
   // 총 가격 계산 - 지하철은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
   const totalPrice = isSubway
     ? selectedSubwayOptions.reduce((sum, opt) => sum + opt.price, 0) * duration
-    : currentOption.price * duration
-
-  const handlePrevImage = () => {
-    setCurrentImageIndex((prev) => (prev === 0 ? displayImages.length - 1 : prev - 1))
-  }
-
-  const handleNextImage = () => {
-    setCurrentImageIndex((prev) => (prev === displayImages.length - 1 ? 0 : prev + 1))
-  }
+    : (currentOption?.price ?? 0) * duration
 
   const handleIncreaseDuration = () => {
     if (duration < 12) {
@@ -213,7 +160,7 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   }
 
   const handleShare = () => {
-    setShowShareModal(true)
+    openModal('share')
   }
 
   const handleAddToCampaign = () => {
@@ -224,23 +171,11 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
 
     // 로그인 체크
     if (!isAuthenticated) {
-      setShowLoginModal(true)
+      openModal('login')
       return
     }
 
-    setShowCampaignModal(true)
-  }
-
-  // 지하철 옵션 토글 함수
-  const toggleSubwayOption = (option: SubwayMediaOption) => {
-    setSelectedSubwayOptions(prev => {
-      const exists = prev.find(o => o.id === option.id)
-      if (exists) {
-        return prev.filter(o => o.id !== option.id)
-      } else {
-        return [...prev, option]
-      }
-    })
+    openModal('campaign')
   }
 
   // MediaDetailMap용 데이터 변환
@@ -278,9 +213,9 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
             <ImageGallery
               images={displayImages}
               currentIndex={currentImageIndex}
-              onPrevious={handlePrevImage}
-              onNext={handleNextImage}
-              mediaName={media.name}
+              onPrevious={handlePrevious}
+              onNext={handleNext}
+              mediaName={media?.name ?? ''}
             />
 
             {/* Map Section or Subway Floor Plan */}
@@ -289,7 +224,7 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
               <div className="w-full h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 flex items-center justify-center relative">
                 <Image
                   src="/image/지하철-평면도-1.png"
-                  alt={`${media.name} 지하철 평면도`}
+                  alt={`${media?.name ?? ''} 지하철 평면도`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
                   className="object-contain"
@@ -314,9 +249,9 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
             <MediaInfo
               media={media}
               isBookmarked={isBookmarked(media.id)}
-              onToggleBookmark={() => toggleBookmark(media)}
+              onToggleBookmark={() => media && toggleBookmark(media)}
               onShare={handleShare}
-              onShowDetail={() => setShowDetailModal(true)}
+              onShowDetail={() => openModal('detail')}
             />
 
             <DeliveryOptions
@@ -363,12 +298,12 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
         formatPrice={formatPrice}
       />
 
-      <DetailModal isOpen={showDetailModal} onClose={() => setShowDetailModal(false)} />
+      <DetailModal isOpen={modalStates.detail} onClose={() => closeModal('detail')} />
 
       {/* Share Modal */}
       <AlertModal
-        open={showShareModal}
-        onClose={() => setShowShareModal(false)}
+        open={modalStates.share}
+        onClose={() => closeModal('share')}
         title="공유하기"
         message="URL이 클립보드에 복사되었습니다."
         buttonText="확인"
@@ -379,13 +314,13 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
 
       {/* Add Campaign Modal */}
       <AddCampaignModal
-        open={showCampaignModal}
-        onClose={() => setShowCampaignModal(false)}
+        open={modalStates.campaign}
+        onClose={() => closeModal('campaign')}
         mediaData={{
-          mediaId: media.id,
-          mediaName: media.name,
-          optionIds: isSubway ? selectedSubwayOptions.map(o => o.id) : [currentOption.id],
-          options: isSubway ? selectedSubwayOptions : [currentOption],
+          mediaId: media?.id ?? '',
+          mediaName: media?.name ?? '',
+          optionIds: isSubway ? selectedSubwayOptions.map(o => o.id) : (currentOption ? [currentOption.id] : []),
+          options: isSubway ? selectedSubwayOptions : (currentOption ? [currentOption] : []),
           duration,
           totalPrice
         }}
@@ -393,10 +328,10 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
 
       {/* Login Modal */}
       <LoginModal
-        isOpen={showLoginModal}
-        onClose={() => setShowLoginModal(false)}
+        isOpen={modalStates.login}
+        onClose={() => closeModal('login')}
         onSuccess={() => {
-          setShowLoginModal(false)
+          closeModal('login')
           // 로그인 성공 후 페이지를 새로고침하여 인증 상태를 업데이트
           window.location.reload()
         }}
