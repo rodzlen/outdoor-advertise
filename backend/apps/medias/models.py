@@ -28,7 +28,12 @@ class Media(TimeStampedModel):
     매체 부모 테이블
     """
 
-    CATEGORY_CHOICES = [("elevator", "elevator"), ("elevator_pkg", "elevator_pkg"), ("billboard", "billboard"), ("bus", "bus")]
+    CATEGORY_CHOICES = [
+        ("elevator", "elevator"),
+        ("elevator_pkg", "elevator_pkg"),
+        ("billboard", "billboard"),
+        ("bus", "bus"),
+    ]
     PERIOD_TYPE_CHOICES = [("월", "월"), ("주", "주")]
     media_id = models.AutoField(primary_key=True)
     location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias", null=True)
@@ -105,6 +110,7 @@ class ElevatorAD(Media):
     class Meta:
         db_table = "elevator_ad"
 
+
 class ElevatorPKG(Media):
     spec = models.IntegerField(help_text="스펙 / 인치 기준")
     region_description = models.CharField(max_length=100, blank=True, null=True, help_text="지역 설명")
@@ -115,6 +121,7 @@ class ElevatorPKG(Media):
     class Meta:
         db_table = "elevator_pkg"
 
+
 class ElevatorPKGItem(models.Model):
     elevator_pkg_item_id = models.AutoField(primary_key=True)
     elevator_pkg = models.ForeignKey(ElevatorPKG, on_delete=models.CASCADE)
@@ -122,6 +129,7 @@ class ElevatorPKGItem(models.Model):
 
     class Meta:
         db_table = "elevator_pkg_item"
+
 
 class BusAd(Media):
     """
@@ -140,10 +148,12 @@ class BusAd(Media):
     class Meta:
         db_table = "bus_ad"
 
+
 class BusStop(TimeStampedModel):
     """
     버스 정류장 테이블
     """
+
     bus_stop_id = models.AutoField(primary_key=True)
     code = models.IntegerField(help_text="버스 정류장 고유 코드", unique=True)
     name = models.CharField(max_length=50, help_text="정류장 명")
@@ -159,6 +169,7 @@ class BusShelter(TimeStampedModel):
     """
     버스 쉝터 테이블
     """
+
     bus_shelter_id = models.AutoField(primary_key=True)
     bus_stop = models.ForeignKey(BusStop, related_name="shelters", on_delete=models.CASCADE)
     code = models.IntegerField(help_text="쉘터 코드", unique=True)
@@ -171,6 +182,7 @@ class BusPanel(TimeStampedModel):
     """
     버스 쉝터 패널
     """
+
     bus_panel_id = models.AutoField(primary_key=True)
     shelter = models.ForeignKey(BusShelter, related_name="panels", on_delete=models.CASCADE)
     code = models.IntegerField(help_text="패널 코드", unique=True)
@@ -185,6 +197,7 @@ class BusStopItem(TimeStampedModel):
     """
     버스광고, 버스정류장 중계 테이블
     """
+
     bus_stop_item_id = models.AutoField(primary_key=True)
     bus_stop = models.ForeignKey(BusStop, related_name="items", on_delete=models.CASCADE)
     bus_ad = models.ForeignKey(BusAd, related_name="items", on_delete=models.CASCADE)
@@ -207,6 +220,7 @@ class Option(TimeStampedModel):
     class Meta:
         db_table = "option"
 
+
 class MediaOption(TimeStampedModel):
     """
     매체, 옵션 중계 테이블
@@ -217,6 +231,7 @@ class MediaOption(TimeStampedModel):
 
     class Meta:
         db_table = "media_option"
+
 
 class Bookmark(TimeStampedModel):
     bookmark_id = models.AutoField(primary_key=True)
