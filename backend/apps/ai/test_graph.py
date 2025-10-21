@@ -1,11 +1,16 @@
 """그래프 테스트 스크립트"""
 
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
+# backend 디렉토리를 Python path에 추가
+backend_dir = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(backend_dir))
+
 # .env 파일 로드 (backend/../.env = outsourcing/.env)
-env_path = Path(__file__).parent.parent.parent.parent / ".env"
+env_path = backend_dir.parent / ".env"
 load_dotenv(env_path)
 
 # Django 초기화
@@ -17,8 +22,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
 django.setup()
 
 from apps.ai.state import Location, UserData
-
-from .graph import create_campaign_recommend_graph
+from apps.ai.graph import create_campaign_recommend_graph
 
 
 def test_planner_and_supervisor():

@@ -1,11 +1,16 @@
 """테스트 데이터 삽입 스크립트"""
 
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
+# backend 디렉토리를 Python path에 추가
+backend_dir = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(backend_dir))
+
 # .env 파일 로드
-env_path = Path(__file__).parent.parent.parent.parent / ".env"
+env_path = backend_dir.parent / ".env"
 load_dotenv(env_path)
 
 # Django 초기화
