@@ -1,6 +1,8 @@
 // Re-export all utilities
 export * from './cn'
 export * from './price'
+export * from './image'
+export * from './media'
 
 // Common date formatting utility
 export function formatDate(date: string | Date): string {
