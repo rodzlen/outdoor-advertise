@@ -5,10 +5,13 @@
 # 현재 스크립트를 'backend' 디렉토리에서 실행한다고 가정
 # ==========================================================
 
-# 0. migrate 실행 우선
+# 1-1. 데이터베이스 초기화
+psql -U admin -d postgres -c "DROP DATABASE outsourcing;"
+psql -U admin -d postgres -c "CREATE DATABASE outsourcing;"
+# 1-2. migrate 실행 우선
 uv run python manage.py migrate
 
-# 1. Python Path 설정: 현재 디렉토리('.')를 PYTHONPATH에 추가하여 'config'와 'apps' 모듈을 찾을 수 있게 함.
+# 1-3. Python Path 설정: 현재 디렉토리('.')를 PYTHONPATH에 추가하여 'config'와 'apps' 모듈을 찾을 수 있게 함.
 export PYTHONPATH=.
 
 # 2. Django Settings 모듈 설정: 장고에게 사용할 설정 파일을 명시적으로 알려줌.
