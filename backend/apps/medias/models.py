@@ -215,10 +215,17 @@ class Option(TimeStampedModel):
     transmission_second = models.IntegerField(help_text="송출 시간")
     transmission_per_day = models.IntegerField(help_text="일별 송출 횟수")
     price = models.IntegerField(help_text="가격")
-    panel = models.ForeignKey(BusPanel, on_delete=models.CASCADE, related_name="options", null=True, help_text="버스 패널(버스 미디어에만 사용)")
+    panel = models.ForeignKey(
+        BusPanel,
+        on_delete=models.CASCADE,
+        related_name="options",
+        null=True,
+        help_text="버스 패널(버스 미디어에만 사용)",
+    )
 
     class Meta:
         db_table = "option"
+
 
 class MediaOption(TimeStampedModel):
     """

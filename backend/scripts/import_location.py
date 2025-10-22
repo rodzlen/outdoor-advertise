@@ -15,6 +15,7 @@ def clean(value):
     """빈 문자열을 None으로 변환"""
     return value.strip() if value and value.strip() else None
 
+
 @transaction.atomic
 def import_locations():
     file_path = os.path.join(os.path.dirname(__file__), "../csvs/location.csv")
