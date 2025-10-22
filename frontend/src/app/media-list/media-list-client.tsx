@@ -325,11 +325,11 @@ export default function MediaListClient({
                         toggleBookmark(item)
                       }}
                       className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
-                      title={isBookmarked(item.id) ? '관심 해제' : '관심 등록'}
+                      title={item.isBookmarked ? '관심 해제' : '관심 등록'}
                     >
                       <Bookmark
                         className={`w-5 h-5 transition-colors ${
-                          isBookmarked(item.id)
+                          item.isBookmarked
                             ? 'fill-[#6040B0] text-brand-primary'
                             : 'text-gray-600 hover:text-gray-900'
                         }`}

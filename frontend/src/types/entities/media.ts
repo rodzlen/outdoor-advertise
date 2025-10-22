@@ -48,6 +48,7 @@ export interface Media {
   mediaOptions?: SubwayMediaOption[]  // 지하철용 매체 옵션
   createdAt?: string  // 생성일
   updatedAt?: string  // 수정일
+  isBookmarked?: boolean  // 북마크 여부
 }
 
 export interface MediaType {

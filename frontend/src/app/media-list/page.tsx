@@ -3,6 +3,7 @@ import { MediaCategory } from '@/types/entities'
 import MediaListClient from './media-list-client'
 import { mediaBillboardAdApi } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import type { BillBoardListType } from '@/generated/swagger/@types/data-contracts'
+import { cookies } from 'next/headers'
 
 interface PageProps {
   searchParams: Promise<{
@@ -24,6 +25,9 @@ export default async function MediaListPage({ searchParams }: PageProps) {
   const dong = params.dong
   const searchQuery = params.q
 
+  const cookieStore = await cookies()
+  const token = cookieStore.get('access_token')?.value
+
   // 전광판 API 호출
   let billboardData: BillBoardListType[] = []
   let totalCount = 0
@@ -31,17 +35,22 @@ export default async function MediaListPage({ searchParams }: PageProps) {
 
   try {
     const response = await mediaBillboardAdApi.v1MediasBillboardList({
-      query: { page }
+      query: { page },
+      params: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
     })
 
     // 디버깅: API 응답 확인 (필요시 주석 해제)
-    // console.log('📊 Billboard API Response:', {
-    //   count: response.count,
-    //   resultsLength: response.results?.length,
-    //   next: response.next,
-    //   previous: response.previous,
-    //   firstItem: response.results?.[0]
-    // })
+    console.log('📊 Billboard API Response:', {
+      count: response.count,
+      resultsLength: response.results?.length,
+      next: response.next,
+      previous: response.previous,
+      firstItem: response.results?.[0],
+    })
 
     // HttpClient는 response.data를 자동으로 반환하므로 response.results로 접근
     billboardData = response.results || []
@@ -67,10 +76,11 @@ export default async function MediaListPage({ searchParams }: PageProps) {
     category: 'billboard' as const,
     imageUrl: extractImageUrl(item.image),
     price: item.min_price,
-    priceUnit: item.period_type === '월' ? 'month' as const : 'week' as const,
+    priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
     availability: 'available' as const,
     location: {
-      address: `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
+      address:
+        `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
       city: item.location.city || undefined,
       district: item.location.district || undefined,
       dong: item.location.town || undefined,
@@ -81,6 +91,7 @@ export default async function MediaListPage({ searchParams }: PageProps) {
       // TODO: API에서 사이즈 정보 제공 시 추가
     },
     exposureInfo: `최소 ${item.period_value}${item.period_type}`,
+    isBookmarked: item.is_bookmarked,
   }))
 
   const mediaData = {
