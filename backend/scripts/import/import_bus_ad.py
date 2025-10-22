@@ -16,8 +16,8 @@ from apps.medias.models import (
     BusPanel,
     BusStop,
     BusStopItem,
-    Option,
     MediaOption,
+    Option,
 )
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/bus_ad.csv")
