@@ -14,9 +14,9 @@ class Location(models.Model):
 
     location_id = models.BigAutoField(primary_key=True)
     location_code = models.CharField(max_length=255, help_text="지역 코드", unique=True)
-    city = models.CharField(max_length=10, blank=True, null=True, help_text="시/도")
-    district = models.CharField(max_length=10, blank=True, null=True, help_text="시/군/구")
-    town = models.CharField(max_length=10, blank=True, null=True, help_text="읍/면/동")
+    city = models.CharField(max_length=10, blank=True, null=True, help_text="시/도", db_index=True)
+    district = models.CharField(max_length=10, blank=True, null=True, help_text="시/군/구", db_index=True)
+    town = models.CharField(max_length=10, blank=True, null=True, help_text="읍/면/동", db_index=True)
     n = models.CharField(max_length=10, blank=True, null=True, help_text="리")
 
     class Meta:
@@ -38,7 +38,7 @@ class Media(TimeStampedModel):
     media_id = models.AutoField(primary_key=True)
     location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias", null=True)
     media_category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
-    name = models.CharField(max_length=255, help_text="광고(매체) 이름")
+    name = models.CharField(max_length=255, help_text="광고(매체) 이름", db_index=True)
     title = models.CharField(max_length=255, help_text="SEO 메타 타이틀")
     address = models.CharField(max_length=255, null=True, help_text="도로명 주소")
     description = models.TextField(help_text="매체 설명")
@@ -172,7 +172,7 @@ class BusShelter(TimeStampedModel):
 
     bus_shelter_id = models.AutoField(primary_key=True)
     bus_stop = models.ForeignKey(BusStop, related_name="shelters", on_delete=models.CASCADE)
-    code = models.IntegerField(help_text="쉘터 코드", unique=True)
+    code = models.CharField(max_length=20, help_text="쉘터 코드", unique=True)
 
     class Meta:
         db_table = "bus_shelter"
@@ -185,7 +185,7 @@ class BusPanel(TimeStampedModel):
 
     bus_panel_id = models.AutoField(primary_key=True)
     shelter = models.ForeignKey(BusShelter, related_name="panels", on_delete=models.CASCADE)
-    code = models.IntegerField(help_text="패널 코드", unique=True)
+    code = models.CharField(max_length=20, help_text="패널 코드", unique=True)
     unit_price = models.IntegerField(help_text="단가")
     production_price = models.IntegerField(help_text="제작비")
 
@@ -214,7 +214,7 @@ class Option(TimeStampedModel):
     option_id = models.AutoField(primary_key=True)
     transmission_second = models.IntegerField(help_text="송출 시간")
     transmission_per_day = models.IntegerField(help_text="일별 송출 횟수")
-    price = models.IntegerField(help_text="가격")
+    price = models.IntegerField(help_text="가격", db_index=True)
     panel = models.ForeignKey(
         BusPanel,
         on_delete=models.CASCADE,
