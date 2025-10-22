@@ -13,7 +13,6 @@ from apps.medias.models import BillboardAD, Location, MediaOption, Option
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/billboard.csv")
 
-
 def migrate_billboard():
     with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:  # BOM 제거용 utf-8-sig
         reader = csv.DictReader(f)
@@ -79,9 +78,16 @@ def migrate_billboard():
                         except Exception as e:
                             print(f"[WARN] option parsing 실패 row: {row}, error: {e}")
 
+
                 # period_value/type
                 period_value = int(row.get("PeriodValue", 1))
                 period_type = row.get("PeriodType", "월")
+
+                # 좌표 처리 (현재 데이터는 없을 수 도 있음)
+                # TODO: 데이터 업데이트 시 좌표값 확인하기
+                lat = row.get("x-coordinate", None)
+                lon = row.get("y-coordinate", None)
+
 
                 # BillboardAD 생성
                 media = BillboardAD.objects.create(
@@ -105,11 +111,14 @@ def migrate_billboard():
                     type=row.get("type"),
                     pixel_weight=pixel_weight,
                     pixel_height=pixel_height,
+                    lat=lat,
+                    lon=lon,
                 )
 
                 # 옵션 중계 테이블 생성
                 for opt in options_data:
-                    option_obj, _ = Option.objects.get_or_create(
+                    option_obj = Option.objects.create(
+                        panel=None,
                         transmission_second=opt["transmission_second"],
                         transmission_per_day=opt["transmission_per_day"],
                         price=opt["price"],

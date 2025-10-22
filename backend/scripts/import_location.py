@@ -2,6 +2,7 @@ import csv
 import os
 
 import django
+from django.db import transaction
 
 # --- Django 환경 설정 ---
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")  # 프로젝트 이름에 맞게 수정
@@ -14,7 +15,7 @@ def clean(value):
     """빈 문자열을 None으로 변환"""
     return value.strip() if value and value.strip() else None
 
-
+@transaction.atomic
 def import_locations():
     file_path = os.path.join(os.path.dirname(__file__), "../csvs/location.csv")
 
