@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.db.models.fields import CharField
 
 from apps.common.models import TimeStampedModel
 
@@ -139,11 +140,12 @@ class BusAd(Media):
 
     TYPE_CHOICES = [("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "다지털쉘터")]
     type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="쉘터 타입")
+    address_description = CharField(max_length=100, null=True, blank=True, help_text="주소에 대한 설명")
     device = models.IntegerField(help_text="쉘터 개수")
     surface = models.IntegerField(help_text="패널 개수")
     total_structure_count = models.IntegerField("총 구좌 수")
-    spec = models.CharField(max_length=20, help_text="규격")
-    resolution = models.CharField(max_length=30, help_text="해상도")
+    spec = models.CharField(max_length=50, help_text="규격")
+    resolution = models.CharField(max_length=50, help_text="해상도")
 
     class Meta:
         db_table = "bus_ad"
