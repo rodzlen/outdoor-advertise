@@ -63,9 +63,9 @@ def to_int(value, default=0):
     except Exception:
         return default
 
+
 def migrate_elevator_pkg():
     # TODO: 대표님 데이터 최신화 작업 완료된 후 진행 예정
     with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         reader.fieldnames = [name.strip() for name in reader.fieldnames]
-
