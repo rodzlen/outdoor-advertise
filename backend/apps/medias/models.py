@@ -1,7 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
-from django.db.models.fields import CharField
 
 from apps.common.models import TimeStampedModel
 
@@ -50,7 +49,7 @@ class Media(TimeStampedModel):
     image_alt = models.CharField(max_length=255, blank=True, null=True, help_text="이미지 설명")
     start_at = models.TimeField(help_text="가동 시작 시간")
     end_at = models.TimeField(help_text="가동 종료 시간")
-    lat = models.DecimalField(max_digits=9, decimal_places=6, blank=True, null=True, help_text="위도")
+    lat = models.DecimalField(max_digits=8, decimal_places=6, blank=True, null=True, help_text="위도")
     lon = models.DecimalField(max_digits=9, decimal_places=6, blank=True, null=True, help_text="경도")
     period_value = models.IntegerField(help_text="최소 계약 단위 값")
     period_type = models.CharField(max_length=10, choices=PERIOD_TYPE_CHOICES, help_text="계약 단위 타입")
@@ -140,7 +139,7 @@ class BusAd(Media):
 
     TYPE_CHOICES = [("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "다지털쉘터")]
     type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="쉘터 타입")
-    address_description = CharField(max_length=100, null=True, blank=True, help_text="주소에 대한 설명")
+    address_description = models.CharField(max_length=100, null=True, blank=True, help_text="주소에 대한 설명")
     device = models.IntegerField(help_text="쉘터 개수")
     surface = models.IntegerField(help_text="패널 개수")
     total_structure_count = models.IntegerField("총 구좌 수")
@@ -161,7 +160,7 @@ class BusStop(TimeStampedModel):
     name = models.CharField(max_length=50, help_text="정류장 명")
     type = models.CharField(max_length=20, help_text="버스 정류장 타입", null=True)
     lon = models.DecimalField(max_digits=9, decimal_places=6, help_text="경도", null=True)
-    lat = models.DecimalField(max_digits=9, decimal_places=6, help_text="위도", null=True)
+    lat = models.DecimalField(max_digits=8, decimal_places=6, help_text="위도", null=True)
 
     class Meta:
         db_table = "bus_stop"
@@ -169,7 +168,7 @@ class BusStop(TimeStampedModel):
 
 class BusShelter(TimeStampedModel):
     """
-    버스 쉝터 테이블
+    버스 쉘터 테이블
     """
 
     bus_shelter_id = models.AutoField(primary_key=True)
@@ -182,7 +181,7 @@ class BusShelter(TimeStampedModel):
 
 class BusPanel(TimeStampedModel):
     """
-    버스 쉝터 패널
+    버스 쉘터 패널
     """
 
     bus_panel_id = models.AutoField(primary_key=True)

@@ -25,7 +25,7 @@ run_script() {
     echo "🚀 Starting import: $SCRIPT_PATH"
 
     # Python 인터프리터를 사용하여 스크립트 실행
-    python "$SCRIPT_PATH"
+    uv run python "$SCRIPT_PATH"
 
     if [ $? -eq 0 ]; then
         echo "✅ Success: $SCRIPT_PATH finished."
