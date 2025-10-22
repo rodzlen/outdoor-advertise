@@ -8,6 +8,8 @@ import type { MediaCategory, Location, Media } from '@/types/entities'
 import { MediaListMap } from './_source/components/MediaListMap'
 import { MediaCard } from '@/components/MediaCard'
 import { useBookmarks } from '@/hooks/use-bookmarks'
+import { useAuth } from '@/hooks/use-auth'
+import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
 
 interface MediaListResponse {
   data: Media[]
@@ -41,6 +43,8 @@ export default function MediaListClient({
 }: MediaListClientProps) {
   const router = useRouter()
   const { isBookmarked, toggleBookmark } = useBookmarks()
+  const { isAuthenticated } = useAuth()
+  const { openLoginModal } = useAuthModal()
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
   const [searchInput, setSearchInput] = useState(searchQuery)
@@ -314,6 +318,10 @@ export default function MediaListClient({
                     <button
                       onClick={(e) => {
                         e.stopPropagation()
+                        if (!isAuthenticated) {
+                          openLoginModal()
+                          return
+                        }
                         toggleBookmark(item)
                       }}
                       className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 z-10"
