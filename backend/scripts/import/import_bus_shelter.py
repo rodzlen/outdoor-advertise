@@ -10,7 +10,7 @@ django.setup()
 
 from apps.medias.models import BusShelter, BusStop  # 실제 모델 경로에 맞게 수정
 
-CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/bus_shelter.csv")
+CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/bus_shelter.csv")
 
 
 def migrate_bus_shelter():

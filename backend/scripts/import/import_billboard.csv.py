@@ -11,7 +11,7 @@ django.setup()
 
 from apps.medias.models import BillboardAD, Location, MediaOption, Option
 
-CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/billboard.csv")
+CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/billboard.csv")
 
 
 def migrate_billboard():

@@ -12,7 +12,7 @@ django.setup()
 
 from apps.medias.models import ElevatorAD, Location, MediaOption, Option
 
-CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/elevator_pkg.csv")
+CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/elevator_pkg.csv")
 
 
 def parse_time(time_str):

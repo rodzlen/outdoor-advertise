@@ -10,7 +10,7 @@ django.setup()
 
 from apps.medias.models import BusPanel, BusShelter
 
-CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/bus_panel.csv")
+CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/bus_panel.csv")
 
 
 def migrate_bus_panel():

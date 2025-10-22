@@ -20,7 +20,7 @@ from apps.medias.models import (
     MediaOption,
 )
 
-CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/bus_ad.csv")
+CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/bus_ad.csv")
 
 
 def parse_time_str_part(s: str):
