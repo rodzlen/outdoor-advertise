@@ -102,6 +102,11 @@ def migrate_elevator():
                 # period
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
+                # 좌표
+                # TODO: 데이터 업데이트에 따라 None 제거
+                lat = row.get("x-coordinate", None)
+                lon = row.get("y-coordinate", None)
+
                 # ElevatorAD 생성
                 try:
                     media = ElevatorAD.objects.create(
@@ -133,6 +138,8 @@ def migrate_elevator():
                         region_desc=None,
                         total_monitor=None,
                         is_package=False,
+                        lat=lat,
+                        lon=lon,
                     )
                 except Exception as e:
                     print(f"[ERROR] ElevatorAD 생성 실패 row: {row}, error: {e}")
