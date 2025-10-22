@@ -1,49 +1,38 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { bookmarkService } from '@/lib/services/bookmark-service'
+import { useState, useCallback } from 'react'
 import type { Media } from '@/types/entities'
+import { useV1MediasBookmarkCreateMutation } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
 
 export function useBookmarks() {
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set())
-  const [isLoading, setIsLoading] = useState(true)
-
-  // Load bookmarks on mount
-  useEffect(() => {
-    const loadBookmarks = () => {
-      const bookmarks = bookmarkService.getAllBookmarks()
-      setBookmarkedIds(new Set(bookmarks.map(b => b.id)))
-      setIsLoading(false)
-    }
-
-    loadBookmarks()
-
-    // Listen for storage changes (for multi-tab sync)
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'adrover_bookmarked_media') {
-        loadBookmarks()
+  
+  const bookmarkMutation = useV1MediasBookmarkCreateMutation({
+    options: {
+      onSuccess: (data, variables) => {
+        const mediaId = variables.mediaId.toString()
+        setBookmarkedIds(prev => {
+          const newSet = new Set(prev)
+          if (data.is_bookmarked) {
+            newSet.add(mediaId)
+          } else {
+            newSet.delete(mediaId)
+          }
+          return newSet
+        })
+      },
+      onError: (error) => {
+        console.error('북마크 처리 중 오류가 발생했습니다:', error)
       }
     }
-
-    window.addEventListener('storage', handleStorageChange)
-    return () => window.removeEventListener('storage', handleStorageChange)
-  }, [])
+  })
 
   const toggleBookmark = useCallback((media: Media) => {
-    const isNowBookmarked = bookmarkService.toggleBookmark(media)
-
-    setBookmarkedIds(prev => {
-      const newSet = new Set(prev)
-      if (isNowBookmarked) {
-        newSet.add(media.id)
-      } else {
-        newSet.delete(media.id)
-      }
-      return newSet
+    bookmarkMutation.mutate({
+      mediaId: Number(media.id),
+      params: {}
     })
-
-    return isNowBookmarked
-  }, [])
+  }, [bookmarkMutation])
 
   const isBookmarked = useCallback((mediaId: string) => {
     return bookmarkedIds.has(mediaId)
@@ -53,7 +42,7 @@ export function useBookmarks() {
     isBookmarked,
     toggleBookmark,
     bookmarkedIds,
-    isLoading,
+    isLoading: false,
     bookmarkCount: bookmarkedIds.size
   }
 }
