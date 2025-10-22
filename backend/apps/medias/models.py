@@ -187,7 +187,7 @@ class BusPanel(TimeStampedModel):
     shelter = models.ForeignKey(BusShelter, related_name="panels", on_delete=models.CASCADE)
     code = models.CharField(max_length=20, help_text="패널 코드", unique=True)
     unit_price = models.IntegerField(help_text="단가")
-    production_price = models.IntegerField(blank=True,null=True,help_text="제작비")
+    production_price = models.IntegerField(blank=True, null=True, help_text="제작비")
 
     class Meta:
         db_table = "bus_panel"
