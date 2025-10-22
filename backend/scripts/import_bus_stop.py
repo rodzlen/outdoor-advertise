@@ -11,7 +11,7 @@ django.setup()
 
 from apps.medias.models import BusStop
 
-CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/bus_station.csv")
+CSV_PATH = os.path.join(os.path.dirname(__file__), "../csvs/bus_stop.csv")
 
 
 def clean_float(value):
