@@ -156,6 +156,7 @@ class BusStop(TimeStampedModel):
 
     bus_stop_id = models.AutoField(primary_key=True)
     code = models.IntegerField(help_text="버스 정류장 고유 코드", unique=True)
+    location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="location",null=True, help_text="지역 정보")
     name = models.CharField(max_length=50, help_text="정류장 명")
     type = models.CharField(max_length=20, help_text="버스 정류장 타입", null=True)
     lon = models.DecimalField(max_digits=9, decimal_places=6, help_text="경도", null=True)
