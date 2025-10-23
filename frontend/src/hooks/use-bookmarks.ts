@@ -24,6 +24,9 @@ export function useBookmarks() {
         await queryClient.cancelQueries({ 
           queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST() 
         })
+        await queryClient.cancelQueries({ 
+          queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_RETRIEVE() 
+        })
         
         // 2. 모든 페이지의 캐시 데이터를 찾아서 업데이트
         const queryCache = queryClient.getQueryCache()
@@ -65,7 +68,32 @@ export function useBookmarks() {
           }
         })
         
-        console.log('⚡ 낙관적 업데이트 완료', { mediaId, updatedPages: previousDataList.length })
+        // 4. 상세 페이지 캐시도 업데이트
+        const detailQueries = queryCache.findAll({
+          queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_RETRIEVE()
+        })
+        
+        detailQueries.forEach((query) => {
+          const queryKey = query.queryKey
+          const data = queryClient.getQueryData(queryKey) as any
+          
+          if (data && data.billboardad?.media_id === mediaId) {
+            queryClient.setQueryData(queryKey, (oldData: any) => {
+              if (!oldData) return oldData
+              
+              return {
+                ...oldData,
+                is_bookmarked: !oldData.is_bookmarked
+              }
+            })
+          }
+        })
+        
+        console.log('⚡ 낙관적 업데이트 완료', { 
+          mediaId, 
+          updatedListPages: previousDataList.length,
+          updatedDetailPages: detailQueries.length 
+        })
         return { previousDataList } as BookmarkContext
       },
       
