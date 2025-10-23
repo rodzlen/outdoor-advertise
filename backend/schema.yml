@@ -1579,6 +1579,7 @@ components:
         is_bookmarked:
           type: boolean
           readOnly: true
+          default: false
         is_package:
           type: boolean
           readOnly: true
@@ -1654,6 +1655,7 @@ components:
         is_bookmarked:
           type: boolean
           readOnly: true
+          default: false
         is_package:
           type: boolean
           description: 패키지 상품 여부
