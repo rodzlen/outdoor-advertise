@@ -1,7 +1,7 @@
-from drf_spectacular.utils import extend_schema_field, PolymorphicProxySerializer
+from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
 from rest_framework import serializers
 
-from apps.medias.models import ElevatorAD, Media, ElevatorPKGItem, ElevatorPKG
+from apps.medias.models import ElevatorAD, ElevatorPKG, ElevatorPKGItem, Media
 from apps.medias.serializers.common_serializer import (
     LocationSerializer,
     OptionDetailSerializer,
@@ -25,7 +25,17 @@ class ElevatorListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Media
-        fields = ["media_id", "name", "min_price", "image", "location", "period_value", "period_type", "is_bookmarked","is_package"]
+        fields = [
+            "media_id",
+            "name",
+            "min_price",
+            "image",
+            "location",
+            "period_value",
+            "period_type",
+            "is_bookmarked",
+            "is_package",
+        ]
 
     def get_image(self, obj: Media) -> str | None:
         """
@@ -68,7 +78,7 @@ class ElevatorADSerializer(serializers.ModelSerializer):
             "resolution_width",
             "resolution_height",
             "lat",
-            "lon"
+            "lon",
         ]
 
 
@@ -77,26 +87,29 @@ class UnitAdInPackageSerializer(serializers.ModelSerializer):
     패키지에 속한 단일 광고(ElevatorAD)의 좌표 serializer
     """
 
-    lat = serializers.FloatField(source='media.lat', read_only=True)
-    lon = serializers.FloatField(source='media.lon', read_only=True)
+    lat = serializers.FloatField(source="media.lat", read_only=True)
+    lon = serializers.FloatField(source="media.lon", read_only=True)
 
     # Media의 name을 가져오기 위해 source를 사용하여 부모 Media 객체로 접근합니다.
-    name = serializers.CharField(source='media.name', read_only=True)
+    name = serializers.CharField(source="media.name", read_only=True)
 
     class Meta:
         model = ElevatorAD
-        fields = ('media_id', 'name', 'lat', 'lon')
+        fields = ("media_id", "name", "lat", "lon")
+
 
 class ElevatorPKGItemSerializer(serializers.ModelSerializer):
     """
     ElevatorPKGItem 중계 serializer
     """
+
     # UnitAdInPackageSerializer를 사용하여 종속된 단일 광고 객체를 직렬화
     elevator_ad = UnitAdInPackageSerializer(read_only=True)
 
     class Meta:
         model = ElevatorPKGItem
-        fields = ('elevator_ad',)
+        fields = ("elevator_ad",)
+
 
 class ElevatorPKGSerializer(serializers.ModelSerializer):
     """
@@ -105,7 +118,7 @@ class ElevatorPKGSerializer(serializers.ModelSerializer):
 
     # 역참조 필드: ElevatorPKGItem_set (패키지에 연결된 단일 상품 목록)
     # 쿼리셋에서 prefetch_related로 가져온 데이터를 사용합니다.
-    linked_unit_ads = ElevatorPKGItemSerializer(source='elevatorpkgitem_set', many=True, read_only=True)
+    linked_unit_ads = ElevatorPKGItemSerializer(source="elevatorpkgitem_set", many=True, read_only=True)
 
     class Meta:
         model = ElevatorPKG
@@ -137,16 +150,7 @@ class ElevatorDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Media
-        fields = [
-            "media_id",
-            "name",
-            "title",
-            "is_bookmarked",
-            "is_package",
-            "location",
-            "detail_data",
-            "option"
-        ]
+        fields = ["media_id", "name", "title", "is_bookmarked", "is_package", "location", "detail_data", "option"]
 
     # ... get_option 메서드는 기존 로직 유지 (생략)
     @extend_schema_field(OptionDetailSerializer(many=True))
@@ -157,9 +161,9 @@ class ElevatorDetailSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(
         PolymorphicProxySerializer(
-            component_name='ElevatorDetailData',
+            component_name="ElevatorDetailData",
             serializers=[ElevatorADSerializer, ElevatorPKGSerializer],
-            resource_type_field_name='is_package'
+            resource_type_field_name="is_package",
         )
     )
     def get_detail_data(self, obj: Media) -> dict:
@@ -168,15 +172,15 @@ class ElevatorDetailSerializer(serializers.ModelSerializer):
         """
 
         # 1. 패키지 여부 확인 (Media 모델의 is_package 필드 사용)
-        if getattr(obj, 'is_package', False):
+        if getattr(obj, "is_package", False):
             # 2. 패키지 광고 데이터 (ElevatorPKG)
-            pkg_instance = getattr(obj, 'elevatorpkg', None)  # 쿼리셋에서 select_related('elevatorpkg')
+            pkg_instance = getattr(obj, "elevatorpkg", None)  # 쿼리셋에서 select_related('elevatorpkg')
             if pkg_instance:
                 # ElevatorPKSerializer를 사용하여 데이터를 직렬화
                 return ElevatorPKGSerializer(pkg_instance, context=self.context).data
         else:
             # 3. 단일 광고 데이터 (ElevatorAD)
-            ad_instance = getattr(obj, 'elevatorad', None)  # 쿼리셋에서 select_related('elevatorad')
+            ad_instance = getattr(obj, "elevatorad", None)  # 쿼리셋에서 select_related('elevatorad')
             if ad_instance:
                 # ElevatorADSerializer를 사용하여 데이터를 직렬화
                 return ElevatorADSerializer(ad_instance, context=self.context).data

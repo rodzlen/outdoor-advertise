@@ -50,7 +50,7 @@ class BillboardListView(generics.ListAPIView):
 class BillboardDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     serializer_class = BillBoardDetailSerializer
-    lookup_field = 'media_id'
+    lookup_field = "media_id"
 
     def get_queryset(self):
         user = self.request.user

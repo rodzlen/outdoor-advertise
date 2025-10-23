@@ -5,7 +5,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
-from apps.medias.models import Bookmark, Media, MediaOption, ElevatorPKGItem
+from apps.medias.models import Bookmark, ElevatorPKGItem, Media, MediaOption
 from apps.medias.serializers.elevator_serializer import (
     ElevatorDetailSerializer,
     ElevatorListSerializer,
@@ -25,9 +25,9 @@ class ElevatorListView(generics.ListAPIView):
         user = self.request.user
 
         base_qs = (
-            Media.objects.filter(Q(elevatorad__isnull=False)|Q(elevatorpkg__isnull=False))
+            Media.objects.filter(Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False))
             .annotate(min_price=Min("options__option__price"))
-            .select_related("elevatorad","elevatorpkg", "location")
+            .select_related("elevatorad", "elevatorpkg", "location")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",  # 북마크 Prefetch
@@ -43,13 +43,13 @@ class ElevatorListView(generics.ListAPIView):
     tags=["[Media] ElevatorAd"],
     summary="엘레베이터 광고 상세",
     description=(
-            "엘레베이터 광고 상세 항목을 조회합니다.\n"
-            "is_package 필드에 따라 detail_data 내부 response가 달라집니다.\n\n"
-            "**1. is_package: false (단일 아이템)**\n"
-            " - 필드: complex_name, building_type, occupancy_year, households, ev_internal_monitor, waiting_area_monitor, total_structure, unit_price, spec, resolution_width, resolution_height,lat,lon, brand\n\n"
-            "**2. is_package: true (패키지 아이템)**\n"
-            " - 필드: region_description, spec, resolution_width, resolution_height, brand, linked_unit_ads\n"
-            " - *linked_unit_ads*: 연결된 단일 아이템(complex_name, lat, lon 포함) 배열"
+        "엘레베이터 광고 상세 항목을 조회합니다.\n"
+        "is_package 필드에 따라 detail_data 내부 response가 달라집니다.\n\n"
+        "**1. is_package: false (단일 아이템)**\n"
+        " - 필드: complex_name, building_type, occupancy_year, households, ev_internal_monitor, waiting_area_monitor, total_structure, unit_price, spec, resolution_width, resolution_height,lat,lon, brand\n\n"
+        "**2. is_package: true (패키지 아이템)**\n"
+        " - 필드: region_description, spec, resolution_width, resolution_height, brand, linked_unit_ads\n"
+        " - *linked_unit_ads*: 연결된 단일 아이템(complex_name, lat, lon 포함) 배열"
     ),
     responses={200: ElevatorDetailSerializer},
 )
@@ -63,12 +63,15 @@ class ElevatorDetailView(generics.RetrieveAPIView):
         media_id = self.kwargs.get(self.lookup_field)
 
         base_qs = (
-            Media.objects.filter(Q(elevatorad=media_id, elevatorad__isnull=False)|Q(elevatorpkg=media_id,elevatorpkg__isnull=False))
-            .select_related("elevatorad","elevatorpkg","location")
+            Media.objects.filter(
+                Q(elevatorad=media_id, elevatorad__isnull=False) | Q(elevatorpkg=media_id, elevatorpkg__isnull=False)
+            )
+            .select_related("elevatorad", "elevatorpkg", "location")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
-                Prefetch("elevatorpkg__elevatorpkgitem_set",
-                         queryset=ElevatorPKGItem.objects.select_related("elevator_ad")),
+                Prefetch(
+                    "elevatorpkg__elevatorpkgitem_set", queryset=ElevatorPKGItem.objects.select_related("elevator_ad")
+                ),
                 "media_bookmarks",
             )
         )

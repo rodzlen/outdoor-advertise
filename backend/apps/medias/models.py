@@ -55,7 +55,6 @@ class Media(TimeStampedModel):
     period_type = models.CharField(max_length=10, choices=PERIOD_TYPE_CHOICES, help_text="계약 단위 타입")
     is_package = models.BooleanField(default=False, help_text="패키지 상품 여부")
 
-
     class Meta:
         db_table = "medias"
         ordering = ["-created_at"]
@@ -105,7 +104,6 @@ class ElevatorAD(Media):
     spec = models.IntegerField(help_text="규격(인치)")
     resolution_width = models.IntegerField(help_text="해상도 가로")
     resolution_height = models.IntegerField(help_text="해상도 세로")
-
 
     class Meta:
         db_table = "elevator_ad"
