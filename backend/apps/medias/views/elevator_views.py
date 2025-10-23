@@ -70,7 +70,7 @@ class ElevatorDetailView(generics.RetrieveAPIView):
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 Prefetch(
-                    "elevatorpkg__elevatorpkgitem_set", queryset=ElevatorPKGItem.objects.select_related("elevator_ad")
+                    "elevatorpkg__elevatorpkgitem_set", queryset=ElevatorPKGItem.objects.select_related("elevator_ad__media")
                 ),
                 "media_bookmarks",
             )
