@@ -1,59 +1,106 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { bookmarkService } from '@/lib/services/bookmark-service'
+import { useCallback } from 'react'
 import type { Media } from '@/types/entities'
+import { useV1MediasBookmarkCreateMutation } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
+import { useQueryClient } from '@tanstack/react-query'
+import { QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
+import type { PaginatedBillBoardListListType } from '@/generated/swagger/@types/data-contracts'
+
+interface BookmarkContext {
+  previousDataList: Array<{ queryKey: any, data: PaginatedBillBoardListListType }>
+}
 
 export function useBookmarks() {
-  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set())
-  const [isLoading, setIsLoading] = useState(true)
-
-  // Load bookmarks on mount
-  useEffect(() => {
-    const loadBookmarks = () => {
-      const bookmarks = bookmarkService.getAllBookmarks()
-      setBookmarkedIds(new Set(bookmarks.map(b => b.id)))
-      setIsLoading(false)
-    }
-
-    loadBookmarks()
-
-    // Listen for storage changes (for multi-tab sync)
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'adrover_bookmarked_media') {
-        loadBookmarks()
+  const queryClient = useQueryClient()
+  
+  const bookmarkMutation = useV1MediasBookmarkCreateMutation({
+    options: {
+      // 🚀 Optimistic Update: 클릭 즉시 UI 반영
+      onMutate: async (variables) => {
+        const mediaId = variables.mediaId
+        
+        // 1. 현재 진행 중인 쿼리 취소 (race condition 방지)
+        await queryClient.cancelQueries({ 
+          queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST() 
+        })
+        
+        // 2. 모든 페이지의 캐시 데이터를 찾아서 업데이트
+        const queryCache = queryClient.getQueryCache()
+        const queries = queryCache.findAll({
+          queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST()
+        })
+        
+        const previousDataList: Array<{ queryKey: any, data: PaginatedBillBoardListListType }> = []
+        
+        // 3. 모든 페이지에서 해당 미디어 아이템 찾아서 업데이트
+        queries.forEach((query) => {
+          const queryKey = query.queryKey
+          const data = queryClient.getQueryData<PaginatedBillBoardListListType>(queryKey)
+          
+          if (data) {
+            // 백업 저장
+            previousDataList.push({ queryKey, data })
+            
+            // 해당 미디어가 있는지 확인하고 업데이트
+            const hasMedia = data.results.some(item => item.media_id === mediaId)
+            if (hasMedia) {
+              queryClient.setQueryData<PaginatedBillBoardListListType>(queryKey, (oldData) => {
+                if (!oldData) return oldData
+                
+                return {
+                  ...oldData,
+                  results: oldData.results.map((item) => {
+                    if (item.media_id === mediaId) {
+                      return {
+                        ...item,
+                        is_bookmarked: !item.is_bookmarked
+                      }
+                    }
+                    return item
+                  })
+                }
+              })
+            }
+          }
+        })
+        
+        console.log('⚡ 낙관적 업데이트 완료', { mediaId, updatedPages: previousDataList.length })
+        return { previousDataList } as BookmarkContext
+      },
+      
+      onSuccess: (data, variables) => {
+        console.log('✅ 북마크 API 성공', {
+          mediaId: variables.mediaId,
+          isBookmarked: data.is_bookmarked
+        })
+        // 캐시 무효화 제거 - 이미 낙관적으로 업데이트됨
+      },
+      
+      onError: (error, variables, onMutateResult) => {
+        console.error('❌ 북마크 처리 실패 - 롤백 중...', error)
+        
+        // 4. 실패 시 모든 페이지 이전 상태로 롤백
+        const context = onMutateResult as BookmarkContext | undefined
+        if (context?.previousDataList) {
+          context.previousDataList.forEach(({ queryKey, data }) => {
+            queryClient.setQueryData(queryKey, data)
+          })
+          console.log('🔄 롤백 완료', { restoredPages: context.previousDataList.length })
+        }
       }
     }
-
-    window.addEventListener('storage', handleStorageChange)
-    return () => window.removeEventListener('storage', handleStorageChange)
-  }, [])
+  })
 
   const toggleBookmark = useCallback((media: Media) => {
-    const isNowBookmarked = bookmarkService.toggleBookmark(media)
-
-    setBookmarkedIds(prev => {
-      const newSet = new Set(prev)
-      if (isNowBookmarked) {
-        newSet.add(media.id)
-      } else {
-        newSet.delete(media.id)
-      }
-      return newSet
+    bookmarkMutation.mutate({
+      mediaId: Number(media.id),
+      params: {}
     })
-
-    return isNowBookmarked
-  }, [])
-
-  const isBookmarked = useCallback((mediaId: string) => {
-    return bookmarkedIds.has(mediaId)
-  }, [bookmarkedIds])
+  }, [bookmarkMutation])
 
   return {
-    isBookmarked,
     toggleBookmark,
-    bookmarkedIds,
-    isLoading,
-    bookmarkCount: bookmarkedIds.size
+    isLoading: bookmarkMutation.isPending
   }
 }

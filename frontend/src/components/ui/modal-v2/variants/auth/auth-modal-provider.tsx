@@ -1,9 +1,11 @@
 'use client'
 
 import React from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { LoginModal } from './login-modal'
 import { SignupModal } from './signup-modal'
 import { useModalStore } from '../../store/modal-store'
+import { QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 
 /**
  * AuthModalProvider - 전역 인증 모달 관리 컴포넌트
@@ -16,7 +18,17 @@ import { useModalStore } from '../../store/modal-store'
  * <AuthModalProvider />
  */
 export function AuthModalProvider() {
+  const queryClient = useQueryClient()
   const { globalModals, closeAuthModals, switchAuthModal } = useModalStore()
+
+  const handleAuthSuccess = () => {
+    // 🚀 로그인 성공 후 미디어리스트 캐시 무효화 (북마크 상태 업데이트)
+    queryClient.invalidateQueries({ 
+      queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST() 
+    })
+    
+    console.log('✅ 로그인 성공! 미디어리스트 캐시 무효화 완료')
+  }
 
   return (
     <>
@@ -24,11 +36,13 @@ export function AuthModalProvider() {
         isOpen={globalModals.login}
         onClose={closeAuthModals}
         onSwitchToSignup={switchAuthModal}
+        onSuccess={handleAuthSuccess}
       />
       <SignupModal
         isOpen={globalModals.signup}
         onClose={closeAuthModals}
         onSwitchToLogin={switchAuthModal}
+        onSuccess={handleAuthSuccess}
       />
     </>
   )
