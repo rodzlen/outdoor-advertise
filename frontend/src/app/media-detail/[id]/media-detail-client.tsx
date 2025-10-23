@@ -44,7 +44,7 @@ interface SubwayMediaOption {
 
 export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   // ⚠️ 모든 Hook은 조건문 이전에 선언해야 함
-  const { isBookmarked, toggleBookmark } = useBookmarks()
+  const { toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
 
   // API 데이터 가져오기 및 변환
@@ -60,6 +60,13 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   // State 선언 (모든 Hook을 먼저 선언)
   const [duration, setDuration] = useState(1)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
+
+  // 이미지 갤러리 관리 - displayImages 길이를 직접 계산해서 Hook 안정성 확보
+  const imageCount = media?.images && media.images.length > 0
+    ? media.images.filter(validateImageUrl).length
+    : (media?.imageUrl && validateImageUrl(media.imageUrl) ? 1 : 0)
+  
+  const { currentImageIndex, handlePrevious, handleNext } = useImageGallery(imageCount)
 
   // 로딩 상태
   if (isLoading) {
@@ -115,8 +122,6 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   // 매체 타입에 따른 옵션 선택
   const isSubway = false // 전광판은 항상 false
 
-  // 이미지 갤러리 관리
-  const { currentImageIndex, handlePrevious, handleNext } = useImageGallery(displayImages.length)
 
   // 총 가격 계산 - 지하철은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
   const totalPrice = isSubway
@@ -214,7 +219,7 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
           <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12 mb-10">
             <MediaInfo
               media={media}
-              isBookmarked={isBookmarked(media.id)}
+              isBookmarked={media.isBookmarked || false}
               onToggleBookmark={() => media && toggleBookmark(media)}
               onShare={handleShare}
               onShowDetail={() => openModal('detail')}
