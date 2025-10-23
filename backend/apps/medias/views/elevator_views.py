@@ -1,4 +1,4 @@
-from django.db.models import Exists, OuterRef, Prefetch
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
@@ -24,9 +24,9 @@ class ElevatorListView(generics.ListAPIView):
         user = self.request.user
 
         base_qs = (
-            Media.objects.filter(elevatorad__isnull=False)
+            Media.objects.filter(Q(elevatorad__isnull=False)|Q(elevatorpkg__isnull=False))
             .annotate(min_price=Min("options__option__price"))
-            .select_related("elevatorad", "location")
+            .select_related("elevatorad","elevatorpkg", "location")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",  # 북마크 Prefetch
