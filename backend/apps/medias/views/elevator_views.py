@@ -64,7 +64,7 @@ class ElevatorDetailView(generics.RetrieveAPIView):
 
         base_qs = (
             Media.objects.filter(
-                Q(elevatorad=media_id, elevatorad__isnull=False) | Q(elevatorpkg=media_id, elevatorpkg__isnull=False)
+                Q(pk=media_id) & (Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False))
             )
             .select_related("elevatorad", "elevatorpkg", "location")
             .prefetch_related(

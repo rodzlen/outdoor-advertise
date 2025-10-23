@@ -82,9 +82,9 @@ class UnitAdInPackageSerializer(serializers.ModelSerializer):
     패키지에 속한 단일 광고(ElevatorAD)의 좌표 serializer
     """
 
-    lat = serializers.FloatField(source="media.lat", read_only=True)
-    lon = serializers.FloatField(source="media.lon", read_only=True)
-    name = serializers.CharField(source="media.name", read_only=True)
+    lat = serializers.FloatField(read_only=True)
+    lon = serializers.FloatField(read_only=True)
+    name = serializers.CharField(read_only=True)
 
     class Meta:
         model = ElevatorAD
