@@ -107,6 +107,7 @@ class ElevatorPKGSerializer(serializers.ModelSerializer):
     """
     엘리베이터 패키지 광고 상세 Serializer (단일 광고 목록 포함)
     """
+
     linked_unit_ads = ElevatorPKGItemSerializer(source="elevatorpkgitem_set", many=True, read_only=True)
 
     class Meta:
@@ -125,7 +126,7 @@ class ElevatorPKGSerializer(serializers.ModelSerializer):
 class ElevatorDetailSerializer(serializers.ModelSerializer):
     # 쿼리셋에서 이미 어노테이션된 필드
     is_package = serializers.BooleanField(read_only=True)
-    is_bookmarked = serializers.BooleanField(default=False,read_only=True)
+    is_bookmarked = serializers.BooleanField(default=False, read_only=True)
     detail_data = serializers.SerializerMethodField()
     option = serializers.SerializerMethodField()
     location = LocationSerializer(read_only=True)
