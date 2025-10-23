@@ -63,6 +63,7 @@ export function useMediaData(mediaId: string): UseMediaDataResult {
       priceUnit: 'month' as const,
     })),
     mediaOptions: undefined, // 전광판은 지하철 옵션이 없음
+    isBookmarked: apiData.is_bookmarked, // API에서 받은 북마크 상태
   }
 
   return {
