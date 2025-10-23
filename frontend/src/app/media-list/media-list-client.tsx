@@ -10,7 +10,7 @@ import { MediaCard } from '@/components/MediaCard'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
 import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
-import { useV1MediasBillboardListQuery } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
+import { useMediaList } from '@/hooks/use-media-list'
 
 interface MediaListClientProps {
   searchParams: {
@@ -45,16 +45,16 @@ export default function MediaListClient({
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
   const [searchInput, setSearchInput] = useState(searchQuery)
   
-  // 🚀 React Query로 데이터 가져오기 (서버에서 prefetch된 데이터 사용)
+  // 🚀 통합 미디어 훅으로 타입별 데이터 가져오기
   const { 
-    data: response, 
+    data: transformedData, 
+    mapData: mediaListData,
     isLoading, 
     error, 
-    refetch 
-  } = useV1MediasBillboardListQuery({
-    variables: {
-      query: { page: currentPage }
-    }
+    refetch,
+    pagination
+  } = useMediaList(mediaType, {
+    query: { page: currentPage }
   })
 
   const getMediaTitle = () => {
@@ -75,51 +75,6 @@ export default function MediaListClient({
   ]
 
   const [showMap, setShowMap] = useState(false)
-
-
-  // 🔄 데이터 변환
-  const billboardData = response?.results || []
-  
-  // 이미지 URL 추출 함수
-  const extractImageUrl = (imageString: string | null): string | undefined => {
-    if (!imageString) return undefined
-    const urlMatch = imageString.match(/https?:\/\/[^\s)]+/)
-    return urlMatch ? urlMatch[0] : undefined
-  }
-
-  // API 응답을 UI 형식으로 변환
-  const transformedData = billboardData.map((item) => ({
-    id: String(item.media_id),
-    name: item.name,
-    category: 'billboard' as const,
-    imageUrl: extractImageUrl(item.image),
-    price: item.min_price,
-    priceUnit: item.period_type === '월' ? 'month' as const : 'week' as const,
-    availability: 'available' as const,
-    location: {
-      address: `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
-      city: item.location.city || undefined,
-      district: item.location.district || undefined,
-      dong: item.location.town || undefined,
-      lat: 0,
-      lng: 0,
-    },
-    specifications: {},
-    exposureInfo: `최소 ${item.period_value}${item.period_type}`,
-    isBookmarked: item.is_bookmarked,
-  }))
-
-  // 미디어 데이터를 MediaListMap 형식으로 변환
-  const mediaListData = transformedData.map(media => ({
-    media_id: Number(media.id),
-    name: media.name,
-    latitude: media.location.lat,
-    longitude: media.location.lng,
-    media_types: [{ name: media.category }],
-    daily_impressions: media.exposureInfo ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100 : undefined,
-    price: media.price,
-    images: media.imageUrl ? [{ image_url: media.imageUrl }] : []
-  }))
 
   const handleMediaSelect = (mediaId: number) => {
     window.open(`/media-detail/${mediaId}`, '_blank')
@@ -332,7 +287,7 @@ export default function MediaListClient({
         {!showMap && (
           <div className="mb-6">
             <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">{getMediaTitle()} 광고</h2>
-            <p className="mt-2 text-sm text-gray-600">총 {response?.count || 0}개의 매체</p>
+            <p className="mt-2 text-sm text-gray-600">총 {pagination.totalCount || 0}개의 매체</p>
           </div>
         )}
 
@@ -405,7 +360,7 @@ export default function MediaListClient({
         </div>
 
         {/* Pagination */}
-        {!showMap && response && Math.ceil((response.count || 0) / 20) >= 1 && (
+        {!showMap && pagination.totalCount > 0 && Math.ceil(pagination.totalCount / 10) >= 1 && (
           <div className="flex items-center justify-center gap-2 pb-20">
             <button
               className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 cursor-pointer"
@@ -416,8 +371,8 @@ export default function MediaListClient({
             </button>
 
             {/* Page Numbers */}
-            {Array.from({ length: Math.min(5, Math.ceil((response.count || 0) / 20)) }, (_, i) => {
-              const totalPages = Math.ceil((response.count || 0) / 20)
+            {Array.from({ length: Math.min(5, Math.ceil(pagination.totalCount / 10)) }, (_, i) => {
+              const totalPages = Math.ceil(pagination.totalCount / 10)
               let pageNum
               if (totalPages <= 5) {
                 pageNum = i + 1
@@ -444,14 +399,14 @@ export default function MediaListClient({
               )
             })}
 
-            {response && currentPage < Math.ceil((response.count || 0) / 20) - 2 && Math.ceil((response.count || 0) / 20) > 5 && (
+            {currentPage < Math.ceil(pagination.totalCount / 10) - 2 && Math.ceil(pagination.totalCount / 10) > 5 && (
               <>
                 <span className="px-2 text-gray-700">...</span>
                 <button
-                  onClick={() => handlePageChange(Math.ceil((response.count || 0) / 20))}
+                  onClick={() => handlePageChange(Math.ceil(pagination.totalCount / 10))}
                   className="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-700 text-sm font-medium transition-colors"
                 >
-                  {Math.ceil((response.count || 0) / 20)}
+                  {Math.ceil(pagination.totalCount / 10)}
                 </button>
               </>
             )}
@@ -459,7 +414,7 @@ export default function MediaListClient({
             <button
               className="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 cursor-pointer"
               onClick={() => handlePageChange(currentPage + 1)}
-              disabled={response && currentPage === Math.ceil((response.count || 0) / 20)}
+              disabled={currentPage === Math.ceil(pagination.totalCount / 10)}
             >
               <ChevronLeft className="w-5 h-5 text-gray-900 rotate-180" />
             </button>

@@ -1,0 +1,105 @@
+import type { MediaCategory } from '@/types/entities'
+import type { BillBoardListType } from '@/generated/swagger/@types/data-contracts'
+
+/**
+ * 이미지 URL 추출 유틸리티
+ */
+const extractImageUrl = (imageString: string | null): string | undefined => {
+  if (!imageString) return undefined
+  // URL 패턴 매칭 (http:// 또는 https://로 시작하는 URL)
+  const urlMatch = imageString.match(/https?:\/\/[^\s)]+/)
+  return urlMatch ? urlMatch[0] : undefined
+}
+
+/**
+ * 전광판 데이터 정규화 함수
+ * MediaListClient에서 사용하는 형식으로 변환
+ */
+export const normalizeBillboardData = (item: BillBoardListType) => ({
+  id: String(item.media_id),
+  name: item.name,
+  category: 'billboard' as const,
+  imageUrl: extractImageUrl(item.image),
+  price: item.min_price,
+  priceUnit: item.period_type === '월' ? 'month' as const : 'week' as const,
+  availability: 'available' as const,
+  location: {
+    address: `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
+    city: item.location.city || undefined,
+    district: item.location.district || undefined,
+    dong: item.location.town || undefined,
+    lat: 0,
+    lng: 0,
+  },
+  specifications: {},
+  exposureInfo: `최소 ${item.period_value}${item.period_type}`,
+  isBookmarked: item.is_bookmarked,
+})
+
+/**
+ * 엘리베이터 데이터 정규화 함수
+ * TODO: 실제 ElevatorListType이 정의되면 타입 교체
+ */
+export const normalizeElevatorData = (item: any) => ({
+  id: String(item.media_id),
+  name: item.name,
+  category: 'apartment' as const,
+  imageUrl: extractImageUrl(item.image),
+  price: item.min_price,
+  priceUnit: item.period_type === '월' ? 'month' as const : 'week' as const,
+  availability: 'available' as const,
+  location: {
+    // 엘리베이터의 location 구조가 다름 (additionalProp1, 2, 3)
+    address: Object.values(item.location || {}).filter(Boolean).join(' ').trim() || '',
+    city: undefined,
+    district: undefined,
+    dong: undefined,
+    lat: 0,
+    lng: 0,
+  },
+  specifications: {},
+  exposureInfo: `최소 ${item.period_value}${item.period_type}`,
+  isBookmarked: item.is_bookmarked || false,
+  isPackage: item.is_package, // 엘리베이터 전용 필드
+})
+
+/**
+ * 지하철 데이터 정규화 함수 (TODO: 실제 타입으로 구현)
+ */
+export const normalizeSubwayData = (item: any) => {
+  console.warn('지하철 데이터 정규화 미구현')
+  // 임시로 전광판과 동일한 구조로 처리
+  return normalizeBillboardData(item)
+}
+
+/**
+ * 버스정류장 데이터 정규화 함수 (TODO: 실제 타입으로 구현)
+ */
+export const normalizeBusStopData = (item: any) => {
+  console.warn('버스정류장 데이터 정규화 미구현')
+  // 임시로 전광판과 동일한 구조로 처리
+  return normalizeBillboardData(item)
+}
+
+/**
+ * 타입별 정규화 함수 맵
+ */
+export const normalizers: Record<MediaCategory, (data: any) => any> = {
+  billboard: normalizeBillboardData,
+  apartment: normalizeElevatorData,
+  subway: normalizeSubwayData,
+  busStop: normalizeBusStopData,
+  all: normalizeBillboardData // 기본값
+}
+
+/**
+ * 미디어 리스트 맵 형식으로 변환
+ */
+export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboardData>) => ({
+  media_id: Number(media.id),
+  name: media.name,
+  latitude: media.location.lat,
+  longitude: media.location.lng,
+  media_types: [{ name: media.category }],
+  daily_impressions: media.exposureInfo ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100 : undefined,
+})
