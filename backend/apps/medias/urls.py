@@ -9,10 +9,10 @@ app_name = "medias"
 urlpatterns = [
     # 전광판 광고
     path("billboard/", BillboardListView.as_view(), name="billboard-ad-list"),
-    path("billboard/<int:pk>/", BillboardDetailView.as_view(), name="billboard-detail"),
+    path("billboard/<int:media_id>/", BillboardDetailView.as_view(), name="billboard-detail"),
     # 엘리베이터 광고
     path("elevator/", ElevatorListView.as_view(), name="elevator-list"),
-    path("elevator/<int:pk>/", ElevatorDetailView.as_view(), name="elevator-detail"),
+    path("elevator/<int:media_id>/", ElevatorDetailView.as_view(), name="elevator-detail"),
     # 북마크 등록/해제
     path("bookmark/<int:media_id>/", BookmarkView.as_view(), name="bookmark"),
 ]

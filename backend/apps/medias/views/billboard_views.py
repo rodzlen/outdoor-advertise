@@ -50,9 +50,11 @@ class BillboardListView(generics.ListAPIView):
 class BillboardDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     serializer_class = BillBoardDetailSerializer
+    lookup_field = 'media_id'
 
     def get_queryset(self):
         user = self.request.user
+        media_id = self.kwargs.get(self.lookup_field)
 
         # 북마크 여부를 Exists 서브쿼리로 미리 계산 → is_bookmarked 필드처럼 annotate됨
         base_qs = (
@@ -65,6 +67,6 @@ class BillboardDetailView(generics.RetrieveAPIView):
         )
 
         if user and not user.is_anonymous:
-            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media=OuterRef("pk"))))
+            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
 
         return base_qs
