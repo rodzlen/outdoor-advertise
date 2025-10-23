@@ -34,14 +34,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBillBoardListList'
           description: ''
-  /api/v1/medias/billboard/{id}/:
+  /api/v1/medias/billboard/{media_id}/:
     get:
       operationId: v1_medias_billboard_retrieve
       description: 전광판 광고 상세 항목을 조회합니다.
       summary: 전광판 광고 상세
       parameters:
       - in: path
-        name: id
+        name: media_id
         schema:
           type: integer
         required: true
@@ -118,14 +118,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedElevatorListList'
           description: ''
-  /api/v1/medias/elevator/{id}/:
+  /api/v1/medias/elevator/{media_id}/:
     get:
       operationId: v1_medias_elevator_retrieve
-      description: 엘레베이터 광고 상세 항목을 조회합니다.
+      description: |-
+        엘레베이터 광고 상세 항목을 조회합니다.
+        is_package 필드에 따라 detail_data 내부 response가 달라집니다.
+
+        **1. is_package: false (단일 아이템)**
+         - 필드: complex_name, building_type, occupancy_year, households, ev_internal_monitor, waiting_area_monitor, total_structure, unit_price, spec, resolution_width, resolution_height,lat,lon, brand
+
+        **2. is_package: true (패키지 아이템)**
+         - 필드: region_description, spec, resolution_width, resolution_height, brand, linked_unit_ads
+         - *linked_unit_ads*: 연결된 단일 아이템(complex_name, lat, lon 포함) 배열
       summary: 엘레베이터 광고 상세
       parameters:
       - in: path
-        name: id
+        name: media_id
         schema:
           type: integer
         required: true
@@ -1249,6 +1258,7 @@ components:
             광고 매체 카테고리
 
             * `elevator` - elevator
+            * `elevator_pkg` - elevator_pkg
             * `billboard` - billboard
             * `bus` - bus
         name:
@@ -1261,6 +1271,7 @@ components:
           maxLength: 255
         address:
           type: string
+          nullable: true
           description: 도로명 주소
           maxLength: 255
         description:
@@ -1292,13 +1303,15 @@ components:
           format: time
           description: 가동 종료 시간
         lat:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
           nullable: true
           description: 위도
         lon:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
           nullable: true
           description: 경도
         period_value:
@@ -1314,6 +1327,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_package:
+          type: boolean
+          description: 패키지 상품 여부
         type:
           $ref: '#/components/schemas/BillBoardTypeEnum'
         width:
@@ -1347,7 +1363,6 @@ components:
           nullable: true
           description: 픽셀 가로
       required:
-      - address
       - created_at
       - description
       - device_amount
@@ -1462,97 +1477,9 @@ components:
       required:
       - is_bookmarked
       - media
-    Elevator:
+    ElevatorAD:
       type: object
       properties:
-        media_id:
-          type: integer
-          readOnly: true
-        location:
-          allOf:
-          - $ref: '#/components/schemas/Location'
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
-        media_category:
-          allOf:
-          - $ref: '#/components/schemas/MediaCategoryEnum'
-          description: |-
-            광고 매체 카테고리
-
-            * `elevator` - elevator
-            * `billboard` - billboard
-            * `bus` - bus
-        name:
-          type: string
-          description: 광고(매체) 이름
-          maxLength: 255
-        title:
-          type: string
-          description: SEO 메타 타이틀
-          maxLength: 255
-        address:
-          type: string
-          description: 도로명 주소
-          maxLength: 255
-        description:
-          type: string
-          description: 매체 설명
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
-        image_alt:
-          type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
-        start_at:
-          type: string
-          format: time
-          description: 가동 시작 시간
-        end_at:
-          type: string
-          format: time
-          description: 가동 종료 시간
-        lat:
-          type: number
-          format: double
-          nullable: true
-          description: 위도
-        lon:
-          type: number
-          format: double
-          nullable: true
-          description: 경도
-        period_value:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
-        period_type:
-          allOf:
-          - $ref: '#/components/schemas/PeriodTypeEnum'
-          description: |-
-            계약 단위 타입
-
-            * `월` - 월
-            * `주` - 주
         complex_name:
           type: string
           description: 단지 명
@@ -1612,63 +1539,80 @@ components:
           maximum: 2147483647
           minimum: -2147483648
           description: 해상도 세로
-        region_desc:
+        lat:
           type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
           nullable: true
-          description: 지역 설명(패키지 상품일 경우)
-        total_monitor:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          description: 위도
+        lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
           nullable: true
-          description: 총 모니터 대수(패키지 상품일 경우)
-        is_package:
-          type: boolean
-          description: 패키지 상품 여부
+          description: 경도
       required:
-      - address
       - brand
       - building_type
       - complex_name
-      - created_at
-      - description
-      - end_at
       - households
-      - location
-      - media_category
-      - media_id
-      - name
       - occupancy_year
-      - period_type
-      - period_value
       - resolution_height
       - resolution_width
       - spec
-      - start_at
-      - title
       - total_structure
       - unit_price
-      - updated_at
-      - uri
     ElevatorDetail:
       type: object
       properties:
-        elevatorad:
+        media_id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          description: 광고(매체) 이름
+          maxLength: 255
+        title:
+          type: string
+          description: SEO 메타 타이틀
+          maxLength: 255
+        is_bookmarked:
+          type: boolean
+          readOnly: true
+        is_package:
+          type: boolean
+          readOnly: true
+        location:
           allOf:
-          - $ref: '#/components/schemas/Elevator'
+          - $ref: '#/components/schemas/Location'
+          readOnly: true
+        detail_data:
+          allOf:
+          - $ref: '#/components/schemas/ElevatorDetailData'
           readOnly: true
         option:
           type: array
           items:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
-        is_bookmarked:
-          type: boolean
-          readOnly: true
       required:
-      - elevatorad
+      - detail_data
       - is_bookmarked
+      - is_package
+      - location
+      - media_id
+      - name
       - option
+      - title
+    ElevatorDetailData:
+      oneOf:
+      - $ref: '#/components/schemas/ElevatorAD'
+      - $ref: '#/components/schemas/ElevatorPKG'
+      discriminator:
+        propertyName: is_package
+        mapping:
+          ElevatorAD: '#/components/schemas/ElevatorAD'
+          ElevatorPKG: '#/components/schemas/ElevatorPKG'
     ElevatorList:
       type: object
       description: 엘레베이터 광고 목록 Serializer
@@ -1710,6 +1654,9 @@ components:
         is_bookmarked:
           type: boolean
           readOnly: true
+        is_package:
+          type: boolean
+          description: 패키지 상품 여부
       required:
       - image
       - is_bookmarked
@@ -1719,6 +1666,61 @@ components:
       - name
       - period_type
       - period_value
+    ElevatorPKG:
+      type: object
+      description: 엘리베이터 패키지 광고 상세 Serializer (단일 광고 목록 포함)
+      properties:
+        spec:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          description: 스펙 / 인치 기준
+        region_description:
+          type: string
+          nullable: true
+          description: 지역 설명
+          maxLength: 100
+        brand:
+          type: string
+          description: 브랜드 명
+          maxLength: 20
+        resolution_width:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          description: 해상도 가로
+        resolution_height:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          description: 해상도 세로
+        linked_unit_ads:
+          type: array
+          items:
+            $ref: '#/components/schemas/ElevatorPKGItem'
+          readOnly: true
+        total_monitor_count:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          description: 총 모니터 대수
+      required:
+      - brand
+      - linked_unit_ads
+      - resolution_height
+      - resolution_width
+      - spec
+      - total_monitor_count
+    ElevatorPKGItem:
+      type: object
+      description: ElevatorPKGItem 중계 serializer
+      properties:
+        elevator_ad:
+          allOf:
+          - $ref: '#/components/schemas/UnitAdInPackage'
+          readOnly: true
+      required:
+      - elevator_ad
     Location:
       type: object
       description: 지역 정보를 보여주는 공통 Serializer
@@ -1747,11 +1749,13 @@ components:
     MediaCategoryEnum:
       enum:
       - elevator
+      - elevator_pkg
       - billboard
       - bus
       type: string
       description: |-
         * `elevator` - elevator
+        * `elevator_pkg` - elevator_pkg
         * `billboard` - billboard
         * `bus` - bus
     NullEnum:
@@ -2137,6 +2141,29 @@ components:
         * `tos` - 이용약관
         * `privacy` - 개인정보
         * `marketing` - 마케팅
+    UnitAdInPackage:
+      type: object
+      description: 패키지에 속한 단일 광고(ElevatorAD)의 좌표 serializer
+      properties:
+        media_id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        lat:
+          type: number
+          format: double
+          readOnly: true
+        lon:
+          type: number
+          format: double
+          readOnly: true
+      required:
+      - lat
+      - lon
+      - media_id
+      - name
     UserInfo:
       type: object
       description: 사용자 정보 시리얼라이저
