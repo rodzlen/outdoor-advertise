@@ -105,8 +105,7 @@ class ElevatorAD(Media):
     spec = models.IntegerField(help_text="규격(인치)")
     resolution_width = models.IntegerField(help_text="해상도 가로")
     resolution_height = models.IntegerField(help_text="해상도 세로")
-    region_desc = models.TextField(blank=True, null=True, help_text="지역 설명(패키지 상품일 경우)")
-    total_monitor = models.IntegerField(blank=True, null=True, help_text="총 모니터 대수(패키지 상품일 경우)")
+
 
     class Meta:
         db_table = "elevator_ad"
@@ -115,6 +114,7 @@ class ElevatorAD(Media):
 class ElevatorPKG(Media):
     spec = models.IntegerField(help_text="스펙 / 인치 기준")
     region_description = models.CharField(max_length=100, blank=True, null=True, help_text="지역 설명")
+    total_monitor_count = models.IntegerField(help_text="총 모니터 대수")
     brand = models.CharField(max_length=20, help_text="브랜드 명")
     resolution_width = models.IntegerField(help_text="해상도 가로")
     resolution_height = models.IntegerField(help_text="해상도 세로")
