@@ -1,11 +1,12 @@
 import os
 
-from backend.config.settings.base import *  # noqa: F403
+from config.settings.base import *  # noqa: F403
 
 DEBUG = True
 ALLOWED_HOSTS: list[str] = os.getenv("DJANGO_ALLOWED_HOSTS", "*").split(" ")
 
-THIRD_PARTY_APPS += [
+# dev 환경에만 추가되는 앱들
+INSTALLED_APPS += [
     "debug_toolbar",
     "drf_spectacular",
     "django_extensions",
