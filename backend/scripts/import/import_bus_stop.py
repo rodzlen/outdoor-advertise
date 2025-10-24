@@ -9,7 +9,7 @@ from django.db import transaction
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
 
-from apps.medias.models import BusStop
+from apps.medias.models import BusStop, Location
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/bus_stop.csv")
 
@@ -50,6 +50,11 @@ def migrate_bus_stops():
                 station_type = row.get("station_type") or None
                 lon = clean_float(row.get("x-coordinate"))
                 lat = clean_float(row.get("y-coordinate"))
+                location_code = row.get("location")
+                if not Location.objects.filter(location_code=location_code).exists():
+                    location = None
+                else:
+                    location = Location.objects.get(location_code=location_code)
 
                 if not name:
                     print(f"[SKIP] name 없음, row={row}")
@@ -58,6 +63,7 @@ def migrate_bus_stops():
                 BusStop.objects.create(
                     code=code,
                     name=name,
+                    location=location,
                     type=station_type,
                     lon=lon,
                     lat=lat,

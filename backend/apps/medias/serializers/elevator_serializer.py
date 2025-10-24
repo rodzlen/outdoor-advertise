@@ -40,6 +40,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
             return obj.image_url[0]
         return None
 
+    @extend_schema_field(LocationSerializer)
     def get_location(self, obj: Media) -> dict | None:
         """
         city, district, town만 반환합니다.

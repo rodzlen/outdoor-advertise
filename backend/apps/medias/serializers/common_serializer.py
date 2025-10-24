@@ -10,7 +10,7 @@ class LocationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Location
-        fields = ["location_code", "city", "district", "town"]
+        fields = ["city", "district", "town"]
 
 
 class OptionDetailSerializer(serializers.ModelSerializer):

@@ -135,8 +135,6 @@ def migrate_elevator():
                         spec=to_int(row.get("규격")),
                         resolution_width=resolution_width,
                         resolution_height=resolution_height,
-                        region_desc=None,
-                        total_monitor=None,
                         is_package=False,
                         lat=lat,
                         lon=lon,
