@@ -196,17 +196,20 @@ class RetrieverNode(BaseNode):
             category_reverse_map = {"bilboard": "billboard", "bus": "bus_stop_ad", "elevator": "elevator_ad"}
             media_type = category_reverse_map.get(media.media_category, media.media_category)
 
+            # location이 None인 경우 처리
+            location_data = {
+                "city": media.location.city if media.location else None,
+                "district": media.location.district if media.location else None,
+                "town": media.location.town if media.location else None,
+                "n": media.location.n if media.location else None,
+            }
+
             results.append(
                 {
                     "media_id": media.media_id,
                     "media_name": media.name,  # models.py의 name 필드
                     "media_type": media_type,
-                    "location": {
-                        "city": media.location.city,
-                        "district": media.location.district,
-                        "town": media.location.town,
-                        "n": media.location.n,
-                    },
+                    "location": location_data,
                     "monthly_cost": monthly_cost,
                     "address": media.address,
                     "lat": media.lat,

@@ -12,11 +12,21 @@ class Location(TypedDict):
 
 
 class UserData(TypedDict):
-    budget: int  # 사용자 예산 (만원)
-    campaign_duration: int  # 광고 기간 (개월)
-    campaign_location: Location  # 광고 지역
-    campaign_purpose: str  # 광고 목적 (예: "20대 여성 대상 브랜드 인지도 상승")
-    is_local: bool  # 로컬 광고주인지 아닌지 구분
+    """Backend로부터 받은 사용자 요청 데이터 (CampaignRequestDTO와 매핑)"""
+
+    budget: int  # 사용자 예산 (원)
+    campaign_duration: int  # 광고 기간 (개월) - month
+    campaign_location: Location  # 광고 지역 - location
+    campaign_purpose: str  # 광고 목적 - purpose
+    advertiser_type: str  # 광고주 타입 (local, company)
+
+
+class MediaRecommendation(TypedDict):
+    """AI가 추천하는 단일 미디어 정보 (CampaignResponseDTO의 MediaRecommendationDTO와 매핑)"""
+
+    media_id: int  # 매체 ID
+    media_category: str  # 매체 카테고리 (bus_ad, elevator_ad, billboard_ad, elevator_package)
+    option_id: Optional[int]  # 옵션 중계 ID (옵션이 있는 경우)
 
 
 class CampaignRecommendAgentState(TypedDict):
@@ -30,9 +40,10 @@ class CampaignRecommendAgentState(TypedDict):
     sql_queries: List[str]  # 생성된 SQL 쿼리 목록 (참고용, 실제로는 ORM 사용)
     media_results: List[dict]  # DB에서 조회한 원본 미디어 데이터
 
-    # --- 최종 결과 ---
-    recommended_packages: List[dict]  # 추천 패키지 목록
-    final_recommendation: str  # 사용자에게 보여줄 최종 추천 문장
+    # --- 최종 결과 (Backend로 반환) ---
+    recommendations: List[MediaRecommendation]  # 추천 매체 리스트
+    total_estimated_price: Optional[int]  # 총 예상 비용
+    ai_generated_report: str  # AI가 생성한 캠페인 분석 리포트
 
     # 슈퍼바이저
     next: Literal["planner", "retriever", "selector", "recommender", "FINISH"]

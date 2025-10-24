@@ -56,7 +56,8 @@ class PlannerPrompt(BasePrompt):
     def _get_variables(self) -> dict:
         """템플릿 변수 반환"""
         user_data = self.input.user_data
-        advertiser_type = "로컬 광고주" if user_data["is_local"] else "기업 광고주"
+        advertiser_type_map = {"local": "로컬 광고주", "company": "기업 광고주"}
+        advertiser_type = advertiser_type_map.get(user_data["advertiser_type"], "기타 광고주")
         location_str = self._format_location()
 
         return {

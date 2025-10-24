@@ -1,6 +1,5 @@
 from langgraph.graph import END, START, StateGraph
 
-from apps.ai.state import CampaignRecommendAgentState
 from apps.ai.nodes import (
     PlannerNode,
     RecommenderNode,
@@ -8,6 +7,7 @@ from apps.ai.nodes import (
     SelectorNode,
     SupervisorNode,
 )
+from apps.ai.state import CampaignRecommendAgentState
 
 
 def create_campaign_recommend_graph():
@@ -57,3 +57,7 @@ def create_campaign_recommend_graph():
     graph = builder.compile()
 
     return graph
+
+
+# 앱 로드 시 한 번만 컴파일 (Django View에서 바로 사용)
+campaign_graph = create_campaign_recommend_graph()

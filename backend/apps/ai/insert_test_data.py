@@ -126,61 +126,37 @@ def insert_test_data():
 
     # 저가 (20-50만원)
     for i, price in enumerate([25, 35, 45, 50]):
-        opt = Option.objects.create(
-            transmission_second=15,
-            transmission_per_day=100,
-            price=price
-        )
+        opt = Option.objects.create(transmission_second=15, transmission_per_day=100, price=price)
         options.append(opt)
         print(f"✓ 저가: {price}만원/월")
 
     # 중저가 (60-100만원)
     for i, price in enumerate([60, 75, 90, 100]):
-        opt = Option.objects.create(
-            transmission_second=15,
-            transmission_per_day=200,
-            price=price
-        )
+        opt = Option.objects.create(transmission_second=15, transmission_per_day=200, price=price)
         options.append(opt)
         print(f"✓ 중저가: {price}만원/월")
 
     # 예산 내 상한 (110-166만원)
     for i, price in enumerate([120, 140, 160, 166]):
-        opt = Option.objects.create(
-            transmission_second=30,
-            transmission_per_day=200,
-            price=price
-        )
+        opt = Option.objects.create(transmission_second=30, transmission_per_day=200, price=price)
         options.append(opt)
         print(f"✓ 예산 내: {price}만원/월")
 
     # 예산+20% (170-199만원)
     for i, price in enumerate([175, 190, 199]):
-        opt = Option.objects.create(
-            transmission_second=30,
-            transmission_per_day=300,
-            price=price
-        )
+        opt = Option.objects.create(transmission_second=30, transmission_per_day=300, price=price)
         options.append(opt)
         print(f"✓ 예산+20%: {price}만원/월")
 
     # 예산+50% (200-249만원)
     for i, price in enumerate([210, 230, 249]):
-        opt = Option.objects.create(
-            transmission_second=45,
-            transmission_per_day=300,
-            price=price
-        )
+        opt = Option.objects.create(transmission_second=45, transmission_per_day=300, price=price)
         options.append(opt)
         print(f"✓ 예산+50%: {price}만원/월")
 
     # 예산 초과 (250-400만원)
     for i, price in enumerate([270, 320, 380, 400]):
-        opt = Option.objects.create(
-            transmission_second=60,
-            transmission_per_day=500,
-            price=price
-        )
+        opt = Option.objects.create(transmission_second=60, transmission_per_day=500, price=price)
         options.append(opt)
         print(f"✓ 프리미엄: {price}만원/월")
 
@@ -304,13 +280,27 @@ def insert_test_data():
 
     print("\n=== 예상 검색 결과 (테스트 케이스 기준) ===")
     if gangnam:
-        print(f"Stage 1 - 강남구 billboard (예산 내 166만원): {Media.objects.filter(location__city='서울특별시', location__district='강남구', media_category='billboard', options__option__price__lte=166).distinct().count()}개")
-        print(f"Stage 1 - 강남구 bus (예산 내 166만원): {Media.objects.filter(location__city='서울특별시', location__district='강남구', media_category='bus', options__option__price__lte=166).distinct().count()}개")
-        print(f"Stage 2 - 강남구 전체 (billboard+bus): {Media.objects.filter(location__city='서울특별시', location__district='강남구', media_category__in=['billboard', 'bus']).distinct().count()}개")
-        print(f"Stage 3 - 서울시 전체 (billboard+bus, 예산 내): {Media.objects.filter(location__city='서울특별시', media_category__in=['billboard', 'bus'], options__option__price__lte=166).distinct().count()}개")
-        print(f"Stage 4 - 전국 (billboard+bus, 예산+20%): {Media.objects.filter(media_category__in=['billboard', 'bus'], options__option__price__lte=199).distinct().count()}개")
-        print(f"Stage 5 - 전국 (billboard+bus, 예산+50%): {Media.objects.filter(media_category__in=['billboard', 'bus'], options__option__price__lte=249).distinct().count()}개")
-        print(f"Stage 6 - 전국 (billboard+bus, 무제한): {Media.objects.filter(media_category__in=['billboard', 'bus']).distinct().count()}개")
+        print(
+            f"Stage 1 - 강남구 billboard (예산 내 166만원): {Media.objects.filter(location__city='서울특별시', location__district='강남구', media_category='billboard', options__option__price__lte=166).distinct().count()}개"
+        )
+        print(
+            f"Stage 1 - 강남구 bus (예산 내 166만원): {Media.objects.filter(location__city='서울특별시', location__district='강남구', media_category='bus', options__option__price__lte=166).distinct().count()}개"
+        )
+        print(
+            f"Stage 2 - 강남구 전체 (billboard+bus): {Media.objects.filter(location__city='서울특별시', location__district='강남구', media_category__in=['billboard', 'bus']).distinct().count()}개"
+        )
+        print(
+            f"Stage 3 - 서울시 전체 (billboard+bus, 예산 내): {Media.objects.filter(location__city='서울특별시', media_category__in=['billboard', 'bus'], options__option__price__lte=166).distinct().count()}개"
+        )
+        print(
+            f"Stage 4 - 전국 (billboard+bus, 예산+20%): {Media.objects.filter(media_category__in=['billboard', 'bus'], options__option__price__lte=199).distinct().count()}개"
+        )
+        print(
+            f"Stage 5 - 전국 (billboard+bus, 예산+50%): {Media.objects.filter(media_category__in=['billboard', 'bus'], options__option__price__lte=249).distinct().count()}개"
+        )
+        print(
+            f"Stage 6 - 전국 (billboard+bus, 무제한): {Media.objects.filter(media_category__in=['billboard', 'bus']).distinct().count()}개"
+        )
         print(f"Stage 7 - 전국 (모든 카테고리): {Media.objects.all().distinct().count()}개")
 
 
