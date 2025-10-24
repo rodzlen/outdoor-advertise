@@ -6,6 +6,7 @@ import { LoginModal } from './login-modal'
 import { SignupModal } from './signup-modal'
 import { useModalStore } from '../../store/modal-store'
 import { QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
+import { QUERY_KEY_MEDIA_ELEVATOR_AD_API } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
 
 /**
  * AuthModalProvider - 전역 인증 모달 관리 컴포넌트
@@ -27,7 +28,12 @@ export function AuthModalProvider() {
       queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST() 
     })
     
-    console.log('✅ 로그인 성공! 미디어리스트 캐시 무효화 완료')
+    // 🚀 엘리베이터 리스트도 캐시 무효화
+    queryClient.invalidateQueries({ 
+      queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_LIST() 
+    })
+    
+    console.log('✅ 로그인 성공! 전광판 및 엘리베이터 미디어리스트 캐시 무효화 완료')
   }
 
   return (

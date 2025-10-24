@@ -4,6 +4,7 @@ import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query
 import { MediaCategory } from '@/types/entities'
 import MediaListClient from './media-list-client'
 import { mediaBillboardAdApi, QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
+import { mediaElevatorAdApi, QUERY_KEY_MEDIA_ELEVATOR_AD_API } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
 
 interface PageProps {
   searchParams: Promise<{
@@ -28,31 +29,60 @@ export default async function MediaListPage({ searchParams }: PageProps) {
   const cookieStore = await cookies()
   const token = cookieStore.get('access_token')?.value
 
-  // 서버에서 React Query로 prefetch
-  await queryClient.prefetchQuery({
-    queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST({
-      query: { page }
-    }),
-    queryFn: async () => {
-      const response = await mediaBillboardAdApi.v1MediasBillboardList({
-        query: { page },
-        params: {
-          headers: {
-            Authorization: `Bearer ${token}`,
+  // 서버에서 타입별 React Query로 prefetch
+  if (mediaType === 'apartment') {
+    // 엘리베이터 데이터 prefetch
+    await queryClient.prefetchQuery({
+      queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_LIST({
+        query: { page }
+      }),
+      queryFn: async () => {
+        const response = await mediaElevatorAdApi.v1MediasElevatorList({
+          query: { page },
+          params: {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           },
-        },
-      })
-      
-      console.log('📊 Server Prefetch Response:', {
-        count: response.count,
-        resultsLength: response.results?.length,
-        hasToken: !!token,
-        firstItem: response.results?.[0],
-      })
-      
-      return response
-    },
-  })
+        })
+        
+        console.log('🏢 Server Prefetch Elevator Response:', {
+          count: response.count,
+          resultsLength: response.results?.length,
+          hasToken: !!token,
+          firstItem: response.results?.[0],
+        })
+        
+        return response
+      },
+    })
+  } else {
+    // 전광판 데이터 prefetch (기본값)
+    await queryClient.prefetchQuery({
+      queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST({
+        query: { page }
+      }),
+      queryFn: async () => {
+        const response = await mediaBillboardAdApi.v1MediasBillboardList({
+          query: { page },
+          params: {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        })
+        
+        console.log('📊 Server Prefetch Billboard Response:', {
+          count: response.count,
+          resultsLength: response.results?.length,
+          hasToken: !!token,
+          firstItem: response.results?.[0],
+        })
+        
+        return response
+      },
+    })
+  }
 
   // TODO: locations 데이터도 fixture로 대체 필요
   const locationsData: any[] = []
