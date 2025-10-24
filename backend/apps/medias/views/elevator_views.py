@@ -1,5 +1,5 @@
 from django.contrib.admin.utils import lookup_field
-from django.db.models import Exists, OuterRef, Prefetch, Q, Value, BooleanField
+from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Q, Value
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
@@ -37,9 +37,7 @@ class ElevatorListView(generics.ListAPIView):
         if user and not user.is_anonymous:
             return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
         else:
-            base_qs = base_qs.annotate(
-                is_bookmarked=Value(False, output_field=BooleanField())
-            )
+            base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
             return base_qs
 
 
@@ -82,7 +80,5 @@ class ElevatorDetailView(generics.RetrieveAPIView):
         if user and not user.is_anonymous:
             return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
         else:
-            base_qs = base_qs.annotate(
-                is_bookmarked=Value(False, output_field=BooleanField())
-            )
+            base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
             return base_qs

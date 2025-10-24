@@ -1,4 +1,4 @@
-from django.db.models import Exists, OuterRef, Prefetch, Value, BooleanField
+from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Value
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
@@ -9,6 +9,7 @@ from apps.medias.serializers.billboard_serializer import (
     BillBoardDetailSerializer,
     BillBoardListSerializer,
 )
+
 
 @extend_schema(
     tags=["[Media] BillboardAd"],
@@ -37,9 +38,7 @@ class BillboardListView(generics.ListAPIView):
         if user and not user.is_anonymous:
             return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
         else:
-            base_qs = base_qs.annotate(
-                is_bookmarked=Value(False, output_field=BooleanField())
-            )
+            base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
 
         return base_qs
 
@@ -72,7 +71,5 @@ class BillboardDetailView(generics.RetrieveAPIView):
         if user and not user.is_anonymous:
             return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
         else:
-            base_qs = base_qs.annotate(
-                is_bookmarked=Value(False, output_field=BooleanField())
-            )
+            base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
             return base_qs

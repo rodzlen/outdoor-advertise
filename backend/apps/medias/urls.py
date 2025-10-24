@@ -15,7 +15,7 @@ urlpatterns = [
     path("elevator/", ElevatorListView.as_view(), name="elevator-list"),
     path("elevator/<int:media_id>/", ElevatorDetailView.as_view(), name="elevator-detail"),
     # 버스 광고
-    path("bus/",BusAdListView.as_view(), name="bus-list"),
+    path("bus/", BusAdListView.as_view(), name="bus-list"),
     # 북마크 등록/해제
     path("bookmark/<int:media_id>/", BookmarkView.as_view(), name="bookmark"),
 ]

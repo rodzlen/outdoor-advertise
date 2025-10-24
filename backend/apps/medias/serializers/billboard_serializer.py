@@ -34,6 +34,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
         if obj.image_url and isinstance(obj.image_url, list) and len(obj.image_url) > 0:
             return obj.image_url[0]
         return None
+
     @extend_schema_field(LocationSerializer)
     def get_location(self, obj: Media) -> dict | None:
         """

@@ -3,11 +3,14 @@ from rest_framework import serializers
 
 from apps.medias.models import Media
 
+
 class BusStopLocationSerializer(serializers.Serializer):
-    """ get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시 """
+    """get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시"""
+
     city = serializers.CharField()
     district = serializers.CharField()
     town = serializers.CharField()
+
 
 class BusADListSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField(source="image_url")
@@ -18,7 +21,17 @@ class BusADListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Media
-        fields = ["name","is_package","image","image_alt","period_value","period_type","min_price","bus_stop_locations", "is_bookmarked"]
+        fields = [
+            "name",
+            "is_package",
+            "image",
+            "image_alt",
+            "period_value",
+            "period_type",
+            "min_price",
+            "bus_stop_locations",
+            "is_bookmarked",
+        ]
 
     def get_image(self, obj: Media) -> str | None:
         """
@@ -31,20 +44,22 @@ class BusADListSerializer(serializers.ModelSerializer):
     @extend_schema_field(BusStopLocationSerializer(many=True))
     def get_bus_stop_locations(self, obj: Media) -> list:
         # 이 메서드가 최종 list of dicts를 반환하며, DRF가 이를 그대로 직렬화합니다.
-        busad_instance = getattr(obj, 'busad', None)
+        busad_instance = getattr(obj, "busad", None)
         if not busad_instance:
             return []
 
         locations = []
         for item in busad_instance.ad_items.all():
-            bus_stop = getattr(item, 'bus_stop', None)
-            location_instance = getattr(bus_stop, 'location', None)
+            bus_stop = getattr(item, "bus_stop", None)
+            location_instance = getattr(bus_stop, "location", None)
 
             if location_instance:
-                locations.append({
-                    "city": location_instance.city,
-                    "district": location_instance.district,
-                    "town": location_instance.town,
-                })
+                locations.append(
+                    {
+                        "city": location_instance.city,
+                        "district": location_instance.district,
+                        "town": location_instance.town,
+                    }
+                )
         unique_locations = [dict(t) for t in {tuple(d.items()) for d in locations}]
         return unique_locations
