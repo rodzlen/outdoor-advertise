@@ -156,7 +156,7 @@ class BusStop(TimeStampedModel):
 
     bus_stop_id = models.AutoField(primary_key=True)
     code = models.IntegerField(help_text="버스 정류장 고유 코드", unique=True)
-    location = models.ForeignKey(Location, on_delete=models.CASCADE, related_name="location",null=True, help_text="지역 정보")
+    location = models.ForeignKey(Location, on_delete=models.SET_NULL, related_name="bus_locations",null=True, help_text="지역 정보")
     name = models.CharField(max_length=50, help_text="정류장 명")
     type = models.CharField(max_length=20, help_text="버스 정류장 타입", null=True)
     lon = models.DecimalField(max_digits=9, decimal_places=6, help_text="경도", null=True)
@@ -200,8 +200,8 @@ class BusStopItem(TimeStampedModel):
     """
 
     bus_stop_item_id = models.AutoField(primary_key=True)
-    bus_stop = models.ForeignKey(BusStop, related_name="items", on_delete=models.CASCADE)
-    bus_ad = models.ForeignKey(BusAd, related_name="items", on_delete=models.CASCADE)
+    bus_stop = models.ForeignKey(BusStop, related_name="stop_items", on_delete=models.CASCADE)
+    bus_ad = models.ForeignKey(BusAd, related_name="ad_items", on_delete=models.CASCADE)
 
     class Meta:
         db_table = "bus_stop_item"
