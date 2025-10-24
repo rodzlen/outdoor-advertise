@@ -1,8 +1,7 @@
-from django.db.models import Min
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.medias.models import BillboardAD, Location, Media, Option
+from apps.medias.models import BillboardAD, Media
 from apps.medias.serializers.common_serializer import (
     LocationSerializer,
     OptionDetailSerializer,
@@ -28,15 +27,6 @@ class BillBoardListSerializer(serializers.ModelSerializer):
         model = Media
         fields = ["media_id", "name", "min_price", "image", "location", "period_value", "period_type", "is_bookmarked"]
 
-    # def get_min_price(self, obj: Media) -> int | None:
-    #     """
-    #     연결된 옵션들 중 최소 가격을 반환합니다.
-    #     """
-    #     # obj.options.all()은 MediaOption 중계 모델의 related_name='options'를 통해 접근한다고 가정
-    #     # related_name이 'options'라고 되어 있었으므로, 'options__option_id__price'로 접근 가능합니다.
-    #     min_price = obj.options.aggregate(min_price=Min("option_id__price"))["min_price"]
-    #     return min_price if min_price is not None else 0
-
     def get_image(self, obj: Media) -> str | None:
         """
         image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다.
@@ -44,7 +34,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
         if obj.image_url and isinstance(obj.image_url, list) and len(obj.image_url) > 0:
             return obj.image_url[0]
         return None
-
+    @extend_schema_field(LocationSerializer)
     def get_location(self, obj: Media) -> dict | None:
         """
         city, district, town만 반환합니다.
@@ -77,7 +67,6 @@ class BillBoardDetailSerializer(serializers.ModelSerializer):
         model = Media
         fields = ["billboardad", "option", "is_bookmarked"]
 
-    @extend_schema_field(OptionDetailSerializer(many=True))
     def get_option(self, obj: Media):
         option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
         serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)

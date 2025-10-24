@@ -10,7 +10,6 @@ from apps.medias.serializers.billboard_serializer import (
     BillBoardListSerializer,
 )
 
-
 @extend_schema(
     tags=["[Media] BillboardAd"],
     summary="전광판 광고 리스트업",

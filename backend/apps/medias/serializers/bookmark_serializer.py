@@ -2,5 +2,5 @@ from rest_framework import serializers
 
 
 class BookmarkResponseSerializer(serializers.Serializer):
-    media = serializers.IntegerField()
+    media_id = serializers.IntegerField()
     is_bookmarked = serializers.BooleanField()
