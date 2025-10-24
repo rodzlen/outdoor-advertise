@@ -4,9 +4,9 @@ services:
     image: postgres:15-alpine
     container_name: helloooh-db
     environment:
-      - POSTGRES_DB=${DB_NAME:-helloooh}
-      - POSTGRES_USER=${DB_USER:-helloooh}
-      - POSTGRES_PASSWORD=${DB_PASSWORD:-helloooh123}
+      - POSTGRES_DB=${DB_NAME:-outsourcing}
+      - POSTGRES_USER=${DB_USER:-admin}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-1234}
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     ports:
@@ -49,8 +49,6 @@ services:
       - .env
     volumes:
       - ./backend:/app
-      - static_volume:/app/staticfiles
-      - media_volume:/app/media
     ports:
       - "8000:8000"
     depends_on:
