@@ -1,4 +1,4 @@
-from django.db.models import Exists, OuterRef, Prefetch
+from django.db.models import Exists, OuterRef, Prefetch, Value, BooleanField
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
@@ -36,7 +36,11 @@ class BillboardListView(generics.ListAPIView):
 
         # 로그인 유저가 있으면 북마크 여부 annotate
         if user and not user.is_anonymous:
-            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media=OuterRef("pk"))))
+            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
+        else:
+            base_qs = base_qs.annotate(
+                is_bookmarked=Value(False, output_field=BooleanField())
+            )
 
         return base_qs
 
@@ -68,5 +72,8 @@ class BillboardDetailView(generics.RetrieveAPIView):
 
         if user and not user.is_anonymous:
             return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
-
-        return base_qs
+        else:
+            base_qs = base_qs.annotate(
+                is_bookmarked=Value(False, output_field=BooleanField())
+            )
+            return base_qs
