@@ -1,12 +1,15 @@
 from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Value
 from django.db.models.aggregates import Min
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema, OpenApiParameter
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
 from apps.medias.models import Bookmark, BusStopItem, Media, MediaOption
-from apps.medias.serializers.bus_serializer import BusADListSerializer, BusPKGListSerializer
+from apps.medias.serializers.bus_serializer import (
+    BusADListSerializer,
+    BusPKGListSerializer,
+)
 
 
 @extend_schema(
@@ -23,7 +26,9 @@ class BusAdListView(generics.ListAPIView):
         user = self.request.user
 
         # 단일 광고 조회
-        bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=False).select_related("bus_stop", "bus_stop__location")
+        bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=False).select_related(
+            "bus_stop", "bus_stop__location"
+        )
         base_qs = (
             Media.objects.filter(busad__isnull=False, is_package=False)
             .annotate(min_price=Min("options__option__price"))
@@ -59,8 +64,9 @@ class BusPGKListView(generics.ListAPIView):
         user = self.request.user
 
         # 단일 광고 조회
-        bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=True).select_related("bus_stop",
-                                                                                          "bus_stop__location")
+        bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=True).select_related(
+            "bus_stop", "bus_stop__location"
+        )
         base_qs = (
             Media.objects.filter(busad__isnull=False, is_package=True)
             .annotate(min_price=Min("options__option__price"))
