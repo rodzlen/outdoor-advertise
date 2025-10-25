@@ -125,6 +125,7 @@ def migrate_bus_ad():
                     ad_type, media_name = parse_type_and_name(name_h1)
                     start_at, end_at = parse_time_str_part(row.get("operating hours") or "")
 
+                    is_package = "패키지" in media_name
                     busad_obj = BusAd.objects.create(
                         media_category="bus",
                         name=media_name,
@@ -141,6 +142,7 @@ def migrate_bus_ad():
                         period_value=1,
                         period_type="월",
                         type=ad_type,
+                        is_package=is_package,
                         address_description=row.get("address") or None,
                         device=to_int_maybe(row.get("Devices")),
                         surface=to_int_maybe(row.get("Surfaces")),
