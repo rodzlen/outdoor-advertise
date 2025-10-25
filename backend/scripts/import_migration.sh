@@ -5,9 +5,14 @@
 # 현재 스크립트를 'backend' 디렉토리에서 실행한다고 가정
 # ==========================================================
 
+
+# DB_HOST 변수를 설정하여 관리 편의성 높임
+DB_HOST="postgres"
+DB_PORT="5432"
+
 # 1-1. 데이터베이스 초기화
-psql -U admin -d postgres -c "DROP DATABASE outsourcing;"
-psql -U admin -d postgres -c "CREATE DATABASE outsourcing;"
+psql -h $DB_HOST -p $DB_PORT -U admin -d postgres -c "DROP DATABASE outsourcing;"
+psql -h $DB_HOST -p $DB_PORT -U admin -d postgres -c "CREATE DATABASE outsourcing;"
 # 1-2. migrate 실행 우선
 uv run python manage.py migrate
 
