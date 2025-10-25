@@ -10,6 +10,7 @@ class BusStopLocationSerializer(serializers.Serializer):
     city = serializers.CharField()
     district = serializers.CharField()
     town = serializers.CharField()
+    panel_id = serializers.CharField()
 
 
 class BusADListSerializer(serializers.ModelSerializer):
@@ -63,3 +64,7 @@ class BusADListSerializer(serializers.ModelSerializer):
                 )
         unique_locations = [dict(t) for t in {tuple(d.items()) for d in locations}]
         return unique_locations
+
+class BusPKGListSerializer(BusADListSerializer):
+    def get_bus_stop_locations(self, obj: Media) -> None:
+        return []
