@@ -12,36 +12,37 @@ class SelectorPrompt(BasePrompt):
 {campaign_purpose}
 
 ## 예산 및 기간
-- 총 예산: {budget}만원
+- 총 예산: {budget}원
 - 광고 기간: {campaign_duration}개월
-- 월 예산: {monthly_budget}만원
+- 월 예산: {monthly_budget}원
 
 ## 선별 가능한 매체 목록
 {media_list}
 
 ## 선별 기준
-1. 광고 목적과 매체의 적합성
-   - 타겟층과 매체 위치/유형의 매칭
-   - 매체 설명을 참고하여 목적 달성 가능성 평가
+1. 광고 목적과 매체의 적합성 (가장 중요!)
+   - 매체 설명(description)을 꼼꼼히 읽고 분석
+   - 타겟층, 지역, 매체 특성이 광고 목적에 얼마나 적합한지 평가
+   - 예: "직장인 타겟" → "오피스 지역 엘리베이터" 높은 점수
 
-2. 예산 효율성
-   - 총 비용이 예산({budget}만원)을 초과하지 않아야 함
-   - 가능한 많은 매체를 조합하여 노출 극대화
-
-3. 지역 커버리지
-   - 사용자가 원하는 지역을 최대한 커버
+2. 예산 최대 활용 (매우 중요!)
+   - **총 예산: {budget}원을 절대 초과하지 않으면서 최대한 근접하게 사용**
+   - 목표: 예산의 **90% 이상** 활용 (총 비용이 예산과 근소한 차이가 나도록)
+   - 적합한 매체를 최대한 많이 조합하여 광고 노출 극대화
+   - 단, 적합도가 낮은 매체는 제외
 
 ## 요청사항
 1. 위 매체 목록에서 광고 목적에 적합한 매체를 선별하세요
-2. 예산 내에서 가능한 모든 적합한 매체를 선택할 수 있습니다
-3. 각 매체의 목적 적합도를 0-100점으로 평가하세요
+2. **매체 설명(description)을 반드시 고려**하여 목적 적합도를 0-100점으로 평가하세요
+3. **예산을 90% 이상 활용**하면서 적합한 매체를 최대한 많이 선택하세요
 4. **반드시 제공된 매체 목록의 media_id만 사용하세요**
-5. 선택한 이유를 구체적으로 설명하세요
+5. 선택한 이유를 구체적으로 설명하세요 (description의 어떤 부분이 적합한지)
 
-**중요**:
+**필수 제약사항**:
 - media_id는 위 목록에 있는 것만 사용
 - total_estimated_cost = 각 매체의 (monthly_cost × {campaign_duration})의 합
-- total_estimated_cost는 반드시 {budget}만원 이하여야 함"""
+- **total_estimated_cost는 반드시 {budget}원 이하여야 함 (절대 초과 금지!)**
+- **예산 활용률 = (total_estimated_cost / {budget}) × 100% 를 90% 이상으로 최대화**"""
 
     def __init__(self, prompt_input: PromptInput):
         super().__init__(prompt_input)
@@ -52,21 +53,31 @@ class SelectorPrompt(BasePrompt):
         return self.TEMPLATE
 
     def _format_media_list(self) -> str:
-        """매체 목록을 텍스트로 포맷팅"""
+        """매체 목록을 텍스트로 포맷팅 (리팩토링된 Retriever 출력 기준)
+
+        Retriever 반환 필드:
+        - media_id
+        - media_category
+        - option_id
+        - description
+        - monthly_cost
+        """
         media_results = self.input.media_results or []
         media_texts = []
-        for idx, media in enumerate(media_results, 1):
-            location_parts = [
-                media["location"].get("city"),
-                media["location"].get("district"),
-                media["location"].get("town"),
-                media["location"].get("n"),
-            ]
-            location_str = " ".join([p for p in location_parts if p])
 
-            media_text = f"""{idx}. ID: {media["media_id"]} - {media["media_name"]} ({media["media_type"]})
-   위치: {location_str}
-   월 비용: {media["monthly_cost"]:,}만원
+        # 카테고리 한글 매핑
+        category_kr = {
+            "bus_stop_ad": "버스정류장",
+            "elevator_ad": "엘리베이터",
+            "billboard": "전광판",
+            "elevator_pkg": "엘리베이터 패키지"
+        }
+
+        for idx, media in enumerate(media_results, 1):
+            category = category_kr.get(media["media_category"], media["media_category"])
+
+            media_text = f"""{idx}. [ID: {media["media_id"]}] {category}
+   월 비용: {media["monthly_cost"]:,}원
    설명: {media.get("description", "설명 없음")}"""
             media_texts.append(media_text)
 

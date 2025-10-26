@@ -47,18 +47,18 @@ class SelectorNode(BaseNode):
         user_data = state["user_data"]
         state_messages = state.get("messages", [])
 
-        # 매체가 없으면 빈 패키지 반환 (Supervisor가 검증할 것)
+        # 매체가 없으면 빈 리스트 반환 (Supervisor가 검증할 것)
         if not media_results:
             self.logger.warning("매체 데이터가 없습니다.")
-            return {"recommended_packages": []}
+            return {"recommendations": [], "total_estimated_price": 0}
 
         # 1. LLM으로 campaign_purpose 기반 매체 선별 및 점수 평가
         selection = self._select_medias_with_llm(media_results, user_data, state_messages)
 
-        # 2. 패키지 생성
-        package = self._create_package(selection, media_results, user_data)
+        # 2. 추천 리스트 생성
+        recommendations, total_price = self._create_recommendations(selection, media_results, user_data)
 
-        return {"recommended_packages": [package]}
+        return {"recommendations": recommendations, "total_estimated_price": total_price}
 
     def _select_medias_with_llm(
         self, media_results: List[Dict], user_data: Dict, state_messages: List = None
@@ -90,49 +90,83 @@ class SelectorNode(BaseNode):
         self.logger.info(f"LLM이 {len(selection.selected_medias)}개 매체 선별 완료")
         return selection
 
-    def _create_package(self, selection: MediaSelection, media_results: List[Dict], user_data: Dict) -> Dict:
-        """선별된 매체로 패키지 생성"""
+    def _create_recommendations(
+        self, selection: MediaSelection, media_results: List[Dict], user_data: Dict
+    ) -> tuple[List[Dict], int]:
+        """선별된 매체로 추천 리스트 생성 (예산 제약 적용)
+
+        개선사항:
+        1. 총 예산 제약: 선택된 매체들의 합계가 예산 내여야 함
+        2. 점수 기반 우선순위: 예산 초과 시 점수 높은 순으로 선택
+        3. State의 MediaRecommendation 형식으로 반환: media_id, media_category, option_id
+
+        Returns:
+            (recommendations, total_estimated_price)
+        """
         media_map = {m["media_id"]: m for m in media_results}
+        user_budget = user_data["budget"]
+        campaign_duration = user_data["campaign_duration"]
 
-        package_medias = []
-        total_cost = 0
-        total_score = 0.0
-
+        # 1. LLM 선택 매체에 비용 계산 추가
+        candidates = []
         for item in selection.selected_medias:
             media = media_map.get(item.media_id)
 
-            # 매체가 없으면 스킵 (할루시네이션 발생 시, Supervisor가 검증할 것)
+            # 매체가 없으면 스킵 (할루시네이션)
             if not media:
                 self.logger.warning(f"매체 ID {item.media_id}를 찾을 수 없습니다. 스킵합니다.")
                 continue
 
-            media_total_cost = media["monthly_cost"] * user_data["campaign_duration"]
+            media_total_cost = media["monthly_cost"] * campaign_duration
 
-            # LLM이 평가한 purpose_score 사용
-            score = item.purpose_score
-
-            package_medias.append(
+            candidates.append(
                 {
                     "media_id": media["media_id"],
-                    "media_name": media["media_name"],
-                    "media_type": media["media_type"],
-                    "location": media["location"],
+                    "media_category": media["media_category"],
+                    "option_id": media["option_id"],
+                    "description": media["description"],
                     "monthly_cost": media["monthly_cost"],
-                    "duration_months": user_data["campaign_duration"],
                     "total_cost": media_total_cost,
-                    "score": score,
-                    "selection_reason": item.reason,
+                    "score": item.purpose_score,
+                    "reason": item.reason,
                 }
             )
 
-            total_cost += media_total_cost
-            total_score += score
+        # 2. 점수 높은 순으로 정렬
+        candidates.sort(key=lambda x: x["score"], reverse=True)
 
-        avg_score = total_score / len(package_medias) if package_medias else 0
+        # 3. 예산 내에서 최적 조합 선택 (Greedy Algorithm)
+        recommendations = []
+        accumulated_cost = 0
 
-        return {
-            "package_id": "pkg_001",
-            "total_cost": total_cost,
-            "total_score": round(avg_score, 1),
-            "selected_medias": package_medias,  # Supervisor가 기대하는 필드명
-        }
+        for candidate in candidates:
+            if accumulated_cost + candidate["total_cost"] <= user_budget:
+                recommendations.append(
+                    {
+                        "media_id": candidate["media_id"],
+                        "media_category": candidate["media_category"],
+                        "option_id": candidate["option_id"],
+                        "description": candidate["description"],
+                        "monthly_cost": candidate["monthly_cost"],
+                        "total_cost": candidate["total_cost"],
+                        "score": candidate["score"],
+                        "selection_reason": candidate["reason"],
+                    }
+                )
+                accumulated_cost += candidate["total_cost"]
+            else:
+                self.logger.info(
+                    f"매체 ID {candidate['media_id']} 제외: 예산 초과 "
+                    f"(현재: {accumulated_cost}, 추가: {candidate['total_cost']}, 예산: {user_budget})"
+                )
+
+        # 4. 최종 비용 계산
+        total_estimated_price = accumulated_cost
+
+        self.logger.info(
+            f"최종 선택: {len(recommendations)}개 매체, "
+            f"총 비용: {total_estimated_price:,}원 (예산: {user_budget:,}원, "
+            f"활용률: {total_estimated_price/user_budget*100:.1f}%)"
+        )
+
+        return recommendations, total_estimated_price

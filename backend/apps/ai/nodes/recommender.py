@@ -23,15 +23,16 @@ class RecommenderNode(BaseNode):
 
     def execute(self, state: CampaignRecommendAgentState) -> Dict[str, Any]:
         """최종 추천 문구 생성"""
-        packages = state.get("recommended_packages", [])
+        recommendations = state.get("recommendations", [])
+        total_estimated_price = state.get("total_estimated_price", 0)
         user_data = state["user_data"]
         state_messages = state.get("messages", [])
 
-        # 패키지가 없으면 에러 메시지 반환
-        if not packages:
-            self.logger.warning("추천 패키지가 없습니다.")
+        # 추천이 없으면 에러 메시지 반환
+        if not recommendations:
+            self.logger.warning("추천 매체가 없습니다.")
             return {
-                "final_recommendation": (
+                "ai_generated_report": (
                     "죄송합니다. 현재 조건에 맞는 광고 매체를 찾지 못했습니다. "
                     "예산이나 지역 조건을 조정해 보시거나, 고객센터로 문의해 주세요."
                 )
@@ -43,6 +44,9 @@ class RecommenderNode(BaseNode):
             for msg in state_messages
             if isinstance(msg, HumanMessage) and getattr(msg, "name", None) == "supervisor"
         ]
+
+        # packages 딕셔너리 구성 (medias + total_price)
+        packages = {"medias": recommendations, "total_price": total_estimated_price}
 
         # PromptProvider를 통해 프롬프트 생성 (Facade 패턴)
         base_prompt = self.prompt_provider.get_recommender_prompt(
@@ -64,4 +68,4 @@ class RecommenderNode(BaseNode):
 
         self.logger.info(f"추천 문구 생성 완료 (길이: {len(recommendation)}자)")
 
-        return {"final_recommendation": recommendation}
+        return {"ai_generated_report": recommendation}

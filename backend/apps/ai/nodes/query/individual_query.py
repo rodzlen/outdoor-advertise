@@ -1,0 +1,164 @@
+from typing import List, Dict
+
+from django.db.models import Prefetch
+
+from apps.ai.state import Location
+from apps.medias.models import Option, ElevatorAD, BillboardAD, MediaOption
+
+
+class IndividualQuery:
+    """개별 매체 조회 쿼리 (BusPanel, ElevatorAD, BillboardAD 개별)"""
+
+    def search_bus_panels(self, location: Location, monthly_budget: float) -> List[Dict]:
+        """BusPanel 개별 검색 (Option → BusPanel)"""
+        city = location.get("city")
+        district = location.get("district")
+        town = location.get("town")
+
+        # Option에서 시작 (Option.panel → BusPanel)
+        queryset = Option.objects.filter(
+            panel__isnull=False  # BusPanel이 있는 Option만
+        ).select_related("panel__shelter__bus_stop__location")
+
+        # location 필터링
+        if town and district and city:
+            queryset = queryset.filter(
+                panel__shelter__bus_stop__location__city=city,
+                panel__shelter__bus_stop__location__district=district,
+                panel__shelter__bus_stop__location__town=town,
+            )
+        elif district and city:
+            queryset = queryset.filter(
+                panel__shelter__bus_stop__location__city=city,
+                panel__shelter__bus_stop__location__district=district
+            )
+        elif city:
+            queryset = queryset.filter(panel__shelter__bus_stop__location__city=city)
+
+        # 예산 필터링
+        queryset = queryset.filter(price__lte=monthly_budget)
+
+        # 가격순 정렬
+        queryset = queryset.distinct().order_by("price")
+
+        return self._convert_bus_panel_to_dict(queryset)
+
+    def search_elevator_individuals(self, location: Location, monthly_budget: float) -> List[Dict]:
+        """ElevatorAD 개별 검색"""
+        city = location.get("city")
+        district = location.get("district")
+        town = location.get("town")
+
+        # 예산 내 옵션만 prefetch
+        budget_options_prefetch = Prefetch(
+            "options",
+            queryset=MediaOption.objects.filter(option__price__lte=monthly_budget)
+            .select_related("option")
+            .order_by("option__price"),
+            to_attr="budget_options",
+        )
+
+        queryset = ElevatorAD.objects.select_related("location").prefetch_related(budget_options_prefetch)
+
+        # location 필터링
+        if town and district and city:
+            queryset = queryset.filter(location__city=city, location__district=district, location__town=town)
+        elif district and city:
+            queryset = queryset.filter(location__city=city, location__district=district)
+        elif city:
+            queryset = queryset.filter(location__city=city)
+
+        # 예산 내 옵션이 있는 매체만 포함
+        queryset = queryset.filter(options__option__price__lte=monthly_budget)
+
+        # 가격순 정렬
+        queryset = queryset.distinct().order_by("options__option__price")
+
+        return self._convert_to_dict(queryset, "elevator_ad")
+
+    def search_billboard_individuals(self, location: Location, monthly_budget: float) -> List[Dict]:
+        """BillboardAD 개별 검색 (is_package=False 또는 None)"""
+        city = location.get("city")
+        district = location.get("district")
+        town = location.get("town")
+
+        # 예산 내 옵션만 prefetch
+        budget_options_prefetch = Prefetch(
+            "options",
+            queryset=MediaOption.objects.filter(option__price__lte=monthly_budget)
+            .select_related("option")
+            .order_by("option__price"),
+            to_attr="budget_options",
+        )
+
+        # is_package가 False이거나 None인 개별 전광판만
+        queryset = (
+            BillboardAD.objects.filter(is_package__in=[False, None])
+            .select_related("location")
+            .prefetch_related(budget_options_prefetch)
+        )
+
+        # location 필터링
+        if town and district and city:
+            queryset = queryset.filter(location__city=city, location__district=district, location__town=town)
+        elif district and city:
+            queryset = queryset.filter(location__city=city, location__district=district)
+        elif city:
+            queryset = queryset.filter(location__city=city)
+
+        # 예산 내 옵션이 있는 매체만 포함
+        queryset = queryset.filter(options__option__price__lte=monthly_budget)
+
+        # 가격순 정렬
+        queryset = queryset.distinct().order_by("options__option__price")
+
+        return self._convert_to_dict(queryset, "billboard")
+
+    def _convert_bus_panel_to_dict(self, queryset) -> List[Dict]:
+        """Option QuerySet (BusPanel 연결)을 dict 리스트로 변환"""
+        results = []
+        for option in queryset:
+            panel = option.panel
+            if not panel:
+                continue
+
+            bus_stop = panel.shelter.bus_stop
+            location = bus_stop.location
+
+            # description 생성
+            location_str = f"{location.city} {location.district}"
+            if location.town:
+                location_str += f" {location.town}"
+
+            description = f"버스 정류장 '{bus_stop.name}' ({location_str})의 버스 광고판입니다."
+
+            results.append({
+                "media_id": panel.bus_panel_id,  # 숫자 ID만 사용
+                "media_category": "bus_stop_ad",
+                "option_id": option.option_id,
+                "description": description,
+                "monthly_cost": option.price,
+            })
+
+        return results
+
+    def _convert_to_dict(self, queryset, media_category: str) -> List[Dict]:
+        """QuerySet을 dict 리스트로 변환"""
+        results = []
+        for media in queryset:
+            # Prefetch로 필터링된 budget_options 사용
+            if not hasattr(media, "budget_options") or not media.budget_options:
+                continue
+
+            media_option = media.budget_options[0]  # 가장 저렴한 옵션 (order_by 적용됨)
+            monthly_cost = media_option.option.price
+
+            results.append({
+                "media_id": media.media_id,
+                "media_category": media_category,
+                "option_id": media_option.id,
+                "description": media.description,
+                "monthly_cost": monthly_cost,
+            })
+
+        return results

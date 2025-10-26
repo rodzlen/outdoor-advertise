@@ -6,45 +6,53 @@ class RecommenderPrompt(BasePrompt):
     """Recommender 노드용 프롬프트 생성 클래스"""
 
     TEMPLATE = """당신은 옥외 광고 매체 추천 전문가입니다.
-고객에게 최적화된 광고 패키지를 자연스럽고 친근한 한국어로 추천하세요.
+고객에게 최적화된 광고 캠페인을 객관적이고 전문적인 한국어로 추천하세요.
 
 ## 고객 정보
 - 광고주 유형: {advertiser_type}
-- 예산: {budget}만원
+- 예산: {budget}원
 - 광고 기간: {campaign_duration}개월
 - 광고 지역: {location}
 - 광고 목적: {campaign_purpose}
 
-## 추천 패키지 정보
+## 추천 캠페인 정보
 {packages_info}
 
 ## 추천 문구 작성 가이드
 
 ### 구조
 1. **오프닝** (1-2문장)
-   - 고객의 광고 목적에 공감하며 시작
-   - 추천 패키지의 핵심 장점 간략히 언급
-   - 예: "20대 여성 타겟 브랜드 인지도 상승을 위한 최적의 광고 패키지를 추천드립니다."
+   - 고객의 광고 목적을 명확히 확인
+   - 추천 캠페인의 구성 개요 제시
+   - 예: "광고 목적에 맞춰 {location} 지역의 ㅇㅇ 매체를 선정하여 캠페인을 구성했습니다."
 
-2. **패키지 설명** (3-5문장)
-   - 선택된 매체들의 특징과 장점
-   - 위치 기반 타겟팅 효과
-   - 예산 활용도와 가성비
-   - 각 매체가 광고 목적 달성에 어떻게 기여하는지
+2. **캠페인 설명** (3-5문장)
+   - 선택된 매체들의 위치와 특징
+   - 각 매체의 타겟 도달 범위
+   - **예상 노출 수**: 매체가 위치한 장소의 특성(역 앞, 아파트 단지, 주요 거리 등)을 고려하여 예상 노출 수를 제시
+     * 예: "강남역 앞 전광판의 경우, 강남역을 이용하거나 강남 사거리를 지나는 유동인구를 대상으로 일 평균 3,000회 이상, 월 90,000회 이상의 노출이 예상됩니다."
+     * 예: "ㅇㅇ아파트 단지의 경우, 단지 내 엘리베이터 5개 모니터에서 일 평균 200회, 월 6,000회 이상의 노출이 예상됩니다."
+   - **여러 매체를 사용하는 경우**: 예산 배분 내역 명시 (예: "전체 예산 중 전광판에 60%, 버스 정류장에 40% 배분")
+   - **주관적 표현 금지**: "효과 극대화", "최적의" 등의 표현 사용 금지
+   - 각 매체가 광고 목적에 기여하는 방식을 객관적으로 설명
 
 3. **비용 및 기간** (1-2문장)
-   - 총 비용과 예산 대비 활용도
-   - 광고 기간 및 계약 조건
+   - 총 비용 안내
+   - 광고 기간 및 월별 비용 안내
 
-4. **클로징** (1문장)
-   - 긍정적이고 전문적인 마무리
-   - 추가 문의 유도
-   - 예: "더 자세한 상담이 필요하시면 언제든 문의해 주세요."
+4. **캠페인 수정 안내** (1-2문장)
+   - "생성된 캠페인은 대시보드에서 직접 수정하실 수 있습니다."
+   - 매체 추가/제거, 예산 조정 등 가능한 수정 사항 안내
+
+5. **클로징** (1문장)
+   - 추가 문의는 "예약 문의하기를 통해 문의해주세요"로 명확히 안내
+   - "최선을 다하겠습니다", "좋은 결정" 등의 주관적 표현 사용 금지
 
 ### 작성 원칙
 - 자연스러운 한국어 사용 (존댓말)
-- 전문적이면서도 친근한 톤
+- 전문적이고 객관적인 톤 유지
 - 구체적인 수치와 근거 제시
+- 주관적 평가나 감정 표현 배제
 - 고객의 광고 목적과 연결하여 설명
 - 3-5문단, 총 10-15문장 분량
 
@@ -68,47 +76,68 @@ class RecommenderPrompt(BasePrompt):
         return " ".join(parts)
 
     def _format_packages(self) -> str:
-        """패키지 정보 포맷팅"""
-        packages = self.input.packages or []
-        if not packages:
-            return "추천 패키지가 없습니다."
+        """추천 매체 정보 포맷팅"""
+        packages = self.input.packages or {}
+        medias = packages.get("medias", [])
+        total_price = packages.get("total_price", 0)
+
+        if not medias:
+            return "추천 매체가 없습니다."
+
+        user_data = self.input.user_data
+        campaign_duration = user_data["campaign_duration"]
+        total_budget = user_data["budget"]
 
         formatted = []
-        for idx, package in enumerate(packages, 1):
-            medias = package.get("medias", [])
-            total_cost = package.get("total_cost", 0)
-            total_score = package.get("total_score", 0)
+        formatted.append(f"### 캠페인 구성 매체 (총 {len(medias)}개)")
+        formatted.append(f"**고객님의 예산: {total_budget:,}원**")
+        formatted.append(f"**총 예상 비용: {total_price:,}원**")
+        formatted.append("")
 
-            formatted.append(f"### 패키지 {idx}")
-            formatted.append(f"- 총 비용: {total_cost:,}만원")
-            formatted.append(f"- 종합 점수: {total_score}/100")
-            formatted.append(f"- 포함 매체 ({len(medias)}개):")
+        # 여러 매체인 경우 예산 배분 정보 추가
+        if len(medias) > 1:
+            formatted.append("**예산 배분:**")
+            for idx, media in enumerate(medias, 1):
+                total_cost = media.get("total_cost", 0)
+                budget_ratio = (total_cost / total_price * 100) if total_price > 0 else 0
+                category_map = {
+                    "bus_stop_ad": "버스 정류장 광고",
+                    "elevator_ad": "엘리베이터 광고",
+                    "billboard": "전광판 광고",
+                }
+                category_str = category_map.get(media.get("media_category", ""), "")
+                formatted.append(f"   - {category_str}: {budget_ratio:.1f}% ({total_cost:,}원)")
+            formatted.append("")
 
-            for media in medias:
-                media_name = media.get("media_name", "알 수 없음")
-                media_type = media.get("media_type", "")
-                location_info = media.get("location", {})
-                location_str = f"{location_info.get('city', '')} {location_info.get('district', '')} {location_info.get('town', '')}".strip()
+        for idx, media in enumerate(medias, 1):
+            media_category = media.get("media_category", "")
+            description = media.get("description", "")
+            monthly_cost = media.get("monthly_cost", 0)
+            total_cost = media.get("total_cost", 0)
+            score = media.get("score", 0)
+            reason = media.get("selection_reason", "")
 
-                monthly_cost = media.get("monthly_cost", 0)
-                duration = media.get("duration_months", 0)
-                total_media_cost = media.get("total_cost", 0)
-                score = media.get("score", 0)
-                reason = media.get("selection_reason", "")
+            # 카테고리 한글 변환
+            category_map = {
+                "bus_stop_ad": "버스 정류장 광고",
+                "elevator_ad": "엘리베이터 광고",
+                "billboard": "전광판 광고",
+            }
+            category_str = category_map.get(media_category, media_category)
 
-                formatted.append(f"  * {media_name} ({media_type})")
-                formatted.append(f"    - 위치: {location_str}")
-                formatted.append(f"    - 비용: 월 {monthly_cost:,}만원 × {duration}개월 = {total_media_cost:,}만원")
-                formatted.append(f"    - 점수: {score}/100")
-                formatted.append(f"    - 선정 이유: {reason}")
-                formatted.append("")
+            formatted.append(f"{idx}. {category_str}")
+            formatted.append(f"   - 설명: {description}")
+            formatted.append(f"   - 비용: 월 {monthly_cost:,}원 × {campaign_duration}개월 = 총 {total_cost:,}원")
+            formatted.append(f"   - 목적 적합도: {score}/100")
+            formatted.append(f"   - 선정 이유: {reason}")
+            formatted.append("")
 
         return "\n".join(formatted)
 
     def _get_variables(self) -> dict:
         """템플릿 변수 반환"""
         user_data = self.input.user_data
-        advertiser_type = "로컬 광고주" if user_data["is_local"] else "기업 광고주"
+        advertiser_type = "로컬 광고주" if user_data["advertiser_type"] == "local" else "기업 광고주"
         location_str = self._format_location()
         packages_info = self._format_packages()
 

@@ -25,11 +25,11 @@ class CampaignRequestDTO(BaseModel):
 
 # ===== AI → Backend =====
 class MediaRecommendationDTO(BaseModel):
-    """AI가 추천하는 단일 미디어 정보"""
+    """AI가 추천하는 단일 미디어 정보 (최소 필드)"""
 
     media_id: int = Field(..., description="매체 ID")
-    media_category: str = Field(..., description="매체 카테고리 (bus_ad, elevator_ad, billboard_ad, elevator_package)")
-    option_id: Optional[int] = Field(None, description="옵션 중계 ID (옵션이 있는 경우)")
+    media_category: str = Field(..., description="매체 카테고리 (bus_stop_ad, elevator_ad, billboard, elevator_pkg)")
+    option_id: int = Field(..., description="MediaOption 중계 ID (항상 필요)")
 
 
 class CampaignResponseDTO(BaseModel):

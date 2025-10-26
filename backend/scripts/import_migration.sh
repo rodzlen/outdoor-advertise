@@ -11,8 +11,8 @@ DB_HOST="postgres"
 DB_PORT="5432"
 
 # 1-1. 데이터베이스 초기화
-psql -h $DB_HOST -p $DB_PORT -U admin -d postgres -c "DROP DATABASE outsourcing;"
-psql -h $DB_HOST -p $DB_PORT -U admin -d postgres -c "CREATE DATABASE outsourcing;"
+docker exec -it helloooh-db psql -U admin -d postgres -c "DROP DATABASE outsourcing;"
+docker exec -it helloooh-db psql -U admin -d postgres -c "CREATE DATABASE outsourcing;"
 # 1-2. migrate 실행 우선
 uv run python manage.py migrate
 
