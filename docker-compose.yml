@@ -47,8 +47,11 @@ services:
     container_name: helloooh-backend
     env_file:
       - .env
+    environment:
+      - UV_PROJECT_ENVIRONMENT=/app/.venv
     volumes:
       - ./backend:/app
+      - backend_venv:/app/.venv
     ports:
       - "8000:8000"
     depends_on:
@@ -99,7 +102,7 @@ volumes:
   redis_data:
   static_volume:
   media_volume:
-
+  backend_venv:
 
 networks:
   helloooh-network:
