@@ -142,10 +142,10 @@ class UnitAdInPackageSerializer(serializers.ModelSerializer):
     패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer
     """
 
-    media_id = serializers.IntegerField(source="elevator_ad.media_id", read_only=True)
-    name = serializers.CharField(source="elevator_ad.name", read_only=True)
-    lat = serializers.FloatField(source="elevator_ad.lat", read_only=True)
-    lon = serializers.FloatField(source="elevator_ad.lon", read_only=True)
+    media_id = serializers.IntegerField(source="elevator_ad.media.media_id", read_only=True)
+    name = serializers.CharField(source="elevator_ad.media,name", read_only=True)
+    lat = serializers.FloatField(source="elevator_ad.media.lat", read_only=True)
+    lon = serializers.FloatField(source="elevator_ad.media.lon", read_only=True)
 
     class Meta:
         model = ElevatorPKGItem
