@@ -1,36 +1,53 @@
-from django.contrib.admin.utils import lookup_field
-from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Q, Value
+from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Value
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
+from apps.medias.common_filters import AD_FILTERS
 from apps.medias.models import Bookmark, ElevatorPKGItem, Media, MediaOption
 from apps.medias.serializers.elevator_serializer import (
-    ElevatorDetailSerializer,
+    ElevatorADDetailSerializer,
     ElevatorListSerializer,
+    ElevatorPKGDetailSerializer,
 )
 
 
 @extend_schema(
-    tags=["[Media] ElevatorAd"],
-    description=("엘레베이터 광고 목록을 조회합니다\n" "- AllowAny"),
-    responses={200: ElevatorListSerializer},
+    tags=["[Media] Elevator AD"],
+    summary="엘리베이터 광고 (단일) 리스트업",
+    description=("엘레베이터 광고(단일) 목록을 조회합니다\n" "- AllowAny"),
+    responses={200: ElevatorListSerializer(many=True)},
+    parameters=AD_FILTERS,
 )
-class ElevatorListView(generics.ListAPIView):
+class ElevatorADListView(generics.ListAPIView):
+    """
+    엘리베이터 단일 광고 리스트
+    """
+
     permission_classes = [AllowAny]
     serializer_class = ElevatorListSerializer
 
     def get_queryset(self):
         user = self.request.user
+        query_params = self.request.query_params
+
+        # 💡 지역 필터링 조건 딕셔너리 생성
+        filter_kwargs = {}
+        if city := query_params.get("city"):
+            filter_kwargs["location__city__iexact"] = city
+        if district := query_params.get("district"):
+            filter_kwargs["location__district__iexact"] = district
+        if town := query_params.get("town"):
+            filter_kwargs["location__town__iexact"] = town
 
         base_qs = (
-            Media.objects.filter(Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False))
+            Media.objects.filter(elevatorad__isnull=False, is_package=False, **filter_kwargs)
             .annotate(min_price=Min("options__option__price"))
-            .select_related("elevatorad", "elevatorpkg", "location")
+            .select_related("elevatorad", "location")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
-                "media_bookmarks",  # 북마크 Prefetch
+                "media_bookmarks",
             )
         )
 
@@ -42,31 +59,105 @@ class ElevatorListView(generics.ListAPIView):
 
 
 @extend_schema(
-    tags=["[Media] ElevatorAd"],
-    summary="엘레베이터 광고 상세",
-    description=(
-        "엘레베이터 광고 상세 항목을 조회합니다.\n"
-        "is_package 필드에 따라 detail_data 내부 response가 달라집니다.\n\n"
-        "**1. is_package: false (단일 아이템)**\n"
-        " - 필드: complex_name, building_type, occupancy_year, households, ev_internal_monitor, waiting_area_monitor, total_structure, unit_price, spec, resolution_width, resolution_height,lat,lon, brand\n\n"
-        "**2. is_package: true (패키지 아이템)**\n"
-        " - 필드: region_description, spec, resolution_width, resolution_height, brand, linked_unit_ads\n"
-        " - *linked_unit_ads*: 연결된 단일 아이템(complex_name, lat, lon 포함) 배열"
-    ),
-    responses={200: ElevatorDetailSerializer},
+    tags=["[Media] Elevator AD"],
+    summary="엘리베이터 광고 (단일) 상세조회",
+    description=("엘레베이터 광고(단일) 상세 항목을 조회합니다.\n" "- AllowAny"),
+    responses={200: ElevatorADDetailSerializer()},
 )
-class ElevatorDetailView(generics.RetrieveAPIView):
+class ElevatorADDetailView(generics.RetrieveAPIView):
+    """
+    엘리베이터 단일 상세조회
+    """
+
     permission_classes = [AllowAny]
-    serializer_class = ElevatorDetailSerializer
+    serializer_class = ElevatorADDetailSerializer
     lookup_field = "media_id"
 
     def get_queryset(self):
         user = self.request.user
-        media_id = self.kwargs.get(self.lookup_field)
 
         base_qs = (
-            Media.objects.filter(Q(pk=media_id) & (Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False)))
-            .select_related("elevatorad", "elevatorpkg", "location")
+            Media.objects.filter(elevatorad__isnull=False, is_package=False)
+            .select_related("elevatorad", "location")
+            .prefetch_related(
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                "media_bookmarks",
+            )
+        )
+
+        if user and not user.is_anonymous:
+            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
+        else:
+            base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
+            return base_qs
+
+
+@extend_schema(
+    tags=["[Media] Elevator Package"],
+    summary="엘리베이터 광고 (패키지) 리스트업",
+    description=("엘레베이터 광고(패키지) 목록을 조회합니다\n" "- AllowAny"),
+    responses={200: ElevatorListSerializer(many=True)},
+    parameters=AD_FILTERS,
+)
+class ElevatorPKGListView(generics.ListAPIView):
+    """
+    엘리베이터 패키지 리스트
+    """
+
+    permission_classes = [AllowAny]
+    serializer_class = ElevatorListSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        query_params = self.request.query_params
+
+        # 💡 지역 필터링 조건 딕셔너리 생성
+        filter_kwargs = {}
+        if city := query_params.get("city"):
+            filter_kwargs["location__city__iexact"] = city
+        if district := query_params.get("district"):
+            filter_kwargs["location__district__iexact"] = district
+        if town := query_params.get("town"):
+            filter_kwargs["location__town__iexact"] = town
+
+        base_qs = (
+            Media.objects.filter(elevatorpkg__isnull=False, is_package=True, **filter_kwargs)
+            .annotate(min_price=Min("options__option__price"))
+            .select_related("elevatorpkg", "location")
+            .prefetch_related(
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                "media_bookmarks",
+            )
+        )
+
+        if user and not user.is_anonymous:
+            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
+        else:
+            base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
+            return base_qs
+
+
+@extend_schema(
+    tags=["[Media] Elevator Package"],
+    summary="엘리베이터 광고 (패키지) 상세조회",
+    description=("엘레베이터 광고(패키지) 상세 항목을 조회합니다.\n" "- AllowAny"),
+    responses={200: ElevatorPKGDetailSerializer()},
+)
+class ElevatorPKGDetailView(generics.RetrieveAPIView):
+    """
+    엘리베이터 패키지 상세조회
+    """
+
+    permission_classes = [AllowAny]
+    serializer_class = ElevatorPKGDetailSerializer
+    lookup_field = "media_id"
+
+    def get_queryset(self):
+        user = self.request.user
+
+        base_qs = (
+            Media.objects.filter(elevatorpkg__isnull=False, is_package=True)
+            .select_related("elevatorpkg", "location")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 Prefetch(

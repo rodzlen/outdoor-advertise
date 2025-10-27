@@ -4,6 +4,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
+from apps.medias.common_filters import AD_FILTERS
 from apps.medias.models import Bookmark, Media, MediaOption
 from apps.medias.serializers.billboard_serializer import (
     BillBoardDetailSerializer,
@@ -16,6 +17,7 @@ from apps.medias.serializers.billboard_serializer import (
     summary="전광판 광고 리스트업",
     description=("전광판 광고 목록을 조회합니다\n" "- AllowAny"),
     responses={200: BillBoardListSerializer},
+    parameters=AD_FILTERS,
 )
 class BillboardListView(generics.ListAPIView):
     permission_classes = [AllowAny]
@@ -23,9 +25,19 @@ class BillboardListView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
+        query_params = self.request.query_params
+
+        # 💡 지역 필터링 조건 딕셔너리 생성
+        filter_kwargs = {}
+        if city := query_params.get("city"):
+            filter_kwargs["location__city__iexact"] = city
+        if district := query_params.get("district"):
+            filter_kwargs["location__district__iexact"] = district
+        if town := query_params.get("town"):
+            filter_kwargs["location__town__iexact"] = town
 
         base_qs = (
-            Media.objects.filter(billboardad__isnull=False)
+            Media.objects.filter(billboardad__isnull=False, **filter_kwargs)
             .annotate(min_price=Min("options__option__price"))
             .select_related("billboardad", "location")
             .prefetch_related(

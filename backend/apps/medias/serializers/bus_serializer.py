@@ -86,7 +86,7 @@ class BusADListSerializer(serializers.ModelSerializer):
 
 
 class BusPKGListSerializer(BusADListSerializer):
-    class Meta(BusADListSerializer.Meta): # 기존 Meta 클래스 상속
+    class Meta(BusADListSerializer.Meta):  # 기존 Meta 클래스 상속
         # fields를 Meta 클래스 내부에서 재정의
         fields = [
             "media_id",

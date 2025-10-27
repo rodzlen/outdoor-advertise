@@ -8,7 +8,12 @@ from apps.medias.views.bus_views import (
     BusPGKListView,
     BusPKGDetailView,
 )
-from apps.medias.views.elevator_views import ElevatorDetailView, ElevatorListView
+from apps.medias.views.elevator_views import (
+    ElevatorADDetailView,
+    ElevatorADListView,
+    ElevatorPKGDetailView,
+    ElevatorPKGListView,
+)
 
 app_name = "medias"
 
@@ -17,8 +22,10 @@ urlpatterns = [
     path("billboard/", BillboardListView.as_view(), name="billboard-ad-list"),
     path("billboard/<int:media_id>/", BillboardDetailView.as_view(), name="billboard-detail"),
     # 엘리베이터 광고
-    path("elevator/", ElevatorListView.as_view(), name="elevator-list"),
-    path("elevator/<int:media_id>/", ElevatorDetailView.as_view(), name="elevator-detail"),
+    path("elevator/single/", ElevatorADListView.as_view(), name="elevator-list"),
+    path("elevator/single/<int:media_id>/", ElevatorADDetailView.as_view(), name="elevator-detail"),
+    path("elevator/packacge/", ElevatorPKGListView.as_view(), name="elevator-package-list"),
+    path("elevator/packacge/<int:media_id>/", ElevatorPKGDetailView.as_view(), name="elevator-package-detail"),
     # 버스 광고
     path("bus/single/", BusAdListView.as_view(), name="bus-list"),
     path("bus/single/<int:media_id>/", BusAdDetailView.as_view(), name="bus-detail"),
