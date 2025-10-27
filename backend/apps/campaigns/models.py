@@ -17,8 +17,9 @@ class Campaign(TimeStampedModel):
 
     campaign_id = models.AutoField(primary_key=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
+    ai_report = models.TextField(null=True, blank=True, help_text="ai 생성 시 리포트")
     title = models.CharField(max_length=30)
-    status = models.CharField(max_length=30, choices=STATUS_CHOICES)
+    status = models.CharField(max_length=30, choices=STATUS_CHOICES, help_text="진행 상태")
     type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="생성 타입")
 
     class Meta:
@@ -30,15 +31,18 @@ class CampaignHistory(TimeStampedModel):
     캠페인 수정 내역 테이블
     """
 
-    STATUS_CHOICES = [("미확인", "미확인"), ("확인", "확인")]
+    PERIOD_TYPE_CHOICES = [("개월", "개월"), ("주", "주")]
+
     MODIFIED_BY_CHOICES = [
         ("user", "user"),
         ("admin", "admin"),
     ]
     campaign_history_id = models.AutoField(primary_key=True)
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE)
-    status = models.CharField(max_length=30, choices=STATUS_CHOICES, help_text="확인 상태")
-    modified_by = models.CharField(max_length=30, choices=MODIFIED_BY_CHOICES, help_text="수정자")
+    period_value = models.IntegerField()
+    period_type = models.CharField(max_length=10, default="개월", choices=PERIOD_TYPE_CHOICES)
+    modified_by = models.CharField(max_length=10, choices=MODIFIED_BY_CHOICES, help_text="수정자")
+    is_viewed = models.BooleanField(default=False, help_text="관리자 확인 유무")
 
     class Meta:
         db_table = "campaign_history"
@@ -49,12 +53,13 @@ class CampaignMedia(TimeStampedModel):
     캠페인 미디어 1:N 테이블
     """
 
+    PERIOD_CHOICES = [("개월", "개월"), ("주", "주")]
     campaign_item_id = models.AutoField(primary_key=True)
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE)
     media = models.ForeignKey(Media, on_delete=models.CASCADE)
     price = models.IntegerField(help_text="등록 시점 단가")
-    start_date = models.DateField()
-    end_date = models.DateField()
+    period_value = models.IntegerField(help_text="희망 기간")
+    period_type = models.CharField(max_length=10, choices=PERIOD_CHOICES, help_text="희망 기간 단위")
 
     class Meta:
         db_table = "campaign_media"
