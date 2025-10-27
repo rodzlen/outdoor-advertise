@@ -86,18 +86,20 @@ class BusADListSerializer(serializers.ModelSerializer):
 
 
 class BusPKGListSerializer(BusADListSerializer):
-    fields = [
-        "media_id",
-        "name",
-        "is_package",
-        "image",
-        "image_alt",
-        "period_value",
-        "period_type",
-        "min_price",
-        "bus_stop_locations",
-        "is_bookmarked",
-    ]
+    class Meta(BusADListSerializer.Meta): # 기존 Meta 클래스 상속
+        # fields를 Meta 클래스 내부에서 재정의
+        fields = [
+            "media_id",
+            "name",
+            "is_package",
+            "image",
+            "image_alt",
+            "period_value",
+            "period_type",
+            "min_price",
+            "bus_stop_locations",
+            "is_bookmarked",
+        ]
 
     def get_bus_stop_locations(self, obj: Media) -> None:
         return None
