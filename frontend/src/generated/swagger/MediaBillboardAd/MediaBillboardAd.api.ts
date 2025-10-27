@@ -40,12 +40,12 @@ export class MediaBillboardAdApi<SecurityDataType = unknown> extends HttpClient<
    * @tags [Media] BillboardAd
    * @name V1MediasBillboardRetrieve
    * @summary 전광판 광고 상세
-   * @request GET:/api/v1/medias/billboard/{id}/
+   * @request GET:/api/v1/medias/billboard/{media_id}/
    * @secure
    */
-  v1MediasBillboardRetrieve = (variables: { id: number; params?: RequestParams }) =>
+  v1MediasBillboardRetrieve = (variables: { mediaId: number; params?: RequestParams }) =>
     this.request<BillBoardDetailType, any>({
-      path: `/api/v1/medias/billboard/${variables.id}/`,
+      path: `/api/v1/medias/billboard/${variables.mediaId}/`,
       method: 'GET',
       secure: true,
       format: 'json',

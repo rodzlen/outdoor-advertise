@@ -807,3 +807,166 @@ export interface UserTermType {
 /**
  * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
  */
+
+export interface ElevatorADType {
+  /**
+   * 단지 명
+   * @maxLength 30
+   */
+  complex_name: string
+  /**
+   * 브랜드 명
+   * @maxLength 20
+   */
+  brand: string
+  /**
+   * 건물 유형
+   * @maxLength 20
+   */
+  building_type: string
+  /**
+   * 입주 년도
+   * @min -2147483648
+   * @max 2147483647
+   */
+  occupancy_year: number
+  /**
+   * 세대 수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  households: number
+  /**
+   * EV 내부 모니터 개수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  ev_internal_monitor?: number | null
+  /**
+   * 대기 공간 모니터 개수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  waiting_area_monitor?: number | null
+  /**
+   * 총 구좌 수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  total_structure: number
+  /**
+   * 단가
+   * @min -2147483648
+   * @max 2147483647
+   */
+  unit_price: number
+  /**
+   * 규격(인치)
+   * @min -2147483648
+   * @max 2147483647
+   */
+  spec: number
+  /**
+   * 해상도 가로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  resolution_width: number
+  /**
+   * 해상도 세로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  resolution_height: number
+  /**
+   * 위도
+   * @format decimal
+   * @pattern ^-?\d{0,2}(?:\.\d{0,6})?$
+   */
+  lat?: string | null
+  /**
+   * 경도
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,6})?$
+   */
+  lon?: string | null
+}
+
+export type ElevatorDetailDataType =
+  | ({
+      is_package: 'ElevatorAD'
+    } & ElevatorADType)
+  | ({
+      is_package: 'ElevatorPKG'
+    } & ElevatorPKGType)
+
+/**
+ * 엘레베이터 광고 목록 Serializer
+ */
+
+export interface ElevatorPKGType {
+  /**
+   * 스펙 / 인치 기준
+   * @min -2147483648
+   * @max 2147483647
+   */
+  spec: number
+  /**
+   * 지역 설명
+   * @maxLength 100
+   */
+  region_description?: string | null
+  /**
+   * 브랜드 명
+   * @maxLength 20
+   */
+  brand: string
+  /**
+   * 해상도 가로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  resolution_width: number
+  /**
+   * 해상도 세로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  resolution_height: number
+  readonly linked_unit_ads: ElevatorPKGItemType[]
+  /**
+   * 총 모니터 대수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  total_monitor_count: number
+}
+
+/**
+ * ElevatorPKGItem 중계 serializer
+ */
+
+export interface ElevatorPKGItemType {
+  readonly elevator_ad: UnitAdInPackageType
+}
+
+/**
+ * 지역 정보를 보여주는 공통 Serializer
+ */
+
+export interface UnitAdInPackageType {
+  readonly media_id: number
+  readonly name: string
+  /** @format double */
+  readonly lat: number
+  /** @format double */
+  readonly lon: number
+}
+
+/**
+ * 사용자 정보 시리얼라이저
+ */
+
+/**
+ * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
+ */

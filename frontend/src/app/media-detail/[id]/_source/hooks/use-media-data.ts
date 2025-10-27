@@ -28,7 +28,7 @@ export function useMediaData(
     isLoading: billboardLoading,
     error: billboardError,
   } = useV1MediasBillboardRetrieveQuery({
-    variables: { id: Number(mediaId) },
+    variables: { mediaId: Number(mediaId) },
     options: {
       enabled: !!mediaId && category === 'billboard',
     },
@@ -40,7 +40,7 @@ export function useMediaData(
     isLoading: elevatorLoading,
     error: elevatorError,
   } = useV1MediasElevatorRetrieveQuery({
-    variables: { id: Number(mediaId) },
+    variables: { mediaId: Number(mediaId) },
     options: {
       enabled: !!mediaId && category === 'apartment',
     },

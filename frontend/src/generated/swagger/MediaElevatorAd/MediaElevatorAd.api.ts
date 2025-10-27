@@ -34,17 +34,17 @@ export class MediaElevatorAdApi<SecurityDataType = unknown> extends HttpClient<S
     })
 
   /**
-   * @description 엘레베이터 광고 상세 항목을 조회합니다.
+   * @description 엘레베이터 광고 상세 항목을 조회합니다. is_package 필드에 따라 detail_data 내부 response가 달라집니다. **1. is_package: false (단일 아이템)** - 필드: complex_name, building_type, occupancy_year, households, ev_internal_monitor, waiting_area_monitor, total_structure, unit_price, spec, resolution_width, resolution_height,lat,lon, brand **2. is_package: true (패키지 아이템)** - 필드: region_description, spec, resolution_width, resolution_height, brand, linked_unit_ads - *linked_unit_ads*: 연결된 단일 아이템(complex_name, lat, lon 포함) 배열
    *
    * @tags [Media] ElevatorAd
    * @name V1MediasElevatorRetrieve
    * @summary 엘레베이터 광고 상세
-   * @request GET:/api/v1/medias/elevator/{id}/
+   * @request GET:/api/v1/medias/elevator/{media_id}/
    * @secure
    */
-  v1MediasElevatorRetrieve = (variables: { id: number; params?: RequestParams }) =>
+  v1MediasElevatorRetrieve = (variables: { mediaId: number; params?: RequestParams }) =>
     this.request<ElevatorDetailType, any>({
-      path: `/api/v1/medias/elevator/${variables.id}/`,
+      path: `/api/v1/medias/elevator/${variables.mediaId}/`,
       method: 'GET',
       secure: true,
       format: 'json',
