@@ -145,7 +145,7 @@ class UnitAdInPackageSerializer(serializers.ModelSerializer):
     """
 
     media_id = serializers.IntegerField(source="elevator_ad.media.media_id", read_only=True)
-    name = serializers.CharField(source="elevator_ad.media,name", read_only=True)
+    name = serializers.CharField(source="elevator_ad.media.name", read_only=True)
     lat = serializers.DecimalField(source="elevator_ad.media.lat",max_digits=8, decimal_places=6, read_only=True)
     lon = serializers.DecimalField(source="elevator_ad.media.lon",max_digits=9, decimal_places=6, read_only=True)
 
