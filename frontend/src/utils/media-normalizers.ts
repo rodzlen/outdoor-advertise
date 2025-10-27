@@ -1,5 +1,10 @@
 import type { MediaCategory } from '@/types/entities'
-import type { BillBoardListType } from '@/generated/swagger/@types/data-contracts'
+import type {
+  BillBoardListType,
+  BusADListType,
+  BusPKGListType,
+  BusStopLocationType,
+} from '@/generated/swagger/@types/data-contracts'
 
 /**
  * 이미지 URL 추출 유틸리티
@@ -21,10 +26,11 @@ export const normalizeBillboardData = (item: BillBoardListType) => ({
   category: 'billboard' as const,
   imageUrl: extractImageUrl(item.image),
   price: item.min_price,
-  priceUnit: item.period_type === '월' ? 'month' as const : 'week' as const,
+  priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
   availability: 'available' as const,
   location: {
-    address: `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
+    address:
+      `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
     city: item.location.city || undefined,
     district: item.location.district || undefined,
     dong: item.location.town || undefined,
@@ -46,11 +52,15 @@ export const normalizeElevatorData = (item: any) => ({
   category: 'apartment' as const,
   imageUrl: extractImageUrl(item.image),
   price: item.min_price,
-  priceUnit: item.period_type === '월' ? 'month' as const : 'week' as const,
+  priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
   availability: 'available' as const,
   location: {
     // 엘리베이터의 location 구조가 다름 (additionalProp1, 2, 3)
-    address: Object.values(item.location || {}).filter(Boolean).join(' ').trim() || '',
+    address:
+      Object.values(item.location || {})
+        .filter(Boolean)
+        .join(' ')
+        .trim() || '',
     city: undefined,
     district: undefined,
     dong: undefined,
@@ -73,12 +83,47 @@ export const normalizeSubwayData = (item: any) => {
 }
 
 /**
- * 버스정류장 데이터 정규화 함수 (TODO: 실제 타입으로 구현)
+ * 버스정류장 데이터 정규화 함수 (단일 상품 & 패키지 상품)
  */
-export const normalizeBusStopData = (item: any) => {
-  console.warn('버스정류장 데이터 정규화 미구현')
-  // 임시로 전광판과 동일한 구조로 처리
-  return normalizeBillboardData(item)
+export const normalizeBusStopData = (item: BusADListType | BusPKGListType) => {
+  // 버스 정류장 위치 정보를 주소로 변환
+  let firstLocation: BusStopLocationType | undefined = undefined
+  let address = ''
+
+  if (
+    'bus_stop_locations' in item &&
+    Array.isArray(item.bus_stop_locations) &&
+    item.bus_stop_locations.length > 0
+  ) {
+    const location = item.bus_stop_locations[0]
+    if (typeof location === 'object' && location !== null && 'city' in location) {
+      firstLocation = location as BusStopLocationType
+      address =
+        `${firstLocation.city || ''} ${firstLocation.district || ''} ${firstLocation.town || ''}`.trim()
+    }
+  }
+
+  return {
+    id: String(item.media_id),
+    name: item.name,
+    category: 'busStop' as const,
+    imageUrl: extractImageUrl(item.image),
+    price: item.min_price,
+    priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
+    availability: 'available' as const,
+    location: {
+      address: address || '',
+      city: firstLocation?.city,
+      district: firstLocation?.district,
+      dong: firstLocation?.town,
+      lat: 'lat' in item ? item.lat : 0,
+      lng: 'lon' in item ? item.lon : 0,
+    },
+    specifications: {},
+    exposureInfo: `최소 ${item.period_value}${item.period_type}`,
+    isBookmarked: item.is_bookmarked,
+    isPackage: item.is_package || false,
+  }
 }
 
 /**
@@ -89,7 +134,7 @@ export const normalizers: Record<MediaCategory, (data: any) => any> = {
   apartment: normalizeElevatorData,
   subway: normalizeSubwayData,
   busStop: normalizeBusStopData,
-  all: normalizeBillboardData // 기본값
+  all: normalizeBillboardData, // 기본값
 }
 
 /**
@@ -101,5 +146,7 @@ export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboard
   latitude: media.location.lat,
   longitude: media.location.lng,
   media_types: [{ name: media.category }],
-  daily_impressions: media.exposureInfo ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100 : undefined,
+  daily_impressions: media.exposureInfo
+    ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100
+    : undefined,
 })
