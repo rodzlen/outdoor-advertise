@@ -25,7 +25,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Media
-        fields = ["media_id", "name", "min_price", "image", "location", "period_value", "period_type", "is_bookmarked"]
+        fields = ["media_id", "name", "min_price", "image", "location", "period_value", "period_type", "is_bookmarked", "lat", "lon"]
 
     def get_image(self, obj: Media) -> str | None:
         """
