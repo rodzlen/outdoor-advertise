@@ -30,10 +30,8 @@ class CampaignHistory(TimeStampedModel):
     """
     캠페인 수정 내역 테이블
     """
-    PERIOD_TYPE_CHOICES = [
-        ("개월", "개월"),
-        ("주", "주")
-    ]
+
+    PERIOD_TYPE_CHOICES = [("개월", "개월"), ("주", "주")]
 
     MODIFIED_BY_CHOICES = [
         ("user", "user"),
@@ -55,10 +53,7 @@ class CampaignMedia(TimeStampedModel):
     캠페인 미디어 1:N 테이블
     """
 
-    PERIOD_CHOICES = [
-        ("개월","개월"),
-        ("주", "주")
-    ]
+    PERIOD_CHOICES = [("개월", "개월"), ("주", "주")]
     campaign_item_id = models.AutoField(primary_key=True)
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE)
     media = models.ForeignKey(Media, on_delete=models.CASCADE)

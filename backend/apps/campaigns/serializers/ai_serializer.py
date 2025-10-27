@@ -8,14 +8,17 @@ class LocationSerializer(serializers.ModelSerializer):
     district = serializers.CharField(required=False, read_only=True)
     town = serializers.CharField(required=False, read_only=True)
     n = serializers.CharField(required=False, read_only=True)
+
     class Meta:
         model = Location
         fields = ["city", "district", "town", "n"]
+
 
 class RequestSerializer(serializers.Serializer):
     """
     AI 로직에 넘겨줄 Serializer
     """
+
     TYPE = (
         ("local", "local"),
         ("company", "company"),
