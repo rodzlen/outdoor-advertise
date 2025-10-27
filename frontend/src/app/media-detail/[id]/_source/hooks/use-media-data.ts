@@ -1,7 +1,8 @@
 'use client'
 
 import { useV1MediasBillboardRetrieveQuery } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
-import { useV1MediasElevatorRetrieveQuery } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
+import { useV1MediasElevatorSingleRetrieveQuery } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
+import { useV1MediasElevatorPackacgeRetrieveQuery } from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
 import type { Media, MediaCategory } from '@/types/entities'
 
 interface UseMediaDataResult {
@@ -16,11 +17,13 @@ interface UseMediaDataResult {
  *
  * @param mediaId - 매체 ID
  * @param category - 매체 카테고리 (billboard, apartment 등)
+ * @param isPackage - 엘리베이터/버스의 경우 패키지 여부 (optional)
  * @returns API 데이터를 Media 타입으로 변환한 결과, 로딩 상태, 에러
  */
 export function useMediaData(
   mediaId: string,
-  category: MediaCategory = 'billboard'
+  category: MediaCategory = 'billboard',
+  isPackage?: boolean
 ): UseMediaDataResult {
   // 전광판 API 호출
   const {
@@ -34,17 +37,34 @@ export function useMediaData(
     },
   })
 
-  // 엘리베이터 API 호출
+  // 엘리베이터 단일 상품 API 호출
   const {
-    data: elevatorData,
-    isLoading: elevatorLoading,
-    error: elevatorError,
-  } = useV1MediasElevatorRetrieveQuery({
+    data: elevatorSingleData,
+    isLoading: elevatorSingleLoading,
+    error: elevatorSingleError,
+  } = useV1MediasElevatorSingleRetrieveQuery({
     variables: { mediaId: Number(mediaId) },
     options: {
-      enabled: !!mediaId && category === 'apartment',
+      enabled: !!mediaId && category === 'apartment' && !isPackage,
     },
   })
+
+  // 엘리베이터 패키지 상품 API 호출
+  const {
+    data: elevatorPackageData,
+    isLoading: elevatorPackageLoading,
+    error: elevatorPackageError,
+  } = useV1MediasElevatorPackacgeRetrieveQuery({
+    variables: { mediaId: Number(mediaId) },
+    options: {
+      enabled: !!mediaId && category === 'apartment' && isPackage === true,
+    },
+  })
+
+  // 엘리베이터 데이터 통합
+  const elevatorData = isPackage ? elevatorPackageData : elevatorSingleData
+  const elevatorLoading = isPackage ? elevatorPackageLoading : elevatorSingleLoading
+  const elevatorError = isPackage ? elevatorPackageError : elevatorSingleError
 
   // 로딩 및 에러 상태 통합
   const isLoading = category === 'billboard' ? billboardLoading : elevatorLoading
@@ -52,30 +72,30 @@ export function useMediaData(
 
   // 전광판 데이터 변환
   if (category === 'billboard' && billboardData) {
+    const billboard = billboardData.billboardad
+    const options = Array.isArray(billboardData.option) ? billboardData.option : []
+
     const media: Media = {
-      id: String(billboardData.billboardad.media_id),
-      name: billboardData.billboardad.name,
+      id: String(billboard.media_id),
+      name: billboard.name,
       category: 'billboard' as const,
       location: {
-        address: billboardData.billboardad.address,
-        lat: billboardData.billboardad.lat || 0,
-        lng: billboardData.billboardad.lon || 0,
+        address: billboard.address ?? '',
+        lat: billboard.lat ? Number(billboard.lat) : 0, // string을 number로 변환
+        lng: billboard.lon ? Number(billboard.lon) : 0, // string을 number로 변환
       },
-      price: billboardData.option[0]?.price || 0,
+      price: typeof options[0]?.price === 'number' ? options[0].price : 0,
       priceUnit: 'month' as const,
-      imageUrl: billboardData.billboardad.image_url?.[0] || undefined,
-      exposureInfo: `1일 ${billboardData.option[0]?.transmission_per_day || 0}회`,
+      imageUrl: billboard.image_url?.[0] || undefined,
+      exposureInfo: `1일 ${typeof options[0]?.transmission_per_day === 'number' ? options[0].transmission_per_day : 0}회`,
       availability: 'available' as const,
       specifications: {
-        width: billboardData.billboardad.width,
-        height: billboardData.billboardad.height,
+        width: billboard.width,
+        height: billboard.height,
       },
-      images:
-        billboardData.billboardad.image_url?.filter(
-          (url): url is string => url !== null && url !== ''
-        ) || [],
-      description: billboardData.billboardad.description,
-      deliveryOptions: billboardData.option.map((opt) => ({
+      images: billboard.image_url?.filter((url): url is string => url !== null && url !== '') || [],
+      description: billboard.description,
+      deliveryOptions: options.map((opt) => ({
         id: String(opt.option_id),
         name: `${opt.transmission_second}초`,
         description: `1일 ${opt.transmission_per_day}회`,
