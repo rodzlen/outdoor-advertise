@@ -24,6 +24,7 @@ class ElevatorADListView(generics.ListAPIView):
     """
     엘리베이터 단일 광고 리스트
     """
+
     permission_classes = [AllowAny]
     serializer_class = ElevatorListSerializer
 
@@ -67,6 +68,7 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
     """
     엘리베이터 단일 상세조회
     """
+
     permission_classes = [AllowAny]
     serializer_class = ElevatorADDetailSerializer
     lookup_field = "media_id"
@@ -101,6 +103,7 @@ class ElevatorPKGListView(generics.ListAPIView):
     """
     엘리베이터 패키지 리스트
     """
+
     permission_classes = [AllowAny]
     serializer_class = ElevatorListSerializer
 
@@ -144,6 +147,7 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
     """
     엘리베이터 패키지 상세조회
     """
+
     permission_classes = [AllowAny]
     serializer_class = ElevatorPKGDetailSerializer
     lookup_field = "media_id"
