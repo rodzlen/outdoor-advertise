@@ -118,9 +118,10 @@ export function AIReportContent() {
       const data = await response.json()
       if (data.data && report) {
         // 추천된 미디어만 필터링
-        const filteredMedia: Media[] = data.data.filter((media: Media) =>
-          report.recommendedMedia.some((rec) => rec.mediaId === media.id) &&
-          !deletedMediaIds.has(media.id)
+        const filteredMedia: Media[] = data.data.filter(
+          (media: Media) =>
+            report.recommendedMedia.some((rec) => rec.mediaId === media.id) &&
+            !deletedMediaIds.has(media.id)
         )
         setMediaList(filteredMedia)
       }
@@ -130,13 +131,7 @@ export function AIReportContent() {
   }
 
   if (isLoading) {
-    return (
-      <LoadingState
-        message="AI 분석 중입니다..."
-        fullScreen
-        variant="primary"
-      />
-    )
+    return <LoadingState message="AI 분석 중입니다..." fullScreen variant="primary" />
   }
 
   if (error) {
@@ -211,7 +206,9 @@ export function AIReportContent() {
     }
 
     return (
-      <span className={`px-2 sm:px-3 lg:px-4 py-1 sm:py-1.5 lg:py-2.5 rounded-full border text-[10px] sm:text-xs lg:text-sm font-normal tracking-tight sm:tracking-[-0.2px] lg:tracking-[-0.35px] ${getStatusColor(report.status)}`}>
+      <span
+        className={`rounded-full border px-2 py-1 text-[10px] font-normal tracking-tight sm:px-3 sm:py-1.5 sm:text-xs sm:tracking-[-0.2px] lg:px-4 lg:py-2.5 lg:text-sm lg:tracking-[-0.35px] ${getStatusColor(report.status)}`}
+      >
         {getStatusText(report.status)}
       </span>
     )
@@ -219,10 +216,7 @@ export function AIReportContent() {
 
   return (
     <CampaignLayout mode="ai-report" features={campaignFeatures}>
-      <CampaignLayout.Header
-        title={campaignName}
-        subtitle={<StatusBadge />}
-      />
+      <CampaignLayout.Header title={campaignName} subtitle={<StatusBadge />} />
 
       <CampaignLayout.Content>
         <CampaignLayout.AnalysisSection className="mb-6">
@@ -230,7 +224,7 @@ export function AIReportContent() {
         </CampaignLayout.AnalysisSection>
 
         <div className="relative mt-6 sm:mt-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
             <MediaFilters
               filter={{ category: selectedCategory }}
               onFilterChange={(filter) => {
@@ -248,9 +242,11 @@ export function AIReportContent() {
           </div>
         </div>
 
-        <div className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} gap-4 sm:gap-5 lg:gap-6 xl:gap-[30px] mt-4 sm:mt-6 ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}>
+        <div
+          className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} mt-4 gap-4 sm:mt-6 sm:gap-5 lg:gap-6 xl:gap-[30px] ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}
+        >
           {!isMapExpanded && (
-            <div className="flex-1 lg:flex-[1] xl:flex-[1] order-2 lg:order-1 xl:order-1">
+            <div className="order-2 flex-1 lg:order-1 lg:flex-[1] xl:order-1 xl:flex-[1]">
               <CampaignLayout.MediaSection title="">
                 <div className="relative">
                   {/* 카테고리 필터링 */}
@@ -262,14 +258,14 @@ export function AIReportContent() {
 
                     if (filteredMedia.length === 0) {
                       return (
-                        <div className="text-center py-8 sm:py-10 lg:py-12 text-sm sm:text-base text-gray-500">
+                        <div className="py-8 text-center text-sm text-gray-500 sm:py-10 sm:text-base lg:py-12">
                           선택된 카테고리에 해당하는 추천 매체가 없습니다.
                         </div>
                       )
                     }
 
                     return (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-2 lg:gap-5 xl:grid-cols-2 xl:gap-6 2xl:grid-cols-3">
                         {filteredMedia.map((media) => {
                           const quantity = mediaQuantities[media.id] || 1
 
@@ -297,7 +293,10 @@ export function AIReportContent() {
                               maxQuantity={12}
                               quantityDisabled={report.status !== 'planning'}
                               onQuantityChange={updateMediaQuantity}
-                              onImageClick={(id) => { if (!isEditMode) window.location.href = `/media-detail/${id}` }}
+                              onImageClick={(id) => {
+                                if (!isEditMode)
+                                  window.location.href = `/media-detail/${id}?type=${media.category}`
+                              }}
                             />
                           )
                         })}
@@ -308,7 +307,9 @@ export function AIReportContent() {
               </CampaignLayout.MediaSection>
             </div>
           )}
-          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 lg:order-2 xl:order-2 lg:flex-[1] xl:flex-[1]'}`}>
+          <div
+            className={`${isMapExpanded ? 'h-full w-full' : 'order-1 lg:order-2 lg:flex-[1] xl:order-2 xl:flex-[1]'}`}
+          >
             {isMapExpanded ? (
               // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
               <MapViewSection report={report} />

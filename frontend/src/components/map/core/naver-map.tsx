@@ -56,7 +56,7 @@ export function NaverMap({
   const handleZoomIn = () => {
     if (!localMapInstance) return
     const currentZoom = localMapInstance.getZoom()
-    const maxZoom = localMapInstance.getOptions('maxZoom') as number || 21
+    const maxZoom = (localMapInstance.getOptions('maxZoom') as number) || 21
     if (currentZoom < maxZoom) {
       localMapInstance.setZoom(currentZoom + 1)
       if (onZoomIn) onZoomIn()
@@ -66,7 +66,7 @@ export function NaverMap({
   const handleZoomOut = () => {
     if (!localMapInstance) return
     const currentZoom = localMapInstance.getZoom()
-    const minZoom = localMapInstance.getOptions('minZoom') as number || 1
+    const minZoom = (localMapInstance.getOptions('minZoom') as number) || 1
     if (currentZoom > minZoom) {
       localMapInstance.setZoom(currentZoom - 1)
       if (onZoomOut) onZoomOut()
@@ -80,7 +80,7 @@ export function NaverMap({
     const mapOptions = {
       center: new naver.maps.LatLng(center.lat, center.lng),
       zoom: zoom,
-      zoomControl: false,  // 네이버 지도 기본 줌 컨트롤 비활성화 (커스텀 컨트롤 사용)
+      zoomControl: false, // 네이버 지도 기본 줌 컨트롤 비활성화 (커스텀 컨트롤 사용)
       mapTypeControl: false,
     }
 
@@ -92,7 +92,7 @@ export function NaverMap({
     return () => {
       console.log('[NaverMap] Cleanup - removing markers')
       // 기존 마커 정리
-      markersRef.current.forEach(marker => marker.setMap(null))
+      markersRef.current.forEach((marker) => marker.setMap(null))
       markersRef.current = []
       setContextMapInstance(null)
     }
@@ -125,11 +125,11 @@ export function NaverMap({
     if (!localMapInstance) return
 
     // 기존 마커 제거
-    markersRef.current.forEach(marker => marker.setMap(null))
+    markersRef.current.forEach((marker) => marker.setMap(null))
     markersRef.current = []
 
     // 새 마커 추가
-    markers.forEach(markerData => {
+    markers.forEach((markerData) => {
       // 마커에 제목 라벨을 함께 표시하기 위한 커스텀 아이콘 설정
       const markerIcon = {
         content: `
@@ -140,7 +140,9 @@ export function NaverMap({
             position: relative;
           ">
             <!-- 제목 라벨 -->
-            ${markerData.title ? `
+            ${
+              markerData.title
+                ? `
               <div style="
                 background: white;
                 border: 1px solid #6040B0;
@@ -156,7 +158,9 @@ export function NaverMap({
               ">
                 ${markerData.title}
               </div>
-            ` : ''}
+            `
+                : ''
+            }
             <!-- 핀 아이콘 -->
             <div style="
               width: 24px;
@@ -202,8 +206,10 @@ export function NaverMap({
             width: 280px;
             cursor: pointer;
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-          " onclick="window.location.href='/media-detail/${markerData.id}'">
-            ${markerData.imageUrl ? `
+          " onclick="window.location.href='/media-detail/${markerData.id}${markerData.category ? `?type=${markerData.category}` : ''}'">
+            ${
+              markerData.imageUrl
+                ? `
               <div style="
                 width: 100%;
                 height: 160px;
@@ -216,10 +222,14 @@ export function NaverMap({
                   object-fit: cover;
                 " />
               </div>
-            ` : ''}
+            `
+                : ''
+            }
 
             <div style="padding: 16px;">
-              ${markerData.title ? `
+              ${
+                markerData.title
+                  ? `
                 <h3 style="
                   margin: 0 0 0 0;
                   font-size: 16px;
@@ -227,24 +237,34 @@ export function NaverMap({
                   color: #111111;
                   line-height: 1.4;
                 ">${markerData.title}</h3>
-              ` : ''}
+              `
+                  : ''
+              }
 
-              ${markerData.exposureInfo ? `
+              ${
+                markerData.exposureInfo
+                  ? `
                 <div style="
                   font-size: 14px;
                   color: #666666;
                   line-height: 1.5;
                 ">${markerData.exposureInfo}</div>
-              ` : ''}
+              `
+                  : ''
+              }
 
-              ${markerData.price ? `
+              ${
+                markerData.price
+                  ? `
                 <div style="
                   font-size: 15px;
                   font-weight: 500;
                   color: #111111;
                   line-height: 1.5;
                 ">${markerData.price}</div>
-              ` : ''}
+              `
+                  : ''
+              }
             </div>
 
             <!-- 말풍선 꼬리 -->
@@ -271,7 +291,7 @@ export function NaverMap({
             name: markerData.title,
             lat: markerData.lat,
             lng: markerData.lng,
-            markerData
+            markerData,
           })
 
           // onMarkerClick 콜백 실행 (있는 경우)
@@ -345,7 +365,7 @@ export function NaverMap({
           style={{ width: '100%', height: '100%' }}
         >
           {!isScriptLoaded && (
-            <div className="flex items-center justify-center h-full bg-gray-100">
+            <div className="flex h-full items-center justify-center bg-gray-100">
               <p className="text-gray-500">지도를 불러오는 중...</p>
             </div>
           )}
@@ -356,34 +376,80 @@ export function NaverMap({
             {onExpand && (
               <button
                 onClick={onExpand}
-                className="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md hover:bg-gray-50"
               >
                 {isExpanded ? (
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M5 5L15 15M5 15L15 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M5 5L15 15M5 15L15 5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 ) : (
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12.5 2.5H17.5V7.5M2.5 12.5V17.5H7.5M17.5 2.5L11.6667 8.33333M8.33333 11.6667L2.5 17.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M12.5 2.5H17.5V7.5M2.5 12.5V17.5H7.5M17.5 2.5L11.6667 8.33333M8.33333 11.6667L2.5 17.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 )}
               </button>
             )}
-            <div className="flex flex-col bg-white rounded-full shadow-md overflow-hidden">
+            <div className="flex flex-col overflow-hidden rounded-full bg-white shadow-md">
               <button
                 onClick={handleZoomIn}
-                className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 border-b border-neutral-200"
+                className="flex h-10 w-10 items-center justify-center border-b border-neutral-200 hover:bg-gray-50"
               >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M10 4V16M4 10H16"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </button>
               <button
                 onClick={handleZoomOut}
-                className="w-10 h-10 flex items-center justify-center hover:bg-gray-50"
+                className="flex h-10 w-10 items-center justify-center hover:bg-gray-50"
               >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M4 10H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M4 10H16"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </button>
             </div>

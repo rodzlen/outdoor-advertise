@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { Plus, Minus } from 'lucide-react'
-import type { Media, Location } from '@/types/entities'
+import type { Media, Location, MediaCategory } from '@/types/entities'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
 import { MediaDetailMap } from './_source/components/MediaDetailMap'
@@ -24,6 +24,7 @@ import { transformMediaToDetailData } from '@/lib/utils/media'
 
 interface MediaDetailClientProps {
   mediaId: string
+  category: MediaCategory
 }
 
 interface DeliveryOption {
@@ -36,19 +37,19 @@ interface DeliveryOption {
 
 interface SubwayMediaOption {
   id: string
-  name: string  // "B1", "B2", "B3" 등
-  location: string  // "대합실", "승강장", "환승통로" 등
+  name: string // "B1", "B2", "B3" 등
+  location: string // "대합실", "승강장", "환승통로" 등
   price: number
   priceUnit: 'day' | 'week' | 'month'
 }
 
-export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
+export default function MediaDetailClient({ mediaId, category }: MediaDetailClientProps) {
   // ⚠️ 모든 Hook은 조건문 이전에 선언해야 함
   const { toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
 
-  // API 데이터 가져오기 및 변환
-  const { media, isLoading, error } = useMediaData(mediaId)
+  // API 데이터 가져오기 및 변환 (카테고리별로 적절한 API 호출)
+  const { media, isLoading, error } = useMediaData(mediaId, category)
 
   // 옵션 선택 관리
   const { selectedOption, selectedSubwayOptions, setSelectedOption, toggleSubwayOption } =
@@ -62,16 +63,19 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   const [isMapExpanded, setIsMapExpanded] = useState(false)
 
   // 이미지 갤러리 관리 - displayImages 길이를 직접 계산해서 Hook 안정성 확보
-  const imageCount = media?.images && media.images.length > 0
-    ? media.images.filter(validateImageUrl).length
-    : (media?.imageUrl && validateImageUrl(media.imageUrl) ? 1 : 0)
-  
+  const imageCount =
+    media?.images && media.images.length > 0
+      ? media.images.filter(validateImageUrl).length
+      : media?.imageUrl && validateImageUrl(media.imageUrl)
+        ? 1
+        : 0
+
   const { currentImageIndex, handlePrevious, handleNext } = useImageGallery(imageCount)
 
   // 로딩 상태
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="text-center">
           <div className="text-lg text-neutral-600">로딩 중...</div>
         </div>
@@ -82,9 +86,9 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   // 에러 상태
   if (error) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="text-center">
-          <div className="text-lg text-red-600 mb-2">데이터를 불러오는데 실패했습니다</div>
+          <div className="mb-2 text-lg text-red-600">데이터를 불러오는데 실패했습니다</div>
           <div className="text-sm text-neutral-500">{error.message}</div>
         </div>
       </div>
@@ -94,7 +98,7 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   // API 데이터가 없는 경우
   if (!media) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="text-center">
           <div className="text-lg text-neutral-600">매체 정보를 찾을 수 없습니다</div>
         </div>
@@ -106,11 +110,12 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   const currentOption = selectedOption || (media.deliveryOptions?.[0] ?? null)
 
   // 실제 매체 이미지 사용 - 유효한 URL만 필터링
-  const images = media.images && media.images.length > 0
-    ? media.images.filter(validateImageUrl)
-    : media.imageUrl && validateImageUrl(media.imageUrl)
-      ? [media.imageUrl]
-      : []
+  const images =
+    media.images && media.images.length > 0
+      ? media.images.filter(validateImageUrl)
+      : media.imageUrl && validateImageUrl(media.imageUrl)
+        ? [media.imageUrl]
+        : []
 
   // 이미지가 하나도 없으면 회색 박스 표시 (placeholder 이미지 없음)
   const displayImages = images.length > 0 ? images : []
@@ -121,7 +126,6 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
 
   // 매체 타입에 따른 옵션 선택
   const isSubway = false // 전광판은 항상 false
-
 
   // 총 가격 계산 - 지하철은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
   const totalPrice = isSubway
@@ -165,107 +169,103 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
   return (
     <div className="min-h-screen bg-white">
       {/* Main Content */}
-      <main className="py-4 sm:py-6 lg:py-8 max-w-full mx-auto">
+      <main className="mx-auto max-w-full py-4 sm:py-6 lg:py-8">
         {/* 지도 확장 시 GNB 아래부터 화면 하단까지 */}
         {isMapExpanded && !isSubway ? (
-          <div className="fixed top-20 left-0 right-0 bottom-0 z-[9999] bg-white p-4">
+          <div className="fixed top-20 right-0 bottom-0 left-0 z-[9999] bg-white p-4">
             <MediaDetailMap
               media={mediaDetailData}
-              className="w-full h-full"
+              className="h-full w-full"
               isExpanded={isMapExpanded}
               onExpandChange={setIsMapExpanded}
             />
           </div>
         ) : (
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 xl:gap-12">
-          {/* Left Column - Image Gallery & Map - 50% on desktop */}
-          <div className="w-full lg:w-1/2">
-            {/* Image Gallery */}
-            <ImageGallery
-              images={displayImages}
-              currentIndex={currentImageIndex}
-              onPrevious={handlePrevious}
-              onNext={handleNext}
-              mediaName={media?.name ?? ''}
-            />
+          <div className="flex flex-col gap-6 lg:flex-row lg:gap-8 xl:gap-12">
+            {/* Left Column - Image Gallery & Map - 50% on desktop */}
+            <div className="w-full lg:w-1/2">
+              {/* Image Gallery */}
+              <ImageGallery
+                images={displayImages}
+                currentIndex={currentImageIndex}
+                onPrevious={handlePrevious}
+                onNext={handleNext}
+                mediaName={media?.name ?? ''}
+              />
 
-            {/* Map Section or Subway Floor Plan */}
-            {isSubway ? (
-              // Subway Floor Plan for subway media
-              <div className="w-full h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px] rounded-lg sm:rounded-xl lg:rounded-[24px] overflow-hidden bg-gray-100 flex items-center justify-center relative">
-                <Image
-                  src="/image/지하철-평면도-1.png"
-                  alt={`${media?.name ?? ''} 지하철 평면도`}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
-                  className="object-contain"
-                  priority
-                />
-              </div>
-            ) : (
-              // Map for other media types
-              <div className="w-full h-[280px] sm:h-[350px] lg:h-[400px] xl:h-[450px]">
-                <MediaDetailMap
-                  media={mediaDetailData}
-                  className="w-full h-full"
-                  isExpanded={isMapExpanded}
-                  onExpandChange={setIsMapExpanded}
-                />
-              </div>
-            )}
-          </div>
+              {/* Map Section or Subway Floor Plan */}
+              {isSubway ? (
+                // Subway Floor Plan for subway media
+                <div className="relative flex h-[280px] w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100 sm:h-[350px] sm:rounded-xl lg:h-[400px] lg:rounded-[24px] xl:h-[450px]">
+                  <Image
+                    src="/image/지하철-평면도-1.png"
+                    alt={`${media?.name ?? ''} 지하철 평면도`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+              ) : (
+                // Map for other media types
+                <div className="h-[280px] w-full sm:h-[350px] lg:h-[400px] xl:h-[450px]">
+                  <MediaDetailMap
+                    media={mediaDetailData}
+                    className="h-full w-full"
+                    isExpanded={isMapExpanded}
+                    onExpandChange={setIsMapExpanded}
+                  />
+                </div>
+              )}
+            </div>
 
-          {/* Right Column - Media Info - 50% on desktop */}
-          <div className="w-full lg:w-1/2 lg:pl-8 xl:pl-12 mb-10">
-            <MediaInfo
-              media={media}
-              isBookmarked={media.isBookmarked || false}
-              onToggleBookmark={() => media && toggleBookmark(media)}
-              onShare={handleShare}
-              onShowDetail={() => openModal('detail')}
-            />
+            {/* Right Column - Media Info - 50% on desktop */}
+            <div className="mb-10 w-full lg:w-1/2 lg:pl-8 xl:pl-12">
+              <MediaInfo
+                media={media}
+                isBookmarked={media.isBookmarked || false}
+                onToggleBookmark={() => media && toggleBookmark(media)}
+                onShare={handleShare}
+                onShowDetail={() => openModal('detail')}
+              />
 
-            <DeliveryOptions
-              isSubway={isSubway}
-              deliveryOptions={deliveryOptions}
-              subwayOptions={subwayOptions}
-              selectedOption={selectedOption}
-              selectedSubwayOptions={selectedSubwayOptions}
-              onSelectOption={setSelectedOption}
-              onToggleSubwayOption={toggleSubwayOption}
-            />
+              <DeliveryOptions
+                isSubway={isSubway}
+                deliveryOptions={deliveryOptions}
+                subwayOptions={subwayOptions}
+                selectedOption={selectedOption}
+                selectedSubwayOptions={selectedSubwayOptions}
+                onSelectOption={setSelectedOption}
+                onToggleSubwayOption={toggleSubwayOption}
+              />
 
-            {/* Duration Selection */}
-            <div className="mb-6 sm:mb-8">
-              <h3 className="text-sm sm:text-base text-neutral-800 mb-3 sm:mb-4">기간</h3>
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={handleDecreaseDuration}
-                  disabled={duration <= 1}
-                  className="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="text-sm text-neutral-800">{duration}개월</span>
-                <button
-                  onClick={handleIncreaseDuration}
-                  disabled={duration >= 12}
-                  className="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
+              {/* Duration Selection */}
+              <div className="mb-6 sm:mb-8">
+                <h3 className="mb-3 text-sm text-neutral-800 sm:mb-4 sm:text-base">기간</h3>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={handleDecreaseDuration}
+                    disabled={duration <= 1}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="text-sm text-neutral-800">{duration}개월</span>
+                  <button
+                    onClick={handleIncreaseDuration}
+                    disabled={duration >= 12}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
         )}
       </main>
 
-      <FloatingCTA
-        totalPrice={totalPrice}
-        onAddToCampaign={handleAddToCampaign}
-      />
+      <FloatingCTA totalPrice={totalPrice} onAddToCampaign={handleAddToCampaign} />
 
       <DetailModal isOpen={modalStates.detail} onClose={() => closeModal('detail')} />
 
@@ -288,10 +288,14 @@ export default function MediaDetailClient({ mediaId }: MediaDetailClientProps) {
         mediaData={{
           mediaId: media?.id ?? '',
           mediaName: media?.name ?? '',
-          optionIds: isSubway ? selectedSubwayOptions.map(o => o.id) : (currentOption ? [currentOption.id] : []),
-          options: isSubway ? selectedSubwayOptions : (currentOption ? [currentOption] : []),
+          optionIds: isSubway
+            ? selectedSubwayOptions.map((o) => o.id)
+            : currentOption
+              ? [currentOption.id]
+              : [],
+          options: isSubway ? selectedSubwayOptions : currentOption ? [currentOption] : [],
           duration,
-          totalPrice
+          totalPrice,
         }}
       />
 

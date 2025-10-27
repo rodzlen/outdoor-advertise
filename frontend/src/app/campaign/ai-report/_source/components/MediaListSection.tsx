@@ -10,7 +10,15 @@ interface MediaListSectionProps {
 }
 
 export function MediaListSection({ report }: MediaListSectionProps) {
-  const { selectedCategory, mediaQuantities, updateMediaQuantity, deletedMediaIds, isEditMode, deleteMedia, canDeleteMedia } = useAICampaignReportStore()
+  const {
+    selectedCategory,
+    mediaQuantities,
+    updateMediaQuantity,
+    deletedMediaIds,
+    isEditMode,
+    deleteMedia,
+    canDeleteMedia,
+  } = useAICampaignReportStore()
   const [mediaList, setMediaList] = useState<Media[]>([])
 
   useEffect(() => {
@@ -29,9 +37,10 @@ export function MediaListSection({ report }: MediaListSectionProps) {
   }
 
   // 추천된 미디어만 필터링 (삭제된 매체 제외)
-  const recommendedMedia = mediaList.filter((media) =>
-    report.recommendedMedia.some((rec) => rec.mediaId === media.id) &&
-    !deletedMediaIds.has(media.id)
+  const recommendedMedia = mediaList.filter(
+    (media) =>
+      report.recommendedMedia.some((rec) => rec.mediaId === media.id) &&
+      !deletedMediaIds.has(media.id)
   )
 
   // 카테고리 필터링
@@ -40,10 +49,9 @@ export function MediaListSection({ report }: MediaListSectionProps) {
     return media.category === selectedCategory
   })
 
-
   return (
     <div className="relative">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-x-[30px] lg:gap-y-[30px]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-x-[30px] lg:gap-y-[30px]">
         {filteredMedia.map((media) => {
           const quantity = mediaQuantities[media.id] || 1
 
@@ -71,14 +79,16 @@ export function MediaListSection({ report }: MediaListSectionProps) {
               maxQuantity={12}
               quantityDisabled={report.status !== 'planning'}
               onQuantityChange={updateMediaQuantity}
-              onImageClick={(id) => { if (!isEditMode) window.location.href = `/media-detail/${id}` }}
+              onImageClick={(id) => {
+                if (!isEditMode) window.location.href = `/media-detail/${id}?type=${media.category}`
+              }}
             />
           )
         })}
       </div>
 
       {filteredMedia.length === 0 && (
-        <div className="text-center py-12 text-gray-500">
+        <div className="py-12 text-center text-gray-500">
           선택된 카테고리에 해당하는 추천 매체가 없습니다.
         </div>
       )}
