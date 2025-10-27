@@ -67,7 +67,7 @@ export const SocialButton = () => {
         <KakaoButton
           onClick={() =>
             kakao.loginToLink({
-              redirect_uri: `${window.origin}/social/callback`,
+              redirect_uri: ENV.KAKAO_REDIRECT_URI,
               state: {
                 returnUrl: returnUrl || '/',
                 type: 'kakao',
@@ -78,7 +78,7 @@ export const SocialButton = () => {
         <NaverButton
           onClick={() =>
             naver.loginToLink({
-              redirect_uri: `${window.origin}/social/callback`,
+              redirect_uri: ENV.NAVER_REDIRECT_URI,
               state: {
                 returnUrl: returnUrl || '/',
                 type: 'naver',
@@ -89,7 +89,7 @@ export const SocialButton = () => {
         <GoogleButton
           onClick={() =>
             google.loginToLink({
-              redirect_uri: `${window.origin}/social/callback`,
+              redirect_uri: ENV.GOOGLE_REDIRECT_URI,
               scope: [GOOGLE_AUTH_SCOPE.email, GOOGLE_AUTH_SCOPE.profile],
               state: {
                 returnUrl: returnUrl || '/',
@@ -127,7 +127,7 @@ export const SocialButton = () => {
         <KakaoIconButton
           onClick={() =>
             kakao.loginToPopup({
-              redirect_uri: `${window.origin}/social/callback`,
+              redirect_uri: ENV.KAKAO_REDIRECT_URI,
               state: {
                 returnUrl: returnUrl || '/login',
                 type: 'kakao',
@@ -138,7 +138,7 @@ export const SocialButton = () => {
         <NaverIconButton
           onClick={() =>
             naver.loginToPopup({
-              redirect_uri: `${window.origin}/social/callback`,
+              redirect_uri: ENV.NAVER_REDIRECT_URI,
               state: {
                 returnUrl: returnUrl || '/login',
                 type: 'naver',
@@ -149,7 +149,7 @@ export const SocialButton = () => {
         <GoogleIconButton
           onClick={() =>
             google.loginToPopup({
-              redirect_uri: `${window.origin}/social/callback`,
+              redirect_uri: ENV.GOOGLE_REDIRECT_URI,
               scope: [GOOGLE_AUTH_SCOPE.email, GOOGLE_AUTH_SCOPE.profile],
               state: {
                 returnUrl: returnUrl || '/login',

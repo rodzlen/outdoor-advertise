@@ -117,8 +117,14 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
     const providers = { kakao, naver, google }
     const provider = providers[type]
 
+    const redirectUris = {
+      kakao: ENV.KAKAO_REDIRECT_URI,
+      naver: ENV.NAVER_REDIRECT_URI,
+      google: ENV.GOOGLE_REDIRECT_URI,
+    }
+
     provider.loginToPopup({
-      redirect_uri: `${window.origin}/social/callback`,
+      redirect_uri: redirectUris[type],
       ...(type === 'google' && {
         scope: [GOOGLE_AUTH_SCOPE.email, GOOGLE_AUTH_SCOPE.profile],
       }),
