@@ -8,8 +8,12 @@ from apps.medias.views.bus_views import (
     BusPGKListView,
     BusPKGDetailView,
 )
-from apps.medias.views.elevator_views import ElevatorADListView, ElevatorADDetailView, ElevatorPKGListView, \
-    ElevatorPKGDetailView
+from apps.medias.views.elevator_views import (
+    ElevatorADDetailView,
+    ElevatorADListView,
+    ElevatorPKGDetailView,
+    ElevatorPKGListView,
+)
 
 app_name = "medias"
 

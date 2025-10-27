@@ -12,10 +12,10 @@ from apps.medias.serializers.elevator_serializer import (
     ElevatorPKGDetailSerializer,
 )
 
-
 # ----------------------------------------------------
 # A. 엘리베이터 단일 광고 (AD) View
 # ----------------------------------------------------
+
 
 @extend_schema(
     tags=["[Media] Elevator AD"],
@@ -91,6 +91,7 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
 # ----------------------------------------------------
 # B. 엘리베이터 패키지 광고 (PKG) View
 # ----------------------------------------------------
+
 
 @extend_schema(
     tags=["[Media] Elevator Package"],

@@ -94,12 +94,34 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Media
         fields = [
-            "media_id", "name", "title", "description", "image_url", "image_alt",
-            "start_at", "end_at", "period_value", "period_type", "lat", "lon",
-            "is_bookmarked", "location", "option", "is_package",
-            "complex_name", "brand", "building_type", "occupancy_year", "households",
-            "ev_internal_monitor", "waiting_area_monitor", "total_structure",
-            "unit_price", "spec", "resolution_width", "resolution_height",
+            "media_id",
+            "name",
+            "title",
+            "description",
+            "image_url",
+            "image_alt",
+            "start_at",
+            "end_at",
+            "period_value",
+            "period_type",
+            "lat",
+            "lon",
+            "is_bookmarked",
+            "location",
+            "option",
+            "is_package",
+            "complex_name",
+            "brand",
+            "building_type",
+            "occupancy_year",
+            "households",
+            "ev_internal_monitor",
+            "waiting_area_monitor",
+            "total_structure",
+            "unit_price",
+            "spec",
+            "resolution_width",
+            "resolution_height",
         ]
 
     @extend_schema_field(OptionDetailSerializer(many=True))
@@ -119,6 +141,7 @@ class UnitAdInPackageSerializer(serializers.ModelSerializer):
     """
     패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer
     """
+
     media_id = serializers.IntegerField(source="elevator_ad.media_id", read_only=True)
     name = serializers.CharField(source="elevator_ad.name", read_only=True)
     lat = serializers.FloatField(source="elevator_ad.lat", read_only=True)
@@ -155,12 +178,29 @@ class ElevatorPKGDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Media
         fields = [
-            "media_id", "name", "title", "description", "image_url", "image_alt",
-            "start_at", "end_at", "period_value", "period_type", "lat", "lon",
-            "is_bookmarked", "location", "option", "is_package",
-            "spec", "region_description", "brand",
-            "resolution_width", "resolution_height",
-            "total_monitor_count", "linked_unit_ads",
+            "media_id",
+            "name",
+            "title",
+            "description",
+            "image_url",
+            "image_alt",
+            "start_at",
+            "end_at",
+            "period_value",
+            "period_type",
+            "lat",
+            "lon",
+            "is_bookmarked",
+            "location",
+            "option",
+            "is_package",
+            "spec",
+            "region_description",
+            "brand",
+            "resolution_width",
+            "resolution_height",
+            "total_monitor_count",
+            "linked_unit_ads",
         ]
 
     @extend_schema_field(OptionDetailSerializer(many=True))
