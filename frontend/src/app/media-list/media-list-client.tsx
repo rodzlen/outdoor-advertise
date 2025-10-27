@@ -20,6 +20,7 @@ interface MediaListClientProps {
     district?: string
     dong?: string
     q?: string
+    productType?: 'single' | 'package'
   }
   locations: Location[]
 }
@@ -37,6 +38,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const selectedDistrict = searchParams.district
   const selectedDong = searchParams.dong
   const searchQuery = searchParams.q || ''
+  const productType = (searchParams.productType || 'single') as 'single' | 'package'
 
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
@@ -52,6 +54,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     pagination,
   } = useMediaList(mediaType, {
     query: { page: currentPage },
+    productType: mediaType === 'busStop' ? productType : undefined, // 버스 탭일 때만 productType 전달
   })
 
   const getMediaTitle = () => {
@@ -85,6 +88,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const handleSearch = () => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
+    if (mediaType === 'busStop') params.set('productType', productType) // 버스 탭이면 productType 유지
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
     if (selectedDong) params.set('dong', selectedDong)
@@ -119,12 +123,20 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     }
   }, [selectedDistrict, locations])
 
+  // 로그인 시 미디어 리스트 refetch (북마크 상태 업데이트)
+  useEffect(() => {
+    if (isAuthenticated) {
+      refetch()
+    }
+  }, [isAuthenticated, refetch])
+
   const handleLocationChange = (
     type: 'all' | 'city' | 'district' | 'dong',
     locationId: string | null
   ) => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
+    if (mediaType === 'busStop') params.set('productType', productType) // 버스 탭이면 productType 유지
 
     if (type === 'all') {
       // 대한민국 전 지역 선택 - 모든 필터 초기화
@@ -153,6 +165,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
+    if (mediaType === 'busStop') params.set('productType', productType) // 버스 탭이면 productType 유지
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
     if (selectedDong) params.set('dong', selectedDong)
@@ -161,23 +174,36 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     router.push(`/media-list?${params.toString()}`)
   }
 
-  // 🔄 로딩 상태 렌더링
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-white">
-        <div className="container mx-auto py-8">
-          <div className="animate-pulse">
-            <div className="mb-4 h-8 rounded bg-gray-200"></div>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="h-64 rounded bg-gray-200"></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    )
+  const handleProductTypeChange = (type: 'single' | 'package') => {
+    // productType 변경 시 URL에 포함시키고 페이지를 1로 리셋
+    const params = new URLSearchParams()
+    params.set('type', mediaType)
+    params.set('productType', type) // productType을 URL에 포함
+    if (selectedCity) params.set('city', selectedCity)
+    if (selectedDistrict) params.set('district', selectedDistrict)
+    if (selectedDong) params.set('dong', selectedDong)
+    if (searchQuery) params.set('q', searchQuery)
+    params.set('page', '1')
+    router.push(`/media-list?${params.toString()}`)
   }
+
+  // // 🔄 로딩 상태 렌더링
+  // if (isLoading) {
+  //   return (
+  //     <div className="min-h-screen bg-white">
+  //       <div className="container mx-auto py-8">
+  //         <div className="animate-pulse">
+  //           <div className="mb-4 h-8 rounded bg-gray-200"></div>
+  //           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  //             {[...Array(8)].map((_, i) => (
+  //               <div key={i} className="h-64 rounded bg-gray-200"></div>
+  //             ))}
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   )
+  // }
 
   // 🔄 에러 상태 렌더링
   if (error) {
@@ -264,6 +290,32 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                   onChange={(id) => handleLocationChange('dong', id)}
                   placeholder="동 선택"
                 />
+              )}
+
+              {/* 버스 탭일 때만 보이는 단일/패키지 필터 */}
+              {mediaType === 'busStop' && (
+                <div className="ml-4 flex items-center gap-2">
+                  <button
+                    onClick={() => handleProductTypeChange('single')}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                      productType === 'single'
+                        ? 'bg-gray-900 text-white'
+                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    단일 상품
+                  </button>
+                  <button
+                    onClick={() => handleProductTypeChange('package')}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                      productType === 'package'
+                        ? 'bg-gray-900 text-white'
+                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    패키지 상품
+                  </button>
+                </div>
               )}
             </div>
 
