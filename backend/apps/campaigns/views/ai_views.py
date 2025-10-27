@@ -4,7 +4,8 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.views import APIView, Response
+from rest_framework.views import APIView
+from rest_framework.response import Response
 
 from apps.campaigns.models import Campaign, CampaignMedia
 from apps.campaigns.serializers.ai_serializer import (
@@ -51,7 +52,7 @@ class CreateAICampaignView(APIView):
                 items = [
                     CampaignMedia(
                         campaign=new_campaign,
-                        media=media.media_id,
+                        media_id=media.media_id,
                         price=media.price,
                         period_value=ai_result.period_value,
                         period_type=ai_result.period_type,
