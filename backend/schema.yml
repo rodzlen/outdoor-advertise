@@ -12,12 +12,27 @@ paths:
         - AllowAny
       summary: 전광판 광고 리스트업
       parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+        description: '도시 필터링 (예: 서울)'
+      - in: query
+        name: district
+        schema:
+          type: string
+        description: '시/군/구 필터링 (예: 강남구)'
       - name: page
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - in: query
+        name: town
+        schema:
+          type: string
+        description: '읍/면/동 필터링 (예: 역삼동)'
       tags:
       - '[Media] BillboardAd'
       security:
@@ -2303,18 +2318,6 @@ components:
 
             * `월` - 월
             * `주` - 주
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
-          nullable: true
-          description: 위도
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
-          nullable: true
-          description: 경도
         is_bookmarked:
           type: boolean
           readOnly: true

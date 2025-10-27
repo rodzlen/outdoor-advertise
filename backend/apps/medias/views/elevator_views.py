@@ -12,10 +12,6 @@ from apps.medias.serializers.elevator_serializer import (
     ElevatorPKGDetailSerializer,
 )
 
-# ----------------------------------------------------
-# A. 엘리베이터 단일 광고 (AD) View
-# ----------------------------------------------------
-
 
 @extend_schema(
     tags=["[Media] Elevator AD"],
@@ -25,6 +21,9 @@ from apps.medias.serializers.elevator_serializer import (
     parameters=AD_FILTERS,
 )
 class ElevatorADListView(generics.ListAPIView):
+    """
+    엘리베이터 단일 광고 리스트
+    """
     permission_classes = [AllowAny]
     serializer_class = ElevatorListSerializer
 
@@ -65,6 +64,9 @@ class ElevatorADListView(generics.ListAPIView):
     responses={200: ElevatorADDetailSerializer()},
 )
 class ElevatorADDetailView(generics.RetrieveAPIView):
+    """
+    엘리베이터 단일 상세조회
+    """
     permission_classes = [AllowAny]
     serializer_class = ElevatorADDetailSerializer
     lookup_field = "media_id"
@@ -88,11 +90,6 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
             return base_qs
 
 
-# ----------------------------------------------------
-# B. 엘리베이터 패키지 광고 (PKG) View
-# ----------------------------------------------------
-
-
 @extend_schema(
     tags=["[Media] Elevator Package"],
     summary="엘리베이터 광고 (패키지) 리스트업",
@@ -101,6 +98,9 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
     parameters=AD_FILTERS,
 )
 class ElevatorPKGListView(generics.ListAPIView):
+    """
+    엘리베이터 패키지 리스트
+    """
     permission_classes = [AllowAny]
     serializer_class = ElevatorListSerializer
 
@@ -141,6 +141,9 @@ class ElevatorPKGListView(generics.ListAPIView):
     responses={200: ElevatorPKGDetailSerializer()},
 )
 class ElevatorPKGDetailView(generics.RetrieveAPIView):
+    """
+    엘리베이터 패키지 상세조회
+    """
     permission_classes = [AllowAny]
     serializer_class = ElevatorPKGDetailSerializer
     lookup_field = "media_id"
@@ -155,7 +158,7 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 Prefetch(
                     "elevatorpkg__elevatorpkgitem_set",
-                    queryset=ElevatorPKGItem.objects.select_related("elevator_ad"),
+                    queryset=ElevatorPKGItem.objects.select_related("elevator_ad__media"),
                 ),
                 "media_bookmarks",
             )

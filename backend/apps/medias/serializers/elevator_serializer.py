@@ -20,8 +20,8 @@ class ElevatorListSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
     is_bookmarked = serializers.BooleanField(default=False, read_only=True)
-    lat = serializers.FloatField(read_only=True)
-    lon = serializers.FloatField(read_only=True)
+    lat = serializers.FloatField(required=False, read_only=True)
+    lon = serializers.FloatField(required=False, read_only=True)
 
     class Meta:
         model = Media
@@ -188,8 +188,6 @@ class ElevatorPKGDetailSerializer(serializers.ModelSerializer):
             "end_at",
             "period_value",
             "period_type",
-            "lat",
-            "lon",
             "is_bookmarked",
             "location",
             "option",
