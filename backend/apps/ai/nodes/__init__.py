@@ -1,6 +1,5 @@
 from .base import BaseNode
-from .individual_retriever import IndividualRetrieverNode
-from .package_retriever import PackageRetrieverNode
+from .retriever import RetrieverNode
 from .planner import PlannerNode
 from .recommender import RecommenderNode
 from .selector import SelectorNode
@@ -10,8 +9,7 @@ __all__ = [
     "BaseNode",
     "PlannerNode",
     "SupervisorNode",
-    "PackageRetrieverNode",
-    "IndividualRetrieverNode",
+    "RetrieverNode",
     "SelectorNode",
     "RecommenderNode",
 ]

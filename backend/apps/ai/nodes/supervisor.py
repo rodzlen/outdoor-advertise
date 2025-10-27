@@ -1,7 +1,5 @@
 from typing import Any, Dict
 
-from langchain_core.messages import HumanMessage
-
 from apps.ai.state import CampaignRecommendAgentState, Location
 
 from .base import BaseNode
@@ -10,7 +8,7 @@ from .base import BaseNode
 class SupervisorNode(BaseNode):
     """워크플로우를 관리하고 다음 노드를 결정하는 슈퍼바이저 (폴백 전략 포함)"""
 
-    MAX_RETRIEVAL_ATTEMPTS = 10  # 최대 재시도 횟수
+    MAX_RETRIEVAL_ATTEMPTS = 5  # 최대 재시도 횟수
 
     def __init__(self):
         super().__init__(name="supervisor")
@@ -30,9 +28,14 @@ class SupervisorNode(BaseNode):
             if next_retriever:
                 return {**updated_state, "next": next_retriever}
             else:
-                # 최대 재시도 도달 → 빈 결과로 Selector로
-                self.logger.warning("⚠️ 최대 재시도 횟수 도달. 빈 결과로 Selector로 진행")
-                return {"next": "selector"}
+                # 최대 재시도 도달 → 에러 메시지와 함께 바로 FINISH
+                self.logger.warning("⚠️ 최대 재시도 횟수 도달. 매체를 찾지 못해 종료합니다.")
+                return {
+                    "recommendations": [],
+                    "total_estimated_price": None,
+                    "ai_generated_report": "설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요.",
+                    "next": "FINISH",
+                }
 
         # 3. Selector 검증
         if not state.get("recommendations"):
@@ -54,39 +57,26 @@ class SupervisorNode(BaseNode):
         Returns:
             (next_retriever_node_name, updated_state_dict) 또는 (None, {})
         """
-        search_plan = state.get("search_plan", {})
-        search_strategy = search_plan.get("search_strategy", "individual_only")
         retrieval_attempts = state.get("retrieval_attempts", [])
-        user_data = state["user_data"]
 
         # 재시도 횟수 확인
         if len(retrieval_attempts) >= self.MAX_RETRIEVAL_ATTEMPTS:
-            self.logger.warning(f"최대 재시도 횟수({self.MAX_RETRIEVAL_ATTEMPTS}) 도달")
+            self.logger.warning(f"최대 재시도 횟수({self.MAX_RETRIEVAL_ATTEMPTS}회) 도달")
             return None, {}
 
-        # 아직 한 번도 시도 안 했으면 → 전략대로 실행
+        # 아직 한 번도 시도 안 했으면 → Retriever 실행
         if len(retrieval_attempts) == 0:
-            if search_strategy == "package_first":
-                self.logger.info("🎯 초기 전략: PackageRetriever")
-                return "package_retriever", {}
-            else:  # individual_only
-                self.logger.info("🎯 초기 전략: IndividualRetriever")
-                return "individual_retriever", {}
+            self.logger.info("🎯 초기 검색: Retriever (패키지+개별 통합)")
+            return "retriever", {}
 
         # 이전 시도 분석
         last_attempt = retrieval_attempts[-1]
-        last_type = last_attempt["type"]
         result_count = last_attempt["result_count"]
 
-        self.logger.info(f"이전 시도: {last_type}, 결과: {result_count}개")
+        self.logger.info(f"이전 시도: 결과 {result_count}개")
 
-        # 1. PackageRetriever 실패 → IndividualRetriever로 폴백
-        if last_type == "package" and result_count == 0:
-            self.logger.info("📦 PackageRetriever 실패 → IndividualRetriever로 폴백")
-            return "individual_retriever", {}
-
-        # 2. IndividualRetriever 실패 → 예산 완화 시도
-        if last_type == "individual" and result_count == 0:
+        # Retriever 실패 (결과 0개) → 예산 완화 시도
+        if result_count == 0:
             budget_multiplier = state.get("budget_multiplier", 1.0)
 
             # 예산 완화 단계: 1.0 → 1.1 → 1.2 → 1.5
@@ -101,10 +91,10 @@ class SupervisorNode(BaseNode):
                 return self._try_expand_location(state)
 
             self.logger.info(f"💰 예산 완화: {budget_multiplier} → {new_multiplier}")
-            return "individual_retriever", {"budget_multiplier": new_multiplier}
+            return "retriever", {"budget_multiplier": new_multiplier}
 
-        # 예상치 못한 상황
-        self.logger.error(f"예상치 못한 상황: last_type={last_type}, count={result_count}")
+        # 예상치 못한 상황 (결과가 있는데 다시 호출됨)
+        self.logger.error(f"예상치 못한 상황: result_count={result_count}")
         return None, {}
 
     def _try_expand_location(self, state: CampaignRecommendAgentState) -> tuple[str | None, Dict]:
@@ -127,7 +117,7 @@ class SupervisorNode(BaseNode):
                 "n": None,
             }
             self.logger.info(f"🌍 지역 확대: 동 제거 → {new_location}")
-            return "individual_retriever", {
+            return "retriever", {
                 "current_location": new_location,
                 "budget_multiplier": 1.0,  # 예산 배수 초기화
             }
@@ -141,7 +131,7 @@ class SupervisorNode(BaseNode):
                 "n": None,
             }
             self.logger.info(f"🌍 지역 확대: 구 제거 → {new_location}")
-            return "individual_retriever", {
+            return "retriever", {
                 "current_location": new_location,
                 "budget_multiplier": 1.0,  # 예산 배수 초기화
             }

@@ -36,8 +36,8 @@ class CampaignRecommendAgentState(TypedDict):
     messages: Annotated[List[BaseMessage], "노드 간 메시지 통신"]
 
     # --- 중간 과정 ---
-    search_plan: dict  # LLM이 세운 구조화된 검색 계획 (SearchPlan, search_strategy 포함)
-    media_results: List[dict]  # DB에서 조회한 원본 미디어 데이터
+    search_plan: dict  # LLM이 세운 구조화된 검색 계획 (included_categories, excluded_categories 포함)
+    media_results: List[dict]  # DB에서 조회한 원본 미디어 데이터 (패키지 + 개별 모두 포함)
 
     # --- Retriever 폴백 관련 ---
     retrieval_attempts: List[dict]  # 시도 기록 [{"type": "package", "budget": 500000, "location": {...}, "count": 0}]
@@ -50,4 +50,4 @@ class CampaignRecommendAgentState(TypedDict):
     ai_generated_report: str  # AI가 생성한 캠페인 분석 리포트
 
     # 슈퍼바이저
-    next: Literal["planner", "package_retriever", "individual_retriever", "selector", "recommender", "FINISH"]
+    next: Literal["planner", "retriever", "selector", "recommender", "FINISH"]

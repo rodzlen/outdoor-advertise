@@ -4,6 +4,7 @@ from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 
 from apps.ai.state import CampaignRecommendAgentState
+from apps.medias.models import Option
 
 from ..prompts.prompt_provider import get_prompt_provider
 from .base import BaseNode
@@ -38,6 +39,25 @@ class RecommenderNode(BaseNode):
                 )
             }
 
+        # Option 정보 조회 (일별 송출 횟수)
+        option_ids = [rec.get("option_id") for rec in recommendations if rec.get("option_id")]
+        options_data = {}
+        if option_ids:
+            options = Option.objects.filter(option_id__in=option_ids).values("option_id", "transmission_per_day")
+            options_data = {opt["option_id"]: opt for opt in options}
+            self.logger.info(f"Option 송출 횟수 조회: {len(options_data)}개")
+
+        # recommendations에 송출 횟수 정보 추가
+        enriched_recommendations = []
+        for rec in recommendations:
+            option_id = rec.get("option_id")
+            rec_copy = rec.copy()
+            if option_id in options_data:
+                daily_transmissions = options_data[option_id]["transmission_per_day"]
+                rec_copy["transmission_per_day"] = daily_transmissions
+                rec_copy["monthly_min_transmissions"] = daily_transmissions * 30  # 월 최소 송출 횟수
+            enriched_recommendations.append(rec_copy)
+
         # Supervisor 피드백 추출
         feedback_messages = [
             msg
@@ -46,7 +66,7 @@ class RecommenderNode(BaseNode):
         ]
 
         # packages 딕셔너리 구성 (medias + total_price)
-        packages = {"medias": recommendations, "total_price": total_estimated_price}
+        packages = {"medias": enriched_recommendations, "total_price": total_estimated_price}
 
         # PromptProvider를 통해 프롬프트 생성 (Facade 패턴)
         base_prompt = self.prompt_provider.get_recommender_prompt(

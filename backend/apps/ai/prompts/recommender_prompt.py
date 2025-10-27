@@ -29,9 +29,10 @@ class RecommenderPrompt(BasePrompt):
 2. **캠페인 설명** (3-5문장)
    - 선택된 매체들의 위치와 특징
    - 각 매체의 타겟 도달 범위
-   - **예상 노출 수**: 매체가 위치한 장소의 특성(역 앞, 아파트 단지, 주요 거리 등)을 고려하여 예상 노출 수를 제시
-     * 예: "강남역 앞 전광판의 경우, 강남역을 이용하거나 강남 사거리를 지나는 유동인구를 대상으로 일 평균 3,000회 이상, 월 90,000회 이상의 노출이 예상됩니다."
-     * 예: "ㅇㅇ아파트 단지의 경우, 단지 내 엘리베이터 5개 모니터에서 일 평균 200회, 월 6,000회 이상의 노출이 예상됩니다."
+   - **노출 횟수 정보 활용**: 각 매체에 제공된 "노출 횟수" 데이터를 반드시 언급할 것
+     * 예: "이 매체는 일 평균 240회, 월 최소 7,200회의 노출이 예상됩니다."
+     * 노출 횟수 정보가 제공된 경우, 반드시 해당 수치를 그대로 사용할 것
+     * 임의로 노출 횟수를 추측하거나 변경하지 말 것
    - **여러 매체를 사용하는 경우**:
      * 예산 배분 내역 명시 (예: "전체 예산 중 전광판에 60%, 버스 정류장에 40% 배분")
      * **중요**: "등으로 구성" 같은 요약 금지. 1-2개 예시만 들지 말고, 선택된 모든 매체를 명확히 나열할 것
@@ -125,6 +126,8 @@ class RecommenderPrompt(BasePrompt):
             total_cost = media.get("total_cost", 0)
             score = media.get("score", 0)
             reason = media.get("selection_reason", "")
+            transmission_per_day = media.get("transmission_per_day")
+            monthly_min_transmissions = media.get("monthly_min_transmissions")
 
             # 카테고리 한글 변환
             category_map = {
@@ -137,6 +140,11 @@ class RecommenderPrompt(BasePrompt):
             formatted.append(f"{idx}. {category_str}")
             formatted.append(f"   - 설명: {description}")
             formatted.append(f"   - 비용: 월 {monthly_cost:,}원 × {campaign_duration}개월 = 총 {total_cost:,}원")
+
+            # 송출 횟수 정보 추가
+            if transmission_per_day and monthly_min_transmissions:
+                formatted.append(f"   - 노출 횟수: 일 {transmission_per_day:,}회, 월 최소 {monthly_min_transmissions:,}회")
+
             formatted.append(f"   - 목적 적합도: {score}/100")
             formatted.append(f"   - 선정 이유: {reason}")
             formatted.append("")

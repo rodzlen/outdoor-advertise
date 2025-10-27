@@ -1,11 +1,11 @@
+from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 
 from apps.ai.dto import CampaignRequestDTO, CampaignResponseDTO, MediaRecommendationDTO
 from apps.ai.nodes import (
-    IndividualRetrieverNode,
-    PackageRetrieverNode,
     PlannerNode,
     RecommenderNode,
+    RetrieverNode,
     SelectorNode,
     SupervisorNode,
 )
@@ -18,8 +18,7 @@ def create_campaign_recommend_graph():
     # 노드 초기화
     supervisor = SupervisorNode()
     planner = PlannerNode()
-    package_retriever = PackageRetrieverNode()
-    individual_retriever = IndividualRetrieverNode()
+    retriever = RetrieverNode()
     selector = SelectorNode()
     recommender = RecommenderNode()
 
@@ -29,8 +28,7 @@ def create_campaign_recommend_graph():
     # 노드 추가
     builder.add_node("supervisor", supervisor)
     builder.add_node("planner", planner)
-    builder.add_node("package_retriever", package_retriever)
-    builder.add_node("individual_retriever", individual_retriever)
+    builder.add_node("retriever", retriever)
     builder.add_node("selector", selector)
     builder.add_node("recommender", recommender)
 
@@ -44,8 +42,7 @@ def create_campaign_recommend_graph():
         lambda state: state["next"],
         {
             "planner": "planner",
-            "package_retriever": "package_retriever",
-            "individual_retriever": "individual_retriever",
+            "retriever": "retriever",
             "selector": "selector",
             "recommender": "recommender",
             "FINISH": END,
@@ -54,8 +51,7 @@ def create_campaign_recommend_graph():
 
     # 각 노드 → supervisor
     builder.add_edge("planner", "supervisor")
-    builder.add_edge("package_retriever", "supervisor")
-    builder.add_edge("individual_retriever", "supervisor")
+    builder.add_edge("retriever", "supervisor")
     builder.add_edge("selector", "supervisor")
     builder.add_edge("recommender", "supervisor")
 
@@ -117,7 +113,15 @@ def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
     }
 
     # 2. 그래프 실행
-    final_state = campaign_graph.invoke(initial_state)
+    try:
+        final_state = campaign_graph.invoke(initial_state)
+    except GraphRecursionError:
+        # 매체를 찾지 못해 재시도 한계에 도달한 경우
+        return CampaignResponseDTO(
+            recommendations=[],
+            total_estimated_price=None,
+            ai_generated_report="설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요.",
+        )
 
     # 3. State → Response DTO로 변환
     return _get_campaign_result(final_state)

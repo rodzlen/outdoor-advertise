@@ -9,8 +9,14 @@ from apps.medias.models import Option, ElevatorAD, BillboardAD, MediaOption
 class IndividualQuery:
     """개별 매체 조회 쿼리 (BusPanel, ElevatorAD, BillboardAD 개별)"""
 
-    def search_bus_panels(self, location: Location, monthly_budget: float) -> List[Dict]:
-        """BusPanel 개별 검색 (Option → BusPanel)"""
+    def search_bus_panels(self, location: Location, monthly_budget: float, limit: int = 50) -> List[Dict]:
+        """BusPanel 개별 검색 (Option → BusPanel)
+
+        Args:
+            location: 검색 지역
+            monthly_budget: 월 예산
+            limit: 최대 결과 개수 (기본값: 50)
+        """
         city = location.get("city")
         district = location.get("district")
         town = location.get("town")
@@ -38,16 +44,21 @@ class IndividualQuery:
         # 예산 필터링
         queryset = queryset.filter(price__lte=monthly_budget)
 
-        # 가격순 정렬
-        queryset = queryset.distinct().order_by("price")
+        # 가격순 정렬 + limit 적용
+        queryset = queryset.distinct().order_by("price")[:limit]
 
         return self._convert_bus_panel_to_dict(queryset)
 
-    def search_elevator_individuals(self, location: Location, monthly_budget: float) -> List[Dict]:
+    def search_elevator_individuals(self, location: Location, monthly_budget: float, limit: int = 50) -> List[Dict]:
         """ElevatorAD 개별 검색
 
         엘리베이터 실제 가격 = (EV 내부 모니터 개수 + 대기공간 모니터 개수) × 옵션 단가
         예산 필터링은 Python에서 실제 가격 계산 후 수행
+
+        Args:
+            location: 검색 지역
+            monthly_budget: 월 예산
+            limit: 최대 결과 개수 (기본값: 50)
         """
         city = location.get("city")
         district = location.get("district")
@@ -70,10 +81,16 @@ class IndividualQuery:
         elif city:
             queryset = queryset.filter(location__city=city)
 
-        return self._convert_elevator_to_dict(queryset, monthly_budget)
+        return self._convert_elevator_to_dict(queryset, monthly_budget, limit)
 
-    def search_billboard_individuals(self, location: Location, monthly_budget: float) -> List[Dict]:
-        """BillboardAD 개별 검색 (is_package=False 또는 None)"""
+    def search_billboard_individuals(self, location: Location, monthly_budget: float, limit: int = 50) -> List[Dict]:
+        """BillboardAD 개별 검색 (is_package=False 또는 None)
+
+        Args:
+            location: 검색 지역
+            monthly_budget: 월 예산
+            limit: 최대 결과 개수 (기본값: 50)
+        """
         city = location.get("city")
         district = location.get("district")
         town = location.get("town")
@@ -105,8 +122,8 @@ class IndividualQuery:
         # 예산 내 옵션이 있는 매체만 포함
         queryset = queryset.filter(options__option__price__lte=monthly_budget)
 
-        # 가격순 정렬
-        queryset = queryset.distinct().order_by("options__option__price")
+        # 가격순 정렬 + limit 적용
+        queryset = queryset.distinct().order_by("options__option__price")[:limit]
 
         return self._convert_to_dict(queryset, "billboard")
 
@@ -138,10 +155,14 @@ class IndividualQuery:
 
         return results
 
-    def _convert_elevator_to_dict(self, queryset, monthly_budget: float) -> List[Dict]:
+    def _convert_elevator_to_dict(self, queryset, monthly_budget: float, limit: int = 50) -> List[Dict]:
         """ElevatorAD QuerySet을 dict 리스트로 변환 (실제 가격 계산 포함)"""
         results = []
         for elevator in queryset:
+            # limit 도달 시 중단
+            if len(results) >= limit:
+                break
+
             # 모니터 개수 계산
             ev_monitors = elevator.ev_internal_monitor or 0
             waiting_monitors = elevator.waiting_area_monitor or 0
