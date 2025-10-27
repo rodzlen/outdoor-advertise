@@ -123,6 +123,13 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     }
   }, [selectedDistrict, locations])
 
+  // 로그인 시 미디어 리스트 refetch (북마크 상태 업데이트)
+  useEffect(() => {
+    if (isAuthenticated) {
+      refetch()
+    }
+  }, [isAuthenticated, refetch])
+
   const handleLocationChange = (
     type: 'all' | 'city' | 'district' | 'dong',
     locationId: string | null
@@ -180,23 +187,23 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     router.push(`/media-list?${params.toString()}`)
   }
 
-  // 🔄 로딩 상태 렌더링
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-white">
-        <div className="container mx-auto py-8">
-          <div className="animate-pulse">
-            <div className="mb-4 h-8 rounded bg-gray-200"></div>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="h-64 rounded bg-gray-200"></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  // // 🔄 로딩 상태 렌더링
+  // if (isLoading) {
+  //   return (
+  //     <div className="min-h-screen bg-white">
+  //       <div className="container mx-auto py-8">
+  //         <div className="animate-pulse">
+  //           <div className="mb-4 h-8 rounded bg-gray-200"></div>
+  //           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  //             {[...Array(8)].map((_, i) => (
+  //               <div key={i} className="h-64 rounded bg-gray-200"></div>
+  //             ))}
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   )
+  // }
 
   // 🔄 에러 상태 렌더링
   if (error) {
