@@ -21,6 +21,8 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
     # 3. Location 필드: Media의 FK를 직접 참조하여 원하는 필드만 중첩 Serializer로 보여줌
     location = serializers.SerializerMethodField()
+    lat = serializers.FloatField(required=False)
+    lon = serializers.FloatField(required=False)
     is_bookmarked = serializers.BooleanField(read_only=True)
 
     class Meta:
@@ -64,6 +66,8 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
 class BillBoardSerializer(serializers.ModelSerializer):
     location = LocationSerializer(read_only=True)
+    lat = serializers.FloatField(required=False)
+    lon = serializers.FloatField(required=False)
 
     class Meta:
         model = BillboardAD

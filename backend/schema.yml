@@ -1488,6 +1488,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/Location'
           readOnly: true
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
         created_at:
           type: string
           format: date-time
@@ -1548,18 +1554,6 @@ components:
           type: string
           format: time
           description: 가동 종료 시간
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
-          nullable: true
-          description: 위도
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
-          nullable: true
-          description: 경도
         period_value:
           type: integer
           maximum: 2147483647
@@ -1684,17 +1678,11 @@ components:
           type: boolean
           readOnly: true
         lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
-          nullable: true
-          description: 위도
+          type: number
+          format: double
         lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
-          nullable: true
-          description: 경도
+          type: number
+          format: double
       required:
       - image
       - is_bookmarked
