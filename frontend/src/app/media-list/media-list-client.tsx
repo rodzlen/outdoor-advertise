@@ -54,7 +54,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     pagination,
   } = useMediaList(mediaType, {
     query: { page: currentPage },
-    productType: mediaType === 'busStop' ? productType : undefined, // 버스 탭일 때만 productType 전달
+    productType: mediaType === 'busStop' || mediaType === 'apartment' ? productType : undefined, // 버스/엘리베이터 탭일 때만 productType 전달
   })
 
   const getMediaTitle = () => {
@@ -165,7 +165,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
-    if (mediaType === 'busStop') params.set('productType', productType) // 버스 탭이면 productType 유지
+    // 버스나 엘리베이터 탭이면 productType 유지
+    if (mediaType === 'busStop' || mediaType === 'apartment') {
+      params.set('productType', productType)
+    }
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
     if (selectedDong) params.set('dong', selectedDong)
@@ -292,8 +295,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                 />
               )}
 
-              {/* 버스 탭일 때만 보이는 단일/패키지 필터 */}
-              {mediaType === 'busStop' && (
+              {/* 버스/엘리베이터 탭일 때만 보이는 단일/패키지 필터 */}
+              {(mediaType === 'busStop' || mediaType === 'apartment') && (
                 <div className="ml-4 flex items-center gap-2">
                   <button
                     onClick={() => handleProductTypeChange('single')}

@@ -6,9 +6,13 @@ import {
   useV1MediasBillboardRetrieveQuery,
 } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import {
-  useV1MediasElevatorListQuery,
-  useV1MediasElevatorRetrieveQuery,
+  useV1MediasElevatorSingleListQuery,
+  useV1MediasElevatorSingleRetrieveQuery,
 } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
+import {
+  useV1MediasElevatorPackacgeListQuery,
+  useV1MediasElevatorPackacgeRetrieveQuery,
+} from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
 import {
   useV1MediasBusSingleListQuery,
   useV1MediasBusSingleRetrieveQuery,
@@ -35,14 +39,17 @@ export const useMediaListQuery = (type: MediaCategory, params: any) => {
     case 'billboard':
       return useV1MediasBillboardListQuery({ variables: params })
 
-    case 'apartment': // elevator API 사용
-      return useV1MediasElevatorListQuery({ variables: params })
+    case 'apartment': // elevator API - 단일/패키지 구분
+      if (params.productType === 'package') {
+        return useV1MediasElevatorPackacgeListQuery({ variables: params })
+      }
+      return useV1MediasElevatorSingleListQuery({ variables: params })
 
     case 'subway':
       // TODO: 지하철 API 추가 시 아래 주석 해제하고 임시 코드 제거
       // return useV1MediasSubwayListQuery({ variables: params })
       console.warn('🚧 지하철 API 미구현 - 임시로 전광판 데이터 사용')
-      return useV1MediasBillboardListQuery({ variables: params })
+      return useV1MediasElevatorSingleListQuery({ variables: params })
 
     case 'busStop':
       // 단일 상품 / 패키지 상품 분기
@@ -80,8 +87,14 @@ export const useMediaDetailQuery = (type: MediaCategory, id: string, isPackage?:
         options: { enabled: !!id },
       })
 
-    case 'apartment': // elevator API 사용
-      return useV1MediasElevatorRetrieveQuery({
+    case 'apartment': // elevator API - 단일/패키지 구분
+      if (isPackage) {
+        return useV1MediasElevatorPackacgeRetrieveQuery({
+          variables: { mediaId: numericId },
+          options: { enabled: !!id },
+        })
+      }
+      return useV1MediasElevatorSingleRetrieveQuery({
         variables: { mediaId: numericId },
         options: { enabled: !!id },
       })
@@ -93,7 +106,7 @@ export const useMediaDetailQuery = (type: MediaCategory, id: string, isPackage?:
       //   options: { enabled: !!id }
       // })
       console.warn('🚧 지하철 상세 API 미구현 - 임시로 전광판 데이터 사용')
-      return useV1MediasBillboardRetrieveQuery({
+      return useV1MediasElevatorSingleRetrieveQuery({
         variables: { mediaId: numericId },
         options: { enabled: !!id },
       })
@@ -111,7 +124,7 @@ export const useMediaDetailQuery = (type: MediaCategory, id: string, isPackage?:
 
     default:
       console.warn(`⚠️ 알 수 없는 미디어 타입: ${type} - 기본값으로 전광판 사용`)
-      return useV1MediasBillboardRetrieveQuery({
+      return useV1MediasElevatorSingleRetrieveQuery({
         variables: { mediaId: numericId },
         options: { enabled: !!id },
       })
