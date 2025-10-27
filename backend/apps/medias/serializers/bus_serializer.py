@@ -86,6 +86,18 @@ class BusADListSerializer(serializers.ModelSerializer):
 
 
 class BusPKGListSerializer(BusADListSerializer):
+    fields = [
+        "media_id",
+        "name",
+        "is_package",
+        "image",
+        "image_alt",
+        "period_value",
+        "period_type",
+        "min_price",
+        "bus_stop_locations",
+        "is_bookmarked",
+    ]
 
     def get_bus_stop_locations(self, obj: Media) -> None:
         return None

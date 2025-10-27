@@ -142,7 +142,7 @@ class BusAdDetailView(generics.RetrieveAPIView):
             Media.objects.filter(busad__isnull=False, is_package=False)
             .select_related("busad")
             .prefetch_related(
-                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                Prefetch("options", queryset=MediaOption.objects.select_related("option","option__panel")),
                 "media_bookmarks",
                 Prefetch(
                     "busad__ad_items",
@@ -192,7 +192,7 @@ class BusPKGDetailView(generics.RetrieveAPIView):
             Media.objects.filter(busad__isnull=False, is_package=True)
             .select_related("busad")
             .prefetch_related(
-                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                Prefetch("options", queryset=MediaOption.objects.select_related("option", "option__panel")),
                 "media_bookmarks",
                 Prefetch(
                     "busad__ad_items",
