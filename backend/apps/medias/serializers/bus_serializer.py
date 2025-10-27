@@ -1,16 +1,14 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.medias.models import Media, Option, MediaOption
+from apps.medias.models import Media, MediaOption, Option
 
 
 class BusOptionDetailSerializer(serializers.ModelSerializer):
     transmission_second = serializers.IntegerField(source="option.transmission_second")
     transmission_per_day = serializers.IntegerField(source="option.transmission_per_day")
     price = serializers.IntegerField(source="option.price")
-    code = serializers.PrimaryKeyRelatedField(
-        source="option.panel.code", read_only=True
-    )
+    code = serializers.PrimaryKeyRelatedField(source="option.panel.code", read_only=True)
 
     class Meta:
         model = MediaOption  # 💡 모델은 MediaOption을 유지
@@ -20,6 +18,7 @@ class BusOptionDetailSerializer(serializers.ModelSerializer):
             "price",
             "code",
         ]
+
 
 class BusStopLocationSerializer(serializers.Serializer):
     """get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시"""
@@ -108,7 +107,6 @@ class BusADDetailSerializer(serializers.ModelSerializer):
     spec = serializers.CharField(source="busad.spec", read_only=True)
     resolution = serializers.CharField(source="busad.resolution", read_only=True)
 
-
     class Meta:
         model = Media
         fields = [
@@ -139,7 +137,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 
         bus_stop_item = busad_instance.ad_items.first()
 
-        if bus_stop_item and hasattr(bus_stop_item, 'bus_stop') and bus_stop_item.bus_stop:
+        if bus_stop_item and hasattr(bus_stop_item, "bus_stop") and bus_stop_item.bus_stop:
             location_instance = getattr(bus_stop_item.bus_stop, "location", None)
 
             if location_instance:
@@ -148,7 +146,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(BusOptionDetailSerializer(many=True))
     def get_options(self, obj: Media) -> list:
-        if hasattr(obj, 'options'):
+        if hasattr(obj, "options"):
             return BusOptionDetailSerializer(obj.options.all(), many=True).data
 
         return []
@@ -156,6 +154,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 
 class BusStationInfoSerializer(serializers.Serializer):
     """BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화"""
+
     name = serializers.CharField(source="bus_stop.name")
     lat = serializers.FloatField(source="bus_stop.lat")
     lon = serializers.FloatField(source="bus_stop.lon")
@@ -167,14 +166,24 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
     class Meta(BusADDetailSerializer.Meta):
         fields = [
             # 기존 필드
-            "media_id", "name", "title", "description",
-            "is_bookmarked", "options", "image_url", "image_alt",
-            "address_description", "device", "surface",
-            "total_structure_count", "spec", "resolution",
-
+            "media_id",
+            "name",
+            "title",
+            "description",
+            "is_bookmarked",
+            "options",
+            "image_url",
+            "image_alt",
+            "address_description",
+            "device",
+            "surface",
+            "total_structure_count",
+            "spec",
+            "resolution",
             # 패키지용 필드
             "bus_station_info",
         ]
+
     @extend_schema_field(BusStationInfoSerializer(many=True))
     def get_bus_station_info(self, obj: Media) -> list:
         busad_instance = getattr(obj, "busad", None)

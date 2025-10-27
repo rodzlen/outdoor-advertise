@@ -1,4 +1,4 @@
-from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Value, Subquery
+from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Subquery, Value
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
@@ -7,8 +7,10 @@ from rest_framework.permissions import AllowAny
 from apps.medias.common_filters import AD_FILTERS
 from apps.medias.models import Bookmark, BusStopItem, Media, MediaOption
 from apps.medias.serializers.bus_serializer import (
+    BusADDetailSerializer,
     BusADListSerializer,
-    BusPKGListSerializer, BusADDetailSerializer, BusPackageDetailSerializer,
+    BusPackageDetailSerializer,
+    BusPKGListSerializer,
 )
 
 
@@ -40,17 +42,19 @@ class BusAdListView(generics.ListAPIView):
         bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=False).select_related(
             "bus_stop", "bus_stop__location"
         )
-        single_item_coords = BusStopItem.objects.filter(bus_ad=OuterRef('busad')) \
-            .values('bus_stop__lat', 'bus_stop__lon')[:1]
+        single_item_coords = BusStopItem.objects.filter(bus_ad=OuterRef("busad")).values(
+            "bus_stop__lat", "bus_stop__lon"
+        )[:1]
 
         base_qs = (
-            Media.objects.filter(busad__isnull=False, is_package=False, **filter_kwargs).distinct()
+            Media.objects.filter(busad__isnull=False, is_package=False, **filter_kwargs)
+            .distinct()
             .annotate(min_price=Min("options__option__price"))
             .select_related("busad")
             # 💡 Annotate를 먼저 수행합니다.
             .annotate(
-                ad_lat=Subquery(single_item_coords.values('bus_stop__lat')[:1]),
-                ad_lon=Subquery(single_item_coords.values('bus_stop__lon')[:1]),
+                ad_lat=Subquery(single_item_coords.values("bus_stop__lat")[:1]),
+                ad_lon=Subquery(single_item_coords.values("bus_stop__lon")[:1]),
             )
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
@@ -97,8 +101,8 @@ class BusPGKListView(generics.ListAPIView):
         bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=True)
 
         base_qs = (
-            Media.objects.filter(busad__isnull=False, is_package=True,
-                                 **filter_kwargs).distinct()  # ✅ 필터링 적용 및 distinct() 추가
+            Media.objects.filter(busad__isnull=False, is_package=True, **filter_kwargs)
+            .distinct()  # ✅ 필터링 적용 및 distinct() 추가
             .annotate(min_price=Min("options__option__price"))
             .select_related("busad")
             .prefetch_related(
@@ -117,6 +121,7 @@ class BusPGKListView(generics.ListAPIView):
             base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
             return base_qs
 
+
 @extend_schema(
     tags=["[Media] Bus AD"],
     summary="버스 광고(단일) 상세조회",
@@ -133,17 +138,18 @@ class BusAdDetailView(generics.RetrieveAPIView):
 
         bus_stop_qs = BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
 
-        base_qs = (Media.objects
-        .filter(busad__isnull=False, is_package=False)
-        .select_related("busad")
-        .prefetch_related(
-            Prefetch("options", queryset=MediaOption.objects.select_related("option")),
-            "media_bookmarks",
-            Prefetch(
-                "busad__ad_items",
-                queryset=bus_stop_qs,
-            ),
-        ))
+        base_qs = (
+            Media.objects.filter(busad__isnull=False, is_package=False)
+            .select_related("busad")
+            .prefetch_related(
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                "media_bookmarks",
+                Prefetch(
+                    "busad__ad_items",
+                    queryset=bus_stop_qs,
+                ),
+            )
+        )
 
         if user and not user.is_anonymous:
             return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
@@ -154,16 +160,16 @@ class BusAdDetailView(generics.RetrieveAPIView):
         queryset = self.get_queryset()
         media_id = self.kwargs[self.lookup_field]
 
-        single_item_coords = BusStopItem.objects.filter(bus_ad__media_id=media_id) \
-            .values('bus_stop__lat', 'bus_stop__lon')[:1]
+        single_item_coords = BusStopItem.objects.filter(bus_ad__media_id=media_id).values(
+            "bus_stop__lat", "bus_stop__lon"
+        )[:1]
 
         queryset = queryset.annotate(
-            ad_lat=Subquery(single_item_coords.values('bus_stop__lat')[:1]),
-            ad_lon=Subquery(single_item_coords.values('bus_stop__lon')[:1]),
+            ad_lat=Subquery(single_item_coords.values("bus_stop__lat")[:1]),
+            ad_lon=Subquery(single_item_coords.values("bus_stop__lon")[:1]),
         )
         obj = generics.get_object_or_404(queryset, **{self.lookup_field: media_id})
         return obj
-
 
 
 @extend_schema(
@@ -182,17 +188,18 @@ class BusPKGDetailView(generics.RetrieveAPIView):
 
         bus_stop_qs = BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
 
-        base_qs = (Media.objects
-        .filter(busad__isnull=False, is_package=True)
-        .select_related("busad")
-        .prefetch_related(
-            Prefetch("options", queryset=MediaOption.objects.select_related("option")),
-            "media_bookmarks",
-            Prefetch(
-                "busad__ad_items",
-                queryset=bus_stop_qs,
-            ),
-        ))
+        base_qs = (
+            Media.objects.filter(busad__isnull=False, is_package=True)
+            .select_related("busad")
+            .prefetch_related(
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                "media_bookmarks",
+                Prefetch(
+                    "busad__ad_items",
+                    queryset=bus_stop_qs,
+                ),
+            )
+        )
 
         if user and not user.is_anonymous:
             return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))

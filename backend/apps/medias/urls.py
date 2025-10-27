@@ -2,7 +2,12 @@ from django.urls import path
 
 from apps.medias.views.billboard_views import BillboardDetailView, BillboardListView
 from apps.medias.views.bookmark_views import BookmarkView
-from apps.medias.views.bus_views import BusAdListView, BusPGKListView, BusAdDetailView, BusPKGDetailView
+from apps.medias.views.bus_views import (
+    BusAdDetailView,
+    BusAdListView,
+    BusPGKListView,
+    BusPKGDetailView,
+)
 from apps.medias.views.elevator_views import ElevatorDetailView, ElevatorListView
 
 app_name = "medias"
