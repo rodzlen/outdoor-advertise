@@ -4,6 +4,9 @@
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
+/**
+ * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
+ */
 export interface AdminUserType {
   /** @format uuid */
   readonly id: string
@@ -49,6 +52,7 @@ export interface BillBoardType {
    * 광고 매체 카테고리
    *
    * * `elevator` - elevator
+   * * `elevator_pkg` - elevator_pkg
    * * `billboard` - billboard
    * * `bus` - bus
    */
@@ -67,7 +71,7 @@ export interface BillBoardType {
    * 도로명 주소
    * @maxLength 255
    */
-  address: string
+  address?: string | null
   /** 매체 설명 */
   description: string
   /**
@@ -93,14 +97,16 @@ export interface BillBoardType {
   end_at: string
   /**
    * 위도
-   * @format double
+   * @format decimal
+   * @pattern ^-?\d{0,2}(?:\.\d{0,6})?$
    */
-  lat?: number | null
+  lat?: string | null
   /**
    * 경도
-   * @format double
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,6})?$
    */
-  lon?: number | null
+  lon?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -114,6 +120,8 @@ export interface BillBoardType {
    * * `주` - 주
    */
   period_type: PeriodTypeEnumType
+  /** 패키지 상품 여부 */
+  is_package?: boolean
   /**
    * * `가로형` - 가로형
    * * `세로형` - 세로형
@@ -160,14 +168,13 @@ export interface BillBoardType {
 
 export interface BillBoardDetailType {
   readonly billboardad: BillBoardType
-  readonly option: OptionDetailType[]
+  readonly option: string
   readonly is_bookmarked: boolean
 }
 
 /**
  * 전광판 광고 목록 Serializer
  */
-
 export interface BillBoardListType {
   readonly media_id: number
   /**
@@ -178,8 +185,7 @@ export interface BillBoardListType {
   readonly min_price: number
   /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
   readonly image: string | null
-  /** city, district, town만 반환합니다. */
-  readonly location: Record<string, any>
+  readonly location: LocationType
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -194,6 +200,18 @@ export interface BillBoardListType {
    */
   period_type: PeriodTypeEnumType
   readonly is_bookmarked: boolean
+  /**
+   * 위도
+   * @format decimal
+   * @pattern ^-?\d{0,2}(?:\.\d{0,6})?$
+   */
+  lat?: string | null
+  /**
+   * 경도
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,6})?$
+   */
+  lon?: string | null
 }
 
 /**
@@ -203,31 +221,17 @@ export interface BillBoardListType {
  * `와이드형` - 와이드형
  * `지주형` - 지주형
  */
-
 export type BillBoardTypeEnumType = '가로형' | '세로형' | '커브형' | '와이드형' | '지주형' // X-enumName Values Missing
 
 export type BlankEnumType = '' // X-enumName Values Missing
 
 export interface BookmarkResponseType {
-  media: number
+  media_id: number
   is_bookmarked: boolean
 }
 
-export interface ElevatorType {
+export interface BusADDetailType {
   readonly media_id: number
-  readonly location: LocationType
-  /** @format date-time */
-  readonly created_at: string
-  /** @format date-time */
-  readonly updated_at: string | null
-  /**
-   * 광고 매체 카테고리
-   *
-   * * `elevator` - elevator
-   * * `billboard` - billboard
-   * * `bus` - bus
-   */
-  media_category: MediaCategoryEnumType
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -238,18 +242,179 @@ export interface ElevatorType {
    * @maxLength 255
    */
   title: string
-  /**
-   * 도로명 주소
-   * @maxLength 255
-   */
-  address: string
+  readonly address_description: string
   /** 매체 설명 */
   description: string
+  readonly is_bookmarked: boolean
+  readonly options: BusOptionDetailType[]
+  image_url?: (string | null)[]
   /**
-   * SEO 메타 uri
+   * 이미지 설명
    * @maxLength 255
    */
-  uri: string
+  image_alt?: string | null
+  /** @format double */
+  readonly lon: number
+  /** @format double */
+  readonly lat: number
+  readonly bus_stop_location: BusStopLocationType
+  readonly device: number
+  readonly surface: number
+  readonly total_structure_count: number
+  readonly spec: string
+  readonly resolution: string
+}
+
+export interface BusADListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  readonly min_price: number
+  readonly bus_stop_locations: BusStopLocationType[]
+  readonly is_bookmarked: boolean
+  /** @format double */
+  readonly lat: number
+  /** @format double */
+  readonly lon: number
+}
+
+export interface BusOptionDetailType {
+  transmission_second: number
+  transmission_per_day: number
+  price: number
+  /** 패널 코드 */
+  readonly code: string
+}
+
+export interface BusPKGListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  readonly min_price: number
+  readonly bus_stop_locations: string
+  readonly is_bookmarked: boolean
+}
+
+export interface BusPackageDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /** 매체 설명 */
+  description: string
+  readonly is_bookmarked: boolean
+  readonly options: BusOptionDetailType[]
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  readonly address_description: string
+  readonly device: number
+  readonly surface: number
+  readonly total_structure_count: number
+  readonly spec: string
+  readonly resolution: string
+  readonly bus_station_info: BusStationInfoType[]
+}
+
+/**
+ * BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
+ */
+export interface BusStationInfoType {
+  name: string
+  /** @format double */
+  lat: number
+  /** @format double */
+  lon: number
+}
+
+/**
+ * get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
+ */
+export interface BusStopLocationType {
+  city: string
+  district: string
+  town: string
+}
+
+/**
+* 엘리베이터 단일 광고 상세 Serializer
+- Media 모델 기반
+- ElevatorAD 관련 필드 포함
+*/
+export interface ElevatorADDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /** 매체 설명 */
+  description: string
   image_url?: (string | null)[]
   /**
    * 이미지 설명
@@ -267,16 +432,6 @@ export interface ElevatorType {
    */
   end_at: string
   /**
-   * 위도
-   * @format double
-   */
-  lat?: number | null
-  /**
-   * 경도
-   * @format double
-   */
-  lon?: number | null
-  /**
    * 최소 계약 단위 값
    * @min -2147483648
    * @max 2147483647
@@ -290,96 +445,40 @@ export interface ElevatorType {
    */
   period_type: PeriodTypeEnumType
   /**
-   * 단지 명
-   * @maxLength 30
+   * 위도
+   * @format decimal
+   * @pattern ^-?\d{0,2}(?:\.\d{0,6})?$
    */
-  complex_name: string
+  lat?: string | null
   /**
-   * 브랜드 명
-   * @maxLength 20
+   * 경도
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,6})?$
    */
-  brand: string
-  /**
-   * 건물 유형
-   * @maxLength 20
-   */
-  building_type: string
-  /**
-   * 입주 년도
-   * @min -2147483648
-   * @max 2147483647
-   */
-  occupancy_year: number
-  /**
-   * 세대 수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  households: number
-  /**
-   * EV 내부 모니터 개수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  ev_internal_monitor?: number | null
-  /**
-   * 대기 공간 모니터 개수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  waiting_area_monitor?: number | null
-  /**
-   * 총 구좌 수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  total_structure: number
-  /**
-   * 단가
-   * @min -2147483648
-   * @max 2147483647
-   */
-  unit_price: number
-  /**
-   * 규격(인치)
-   * @min -2147483648
-   * @max 2147483647
-   */
-  spec: number
-  /**
-   * 해상도 가로
-   * @min -2147483648
-   * @max 2147483647
-   */
-  resolution_width: number
-  /**
-   * 해상도 세로
-   * @min -2147483648
-   * @max 2147483647
-   */
-  resolution_height: number
-  /** 지역 설명(패키지 상품일 경우) */
-  region_desc?: string | null
-  /**
-   * 총 모니터 대수(패키지 상품일 경우)
-   * @min -2147483648
-   * @max 2147483647
-   */
-  total_monitor?: number | null
+  lon?: string | null
+  /** @default false */
+  readonly is_bookmarked: boolean
+  readonly location: LocationType
+  readonly option: OptionDetailType[]
   /** 패키지 상품 여부 */
   is_package?: boolean
-}
-
-export interface ElevatorDetailType {
-  readonly elevatorad: ElevatorType
-  readonly option: OptionDetailType[]
-  readonly is_bookmarked: boolean
+  readonly complex_name: string
+  readonly brand: string
+  readonly building_type: string
+  readonly occupancy_year: number
+  readonly households: number
+  readonly ev_internal_monitor: number
+  readonly waiting_area_monitor: number
+  readonly total_structure: number
+  readonly unit_price: number
+  readonly spec: number
+  readonly resolution_width: number
+  readonly resolution_height: number
 }
 
 /**
- * 엘레베이터 광고 목록 Serializer
+ * 엘리베이터 광고 단일 목록 Serializer (단일/패키지 공용)
  */
-
 export interface ElevatorListType {
   readonly media_id: number
   /**
@@ -388,10 +487,9 @@ export interface ElevatorListType {
    */
   name: string
   readonly min_price: number
-  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환 */
   readonly image: string | null
-  /** city, district, town만 반환합니다. */
-  readonly location: Record<string, any>
+  readonly location: LocationType
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -405,19 +503,83 @@ export interface ElevatorListType {
    * * `주` - 주
    */
   period_type: PeriodTypeEnumType
+  /** @default false */
   readonly is_bookmarked: boolean
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** @format double */
+  readonly lat: number
+  /** @format double */
+  readonly lon: number
+}
+
+/**
+* 엘리베이터 패키지 광고 상세 Serializer
+- Media 모델 기반
+- ElevatorPKG 및 연결된 Unit AD 목록 포함
+*/
+export interface ElevatorPKGDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /** 매체 설명 */
+  description: string
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 가동 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 가동 종료 시간
+   * @format time
+   */
+  end_at: string
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  /** @default false */
+  readonly is_bookmarked: boolean
+  readonly location: LocationType
+  readonly option: OptionDetailType[]
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  readonly spec: number
+  readonly region_description: string
+  readonly brand: string
+  readonly resolution_width: number
+  readonly resolution_height: number
+  readonly total_monitor_count: number
+  readonly linked_unit_ads: UnitAdInPackageType[]
 }
 
 /**
  * 지역 정보를 보여주는 공통 Serializer
  */
-
 export interface LocationType {
-  /**
-   * 지역 코드
-   * @maxLength 255
-   */
-  location_code: string
   /**
    * 시/도
    * @maxLength 10
@@ -437,18 +599,17 @@ export interface LocationType {
 
 /**
  * * `elevator` - elevator
+ * `elevator_pkg` - elevator_pkg
  * `billboard` - billboard
  * `bus` - bus
  */
-
-export type MediaCategoryEnumType = 'elevator' | 'billboard' | 'bus' // X-enumName Values Missing
+export type MediaCategoryEnumType = 'elevator' | 'elevator_pkg' | 'billboard' | 'bus' // X-enumName Values Missing
 
 export type NullEnumType = null
 
 /**
  * 옵션 상세 정보를 보여주는 공통 Serializer
  */
-
 export interface OptionDetailType {
   readonly option_id: number
   /**
@@ -501,6 +662,38 @@ export interface PaginatedBillBoardListListType {
    */
   previous?: string | null
   results: BillBoardListType[]
+}
+
+export interface PaginatedBusADListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BusADListType[]
+}
+
+export interface PaginatedBusPKGListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BusPKGListType[]
 }
 
 export interface PaginatedElevatorListListType {
@@ -623,20 +816,17 @@ export interface PatchedUserUpdateRequestType {
  * * `월` - 월
  * `주` - 주
  */
-
 export type PeriodTypeEnumType = '월' | '주' // X-enumName Values Missing
 
 /**
  * * `user` - User
  * `admin` - Admin
  */
-
 export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
 
 /**
  * 소셜 로그인 응답 시리얼라이저
  */
-
 export interface SocialLoginResponseType {
   /** 응답 메시지 */
   message: string
@@ -649,7 +839,6 @@ export interface SocialLoginResponseType {
 /**
  * 소셜 로그인 시작 응답 시리얼라이저
  */
-
 export interface SocialLoginStartType {
   /**
    * 소셜 로그인 인증 URL
@@ -666,7 +855,6 @@ export interface SocialLoginStartType {
  * `naver` - Naver
  * `google` - Google
  */
-
 export type SocialProviderEnumType = 'local' | 'kakao' | 'naver' | 'google' // X-enumName Values Missing
 
 export interface TermAdminType {
@@ -698,7 +886,6 @@ export interface TermUserType {
 /**
  * 토큰 시리얼라이저
  */
-
 export interface TokensType {
   /** 리프레시 토큰 */
   refresh: string
@@ -711,13 +898,23 @@ export interface TokensType {
  * `privacy` - 개인정보
  * `marketing` - 마케팅
  */
-
 export type Type63AEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
+
+/**
+ * 패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer
+ */
+export interface UnitAdInPackageType {
+  readonly media_id: number
+  readonly name: string
+  /** @format double */
+  readonly lat: number
+  /** @format double */
+  readonly lon: number
+}
 
 /**
  * 사용자 정보 시리얼라이저
  */
-
 export interface UserInfoType {
   /**
    * 사용자 ID
@@ -752,7 +949,6 @@ export interface UserLoginRequestType {
 /**
  * 일반 사용자용 프로필 시리얼라이저 - 최소한의 정보만 노출
  */
-
 export interface UserProfileType {
   /** @format uuid */
   readonly id: string
@@ -803,378 +999,3 @@ export interface UserTermType {
   /** @format date-time */
   readonly agreed_at: string
 }
-
-/**
- * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
- */
-
-export interface ElevatorADType {
-  /**
-   * 단지 명
-   * @maxLength 30
-   */
-  complex_name: string
-  /**
-   * 브랜드 명
-   * @maxLength 20
-   */
-  brand: string
-  /**
-   * 건물 유형
-   * @maxLength 20
-   */
-  building_type: string
-  /**
-   * 입주 년도
-   * @min -2147483648
-   * @max 2147483647
-   */
-  occupancy_year: number
-  /**
-   * 세대 수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  households: number
-  /**
-   * EV 내부 모니터 개수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  ev_internal_monitor?: number | null
-  /**
-   * 대기 공간 모니터 개수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  waiting_area_monitor?: number | null
-  /**
-   * 총 구좌 수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  total_structure: number
-  /**
-   * 단가
-   * @min -2147483648
-   * @max 2147483647
-   */
-  unit_price: number
-  /**
-   * 규격(인치)
-   * @min -2147483648
-   * @max 2147483647
-   */
-  spec: number
-  /**
-   * 해상도 가로
-   * @min -2147483648
-   * @max 2147483647
-   */
-  resolution_width: number
-  /**
-   * 해상도 세로
-   * @min -2147483648
-   * @max 2147483647
-   */
-  resolution_height: number
-  /**
-   * 위도
-   * @format decimal
-   * @pattern ^-?\d{0,2}(?:\.\d{0,6})?$
-   */
-  lat?: string | null
-  /**
-   * 경도
-   * @format decimal
-   * @pattern ^-?\d{0,3}(?:\.\d{0,6})?$
-   */
-  lon?: string | null
-}
-
-export type ElevatorDetailDataType =
-  | ({
-      is_package: 'ElevatorAD'
-    } & ElevatorADType)
-  | ({
-      is_package: 'ElevatorPKG'
-    } & ElevatorPKGType)
-
-/**
- * 엘레베이터 광고 목록 Serializer
- */
-
-export interface ElevatorPKGType {
-  /**
-   * 스펙 / 인치 기준
-   * @min -2147483648
-   * @max 2147483647
-   */
-  spec: number
-  /**
-   * 지역 설명
-   * @maxLength 100
-   */
-  region_description?: string | null
-  /**
-   * 브랜드 명
-   * @maxLength 20
-   */
-  brand: string
-  /**
-   * 해상도 가로
-   * @min -2147483648
-   * @max 2147483647
-   */
-  resolution_width: number
-  /**
-   * 해상도 세로
-   * @min -2147483648
-   * @max 2147483647
-   */
-  resolution_height: number
-  readonly linked_unit_ads: ElevatorPKGItemType[]
-  /**
-   * 총 모니터 대수
-   * @min -2147483648
-   * @max 2147483647
-   */
-  total_monitor_count: number
-}
-
-/**
- * ElevatorPKGItem 중계 serializer
- */
-
-export interface ElevatorPKGItemType {
-  readonly elevator_ad: UnitAdInPackageType
-}
-
-/**
- * 지역 정보를 보여주는 공통 Serializer
- */
-
-export interface UnitAdInPackageType {
-  readonly media_id: number
-  readonly name: string
-  /** @format double */
-  readonly lat: number
-  /** @format double */
-  readonly lon: number
-}
-
-/**
- * 사용자 정보 시리얼라이저
- */
-
-/**
- * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
- */
-
-export interface BusADDetailType {
-  readonly media_id: number
-  /**
-   * 광고(매체) 이름
-   * @maxLength 255
-   */
-  name: string
-  /**
-   * SEO 메타 타이틀
-   * @maxLength 255
-   */
-  title: string
-  readonly address_description: string
-  /** 매체 설명 */
-  description: string
-  readonly is_bookmarked: boolean
-  readonly options: BusOptionDetailType[]
-  image_url?: (string | null)[]
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /** @format double */
-  readonly lon: number
-  /** @format double */
-  readonly lat: number
-  readonly bus_stop_location: BusStopLocationType
-  readonly device: number
-  readonly surface: number
-  readonly total_structure_count: number
-  readonly spec: string
-  readonly resolution: string
-}
-
-export interface BusADListType {
-  readonly media_id: number
-  /**
-   * 광고(매체) 이름
-   * @maxLength 255
-   */
-  name: string
-  /** 패키지 상품 여부 */
-  is_package?: boolean
-  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
-  readonly image: string | null
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
-  period_value: number
-  /**
-   * 계약 단위 타입
-   *
-   * * `월` - 월
-   * * `주` - 주
-   */
-  period_type: PeriodTypeEnumType
-  readonly min_price: number
-  readonly bus_stop_locations: BusStopLocationType[]
-  readonly is_bookmarked: boolean
-  /** @format double */
-  readonly lat: number
-  /** @format double */
-  readonly lon: number
-}
-
-export interface BusOptionDetailType {
-  transmission_second: number
-  transmission_per_day: number
-  price: number
-  /** 패널 코드 */
-  readonly code: string
-}
-
-export interface BusPKGListType {
-  readonly media_id: number
-  /**
-   * 광고(매체) 이름
-   * @maxLength 255
-   */
-  name: string
-  /** 패키지 상품 여부 */
-  is_package?: boolean
-  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
-  readonly image: string | null
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
-  period_value: number
-  /**
-   * 계약 단위 타입
-   *
-   * * `월` - 월
-   * * `주` - 주
-   */
-  period_type: PeriodTypeEnumType
-  readonly min_price: number
-  readonly bus_stop_locations: string
-  readonly is_bookmarked: boolean
-  /** @format double */
-  readonly lat: number
-  /** @format double */
-  readonly lon: number
-}
-
-export interface BusPackageDetailType {
-  readonly media_id: number
-  /**
-   * 광고(매체) 이름
-   * @maxLength 255
-   */
-  name: string
-  /**
-   * SEO 메타 타이틀
-   * @maxLength 255
-   */
-  title: string
-  /** 매체 설명 */
-  description: string
-  readonly is_bookmarked: boolean
-  readonly options: BusOptionDetailType[]
-  image_url?: (string | null)[]
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  readonly address_description: string
-  readonly device: number
-  readonly surface: number
-  readonly total_structure_count: number
-  readonly spec: string
-  readonly resolution: string
-  readonly bus_station_info: BusStationInfoType[]
-}
-
-/**
- * BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
- */
-
-export interface BusStationInfoType {
-  name: string
-  /** @format double */
-  lat: number
-  /** @format double */
-  lon: number
-}
-
-/**
- * get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
- */
-
-export interface BusStopLocationType {
-  city: string
-  district: string
-  town: string
-}
-
-export interface PaginatedBusADListListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: BusADListType[]
-}
-
-export interface PaginatedBusPKGListListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: BusPKGListType[]
-}
-
-/**
- * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
- */

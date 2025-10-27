@@ -20,8 +20,14 @@ export class MediaBillboardAdApi<SecurityDataType = unknown> extends HttpClient<
    */
   v1MediasBillboardList = (variables?: {
     query?: {
+      /** 도시 필터링 (예: 서울) */
+      city?: string
+      /** 시/군/구 필터링 (예: 강남구) */
+      district?: string
       /** 페이지네이션된 결과 집합 내의 페이지 번호. */
       page?: number
+      /** 읍/면/동 필터링 (예: 역삼동) */
+      town?: string
     }
     params?: RequestParams
   }) =>
