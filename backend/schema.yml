@@ -1489,11 +1489,15 @@ components:
           - $ref: '#/components/schemas/Location'
           readOnly: true
         lat:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          readOnly: true
         lon:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -1608,7 +1612,9 @@ components:
       - device_amount
       - end_at
       - height
+      - lat
       - location
+      - lon
       - media_category
       - media_id
       - name
@@ -1678,15 +1684,19 @@ components:
           type: boolean
           readOnly: true
         lat:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
         lon:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
       required:
       - image
       - is_bookmarked
+      - lat
       - location
+      - lon
       - media_id
       - min_price
       - name
@@ -1761,12 +1771,14 @@ components:
           description: 이미지 설명
           maxLength: 255
         lon:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
           readOnly: true
         lat:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
           readOnly: true
         bus_stop_location:
           allOf:
@@ -1851,12 +1863,14 @@ components:
           type: boolean
           readOnly: true
         lat:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
           readOnly: true
         lon:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
           readOnly: true
       required:
       - bus_stop_locations
@@ -2023,11 +2037,15 @@ components:
         name:
           type: string
         lat:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          readOnly: true
         lon:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          readOnly: true
       required:
       - lat
       - lon
@@ -2105,14 +2123,12 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
-          nullable: true
-          description: 위도
+          readOnly: true
         lon:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
-          nullable: true
-          description: 경도
+          readOnly: true
         is_bookmarked:
           type: boolean
           readOnly: true
@@ -2174,7 +2190,9 @@ components:
       - ev_internal_monitor
       - households
       - is_bookmarked
+      - lat
       - location
+      - lon
       - media_id
       - name
       - occupancy_year
@@ -2233,12 +2251,14 @@ components:
           type: boolean
           description: 패키지 상품 여부
         lat:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
           readOnly: true
         lon:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
           readOnly: true
       required:
       - image
@@ -2835,12 +2855,14 @@ components:
           type: string
           readOnly: true
         lat:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
           readOnly: true
         lon:
-          type: number
-          format: double
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
           readOnly: true
       required:
       - lat
