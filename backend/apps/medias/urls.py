@@ -2,7 +2,7 @@ from django.urls import path
 
 from apps.medias.views.billboard_views import BillboardDetailView, BillboardListView
 from apps.medias.views.bookmark_views import BookmarkView
-from apps.medias.views.bus_views import BusAdListView, BusPGKListView
+from apps.medias.views.bus_views import BusAdListView, BusPGKListView, BusAdDetailView, BusPKGDetailView
 from apps.medias.views.elevator_views import ElevatorDetailView, ElevatorListView
 
 app_name = "medias"
@@ -16,7 +16,9 @@ urlpatterns = [
     path("elevator/<int:media_id>/", ElevatorDetailView.as_view(), name="elevator-detail"),
     # 버스 광고
     path("bus/single/", BusAdListView.as_view(), name="bus-list"),
+    path("bus/single/<int:media_id>/", BusAdDetailView.as_view(), name="bus-detail"),
     path("bus/package/", BusPGKListView.as_view(), name="bus-package-list"),
+    path("bus/package/<int:media_id>/", BusPKGDetailView.as_view(), name="bus-package-detail"),
     # 북마크 등록/해제
     path("bookmark/<int:media_id>/", BookmarkView.as_view(), name="bookmark"),
 ]
