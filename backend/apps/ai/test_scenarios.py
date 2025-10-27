@@ -21,8 +21,8 @@ sys.path.insert(0, BASE_DIR)
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
 django.setup()
 
-from apps.ai.graph import campaign_graph
-from apps.ai.state import CampaignRecommendAgentState
+from apps.ai.graph import execute_graph
+from apps.ai.dto import CampaignRequestDTO, LocationDTO
 
 
 class Colors:
@@ -230,22 +230,25 @@ def run_test_scenario(scenario: Dict) -> Dict:
     print_info("위치", scenario["campaign_location"])
     print_info("광고 목적", scenario["campaign_purpose"])
 
-    # 초기 State 생성
-    initial_state: CampaignRecommendAgentState = {
-        "user_data": {
-            "budget": scenario["budget"],
-            "campaign_duration": scenario["campaign_duration"],
-            "campaign_location": scenario["campaign_location"],
-            "campaign_purpose": scenario["campaign_purpose"],
-            "advertiser_type": scenario["advertiser_type"],
-        },
-        "messages": [],
-    }
+    # Request DTO 생성
+    location = scenario["campaign_location"]
+    request = CampaignRequestDTO(
+        location=LocationDTO(
+            city=location.get("city"),
+            district=location.get("district"),
+            town=location.get("town"),
+            n=location.get("n"),
+        ),
+        month=scenario["campaign_duration"],
+        budget=scenario["budget"],
+        purpose=scenario["campaign_purpose"],
+        advertiser_type=scenario["advertiser_type"],
+    )
 
-    # 전체 AI 그래프 실행
+    # 전체 AI 그래프 실행 (execute_graph 사용)
     print_section("🤖 AI Graph 실행 (Planner → Retriever → Selector → Recommender)")
     try:
-        final_state = campaign_graph.invoke(initial_state)
+        result_dto = execute_graph(request)
     except Exception as e:
         print_error(f"AI Graph 실행 중 오류: {e}")
         import traceback
@@ -286,18 +289,25 @@ def run_test_scenario(scenario: Dict) -> Dict:
             },
         }
 
-    # 결과 추출
+    # 결과 추출 (DTO에서)
     print_section("📥 RESPONSE")
 
     # AI가 생성한 리포트 추출
-    ai_report = final_state.get("ai_generated_report", "")
+    ai_report = result_dto.ai_generated_report
 
     # 추천 결과 추출
-    recommendations = final_state.get("recommendations", [])
-    total_estimated_price = final_state.get("total_estimated_price", 0)
+    recommendations = [
+        {
+            "media_id": rec.media_id,
+            "media_category": rec.media_category,
+            "option_id": rec.option_id,
+        }
+        for rec in result_dto.recommendations
+    ]
+    total_estimated_price = result_dto.total_estimated_price or 0
 
-    # 중간 데이터 추출 (디버깅용)
-    media_results = final_state.get("media_results", [])
+    # 중간 데이터 추출 (디버깅용 - DTO에는 없으므로 빈 값)
+    media_results = []  # execute_graph는 DTO만 반환하므로 중간 데이터 없음
 
     # 결과 출력
     if not recommendations:
@@ -383,7 +393,6 @@ def run_test_scenario(scenario: Dict) -> Dict:
             "avg_score": 0,  # 평균 점수는 새 구조에서는 계산 불필요
         },
     }
-
 
 def print_summary(results: list):
     """전체 결과 요약"""

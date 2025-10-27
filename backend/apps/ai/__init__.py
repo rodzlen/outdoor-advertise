@@ -1,12 +1,20 @@
-"""AI 캠페인 추천 시스템"""
+"""AI 캠페인 추천 시스템
 
-__all__ = ["create_campaign_recommend_graph"]
+백엔드 사용법:
+    from apps.ai import execute_graph
+    from apps.ai.dto import CampaignRequestDTO, LocationDTO
+
+    request = CampaignRequestDTO(...)
+    result = execute_graph(request)
+"""
+
+__all__ = ["execute_graph"]
 
 
 def __getattr__(name):
     """Lazy import to avoid Django setup issues"""
-    if name == "create_campaign_recommend_graph":
-        from .graph import create_campaign_recommend_graph
+    if name == "execute_graph":
+        from .graph import execute_graph
 
-        return create_campaign_recommend_graph
+        return execute_graph
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

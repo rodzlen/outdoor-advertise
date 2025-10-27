@@ -1,5 +1,6 @@
 from langgraph.graph import END, START, StateGraph
 
+from apps.ai.dto import CampaignRequestDTO, CampaignResponseDTO, MediaRecommendationDTO
 from apps.ai.nodes import (
     IndividualRetrieverNode,
     PackageRetrieverNode,
@@ -62,6 +63,98 @@ def create_campaign_recommend_graph():
     graph = builder.compile()
 
     return graph
+
+
+def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
+    """캠페인 추천 그래프 실행 (백엔드 진입점)
+
+    Args:
+        request: 백엔드에서 전달받은 캠페인 생성 요청 DTO
+
+    Returns:
+        CampaignResponseDTO: AI 추천 결과 (media_id, option_id, ai_report 포함)
+
+    Example:
+        >>> request = CampaignRequestDTO(
+        ...     location=LocationDTO(city="서울", district="강남구"),
+        ...     month=3,
+        ...     budget=5000000,
+        ...     purpose="신규 카페 홍보",
+        ...     advertiser_type="local"
+        ... )
+        >>> result = execute_graph(request)
+        >>> result.recommendations[0].media_id
+    """
+    # 1. Request DTO → State로 변환
+    initial_state: CampaignRecommendAgentState = {
+        "user_data": {
+            "budget": request.budget,
+            "campaign_duration": request.month,
+            "campaign_location": {
+                "city": request.location.city,
+                "district": request.location.district,
+                "town": request.location.town,
+                "n": request.location.n,
+            },
+            "campaign_purpose": request.purpose,
+            "advertiser_type": request.advertiser_type,
+        },
+        "messages": [],
+        "search_plan": {},
+        "media_results": [],
+        "retrieval_attempts": [],
+        "budget_multiplier": 1.0,
+        "current_location": {
+            "city": request.location.city,
+            "district": request.location.district,
+            "town": request.location.town,
+            "n": request.location.n,
+        },
+        "recommendations": [],
+        "total_estimated_price": None,
+        "ai_generated_report": "",
+        "next": "planner",
+    }
+
+    # 2. 그래프 실행
+    final_state = campaign_graph.invoke(initial_state)
+
+    # 3. State → Response DTO로 변환
+    return _get_campaign_result(final_state)
+
+
+def _get_campaign_result(final_state: CampaignRecommendAgentState) -> CampaignResponseDTO:
+    """LangGraph final_state를 CampaignResponseDTO로 변환
+
+    Args:
+        final_state: LangGraph 실행 후 반환된 최종 state
+
+    Returns:
+        CampaignResponseDTO: 백엔드에서 사용할 수 있는 DTO 객체
+
+    Example:
+        >>> final_state = campaign_graph.invoke(initial_state)
+        >>> result_dto = get_campaign_result(final_state)
+        >>> result_dto.ai_generated_report
+        >>> result_dto.recommendations[0].media_id
+    """
+    recommendations = final_state.get("recommendations", [])
+
+    # MediaRecommendation(TypedDict) → MediaRecommendationDTO(Pydantic)로 변환
+    recommendation_dtos = [
+        MediaRecommendationDTO(
+            media_id=rec["media_id"],
+            media_category=rec["media_category"],
+            option_id=rec["option_id"],
+        )
+        for rec in recommendations
+    ]
+
+    return CampaignResponseDTO(
+        recommendations=recommendation_dtos,
+        total_estimated_price=final_state.get("total_estimated_price"),
+        ai_generated_report=final_state.get("ai_generated_report", ""),
+    )
 
 
 # 앱 로드 시 한 번만 컴파일 (Django View에서 바로 사용)
