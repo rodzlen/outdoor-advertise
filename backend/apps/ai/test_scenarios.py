@@ -202,6 +202,24 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "강원", "district": "춘천시"},
         "campaign_purpose": "춘천 1인 공방 홍보",
     },
+    # 15. 엘리베이터 패키지 - 서초구 오피스 타겟
+    {
+        "name": "엘리베이터 패키지 - 서초구 오피스",
+        "advertiser_type": "company",
+        "budget": 3000000,  # 300만원
+        "campaign_duration": 1,  # 1개월
+        "campaign_location": {"city": "서울", "district": "서초구"},
+        "campaign_purpose": "점심 도시락 배달 서비스 홍보 - 30-40대 직장인 타겟",
+    },
+    # 16. 개별 버스 정류장 - 강남역 학원가 타겟
+    {
+        "name": "개별 버스 정류장 - 강남역 학원가",
+        "advertiser_type": "local",
+        "budget": 1200000,  # 120만원
+        "campaign_duration": 1,  # 1개월
+        "campaign_location": {"city": "서울", "district": "강남구", "town": "역삼동"},
+        "campaign_purpose": "수능 대비 입시학원 홍보 - 10-20대 학생 및 학부모 타겟",
+    },
 ]
 
 

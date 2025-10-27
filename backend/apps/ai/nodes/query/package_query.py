@@ -41,7 +41,7 @@ class PackageQuery:
         return self._convert_to_dict(queryset, "bus_stop_ad")
 
     def search_elevator_packages(self, location: Location, monthly_budget: float) -> List[Dict]:
-        """ElevatorPKG 패키지 검색"""
+        """ElevatorPKG 패키지 검색 (패키지는 가격이 이미 계산되어 있음)"""
         city = location.get("city")
         district = location.get("district")
         town = location.get("town")

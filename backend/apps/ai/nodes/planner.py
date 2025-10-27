@@ -37,7 +37,7 @@ class PlannerNode(BaseNode):
 
         조건:
         - 로컬 광고주: 총 예산 >= 100만원 → 패키지 가능
-        - 기업 광고주: 총 예산 >= 1000만원 → 패키지 가능
+        - 기업 광고주: 총 예산 >= 300만원 → 패키지 가능
         - 지역: 시/구 단위 (넓음) → 패키지 우선
         - 지역: 동 단위 (좁음) → 개별만 가능
 
@@ -61,11 +61,11 @@ class PlannerNode(BaseNode):
                 self.logger.info(f"로컬 광고주 + 예산 {budget:,}원 < 100만원 → individual_only")
                 return "individual_only"
         else:  # company
-            if budget >= 10000000:  # 1000만원
-                self.logger.info(f"기업 광고주 + 예산 {budget:,}원 >= 1000만원 → package_first")
+            if budget >= 3000000:  # 300만원
+                self.logger.info(f"기업 광고주 + 예산 {budget:,}원 >= 300만원 → package_first")
                 return "package_first"
             else:
-                self.logger.info(f"기업 광고주 + 예산 {budget:,}원 < 1000만원 → individual_only")
+                self.logger.info(f"기업 광고주 + 예산 {budget:,}원 < 300만원 → individual_only")
                 return "individual_only"
 
     def execute(self, state: CampaignRecommendAgentState) -> Dict[str, Any]:

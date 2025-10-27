@@ -44,23 +44,25 @@ class IndividualQuery:
         return self._convert_bus_panel_to_dict(queryset)
 
     def search_elevator_individuals(self, location: Location, monthly_budget: float) -> List[Dict]:
-        """ElevatorAD 개별 검색"""
+        """ElevatorAD 개별 검색
+
+        엘리베이터 실제 가격 = (EV 내부 모니터 개수 + 대기공간 모니터 개수) × 옵션 단가
+        예산 필터링은 Python에서 실제 가격 계산 후 수행
+        """
         city = location.get("city")
         district = location.get("district")
         town = location.get("town")
 
-        # 예산 내 옵션만 prefetch
-        budget_options_prefetch = Prefetch(
+        # 모든 옵션 prefetch (예산 필터링은 Python에서)
+        all_options_prefetch = Prefetch(
             "options",
-            queryset=MediaOption.objects.filter(option__price__lte=monthly_budget)
-            .select_related("option")
-            .order_by("option__price"),
-            to_attr="budget_options",
+            queryset=MediaOption.objects.select_related("option").order_by("option__price"),
+            to_attr="all_options",
         )
 
-        queryset = ElevatorAD.objects.select_related("location").prefetch_related(budget_options_prefetch)
+        queryset = ElevatorAD.objects.select_related("location").prefetch_related(all_options_prefetch)
 
-        # location 필터링
+        # location 필터링만 DB에서
         if town and district and city:
             queryset = queryset.filter(location__city=city, location__district=district, location__town=town)
         elif district and city:
@@ -68,13 +70,7 @@ class IndividualQuery:
         elif city:
             queryset = queryset.filter(location__city=city)
 
-        # 예산 내 옵션이 있는 매체만 포함
-        queryset = queryset.filter(options__option__price__lte=monthly_budget)
-
-        # 가격순 정렬
-        queryset = queryset.distinct().order_by("options__option__price")
-
-        return self._convert_to_dict(queryset, "elevator_ad")
+        return self._convert_elevator_to_dict(queryset, monthly_budget)
 
     def search_billboard_individuals(self, location: Location, monthly_budget: float) -> List[Dict]:
         """BillboardAD 개별 검색 (is_package=False 또는 None)"""
@@ -142,8 +138,52 @@ class IndividualQuery:
 
         return results
 
+    def _convert_elevator_to_dict(self, queryset, monthly_budget: float) -> List[Dict]:
+        """ElevatorAD QuerySet을 dict 리스트로 변환 (실제 가격 계산 포함)"""
+        results = []
+        for elevator in queryset:
+            # 모니터 개수 계산
+            ev_monitors = elevator.ev_internal_monitor or 0
+            waiting_monitors = elevator.waiting_area_monitor or 0
+            total_monitors = ev_monitors + waiting_monitors
+
+            # 모니터가 0개면 스킵
+            if total_monitors == 0:
+                continue
+
+            # Prefetch된 모든 옵션 확인
+            if not hasattr(elevator, "all_options") or not elevator.all_options:
+                continue
+
+            # 예산 내 옵션 찾기
+            valid_option = None
+            for media_option in elevator.all_options:
+                # 실제 가격 = 모니터 개수 × 옵션 단가
+                actual_price = total_monitors * media_option.option.price
+
+                if actual_price <= monthly_budget:
+                    valid_option = media_option
+                    break  # 이미 price 오름차순 정렬되어 있으므로 첫 번째가 가장 저렴
+
+            # 예산 내 옵션이 없으면 스킵
+            if not valid_option:
+                continue
+
+            # 실제 월 비용 계산
+            monthly_cost = total_monitors * valid_option.option.price
+
+            results.append({
+                "media_id": elevator.media_id,
+                "media_category": "elevator_ad",
+                "option_id": valid_option.id,
+                "description": elevator.description,
+                "monthly_cost": monthly_cost,
+            })
+
+        return results
+
     def _convert_to_dict(self, queryset, media_category: str) -> List[Dict]:
-        """QuerySet을 dict 리스트로 변환"""
+        """QuerySet을 dict 리스트로 변환 (Billboard용)"""
         results = []
         for media in queryset:
             # Prefetch로 필터링된 budget_options 사용
