@@ -41,6 +41,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
   const [searchInput, setSearchInput] = useState(searchQuery)
+  const [productType, setProductType] = useState<'single' | 'package'>('single')
 
   // 🚀 통합 미디어 훅으로 타입별 데이터 가져오기
   const {
@@ -264,6 +265,32 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                   onChange={(id) => handleLocationChange('dong', id)}
                   placeholder="동 선택"
                 />
+              )}
+
+              {/* 버스 탭일 때만 보이는 단일/패키지 필터 */}
+              {mediaType === 'busStop' && (
+                <div className="ml-4 flex items-center gap-2">
+                  <button
+                    onClick={() => setProductType('single')}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                      productType === 'single'
+                        ? 'bg-gray-900 text-white'
+                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    단일 상품
+                  </button>
+                  <button
+                    onClick={() => setProductType('package')}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                      productType === 'package'
+                        ? 'bg-gray-900 text-white'
+                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    패키지 상품
+                  </button>
+                </div>
               )}
             </div>
 
