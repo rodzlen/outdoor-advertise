@@ -61,12 +61,11 @@ export function MediaListMap({
       lat: item.latitude,
       lng: item.longitude,
       title: item.name,
+      category: item.media_types?.[0]?.name,
       exposureInfo: item.daily_impressions
         ? `일 평균 ${item.daily_impressions.toLocaleString()}회 노출`
         : undefined,
-      price: item.price
-        ? `월 ${(item.price / 10000).toLocaleString()}만원`
-        : undefined,
+      price: item.price ? `월 ${(item.price / 10000).toLocaleString()}만원` : undefined,
       imageUrl: item.images?.[0]?.image_url,
       metadata: {
         mediaTypes: item.media_types,
@@ -90,7 +89,7 @@ export function MediaListMap({
   // 지도 중심점 계산
   const mapCenter = useMemo(() => {
     if (markers.length === 0) {
-      return { lat: 37.5665, lng: 126.9780 } // 서울 시청 기본 위치
+      return { lat: 37.5665, lng: 126.978 } // 서울 시청 기본 위치
     }
     const avgLat = markers.reduce((sum, m) => sum + m.lat, 0) / markers.length
     const avgLng = markers.reduce((sum, m) => sum + m.lng, 0) / markers.length
@@ -98,13 +97,13 @@ export function MediaListMap({
   }, [markers])
 
   return (
-    <div className={`relative w-full h-full ${className || ''}`}>
+    <div className={`relative h-full w-full ${className || ''}`}>
       <NaverMap
         markers={markers}
         center={mapCenter}
         zoom={13}
         onMarkerClick={handleMarkerClick}
-        showControls  // 자체 컨트롤 사용
+        showControls // 자체 컨트롤 사용
         onExpand={handleExpand}
         isExpanded={isExpanded}
         width="100%"
