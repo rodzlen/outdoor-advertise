@@ -970,3 +970,211 @@ export interface UnitAdInPackageType {
 /**
  * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
  */
+
+export interface BusADDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  readonly address_description: string
+  /** 매체 설명 */
+  description: string
+  readonly is_bookmarked: boolean
+  readonly options: BusOptionDetailType[]
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /** @format double */
+  readonly lon: number
+  /** @format double */
+  readonly lat: number
+  readonly bus_stop_location: BusStopLocationType
+  readonly device: number
+  readonly surface: number
+  readonly total_structure_count: number
+  readonly spec: string
+  readonly resolution: string
+}
+
+export interface BusADListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  readonly min_price: number
+  readonly bus_stop_locations: BusStopLocationType[]
+  readonly is_bookmarked: boolean
+  /** @format double */
+  readonly lat: number
+  /** @format double */
+  readonly lon: number
+}
+
+export interface BusOptionDetailType {
+  transmission_second: number
+  transmission_per_day: number
+  price: number
+  /** 패널 코드 */
+  readonly code: string
+}
+
+export interface BusPKGListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  readonly min_price: number
+  readonly bus_stop_locations: string
+  readonly is_bookmarked: boolean
+  /** @format double */
+  readonly lat: number
+  /** @format double */
+  readonly lon: number
+}
+
+export interface BusPackageDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /** 매체 설명 */
+  description: string
+  readonly is_bookmarked: boolean
+  readonly options: BusOptionDetailType[]
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  readonly address_description: string
+  readonly device: number
+  readonly surface: number
+  readonly total_structure_count: number
+  readonly spec: string
+  readonly resolution: string
+  readonly bus_station_info: BusStationInfoType[]
+}
+
+/**
+ * BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
+ */
+
+export interface BusStationInfoType {
+  name: string
+  /** @format double */
+  lat: number
+  /** @format double */
+  lon: number
+}
+
+/**
+ * get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
+ */
+
+export interface BusStopLocationType {
+  city: string
+  district: string
+  town: string
+}
+
+export interface PaginatedBusADListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BusADListType[]
+}
+
+export interface PaginatedBusPKGListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BusPKGListType[]
+}
+
+/**
+ * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
+ */
