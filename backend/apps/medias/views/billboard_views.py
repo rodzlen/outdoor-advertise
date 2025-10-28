@@ -29,6 +29,8 @@ class BillboardListView(generics.ListAPIView):
 
         # 💡 지역 필터링 조건 딕셔너리 생성
         filter_kwargs = {}
+        if name := query_params.get("name"):
+            filter_kwargs["name__icontains"] = name
         if city := query_params.get("city"):
             filter_kwargs["location__city__iexact"] = city
         if district := query_params.get("district"):
