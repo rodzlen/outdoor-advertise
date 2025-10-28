@@ -199,47 +199,56 @@ export function useMediaData(
 
   // 버스 데이터 변환
   if (category === 'busStop' && busData) {
-    const detailData = busData as any // Swagger 타입이 잘못되어 임시로 any 사용
-    const busDetail = detailData.detail_data || {}
+    const busDetail = busData as any // 타입 캐스팅
 
     const media: Media = {
-      id: String(detailData.media_id),
-      name: detailData.name,
+      id: String(busDetail.media_id),
+      name: busDetail.name,
       category: 'busStop' as const,
       location: {
-        address: detailData.location?.city
-          ? `${detailData.location.city} ${detailData.location.district || ''} ${detailData.location.town || ''}`.trim()
-          : busDetail.address || '',
-        lat: busDetail.latitude || 0,
-        lng: busDetail.longitude || 0,
-        city: detailData.location?.city || undefined,
-        district: detailData.location?.district || undefined,
-        dong: detailData.location?.town || undefined,
+        address: busDetail.address_description || 
+          (busDetail.bus_stop_location 
+            ? `${busDetail.bus_stop_location.city || ''} ${busDetail.bus_stop_location.district || ''} ${busDetail.bus_stop_location.town || ''}`.trim()
+            : ''),
+        lat: busDetail.lat || 0,
+        lng: busDetail.lon || 0,
+        city: busDetail.bus_stop_location?.city || undefined,
+        district: busDetail.bus_stop_location?.district || undefined,
+        dong: busDetail.bus_stop_location?.town || undefined,
       },
-      price: detailData.option?.[0]?.price || 0,
+      price: busDetail.options?.[0]?.price || 0,
       priceUnit: 'month' as const,
-      imageUrl: busDetail.image_url?.[0] || undefined,
-      exposureInfo: `1일 ${detailData.option?.[0]?.transmission_per_day || 0}회`,
+      imageUrl: busDetail.image_url?.find((url: any) => url !== null) || undefined,
+      exposureInfo: `1일 ${busDetail.options?.[0]?.transmission_per_day || 0}회`,
       availability: 'available' as const,
       specifications: {
-        resolution:
-          busDetail.resolution_width && busDetail.resolution_height
-            ? `${busDetail.resolution_width}x${busDetail.resolution_height}`
-            : undefined,
+        resolution: busDetail.resolution || undefined,
+        device: busDetail.device ? `${busDetail.device}개` : undefined,
+        surface: busDetail.surface ? `${busDetail.surface}면` : undefined,
+        totalCount: busDetail.total_structure_count ? `전체 ${busDetail.total_structure_count}개` : undefined,
+        spec: busDetail.spec || undefined,
       },
       images:
         busDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') ||
         [],
-      description: busDetail.description || detailData.title || '',
-      deliveryOptions: (detailData.option || []).map((opt: any) => ({
-        id: String(opt.option_id),
+      description: busDetail.description || busDetail.title || '',
+      deliveryOptions: (busDetail.options || []).map((opt: any) => ({
+        id: String(opt.code || Math.random()), // code 필드 사용, 없으면 임시값
         name: `${opt.transmission_second}초`,
         description: `1일 ${opt.transmission_per_day}회`,
         price: opt.price,
         priceUnit: 'month' as const,
       })),
-      mediaOptions: undefined,
-      isBookmarked: detailData.is_bookmarked || false,
+      mediaOptions: productType === 'package' && busDetail.bus_station_info 
+        ? busDetail.bus_station_info.map((station: any) => ({
+            id: String(station.station_id || Math.random()),
+            name: station.station_name || '정류장',
+            location: station.address || '',
+            price: 0, // 패키지는 개별 가격 없음
+            priceUnit: 'month' as const,
+          }))
+        : undefined,
+      isBookmarked: busDetail.is_bookmarked || false,
     }
 
     return { media, isLoading, error: error as Error | null }
