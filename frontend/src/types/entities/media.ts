@@ -37,6 +37,10 @@ export interface Media {
     height?: number
     resolution?: string
     format?: string
+    device?: string      // 장치 개수 (버스/엘리베이터)
+    surface?: string     // 면 수 (버스)
+    totalCount?: string  // 전체 구조물 수
+    spec?: string        // 상세 사양
   }
   exposureInfo?: string  // e.g., "20초 (1일 100회)"
   rating?: number
