@@ -70,7 +70,7 @@ class SelectorPrompt(BasePrompt):
             "bus_stop_ad": "버스정류장",
             "elevator_ad": "엘리베이터",
             "billboard": "전광판",
-            "elevator_pkg": "엘리베이터 패키지"
+            "elevator_pkg": "엘리베이터 패키지",
         }
 
         for idx, media in enumerate(media_results, 1):

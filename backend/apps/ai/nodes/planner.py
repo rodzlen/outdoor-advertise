@@ -41,9 +41,7 @@ class PlannerNode(BaseNode):
         ]
 
         # PromptProvider를 통해 프롬프트 생성 (Facade 패턴)
-        base_prompt = self.prompt_provider.get_planner_prompt(
-            user_data=user_data, feedback_messages=feedback_messages
-        )
+        base_prompt = self.prompt_provider.get_planner_prompt(user_data=user_data, feedback_messages=feedback_messages)
 
         # HumanMessage 리스트 생성 (chatbot 파인튜닝된 LLM에 최적화)
         messages = [HumanMessage(content=base_prompt)]
@@ -57,9 +55,7 @@ class PlannerNode(BaseNode):
         self.logger.info("LLM에게 검색 전략 수립 요청")
         search_plan: SearchPlan = self.llm_with_structure.invoke(messages)
 
-        self.logger.info(
-            f"검색 전략: 포함={search_plan.included_categories}, 제외={search_plan.excluded_categories}"
-        )
+        self.logger.info(f"검색 전략: 포함={search_plan.included_categories}, 제외={search_plan.excluded_categories}")
 
         # 초기화
         return {

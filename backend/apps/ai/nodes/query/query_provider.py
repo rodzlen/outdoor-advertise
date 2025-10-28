@@ -1,8 +1,9 @@
-from typing import List, Dict
+from typing import Dict, List
 
 from apps.ai.state import Location
-from .package_query import PackageQuery
+
 from .individual_query import IndividualQuery
+from .package_query import PackageQuery
 
 
 class QueryProvider:
@@ -80,12 +81,16 @@ class QueryProvider:
                 details.append(f"버스 개별: {len(bus_panels)}개")
 
             elif cat_key == "elevator_ad":
-                elevator_individuals = self.individual_query.search_elevator_individuals(location, monthly_budget, limit)
+                elevator_individuals = self.individual_query.search_elevator_individuals(
+                    location, monthly_budget, limit
+                )
                 results.extend(elevator_individuals)
                 details.append(f"엘리베이터 개별: {len(elevator_individuals)}개")
 
             elif cat_key == "billboard":
-                billboard_individuals = self.individual_query.search_billboard_individuals(location, monthly_budget, limit)
+                billboard_individuals = self.individual_query.search_billboard_individuals(
+                    location, monthly_budget, limit
+                )
                 results.extend(billboard_individuals)
                 details.append(f"전광판 개별: {len(billboard_individuals)}개")
 

@@ -1,7 +1,7 @@
-from typing import List, Dict
+from typing import Dict, List
 
 from apps.ai.state import Location
-from apps.medias.models import BusAd, ElevatorPKG, BillboardAD
+from apps.medias.models import BillboardAD, BusAd, ElevatorPKG
 
 
 class PackageQuery:
@@ -26,8 +26,7 @@ class PackageQuery:
             )
         elif district and city:
             queryset = queryset.filter(
-                ad_items__bus_stop__location__city=city,
-                ad_items__bus_stop__location__district=district
+                ad_items__bus_stop__location__city=city, ad_items__bus_stop__location__district=district
             )
         elif city:
             queryset = queryset.filter(ad_items__bus_stop__location__city=city)
@@ -71,9 +70,7 @@ class PackageQuery:
         town = location.get("town")
 
         # is_package=True인 BillboardAD만 조회
-        queryset = BillboardAD.objects.select_related("location").prefetch_related(
-            "options__option"
-        )
+        queryset = BillboardAD.objects.select_related("location").prefetch_related("options__option")
 
         # location 필터링
         if town and district and city:
@@ -101,12 +98,14 @@ class PackageQuery:
 
             monthly_cost = media_option.option.price
 
-            results.append({
-                "media_id": media.media_id,
-                "media_category": media_category,
-                "option_id": media_option.id,
-                "description": media.description,
-                "monthly_cost": monthly_cost,
-            })
+            results.append(
+                {
+                    "media_id": media.media_id,
+                    "media_category": media_category,
+                    "option_id": media_option.id,
+                    "description": media.description,
+                    "monthly_cost": monthly_cost,
+                }
+            )
 
         return results

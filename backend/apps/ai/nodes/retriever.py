@@ -61,14 +61,16 @@ class RetrieverNode(BaseNode):
 
         # 시도 기록 추가
         attempts = state.get("retrieval_attempts", [])
-        attempts.append({
-            "type": "unified",  # 통합 검색
-            "budget_multiplier": budget_multiplier,
-            "location": current_location,
-            "result_count": len(all_results),
-            "package_count": len(package_results),
-            "individual_count": len(individual_results),
-        })
+        attempts.append(
+            {
+                "type": "unified",  # 통합 검색
+                "budget_multiplier": budget_multiplier,
+                "location": current_location,
+                "result_count": len(all_results),
+                "package_count": len(package_results),
+                "individual_count": len(individual_results),
+            }
+        )
 
         return {
             "media_results": all_results,

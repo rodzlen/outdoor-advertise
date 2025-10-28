@@ -45,12 +45,14 @@ class IndividualRetrieverNode(BaseNode):
 
         # 시도 기록 추가
         attempts = state.get("retrieval_attempts", [])
-        attempts.append({
-            "type": "individual",
-            "budget_multiplier": budget_multiplier,
-            "location": current_location,
-            "result_count": len(results),
-        })
+        attempts.append(
+            {
+                "type": "individual",
+                "budget_multiplier": budget_multiplier,
+                "location": current_location,
+                "result_count": len(results),
+            }
+        )
 
         return {
             "media_results": results,

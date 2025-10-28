@@ -11,7 +11,7 @@ AI 캠페인 추천 시스템 종합 테스트
 import os
 import sys
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
 
 import django
 
@@ -21,8 +21,8 @@ sys.path.insert(0, BASE_DIR)
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
 django.setup()
 
-from apps.ai.graph import execute_graph
 from apps.ai.dto import CampaignRequestDTO, LocationDTO
+from apps.ai.graph import execute_graph
 
 
 class Colors:
@@ -270,6 +270,7 @@ def run_test_scenario(scenario: Dict) -> Dict:
     except Exception as e:
         print_error(f"AI Graph 실행 중 오류: {e}")
         import traceback
+
         traceback.print_exc()
 
         error_report = f"""
@@ -387,15 +388,19 @@ def run_test_scenario(scenario: Dict) -> Dict:
         "request": request_data,
         "response": {
             "status": "SUCCESS" if budget_ok else "BUDGET_EXCEEDED",
-            "retriever_results": [
-                {
-                    "media_id": m.get("media_id"),
-                    "media_category": m.get("media_category"),
-                    "monthly_cost": m.get("monthly_cost"),
-                    "description": m.get("description", "")[:100],
-                }
-                for m in media_results[:5]
-            ] if media_results else [],
+            "retriever_results": (
+                [
+                    {
+                        "media_id": m.get("media_id"),
+                        "media_category": m.get("media_category"),
+                        "monthly_cost": m.get("monthly_cost"),
+                        "description": m.get("description", "")[:100],
+                    }
+                    for m in media_results[:5]
+                ]
+                if media_results
+                else []
+            ),
             "recommendations": recommendations,
             "total_cost": total_estimated_price,
             "ai_report": ai_report,
@@ -411,6 +416,7 @@ def run_test_scenario(scenario: Dict) -> Dict:
             "avg_score": 0,  # 평균 점수는 새 구조에서는 계산 불필요
         },
     }
+
 
 def print_summary(results: list):
     """전체 결과 요약"""
@@ -474,14 +480,16 @@ def save_results_to_file(results: list):
             f.write(f"  - 예산: {summary['budget']:,}원\n")
             f.write(f"  - 예산 준수: {'✓ YES' if summary['budget_ok'] else '✗ NO'}\n")
 
-            if summary.get('avg_score', 0) > 0:
+            if summary.get("avg_score", 0) > 0:
                 f.write(f"  - 평균 점수: {summary['avg_score']:.1f}점\n")
 
             if res.get("recommendations"):
                 f.write(f"\n  추천된 매체 목록:\n")
                 for j, rec in enumerate(res["recommendations"], 1):
-                    f.write(f"    {j}. 매체ID {rec.get('media_id')} ({rec.get('media_category')}) - "
-                           f"옵션ID {rec.get('option_id')}\n")
+                    f.write(
+                        f"    {j}. 매체ID {rec.get('media_id')} ({rec.get('media_category')}) - "
+                        f"옵션ID {rec.get('option_id')}\n"
+                    )
 
             # AI 생성 리포트 추가
             if res.get("ai_report"):

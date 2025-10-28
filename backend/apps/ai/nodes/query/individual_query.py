@@ -1,9 +1,9 @@
-from typing import List, Dict
+from typing import Dict, List
 
 from django.db.models import Prefetch
 
 from apps.ai.state import Location
-from apps.medias.models import Option, ElevatorAD, BillboardAD, MediaOption
+from apps.medias.models import BillboardAD, ElevatorAD, MediaOption, Option
 
 
 class IndividualQuery:
@@ -22,9 +22,9 @@ class IndividualQuery:
         town = location.get("town")
 
         # Option에서 시작 (Option.panel → BusPanel)
-        queryset = Option.objects.filter(
-            panel__isnull=False  # BusPanel이 있는 Option만
-        ).select_related("panel__shelter__bus_stop__location")
+        queryset = Option.objects.filter(panel__isnull=False).select_related(  # BusPanel이 있는 Option만
+            "panel__shelter__bus_stop__location"
+        )
 
         # location 필터링
         if town and district and city:
@@ -35,8 +35,7 @@ class IndividualQuery:
             )
         elif district and city:
             queryset = queryset.filter(
-                panel__shelter__bus_stop__location__city=city,
-                panel__shelter__bus_stop__location__district=district
+                panel__shelter__bus_stop__location__city=city, panel__shelter__bus_stop__location__district=district
             )
         elif city:
             queryset = queryset.filter(panel__shelter__bus_stop__location__city=city)
@@ -145,13 +144,15 @@ class IndividualQuery:
 
             description = f"버스 정류장 '{bus_stop.name}' ({location_str})의 버스 광고판입니다."
 
-            results.append({
-                "media_id": panel.bus_panel_id,  # 숫자 ID만 사용
-                "media_category": "bus_stop_ad",
-                "option_id": option.option_id,
-                "description": description,
-                "monthly_cost": option.price,
-            })
+            results.append(
+                {
+                    "media_id": panel.bus_panel_id,  # 숫자 ID만 사용
+                    "media_category": "bus_stop_ad",
+                    "option_id": option.option_id,
+                    "description": description,
+                    "monthly_cost": option.price,
+                }
+            )
 
         return results
 
@@ -193,13 +194,15 @@ class IndividualQuery:
             # 실제 월 비용 계산
             monthly_cost = total_monitors * valid_option.option.price
 
-            results.append({
-                "media_id": elevator.media_id,
-                "media_category": "elevator_ad",
-                "option_id": valid_option.id,
-                "description": elevator.description,
-                "monthly_cost": monthly_cost,
-            })
+            results.append(
+                {
+                    "media_id": elevator.media_id,
+                    "media_category": "elevator_ad",
+                    "option_id": valid_option.id,
+                    "description": elevator.description,
+                    "monthly_cost": monthly_cost,
+                }
+            )
 
         return results
 
@@ -214,12 +217,14 @@ class IndividualQuery:
             media_option = media.budget_options[0]  # 가장 저렴한 옵션 (order_by 적용됨)
             monthly_cost = media_option.option.price
 
-            results.append({
-                "media_id": media.media_id,
-                "media_category": media_category,
-                "option_id": media_option.id,
-                "description": media.description,
-                "monthly_cost": monthly_cost,
-            })
+            results.append(
+                {
+                    "media_id": media.media_id,
+                    "media_category": media_category,
+                    "option_id": media_option.id,
+                    "description": media.description,
+                    "monthly_cost": monthly_cost,
+                }
+            )
 
         return results

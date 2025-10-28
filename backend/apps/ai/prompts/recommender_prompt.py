@@ -143,7 +143,9 @@ class RecommenderPrompt(BasePrompt):
 
             # 송출 횟수 정보 추가
             if transmission_per_day and monthly_min_transmissions:
-                formatted.append(f"   - 노출 횟수: 일 {transmission_per_day:,}회, 월 최소 {monthly_min_transmissions:,}회")
+                formatted.append(
+                    f"   - 노출 횟수: 일 {transmission_per_day:,}회, 월 최소 {monthly_min_transmissions:,}회"
+                )
 
             formatted.append(f"   - 목적 적합도: {score}/100")
             formatted.append(f"   - 선정 이유: {reason}")
