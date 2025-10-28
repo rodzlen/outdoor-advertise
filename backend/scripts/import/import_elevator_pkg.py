@@ -11,7 +11,15 @@ from django.db.models import ObjectDoesNotExist
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
 
-from apps.medias.models import ElevatorAD, Location, MediaOption, Option, ElevatorPKG, ElevatorPKGItem, Media
+from apps.medias.models import (
+    ElevatorAD,
+    ElevatorPKG,
+    ElevatorPKGItem,
+    Location,
+    Media,
+    MediaOption,
+    Option,
+)
 
 # CSV 경로 수정: __file__ 기준 상대 경로
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/elevator_pkg.csv")
@@ -20,6 +28,7 @@ CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/elevator_pkg.csv"
 # ==============================================================================
 # 유틸리티 함수 (변경 없음)
 # ==============================================================================
+
 
 def parse_time(time_str):
     """시간 문자열 처리 (24:00 -> 00:00)"""
@@ -85,6 +94,7 @@ def to_decimal(value, default=None):
 # 마이그레이션 함수 (수정됨)
 # ==============================================================================
 
+
 def migrate_elevator_pkg():
     with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
@@ -119,7 +129,6 @@ def migrate_elevator_pkg():
                 # period
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
-
                 try:
                     # 1. ElevatorPKG (Media) 객체 생성
                     media = ElevatorPKG.objects.create(
@@ -146,7 +155,7 @@ def migrate_elevator_pkg():
                 except Exception as e:
                     print(
                         f"[ERROR] ElevatorPKG 생성 실패 row index: {i + 2}, name: {row.get('package name(H1')}, error: {e}"
-                        )
+                    )
                     raise  # 트랜잭션 롤백
 
                 # 2. 옵션 처리 (option1, price1, option2, price2)
@@ -167,14 +176,14 @@ def migrate_elevator_pkg():
                             transmission_second=transmission_second,
                             transmission_per_day=transmission_per_day,
                             price=price,
-                            description=option_desc
+                            description=option_desc,
                         )
                         MediaOption.objects.create(media=media, option=option_obj)
 
                 # 3. 패키지 아이템 매핑 처리
                 mapping_str = row.get("상품 맵핑")
                 if mapping_str:
-                    item_names = [name.strip() for name in mapping_str.split(',') if name.strip()]
+                    item_names = [name.strip() for name in mapping_str.split(",") if name.strip()]
 
                     # ElevatorAD 객체를 한 번에 조회합니다.
                     # 'name' 필드를 기준으로 조회하며, 존재하지 않을 경우를 대비하여 처리합니다.
@@ -194,7 +203,9 @@ def migrate_elevator_pkg():
                                 )
                             )
                         except ObjectDoesNotExist:
-                            print(f"[WARN] ElevatorAD '{ad_name}'을 찾을 수 없어 패키지 매핑에서 제외합니다. (패키지: {media.name})")
+                            print(
+                                f"[WARN] ElevatorAD '{ad_name}'을 찾을 수 없어 패키지 매핑에서 제외합니다. (패키지: {media.name})"
+                            )
                         except Exception as e:
                             print(f"[ERROR] 패키지 아이템 매핑 중 예상치 못한 오류 발생: {e}")
 
@@ -206,5 +217,5 @@ def migrate_elevator_pkg():
 
 
 # 마이그레이션 실행
-if __name__ == '__main__':
+if __name__ == "__main__":
     migrate_elevator_pkg()

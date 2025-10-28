@@ -1,7 +1,7 @@
 import csv
 import os
-from decimal import Decimal
 from datetime import datetime
+from decimal import Decimal
 
 import django
 from django.db import transaction
