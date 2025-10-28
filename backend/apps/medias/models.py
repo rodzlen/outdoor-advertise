@@ -112,7 +112,6 @@ class ElevatorAD(Media):
 class ElevatorPKG(Media):
     spec = models.IntegerField(help_text="스펙 / 인치 기준")
     region_description = models.CharField(max_length=100, blank=True, null=True, help_text="지역 설명")
-    total_monitor_count = models.IntegerField(help_text="총 모니터 대수")
     brand = models.CharField(max_length=20, help_text="브랜드 명")
     resolution_width = models.IntegerField(help_text="해상도 가로")
     resolution_height = models.IntegerField(help_text="해상도 세로")
@@ -218,6 +217,7 @@ class Option(TimeStampedModel):
     transmission_second = models.IntegerField(help_text="송출 시간")
     transmission_per_day = models.IntegerField(help_text="일별 송출 횟수")
     price = models.IntegerField(help_text="가격", db_index=True)
+    description = models.CharField(max_length=50, null=True, blank=True, help_text="엘리베이터 패키지 모니터 옵션")
     panel = models.ForeignKey(
         BusPanel,
         on_delete=models.CASCADE,
