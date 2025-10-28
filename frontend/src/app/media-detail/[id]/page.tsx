@@ -6,13 +6,16 @@ export default async function MediaDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ type?: string }>
+  searchParams: Promise<{ type?: string; productType?: string }>
 }) {
   const { id } = await params
-  const { type } = await searchParams
+  const { type, productType } = await searchParams
 
   // type 파라미터를 MediaCategory로 변환 (기본값: billboard)
   const category: MediaCategory = (type as MediaCategory) || 'billboard'
+  
+  // productType 파라미터 처리 (기본값: single)
+  const effectiveProductType = (productType === 'package' ? 'package' : 'single') as 'single' | 'package'
 
-  return <MediaDetailClient mediaId={id} category={category} />
+  return <MediaDetailClient mediaId={id} category={category} productType={effectiveProductType} />
 }

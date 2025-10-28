@@ -88,7 +88,13 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const [showMap, setShowMap] = useState(false)
 
   const handleMediaSelect = (mediaId: number) => {
-    window.open(`/media-detail/${mediaId}`, '_blank')
+    // productType 파라미터를 포함한 URL 생성
+    const params = new URLSearchParams()
+    params.set('type', mediaType)
+    if (mediaType === 'busStop' || mediaType === 'apartment') {
+      params.set('productType', productType)
+    }
+    window.open(`/media-detail/${mediaId}?${params.toString()}`, '_blank')
   }
 
   const handleSearch = () => {
@@ -399,12 +405,22 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                   }}
                   showQuantity={false}
                   showActions={false}
-                  onClick={() =>
-                    window.open(`/media-detail/${item.id}?type=${mediaType}`, '_blank')
-                  }
-                  onImageClick={() =>
-                    window.open(`/media-detail/${item.id}?type=${mediaType}`, '_blank')
-                  }
+                  onClick={() => {
+                    const params = new URLSearchParams()
+                    params.set('type', mediaType)
+                    if (mediaType === 'busStop' || mediaType === 'apartment') {
+                      params.set('productType', productType)
+                    }
+                    window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
+                  }}
+                  onImageClick={() => {
+                    const params = new URLSearchParams()
+                    params.set('type', mediaType)
+                    if (mediaType === 'busStop' || mediaType === 'apartment') {
+                      params.set('productType', productType)
+                    }
+                    window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
+                  }}
                   overlay={
                     <button
                       onClick={(e) => {
