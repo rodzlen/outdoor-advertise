@@ -29,5 +29,5 @@ AD_FILTERS = [
         location=OpenApiParameter.QUERY,
         description="광고 이름",
         required=False,
-    )
+    ),
 ]

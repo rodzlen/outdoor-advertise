@@ -8,13 +8,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.ai.dto import CampaignRequestDTO, LocationDTO
+from apps.ai.graph import execute_graph
 from apps.campaigns.models import Campaign, CampaignMedia
 from apps.campaigns.serializers.ai_serializer import (
     AICreateSerializer,
-    RequestSerializer, CampaignIdResponseSerializer,
+    CampaignIdResponseSerializer,
+    RequestSerializer,
 )
-
-from apps.ai.graph import execute_graph
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +51,6 @@ class CreateAICampaignView(APIView):
                 budget=validated_data["budget"],
                 purpose=validated_data["purpose"],
                 advertiser_type=validated_data["advertiser_type"],
-
             )
             ai_result = execute_graph(ai_from)
 
@@ -76,7 +75,7 @@ class CreateAICampaignView(APIView):
                 ]
                 result = CampaignMedia.objects.bulk_create(items)
             logger.info(f"create AI campaign success: User_id={user.id}")
-            return Response({"campaign_id":new_campaign.campaign_id},status=status.HTTP_201_CREATED)
+            return Response({"campaign_id": new_campaign.campaign_id}, status=status.HTTP_201_CREATED)
 
         except Exception as e:
             logger.error(f"create AI campaign error: {e}")
