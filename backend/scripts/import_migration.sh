@@ -56,6 +56,6 @@ run_script "./import/import_bus_panel.py"
 run_script "./import/import_bus_ad.py"
 run_script "./import/import_billboard.py"
 run_script "./import/import_elevator.py"
-# run_script "./import/import_elevator_pkg.py"
+run_script "./import/import_elevator_pkg.py"
 
 echo "🎉 All import scripts completed successfully."
