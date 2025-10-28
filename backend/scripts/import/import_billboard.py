@@ -27,7 +27,7 @@ def migrate_billboard():
                 row = {k.strip(): v for k, v in row.items()}
 
                 # location 매핑
-                location_code = row.get("지역")
+                location_code = row.get("법정동코드")
                 location = Location.objects.filter(location_code=location_code).first()
                 if not location:
                     print(f"[WARN] location_code {location_code} 없음. 스킵")
@@ -83,10 +83,9 @@ def migrate_billboard():
                 period_value = int(row.get("PeriodValue", 1))
                 period_type = row.get("PeriodType", "월")
 
-                # 좌표 처리 (현재 데이터는 없을 수 도 있음)
-                # TODO: 데이터 업데이트 시 좌표값 확인하기
-                lat = row.get("x-coordinate", None)
-                lon = row.get("y-coordinate", None)
+                # 좌표 처리
+                lat = row.get("x-coordinate")
+                lon = row.get("y-coordinate")
 
                 # BillboardAD 생성
                 media = BillboardAD.objects.create(

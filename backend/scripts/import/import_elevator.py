@@ -74,7 +74,7 @@ def migrate_elevator():
                 row = {k.strip(): v.strip() for k, v in row.items()}
 
                 # location 매핑
-                location_code = row.get("지역")
+                location_code = row.get("법정동코드")
                 location = Location.objects.filter(location_code=location_code).first()
                 if not location:
                     print(f"[WARN] location_code {location_code} 없음. 스킵")
@@ -103,9 +103,8 @@ def migrate_elevator():
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
                 # 좌표
-                # TODO: 데이터 업데이트에 따라 None 제거
-                lat = row.get("x-coordinate", None)
-                lon = row.get("y-coordinate", None)
+                lat = row.get("x-coordinate")
+                lon = row.get("y-coordinate")
 
                 # ElevatorAD 생성
                 try:

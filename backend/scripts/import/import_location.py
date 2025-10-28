@@ -26,11 +26,11 @@ def import_locations():
 
         for row in reader:
             location = Location(
-                location_code=(row.get("code")),
-                city=clean(row.get("region1")),
-                district=clean(row.get("region2")),
-                town=clean(row.get("region3")),
-                n=clean(row.get("region4")),
+                location_code=(row.get("법정동코드")),
+                city=clean(row.get("시도")),
+                district=clean(row.get("시군구")),
+                town=clean(row.get("읍면동")),
+                n=clean(row.get("동리")),
             )
             locations.append(location)
 
