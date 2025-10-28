@@ -1,5 +1,6 @@
 import csv
 import os
+from decimal import Decimal
 from datetime import datetime
 
 import django
@@ -84,8 +85,8 @@ def migrate_billboard():
                 period_type = row.get("PeriodType", "월")
 
                 # 좌표 처리
-                lat = row.get("x-coordinate")
-                lon = row.get("y-coordinate")
+                lat = row.get("x-coordinate").split(",")[0]
+                lon = row.get("y-coordinate").split(",")[0]
 
                 # BillboardAD 생성
                 media = BillboardAD.objects.create(
