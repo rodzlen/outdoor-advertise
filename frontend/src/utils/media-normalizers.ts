@@ -35,8 +35,8 @@ export const normalizeBillboardData = (item: BillBoardListType) => ({
     city: item.location.city || undefined,
     district: item.location.district || undefined,
     dong: item.location.town || undefined,
-    lat: item.lat ? Number(item.lat) : 0, // string → number 변환
-    lng: item.lon ? Number(item.lon) : 0, // string → number 변환
+    lat: item.lat ? Number(item.lat) || 0 : 0, // 안전한 숫자 변환 (null/undefined/빈문자열 처리)
+    lng: item.lon ? Number(item.lon) || 0 : 0, // 안전한 숫자 변환 (null/undefined/빈문자열 처리)
   },
   specifications: {},
   exposureInfo: `최소 ${item.period_value}${item.period_type}`,
@@ -55,13 +55,14 @@ export const normalizeElevatorData = (item: ElevatorListType) => ({
   priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
   availability: 'available' as const,
   location: {
-    address:
-      `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
-    city: item.location.city || undefined,
-    district: item.location.district || undefined,
-    dong: item.location.town || undefined,
-    lat: item.lat, // 이미 number
-    lng: item.lon, // 이미 number
+    address: item.location
+      ? `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim()
+      : '',
+    city: item.location?.city || undefined,
+    district: item.location?.district || undefined,
+    dong: item.location?.town || undefined,
+    lat: typeof item.lat === 'number' ? item.lat : Number(item.lat), // 안전한 숫자 변환
+    lng: typeof item.lon === 'number' ? item.lon : Number(item.lon), // 안전한 숫자 변환
   },
   specifications: {},
   exposureInfo: `최소 ${item.period_value}${item.period_type}`,
@@ -101,8 +102,8 @@ export const normalizeBusStopData = (item: BusADListType | BusPKGListType) => {
 
   // 좌표 추출 (단일 상품만 lat/lon 있음)
   const hasCoordinates = 'lat' in item && 'lon' in item
-  const lat = hasCoordinates ? (item as BusADListType).lat : 0
-  const lng = hasCoordinates ? (item as BusADListType).lon : 0
+  const lat = hasCoordinates ? Number((item as BusADListType).lat) || 0 : 0
+  const lng = hasCoordinates ? Number((item as BusADListType).lon) || 0 : 0
 
   return {
     id: String(item.media_id),
