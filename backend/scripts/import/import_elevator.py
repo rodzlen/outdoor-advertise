@@ -104,7 +104,7 @@ def migrate_elevator():
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
                 # 좌표
-                lat = row.get("x-coordinate") if row.get("x-coordinate") !="[1] y좌표" else None
+                lat = row.get("x-coordinate") if row.get("x-coordinate") != "[1] y좌표" else None
                 lon = row.get("y-coordinate") if row.get("y-coordinate") != "" else None
 
                 # ElevatorAD 생성

@@ -2,9 +2,9 @@ import csv
 import os
 import re
 from datetime import datetime
-from io import StringIO  # StringIO import 추가
-from typing import List, Dict  # List, Dict import 추가
 from decimal import Decimal, InvalidOperation  # Decimal 관련 import 추가
+from io import StringIO  # StringIO import 추가
+from typing import Dict, List  # List, Dict import 추가
 
 import django
 from django.db import transaction
