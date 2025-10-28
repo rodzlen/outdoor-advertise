@@ -162,7 +162,7 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 Prefetch(
                     "elevatorpkg__elevatorpkgitem_set",
-                    queryset=ElevatorPKGItem.objects.select_related("elevator_ad__media"),
+                    queryset=ElevatorPKGItem.objects.select_related("elevator_ad__media_ptr"),
                 ),
                 "media_bookmarks",
             )
