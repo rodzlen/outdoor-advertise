@@ -86,13 +86,17 @@ export function MediaListMap({
     }
   }
 
-  // 지도 중심점 계산
+  // 지도 중심점 계산 (좌표가 0인 마커 제외)
   const mapCenter = useMemo(() => {
-    if (markers.length === 0) {
+    const validMarkers = markers.filter((m) => m.lat !== 0 && m.lng !== 0)
+
+    if (validMarkers.length === 0) {
       return { lat: 37.5665, lng: 126.978 } // 서울 시청 기본 위치
     }
-    const avgLat = markers.reduce((sum, m) => sum + m.lat, 0) / markers.length
-    const avgLng = markers.reduce((sum, m) => sum + m.lng, 0) / markers.length
+
+    const avgLat = validMarkers.reduce((sum, m) => sum + m.lat, 0) / validMarkers.length
+    const avgLng = validMarkers.reduce((sum, m) => sum + m.lng, 0) / validMarkers.length
+
     return { lat: avgLat, lng: avgLng }
   }, [markers])
 

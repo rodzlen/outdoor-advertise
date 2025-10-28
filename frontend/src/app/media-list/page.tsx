@@ -15,6 +15,14 @@ import {
   mediaElevatorPackageApi,
   QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API,
 } from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
+import {
+  mediaBusAdApi,
+  QUERY_KEY_MEDIA_BUS_AD_API,
+} from '@/generated/swagger/MediaBusAd/MediaBusAd.query'
+import {
+  mediaBusPackageApi,
+  QUERY_KEY_MEDIA_BUS_PACKAGE_API,
+} from '@/generated/swagger/MediaBusPackage/MediaBusPackage.query'
 
 interface PageProps {
   searchParams: Promise<{
@@ -85,6 +93,59 @@ export default async function MediaListPage({ searchParams }: PageProps) {
           })
 
           console.log('🏢 Server Prefetch Elevator Single Response:', {
+            count: response.count,
+            resultsLength: response.results?.length,
+            hasToken: !!token,
+            firstItem: response.results?.[0],
+          })
+
+          return response
+        },
+      })
+    }
+  } else if (mediaType === 'busStop') {
+    // 버스 정류장 데이터 prefetch - 단일/패키지 구분
+    if (productType === 'package') {
+      await queryClient.prefetchQuery({
+        queryKey: QUERY_KEY_MEDIA_BUS_PACKAGE_API.V_1_MEDIAS_BUS_PACKAGE_LIST({
+          query: { page },
+        }),
+        queryFn: async () => {
+          const response = await mediaBusPackageApi.v1MediasBusPackageList({
+            query: { page },
+            params: {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          })
+
+          console.log('🚌 Server Prefetch Bus Package Response:', {
+            count: response.count,
+            resultsLength: response.results?.length,
+            hasToken: !!token,
+            firstItem: response.results?.[0],
+          })
+
+          return response
+        },
+      })
+    } else {
+      await queryClient.prefetchQuery({
+        queryKey: QUERY_KEY_MEDIA_BUS_AD_API.V_1_MEDIAS_BUS_SINGLE_LIST({
+          query: { page },
+        }),
+        queryFn: async () => {
+          const response = await mediaBusAdApi.v1MediasBusSingleList({
+            query: { page },
+            params: {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          })
+
+          console.log('🚌 Server Prefetch Bus Single Response:', {
             count: response.count,
             resultsLength: response.results?.length,
             hasToken: !!token,
