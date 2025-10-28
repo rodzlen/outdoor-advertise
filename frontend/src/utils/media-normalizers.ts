@@ -1,6 +1,7 @@
 import type { MediaCategory } from '@/types/entities'
 import type {
   BillBoardListType,
+  ElevatorListType,
   BusADListType,
   BusPKGListType,
   BusStopLocationType,
@@ -34,8 +35,8 @@ export const normalizeBillboardData = (item: BillBoardListType) => ({
     city: item.location.city || undefined,
     district: item.location.district || undefined,
     dong: item.location.town || undefined,
-    lat: 0,
-    lng: 0,
+    lat: item.lat ? Number(item.lat) : 0, // string → number 변환
+    lng: item.lon ? Number(item.lon) : 0, // string → number 변환
   },
   specifications: {},
   exposureInfo: `최소 ${item.period_value}${item.period_type}`,
@@ -44,9 +45,8 @@ export const normalizeBillboardData = (item: BillBoardListType) => ({
 
 /**
  * 엘리베이터 데이터 정규화 함수
- * TODO: 실제 ElevatorListType이 정의되면 타입 교체
  */
-export const normalizeElevatorData = (item: any) => ({
+export const normalizeElevatorData = (item: ElevatorListType) => ({
   id: String(item.media_id),
   name: item.name,
   category: 'apartment' as const,
@@ -55,17 +55,13 @@ export const normalizeElevatorData = (item: any) => ({
   priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
   availability: 'available' as const,
   location: {
-    // 엘리베이터의 location 구조가 다름 (additionalProp1, 2, 3)
     address:
-      Object.values(item.location || {})
-        .filter(Boolean)
-        .join(' ')
-        .trim() || '',
-    city: undefined,
-    district: undefined,
-    dong: undefined,
-    lat: 0,
-    lng: 0,
+      `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
+    city: item.location.city || undefined,
+    district: item.location.district || undefined,
+    dong: item.location.town || undefined,
+    lat: item.lat, // 이미 number
+    lng: item.lon, // 이미 number
   },
   specifications: {},
   exposureInfo: `최소 ${item.period_value}${item.period_type}`,
@@ -103,6 +99,11 @@ export const normalizeBusStopData = (item: BusADListType | BusPKGListType) => {
     }
   }
 
+  // 좌표 추출 (단일 상품만 lat/lon 있음)
+  const hasCoordinates = 'lat' in item && 'lon' in item
+  const lat = hasCoordinates ? (item as BusADListType).lat : 0
+  const lng = hasCoordinates ? (item as BusADListType).lon : 0
+
   return {
     id: String(item.media_id),
     name: item.name,
@@ -116,8 +117,8 @@ export const normalizeBusStopData = (item: BusADListType | BusPKGListType) => {
       city: firstLocation?.city,
       district: firstLocation?.district,
       dong: firstLocation?.town,
-      lat: 'lat' in item ? item.lat : 0,
-      lng: 'lon' in item ? item.lon : 0,
+      lat,
+      lng,
     },
     specifications: {},
     exposureInfo: `최소 ${item.period_value}${item.period_type}`,
@@ -143,8 +144,10 @@ export const normalizers: Record<MediaCategory, (data: any) => any> = {
 export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboardData>) => ({
   media_id: Number(media.id),
   name: media.name,
-  latitude: media.location.lat,
-  longitude: media.location.lng,
+  latitude:
+    typeof media.location.lat === 'number' ? media.location.lat : Number(media.location.lat) || 0,
+  longitude:
+    typeof media.location.lng === 'number' ? media.location.lng : Number(media.location.lng) || 0,
   media_types: [{ name: media.category }],
   daily_impressions: media.exposureInfo
     ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100
