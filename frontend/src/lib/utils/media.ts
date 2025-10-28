@@ -45,6 +45,42 @@ export function transformMediaToDetailData(media: Media): MediaDetailData {
 }
 
 /**
+ * Media 객체에서 패키지 상품의 추가 위치 정보 추출
+ * @param media - Media 객체
+ * @returns 추가 위치 배열
+ * @example
+ * const additionalLocations = extractAdditionalLocations(media)
+ * <MediaDetailMap media={mediaDetailData} additionalLocations={additionalLocations} />
+ */
+export function extractAdditionalLocations(media: Media): Array<{
+  id: string
+  name: string
+  lat: number
+  lng: number
+}> {
+  if (!media.mediaOptions) return []
+  
+  return media.mediaOptions
+    .filter((option): option is import('@/types/entities').PackageMediaOption => 
+      // PackageMediaOption인지 확인 (위치 정보가 있는 타입)
+      typeof option.location === 'object' && 
+      option.location !== null &&
+      'lat' in option.location && 
+      'lng' in option.location &&
+      typeof option.location.lat === 'number' &&
+      typeof option.location.lng === 'number' &&
+      option.location.lat !== 0 && 
+      option.location.lng !== 0
+    )
+    .map(option => ({
+      id: option.id,
+      name: option.name,
+      lat: option.location.lat,
+      lng: option.location.lng,
+    }))
+}
+
+/**
  * exposureInfo 문자열에서 노출 횟수 추출
  * @param exposureInfo - 노출 정보 문자열 (예: "20초 (1일 100회)")
  * @returns 추출된 노출 횟수 또는 undefined

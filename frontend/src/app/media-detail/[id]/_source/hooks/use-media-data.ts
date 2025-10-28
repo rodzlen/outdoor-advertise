@@ -190,7 +190,19 @@ export function useMediaData(
         price: opt.price,
         priceUnit: 'month' as const,
       })),
-      mediaOptions: undefined,
+      mediaOptions: productType === 'package' && detailData.linked_unit_ads
+        ? detailData.linked_unit_ads.map((unit: any) => ({
+            id: String(unit.media_id),
+            name: unit.name || '건물',
+            location: {
+              address: '',
+              lat: Number(unit.lat) || 0,
+              lng: Number(unit.lon) || 0,
+            },
+            price: 0, // 패키지는 개별 가격 없음
+            priceUnit: 'month' as const,
+          }))
+        : undefined,
       isBookmarked: detailData.is_bookmarked || false,
     }
 
@@ -242,8 +254,12 @@ export function useMediaData(
       mediaOptions: productType === 'package' && busDetail.bus_station_info 
         ? busDetail.bus_station_info.map((station: any) => ({
             id: String(station.station_id || Math.random()),
-            name: station.station_name || '정류장',
-            location: station.address || '',
+            name: station.name || '정류장',
+            location: {
+              address: '',
+              lat: Number(station.lat) || 0,
+              lng: Number(station.lon) || 0,
+            },
             price: 0, // 패키지는 개별 가격 없음
             priceUnit: 'month' as const,
           }))

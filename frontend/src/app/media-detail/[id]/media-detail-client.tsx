@@ -20,7 +20,7 @@ import { useImageGallery } from './_source/hooks/use-image-gallery'
 import { useOptionSelection } from './_source/hooks/use-option-selection'
 import { useModalState } from './_source/hooks/use-modal-state'
 import { validateImageUrl } from '@/lib/utils/image'
-import { transformMediaToDetailData } from '@/lib/utils/media'
+import { transformMediaToDetailData, extractAdditionalLocations } from '@/lib/utils/media'
 
 interface MediaDetailClientProps {
   mediaId: string
@@ -166,6 +166,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
   // MediaDetailMap용 데이터 변환
   const mediaDetailData = transformMediaToDetailData(media)
+  const additionalLocations = extractAdditionalLocations(media)
 
   return (
     <div className="min-h-screen bg-white">
@@ -179,6 +180,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
               className="h-full w-full"
               isExpanded={isMapExpanded}
               onExpandChange={setIsMapExpanded}
+              additionalLocations={additionalLocations}
             />
           </div>
         ) : (
@@ -215,6 +217,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                     className="h-full w-full"
                     isExpanded={isMapExpanded}
                     onExpandChange={setIsMapExpanded}
+                    additionalLocations={additionalLocations}
                   />
                 </div>
               )}
