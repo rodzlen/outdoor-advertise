@@ -20,11 +20,12 @@ import { useImageGallery } from './_source/hooks/use-image-gallery'
 import { useOptionSelection } from './_source/hooks/use-option-selection'
 import { useModalState } from './_source/hooks/use-modal-state'
 import { validateImageUrl } from '@/lib/utils/image'
-import { transformMediaToDetailData } from '@/lib/utils/media'
+import { transformMediaToDetailData, extractAdditionalLocations } from '@/lib/utils/media'
 
 interface MediaDetailClientProps {
   mediaId: string
   category: MediaCategory
+  productType?: 'single' | 'package'
 }
 
 interface DeliveryOption {
@@ -43,13 +44,13 @@ interface SubwayMediaOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
-export default function MediaDetailClient({ mediaId, category }: MediaDetailClientProps) {
+export default function MediaDetailClient({ mediaId, category, productType = 'single' }: MediaDetailClientProps) {
   // ⚠️ 모든 Hook은 조건문 이전에 선언해야 함
   const { toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
 
   // API 데이터 가져오기 및 변환 (카테고리별로 적절한 API 호출)
-  const { media, isLoading, error } = useMediaData(mediaId, category)
+  const { media, isLoading, error } = useMediaData(mediaId, category, productType)
 
   // 옵션 선택 관리
   const { selectedOption, selectedSubwayOptions, setSelectedOption, toggleSubwayOption } =
@@ -165,6 +166,7 @@ export default function MediaDetailClient({ mediaId, category }: MediaDetailClie
 
   // MediaDetailMap용 데이터 변환
   const mediaDetailData = transformMediaToDetailData(media)
+  const additionalLocations = extractAdditionalLocations(media)
 
   return (
     <div className="min-h-screen bg-white">
@@ -178,6 +180,7 @@ export default function MediaDetailClient({ mediaId, category }: MediaDetailClie
               className="h-full w-full"
               isExpanded={isMapExpanded}
               onExpandChange={setIsMapExpanded}
+              additionalLocations={additionalLocations}
             />
           </div>
         ) : (
@@ -214,6 +217,7 @@ export default function MediaDetailClient({ mediaId, category }: MediaDetailClie
                     className="h-full w-full"
                     isExpanded={isMapExpanded}
                     onExpandChange={setIsMapExpanded}
+                    additionalLocations={additionalLocations}
                   />
                 </div>
               )}

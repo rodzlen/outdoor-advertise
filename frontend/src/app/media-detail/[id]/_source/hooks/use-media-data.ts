@@ -3,6 +3,8 @@
 import { useV1MediasBillboardRetrieveQuery } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import { useV1MediasElevatorSingleRetrieveQuery } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
 import { useV1MediasElevatorPackacgeRetrieveQuery } from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
+import { useV1MediasBusSingleRetrieveQuery } from '@/generated/swagger/MediaBusAd/MediaBusAd.query'
+import { useV1MediasBusPackageRetrieveQuery } from '@/generated/swagger/MediaBusPackage/MediaBusPackage.query'
 import type { Media, MediaCategory } from '@/types/entities'
 
 interface UseMediaDataResult {
@@ -16,14 +18,14 @@ interface UseMediaDataResult {
  * 카테고리에 따라 적절한 API를 호출합니다.
  *
  * @param mediaId - 매체 ID
- * @param category - 매체 카테고리 (billboard, apartment 등)
- * @param isPackage - 엘리베이터/버스의 경우 패키지 여부 (optional)
+ * @param category - 매체 카테고리 (billboard, apartment, busStop 등)
+ * @param productType - 엘리베이터/버스의 경우 single/package 구분 (optional)
  * @returns API 데이터를 Media 타입으로 변환한 결과, 로딩 상태, 에러
  */
 export function useMediaData(
   mediaId: string,
   category: MediaCategory = 'billboard',
-  isPackage?: boolean
+  productType?: 'single' | 'package'
 ): UseMediaDataResult {
   // 전광판 API 호출
   const {
@@ -45,7 +47,7 @@ export function useMediaData(
   } = useV1MediasElevatorSingleRetrieveQuery({
     variables: { mediaId: Number(mediaId) },
     options: {
-      enabled: !!mediaId && category === 'apartment' && !isPackage,
+      enabled: !!mediaId && category === 'apartment' && productType !== 'package',
     },
   })
 
@@ -57,18 +59,54 @@ export function useMediaData(
   } = useV1MediasElevatorPackacgeRetrieveQuery({
     variables: { mediaId: Number(mediaId) },
     options: {
-      enabled: !!mediaId && category === 'apartment' && isPackage === true,
+      enabled: !!mediaId && category === 'apartment' && productType === 'package',
+    },
+  })
+
+  // 버스 단일 상품 API 호출
+  const {
+    data: busSingleData,
+    isLoading: busSingleLoading,
+    error: busSingleError,
+  } = useV1MediasBusSingleRetrieveQuery({
+    variables: { mediaId: Number(mediaId) },
+    options: {
+      enabled: !!mediaId && category === 'busStop' && productType !== 'package',
+    },
+  })
+
+  // 버스 패키지 상품 API 호출
+  const {
+    data: busPackageData,
+    isLoading: busPackageLoading,
+    error: busPackageError,
+  } = useV1MediasBusPackageRetrieveQuery({
+    variables: { mediaId: Number(mediaId) },
+    options: {
+      enabled: !!mediaId && category === 'busStop' && productType === 'package',
     },
   })
 
   // 엘리베이터 데이터 통합
-  const elevatorData = isPackage ? elevatorPackageData : elevatorSingleData
-  const elevatorLoading = isPackage ? elevatorPackageLoading : elevatorSingleLoading
-  const elevatorError = isPackage ? elevatorPackageError : elevatorSingleError
+  const elevatorData = productType === 'package' ? elevatorPackageData : elevatorSingleData
+  const elevatorLoading = productType === 'package' ? elevatorPackageLoading : elevatorSingleLoading
+  const elevatorError = productType === 'package' ? elevatorPackageError : elevatorSingleError
+
+  // 버스 데이터 통합
+  const busData = productType === 'package' ? busPackageData : busSingleData
+  const busLoading = productType === 'package' ? busPackageLoading : busSingleLoading
+  const busError = productType === 'package' ? busPackageError : busSingleError
 
   // 로딩 및 에러 상태 통합
-  const isLoading = category === 'billboard' ? billboardLoading : elevatorLoading
-  const error = category === 'billboard' ? billboardError : elevatorError
+  const isLoading = 
+    category === 'billboard' ? billboardLoading : 
+    category === 'apartment' ? elevatorLoading :
+    category === 'busStop' ? busLoading : false
+  
+  const error = 
+    category === 'billboard' ? billboardError : 
+    category === 'apartment' ? elevatorError :
+    category === 'busStop' ? busError : null
 
   // 전광판 데이터 변환
   if (category === 'billboard' && billboardData) {
@@ -152,8 +190,81 @@ export function useMediaData(
         price: opt.price,
         priceUnit: 'month' as const,
       })),
-      mediaOptions: undefined,
+      mediaOptions: productType === 'package' && detailData.linked_unit_ads
+        ? detailData.linked_unit_ads.map((unit: any) => ({
+            id: String(unit.media_id),
+            name: unit.name || '건물',
+            location: {
+              address: '',
+              lat: Number(unit.lat) || 0,
+              lng: Number(unit.lon) || 0,
+            },
+            price: 0, // 패키지는 개별 가격 없음
+            priceUnit: 'month' as const,
+          }))
+        : undefined,
       isBookmarked: detailData.is_bookmarked || false,
+    }
+
+    return { media, isLoading, error: error as Error | null }
+  }
+
+  // 버스 데이터 변환
+  if (category === 'busStop' && busData) {
+    const busDetail = busData as any // 타입 캐스팅
+
+    const media: Media = {
+      id: String(busDetail.media_id),
+      name: busDetail.name,
+      category: 'busStop' as const,
+      location: {
+        address: busDetail.address_description || 
+          (busDetail.bus_stop_location 
+            ? `${busDetail.bus_stop_location.city || ''} ${busDetail.bus_stop_location.district || ''} ${busDetail.bus_stop_location.town || ''}`.trim()
+            : ''),
+        lat: busDetail.lat || 0,
+        lng: busDetail.lon || 0,
+        city: busDetail.bus_stop_location?.city || undefined,
+        district: busDetail.bus_stop_location?.district || undefined,
+        dong: busDetail.bus_stop_location?.town || undefined,
+      },
+      price: busDetail.options?.[0]?.price || 0,
+      priceUnit: 'month' as const,
+      imageUrl: busDetail.image_url?.find((url: any) => url !== null) || undefined,
+      exposureInfo: `1일 ${busDetail.options?.[0]?.transmission_per_day || 0}회`,
+      availability: 'available' as const,
+      specifications: {
+        resolution: busDetail.resolution || undefined,
+        device: busDetail.device ? `${busDetail.device}개` : undefined,
+        surface: busDetail.surface ? `${busDetail.surface}면` : undefined,
+        totalCount: busDetail.total_structure_count ? `전체 ${busDetail.total_structure_count}개` : undefined,
+        spec: busDetail.spec || undefined,
+      },
+      images:
+        busDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') ||
+        [],
+      description: busDetail.description || busDetail.title || '',
+      deliveryOptions: (busDetail.options || []).map((opt: any) => ({
+        id: String(opt.code || Math.random()), // code 필드 사용, 없으면 임시값
+        name: `${opt.transmission_second}초`,
+        description: `1일 ${opt.transmission_per_day}회`,
+        price: opt.price,
+        priceUnit: 'month' as const,
+      })),
+      mediaOptions: productType === 'package' && busDetail.bus_station_info 
+        ? busDetail.bus_station_info.map((station: any) => ({
+            id: String(station.station_id || Math.random()),
+            name: station.name || '정류장',
+            location: {
+              address: '',
+              lat: Number(station.lat) || 0,
+              lng: Number(station.lon) || 0,
+            },
+            price: 0, // 패키지는 개별 가격 없음
+            priceUnit: 'month' as const,
+          }))
+        : undefined,
+      isBookmarked: busDetail.is_bookmarked || false,
     }
 
     return { media, isLoading, error: error as Error | null }

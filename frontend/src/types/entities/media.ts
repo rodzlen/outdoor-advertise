@@ -16,6 +16,18 @@ export interface SubwayMediaOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
+export interface PackageMediaOption {
+  id: string
+  name: string  // "정류장", "건물" 등
+  location: {
+    address: string
+    lat: number
+    lng: number
+  }
+  price: number
+  priceUnit: 'day' | 'week' | 'month'
+}
+
 export interface Media {
   id: string
   name: string
@@ -37,6 +49,10 @@ export interface Media {
     height?: number
     resolution?: string
     format?: string
+    device?: string      // 장치 개수 (버스/엘리베이터)
+    surface?: string     // 면 수 (버스)
+    totalCount?: string  // 전체 구조물 수
+    spec?: string        // 상세 사양
   }
   exposureInfo?: string  // e.g., "20초 (1일 100회)"
   rating?: number
@@ -45,7 +61,7 @@ export interface Media {
   detailInfo?: string  // 상세 정보
   images?: string[]  // 이미지 갤러리
   deliveryOptions?: DeliveryOption[]  // 일반 매체용 송출 옵션
-  mediaOptions?: SubwayMediaOption[]  // 지하철용 매체 옵션
+  mediaOptions?: SubwayMediaOption[] | PackageMediaOption[]  // 지하철/패키지용 매체 옵션
   createdAt?: string  // 생성일
   updatedAt?: string  // 수정일
   isBookmarked?: boolean  // 북마크 여부
