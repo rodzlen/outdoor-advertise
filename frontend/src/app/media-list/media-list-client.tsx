@@ -53,7 +53,13 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     refetch,
     pagination,
   } = useMediaList(mediaType, {
-    query: { page: currentPage },
+    query: {
+      page: currentPage,
+      // 지역 필터 파라미터 추가 (API는 town으로 받음)
+      ...(selectedCity && selectedCity !== 'all' && { city: selectedCity }),
+      ...(selectedDistrict && { district: selectedDistrict }),
+      ...(selectedDong && { town: selectedDong }), // dong → town으로 매핑
+    },
     productType: mediaType === 'busStop' || mediaType === 'apartment' ? productType : undefined, // 버스/엘리베이터 탭일 때만 productType 전달
   })
 
