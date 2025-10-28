@@ -7,14 +7,14 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.ai.dto import CampaignRequestDTO, LocationDTO
 from apps.campaigns.models import Campaign, CampaignMedia
 from apps.campaigns.serializers.ai_serializer import (
     AICreateSerializer,
-    RequestSerializer,
+    RequestSerializer, CampaignIdResponseSerializer,
 )
 
-# TODO: 락윤님 함수 업데이트 되면 적용
-# from apps.ai.graph import execute_graph
+from apps.ai.graph import execute_graph
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
     summary="AI 캠페인 생성 api",
     description=("request를 사용하여 AI가 맞춤 항목을 추천해줍니다\n" "추천받은 항목을 사용자 캠페인에 생성합니다."),
     request=RequestSerializer,
+    responses=CampaignIdResponseSerializer,
 )
 class CreateAICampaignView(APIView):
     permission_classes = [IsAuthenticated]
@@ -33,12 +34,26 @@ class CreateAICampaignView(APIView):
         AI 캠페인 생성 View
         """
         user = request.user
+
         try:
             req_serializer = RequestSerializer(data=request.data)
             req_serializer.is_valid(raise_exception=True)
+            validated_data = req_serializer.validated_data
 
-            # AI 함수 호출
-            # ai_result = execute_graph(req_serializer.validated_data)
+            ai_from = CampaignRequestDTO(
+                location=LocationDTO(
+                    city=validated_data["location"]["city"],
+                    district=validated_data["location"]["district"],
+                    town=validated_data["location"]["town"],
+                    n=validated_data["location"]["n"],
+                ),
+                month=validated_data["month"],
+                budget=validated_data["budget"],
+                purpose=validated_data["purpose"],
+                advertiser_type=validated_data["advertiser_type"],
+
+            )
+            ai_result = execute_graph(ai_from)
 
             with transaction.atomic():
                 # 새 캠페인 먼저 생성
@@ -61,7 +76,7 @@ class CreateAICampaignView(APIView):
                 ]
                 result = CampaignMedia.objects.bulk_create(items)
             logger.info(f"create AI campaign success: User_id={user.id}")
-            return Response(status=status.HTTP_201_CREATED)
+            return Response({"campaign_id":new_campaign.campaign_id},status=status.HTTP_201_CREATED)
 
         except Exception as e:
             logger.error(f"create AI campaign error: {e}")

@@ -4,6 +4,40 @@ info:
   version: 1.0.0
   description: 옥외광고의 웹 사이트 개발을 위한 API입니다.
 paths:
+  /api/v1/campaigns/ai-create/:
+    post:
+      operationId: v1_campaigns_ai_create_create
+      description: |-
+        request를 사용하여 AI가 맞춤 항목을 추천해줍니다
+        추천받은 항목을 사용자 캠페인에 생성합니다.
+      summary: AI 캠페인 생성 api
+      tags:
+      - '[Campaigns] AI'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignIdResponse'
+          description: ''
   /api/v1/medias/billboard/:
     get:
       operationId: v1_medias_billboard_list
@@ -1478,6 +1512,14 @@ components:
       - name
       - phone
       - updated_at
+    AdvertiserTypeEnum:
+      enum:
+      - local
+      - company
+      type: string
+      description: |-
+        * `local` - local
+        * `company` - company
     BillBoard:
       type: object
       properties:
@@ -2064,6 +2106,14 @@ components:
       - city
       - district
       - town
+    CampaignIdResponse:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+          description: 생성된 캠페인의 ID
+      required:
+      - campaign_id
     ElevatorADDetail:
       type: object
       description: |-
@@ -2403,6 +2453,29 @@ components:
           nullable: true
           description: 읍/면/동
           maxLength: 10
+    LocationRequest:
+      type: object
+      properties:
+        city:
+          type: string
+          nullable: true
+          description: 시/도
+          maxLength: 10
+        district:
+          type: string
+          nullable: true
+          description: 시/군/구
+          maxLength: 10
+        town:
+          type: string
+          nullable: true
+          description: 읍/면/동
+          maxLength: 10
+        n:
+          type: string
+          nullable: true
+          description: 리
+          maxLength: 10
     MediaCategoryEnum:
       enum:
       - elevator
@@ -2699,6 +2772,27 @@ components:
       description: |-
         * `월` - 월
         * `주` - 주
+    RequestRequest:
+      type: object
+      description: AI 로직에 넘겨줄 Serializer
+      properties:
+        location:
+          $ref: '#/components/schemas/LocationRequest'
+        month:
+          type: integer
+        budget:
+          type: integer
+        purpose:
+          type: string
+          minLength: 1
+        advertiser_type:
+          $ref: '#/components/schemas/AdvertiserTypeEnum'
+      required:
+      - advertiser_type
+      - budget
+      - location
+      - month
+      - purpose
     RoleEnum:
       enum:
       - user
