@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { MediaCategory } from '@/types/entities'
 import MediaListClient from './media-list-client'
+import { KOREA_LOCATIONS } from '@/constants/locations-data'
 import {
   mediaBillboardAdApi,
   QUERY_KEY_MEDIA_BILLBOARD_AD_API,
@@ -184,13 +185,10 @@ export default async function MediaListPage({ searchParams }: PageProps) {
     })
   }
 
-  // TODO: locations 데이터도 fixture로 대체 필요
-  const locationsData: any[] = []
-
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <Suspense fallback={<div>Loading...</div>}>
-        <MediaListClient searchParams={params} locations={locationsData} />
+        <MediaListClient searchParams={params} locations={KOREA_LOCATIONS} />
       </Suspense>
     </HydrationBoundary>
   )
