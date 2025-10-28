@@ -34,8 +34,8 @@ class BusADListSerializer(serializers.ModelSerializer):
 
     bus_stop_locations = serializers.SerializerMethodField()
     is_bookmarked = serializers.BooleanField(read_only=True)
-    lat = serializers.DecimalField(max_digits=8, decimal_places=6, source="ad_lat", read_only=True)
-    lon = serializers.DecimalField(max_digits=9, decimal_places=6, source="ad_lon", read_only=True)
+    lat = serializers.DecimalField(max_digits=10, decimal_places=7, source="ad_lat", read_only=True)
+    lon = serializers.DecimalField(max_digits=10, decimal_places=7, source="ad_lon", read_only=True)
 
     class Meta:
         model = Media
@@ -107,8 +107,8 @@ class BusPKGListSerializer(BusADListSerializer):
 
 class BusADDetailSerializer(serializers.ModelSerializer):
     is_bookmarked = serializers.BooleanField(read_only=True)
-    lat = serializers.DecimalField(max_digits=8, decimal_places=6, source="ad_lat", read_only=True)
-    lon = serializers.DecimalField(max_digits=9, decimal_places=6, source="ad_lon", read_only=True)
+    lat = serializers.DecimalField(max_digits=10, decimal_places=7, source="ad_lat", read_only=True)
+    lon = serializers.DecimalField(max_digits=10, decimal_places=7, source="ad_lon", read_only=True)
 
     bus_stop_location = serializers.SerializerMethodField()
     options = serializers.SerializerMethodField()
@@ -170,8 +170,8 @@ class BusStationInfoSerializer(serializers.Serializer):
     """BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화"""
 
     name = serializers.CharField(source="bus_stop.name")
-    lat = serializers.DecimalField(max_digits=8, decimal_places=6, source="bus_stop.lat", read_only=True)
-    lon = serializers.DecimalField(max_digits=9, decimal_places=6, source="bus_stop.lon", read_only=True)
+    lat = serializers.DecimalField(max_digits=10, decimal_places=7, source="bus_stop.lat", read_only=True)
+    lon = serializers.DecimalField(max_digits=10, decimal_places=7, source="bus_stop.lon", read_only=True)
 
 
 class BusPackageDetailSerializer(BusADDetailSerializer):

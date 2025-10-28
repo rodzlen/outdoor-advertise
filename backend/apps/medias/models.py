@@ -49,8 +49,8 @@ class Media(TimeStampedModel):
     image_alt = models.CharField(max_length=255, blank=True, null=True, help_text="이미지 설명")
     start_at = models.TimeField(help_text="가동 시작 시간")
     end_at = models.TimeField(help_text="가동 종료 시간")
-    lat = models.DecimalField(max_digits=8, decimal_places=6, blank=True, null=True, help_text="위도")
-    lon = models.DecimalField(max_digits=9, decimal_places=6, blank=True, null=True, help_text="경도")
+    lat = models.DecimalField(max_digits=10, decimal_places=7, blank=True, null=True, help_text="위도")
+    lon = models.DecimalField(max_digits=10, decimal_places=7, blank=True, null=True, help_text="경도")
     period_value = models.IntegerField(help_text="최소 계약 단위 값")
     period_type = models.CharField(max_length=10, choices=PERIOD_TYPE_CHOICES, help_text="계약 단위 타입")
     is_package = models.BooleanField(default=False, help_text="패키지 상품 여부")
@@ -112,7 +112,6 @@ class ElevatorAD(Media):
 class ElevatorPKG(Media):
     spec = models.IntegerField(help_text="스펙 / 인치 기준")
     region_description = models.CharField(max_length=100, blank=True, null=True, help_text="지역 설명")
-    total_monitor_count = models.IntegerField(help_text="총 모니터 대수")
     brand = models.CharField(max_length=20, help_text="브랜드 명")
     resolution_width = models.IntegerField(help_text="해상도 가로")
     resolution_height = models.IntegerField(help_text="해상도 세로")
@@ -161,8 +160,8 @@ class BusStop(TimeStampedModel):
     )
     name = models.CharField(max_length=50, help_text="정류장 명")
     type = models.CharField(max_length=20, help_text="버스 정류장 타입", null=True)
-    lon = models.DecimalField(max_digits=9, decimal_places=6, help_text="경도", null=True)
-    lat = models.DecimalField(max_digits=8, decimal_places=6, help_text="위도", null=True)
+    lon = models.DecimalField(max_digits=10, decimal_places=7, help_text="경도", null=True)
+    lat = models.DecimalField(max_digits=10, decimal_places=7, help_text="위도", null=True)
 
     class Meta:
         db_table = "bus_stop"
@@ -218,6 +217,7 @@ class Option(TimeStampedModel):
     transmission_second = models.IntegerField(help_text="송출 시간")
     transmission_per_day = models.IntegerField(help_text="일별 송출 횟수")
     price = models.IntegerField(help_text="가격", db_index=True)
+    description = models.CharField(max_length=50, null=True, blank=True, help_text="엘리베이터 패키지 모니터 옵션")
     panel = models.ForeignKey(
         BusPanel,
         on_delete=models.CASCADE,
