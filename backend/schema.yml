@@ -56,6 +56,11 @@ paths:
         schema:
           type: string
         description: '시/군/구 필터링 (예: 강남구)'
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: 광고 이름
       - name: page
         required: false
         in: query
@@ -156,6 +161,11 @@ paths:
         schema:
           type: string
         description: '시/군/구 필터링 (예: 강남구)'
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: 광고 이름
       - name: page
         required: false
         in: query
@@ -230,6 +240,11 @@ paths:
         schema:
           type: string
         description: '시/군/구 필터링 (예: 강남구)'
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: 광고 이름
       - name: page
         required: false
         in: query
@@ -304,6 +319,11 @@ paths:
         schema:
           type: string
         description: '시/군/구 필터링 (예: 강남구)'
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: 광고 이름
       - name: page
         required: false
         in: query
@@ -378,6 +398,11 @@ paths:
         schema:
           type: string
         description: '시/군/구 필터링 (예: 강남구)'
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: 광고 이름
       - name: page
         required: false
         in: query
@@ -1533,12 +1558,12 @@ components:
         lat:
           type: string
           format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         lon:
           type: string
           format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         created_at:
           type: string
@@ -1728,11 +1753,11 @@ components:
         lat:
           type: string
           format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
         lon:
           type: string
           format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
       required:
       - image
       - is_bookmarked
@@ -1815,12 +1840,12 @@ components:
         lon:
           type: string
           format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         lat:
           type: string
           format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         bus_stop_location:
           allOf:
@@ -1907,12 +1932,12 @@ components:
         lat:
           type: string
           format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         lon:
           type: string
           format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
       required:
       - bus_stop_locations
@@ -2081,12 +2106,12 @@ components:
         lat:
           type: string
           format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         lon:
           type: string
           format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
       required:
       - lat
@@ -2172,12 +2197,12 @@ components:
         lat:
           type: string
           format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         lon:
           type: string
           format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         is_bookmarked:
           type: boolean
@@ -2303,12 +2328,12 @@ components:
         lat:
           type: string
           format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         lon:
           type: string
           format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
       required:
       - image
@@ -2951,12 +2976,12 @@ components:
         lat:
           type: string
           format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         lon:
           type: string
           format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
       required:
       - lat
