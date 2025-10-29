@@ -122,7 +122,7 @@ class SelectorNode(BaseNode):
             candidates.append(
                 {
                     "media_id": media["media_id"],
-                    "media_category": media["media_category"],
+                    "category": media["media_category"],
                     "option_id": media["option_id"],
                     "description": media["description"],
                     "monthly_cost": media["monthly_cost"],
@@ -144,8 +144,10 @@ class SelectorNode(BaseNode):
                 recommendations.append(
                     {
                         "media_id": candidate["media_id"],
-                        "media_category": candidate["media_category"],
-                        "option_id": candidate["option_id"],
+                        "category": candidate["category"],
+                        "option": {"option_id": candidate["option_id"]},
+                        "period_type": "월",  # 기간 단위
+                        "period_value": campaign_duration,  # 기간 값 (개월 수)
                         "description": candidate["description"],
                         "monthly_cost": candidate["monthly_cost"],
                         "total_cost": candidate["total_cost"],
@@ -160,13 +162,10 @@ class SelectorNode(BaseNode):
                     f"(현재: {accumulated_cost}, 추가: {candidate['total_cost']}, 예산: {user_budget})"
                 )
 
-        # 4. 최종 비용 계산
-        total_estimated_price = accumulated_cost
-
         self.logger.info(
             f"최종 선택: {len(recommendations)}개 매체, "
-            f"총 비용: {total_estimated_price:,}원 (예산: {user_budget:,}원, "
-            f"활용률: {total_estimated_price/user_budget*100:.1f}%)"
+            f"총 비용: {accumulated_cost:,}원 (예산: {user_budget:,}원, "
+            f"활용률: {accumulated_cost/user_budget*100:.1f}%)"
         )
 
-        return recommendations, total_estimated_price
+        return recommendations, accumulated_cost

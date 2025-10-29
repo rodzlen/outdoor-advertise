@@ -24,17 +24,25 @@ class CampaignRequestDTO(BaseModel):
 
 
 # ===== AI → Backend =====
+class MediaOptionDTO(BaseModel):
+    """매체 옵션 정보"""
+
+    option_id: int = Field(..., description="MediaOption 중계 ID")
+
+
 class MediaRecommendationDTO(BaseModel):
-    """AI가 추천하는 단일 미디어 정보 (최소 필드)"""
+    """AI가 추천하는 단일 미디어 정보"""
 
     media_id: int = Field(..., description="매체 ID")
-    media_category: str = Field(..., description="매체 카테고리 (bus_stop_ad, elevator_ad, billboard, elevator_pkg)")
-    option_id: int = Field(..., description="MediaOption 중계 ID (항상 필요)")
+    category: str = Field(..., description="매체 카테고리 (billboard, elevator, elevator_pkg, bus)")
+    option: MediaOptionDTO = Field(..., description="매체 옵션 정보")
+    period_type: str = Field(..., description="기간 단위 (예: 월, 주)")
+    period_value: int = Field(..., description="기간 값 (예: 1, 2, 3)")
 
 
 class CampaignResponseDTO(BaseModel):
     """AI에서 Backend로 반환하는 추천 결과 DTO"""
 
-    recommendations: List[MediaRecommendationDTO] = Field(..., description="추천 매체 리스트")
-    total_estimated_price: Optional[int] = Field(None, description="총 예상 비용 (선택적)")
-    ai_generated_report: str = Field(..., description="AI가 생성한 캠페인 분석 리포트")
+    campaign_name: str = Field(..., description="캠페인 이름")
+    ai_report: str = Field(..., description="AI가 생성한 캠페인 분석 리포트")
+    media: List[MediaRecommendationDTO] = Field(..., description="추천 매체 리스트")

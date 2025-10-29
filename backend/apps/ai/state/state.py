@@ -21,12 +21,20 @@ class UserData(TypedDict):
     advertiser_type: str  # 광고주 타입 (local, company)
 
 
+class MediaOption(TypedDict):
+    """매체 옵션 정보"""
+
+    option_id: int  # 옵션 중계 ID
+
+
 class MediaRecommendation(TypedDict):
     """AI가 추천하는 단일 미디어 정보 (CampaignResponseDTO의 MediaRecommendationDTO와 매핑)"""
 
     media_id: int  # 매체 ID
-    media_category: str  # 매체 카테고리 (bus_ad, elevator_ad, billboard_ad, elevator_package)
-    option_id: Optional[int]  # 옵션 중계 ID (옵션이 있는 경우)
+    category: str  # 매체 카테고리 (billboard, elevator, elevator_pkg, bus)
+    option: MediaOption  # 매체 옵션 정보
+    period_type: str  # 기간 단위 (예: "월", "주")
+    period_value: int  # 기간 값 (예: 1, 2, 3) 
 
 
 class CampaignRecommendAgentState(TypedDict):
@@ -45,9 +53,10 @@ class CampaignRecommendAgentState(TypedDict):
     current_location: Location  # 현재 검색 중인 지역 범위 (지역 확대용)
 
     # --- 최종 결과 (Backend로 반환) ---
+    campaign_name: str  # 캠페인 이름
     recommendations: List[MediaRecommendation]  # 추천 매체 리스트
-    total_estimated_price: Optional[int]  # 총 예상 비용
-    ai_generated_report: str  # AI가 생성한 캠페인 분석 리포트
+    total_estimated_price: int  # 총 예상 비용 (내부 계산용, DTO에는 미포함)
+    ai_report: str  # AI가 생성한 캠페인 분석 리포트
 
     # 슈퍼바이저
     next: Literal["planner", "retriever", "selector", "recommender", "FINISH"]

@@ -30,10 +30,12 @@ class SupervisorNode(BaseNode):
             else:
                 # 최대 재시도 도달 → 에러 메시지와 함께 바로 FINISH
                 self.logger.warning("⚠️ 최대 재시도 횟수 도달. 매체를 찾지 못해 종료합니다.")
+                location = state["user_data"]["campaign_location"]
+                default_name = f"{location.get('district', location.get('city', ''))} 광고 캠페인"
                 return {
                     "recommendations": [],
-                    "total_estimated_price": None,
-                    "ai_generated_report": "설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요.",
+                    "campaign_name": default_name,
+                    "ai_report": "설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요.",
                     "next": "FINISH",
                 }
 
@@ -43,7 +45,7 @@ class SupervisorNode(BaseNode):
             return {"next": "selector"}
 
         # 4. Recommender 검증
-        if not state.get("ai_generated_report"):
+        if not state.get("ai_report"):
             self.logger.info("→ Recommender 노드 실행 필요")
             return {"next": "recommender"}
 
