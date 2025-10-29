@@ -40,21 +40,23 @@ class RecommenderNode(BaseNode):
         # 추천이 없으면 에러 메시지 반환
         if not recommendations:
             self.logger.warning("추천 매체가 없습니다.")
-            location = user_data['campaign_location']
+            location = user_data["campaign_location"]
             default_name = f"{location.get('district', location.get('city', ''))} 광고 캠페인"
             return {
                 "campaign_name": default_name,
                 "ai_report": (
                     "죄송합니다. 현재 조건에 맞는 광고 매체를 찾지 못했습니다. "
                     "예산이나 지역 조건을 조정해 보시거나, 고객센터로 문의해 주세요."
-                )
+                ),
             }
 
         # 총 비용 계산 (recommendations의 total_cost 합산)
         total_estimated_price = sum(rec.get("total_cost", 0) for rec in recommendations)
 
         # Option 정보 조회 (일별 송출 횟수)
-        option_ids = [rec.get("option", {}).get("option_id") for rec in recommendations if rec.get("option", {}).get("option_id")]
+        option_ids = [
+            rec.get("option", {}).get("option_id") for rec in recommendations if rec.get("option", {}).get("option_id")
+        ]
         options_data = {}
         if option_ids:
             options = Option.objects.filter(option_id__in=option_ids).values("option_id", "transmission_per_day")
@@ -102,7 +104,4 @@ class RecommenderNode(BaseNode):
         self.logger.info(f"캠페인 이름: {result.campaign_name}")
         self.logger.info(f"추천 문구 생성 완료 (길이: {len(result.ai_report)}자)")
 
-        return {
-            "campaign_name": result.campaign_name,
-            "ai_report": result.ai_report
-        }
+        return {"campaign_name": result.campaign_name, "ai_report": result.ai_report}

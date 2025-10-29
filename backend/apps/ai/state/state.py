@@ -34,7 +34,7 @@ class MediaRecommendation(TypedDict):
     category: str  # 매체 카테고리 (billboard, elevator, elevator_pkg, bus)
     option: MediaOption  # 매체 옵션 정보
     period_type: str  # 기간 단위 (예: "월", "주")
-    period_value: int  # 기간 값 (예: 1, 2, 3) 
+    period_value: int  # 기간 값 (예: 1, 2, 3)
 
 
 class CampaignRecommendAgentState(TypedDict):
