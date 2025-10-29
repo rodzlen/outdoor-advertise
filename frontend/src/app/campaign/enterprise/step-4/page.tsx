@@ -10,6 +10,8 @@ import { AiPromptInput } from '@/app/campaign/enterprise/_source/components/step
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal'
+import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
+import { useRouter } from 'next/navigation'
 
 // Zod 스키마 정의
 const aiPromptSchema = z.object({
@@ -27,13 +29,31 @@ const aiPromptSchema = z.object({
 type FormData = z.infer<typeof aiPromptSchema>
 
 export default function Step4Page() {
+  const router = useRouter()
   const {
     aiPrompt,
     setAiPrompt,
     setStepCompleted,
     setCurrentStep,
-    currentCampaign
+    currentCampaign,
+    budget
   } = useEnterpriseCampaignWizardStore()
+
+  // AI 캠페인 생성 뮤테이션
+  const createCampaignMutation = useV1CampaignsAiCreateCreateMutation({
+    options: {
+      onSuccess: (data) => {
+        console.log('캠페인 생성 성공:', data)
+        // AI 리포트 페이지로 이동
+        router.push(`/campaign/ai-report?id=${data.campaign_id}`)
+      },
+      onError: (error) => {
+        console.error('캠페인 생성 실패:', error)
+        // 에러 처리 (나중에 토스트나 알림으로 대체)
+        alert('캠페인 생성에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
+  })
 
   const { control, setValue, watch, formState: { errors, isValid } } = useForm<FormData>({
     resolver: zodResolver(aiPromptSchema),
@@ -87,14 +107,24 @@ export default function Step4Page() {
       return
     }
 
-    // 모든 위자드 데이터를 수집하여 AI 리포트 페이지로 전달
-    console.log('Enterprise Campaign Data:', {
-      ...currentCampaign,
-      aiPrompt: watchedAiPrompt
-    })
+    // RequestRequestType 형식으로 데이터 구성
+    const requestData = {
+      location: {
+        city: currentCampaign.locationSelection?.locationDetails?.[0]?.region?.sido || null,
+        district: currentCampaign.locationSelection?.locationDetails?.[0]?.region?.sigungu || null,
+        town: currentCampaign.locationSelection?.locationDetails?.[0]?.region?.dong || null,
+        n: null
+      },
+      month: currentCampaign.duration?.months || 1,
+      budget: budget || 1000000,
+      purpose: watchedAiPrompt,
+      advertiser_type: 'company' as const // Enterprise이므로 'company'
+    }
 
-    // AI 리포트 페이지로 이동
-    window.location.href = '/campaign/ai-report'
+    console.log('API 요청 데이터:', requestData)
+
+    // AI 캠페인 생성 API 호출
+    createCampaignMutation.mutate({ data: requestData })
   }
 
   // 로그인 성공 시 호출되는 함수
@@ -169,7 +199,10 @@ export default function Step4Page() {
       </main>
 
       {/* Navigation */}
-      <WizardNavigation onSubmit={handleSubmit} />
+      <WizardNavigation 
+        onSubmit={handleSubmit} 
+        isSubmitting={createCampaignMutation.isPending}
+      />
 
       {/* Login Modal */}
       <LoginModal
