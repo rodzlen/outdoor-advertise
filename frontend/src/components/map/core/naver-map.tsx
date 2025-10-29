@@ -104,6 +104,16 @@ export function NaverMap({
     localMapInstance.setZoom(zoom)
   }, [zoom, localMapInstance])
 
+  // 중심점 업데이트
+  useEffect(() => {
+    if (!localMapInstance || !center) return
+    
+    const newCenter = new naver.maps.LatLng(center.lat, center.lng)
+    localMapInstance.panTo(newCenter) // 부드럽게 이동
+    
+    console.log('[NaverMap] 지도 중심 이동:', center)
+  }, [center, localMapInstance])
+
   // 컨테이너 크기 변경 감지 및 지도 리사이즈
   useEffect(() => {
     if (!localMapInstance || !mapRef.current) return
