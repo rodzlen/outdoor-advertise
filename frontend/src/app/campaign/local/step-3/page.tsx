@@ -9,6 +9,8 @@ import { WizardHeader } from '@/app/campaign/local/_source/components/WizardHead
 import { WizardNavigation } from '@/app/campaign/local/_source/components/WizardNavigation'
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal'
+import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
+import { useRouter } from 'next/navigation'
 
 // Zod 스키마 정의
 const aiPromptSchema = z.object({
@@ -26,10 +28,27 @@ const aiPromptSchema = z.object({
 type FormData = z.infer<typeof aiPromptSchema>
 
 export default function LocalCampaignStep3Page() {
+  const router = useRouter()
   const { step1, step2, step3, updateStep3, setCurrentStep, setStepCompleted } = useLocalCampaignStore()
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+
+  // AI 캠페인 생성 뮤테이션
+  const createCampaignMutation = useV1CampaignsAiCreateCreateMutation({
+    options: {
+      onSuccess: (data) => {
+        console.log('로컬 캠페인 생성 성공:', data)
+        // AI 리포트 페이지로 이동
+        router.push(`/campaign/ai-report?id=${data.campaign_id}`)
+      },
+      onError: (error) => {
+        console.error('로컬 캠페인 생성 실패:', error)
+        // 에러 처리
+        alert('캠페인 생성에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
+  })
 
   const { control, setValue, watch, formState: { errors, isValid } } = useForm<FormData>({
     resolver: zodResolver(aiPromptSchema),
@@ -79,43 +98,40 @@ export default function LocalCampaignStep3Page() {
       return
     }
 
-    // 모든 위자드 데이터를 수집하여 AI 리포트 페이지로 전달
-    console.log('Local Campaign Data:', {
-      step1: step1,
-      step2: step2,
-      step3: { ...step3, aiPrompt: watchedAiPrompt }
-    })
+    // RequestRequestType 형식으로 데이터 구성 (로컬 캠페인)
+    const requestData = {
+      location: {
+        city: step1.locationDetail?.region?.sido || null,
+        district: step1.locationDetail?.region?.sigungu || null,
+        town: step1.locationDetail?.region?.dong || null,
+        n: null
+      },
+      month: 1, // 로컬은 일반적으로 1개월
+      budget: step2.monthlyBudget || 1000000,
+      purpose: watchedAiPrompt,
+      advertiser_type: 'local' as const // Local이므로 'local'
+    }
 
-    // AI 리포트 페이지로 이동
-    window.location.href = '/campaign/ai-report'
+    console.log('로컬 캠페인 API 요청 데이터:', requestData)
+
+    // AI 캠페인 생성 API 호출
+    createCampaignMutation.mutate({ data: requestData })
   }
 
   // 로그인 성공 시 호출되는 함수
   const handleLoginSuccess = () => {
     setIsAuthenticated(true)
     setIsLoginModalOpen(false)
-
-    // 상태 업데이트 후 직접 AI 리포트 페이지로 이동
-    console.log('Local Campaign Data:', {
-      step1: step1,
-      step2: step2,
-      step3: { ...step3, aiPrompt: watchedAiPrompt }
-    })
-    window.location.href = '/campaign/ai-report'
+    // 로그인 후 handleSubmit 호출
+    handleSubmit()
   }
 
   // 회원가입 성공 시 호출되는 함수
   const handleSignupSuccess = () => {
     setIsAuthenticated(true)
     setIsSignupModalOpen(false)
-
-    // 상태 업데이트 후 직접 AI 리포트 페이지로 이동
-    console.log('Local Campaign Data:', {
-      step1: step1,
-      step2: step2,
-      step3: { ...step3, aiPrompt: watchedAiPrompt }
-    })
-    window.location.href = '/campaign/ai-report'
+    // 회원가입 후 handleSubmit 호출
+    handleSubmit()
   }
 
   // 로그인 모달에서 회원가입으로 전환
@@ -187,7 +203,10 @@ export default function LocalCampaignStep3Page() {
       </main>
 
       {/* Navigation */}
-      <WizardNavigation onSubmit={handleSubmit} />
+      <WizardNavigation 
+        onSubmit={handleSubmit} 
+        isSubmitting={createCampaignMutation.isPending}
+      />
 
       {/* Login Modal */}
       <LoginModal
