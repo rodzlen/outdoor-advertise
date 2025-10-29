@@ -162,8 +162,8 @@ export function useMediaData(
         address: detailData.location?.city
           ? `${detailData.location.city} ${detailData.location.district || ''} ${detailData.location.town || ''}`.trim()
           : elevatorDetail.address || '',
-        lat: elevatorDetail.lat || 0,
-        lng: elevatorDetail.lon || 0,
+        lat: detailData.lat ? Number(detailData.lat) || 0 : 0,
+        lng: detailData.lon ? Number(detailData.lon) || 0 : 0,
         city: detailData.location?.city || undefined,
         district: detailData.location?.district || undefined,
         dong: detailData.location?.town || undefined,
@@ -222,8 +222,8 @@ export function useMediaData(
           (busDetail.bus_stop_location 
             ? `${busDetail.bus_stop_location.city || ''} ${busDetail.bus_stop_location.district || ''} ${busDetail.bus_stop_location.town || ''}`.trim()
             : ''),
-        lat: busDetail.lat || 0,
-        lng: busDetail.lon || 0,
+        lat: typeof busDetail.lat === 'number' ? busDetail.lat : Number(busDetail.lat) || 0,
+        lng: typeof busDetail.lon === 'number' ? busDetail.lon : Number(busDetail.lon) || 0,
         city: busDetail.bus_stop_location?.city || undefined,
         district: busDetail.bus_stop_location?.district || undefined,
         dong: busDetail.bus_stop_location?.town || undefined,
