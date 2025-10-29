@@ -148,7 +148,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   ) => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
-    if (mediaType === 'busStop') params.set('productType', productType) // 버스 탭이면 productType 유지
+    // 버스나 엘리베이터 탭이면 productType 유지
+    if (mediaType === 'busStop' || mediaType === 'apartment') {
+      params.set('productType', productType)
+    }
 
     if (type === 'all') {
       // 대한민국 전 지역 선택 - 모든 필터 초기화
