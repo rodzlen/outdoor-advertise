@@ -1,7 +1,12 @@
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 
-from apps.ai.dto import CampaignRequestDTO, CampaignResponseDTO, MediaRecommendationDTO
+from apps.ai.dto import (
+    CampaignRequestDTO,
+    CampaignResponseDTO,
+    MediaOptionDTO,
+    MediaRecommendationDTO,
+)
 from apps.ai.nodes import (
     PlannerNode,
     RecommenderNode,
@@ -107,8 +112,9 @@ def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
             "n": request.location.n,
         },
         "recommendations": [],
-        "total_estimated_price": None,
-        "ai_generated_report": "",
+        "total_estimated_price": 0,
+        "campaign_name": "",
+        "ai_report": "",
         "next": "planner",
     }
 
@@ -117,10 +123,12 @@ def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
         final_state = campaign_graph.invoke(initial_state)
     except GraphRecursionError:
         # 매체를 찾지 못해 재시도 한계에 도달한 경우
+        location = request.location
+        default_name = f"{location.district or location.city or ''} 광고 캠페인"
         return CampaignResponseDTO(
-            recommendations=[],
-            total_estimated_price=None,
-            ai_generated_report="설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요.",
+            campaign_name=default_name,
+            ai_report="설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요.",
+            media=[],
         )
 
     # 3. State → Response DTO로 변환
@@ -139,25 +147,27 @@ def _get_campaign_result(final_state: CampaignRecommendAgentState) -> CampaignRe
     Example:
         >>> final_state = campaign_graph.invoke(initial_state)
         >>> result_dto = get_campaign_result(final_state)
-        >>> result_dto.ai_generated_report
-        >>> result_dto.recommendations[0].media_id
+        >>> result_dto.ai_report
+        >>> result_dto.media[0].media_id
     """
     recommendations = final_state.get("recommendations", [])
 
     # MediaRecommendation(TypedDict) → MediaRecommendationDTO(Pydantic)로 변환
-    recommendation_dtos = [
+    media_dtos = [
         MediaRecommendationDTO(
             media_id=rec["media_id"],
-            media_category=rec["media_category"],
-            option_id=rec["option_id"],
+            category=rec["category"],
+            option=MediaOptionDTO(option_id=rec["option"]["option_id"]),
+            period_type=rec["period_type"],
+            period_value=rec["period_value"],
         )
         for rec in recommendations
     ]
 
     return CampaignResponseDTO(
-        recommendations=recommendation_dtos,
-        total_estimated_price=final_state.get("total_estimated_price"),
-        ai_generated_report=final_state.get("ai_generated_report", ""),
+        campaign_name=final_state.get("campaign_name", ""),
+        ai_report=final_state.get("ai_report", ""),
+        media=media_dtos,
     )
 
 

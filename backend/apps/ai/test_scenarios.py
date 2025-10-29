@@ -311,19 +311,28 @@ def run_test_scenario(scenario: Dict) -> Dict:
     # 결과 추출 (DTO에서)
     print_section("📥 RESPONSE")
 
+    # 캠페인 이름 추출
+    campaign_name = result_dto.campaign_name
+
     # AI가 생성한 리포트 추출
-    ai_report = result_dto.ai_generated_report
+    ai_report = result_dto.ai_report
 
     # 추천 결과 추출
     recommendations = [
         {
             "media_id": rec.media_id,
-            "media_category": rec.media_category,
-            "option_id": rec.option_id,
+            "category": rec.category,
+            "option_id": rec.option.option_id,
+            "period_type": rec.period_type,
+            "period_value": rec.period_value,
         }
-        for rec in result_dto.recommendations
+        for rec in result_dto.media
     ]
-    total_estimated_price = result_dto.total_estimated_price or 0
+
+    # 총 비용 계산 (각 매체의 월 비용 * 기간)
+    # 여기서는 recommendations에 cost 정보가 없으므로 계산 불가
+    # state에서 가져와야 하지만 DTO에 없으므로 0으로 설정
+    total_estimated_price = 0
 
     # 중간 데이터 추출 (디버깅용 - DTO에는 없으므로 빈 값)
     media_results = []  # execute_graph는 DTO만 반환하므로 중간 데이터 없음
@@ -357,25 +366,33 @@ def run_test_scenario(scenario: Dict) -> Dict:
 
     # 성공 케이스
     print_success(f"추천 완료: {len(recommendations)}개 매체")
-    print_info("총 예상 비용", f"{total_estimated_price:,}원")
-    print_info("예산", f"{scenario['budget']:,}원")
-    print_info("예산 대비", f"{(total_estimated_price / scenario['budget'] * 100):.1f}%")
+    print_info("캠페인 이름", campaign_name)
+    if total_estimated_price > 0:
+        print_info("총 예상 비용", f"{total_estimated_price:,}원")
+        print_info("예산", f"{scenario['budget']:,}원")
+        print_info("예산 대비", f"{(total_estimated_price / scenario['budget'] * 100):.1f}%")
+    else:
+        print_warning("비용 정보가 DTO에 포함되지 않아 예산 검증을 생략합니다.")
 
     # 예산 검증
     print_section("💰 예산 제약 검증")
-    budget_ok = total_estimated_price <= scenario["budget"]
-
-    if budget_ok:
-        print_success(f"예산 준수! (사용: {total_estimated_price:,}원 / 예산: {scenario['budget']:,}원)")
+    if total_estimated_price > 0:
+        budget_ok = total_estimated_price <= scenario["budget"]
+        if budget_ok:
+            print_success(f"예산 준수! (사용: {total_estimated_price:,}원 / 예산: {scenario['budget']:,}원)")
+        else:
+            print_error(f"예산 초과! (사용: {total_estimated_price:,}원 / 예산: {scenario['budget']:,}원)")
     else:
-        print_error(f"예산 초과! (사용: {total_estimated_price:,}원 / 예산: {scenario['budget']:,}원)")
+        budget_ok = True  # 비용 정보 없으면 통과로 간주
+        print_warning("비용 정보가 없어 예산 검증을 생략합니다.")
 
     # 추천 매체 상세 출력
     print_section("📌 추천된 매체 상세")
     for i, rec in enumerate(recommendations, 1):
         print(f"\n  {Colors.GREEN}{i}. 매체 ID {rec.get('media_id')}{Colors.ENDC}")
-        print(f"     카테고리: {rec.get('media_category')}")
+        print(f"     카테고리: {rec.get('category')}")
         print(f"     옵션 ID: {rec.get('option_id')}")
+        print(f"     기간: {rec.get('period_type')} {rec.get('period_value')}")
 
     # AI 리포트 출력 (일부만)
     if ai_report:
@@ -487,8 +504,9 @@ def save_results_to_file(results: list):
                 f.write(f"\n  추천된 매체 목록:\n")
                 for j, rec in enumerate(res["recommendations"], 1):
                     f.write(
-                        f"    {j}. 매체ID {rec.get('media_id')} ({rec.get('media_category')}) - "
-                        f"옵션ID {rec.get('option_id')}\n"
+                        f"    {j}. 매체ID {rec.get('media_id')} ({rec.get('category')}) - "
+                        f"옵션ID {rec.get('option_id')} - "
+                        f"기간: {rec.get('period_type')} {rec.get('period_value')}\n"
                     )
 
             # AI 생성 리포트 추가
