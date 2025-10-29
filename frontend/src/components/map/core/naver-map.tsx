@@ -206,7 +206,7 @@ export function NaverMap({
             width: 280px;
             cursor: pointer;
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-          " onclick="window.location.href='/media-detail/${markerData.id}${markerData.category ? `?type=${markerData.category}` : ''}'">
+          " onclick="window.open('/media-detail/${markerData.id}${markerData.category ? `?type=${markerData.category}` : ''}', '_blank')">
             ${
               markerData.imageUrl
                 ? `

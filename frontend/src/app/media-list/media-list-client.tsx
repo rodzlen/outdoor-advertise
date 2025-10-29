@@ -90,13 +90,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const [showMap, setShowMap] = useState(false)
 
   const handleMediaSelect = (mediaId: number) => {
-    // productType 파라미터를 포함한 URL 생성
-    const params = new URLSearchParams()
-    params.set('type', mediaType)
-    if (mediaType === 'busStop' || mediaType === 'apartment') {
-      params.set('productType', productType)
-    }
-    window.open(`/media-detail/${mediaId}?${params.toString()}`, '_blank')
+    // 마커 클릭 시에는 아무것도 하지 않음 (정보창만 표시)
+    // 정보창 클릭 시에만 새 탭에서 상세 페이지가 열리도록 naver-map.tsx에서 처리됨
+    console.log('마커 클릭됨:', mediaId)
   }
 
   const handleSearch = () => {
