@@ -59,6 +59,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       ...(selectedCity && selectedCity !== 'all' && { city: selectedCity }),
       ...(selectedDistrict && { district: selectedDistrict }),
       ...(selectedDong && { town: selectedDong }), // dong → town으로 매핑
+      // 검색어 파라미터 추가
+      ...(searchQuery && { name: searchQuery }),
     },
     productType: mediaType === 'busStop' || mediaType === 'apartment' ? productType : undefined, // 버스/엘리베이터 탭일 때만 productType 전달
   })
@@ -100,7 +102,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const handleSearch = () => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
-    if (mediaType === 'busStop') params.set('productType', productType) // 버스 탭이면 productType 유지
+    // 버스나 엘리베이터 탭이면 productType 유지
+    if (mediaType === 'busStop' || mediaType === 'apartment') {
+      params.set('productType', productType)
+    }
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
     if (selectedDong) params.set('dong', selectedDong)
