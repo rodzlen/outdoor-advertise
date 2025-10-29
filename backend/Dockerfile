@@ -50,8 +50,23 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH="/app"
 
-# Django settings module (can be overridden)
-ENV DJANGO_SETTINGS_MODULE="config.settings.dev"
+# Django 빌드타임 인자 설정
+ARG DJANGO_SECRET_KEY
+ARG DJANGO_SETTINGS_MODULE
+ARG DB_NAME
+ARG DB_USER
+ARG DB_PASSWORD
+ARG DB_HOST
+ARG DB_PORT
+
+# 인자를 환경변수로 등록
+ENV DJANGO_SECRET_KEY=$DJANGO_SECRET_KEY \
+    DJANGO_SETTINGS_MODULE=$DJANGO_SETTINGS_MODULE \
+    DB_NAME=$DB_NAME \
+    DB_USER=$DB_USER \
+    DB_PASSWORD=$DB_PASSWORD \
+    DB_HOST=$DB_HOST \
+    DB_PORT=$DB_PORT
 
 # Copy application code
 COPY --chown=django:django . .
@@ -60,9 +75,14 @@ COPY --chown=django:django . .
 RUN mkdir -p /app/static /app/media && \
     chown -R django:django /app/static /app/media
 
-USER django
+# Create directories for static and media files
+USER root
+RUN mkdir -p /app/static /app/media /app/staticfiles && \
+    chown -R django:django /app/static /app/media /app/staticfiles && \
+    chmod -R 777 /app/static /app/media /app/staticfiles
 
-# Collect static files (ignore errors if settings not configured yet)
+USER django
+# Collect static files
 RUN uv run python manage.py collectstatic --noinput || true
 
 # Verify gunicorn installation

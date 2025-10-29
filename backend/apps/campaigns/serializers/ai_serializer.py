@@ -4,11 +4,13 @@ from rest_framework import serializers
 from apps.campaigns.models import CampaignMedia
 from apps.medias.models import Location
 
+
 class LocationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Location
         fields = ["city", "district", "town", "n"]
+
 
 class RequestSerializer(serializers.Serializer):
     """
@@ -34,6 +36,7 @@ class AICreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = CampaignMedia
         fields = "__all__"
+
 
 class CampaignIdResponseSerializer(serializers.Serializer):
     campaign_id = serializers.IntegerField(help_text="생성된 캠페인의 ID")

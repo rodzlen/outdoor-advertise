@@ -31,6 +31,8 @@ class BusAdListView(generics.ListAPIView):
 
         # 💡 필터링 조건 딕셔너리 생성
         filter_kwargs = {}
+        if name := query_params.get("name"):
+            filter_kwargs["name__icontains"] = name
         if city := query_params.get("city"):
             filter_kwargs["busad__ad_items__bus_stop__location__city__iexact"] = city
         if district := query_params.get("district"):
@@ -90,6 +92,8 @@ class BusPGKListView(generics.ListAPIView):
 
         # 💡 필터링 조건 딕셔너리 생성
         filter_kwargs = {}
+        if name := query_params.get("name"):
+            filter_kwargs["name__icontains"] = name
         if city := query_params.get("city"):
             filter_kwargs["busad__ad_items__bus_stop__location__city__iexact"] = city
         if district := query_params.get("district"):

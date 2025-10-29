@@ -44,6 +44,14 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       target: ${ENV:-dev}
+      args:
+        DJANGO_SECRET_KEY: $(DJANGO_SECRET_KEY)
+        DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE}
+        DB_NAME: ${DB_NAME}
+        DB_USER: ${DB_USER}
+        DB_PASSWORD: ${DB_PASSWORD}
+        DB_HOST: ${DB_HOST}
+        DB_PORT: ${DB_PORT}
     container_name: helloooh-backend
     env_file:
       - .env

@@ -1,3 +1,6 @@
+from debug_toolbar.toolbar import debug_toolbar_urls
+from django.conf import settings
+from django.conf.urls.static import static
 from django.urls import include, path
 
 from apps.common.health_check_view import healthcheck
@@ -9,3 +12,5 @@ urlpatterns = [
     # docker 헬스체크
     path("api/healthcheck/", healthcheck, name="healthcheck"),
 ]
+if settings.DEBUG:
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

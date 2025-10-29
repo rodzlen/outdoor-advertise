@@ -23,4 +23,11 @@ AD_FILTERS = [
         description="읍/면/동 필터링 (예: 역삼동)",
         required=False,
     ),
+    OpenApiParameter(
+        name="name",
+        type=OpenApiTypes.STR,
+        location=OpenApiParameter.QUERY,
+        description="광고 이름",
+        required=False,
+    ),
 ]

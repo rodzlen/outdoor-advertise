@@ -85,8 +85,8 @@ def migrate_billboard():
                 period_type = row.get("PeriodType", "월")
 
                 # 좌표 처리
-                lat = row.get("x-coordinate").split(",")[0]
-                lon = row.get("y-coordinate").split(",")[0]
+                lat = row.get("y-coordinate").split(",")[0]
+                lon = row.get("x-coordinate").split(",")[0]
 
                 # BillboardAD 생성
                 media = BillboardAD.objects.create(
