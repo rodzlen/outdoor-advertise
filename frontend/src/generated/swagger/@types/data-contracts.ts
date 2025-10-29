@@ -1081,3 +1081,7 @@ export interface RequestRequestType {
 /**
  * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
  */
+
+/**
+ * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
+ */
