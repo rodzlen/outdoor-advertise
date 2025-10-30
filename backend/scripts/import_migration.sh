@@ -49,6 +49,7 @@ run_script() {
 # ----------------------------------------------------------
 
 # 예시: Location 데이터 임포트
+run_script "./import/create_user.py"
 run_script "./import/import_location.py"
 run_script "./import/import_bus_stop.py"
 run_script "./import/import_bus_shelter.py"
