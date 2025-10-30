@@ -56,7 +56,7 @@ class CampaignMedia(TimeStampedModel):
 
     PERIOD_CHOICES = [("개월", "개월"), ("주", "주")]
     campaign_item_id = models.AutoField(primary_key=True)
-    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="campaign")
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="medias")
     media = models.ForeignKey(Media, on_delete=models.CASCADE, related_name="items")
     price = models.IntegerField(help_text="등록 시점 단가")
     period_value = models.IntegerField(help_text="희망 기간")
@@ -72,8 +72,8 @@ class CampaignOption(TimeStampedModel):
     """
 
     campaign_option_id = models.AutoField(primary_key=True)
-    campaign_media = models.ForeignKey(CampaignMedia, on_delete=models.CASCADE, related_name="medias")
-    option = models.ForeignKey(Option, on_delete=models.CASCADE, related_name="options")
+    campaign_media = models.ForeignKey(CampaignMedia, on_delete=models.CASCADE, related_name="campaign_medias")
+    option = models.ForeignKey(Option, on_delete=models.CASCADE, related_name="campaign_options")
 
     class Meta:
         db_table = "campaign_option"
