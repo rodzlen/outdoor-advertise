@@ -4,9 +4,10 @@ from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 
 from apps.ai.state.state import MediaOption
-from apps.campaigns.models import Campaign
-from apps.campaigns.serializers.campaign_serializer import CampaignListSerializer
-from apps.medias.models import Option
+from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
+from apps.campaigns.serializers.campaign_serializer import CampaignListSerializer, CampaignMediaDetailSerializer, \
+    CampaignDetailSerializer
+from apps.medias.models import Option, BusStopItem, BusAd
 
 
 @extend_schema(
@@ -32,4 +33,50 @@ class CampaignListView(generics.ListAPIView):
             )
             .annotate(total_price=Sum("campaign__price"))
         )
+        return queryset
+
+@extend_schema(
+    tags=["[Campaigns] Detail"],
+    summary="캠페인 상세",
+    description="유저의 캠페인 상세 (매체 리스트) 조회",
+    responses=CampaignDetailSerializer,
+)
+class CampaignDetailView(generics.RetrieveAPIView):
+    serializer_class = CampaignDetailSerializer
+    lookup_field = "campaign_id"
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+
+        # --- 옵션 Prefetch ---
+        option_prefetch = Prefetch(
+            "medias",
+            queryset=CampaignOption.objects.select_related("option"),
+            to_attr="_prefetched_options_list",
+        )
+
+        bus_stop_prefetch = Prefetch(
+            "media__busad__ad_items",  # CampaignMedia -> media -> busad -> ad_items
+            queryset=BusStopItem.objects.select_related("bus_stop"),
+            to_attr="_prefetched_bus_stop_items"
+        )
+
+        campaign_media_queryset = (
+            CampaignMedia.objects
+            .select_related("media", "media__busad")
+            .prefetch_related(
+                option_prefetch,
+                bus_stop_prefetch
+            )
+        )
+
+        # --- 최종 Campaign 쿼리 ---
+        queryset = (
+            Campaign.objects.filter(user_id=user.id)
+            .prefetch_related(
+                Prefetch("campaign", queryset=campaign_media_queryset)
+            )
+        )
+
         return queryset
