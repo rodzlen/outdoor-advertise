@@ -8,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.ai.dto import CampaignRequestDTO, LocationDTO, CampaignResponseDTO
+from apps.ai.dto import CampaignRequestDTO, CampaignResponseDTO, LocationDTO
 from apps.ai.graph import execute_graph
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
 from apps.campaigns.serializers.ai_serializer import (
@@ -61,8 +61,8 @@ class CreateAICampaignView(APIView):
             for media in ai_result.media:
                 option_data = media.option
                 if isinstance(option_data, dict):
-                    option_ids.append(option_data.get('option_id'))
-                elif hasattr(option_data, 'option_id'):
+                    option_ids.append(option_data.get("option_id"))
+                elif hasattr(option_data, "option_id"):
                     option_ids.append(option_data.option_id)
                 else:
                     logger.warning(f"Media option data structure is invalid: {option_data}")
@@ -70,12 +70,11 @@ class CreateAICampaignView(APIView):
             option_ids = [id for id in option_ids if id is not None]
 
             option_price_cache: Dict[int, int] = {
-                opt['option_id']: opt['price']
-                for opt in Option.objects.filter(option_id__in=option_ids).values('option_id', 'price')
+                opt["option_id"]: opt["price"]
+                for opt in Option.objects.filter(option_id__in=option_ids).values("option_id", "price")
             }
 
             campaign_media_to_create: List[CampaignMedia] = []
-
 
             option_mapping: List[Tuple[int, int]] = []
 
@@ -84,8 +83,8 @@ class CreateAICampaignView(APIView):
 
                 option_data = media_dto.option
                 if isinstance(option_data, dict):
-                    option_id = option_data.get('option_id')
-                elif hasattr(option_data, 'option_id'):
+                    option_id = option_data.get("option_id")
+                elif hasattr(option_data, "option_id"):
                     option_id = option_data.option_id
                 else:
                     continue
@@ -114,11 +113,7 @@ class CreateAICampaignView(APIView):
 
             with transaction.atomic():
                 new_campaign = Campaign.objects.create(
-                    user=user,
-                    title=ai_result.campaign_name,
-                    status="계획중",
-                    type="ai",
-                    ai_report=ai_result.ai_report
+                    user=user, title=ai_result.campaign_name, status="계획중", type="ai", ai_report=ai_result.ai_report
                 )
 
                 for media_obj in campaign_media_to_create:
