@@ -155,35 +155,7 @@ export function NaverMap({
         // 기본 마커 사용 (icon 없음)
       })
 
-      // 제목 라벨을 별도 InfoWindow로 추가
-      if (markerData.title) {
-        const labelInfoWindow = new naver.maps.InfoWindow({
-          content: `
-            <div style="
-              background: white;
-              border: 1px solid #6040B0;
-              border-radius: 16px;
-              padding: 6px 12px;
-              font-size: 13px;
-              font-weight: 600;
-              color: #6040B0;
-              white-space: nowrap;
-              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-              font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-              margin: 0;
-            ">
-              ${markerData.title}
-            </div>
-          `,
-          borderWidth: 0,
-          disableAnchor: true,
-          backgroundColor: 'transparent',
-          pixelOffset: new naver.maps.Point(0, -40), // 마커 위쪽에 표시
-        })
-
-        // 라벨을 마커 위에 항상 표시
-        labelInfoWindow.open(localMapInstance, marker)
-      }
+      // 라벨 제거 - 클릭 시 팝업만 사용
 
       // 커스텀 오버레이로 정보창 구현
       if (markerData.imageUrl || markerData.title) {
