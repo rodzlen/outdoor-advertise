@@ -210,7 +210,7 @@ class CampaignMediaDeleteAPIView(generics.DestroyAPIView):
                 .get(pk=campaign_item_id)
             )
         except CampaignMedia.DoesNotExist:
-            return NotFound()
+            raise NotFound()
         logger.info("Campaign - Media object deleted")
         return obj
 
@@ -272,12 +272,11 @@ class CampaignCreateAPIView(generics.CreateAPIView):
     tags=["[Campaigns] Create CampaignMedia"],
     summary="캠페인 매체 생성.",
     description=("캠페인에 매체와 옵션을 추가합니다."),
-    request=CampaignCreateSerializer,
+    request=CampaignMediaAddSerializer,
 )
 class CampaignMediaCreateView(generics.CreateAPIView):
     """
     특정 Campaign에 새로운 CampaignMedia 항목과 옵션을 추가합니다.
-    URL: /campaigns/{campaign_id}/media/
     """
 
     permission_classes = [IsAuthenticated]

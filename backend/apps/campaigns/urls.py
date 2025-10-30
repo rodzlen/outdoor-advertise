@@ -30,7 +30,7 @@ urlpatterns = [
         name="campaign-media-options",
     ),
     path("create/", CampaignCreateAPIView.as_view(), name="campaign-create"),
-    path("campaigns/<int:campaign_id>/media/", CampaignMediaCreateView.as_view(), name="campaign-media"),
+    path("<int:campaign_id>/media/", CampaignMediaCreateView.as_view(), name="campaign-media"),
     # AI 캠페인 생성
     path("ai-create/", CreateAICampaignView.as_view(), name="campaign-ai-create"),
 ]

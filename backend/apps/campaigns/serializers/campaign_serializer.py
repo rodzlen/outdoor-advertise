@@ -33,7 +33,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     """
 
     media_id = serializers.IntegerField(source="media.media_id", read_only=True)
-    media_category = serializers.CharField(source="media.category", read_only=True)
+    media_category = serializers.CharField(source="media.media_category", read_only=True)
     media_name = serializers.CharField(source="media.name", read_only=True)
     is_package = serializers.BooleanField(source="media.is_package", read_only=True)
     image = serializers.SerializerMethodField()
@@ -192,6 +192,12 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         # Context에서 URL 파라미터와 사용자 정보를 가져옵니다.
         campaign_id = self.context.get("campaign_id")
         user = self.context.get("user")
+
+        # 0. campaign_media 중복 검사
+        try:
+            if CampaignMedia.objects.filter(campaign_id=campaign_id, user_id=user, media_id=data["media_id"]).exists():
+        except:
+            raise serializers.ValidationError("media already exists in campaign", code="already_exists")
 
         # 1. Campaign 유효성 검사 (사용자 소유권 포함)
         try:
