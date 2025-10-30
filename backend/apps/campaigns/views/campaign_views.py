@@ -11,10 +11,11 @@ from rest_framework.views import APIView
 
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
 from apps.campaigns.serializers.campaign_serializer import (
+    CampaignCreateSerializer,
     CampaignDetailSerializer,
     CampaignListSerializer,
     CampaignMediaOptionSerializer,
-    CampaignMediaUpdateSerializer, CampaignCreateSerializer,
+    CampaignMediaUpdateSerializer,
 )
 from apps.medias.models import BusStopItem, Option
 
@@ -246,11 +247,12 @@ class CampaignMediaOptionListAPIView(generics.ListAPIView):
             raise NotFound()
         return qs
 
+
 @extend_schema(
     tags=["[Campaigns] Create"],
     summary="새로운 캠페인 생성.",
     description=("로그인 된 사용자의 새로운 캠페인을 생성합니다."),
-    request=CampaignCreateSerializer
+    request=CampaignCreateSerializer,
 )
 class CampaignCreateAPIView(generics.CreateAPIView):
     permission_classes = [IsAuthenticated]

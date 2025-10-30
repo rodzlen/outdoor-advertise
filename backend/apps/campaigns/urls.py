@@ -2,12 +2,13 @@ from django.urls import path
 
 from apps.campaigns.views.ai_views import CreateAICampaignView
 from apps.campaigns.views.campaign_views import (
+    CampaignCreateAPIView,
     CampaignDeleteAPIView,
     CampaignDetailView,
     CampaignListView,
     CampaignMediaDeleteAPIView,
     CampaignMediaOptionListAPIView,
-    CampaignMediaUpdateAPIView, CampaignCreateAPIView,
+    CampaignMediaUpdateAPIView,
 )
 
 app_name = "campaigns"
