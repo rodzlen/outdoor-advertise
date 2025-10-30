@@ -157,7 +157,10 @@ def _get_campaign_result(final_state: CampaignRecommendAgentState) -> CampaignRe
         MediaRecommendationDTO(
             media_id=rec["media_id"],
             category=rec["category"],
-            option=MediaOptionDTO(option_id=rec["option"]["option_id"]),
+            option=MediaOptionDTO(
+                option_id=rec["option"]["option_id"],
+                price=rec["option"]["price"]
+            ),
             period_type=rec["period_type"],
             period_value=rec["period_value"],
         )

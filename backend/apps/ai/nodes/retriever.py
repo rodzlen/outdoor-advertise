@@ -40,23 +40,38 @@ class RetrieverNode(BaseNode):
             included_categories=included_cats,
             excluded_categories=excluded_cats,
         )
-        self.logger.info(f"📦 패키지 검색: {len(package_results)}개 ({', '.join(package_details)})")
+        self.logger.info(f"📦 패키지 조회: {len(package_results)}개 ({', '.join(package_details)})")
 
-        # 개별 검색 (limit=50)
+        # 패키지 중복 필터링 (가격 낮은 순, 하나라도 겹치면 제외)
+        self.logger.info("🔍 패키지 중복 필터링 시작...")
+        filtered_packages, excluded_bus_stops, excluded_elevator_ids = self._filter_duplicate_packages(
+            package_results
+        )
+        self.logger.info(
+            f"✅ 패키지 필터링 완료: {len(filtered_packages)}개 "
+            f"(제외: {len(package_results) - len(filtered_packages)}개)"
+        )
+        self.logger.info(f"🚫 제외된 버스 정류장: {len(excluded_bus_stops)}개")
+        self.logger.info(f"🚫 제외된 엘리베이터 광고: {len(excluded_elevator_ids)}개")
+
+        # 개별 검색 (패키지에 포함된 것 제외)
+        self.logger.info("🔍 개별 상품 조회 (패키지 포함 매체 제외)...")
         individual_results, individual_details = self.query_provider.search_individuals(
             location=current_location,
             monthly_budget=monthly_budget,
             included_categories=included_cats,
             excluded_categories=excluded_cats,
-            limit=50,  # 개별 상품은 최대 50개
+            limit=50,
+            excluded_bus_stop_codes=excluded_bus_stops,
+            excluded_elevator_ad_ids=excluded_elevator_ids,
         )
-        self.logger.info(f"🔍 개별 검색: {len(individual_results)}개 ({', '.join(individual_details)})")
+        self.logger.info(f"✅ 개별 상품 조회 완료: {len(individual_results)}개 ({', '.join(individual_details)})")
 
         # 결과 합치기
-        all_results = package_results + individual_results
+        all_results = filtered_packages + individual_results
         self.logger.info(
             f"✅ 통합 검색 완료: 총 {len(all_results)}개 매체 "
-            f"(패키지 {len(package_results)}개 + 개별 {len(individual_results)}개)"
+            f"(패키지 {len(filtered_packages)}개 + 개별 {len(individual_results)}개)"
         )
 
         # 시도 기록 추가
@@ -76,3 +91,61 @@ class RetrieverNode(BaseNode):
             "media_results": all_results,
             "retrieval_attempts": attempts,
         }
+
+    def _filter_duplicate_packages(self, packages: List[Dict]) -> tuple[List[Dict], set, set]:
+        """패키지 중복 필터링 (가격 낮은 순, 하나라도 겹치면 제외)
+
+        Args:
+            packages: 패키지 리스트 (이미 가격순 정렬됨)
+
+        Returns:
+            (filtered_packages, excluded_bus_stop_codes, excluded_elevator_ad_ids)
+        """
+        seen_bus_stops = set()
+        seen_elevator_ads = set()
+        filtered = []
+
+        for pkg in packages:
+            media_id = pkg["media_id"]
+            category = pkg["media_category"]
+
+            if category == "bus_stop_ad":
+                pkg_stops = set(pkg.get("bus_stop_codes", []))
+
+                # 하나라도 겹치면 제외
+                if pkg_stops.intersection(seen_bus_stops):
+                    self.logger.debug(
+                        f"  제외: media_id={media_id} (버스 정류장 {len(pkg_stops.intersection(seen_bus_stops))}개 중복)"
+                    )
+                    continue
+
+                # 중복 없으면 추가
+                filtered.append(pkg)
+                seen_bus_stops.update(pkg_stops)
+                self.logger.debug(f"  선택: media_id={media_id} (버스 정류장 {len(pkg_stops)}개 추가)")
+
+            elif category == "elevator_pkg":
+                pkg_ads = set(pkg.get("elevator_ad_ids", []))
+
+                # 하나라도 겹치면 제외
+                if pkg_ads.intersection(seen_elevator_ads):
+                    self.logger.debug(
+                        f"  제외: media_id={media_id} (엘리베이터 {len(pkg_ads.intersection(seen_elevator_ads))}개 중복)"
+                    )
+                    continue
+
+                # 중복 없으면 추가
+                filtered.append(pkg)
+                seen_elevator_ads.update(pkg_ads)
+                self.logger.debug(f"  선택: media_id={media_id} (엘리베이터 {len(pkg_ads)}개 추가)")
+
+            else:
+                # 다른 카테고리는 그대로 통과
+                filtered.append(pkg)
+
+        # bus_stop_codes, elevator_ad_ids 제거 (Selector는 이 정보 불필요)
+        for pkg in filtered:
+            pkg.pop("bus_stop_codes", None)
+            pkg.pop("elevator_ad_ids", None)
+
+        return filtered, seen_bus_stops, seen_elevator_ads

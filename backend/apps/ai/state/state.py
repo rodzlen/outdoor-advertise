@@ -25,6 +25,7 @@ class MediaOption(TypedDict):
     """매체 옵션 정보"""
 
     option_id: int  # 옵션 중계 ID
+    price: int  # 옵션 가격 (월 단위)
 
 
 class MediaRecommendation(TypedDict):

@@ -9,13 +9,16 @@ from apps.medias.models import BillboardAD, ElevatorAD, MediaOption, Option
 class IndividualQuery:
     """개별 매체 조회 쿼리 (BusPanel, ElevatorAD, BillboardAD 개별)"""
 
-    def search_bus_panels(self, location: Location, monthly_budget: float, limit: int = 50) -> List[Dict]:
+    def search_bus_panels(
+        self, location: Location, monthly_budget: float, limit: int = 50, excluded_codes: set = None
+    ) -> List[Dict]:
         """BusPanel 개별 검색 (Option → BusPanel)
 
         Args:
             location: 검색 지역
             monthly_budget: 월 예산
             limit: 최대 결과 개수 (기본값: 50)
+            excluded_codes: 제외할 버스 정류장 code (패키지에 포함된 것)
         """
         city = location.get("city")
         district = location.get("district")
@@ -25,6 +28,10 @@ class IndividualQuery:
         queryset = Option.objects.filter(panel__isnull=False).select_related(  # BusPanel이 있는 Option만
             "panel__shelter__bus_stop__location"
         )
+
+        # 패키지에 포함된 정류장 제외
+        if excluded_codes:
+            queryset = queryset.exclude(panel__shelter__bus_stop__code__in=excluded_codes)
 
         # location 필터링
         if town and district and city:
@@ -48,7 +55,9 @@ class IndividualQuery:
 
         return self._convert_bus_panel_to_dict(queryset)
 
-    def search_elevator_individuals(self, location: Location, monthly_budget: float, limit: int = 50) -> List[Dict]:
+    def search_elevator_individuals(
+        self, location: Location, monthly_budget: float, limit: int = 50, excluded_ids: set = None
+    ) -> List[Dict]:
         """ElevatorAD 개별 검색
 
         엘리베이터 실제 가격 = (EV 내부 모니터 개수 + 대기공간 모니터 개수) × 옵션 단가
@@ -58,6 +67,7 @@ class IndividualQuery:
             location: 검색 지역
             monthly_budget: 월 예산
             limit: 최대 결과 개수 (기본값: 50)
+            excluded_ids: 제외할 엘리베이터 광고 ID (패키지에 포함된 것)
         """
         city = location.get("city")
         district = location.get("district")
@@ -71,6 +81,10 @@ class IndividualQuery:
         )
 
         queryset = ElevatorAD.objects.select_related("location").prefetch_related(all_options_prefetch)
+
+        # 패키지에 포함된 엘리베이터 제외
+        if excluded_ids:
+            queryset = queryset.exclude(media_id__in=excluded_ids)
 
         # location 필터링만 DB에서
         if town and district and city:

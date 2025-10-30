@@ -193,6 +193,15 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "경기"},  # 수도권 전체
         "campaign_purpose": "전국 프랜차이즈 치킨 브랜드 홍보 - 전 연령층",
     },
+    # 13-1. 서울 전체 - 대규모 예산 (패키지 중복 테스트)
+    {
+        "name": "서울 전체 - 대규모 예산 (패키지 중복 테스트)",
+        "advertiser_type": "local",
+        "budget": 111231230,  # 약 1억 1천만원
+        "campaign_duration": 1,  # 1개월
+        "campaign_location": {"city": "서울"},
+        "campaign_purpose": "학교 앞 분식집을 광고하고 싶습니다.",
+    },
     # 14. 극소 예산 + 시골 지역
     {
         "name": "엣지 케이스 - 시골 극소 예산",
@@ -323,16 +332,15 @@ def run_test_scenario(scenario: Dict) -> Dict:
             "media_id": rec.media_id,
             "category": rec.category,
             "option_id": rec.option.option_id,
+            "price": rec.option.price,
             "period_type": rec.period_type,
             "period_value": rec.period_value,
         }
         for rec in result_dto.media
     ]
 
-    # 총 비용 계산 (각 매체의 월 비용 * 기간)
-    # 여기서는 recommendations에 cost 정보가 없으므로 계산 불가
-    # state에서 가져와야 하지만 DTO에 없으므로 0으로 설정
-    total_estimated_price = 0
+    # 총 비용 계산 (price * period_value)
+    total_estimated_price = sum(rec["price"] * rec["period_value"] for rec in recommendations)
 
     # 중간 데이터 추출 (디버깅용 - DTO에는 없으므로 빈 값)
     media_results = []  # execute_graph는 DTO만 반환하므로 중간 데이터 없음

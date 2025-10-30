@@ -145,7 +145,10 @@ class SelectorNode(BaseNode):
                     {
                         "media_id": candidate["media_id"],
                         "category": candidate["category"],
-                        "option": {"option_id": candidate["option_id"]},
+                        "option": {
+                            "option_id": candidate["option_id"],
+                            "price": candidate["monthly_cost"],  # 월 단위 가격
+                        },
                         "period_type": "월",  # 기간 단위
                         "period_value": campaign_duration,  # 기간 값 (개월 수)
                         "description": candidate["description"],
