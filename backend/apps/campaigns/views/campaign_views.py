@@ -9,6 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.campaigns.filter import STATUS_FILTER
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
 from apps.campaigns.serializers.campaign_serializer import (
     CampaignCreateSerializer,
@@ -25,8 +26,9 @@ logger = logging.getLogger(__name__)
 @extend_schema(
     tags=["[Campaigns] List"],
     summary="캠페인 리스트",
-    description=("유저의 캠페인 리스트 조회"),
+    description=("유저의 캠페인 리스트 조회" "status "),
     responses=CampaignListSerializer,
+    parameters=STATUS_FILTER
 )
 class CampaignListView(generics.ListAPIView):
     model = Campaign
@@ -35,8 +37,10 @@ class CampaignListView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
+        campaign_status = self.request.GET.get("status", "")
         queryset = (
             Campaign.objects.filter(user_id=user.id)
+            .filter(status=campaign_status)
             .select_related("user")
             .prefetch_related("medias")
             .annotate(total_price=Sum("medias__price"))
