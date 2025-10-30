@@ -43,6 +43,7 @@ class CampaignHistory(TimeStampedModel):
     period_type = models.CharField(max_length=10, default="개월", choices=PERIOD_TYPE_CHOICES)
     modified_by = models.CharField(max_length=10, choices=MODIFIED_BY_CHOICES, help_text="수정자")
     is_viewed = models.BooleanField(default=False, help_text="관리자 확인 유무")
+    total_price = models.IntegerField(help_text="캠페인 가격")
 
     class Meta:
         db_table = "campaign_history"
