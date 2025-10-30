@@ -1,0 +1,265 @@
+from django.db import transaction
+from rest_framework import serializers
+
+from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
+from apps.medias.models import BusStopItem, Media, Option
+
+
+class CampaignListSerializer(serializers.ModelSerializer):
+    total_price = serializers.IntegerField()
+
+    class Meta:
+        model = Campaign
+        fields = ["campaign_id", "title", "status", "total_price"]
+
+
+class OptionDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Option
+        fields = ["price", "transmission_second", "transmission_per_day"]
+
+
+class CampaignOptionSerializer(serializers.ModelSerializer):
+    option = OptionDetailSerializer()
+
+    class Meta:
+        model = CampaignOption
+        fields = ["option"]
+
+
+class CampaignMediaDetailSerializer(serializers.ModelSerializer):
+    """
+    CampaignMedia + Media 상세 정보 (좌표 제외)
+    """
+
+    media_id = serializers.IntegerField(source="media.media_id", read_only=True)
+    media_category = serializers.CharField(source="media.media_category", read_only=True)
+    media_name = serializers.CharField(source="media.name", read_only=True)
+    is_package = serializers.BooleanField(source="media.is_package", read_only=True)
+    image = serializers.SerializerMethodField()
+    transmission_second = serializers.SerializerMethodField()
+    transmission_per_day = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CampaignMedia
+        fields = [
+            "campaign_item_id",
+            "media_id",
+            "media_category",
+            "media_name",
+            "is_package",
+            "image",
+            "price",
+            "transmission_second",
+            "transmission_per_day",
+            "period_type",
+            "period_value",
+        ]
+
+    def get_image(self, obj: CampaignMedia):
+        image_urls = getattr(obj.media, "image_url", [])
+        if image_urls and isinstance(image_urls, list):
+            return image_urls[0]
+        return None
+
+    def get_transmission_second(self, obj: CampaignMedia):
+        options_list = getattr(obj, "_prefetched_options_list", [])
+        if options_list and options_list[0].option:
+            return options_list[0].option.transmission_second
+        return None
+
+    def get_transmission_per_day(self, obj: CampaignMedia):
+        options_list = getattr(obj, "_prefetched_options_list", [])
+        if options_list and options_list[0].option:
+            return options_list[0].option.transmission_per_day
+        return None
+
+
+class CampaignDetailSerializer(serializers.ModelSerializer):
+    """
+    캠페인 상세 + 매체 좌표 (points 필드)
+    """
+
+    medias = CampaignMediaDetailSerializer(many=True, read_only=True)
+    points = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Campaign
+        fields = ["campaign_id", "title", "status", "medias", "points"]
+
+    def get_points(self, obj: Campaign):
+        points_list = []
+        for media_obj in obj.medias.all():
+            media = media_obj.media
+            if media.media_category == "bus" and getattr(media, "busad", None):
+                for item in getattr(media.busad, "_prefetched_bus_stop_items", []):
+                    if item.bus_stop:
+                        points_list.append(
+                            {
+                                "media_id": media.media_id,
+                                "lat": item.bus_stop.lat,
+                                "lon": item.bus_stop.lon,
+                            }
+                        )
+            else:
+                points_list.append(
+                    {
+                        "media_id": media.media_id,
+                        "lat": getattr(media, "lat", None),
+                        "lon": getattr(media, "lon", None),
+                    }
+                )
+        return points_list
+
+
+class CampaignMediaOptionSerializer(serializers.ModelSerializer):
+    """
+    campaign_media의 option 조회 Serializer
+    """
+
+    options = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CampaignMedia
+        fields = ["campaign_item_id", "media_id", "options"]
+
+    def get_options(self, obj: CampaignMedia):
+        # Prefetch된 CampaignOption -> Option 사용
+        options_list = getattr(obj, "_prefetched_options_list", [])
+        return [
+            {
+                "option_id": co.option.option_id,
+                "price": co.option.price,
+                "transmission_second": co.option.transmission_second,
+                "transmission_per_day": co.option.transmission_per_day,
+            }
+            for co in options_list
+            if co.option
+        ]
+
+
+class CampaignMediaUpdateFormSerializer(serializers.Serializer):
+    """
+    campaign media 수정 Serializer
+    """
+
+    campaign_item_id = serializers.IntegerField()
+    period_value = serializers.IntegerField(min_value=1, required=False)
+    option_ids = serializers.ListField(child=serializers.IntegerField(), required=False)
+
+
+class CampaignMediaUpdateSerializer(serializers.Serializer):
+    campaign_items = CampaignMediaUpdateFormSerializer(many=True)
+
+
+class CampaignCreateSerializer(serializers.ModelSerializer):
+    """
+    새로운 캠페인 생성 Serializer
+    """
+
+    campaign_id = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Campaign
+        fields = ["campaign_id", "title"]
+
+
+class CampaignMediaAddSerializer(serializers.ModelSerializer):
+    """
+    기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
+    가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
+    """
+
+    # 입력 필드: media는 PK를 받음 (write_only)
+    media_id = serializers.IntegerField(write_only=True, help_text="추가할 Media 모델의 ID")
+
+    # 💡 options는 option_id 리스트를 받습니다. (write_only)
+    options = serializers.ListField(
+        child=serializers.IntegerField(), write_only=True, min_length=1, help_text="선택된 Option 모델의 ID 리스트"
+    )
+
+    # 출력 필드 (read_only)
+    campaign_item_id = serializers.IntegerField(source="pk", read_only=True)
+    campaign = serializers.PrimaryKeyRelatedField(read_only=True)  # 출력 시 campaign_id 표시용
+
+    class Meta:
+        model = CampaignMedia
+        # campaign, price는 입력 필드가 아니며, media는 media_id로 대체됩니다.
+        fields = ["campaign_item_id", "campaign", "media_id", "price", "period_value", "period_type", "options"]
+        read_only_fields = ["price", "campaign"]
+
+    def validate(self, data):
+        # Context에서 URL 파라미터와 사용자 정보를 가져옵니다.
+        campaign_id = self.context.get("campaign_id")
+        user = self.context.get("user")
+
+        # 0. campaign_media 중복 검사
+        if CampaignMedia.objects.filter(campaign=campaign_id, media_id=data["media_id"]).exists():
+            raise serializers.ValidationError(
+                {"media_id": "This media is already added to this campaign."}, code="already_exists"
+            )
+
+        # 1. Campaign 유효성 검사 (사용자 소유권 포함)
+        try:
+            campaign = Campaign.objects.get(pk=campaign_id, user=user)
+        except Campaign.DoesNotExist:
+            raise serializers.ValidationError(
+                {"campaign_id": f"Campaign ID {campaign_id} not found or unauthorized."}, code="unauthorized"
+            )
+
+        # 2. Media 유효성 검사
+        media_id = data.get("media_id")
+        try:
+            media = Media.objects.get(pk=media_id)
+        except Media.DoesNotExist:
+            raise serializers.ValidationError({"media_id": f"Media ID {media_id} not found."}, code="not_found")
+
+        # 3. Options 유효성 검사 및 가격 계산
+        option_ids = data.get("options")
+
+        # 옵션 목록을 가져옵니다.
+        selected_options = Option.objects.filter(pk__in=option_ids)
+        if selected_options.count() != len(option_ids):
+            # 사용자가 전달한 ID 중 유효하지 않은 ID가 섞여있습니다.
+            raise serializers.ValidationError(
+                {"options": "One or more option IDs provided are invalid."}, code="invalid_options"
+            )
+
+        # 💡 가격 계산: SUM(option.price) * period_value
+        total_option_price = sum(option.price for option in selected_options)
+        period_value = data.get("period_value")
+
+        calculated_price = total_option_price * period_value
+
+        # 생성에 필요한 객체와 계산된 값을 validated_data에 추가합니다.
+        data["campaign_instance"] = campaign
+        data["media_instance"] = media
+        data["calculated_price"] = calculated_price
+        data["selected_options"] = selected_options
+
+        return data
+
+    @transaction.atomic
+    def create(self, validated_data):
+        # 1. 생성에 필요한 인스턴스와 계산된 값들을 추출
+        campaign = validated_data.pop("campaign_instance")
+        media = validated_data.pop("media_instance")
+        price = validated_data.pop("calculated_price")
+        selected_options = validated_data.pop("selected_options")
+
+        # 2. CampaignMedia 인스턴스 생성
+        campaign_media = CampaignMedia.objects.create(
+            campaign=campaign,
+            media=media,
+            price=price,  # 계산된 가격 주입
+            period_value=validated_data["period_value"],
+            period_type=validated_data["period_type"],
+        )
+
+        # 3. CampaignOption 인스턴스 Bulk 생성 (CampaignMedia에 종속)
+        campaign_options_to_create = [
+            CampaignOption(campaign_media=campaign_media, option=option) for option in selected_options
+        ]
+        CampaignOption.objects.bulk_create(campaign_options_to_create)
+
+        return campaign_media
