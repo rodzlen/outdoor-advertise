@@ -15,8 +15,9 @@ from apps.campaigns.serializers.campaign_serializer import (
     CampaignCreateSerializer,
     CampaignDetailSerializer,
     CampaignListSerializer,
+    CampaignMediaAddSerializer,
     CampaignMediaOptionSerializer,
-    CampaignMediaUpdateSerializer, CampaignMediaAddSerializer,
+    CampaignMediaUpdateSerializer,
 )
 from apps.medias.models import BusStopItem, Option
 
@@ -28,7 +29,7 @@ logger = logging.getLogger(__name__)
     summary="캠페인 리스트",
     description=("유저의 캠페인 리스트 조회" "status "),
     responses=CampaignListSerializer,
-    parameters=STATUS_FILTER
+    parameters=STATUS_FILTER,
 )
 class CampaignListView(generics.ListAPIView):
     model = Campaign
@@ -266,6 +267,7 @@ class CampaignCreateAPIView(generics.CreateAPIView):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+
 @extend_schema(
     tags=["[Campaigns] Create CampaignMedia"],
     summary="캠페인 매체 생성.",
@@ -277,6 +279,7 @@ class CampaignMediaCreateView(generics.CreateAPIView):
     특정 Campaign에 새로운 CampaignMedia 항목과 옵션을 추가합니다.
     URL: /campaigns/{campaign_id}/media/
     """
+
     permission_classes = [IsAuthenticated]
     serializer_class = CampaignMediaAddSerializer
 
@@ -288,4 +291,3 @@ class CampaignMediaCreateView(generics.CreateAPIView):
         context["campaign_id"] = self.kwargs.get("campaign_id")
         context["user"] = self.request.user
         return context
-

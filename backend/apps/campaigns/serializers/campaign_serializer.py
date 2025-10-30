@@ -175,14 +175,11 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
 
     # 💡 options는 option_id 리스트를 받습니다. (write_only)
     options = serializers.ListField(
-        child=serializers.IntegerField(),
-        write_only=True,
-        min_length=1,
-        help_text="선택된 Option 모델의 ID 리스트"
+        child=serializers.IntegerField(), write_only=True, min_length=1, help_text="선택된 Option 모델의 ID 리스트"
     )
 
     # 출력 필드 (read_only)
-    campaign_item_id = serializers.IntegerField(source='pk', read_only=True)
+    campaign_item_id = serializers.IntegerField(source="pk", read_only=True)
     campaign = serializers.PrimaryKeyRelatedField(read_only=True)  # 출력 시 campaign_id 표시용
 
     class Meta:
@@ -200,15 +197,16 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         try:
             campaign = Campaign.objects.get(pk=campaign_id, user=user)
         except Campaign.DoesNotExist:
-            raise serializers.ValidationError({"campaign_id": f"Campaign ID {campaign_id} not found or unauthorized."},
-                                              code='unauthorized')
+            raise serializers.ValidationError(
+                {"campaign_id": f"Campaign ID {campaign_id} not found or unauthorized."}, code="unauthorized"
+            )
 
         # 2. Media 유효성 검사
         media_id = data.get("media_id")
         try:
             media = Media.objects.get(pk=media_id)
         except Media.DoesNotExist:
-            raise serializers.ValidationError({"media_id": f"Media ID {media_id} not found."}, code='not_found')
+            raise serializers.ValidationError({"media_id": f"Media ID {media_id} not found."}, code="not_found")
 
         # 3. Options 유효성 검사 및 가격 계산
         option_ids = data.get("options")
@@ -217,8 +215,9 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         selected_options = Option.objects.filter(pk__in=option_ids)
         if selected_options.count() != len(option_ids):
             # 사용자가 전달한 ID 중 유효하지 않은 ID가 섞여있습니다.
-            raise serializers.ValidationError({"options": "One or more option IDs provided are invalid."},
-                                              code='invalid_options')
+            raise serializers.ValidationError(
+                {"options": "One or more option IDs provided are invalid."}, code="invalid_options"
+            )
 
         # 💡 가격 계산: SUM(option.price) * period_value
         total_option_price = sum(option.price for option in selected_options)
@@ -227,34 +226,33 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         calculated_price = total_option_price * period_value
 
         # 생성에 필요한 객체와 계산된 값을 validated_data에 추가합니다.
-        data['campaign_instance'] = campaign
-        data['media_instance'] = media
-        data['calculated_price'] = calculated_price
-        data['selected_options'] = selected_options
+        data["campaign_instance"] = campaign
+        data["media_instance"] = media
+        data["calculated_price"] = calculated_price
+        data["selected_options"] = selected_options
 
         return data
 
     @transaction.atomic
     def create(self, validated_data):
         # 1. 생성에 필요한 인스턴스와 계산된 값들을 추출
-        campaign = validated_data.pop('campaign_instance')
-        media = validated_data.pop('media_instance')
-        price = validated_data.pop('calculated_price')
-        selected_options = validated_data.pop('selected_options')
+        campaign = validated_data.pop("campaign_instance")
+        media = validated_data.pop("media_instance")
+        price = validated_data.pop("calculated_price")
+        selected_options = validated_data.pop("selected_options")
 
         # 2. CampaignMedia 인스턴스 생성
         campaign_media = CampaignMedia.objects.create(
             campaign=campaign,
             media=media,
             price=price,  # 계산된 가격 주입
-            period_value=validated_data['period_value'],
-            period_type=validated_data['period_type'],
+            period_value=validated_data["period_value"],
+            period_type=validated_data["period_type"],
         )
 
         # 3. CampaignOption 인스턴스 Bulk 생성 (CampaignMedia에 종속)
         campaign_options_to_create = [
-            CampaignOption(campaign_media=campaign_media, option=option)
-            for option in selected_options
+            CampaignOption(campaign_media=campaign_media, option=option) for option in selected_options
         ]
         CampaignOption.objects.bulk_create(campaign_options_to_create)
 
