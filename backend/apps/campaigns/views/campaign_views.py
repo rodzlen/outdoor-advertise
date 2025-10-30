@@ -2,24 +2,24 @@ import logging
 
 from django.db import transaction
 from django.db.models import Prefetch, Sum
-from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiParameter
-from rest_framework import generics
-from rest_framework.exceptions import PermissionDenied, NotFound
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from rest_framework import generics, status
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework import status
 
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
 from apps.campaigns.serializers.campaign_serializer import (
     CampaignDetailSerializer,
     CampaignListSerializer,
-    CampaignMediaOptionSerializer, CampaignMediaUpdateSerializer,
+    CampaignMediaOptionSerializer,
+    CampaignMediaUpdateSerializer,
 )
 from apps.medias.models import BusStopItem, Option
 
-
 logger = logging.getLogger(__name__)
+
 
 @extend_schema(
     tags=["[Campaigns] List"],
@@ -41,6 +41,7 @@ class CampaignListView(generics.ListAPIView):
             .annotate(total_price=Sum("medias__price"))
         )
         return queryset
+
 
 @extend_schema(
     tags=["[Campaigns] Detail"],
@@ -80,6 +81,7 @@ class CampaignDetailView(generics.RetrieveAPIView):
 
         return queryset
 
+
 @extend_schema(
     tags=["[Campaigns] Update"],
     summary="캠페인 매체 일괄 수정",
@@ -108,18 +110,18 @@ class CampaignMediaUpdateAPIView(APIView):
                 option_ids = item_data.get("option_ids", [])
 
                 try:
-                    media_obj = CampaignMedia.objects.prefetch_related("campaign_medias").filter(campaign_id=campaign_id).get(pk=campaign_item_id)
+                    media_obj = (
+                        CampaignMedia.objects.prefetch_related("campaign_medias")
+                        .filter(campaign_id=campaign_id)
+                        .get(pk=campaign_item_id)
+                    )
                 except CampaignMedia.DoesNotExist:
                     return Response(
-                        {"detail": f"CampaignMedia {campaign_item_id} not found"},
-                        status=status.HTTP_404_NOT_FOUND
+                        {"detail": f"CampaignMedia {campaign_item_id} not found"}, status=status.HTTP_404_NOT_FOUND
                     )
 
                 if media_obj.campaign.user_id != request.user.id:
-                    return Response(
-                        {"detail": f"권한 없음: {campaign_item_id}"},
-                        status=status.HTTP_403_FORBIDDEN
-                    )
+                    return Response({"detail": f"권한 없음: {campaign_item_id}"}, status=status.HTTP_403_FORBIDDEN)
 
                 # period_value 업데이트
                 if period_value is not None:
@@ -128,16 +130,11 @@ class CampaignMediaUpdateAPIView(APIView):
                 # option_ids 업데이트 및 price 계산
                 if option_ids:
                     media_obj.campaign_medias.all().delete()
-                    new_options = [
-                        CampaignOption(campaign_media=media_obj, option_id=oid)
-                        for oid in option_ids
-                    ]
+                    new_options = [CampaignOption(campaign_media=media_obj, option_id=oid) for oid in option_ids]
                     CampaignOption.objects.bulk_create(new_options)
 
                     # price 계산: sum(option.price) * period_value
-                    total_price = sum(
-                        o.option.price for o in media_obj.campaign_medias.select_related("option")
-                    )
+                    total_price = sum(o.option.price for o in media_obj.campaign_medias.select_related("option"))
                     if period_value:
                         media_obj.price = total_price * period_value
                     else:
@@ -149,6 +146,7 @@ class CampaignMediaUpdateAPIView(APIView):
         logger.info(f"CampaignMediaUpdateAPIView success: User:{request.user.id} campaign_id:{campaign_id}")
         return Response({"detail": "Updated", "updated_items": updated_items}, status=status.HTTP_200_OK)
 
+
 @extend_schema(
     tags=["[Campaigns] Delete"],
     summary="캠페인 삭제",
@@ -156,13 +154,14 @@ class CampaignMediaUpdateAPIView(APIView):
     responses={
         204: OpenApiResponse(description="Deleted"),
         403: OpenApiResponse(description="권한 없음"),
-        404: OpenApiResponse(description="Not found")
-    }
+        404: OpenApiResponse(description="Not found"),
+    },
 )
 class CampaignDeleteAPIView(generics.DestroyAPIView):
     """
     Campaign 삭제 api
     """
+
     permission_classes = [IsAuthenticated]
     lookup_field = "campaign_id"
     queryset = Campaign.objects.all()
@@ -173,6 +172,7 @@ class CampaignDeleteAPIView(generics.DestroyAPIView):
             raise PermissionDenied("권한 없음")
         return obj
 
+
 @extend_schema(
     tags=["[Campaigns] Media delete"],
     summary="캠페인내 매체 삭제",
@@ -181,12 +181,13 @@ class CampaignDeleteAPIView(generics.DestroyAPIView):
         204: OpenApiResponse(description="Deleted"),
         403: OpenApiResponse(description="권한 없음"),
         404: OpenApiResponse(description="Not found"),
-    }
+    },
 )
 class CampaignMediaDeleteAPIView(generics.DestroyAPIView):
     """
     campaign 내 campaign media 삭제 api
     """
+
     permission_classes = [IsAuthenticated]
     queryset = CampaignMedia.objects.all()
 
@@ -195,11 +196,17 @@ class CampaignMediaDeleteAPIView(generics.DestroyAPIView):
         campaign_item_id = self.kwargs.get("campaign_item_id")
         user = self.request.user
         try:
-            obj = self.get_queryset().select_related("campaign__user").filter(campaign__user=user,campaign_id=campaign_id).get(pk=campaign_item_id)
+            obj = (
+                self.get_queryset()
+                .select_related("campaign__user")
+                .filter(campaign__user=user, campaign_id=campaign_id)
+                .get(pk=campaign_item_id)
+            )
         except CampaignMedia.DoesNotExist:
             return NotFound()
         logger.info("Campaign - Media object deleted")
         return obj
+
 
 @extend_schema(
     tags=["[Campaigns] Media options"],
@@ -211,6 +218,7 @@ class CampaignMediaOptionListAPIView(generics.ListAPIView):
     """
     특정 CampaignMedia의 옵션 목록 조회 API
     """
+
     serializer_class = CampaignMediaOptionSerializer
     permission_classes = [IsAuthenticated]
 
@@ -220,7 +228,9 @@ class CampaignMediaOptionListAPIView(generics.ListAPIView):
 
         # CampaignMedia + options, media prefetch
         qs = (
-            CampaignMedia.objects.filter(pk=campaign_item_id, campaign_id=campaign_id, campaign__user_id=self.request.user.id)
+            CampaignMedia.objects.filter(
+                pk=campaign_item_id, campaign_id=campaign_id, campaign__user_id=self.request.user.id
+            )
             .prefetch_related(
                 Prefetch(
                     "campaign_medias",

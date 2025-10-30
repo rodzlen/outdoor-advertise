@@ -4,9 +4,9 @@ from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
 from apps.medias.models import BusStopItem, Media, Option
 
 
-
 class CampaignListSerializer(serializers.ModelSerializer):
     total_price = serializers.IntegerField()
+
     class Meta:
         model = Campaign
         fields = ["campaign_id", "title", "status", "total_price"]
@@ -52,7 +52,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
             "transmission_second",
             "transmission_per_day",
             "period_type",
-            "period_value"
+            "period_value",
         ]
 
     def get_image(self, obj: CampaignMedia):
@@ -115,6 +115,7 @@ class CampaignMediaOptionSerializer(serializers.ModelSerializer):
     """
     campaign_media의 option 조회 Serializer
     """
+
     options = serializers.SerializerMethodField()
 
     class Meta:
@@ -131,7 +132,8 @@ class CampaignMediaOptionSerializer(serializers.ModelSerializer):
                 "transmission_second": co.option.transmission_second,
                 "transmission_per_day": co.option.transmission_per_day,
             }
-            for co in options_list if co.option
+            for co in options_list
+            if co.option
         ]
 
 
@@ -139,10 +141,11 @@ class CampaignMediaUpdateFormSerializer(serializers.Serializer):
     """
     campaign media 수정 Serializer
     """
+
     campaign_item_id = serializers.IntegerField()
     period_value = serializers.IntegerField(min_value=1, required=False)
-    option_ids = serializers.ListField(
-        child=serializers.IntegerField(), required=False
-    )
+    option_ids = serializers.ListField(child=serializers.IntegerField(), required=False)
+
+
 class CampaignMediaUpdateSerializer(serializers.Serializer):
     campaign_items = CampaignMediaUpdateFormSerializer(many=True)

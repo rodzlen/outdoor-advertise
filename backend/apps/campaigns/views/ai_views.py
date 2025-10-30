@@ -23,10 +23,7 @@ logger = logging.getLogger(__name__)
 @extend_schema(
     tags=["[Campaigns] AI"],
     summary="AI 캠페인 생성 API",
-    description=(
-        "request를 사용하여 AI가 맞춤 항목을 추천합니다.\n"
-        "추천받은 항목을 사용자 캠페인에 생성합니다."
-    ),
+    description=("request를 사용하여 AI가 맞춤 항목을 추천합니다.\n" "추천받은 항목을 사용자 캠페인에 생성합니다."),
     request=RequestSerializer,
     responses=CampaignIdResponseSerializer,
 )
@@ -55,8 +52,16 @@ class CreateAICampaignView(APIView):
             )
 
             ai_result: CampaignResponseDTO = execute_graph(ai_request)
-            if ai_result.ai_report == '설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요.':
-                return Response({"detail":"설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요."},status=status.HTTP_400_BAD_REQUEST)
+            if (
+                ai_result.ai_report
+                == "설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요."
+            ):
+                return Response(
+                    {
+                        "detail": "설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요."
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             # --- 1. AI에서 받은 media/option 쌍 수집 ---
             media_option_pairs: List[Tuple[int, int]] = []
@@ -78,9 +83,11 @@ class CreateAICampaignView(APIView):
             option_ids = [o for m, o in media_option_pairs]
 
             # --- 2. MediaOption에서 유효한 쌍만 조회 ---
-            valid_media_options = MediaOption.objects.filter(
-                media_id__in=media_ids, option_id__in=option_ids
-            ).select_related("option").values("media_id", "option_id", "option__price")
+            valid_media_options = (
+                MediaOption.objects.filter(media_id__in=media_ids, option_id__in=option_ids)
+                .select_related("option")
+                .values("media_id", "option_id", "option__price")
+            )
 
             # 정확한 (media_id, option_id) -> price 매핑
             price_map: Dict[Tuple[int, int], int] = {
@@ -124,11 +131,7 @@ class CreateAICampaignView(APIView):
             # --- 4. Transaction 내 bulk create ---
             with transaction.atomic():
                 new_campaign = Campaign.objects.create(
-                    user=user,
-                    title=ai_result.campaign_name,
-                    status="계획중",
-                    type="ai",
-                    ai_report=ai_result.ai_report
+                    user=user, title=ai_result.campaign_name, status="계획중", type="ai", ai_report=ai_result.ai_report
                 )
 
                 # campaign 객체 연결
