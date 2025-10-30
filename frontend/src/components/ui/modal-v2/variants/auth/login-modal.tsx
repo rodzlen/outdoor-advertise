@@ -21,6 +21,7 @@ import {
 } from '@toktokhan-dev/react-web'
 import { ENV } from '@/configs/env'
 import { AuthService } from '@/services/auth.service'
+import { userSocialLoginApi } from '@/generated/swagger/UserSocialLogin/UserSocialLogin.query'
 
 const kakao = new Kakao(ENV.KAKAO_CLIENT_ID)
 const naver = new Naver(ENV.NAVER_CLIENT_ID)
@@ -92,14 +93,45 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
       const socialType = state.type
 
       try {
-        // TODO: 백엔드 API 호출하여 토큰 저장
-        localStorage.setItem('isAuthenticated', 'true')
-        localStorage.setItem('socialLoginType', socialType)
+        // 카카오 로그인만 우선 처리
+        if (socialType === 'kakao') {
+          const response = await userSocialLoginApi.v1UsersAuthKakaoCallbackRetrieve({
+            query: {
+              code,
+              state: JSON.stringify(state)
+            }
+          })
 
-        if (onSuccess) {
-          onSuccess()
+          // 토큰을 쿠키에 저장
+          if (response?.tokens?.access) {
+            document.cookie = `access_token=${response.tokens.access}; path=/; max-age=${60 * 60 * 24}; SameSite=Lax`
+            document.cookie = `refresh_token=${response.tokens.refresh}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`
+          }
+
+          // localStorage에 사용자 정보 저장
+          if (response?.user) {
+            localStorage.setItem('isAuthenticated', 'true')
+            localStorage.setItem('userName', response.user.name)
+            localStorage.setItem('socialLoginType', 'kakao')
+          }
+
+          onClose()
+          
+          if (onSuccess) {
+            onSuccess()
+          } else {
+            window.location.reload()
+          }
         } else {
-          window.location.reload()
+          // 다른 소셜 로그인은 임시 처리
+          localStorage.setItem('isAuthenticated', 'true')
+          localStorage.setItem('socialLoginType', socialType)
+          
+          if (onSuccess) {
+            onSuccess()
+          } else {
+            window.location.reload()
+          }
         }
       } catch (error) {
         console.error('소셜 로그인 처리 오류:', error)
