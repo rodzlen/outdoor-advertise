@@ -37,14 +37,15 @@ class CampaignListView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        campaign_status = self.request.GET.get("status", "")
+        campaign_status = self.request.GET.get("status", None)
         queryset = (
             Campaign.objects.filter(user_id=user.id)
-            .filter(status=campaign_status)
             .select_related("user")
             .prefetch_related("medias")
             .annotate(total_price=Sum("medias__price"))
         )
+        if campaign_status:
+            queryset = queryset.filter(status=campaign_status)
         return queryset
 
 
