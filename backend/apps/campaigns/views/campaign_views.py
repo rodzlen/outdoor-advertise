@@ -14,7 +14,7 @@ from apps.campaigns.serializers.campaign_serializer import (
     CampaignDetailSerializer,
     CampaignListSerializer,
     CampaignMediaOptionSerializer,
-    CampaignMediaUpdateSerializer,
+    CampaignMediaUpdateSerializer, CampaignCreateSerializer,
 )
 from apps.medias.models import BusStopItem, Option
 
@@ -245,3 +245,16 @@ class CampaignMediaOptionListAPIView(generics.ListAPIView):
             # 권한이 없거나 존재하지 않음
             raise NotFound()
         return qs
+
+@extend_schema(
+    tags=["[Campaigns] Create"],
+    summary="새로운 캠페인 생성.",
+    description=("로그인 된 사용자의 새로운 캠페인을 생성합니다."),
+    request=CampaignCreateSerializer
+)
+class CampaignCreateAPIView(generics.CreateAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = CampaignCreateSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)

@@ -149,3 +149,14 @@ class CampaignMediaUpdateFormSerializer(serializers.Serializer):
 
 class CampaignMediaUpdateSerializer(serializers.Serializer):
     campaign_items = CampaignMediaUpdateFormSerializer(many=True)
+
+
+
+class CampaignCreateSerializer(serializers.ModelSerializer):
+    """
+    새로운 캠페인 생성 Serializer
+    """
+    campaign_id = serializers.IntegerField(read_only=True)
+    class Meta:
+        model = Campaign
+        fields = ["campaign_id","title"]
