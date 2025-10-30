@@ -54,6 +54,7 @@ class Media(TimeStampedModel):
     period_value = models.IntegerField(help_text="최소 계약 단위 값")
     period_type = models.CharField(max_length=10, choices=PERIOD_TYPE_CHOICES, help_text="계약 단위 타입")
     is_package = models.BooleanField(default=False, help_text="패키지 상품 여부")
+    is_visible = models.BooleanField(default=True, help_text="노출 여부")
 
     class Meta:
         db_table = "medias"
