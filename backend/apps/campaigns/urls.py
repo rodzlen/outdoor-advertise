@@ -1,14 +1,23 @@
 from django.urls import path
-
+from apps.campaigns.views.campaign_views import (
+    CampaignDetailView,
+    CampaignListView,
+    CampaignMediaUpdateAPIView,
+    CampaignDeleteAPIView,
+    CampaignMediaDeleteAPIView,
+    CampaignMediaOptionListAPIView,
+)
 from apps.campaigns.views.ai_views import CreateAICampaignView
-from apps.campaigns.views.campaign_views import CampaignDetailView, CampaignListView
 
 app_name = "campaigns"
 
 urlpatterns = [
-    # 캠페인 리스트
-    path("list/", CampaignListView.as_view(), name="campaign-list"),
-    path("list/<int:campaign_id>/", CampaignDetailView.as_view(), name="campaign-detail"),
-    # AI API
+    path("", CampaignListView.as_view(), name="campaign-list"),
+    path("<int:campaign_id>/", CampaignDetailView.as_view(), name="campaign-detail"),
+    path("<int:campaign_id>/delete/", CampaignDeleteAPIView.as_view(), name="campaign-delete"),
+    path("<int:campaign_id>/update/", CampaignMediaUpdateAPIView.as_view(), name="campaign-media-update"),
+    path("<int:campaign_id>/<int:campaign_item_id>/delete/", CampaignMediaDeleteAPIView.as_view(), name="campaign-media-delete"),
+    path("<int:campaign_id>/<int:campaign_item_id>/media-options/", CampaignMediaOptionListAPIView.as_view(), name="campaign-media-options"),
+    # AI 캠페인 생성
     path("ai-create/", CreateAICampaignView.as_view(), name="campaign-ai-create"),
 ]

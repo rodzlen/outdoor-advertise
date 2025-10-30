@@ -4,9 +4,9 @@ from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
 from apps.medias.models import BusStopItem, Media, Option
 
 
+
 class CampaignListSerializer(serializers.ModelSerializer):
     total_price = serializers.IntegerField()
-
     class Meta:
         model = Campaign
         fields = ["campaign_id", "title", "status", "total_price"]
@@ -36,13 +36,13 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     media_name = serializers.CharField(source="media.name", read_only=True)
     is_package = serializers.BooleanField(source="media.is_package", read_only=True)
     image = serializers.SerializerMethodField()
-    price = serializers.SerializerMethodField()
     transmission_second = serializers.SerializerMethodField()
     transmission_per_day = serializers.SerializerMethodField()
 
     class Meta:
         model = CampaignMedia
         fields = [
+            "campaign_item_id",
             "media_id",
             "media_category",
             "media_name",
@@ -51,6 +51,8 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
             "price",
             "transmission_second",
             "transmission_per_day",
+            "period_type",
+            "period_value"
         ]
 
     def get_image(self, obj: CampaignMedia):
@@ -58,10 +60,6 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
         if image_urls and isinstance(image_urls, list):
             return image_urls[0]
         return None
-
-    def get_price(self, obj: CampaignMedia) -> int:
-        options_list = getattr(obj, "_prefetched_options_list", [])
-        return sum(co.option.price for co in options_list if co.option and co.option.price is not None)
 
     def get_transmission_second(self, obj: CampaignMedia):
         options_list = getattr(obj, "_prefetched_options_list", [])
@@ -81,16 +79,16 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
     캠페인 상세 + 매체 좌표 (points 필드)
     """
 
-    campaign_medias = CampaignMediaDetailSerializer(source="campaign", many=True)
+    medias = CampaignMediaDetailSerializer(many=True, read_only=True)
     points = serializers.SerializerMethodField()
 
     class Meta:
         model = Campaign
-        fields = ["campaign_id", "title", "status", "campaign_medias", "points"]
+        fields = ["campaign_id", "title", "status", "medias", "points"]
 
     def get_points(self, obj: Campaign):
         points_list = []
-        for media_obj in getattr(obj, "campaign", []).all():
+        for media_obj in obj.medias.all():
             media = media_obj.media
             if media.media_category == "bus" and getattr(media, "busad", None):
                 for item in getattr(media.busad, "_prefetched_bus_stop_items", []):
@@ -111,3 +109,40 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                     }
                 )
         return points_list
+
+
+class CampaignMediaOptionSerializer(serializers.ModelSerializer):
+    """
+    campaign_media의 option 조회 Serializer
+    """
+    options = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CampaignMedia
+        fields = ["campaign_item_id", "media_id", "options"]
+
+    def get_options(self, obj: CampaignMedia):
+        # Prefetch된 CampaignOption -> Option 사용
+        options_list = getattr(obj, "_prefetched_options_list", [])
+        return [
+            {
+                "option_id": co.option.option_id,
+                "price": co.option.price,
+                "transmission_second": co.option.transmission_second,
+                "transmission_per_day": co.option.transmission_per_day,
+            }
+            for co in options_list if co.option
+        ]
+
+
+class CampaignMediaUpdateFormSerializer(serializers.Serializer):
+    """
+    campaign media 수정 Serializer
+    """
+    campaign_item_id = serializers.IntegerField()
+    period_value = serializers.IntegerField(min_value=1, required=False)
+    option_ids = serializers.ListField(
+        child=serializers.IntegerField(), required=False
+    )
+class CampaignMediaUpdateSerializer(serializers.Serializer):
+    campaign_items = CampaignMediaUpdateFormSerializer(many=True)
