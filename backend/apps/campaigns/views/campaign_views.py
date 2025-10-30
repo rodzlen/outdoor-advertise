@@ -5,9 +5,12 @@ from rest_framework.permissions import IsAuthenticated
 
 from apps.ai.state.state import MediaOption
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
-from apps.campaigns.serializers.campaign_serializer import CampaignListSerializer, CampaignMediaDetailSerializer, \
-    CampaignDetailSerializer
-from apps.medias.models import Option, BusStopItem, BusAd
+from apps.campaigns.serializers.campaign_serializer import (
+    CampaignDetailSerializer,
+    CampaignListSerializer,
+    CampaignMediaDetailSerializer,
+)
+from apps.medias.models import BusAd, BusStopItem, Option
 
 
 @extend_schema(
@@ -35,6 +38,7 @@ class CampaignListView(generics.ListAPIView):
         )
         return queryset
 
+
 @extend_schema(
     tags=["[Campaigns] Detail"],
     summary="캠페인 상세",
@@ -59,24 +63,16 @@ class CampaignDetailView(generics.RetrieveAPIView):
         bus_stop_prefetch = Prefetch(
             "media__busad__ad_items",  # CampaignMedia -> media -> busad -> ad_items
             queryset=BusStopItem.objects.select_related("bus_stop"),
-            to_attr="_prefetched_bus_stop_items"
+            to_attr="_prefetched_bus_stop_items",
         )
 
-        campaign_media_queryset = (
-            CampaignMedia.objects
-            .select_related("media", "media__busad")
-            .prefetch_related(
-                option_prefetch,
-                bus_stop_prefetch
-            )
+        campaign_media_queryset = CampaignMedia.objects.select_related("media", "media__busad").prefetch_related(
+            option_prefetch, bus_stop_prefetch
         )
 
         # --- 최종 Campaign 쿼리 ---
-        queryset = (
-            Campaign.objects.filter(user_id=user.id)
-            .prefetch_related(
-                Prefetch("campaign", queryset=campaign_media_queryset)
-            )
+        queryset = Campaign.objects.filter(user_id=user.id).prefetch_related(
+            Prefetch("campaign", queryset=campaign_media_queryset)
         )
 
         return queryset
