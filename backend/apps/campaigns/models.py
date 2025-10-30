@@ -20,7 +20,7 @@ class Campaign(TimeStampedModel):
     ai_report = models.TextField(null=True, blank=True, help_text="ai 생성 시 리포트")
     title = models.CharField(max_length=30)
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, default="계획중", help_text="진행 상태")
-    type = models.CharField(max_length=10, choices=TYPE_CHOICES, default=TYPE_CHOICES[0], help_text="생성 타입")
+    type = models.CharField(max_length=10, choices=TYPE_CHOICES, default="user", help_text="생성 타입")
 
     class Meta:
         db_table = "campaign"
