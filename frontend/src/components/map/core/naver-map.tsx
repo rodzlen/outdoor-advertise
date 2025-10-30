@@ -19,6 +19,7 @@ interface NaverMapProps {
   onZoomOut?: () => void
   onExpand?: () => void
   isExpanded?: boolean
+  onMapReady?: (map: naver.maps.Map) => void
 }
 
 export function NaverMap({
@@ -34,6 +35,7 @@ export function NaverMap({
   onZoomOut,
   onExpand,
   isExpanded = false,
+  onMapReady,
 }: NaverMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
   const [localMapInstance, setLocalMapInstance] = useState<naver.maps.Map | null>(null)
@@ -89,6 +91,11 @@ export function NaverMap({
     setLocalMapInstance(map)
     setContextMapInstance(map)
 
+    // 지도 준비 완료 콜백 호출
+    if (onMapReady) {
+      onMapReady(map)
+    }
+
     return () => {
       console.log('[NaverMap] Cleanup - removing markers')
       // 기존 마커 정리
@@ -104,15 +111,15 @@ export function NaverMap({
     localMapInstance.setZoom(zoom)
   }, [zoom, localMapInstance])
 
-  // 중심점 업데이트
-  useEffect(() => {
-    if (!localMapInstance || !center) return
-    
-    const newCenter = new naver.maps.LatLng(center.lat, center.lng)
-    localMapInstance.panTo(newCenter) // 부드럽게 이동
-    
-    console.log('[NaverMap] 지도 중심 이동:', center)
-  }, [center, localMapInstance])
+  // 중심점 업데이트 제거 - fitBounds로 대체
+  // useEffect(() => {
+  //   if (!localMapInstance || !center) return
+  //
+  //   const newCenter = new naver.maps.LatLng(center.lat, center.lng)
+  //   localMapInstance.panTo(newCenter) // 부드럽게 이동
+  //
+  //   console.log('[NaverMap] 지도 중심 이동:', center)
+  // }, [center, localMapInstance])
 
   // 컨테이너 크기 변경 감지 및 지도 리사이즈
   useEffect(() => {
@@ -140,68 +147,43 @@ export function NaverMap({
 
     // 새 마커 추가
     markers.forEach((markerData) => {
-      // 마커에 제목 라벨을 함께 표시하기 위한 커스텀 아이콘 설정
-      const markerIcon = {
-        content: `
-          <div style="
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-          ">
-            <!-- 제목 라벨 -->
-            ${
-              markerData.title
-                ? `
-              <div style="
-                background: white;
-                border: 1px solid #6040B0;
-                border-radius: 16px;
-                padding: 4px 12px;
-                font-size: 13px;
-                font-weight: 600;
-                color: #6040B0;
-                white-space: nowrap;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-                margin-bottom: 4px;
-                font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-              ">
-                ${markerData.title}
-              </div>
-            `
-                : ''
-            }
-            <!-- 핀 아이콘 -->
-            <div style="
-              width: 24px;
-              height: 24px;
-              background: #6040B0;
-              border-radius: 50% 50% 50% 0;
-              transform: rotate(-45deg);
-              border: 2px solid white;
-              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-            "></div>
-            <!-- 핀 포인트 -->
-            <div style="
-              width: 4px;
-              height: 4px;
-              background: #6040B0;
-              border-radius: 50%;
-              position: absolute;
-              bottom: -2px;
-            "></div>
-          </div>
-        `,
-        size: new naver.maps.Size(100, 60),
-        anchor: new naver.maps.Point(50, 60),
-      }
-
+      // 기본 마커 생성
       const marker = new naver.maps.Marker({
         position: new naver.maps.LatLng(markerData.lat, markerData.lng),
         map: localMapInstance,
         title: markerData.title || '',
-        icon: markerIcon,
+        // 기본 마커 사용 (icon 없음)
       })
+
+      // 제목 라벨을 별도 InfoWindow로 추가
+      if (markerData.title) {
+        const labelInfoWindow = new naver.maps.InfoWindow({
+          content: `
+            <div style="
+              background: white;
+              border: 1px solid #6040B0;
+              border-radius: 16px;
+              padding: 6px 12px;
+              font-size: 13px;
+              font-weight: 600;
+              color: #6040B0;
+              white-space: nowrap;
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+              font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+              margin: 0;
+            ">
+              ${markerData.title}
+            </div>
+          `,
+          borderWidth: 0,
+          disableAnchor: true,
+          backgroundColor: 'transparent',
+          pixelOffset: new naver.maps.Point(0, -40), // 마커 위쪽에 표시
+        })
+
+        // 라벨을 마커 위에 항상 표시
+        labelInfoWindow.open(localMapInstance, marker)
+      }
 
       // 커스텀 오버레이로 정보창 구현
       if (markerData.imageUrl || markerData.title) {
