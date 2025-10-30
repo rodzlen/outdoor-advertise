@@ -196,8 +196,7 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         # 0. campaign_media 중복 검사
         if CampaignMedia.objects.filter(campaign=campaign_id, media_id=data["media_id"]).exists():
             raise serializers.ValidationError(
-                {"media_id": "This media is already added to this campaign."},
-                code='already_exists'
+                {"media_id": "This media is already added to this campaign."}, code="already_exists"
             )
 
         # 1. Campaign 유효성 검사 (사용자 소유권 포함)
