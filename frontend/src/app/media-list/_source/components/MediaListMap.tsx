@@ -46,6 +46,7 @@ export function MediaListMap({
   // 내부 확장 상태 (외부에서 제어하지 않을 경우)
   const [internalExpanded, setInternalExpanded] = useState(false)
   const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded
+  const [mapInstance, setMapInstance] = useState<naver.maps.Map | null>(null)
 
   const handleExpand = () => {
     if (onExpandChange) {
@@ -100,6 +101,32 @@ export function MediaListMap({
     return { lat: avgLat, lng: avgLng }
   }, [markers])
 
+  // 마커에 맞춰 지도 영역 자동 조정
+  useEffect(() => {
+    if (mapInstance && markers.length > 0) {
+      const validMarkers = markers.filter((m) => m.lat !== 0 && m.lng !== 0)
+      
+      if (validMarkers.length > 0) {
+        // 모든 마커를 포함하는 영역 계산
+        const bounds = new (window as any).naver.maps.LatLngBounds()
+        
+        validMarkers.forEach((marker) => {
+          bounds.extend(new (window as any).naver.maps.LatLng(marker.lat, marker.lng))
+        })
+        
+        // 지도를 해당 영역에 맞춤 (즉시 실행)
+        mapInstance.fitBounds(bounds, {
+          top: 80,
+          right: 80,
+          bottom: 80,
+          left: 80
+        })
+        
+        console.log('[MediaListMap] fitBounds 적용 - 마커 수:', validMarkers.length)
+      }
+    }
+  }, [markers, mapInstance])
+
   return (
     <div className={`relative h-full w-full ${className || ''}`}>
       <NaverMap
@@ -112,6 +139,7 @@ export function MediaListMap({
         isExpanded={isExpanded}
         width="100%"
         height="100%"
+        onMapReady={setMapInstance}
       />
     </div>
   )
