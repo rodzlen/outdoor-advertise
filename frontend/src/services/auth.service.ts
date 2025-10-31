@@ -64,6 +64,8 @@ export const AuthService = {
       localStorage.removeItem('isAuthenticated')
       localStorage.removeItem('userName')
       localStorage.removeItem('isAdmin')
+      localStorage.removeItem('socialLoginType')
+      localStorage.removeItem('socialLoginProvider')
     }
   },
 }
