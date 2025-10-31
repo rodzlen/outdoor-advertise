@@ -1,7 +1,6 @@
 from typing import Annotated, List, Literal, Optional, TypedDict
 
 from langchain_core.messages import BaseMessage
-from langgraph.graph import MessagesState
 
 
 class Location(TypedDict):
@@ -56,7 +55,6 @@ class CampaignRecommendAgentState(TypedDict):
     # --- 최종 결과 (Backend로 반환) ---
     campaign_name: str  # 캠페인 이름
     recommendations: List[MediaRecommendation]  # 추천 매체 리스트
-    total_estimated_price: int  # 총 예상 비용 (내부 계산용, DTO에는 미포함)
     ai_report: str  # AI가 생성한 캠페인 분석 리포트
 
     # 슈퍼바이저

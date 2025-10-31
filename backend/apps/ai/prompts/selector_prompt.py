@@ -65,10 +65,10 @@ class SelectorPrompt(BasePrompt):
         media_results = self.input.media_results or []
         media_texts = []
 
-        # 카테고리 한글 매핑
+        # 카테고리 한글 매핑 (DB 값 기준)
         category_kr = {
-            "bus_stop_ad": "버스정류장",
-            "elevator_ad": "엘리베이터",
+            "bus": "버스정류장",
+            "elevator": "엘리베이터",
             "billboard": "전광판",
             "elevator_pkg": "엘리베이터 패키지",
         }
