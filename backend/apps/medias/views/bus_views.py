@@ -81,11 +81,11 @@ class BusPGKListView(generics.ListAPIView):
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
         if city := query_params.get("city"):
-            filter_kwargs["busad__ad_items__bus_stop__location__city__iexact"] = city
+            filter_kwargs["media_locations__location__city__iexact"] = city
         if district := query_params.get("district"):
-            filter_kwargs["busad__ad_items__bus_stop__location__district__iexact"] = district
+            filter_kwargs["media_locations__location__district__iexact"] = district
         if town := query_params.get("town"):
-            filter_kwargs["busad__ad_items__bus_stop__location__town__iexact"] = town
+            filter_kwargs["media_locations__location__town__iexact"] = town
 
         # 패키지 광고 조회
         bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=True)
@@ -102,6 +102,7 @@ class BusPGKListView(generics.ListAPIView):
                     "busad__ad_items",
                     queryset=bus_stop_qs,
                 ),
+                Prefetch("media_locations__location"),
             )
         )
 
@@ -156,7 +157,12 @@ class BusAdDetailView(generics.RetrieveAPIView):
 @extend_schema(
     tags=["[Media] Bus Package"],
     summary="버스 광고 패키지 상세조회",
-    description=("버스 광고 패키지의 상세정보를 조회합니다.\n" "- AllowAny"),
+    description=(
+        "버스 광고 패키지의 상세정보를 조회합니다.\n"
+        "- AllowAny\n\n"
+        "⚠️ 주의사항: bus_station_info 필드의 lat, lon 좌표가 문자열로 반환될 수 있습니다.\n"
+        "프론트엔드에서 parseFloat() 또는 Number()로 숫자 타입으로 파싱하여 사용하세요."
+    ),
     responses={200: BusPackageDetailSerializer()},
 )
 class BusPKGDetailView(generics.RetrieveAPIView):
@@ -179,6 +185,7 @@ class BusPKGDetailView(generics.RetrieveAPIView):
                     "busad__ad_items",
                     queryset=bus_stop_qs,
                 ),
+                Prefetch("media_locations__location"),
             )
         )
 

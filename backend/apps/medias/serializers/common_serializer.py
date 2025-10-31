@@ -1,3 +1,4 @@
+from decimal import Decimal
 from rest_framework import serializers
 
 from apps.medias.models import Coordinate, Location, MediaCoordinate, Option
@@ -27,10 +28,18 @@ class CoordinateSerializer(serializers.ModelSerializer):
     """
     좌표 Serializer
     """
+    lat = serializers.SerializerMethodField()
+    lon = serializers.SerializerMethodField()
 
     class Meta:
         model = Coordinate
         fields = ["lat", "lon", "address"]
+    
+    def get_lat(self, obj):
+        return Decimal(str(obj.lat)) if obj.lat else None
+    
+    def get_lon(self, obj):
+        return Decimal(str(obj.lon)) if obj.lon else None
 
 
 class BusCoordinateSerializer(serializers.Serializer):

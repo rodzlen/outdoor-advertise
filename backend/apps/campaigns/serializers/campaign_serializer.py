@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.db import transaction
 from rest_framework import serializers
 
@@ -39,6 +40,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     transmission_second = serializers.SerializerMethodField()
     transmission_per_day = serializers.SerializerMethodField()
+    price = serializers.SerializerMethodField()
 
     class Meta:
         model = CampaignMedia
@@ -99,8 +101,8 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                         points_list.append(
                             {
                                 "media_id": media.media_id,
-                                "lat": float(item.bus_stop.lat),
-                                "lon": float(item.bus_stop.lon),
+                                "lat": Decimal(str(item.bus_stop.lat)) if item.bus_stop.lat else None,
+                                "lon": Decimal(str(item.bus_stop.lon)) if item.bus_stop.lon else None,
                             }
                         )
 
@@ -114,8 +116,8 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                             points_list.append(
                                 {
                                     "media_id": media.media_id,
-                                    "lat": float(coord.coordinate.lat),
-                                    "lon": float(coord.coordinate.lon),
+                                    "lat": Decimal(str(coord.coordinate.lat)) if coord.coordinate.lat else None,
+                                    "lon": Decimal(str(coord.coordinate.lon)) if coord.coordinate.lon else None,
                                 }
                             )
 
@@ -126,8 +128,8 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                         points_list.append(
                             {
                                 "media_id": media.media_id,
-                                "lat": float(coord.coordinate.lat),
-                                "lon": float(coord.coordinate.lon),
+                                "lat": Decimal(str(coord.coordinate.lat)) if coord.coordinate.lat else None,
+                                "lon": Decimal(str(coord.coordinate.lon)) if coord.coordinate.lon else None,
                             }
                         )
 
@@ -250,7 +252,6 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         # 💡 가격 계산: SUM(option.price) * period_value
         total_option_price = sum(option.price for option in selected_options)
         period_value = data.get("period_value")
-
         calculated_price = total_option_price * period_value
 
         # 생성에 필요한 객체와 계산된 값을 validated_data에 추가합니다.

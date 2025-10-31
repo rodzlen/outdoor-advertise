@@ -1,3 +1,4 @@
+from decimal import Decimal
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -46,16 +47,26 @@ class ElevatorListSerializer(serializers.ModelSerializer):
             return obj.image_url[0] if obj.image_url else None
         return None
 
-    @extend_schema_field(LocationSerializer)
-    def get_location(self, obj: Media) -> dict | None:
-        location_instance = obj.location
-        if not location_instance:
+    @extend_schema_field(LocationSerializer(many=True))
+    def get_location(self, obj: Media):
+        # 패키지는 여러 location 반환, 단일은 하나의 location 반환
+        locations = [ml.location for ml in obj.media_locations.all()]
+        
+        if obj.is_package:
+            # 패키지: 여러 지역 반환
+            return LocationSerializer(locations, many=True).data
+        else:
+            # 단일: 첫 번째 location만 반환 (기존 호환성)
+            if locations:
+                return LocationSerializer(locations[0]).data
             return None
-
-        return LocationSerializer(location_instance).data
 
     @extend_schema_field(CoordinateSerializer(many=True))
     def get_coordinates(self, obj):
+        # 패키지는 coordinates가 없음 (개별 광고들이 각각 coordinates를 가짐)
+        if obj.is_package:
+            return []
+            
         coords = []
         for media_coord in obj.media_coordinates.all():
             if media_coord.coordinate:
@@ -74,7 +85,7 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
     """
 
     is_bookmarked = serializers.BooleanField(default=False, read_only=True)
-    location = LocationSerializer(read_only=True)
+    location = serializers.SerializerMethodField()
     option = serializers.SerializerMethodField()
 
     # ElevatorAD 필드 매핑
@@ -128,24 +139,15 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
     def get_option(self, obj: Media) -> list[dict]:
         option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
         serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)
-
-        # 모니터 개수 계산
-        if hasattr(obj, "elevatorad"):
-            ev_internal = obj.elevatorad.ev_internal_monitor or 0
-            waiting_area = obj.elevatorad.waiting_area_monitor or 0
-            monitor_count = ev_internal + waiting_area
-
-            # 모니터 개수가 0인 경우 1로 설정 (최소 1개)
-            if monitor_count == 0:
-                monitor_count = 1
-
-            # 각 옵션의 가격에 모니터 개수 곱하기
-            data = serializer.data
-            for option_data in data:
-                option_data["price"] = option_data["price"] * monitor_count
-            return data
-
         return serializer.data
+
+    @extend_schema_field(LocationSerializer)
+    def get_location(self, obj: Media):
+        # 단일 광고는 첫 번째 location만 반환
+        locations = [ml.location for ml in obj.media_locations.all()]
+        if locations:
+            return LocationSerializer(locations[0]).data
+        return None
 
     @extend_schema_field(CoordinateSerializer(many=True))
     def get_coordinates(self, obj):
@@ -192,7 +194,7 @@ class ElevatorPKGDetailSerializer(serializers.ModelSerializer):
     """
 
     is_bookmarked = serializers.BooleanField(default=False, read_only=True)
-    location = LocationSerializer(read_only=True)
+    location = serializers.SerializerMethodField()
     option = serializers.SerializerMethodField()
     linked_unit_ads = serializers.SerializerMethodField()
 
@@ -238,6 +240,12 @@ class ElevatorPKGDetailSerializer(serializers.ModelSerializer):
         option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
         serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)
         return serializer.data
+
+    @extend_schema_field(LocationSerializer(many=True))
+    def get_location(self, obj: Media):
+        # 패키지는 여러 location 반환
+        locations = [ml.location for ml in obj.media_locations.all()]
+        return LocationSerializer(locations, many=True).data
 
     @extend_schema_field(UnitAdInPackageSerializer(many=True))
     def get_linked_unit_ads(self, obj: Media) -> list[dict]:

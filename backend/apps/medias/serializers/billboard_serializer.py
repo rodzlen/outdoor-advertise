@@ -1,3 +1,4 @@
+from decimal import Decimal
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -52,9 +53,10 @@ class BillBoardListSerializer(serializers.ModelSerializer):
         """
         city, district, town만 반환합니다.
         """
-        location_instance = obj.location  # Media.location (FK) 직접 참조
-
-        if location_instance:
+        # media_locations에서 첫 번째 location 가져오기
+        media_location = obj.media_locations.first()
+        if media_location and media_location.location:
+            location_instance = media_location.location
             return {
                 "city": location_instance.city,
                 "district": location_instance.district,
@@ -72,13 +74,40 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
 
 class BillBoardSerializer(serializers.ModelSerializer):
-    location = LocationSerializer(read_only=True)
-    lat = serializers.DecimalField(max_digits=10, decimal_places=7, read_only=True)
-    lon = serializers.DecimalField(max_digits=10, decimal_places=7, read_only=True)
+    location = serializers.SerializerMethodField()
+    lat = serializers.SerializerMethodField()
+    lon = serializers.SerializerMethodField()
 
     class Meta:
         model = BillboardAD
         fields = "__all__"
+    
+    @extend_schema_field(LocationSerializer)
+    def get_location(self, obj: BillboardAD) -> dict | None:
+        """
+        BillboardAD에서 Media의 media_locations를 통해 location 가져오기
+        """
+        if hasattr(obj, 'media_ptr') and obj.media_ptr:
+            media_location = obj.media_ptr.media_locations.first()
+            if media_location and media_location.location:
+                return LocationSerializer(media_location.location).data
+        return None
+    
+    def get_lat(self, obj: BillboardAD):
+        # BillboardAD는 MediaCoordinate를 통해 좌표 정보를 저장
+        if hasattr(obj, 'media_ptr'):
+            media_coord = obj.media_ptr.media_coordinates.first()
+            if media_coord and media_coord.coordinate:
+                return Decimal(str(media_coord.coordinate.lat)) if media_coord.coordinate.lat else None
+        return None
+    
+    def get_lon(self, obj: BillboardAD):
+        # BillboardAD는 MediaCoordinate를 통해 좌표 정보를 저장
+        if hasattr(obj, 'media_ptr'):
+            media_coord = obj.media_ptr.media_coordinates.first()
+            if media_coord and media_coord.coordinate:
+                return Decimal(str(media_coord.coordinate.lon)) if media_coord.coordinate.lon else None
+        return None
 
 
 @extend_schema_field(BillBoardSerializer)

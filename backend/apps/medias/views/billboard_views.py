@@ -32,21 +32,23 @@ class BillboardListView(generics.ListAPIView):
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
         if city := query_params.get("city"):
-            filter_kwargs["location__city__iexact"] = city
+            filter_kwargs["media_locations__location__city__iexact"] = city
         if district := query_params.get("district"):
-            filter_kwargs["location__district__iexact"] = district
+            filter_kwargs["media_locations__location__district__iexact"] = district
         if town := query_params.get("town"):
-            filter_kwargs["location__town__iexact"] = town
+            filter_kwargs["media_locations__location__town__iexact"] = town
 
         base_qs = (
             Media.objects.filter(billboardad__isnull=False, **filter_kwargs)
             .annotate(min_price=Min("options__option__price"))
-            .select_related("billboardad", "location")
+            .select_related("billboardad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
+                Prefetch("media_locations__location"),
             )
+            .distinct()
         )
 
         # 로그인 유저가 있으면 북마크 여부 annotate
@@ -76,11 +78,12 @@ class BillboardDetailView(generics.RetrieveAPIView):
         # 북마크 여부를 Exists 서브쿼리로 미리 계산 → is_bookmarked 필드처럼 annotate됨
         base_qs = (
             Media.objects.filter(billboardad__isnull=False)
-            .select_related("billboardad", "location")
+            .select_related("billboardad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
+                Prefetch("media_locations__location"),
             )
         )
 
