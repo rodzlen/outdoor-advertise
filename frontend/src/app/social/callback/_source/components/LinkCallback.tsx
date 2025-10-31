@@ -3,12 +3,14 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { userSocialLoginApi } from '@/generated/swagger/UserSocialLogin/UserSocialLogin.query'
+import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
 
 export const LinkCallback = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { openAdditionalInfoModal } = useAuthModal()
 
   useEffect(() => {
     const handleCallback = async () => {
@@ -80,11 +82,29 @@ export const LinkCallback = () => {
         // 임시 저장된 provider 정보 제거
         localStorage.removeItem('socialLoginProvider')
 
-        // 로그인 성공 후 메인 페이지로 이동
+        // 신규 가입자 확인 (필수 정보가 비어있으면 신규 가입자로 판단)
+        const isNewUser = response?.user && (
+          !response.user.company_name || 
+          !response.user.phone || 
+          response.user.company_name.trim() === '' || 
+          response.user.phone.trim() === ''
+        )
+
+        console.log('사용자 정보:', response?.user)
+        console.log('신규 가입자 여부:', isNewUser)
+
         setIsLoading(false)
-        setTimeout(() => {
+
+        if (isNewUser) {
+          // 신규 가입자면 추가 정보 입력 모달 표시
+          console.log('신규 가입자입니다. 추가 정보 모달을 표시합니다.')
+          localStorage.setItem('showAdditionalInfoModal', 'true')
           router.push('/')
-        }, 1000)
+        } else {
+          // 기존 사용자면 바로 메인 페이지로 이동
+          console.log('기존 사용자입니다. 메인 페이지로 이동합니다.')
+          router.push('/')
+        }
 
       } catch (error: any) {
         console.error('콜백 처리 오류:', error)
@@ -100,9 +120,11 @@ export const LinkCallback = () => {
           localStorage.removeItem('socialLoginProvider')
           
           setIsLoading(false)
-          setTimeout(() => {
-            router.push('/')
-          }, 1000)
+          
+          // 에러 케이스에서는 신규 가입자로 가정하고 모달 표시
+          console.log('에러 케이스이지만 토큰이 있으므로 신규 가입자로 처리')
+          localStorage.setItem('showAdditionalInfoModal', 'true')
+          router.push('/')
           return
         }
         

@@ -1,9 +1,24 @@
+'use client'
+
+import { useEffect } from 'react'
 import HeroSection from '@/app/_source/components/home/HeroSection'
 import AdvertiserCard from '@/app/_source/components/home/AdvertiserCard'
 import AlternativeLink from '@/app/_source/components/home/AlternativeLink'
 import { ADVERTISER_DATA } from '@/types/advertiser'
+import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
 
 export default function HomePage() {
+  const { openAdditionalInfoModal } = useAuthModal()
+
+  useEffect(() => {
+    // 소셜 로그인 후 추가 정보 모달 표시 확인
+    const shouldShowModal = localStorage.getItem('showAdditionalInfoModal')
+    if (shouldShowModal === 'true') {
+      localStorage.removeItem('showAdditionalInfoModal')
+      openAdditionalInfoModal()
+    }
+  }, [openAdditionalInfoModal])
+
   return (
     <div className="min-h-screen bg-white flex flex-col">
 
