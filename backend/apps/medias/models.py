@@ -57,10 +57,12 @@ class Media(TimeStampedModel):
         db_table = "medias"
         ordering = ["-created_at"]
 
+
 class MediaLocation(TimeStampedModel):
     media_location_id = models.BigAutoField(primary_key=True)
     media = ForeignKey("Media", on_delete=models.CASCADE, related_name="media_locations")
     location = ForeignKey("Location", on_delete=models.CASCADE, related_name="location_medias")
+
     class Meta:
         db_table = "media_location"
 

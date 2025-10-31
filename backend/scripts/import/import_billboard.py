@@ -113,7 +113,7 @@ def migrate_billboard():
                     pixel_weight=pixel_weight,
                     pixel_height=pixel_height,
                 )
-                
+
                 # MediaLocation 중계 테이블에 location 연결
                 MediaLocation.objects.create(media=media, location=location)
 

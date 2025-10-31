@@ -193,7 +193,7 @@ def migrate_elevator_pkg():
                 # 1.5. 패키지 location 매핑 처리 (시/도, 시/군/구 컬럼 기준)
                 city_data = row.get("시도", "").strip()
                 district_data = row.get("시군구", "").strip()
-                
+
                 # 전국인 경우 (빈 값) location_code=0000000000 사용
                 if not city_data and not district_data:
                     location = Location.objects.filter(location_code="0000000000").first()
@@ -205,23 +205,25 @@ def migrate_elevator_pkg():
                     # 시도가 여러 개인 경우 처리 (예: "서울,경기,인천")
                     cities = [c.strip() for c in city_data.split(",") if c.strip()] if city_data else []
                     districts = [d.strip() for d in district_data.split(",") if d.strip()] if district_data else []
-                    
+
                     if cities and not districts:
                         # 시도만 있는 경우 - 각 시도 전체를 커버
                         for city in cities:
-                            locations = Location.objects.filter(city__iexact=city, district__isnull=True, town__isnull=True, n__isnull=True)
+                            locations = Location.objects.filter(
+                                city__iexact=city, district__isnull=True, town__isnull=True, n__isnull=True
+                            )
                             if not locations.exists():
                                 # district가 null인 게 없으면 해당 시도의 모든 시군구를 가져옴
-                                locations = Location.objects.filter(city__iexact=city).values('district').distinct()
+                                locations = Location.objects.filter(city__iexact=city).values("district").distinct()
                                 for loc_data in locations:
-                                    if loc_data['district']:
+                                    if loc_data["district"]:
                                         # 시군구 레벨에서 Location 조회
                                         try:
                                             location = Location.objects.get(
                                                 city=city,
-                                                district=loc_data['district'],
+                                                district=loc_data["district"],
                                                 town__isnull=True,
-                                                n__isnull=True
+                                                n__isnull=True,
                                             )
                                         except Location.DoesNotExist:
                                             print(f"[WARN] Location not found: {city}, {loc_data['district']}")
@@ -230,7 +232,7 @@ def migrate_elevator_pkg():
                             else:
                                 for location in locations:
                                     MediaLocation.objects.create(media=media, location=location)
-                    
+
                     elif cities and districts:
                         # 시도와 시군구가 모두 있는 경우 - 1:1 매핑
                         for i, city in enumerate(cities):
@@ -239,10 +241,7 @@ def migrate_elevator_pkg():
                                 # 특정 시군구
                                 try:
                                     location = Location.objects.get(
-                                        city=city,
-                                        district=district,
-                                        town__isnull=True,
-                                        n__isnull=True
+                                        city=city, district=district, town__isnull=True, n__isnull=True
                                     )
                                 except Location.DoesNotExist:
                                     print(f"[WARN] Location not found: {city}, {district}")
@@ -250,21 +249,21 @@ def migrate_elevator_pkg():
                                 MediaLocation.objects.create(media=media, location=location)
                             else:
                                 # 시도 전체
-                                locations = Location.objects.filter(city__iexact=city).values('district').distinct()
+                                locations = Location.objects.filter(city__iexact=city).values("district").distinct()
                                 for loc_data in locations:
-                                    if loc_data['district']:
+                                    if loc_data["district"]:
                                         try:
                                             location = Location.objects.get(
                                                 city=city,
-                                                district=loc_data['district'],
+                                                district=loc_data["district"],
                                                 town__isnull=True,
-                                                n__isnull=True
+                                                n__isnull=True,
                                             )
                                         except Location.DoesNotExist:
                                             print(f"[WARN] Location not found: {city}, {loc_data['district']}")
                                             continue
                                         MediaLocation.objects.create(media=media, location=location)
-                    
+
                     if not cities and not districts:
                         print(f"[WARN] 패키지 '{media.name}'에 대한 location 정보가 없습니다.")
 

@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -51,7 +52,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
     def get_location(self, obj: Media):
         # 패키지는 여러 location 반환, 단일은 하나의 location 반환
         locations = [ml.location for ml in obj.media_locations.all()]
-        
+
         if obj.is_package:
             # 패키지: 여러 지역 반환
             return LocationSerializer(locations, many=True).data
@@ -66,7 +67,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
         # 패키지는 coordinates가 없음 (개별 광고들이 각각 coordinates를 가짐)
         if obj.is_package:
             return []
-            
+
         coords = []
         for media_coord in obj.media_coordinates.all():
             if media_coord.coordinate:

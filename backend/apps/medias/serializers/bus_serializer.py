@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -136,11 +137,13 @@ class BusPKGListSerializer(BusADListSerializer):
         for media_location in obj.media_locations.all():
             location_instance = media_location.location
             if location_instance:
-                locations.append({
-                    "city": location_instance.city,
-                    "district": location_instance.district,
-                    "town": location_instance.town,
-                })
+                locations.append(
+                    {
+                        "city": location_instance.city,
+                        "district": location_instance.district,
+                        "town": location_instance.town,
+                    }
+                )
         return locations
 
 
@@ -261,7 +264,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 class BusStationInfoSerializer(serializers.Serializer):
     """
     BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
-    
+
     ⚠️ 주의: lat, lon 좌표가 문자열 형태로 반환될 수 있습니다.
     프론트엔드에서 안전하게 숫자 타입으로 파싱하여 사용하세요.
     예: parseFloat(lat), Number(lon)
@@ -269,8 +272,18 @@ class BusStationInfoSerializer(serializers.Serializer):
 
     bus_stop_code = serializers.IntegerField(source="bus_stop.code")
     bus_stop_name = serializers.CharField(source="bus_stop.name")
-    lat = serializers.DecimalField(max_digits=10, decimal_places=7, source="bus_stop.lat", help_text="위도 (문자열로 반환될 수 있음 - 프론트에서 숫자로 파싱 권장)")
-    lon = serializers.DecimalField(max_digits=10, decimal_places=7, source="bus_stop.lon", help_text="경도 (문자열로 반환될 수 있음 - 프론트에서 숫자로 파싱 권장)")
+    lat = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        source="bus_stop.lat",
+        help_text="위도 (문자열로 반환될 수 있음 - 프론트에서 숫자로 파싱 권장)",
+    )
+    lon = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=7,
+        source="bus_stop.lon",
+        help_text="경도 (문자열로 반환될 수 있음 - 프론트에서 숫자로 파싱 권장)",
+    )
 
 
 class BusPackageDetailSerializer(BusADDetailSerializer):
@@ -316,9 +329,11 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
         for media_location in obj.media_locations.all():
             location_instance = media_location.location
             if location_instance:
-                locations.append({
-                    "city": location_instance.city,
-                    "district": location_instance.district,
-                    "town": location_instance.town,
-                })
+                locations.append(
+                    {
+                        "city": location_instance.city,
+                        "district": location_instance.district,
+                        "town": location_instance.town,
+                    }
+                )
         return locations

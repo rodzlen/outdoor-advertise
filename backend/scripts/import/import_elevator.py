@@ -139,7 +139,7 @@ def migrate_elevator():
                         resolution_height=resolution_height,
                         is_package=False,
                     )
-                    
+
                     # MediaLocation 중계 테이블에 location 연결
                     MediaLocation.objects.create(media=media, location=location)
 
@@ -167,13 +167,13 @@ def migrate_elevator():
                         ev_internal = to_int(row.get("EV 내부 모니터")) if row.get("EV 내부 모니터") else 0
                         waiting_area = to_int(row.get("대기공간 모니터")) if row.get("대기공간 모니터") else 0
                         monitor_count = ev_internal + waiting_area
-                        
+
                         # 모니터 개수가 0인 경우 1로 설정 (최소 1개)
                         monitor_count = monitor_count if monitor_count > 0 else 1
-                            
+
                         # 최종 가격 = 기본 가격 × 모니터 개수
                         final_price = base_price * monitor_count
-                        
+
                         option_obj = Option.objects.create(
                             transmission_second=transmission_second,
                             transmission_per_day=transmission_per_day,
