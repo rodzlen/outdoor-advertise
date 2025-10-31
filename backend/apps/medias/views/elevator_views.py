@@ -1,4 +1,5 @@
-from django.db.models import BooleanField, Exists, F, OuterRef, Prefetch, Value
+from django.db.models import BooleanField, Case, Exists, F, OuterRef, Prefetch, Value, When
+from django.db.models.functions import Coalesce
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
@@ -52,8 +53,23 @@ class ElevatorADListView(generics.ListAPIView):
         base_qs = (
             Media.objects.filter(elevatorad__isnull=False, is_package=False, **filter_kwargs)
             .annotate(
-                min_price=Min("options__option__price")
-                * (F("elevatorad__ev_internal_monitor") + F("elevatorad__waiting_area_monitor"))
+                min_price=Min("options__option__price") * 
+                Case(
+                    When(
+                        elevatorad__ev_internal_monitor__isnull=True,
+                        elevatorad__waiting_area_monitor__isnull=True,
+                        then=Value(1)
+                    ),
+                    When(
+                        elevatorad__ev_internal_monitor=0,
+                        elevatorad__waiting_area_monitor=0,
+                        then=Value(1)
+                    ),
+                    default=(
+                        Coalesce(F("elevatorad__ev_internal_monitor"), Value(0)) + 
+                        Coalesce(F("elevatorad__waiting_area_monitor"), Value(0))
+                    )
+                )
             )
             .select_related("elevatorad", "location")
             .prefetch_related(
@@ -110,7 +126,7 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
     summary="엘리베이터 광고 (패키지) 리스트업",
     description=(
         "엘레베이터 광고(패키지) 목록을 조회합니다\n"
-        "엘리베이터 패키지 목록 조회에서는 coordinate와 loactiondl 없습니다."
+        "엘리베이터 패키지 목록 조회에서는 coordinate와 location이 없습니다."
     ),
     responses={200: ElevatorListSerializer(many=True)},
     parameters=AD_FILTERS,

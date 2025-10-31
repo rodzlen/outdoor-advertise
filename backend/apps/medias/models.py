@@ -227,8 +227,17 @@ class Coordinate(TimeStampedModel):
     lat = models.DecimalField(max_digits=10, decimal_places=7, help_text="위도")
     address = models.CharField(max_length=255, null=True, help_text="도로명 주소")
 
+    class Meta:
+        db_table = "coordinate"
+
 
 class MediaCoordinate(TimeStampedModel):
+    """
+    media coordinate 중계 테이블
+    """
     media_coordinate_id = models.AutoField(primary_key=True)
     media = models.ForeignKey(Media, related_name="media_coordinates", on_delete=models.CASCADE)
     coordinate = models.ForeignKey(Coordinate, related_name="coordinate_medias", on_delete=models.CASCADE)
+
+    class Meta:
+        db_table = "media_coordinate"
