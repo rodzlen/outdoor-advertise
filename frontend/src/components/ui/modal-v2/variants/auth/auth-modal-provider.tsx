@@ -4,6 +4,7 @@ import React from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { LoginModal } from './login-modal'
 import { SignupModal } from './signup-modal'
+import { AdditionalInfoModal } from './additional-info-modal'
 import { useModalStore } from '../../store/modal-store'
 import { QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import { QUERY_KEY_MEDIA_ELEVATOR_AD_API } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
@@ -48,6 +49,9 @@ export function AuthModalProvider() {
         isOpen={globalModals.signup}
         onClose={closeAuthModals}
         onSwitchToLogin={switchAuthModal}
+        onSuccess={handleAuthSuccess}
+      />
+      <AdditionalInfoModal
         onSuccess={handleAuthSuccess}
       />
     </>

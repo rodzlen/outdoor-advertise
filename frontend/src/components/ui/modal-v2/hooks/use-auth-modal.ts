@@ -26,6 +26,9 @@ export const useAuthModal = () => {
     // 회원가입 모달 열기
     openSignupModal: store.openSignupModal,
 
+    // 추가 정보 입력 모달 열기
+    openAdditionalInfoModal: store.openAdditionalInfoModal,
+
     // 모든 인증 모달 닫기
     closeAuthModals: store.closeAuthModals,
 
@@ -35,5 +38,6 @@ export const useAuthModal = () => {
     // 현재 모달 상태
     isLoginOpen: store.globalModals.login,
     isSignupOpen: store.globalModals.signup,
+    isAdditionalInfoOpen: store.globalModals.additionalInfo,
   }
 }

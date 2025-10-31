@@ -10,6 +10,7 @@ export const useModalStore = create<ModalStore>()(
       globalModals: {
         login: false,
         signup: false,
+        additionalInfo: false,
         confirm: false,
         alert: false
       },
@@ -36,6 +37,7 @@ export const useModalStore = create<ModalStore>()(
             globalModals: {
               login: false,
               signup: false,
+              additionalInfo: false,
               confirm: false,
               alert: false
             }
@@ -71,13 +73,28 @@ export const useModalStore = create<ModalStore>()(
           'openSignupModal'
         ),
 
+      openAdditionalInfoModal: () =>
+        set(
+          (state) => ({
+            globalModals: {
+              ...state.globalModals,
+              additionalInfo: true,
+              login: false,
+              signup: false
+            }
+          }),
+          false,
+          'openAdditionalInfoModal'
+        ),
+
       closeAuthModals: () =>
         set(
           (state) => ({
             globalModals: {
               ...state.globalModals,
               login: false,
-              signup: false
+              signup: false,
+              additionalInfo: false
             }
           }),
           false,
