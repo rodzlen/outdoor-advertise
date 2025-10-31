@@ -16,6 +16,7 @@ from apps.medias.models import (
     ElevatorAD,
     Location,
     MediaCoordinate,
+    MediaLocation,
     MediaOption,
     Option,
 )
@@ -113,7 +114,6 @@ def migrate_elevator():
                 # ElevatorAD 생성
                 try:
                     media = ElevatorAD.objects.create(
-                        location=location,
                         media_category="elevator",
                         name=row.get("name(H1)") or row.get("단지명"),
                         title=row.get("title") or "",
@@ -139,6 +139,9 @@ def migrate_elevator():
                         resolution_height=resolution_height,
                         is_package=False,
                     )
+                    
+                    # MediaLocation 중계 테이블에 location 연결
+                    MediaLocation.objects.create(media=media, location=location)
 
                     # 좌표 처리
                     lat = row.get("y-coordinate")
@@ -157,13 +160,24 @@ def migrate_elevator():
                     # 옵션 처리
                     transmissions_str = row.get("transmissions", "")
                     transmission_second, transmission_per_day = parse_transmissions(transmissions_str)
-                    price = to_int(row.get("unit price"))
+                    base_price = to_int(row.get("unit price"))
 
                     if transmission_second and transmission_per_day:
+                        # 엘리베이터 모니터 개수 계산 (null이나 blank는 0으로 처리)
+                        ev_internal = to_int(row.get("EV 내부 모니터")) if row.get("EV 내부 모니터") else 0
+                        waiting_area = to_int(row.get("대기공간 모니터")) if row.get("대기공간 모니터") else 0
+                        monitor_count = ev_internal + waiting_area
+                        
+                        # 모니터 개수가 0인 경우 1로 설정 (최소 1개)
+                        monitor_count = monitor_count if monitor_count > 0 else 1
+                            
+                        # 최종 가격 = 기본 가격 × 모니터 개수
+                        final_price = base_price * monitor_count
+                        
                         option_obj = Option.objects.create(
                             transmission_second=transmission_second,
                             transmission_per_day=transmission_per_day,
-                            price=price,
+                            price=final_price,
                         )
                         MediaOption.objects.create(media=media, option=option_obj)
 
