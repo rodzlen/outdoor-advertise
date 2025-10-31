@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { Modal } from '../../core/modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -41,6 +42,7 @@ interface AdditionalInfoModalProps {
 export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
   const [serverError, setServerError] = useState<string | null>(null)
   const { globalModals, closeAuthModals } = useModalStore()
+  const queryClient = useQueryClient()
 
   const {
     register,
@@ -64,6 +66,10 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
         onSuccess: () => {
           // 성공 시 localStorage에 완료 상태 저장
           localStorage.setItem('profileCompleted', 'true')
+          
+          // React Query 캐시 무효화 - 사용자 프로필 데이터 재조회
+          queryClient.invalidateQueries({ queryKey: ['v1', 'users', 'me', 'retrieve'] })
+          
           closeAuthModals()
           reset()
           if (onSuccess) {
