@@ -13,7 +13,6 @@ django.setup()
 
 from apps.medias.models import (
     BusAd,
-    BusPanel,
     BusStop,
     BusStopItem,
     MediaOption,
@@ -92,14 +91,14 @@ def parse_type_and_name(full_name: str):
 
 def migrate_bus_ad():
     created_ads = 0
-    created_options = 0
+    created_media_options = 0
     created_stopitems = 0
 
     with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         reader.fieldnames = [h.strip() for h in reader.fieldnames]
 
-        ad_cache = {}  # key -> (media_obj, busad_obj)
+        ad_cache = {}  # name_h1 -> busad_obj (이름이 같으면 같은 BusAd)
 
         with transaction.atomic():
             for row in reader:
@@ -110,35 +109,38 @@ def migrate_bus_ad():
                 if not station_list:
                     raise ValueError(f"[ERROR] 정류소 ID 누락: row={row}")
 
+                # BusStop 객체들 가져오기
                 bus_stops = []
                 for code in station_list:
                     stop = BusStop.objects.filter(code=code).first()
                     if not stop:
-                        raise ValueError(f"[ERROR] BusStop(code={code}) not found: row={row}")
+                        print(f"[WARN] BusStop(code={code}) not found, skipping")
+                        continue
                     bus_stops.append(stop)
 
-                key = (name_h1, stations_key(station_list))
+                if not bus_stops:
+                    print(f"[SKIP] 유효한 정류소가 없음: {name_h1}")
+                    continue
 
-                if key in ad_cache:
-                    media_obj, busad_obj = ad_cache[key]
+                # Name(H1)이 같으면 같은 BusAd 사용
+                if name_h1 in ad_cache:
+                    busad_obj = ad_cache[name_h1]
                 else:
+                    # 새로운 BusAd 생성
                     ad_type, media_name = parse_type_and_name(name_h1)
                     start_at, end_at = parse_time_str_part(row.get("operating hours") or "")
-
                     is_package = "패키지" in media_name
+
                     busad_obj = BusAd.objects.create(
                         media_category="bus",
                         name=media_name,
                         title=row.get("title") or "",
-                        address=None,
                         description=row.get("description(H2)") or "",
                         uri="",
                         image_url=[],
                         image_alt=row.get("img alt") or None,
                         start_at=start_at,
                         end_at=end_at,
-                        lat=None,
-                        lon=None,
                         period_value=1,
                         period_type="월",
                         type=ad_type,
@@ -151,39 +153,24 @@ def migrate_bus_ad():
                         resolution=row.get("해상도") or "",
                     )
 
-                    for stop in bus_stops:
+                    ad_cache[name_h1] = busad_obj
+                    created_ads += 1
+
+                # BusStopItem 생성 (중복 체크)
+                for stop in bus_stops:
+                    if not BusStopItem.objects.filter(bus_stop=stop, bus_ad=busad_obj).exists():
                         BusStopItem.objects.create(bus_stop=stop, bus_ad=busad_obj)
                         created_stopitems += 1
 
-                    media_obj = busad_obj
-                    ad_cache[key] = (media_obj, busad_obj)
-                    created_ads += 1
+                # MediaOption 생성 - 각 정류소의 Option과 BusAd 연결
+                for stop in bus_stops:
+                    options = Option.objects.filter(bus_stop=stop)
+                    for option in options:
+                        if not MediaOption.objects.filter(media=busad_obj, option=option).exists():
+                            MediaOption.objects.create(media=busad_obj, option=option)
+                            created_media_options += 1
 
-                # panel 처리
-                panel_code = (row.get("패널코드") or "").strip()
-                panel_obj = None
-                if panel_code:
-                    panel_obj = BusPanel.objects.filter(code=panel_code).first()
-                    if not panel_obj:
-                        raise ValueError(f"[ERROR] BusPanel(code={panel_code}) not found: row={row}")
-
-                # 옵션 생성
-                exposure_raw = row.get("노출 수") or ""
-                transmission_second, transmission_per_day = parse_exposure(exposure_raw)
-                price_val = to_int_maybe(row.get("단가/월"))
-
-                # 옵션은 panel 없더라도 생성 가능
-                if transmission_second is not None or transmission_per_day is not None or price_val is not None:
-                    opt = Option.objects.create(
-                        transmission_second=transmission_second or 0,
-                        transmission_per_day=transmission_per_day or 0,
-                        price=price_val or 0,
-                        panel=panel_obj,
-                    )
-                    MediaOption.objects.create(media=media_obj, option=opt)
-                    created_options += 1
-
-    print(f"완료: BusAd 생성 {created_ads}, Option 생성 {created_options}, BusStopItem 생성 {created_stopitems}")
+    print(f"완료: BusAd 생성 {created_ads}, MediaOption 생성 {created_media_options}, BusStopItem 생성 {created_stopitems}")
 
 
 if __name__ == "__main__":
