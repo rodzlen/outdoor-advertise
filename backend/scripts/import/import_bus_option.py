@@ -46,8 +46,8 @@ def migrate_bus_options():
         for row in reader:
             row = {k.strip(): v.strip() for k, v in row.items()}
 
-            shelter_type = row.get("shelter type")
-            if shelter_type != "디지털":
+            panel_type = row.get("panel type")
+            if panel_type != "디지털":
                 continue
 
             try:
