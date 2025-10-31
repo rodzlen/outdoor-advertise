@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 import requests
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiRequest, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -22,7 +22,7 @@ User = get_user_model()
 
 @extend_schema(
     tags=["[User] Social Login"],
-    summary="카카오 로그인 콜백 (자동 호출용)",
+    summary="카카오 로그인 콜백",
     parameters=[
         OpenApiParameter(name="code", description="카카오 인증 코드", required=True, type=str),
         OpenApiParameter(name="state", description="CSRF 방지용 상태값", required=False, type=str),
@@ -30,7 +30,7 @@ User = get_user_model()
     responses={
         200: SocialLoginResponseSerializer,
     },
-    description="카카오 로그인 후 콜백 처리를 합니다.",
+    description="카카오 로그인 후 code를 쿼리 파라미터로 받아서 로그인 처리",
 )
 class KakaoCallbackView(APIView):
     """카카오 소셜 로그인 콜백"""
@@ -39,6 +39,7 @@ class KakaoCallbackView(APIView):
 
     def get(self, request):
         code = request.GET.get("code")
+        state = request.GET.get("state")
 
         if not code:
             return Response({"error": "인증 코드가 제공되지 않았습니다."}, status=status.HTTP_400_BAD_REQUEST)
@@ -52,6 +53,7 @@ class KakaoCallbackView(APIView):
                 "client_secret": settings.KAKAO_CLIENT_SECRET,
                 "redirect_uri": settings.KAKAO_REDIRECT_URI,
                 "code": code,
+                "state": state,
             }
 
             token_response = requests.post(token_url, data=token_data)
@@ -105,11 +107,15 @@ class KakaoCallbackView(APIView):
 
 @extend_schema(
     tags=["[User] Social Login"],
-    summary="네이버 로그인 콜백 (자동 호출용)",
+    summary="네이버 로그인 콜백",
+    parameters=[
+        OpenApiParameter(name="code", description="네이버 인증 코드", required=True, type=str),
+        OpenApiParameter(name="state", description="CSRF 방지용 상태값", required=False, type=str),
+    ],
     responses={
         200: SocialLoginResponseSerializer,
     },
-    description="네이버 로그인 후 콜백 처리를 합니다.",
+    description="네이버 로그인 후 code와 state를 쿼리 파라미터로 받아서 로그인 처리",
 )
 class NaverCallbackView(APIView):
     """네이버 소셜 로그인 콜백"""
@@ -194,7 +200,7 @@ class NaverCallbackView(APIView):
 
 @extend_schema(
     tags=["[User] Social Login"],
-    summary="구글 로그인 콜백 (자동 호출용)",
+    summary="구글 로그인 콜백",
     parameters=[
         OpenApiParameter(name="code", description="구글 인증 코드", required=True, type=str),
         OpenApiParameter(name="state", description="CSRF 방지용 상태값", required=False, type=str),
@@ -202,7 +208,7 @@ class NaverCallbackView(APIView):
     responses={
         200: SocialLoginResponseSerializer,
     },
-    description="구글 로그인 후 콜백 처리를 합니다.",
+    description="구글 로그인 코드를 쿼리 파라미터로 받아서 로그인처리",
 )
 class GoogleCallbackView(APIView):
     """구글 소셜 로그인 콜백"""
@@ -211,6 +217,7 @@ class GoogleCallbackView(APIView):
 
     def get(self, request):
         code = request.GET.get("code")
+        state = request.GET.get("state")
 
         if not code:
             return Response({"error": "인증 코드가 제공되지 않았습니다."}, status=status.HTTP_400_BAD_REQUEST)
@@ -224,6 +231,7 @@ class GoogleCallbackView(APIView):
                 "client_secret": settings.GOOGLE_CLIENT_SECRET,
                 "redirect_uri": settings.GOOGLE_REDIRECT_URI,
                 "code": code,
+                "state": state,
             }
 
             token_response = requests.post(token_url, data=token_data)
@@ -280,9 +288,7 @@ class GoogleCallbackView(APIView):
     },
     description="""
 카카오 로그인을 위한 인증 URL을 생성합니다.
-
-**브라우저에서 바로 로그인하기:**
-[카카오 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/kakao/?redirect=true)
+- 프론트로 인증 url을 보내고 프론트가 리디렉션
     """,
 )
 class KakaoLoginStartView(APIView):
@@ -334,7 +340,7 @@ class KakaoLoginStartView(APIView):
 네이버 로그인을 위한 인증 URL을 생성합니다.
 
 **브라우저에서 바로 로그인하기:**
-[네이버 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/naver/?redirect=true)
+- 프론트로 인증 url을 보내고 프론트가 리디렉션
     """,
 )
 class NaverLoginStartView(APIView):
@@ -386,7 +392,7 @@ class NaverLoginStartView(APIView):
 구글 로그인을 위한 인증 URL을 생성합니다.
 
 **브라우저에서 바로 로그인하기:**
-[구글 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/google/?redirect=true)
+- 프론트로 인증 url을 보내고 프론트가 리디렉션
     """,
 )
 class GoogleLoginStartView(APIView):
