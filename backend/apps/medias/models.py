@@ -235,6 +235,7 @@ class MediaCoordinate(TimeStampedModel):
     """
     media coordinate 중계 테이블
     """
+
     media_coordinate_id = models.AutoField(primary_key=True)
     media = models.ForeignKey(Media, related_name="media_coordinates", on_delete=models.CASCADE)
     coordinate = models.ForeignKey(Coordinate, related_name="coordinate_medias", on_delete=models.CASCADE)

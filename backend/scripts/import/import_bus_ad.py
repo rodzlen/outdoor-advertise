@@ -125,7 +125,7 @@ def migrate_bus_ad():
                 # 타입과 패키지 여부 파싱 (캐시 사용 여부와 관계없이 필요)
                 ad_type, media_name = parse_type_and_name(name_h1)
                 is_package = "패키지" in media_name
-                
+
                 # Name(H1)이 같으면 같은 BusAd 사용
                 if name_h1 in ad_cache:
                     busad_obj = ad_cache[name_h1]

@@ -134,7 +134,7 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
             ev_internal = obj.elevatorad.ev_internal_monitor or 0
             waiting_area = obj.elevatorad.waiting_area_monitor or 0
             monitor_count = ev_internal + waiting_area
-            
+
             # 모니터 개수가 0인 경우 1로 설정 (최소 1개)
             if monitor_count == 0:
                 monitor_count = 1

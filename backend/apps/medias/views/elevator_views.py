@@ -1,6 +1,15 @@
-from django.db.models import BooleanField, Case, Exists, F, OuterRef, Prefetch, Value, When
-from django.db.models.functions import Coalesce
+from django.db.models import (
+    BooleanField,
+    Case,
+    Exists,
+    F,
+    OuterRef,
+    Prefetch,
+    Value,
+    When,
+)
 from django.db.models.aggregates import Min
+from django.db.models.functions import Coalesce
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
@@ -53,22 +62,18 @@ class ElevatorADListView(generics.ListAPIView):
         base_qs = (
             Media.objects.filter(elevatorad__isnull=False, is_package=False, **filter_kwargs)
             .annotate(
-                min_price=Min("options__option__price") * 
-                Case(
+                min_price=Min("options__option__price")
+                * Case(
                     When(
                         elevatorad__ev_internal_monitor__isnull=True,
                         elevatorad__waiting_area_monitor__isnull=True,
-                        then=Value(1)
+                        then=Value(1),
                     ),
-                    When(
-                        elevatorad__ev_internal_monitor=0,
-                        elevatorad__waiting_area_monitor=0,
-                        then=Value(1)
-                    ),
+                    When(elevatorad__ev_internal_monitor=0, elevatorad__waiting_area_monitor=0, then=Value(1)),
                     default=(
-                        Coalesce(F("elevatorad__ev_internal_monitor"), Value(0)) + 
-                        Coalesce(F("elevatorad__waiting_area_monitor"), Value(0))
-                    )
+                        Coalesce(F("elevatorad__ev_internal_monitor"), Value(0))
+                        + Coalesce(F("elevatorad__waiting_area_monitor"), Value(0))
+                    ),
                 )
             )
             .select_related("elevatorad", "location")
