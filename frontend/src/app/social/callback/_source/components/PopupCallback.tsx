@@ -5,15 +5,15 @@ export const PopupCallback = () => {
   useOauthPopupCallback<OauthCallback>({
     onSuccess: (res) => {
       console.log('Popup login succeeded:', res)
-      // TODO: API 호출 및 토큰 처리 후 팝업 닫기
-      // res?.closePopup({
-      //   code: res.code,
-      //   state: res.state
-      // })
+      // 팝업을 닫으면서 부모 창에 성공 정보 전달
+      res?.closePopup({
+        code: res.code,
+        state: res.state
+      })
     },
     onFail: (res) => {
       console.error('Popup login failed:', res)
-      // res?.closePopup()
+      res?.closePopup()
     },
   })
 

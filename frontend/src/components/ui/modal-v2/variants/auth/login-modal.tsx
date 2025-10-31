@@ -24,7 +24,7 @@ import { AuthService } from '@/services/auth.service'
 import { userSocialLoginApi } from '@/generated/swagger/UserSocialLogin/UserSocialLogin.query'
 
 const kakao = new Kakao(ENV.KAKAO_CLIENT_ID)
-const naver = new Naver(ENV.NAVER_CLIENT_ID)
+const naver = new Naver(process.env.NEXT_PUBLIC_NAVER_OAUTH_CLIENT_ID)
 const google = new Google(ENV.GOOGLE_CLIENT_ID)
 
 interface OauthCallbackState {
@@ -122,8 +122,32 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
           } else {
             window.location.reload()
           }
+        } else if (socialType === 'naver') {
+          // 네이버 로그인 처리
+          const response = await userSocialLoginApi.v1UsersAuthNaverCallbackRetrieve()
+          
+          // 토큰을 쿠키에 저장
+          if (response?.tokens?.access) {
+            document.cookie = `access_token=${response.tokens.access}; path=/; max-age=${60 * 60 * 24}; SameSite=Lax`
+            document.cookie = `refresh_token=${response.tokens.refresh}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`
+          }
+
+          // localStorage에 사용자 정보 저장
+          if (response?.user) {
+            localStorage.setItem('isAuthenticated', 'true')
+            localStorage.setItem('userName', response.user.name)
+            localStorage.setItem('socialLoginType', 'naver')
+          }
+
+          onClose()
+          
+          if (onSuccess) {
+            onSuccess()
+          } else {
+            window.location.reload()
+          }
         } else {
-          // 다른 소셜 로그인은 임시 처리
+          // 구글 등 다른 소셜 로그인은 임시 처리
           localStorage.setItem('isAuthenticated', 'true')
           localStorage.setItem('socialLoginType', socialType)
           
@@ -146,25 +170,56 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
 
   // 소셜 로그인 핸들러
   const handleSocialLogin = (type: 'kakao' | 'naver' | 'google') => {
-    const providers = { kakao, naver, google }
-    const provider = providers[type]
+    if (type === 'naver') {
+      // 네이버는 백엔드 방식: Start API 호출
+      userSocialLoginApi.v1UsersAuthNaverRetrieve()
+        .then(startResponse => {
+          if (startResponse?.auth_url) {
+            // auth_url로 팝업 열기
+            const popup = window.open(
+              startResponse.auth_url,
+              'naver-login',
+              'width=500,height=600,scrollbars=yes,resizable=yes'
+            )
+            
+            // 팝업 모니터링
+            const checkClosed = setInterval(() => {
+              if (popup?.closed) {
+                clearInterval(checkClosed)
+                // 팝업이 닫히면 로그인 완료 여부 확인
+                setTimeout(() => {
+                  window.location.reload()
+                }, 500)
+              }
+            }, 1000)
+          }
+        })
+        .catch(error => {
+          console.error('네이버 로그인 시작 오류:', error)
+          setServerError('소셜 로그인을 시작할 수 없습니다.')
+        })
+    } else {
+      // 카카오, 구글은 기존 방식
+      const providers = { kakao, naver, google }
+      const provider = providers[type]
 
-    const redirectUris = {
-      kakao: ENV.KAKAO_REDIRECT_URI,
-      naver: ENV.NAVER_REDIRECT_URI,
-      google: ENV.GOOGLE_REDIRECT_URI,
+      const redirectUris = {
+        kakao: ENV.KAKAO_REDIRECT_URI,
+        naver: ENV.NAVER_REDIRECT_URI,
+        google: ENV.GOOGLE_REDIRECT_URI,
+      }
+
+      provider.loginToPopup({
+        redirect_uri: redirectUris[type],
+        ...(type === 'google' && {
+          scope: [GOOGLE_AUTH_SCOPE.email, GOOGLE_AUTH_SCOPE.profile],
+        }),
+        state: {
+          returnUrl: window.location.pathname,
+          type,
+        },
+      })
     }
-
-    provider.loginToPopup({
-      redirect_uri: redirectUris[type],
-      ...(type === 'google' && {
-        scope: [GOOGLE_AUTH_SCOPE.email, GOOGLE_AUTH_SCOPE.profile],
-      }),
-      state: {
-        returnUrl: window.location.pathname,
-        type,
-      },
-    })
   }
 
   const onSubmit = async (data: LoginFormData) => {
