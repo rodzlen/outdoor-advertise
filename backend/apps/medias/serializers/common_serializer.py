@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.medias.models import Location, Option
+from apps.medias.models import Location, Option, MediaCoordinate, Coordinate
 
 
 class LocationSerializer(serializers.ModelSerializer):
@@ -20,4 +20,12 @@ class OptionDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Option
-        fields = ["option_id", "transmission_second", "transmission_per_day", "price"]
+        fields = ["option_id", "transmission_second", "transmission_per_day", "price", "description"]
+
+class CoordinateSerializer(serializers.ModelSerializer):
+    """
+    좌표 Serializer
+    """
+    class Meta:
+        model = Coordinate
+        fields = ["lat","lon", "address"]
