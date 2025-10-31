@@ -198,8 +198,36 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
           console.error('네이버 로그인 시작 오류:', error)
           setServerError('소셜 로그인을 시작할 수 없습니다.')
         })
+    } else if (type === 'kakao') {
+      // 카카오도 백엔드 방식: Start API 호출
+      userSocialLoginApi.v1UsersAuthKakaoRetrieve()
+        .then(startResponse => {
+          if (startResponse?.auth_url) {
+            // auth_url로 팝업 열기
+            const popup = window.open(
+              startResponse.auth_url,
+              'kakao-login',
+              'width=500,height=600,scrollbars=yes,resizable=yes'
+            )
+            
+            // 팝업 모니터링
+            const checkClosed = setInterval(() => {
+              if (popup?.closed) {
+                clearInterval(checkClosed)
+                // 팝업이 닫히면 로그인 완료 여부 확인
+                setTimeout(() => {
+                  window.location.reload()
+                }, 500)
+              }
+            }, 1000)
+          }
+        })
+        .catch(error => {
+          console.error('카카오 로그인 시작 오류:', error)
+          setServerError('소셜 로그인을 시작할 수 없습니다.')
+        })
     } else {
-      // 카카오, 구글은 기존 방식
+      // 구글은 기존 방식
       const providers = { kakao, naver, google }
       const provider = providers[type]
 
