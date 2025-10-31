@@ -1259,7 +1259,7 @@ paths:
         name: code
         schema:
           type: string
-        description: 구글 인증 코드
+        description: 네이버 인증 코드
         required: true
       - in: query
         name: state

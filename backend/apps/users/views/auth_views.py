@@ -109,7 +109,7 @@ class KakaoCallbackView(APIView):
     tags=["[User] Social Login"],
     summary="네이버 로그인 콜백",
     parameters=[
-        OpenApiParameter(name="code", description="구글 인증 코드", required=True, type=str),
+        OpenApiParameter(name="code", description="네이버 인증 코드", required=True, type=str),
         OpenApiParameter(name="state", description="CSRF 방지용 상태값", required=False, type=str),
     ],
     responses={
