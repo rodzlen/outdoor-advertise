@@ -168,33 +168,6 @@ class BusStop(TimeStampedModel):
         db_table = "bus_stop"
 
 
-class BusShelter(TimeStampedModel):
-    """
-    버스 쉘터 테이블
-    """
-
-    bus_shelter_id = models.AutoField(primary_key=True)
-    bus_stop = models.ForeignKey(BusStop, related_name="shelters", on_delete=models.CASCADE)
-    code = models.CharField(max_length=20, help_text="쉘터 코드", unique=True)
-
-    class Meta:
-        db_table = "bus_shelter"
-
-
-class BusPanel(TimeStampedModel):
-    """
-    버스 쉘터 패널
-    """
-
-    bus_panel_id = models.AutoField(primary_key=True)
-    shelter = models.ForeignKey(BusShelter, related_name="panels", on_delete=models.CASCADE)
-    code = models.CharField(max_length=20, help_text="패널 코드", unique=True)
-    unit_price = models.IntegerField(help_text="단가")
-    production_price = models.IntegerField(blank=True, null=True, help_text="제작비")
-
-    class Meta:
-        db_table = "bus_panel"
-
 
 class BusStopItem(TimeStampedModel):
     """
@@ -219,13 +192,6 @@ class Option(TimeStampedModel):
     transmission_per_day = models.IntegerField(help_text="일별 송출 횟수")
     price = models.IntegerField(help_text="가격", db_index=True)
     description = models.CharField(max_length=50, null=True, blank=True, help_text="엘리베이터 패키지 모니터 옵션")
-    panel = models.ForeignKey(
-        BusPanel,
-        on_delete=models.CASCADE,
-        related_name="options",
-        null=True,
-        help_text="버스 패널(버스 미디어에만 사용)",
-    )
 
     class Meta:
         db_table = "option"
