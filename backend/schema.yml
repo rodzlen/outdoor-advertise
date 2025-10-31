@@ -570,7 +570,7 @@ paths:
       operationId: v1_medias_elevator_packacge_list
       description: |-
         엘레베이터 광고(패키지) 목록을 조회합니다
-        엘리베이터 패키지 목록 조회에서는 coordinate와 loactiondl 없습니다.
+        엘리베이터 패키지 목록 조회에서는 coordinate와 location이 없습니다.
       summary: 엘리베이터 광고 (패키지) 리스트업
       parameters:
       - in: query
@@ -1831,13 +1831,9 @@ components:
           readOnly: true
         lat:
           type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         lon:
           type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
         created_at:
           type: string
@@ -2257,7 +2253,9 @@ components:
           type: integer
           readOnly: true
         bus_stop_locations:
-          type: string
+          type: array
+          items:
+            $ref: '#/components/schemas/BusStopLocation'
           readOnly: true
         is_bookmarked:
           type: boolean
@@ -2332,12 +2330,18 @@ components:
           items:
             $ref: '#/components/schemas/BusStationInfo'
           readOnly: true
+        location:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusStopLocation'
+          readOnly: true
       required:
       - address_description
       - bus_station_info
       - description
       - device
       - is_bookmarked
+      - location
       - media_id
       - name
       - options
@@ -2351,19 +2355,17 @@ components:
       description: BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
       properties:
         bus_stop_code:
-          type: string
+          type: integer
         bus_stop_name:
           type: string
         lat:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
         lon:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
       required:
       - bus_stop_code
       - bus_stop_name
@@ -2388,7 +2390,7 @@ components:
       description: 정류소별 옵션 정보 Serializer
       properties:
         bus_stop_code:
-          type: string
+          type: integer
         bus_stop_name:
           type: string
         lat:
@@ -2591,10 +2593,8 @@ components:
           type: string
           readOnly: true
         price:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 등록 시점 단가
+          type: string
+          readOnly: true
         transmission_second:
           type: string
           readOnly: true
@@ -2664,14 +2664,10 @@ components:
       properties:
         lat:
           type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          description: 위도
+          readOnly: true
         lon:
           type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          description: 경도
+          readOnly: true
         address:
           type: string
           nullable: true
@@ -2837,8 +2833,9 @@ components:
           description: image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환
           readOnly: true
         location:
-          allOf:
-          - $ref: '#/components/schemas/Location'
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
           readOnly: true
         period_value:
           type: integer
@@ -2935,8 +2932,9 @@ components:
           readOnly: true
           default: false
         location:
-          allOf:
-          - $ref: '#/components/schemas/Location'
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
           readOnly: true
         option:
           type: array
