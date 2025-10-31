@@ -168,7 +168,7 @@ def migrate_bus_ad():
                     exposure_str = row.get("노출 수") or ""
                     transmission_second, transmission_per_day = parse_exposure(exposure_str)
                     price = to_int_maybe(row.get("단가/월")) or 0
-                    
+
                     if transmission_second and transmission_per_day:
                         # 패키지/스마트쉘터용 옵션 생성 (bus_stop=None, description=None)
                         package_option = Option.objects.create(
@@ -176,7 +176,7 @@ def migrate_bus_ad():
                             transmission_per_day=transmission_per_day,
                             price=price,
                             description=None,
-                            bus_stop=None  # 패키지/스마트쉘터는 특정 정류소에 속하지 않음
+                            bus_stop=None,  # 패키지/스마트쉘터는 특정 정류소에 속하지 않음
                         )
                         MediaOption.objects.create(media=busad_obj, option=package_option)
                         created_media_options += 1

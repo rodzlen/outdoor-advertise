@@ -5,7 +5,13 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
 from apps.medias.common_filters import AD_FILTERS
-from apps.medias.models import Bookmark, ElevatorPKGItem, Media, MediaOption, MediaCoordinate
+from apps.medias.models import (
+    Bookmark,
+    ElevatorPKGItem,
+    Media,
+    MediaCoordinate,
+    MediaOption,
+)
 from apps.medias.serializers.elevator_serializer import (
     ElevatorADDetailSerializer,
     ElevatorListSerializer,
@@ -46,10 +52,8 @@ class ElevatorADListView(generics.ListAPIView):
         base_qs = (
             Media.objects.filter(elevatorad__isnull=False, is_package=False, **filter_kwargs)
             .annotate(
-                min_price=Min("options__option__price") * (
-                    F("elevatorad__ev_internal_monitor") + 
-                    F("elevatorad__waiting_area_monitor")
-                )
+                min_price=Min("options__option__price")
+                * (F("elevatorad__ev_internal_monitor") + F("elevatorad__waiting_area_monitor"))
             )
             .select_related("elevatorad", "location")
             .prefetch_related(
@@ -104,7 +108,10 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
 @extend_schema(
     tags=["[Media] Elevator Package"],
     summary="엘리베이터 광고 (패키지) 리스트업",
-    description=("엘레베이터 광고(패키지) 목록을 조회합니다\n" "엘리베이터 패키지 목록 조회에서는 coordinate와 loactiondl 없습니다."),
+    description=(
+        "엘레베이터 광고(패키지) 목록을 조회합니다\n"
+        "엘리베이터 패키지 목록 조회에서는 coordinate와 loactiondl 없습니다."
+    ),
     responses={200: ElevatorListSerializer(many=True)},
     parameters=AD_FILTERS,
 )
@@ -176,7 +183,10 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
                     queryset=ElevatorPKGItem.objects.select_related("elevator_ad__media_ptr"),
                 ),
                 "media_bookmarks",
-                Prefetch("elevatorpkg__elevatorpkgitem_set__elevator_ad__media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
+                Prefetch(
+                    "elevatorpkg__elevatorpkgitem_set__elevator_ad__media_coordinates",
+                    queryset=MediaCoordinate.objects.select_related("coordinate"),
+                ),
             )
         )
 

@@ -3,8 +3,9 @@ from rest_framework import serializers
 
 from apps.medias.models import ElevatorAD, ElevatorPKG, ElevatorPKGItem, Media
 from apps.medias.serializers.common_serializer import (
+    CoordinateSerializer,
     LocationSerializer,
-    OptionDetailSerializer, CoordinateSerializer,
+    OptionDetailSerializer,
 )
 
 
@@ -34,7 +35,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
             "period_type",
             "is_bookmarked",
             "is_package",
-            "coordinates"
+            "coordinates",
         ]
 
     def get_image(self, obj: Media) -> str | None:
@@ -129,17 +130,16 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
         serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)
 
         # 모니터 개수 계산
-        if hasattr(obj, 'elevatorad'):
+        if hasattr(obj, "elevatorad"):
             monitor_count = obj.elevatorad.ev_internal_monitor + obj.elevatorad.waiting_area_monitor
 
             # 각 옵션의 가격에 모니터 개수 곱하기
             data = serializer.data
             for option_data in data:
-                option_data['price'] = option_data['price'] * monitor_count
+                option_data["price"] = option_data["price"] * monitor_count
             return data
 
         return serializer.data
-
 
     @extend_schema_field(CoordinateSerializer(many=True))
     def get_coordinates(self, obj):
@@ -161,6 +161,7 @@ class UnitAdInPackageSerializer(serializers.ModelSerializer):
     media_id = serializers.IntegerField(source="elevator_ad.media_ptr.media_id", read_only=True)
     name = serializers.CharField(source="elevator_ad.media_ptr.name", read_only=True)
     coordinates = serializers.SerializerMethodField()
+
     class Meta:
         model = ElevatorPKGItem
         fields = ("media_id", "name", "coordinates")
@@ -172,8 +173,6 @@ class UnitAdInPackageSerializer(serializers.ModelSerializer):
             if media_coord.coordinate:
                 coords.append(CoordinateSerializer(media_coord.coordinate).data)
         return coords
-
-
 
 
 # ----------------------------------------------------

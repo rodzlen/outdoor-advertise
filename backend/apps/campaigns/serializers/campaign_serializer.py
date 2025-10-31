@@ -91,7 +91,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
         points_list = []
         for media_obj in obj.medias.all():
             media = media_obj.media
-            
+
             # BusAd의 경우 BusStop에서 좌표 가져오기
             if media.media_category == "bus" and getattr(media, "busad", None):
                 for item in getattr(media.busad, "_prefetched_bus_stop_items", []):
@@ -103,7 +103,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                                 "lon": float(item.bus_stop.lon),
                             }
                         )
-            
+
             # ElevatorPKG의 경우 연결된 ElevatorAD들의 좌표 가져오기
             elif media.media_category == "elevator_pkg" and hasattr(media, "elevatorpkg"):
                 # ElevatorPKGItem을 통해 연결된 ElevatorAD들의 좌표 가져오기
@@ -118,7 +118,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                                     "lon": float(coord.coordinate.lon),
                                 }
                             )
-            
+
             # BillboardAD, ElevatorAD의 경우 MediaCoordinate에서 좌표 가져오기
             else:
                 for coord in getattr(media, "_prefetched_coordinates", []):
@@ -130,7 +130,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                                 "lon": float(coord.coordinate.lon),
                             }
                         )
-        
+
         return points_list
 
 

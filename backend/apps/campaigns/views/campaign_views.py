@@ -87,9 +87,7 @@ class CampaignDetailView(generics.RetrieveAPIView):
 
         campaign_media_queryset = CampaignMedia.objects.select_related(
             "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
-        ).prefetch_related(
-            option_prefetch, bus_stop_prefetch, coordinate_prefetch
-        )
+        ).prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch)
 
         # --- 최종 Campaign 쿼리 ---
         queryset = Campaign.objects.filter(user_id=user.id).prefetch_related(

@@ -5,7 +5,7 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
 from apps.medias.common_filters import AD_FILTERS
-from apps.medias.models import Bookmark, Media, MediaOption, MediaCoordinate
+from apps.medias.models import Bookmark, Media, MediaCoordinate, MediaOption
 from apps.medias.serializers.billboard_serializer import (
     BillBoardDetailSerializer,
     BillBoardListSerializer,

@@ -3,8 +3,9 @@ from rest_framework import serializers
 
 from apps.medias.models import BillboardAD, Media
 from apps.medias.serializers.common_serializer import (
+    CoordinateSerializer,
     LocationSerializer,
-    OptionDetailSerializer, CoordinateSerializer,
+    OptionDetailSerializer,
 )
 
 
@@ -35,7 +36,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
             "period_value",
             "period_type",
             "is_bookmarked",
-            "coordinates"
+            "coordinates",
         ]
 
     def get_image(self, obj: Media) -> str | None:
@@ -68,7 +69,6 @@ class BillBoardListSerializer(serializers.ModelSerializer):
             if media_coord.coordinate:
                 coords.append(CoordinateSerializer(media_coord.coordinate).data)
         return coords
-
 
 
 class BillBoardSerializer(serializers.ModelSerializer):

@@ -49,8 +49,7 @@ class BusAdListView(generics.ListAPIView):
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch(
-                    "busad__ad_items",
-                    queryset=BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
+                    "busad__ad_items", queryset=BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
                 ),
             )
         )

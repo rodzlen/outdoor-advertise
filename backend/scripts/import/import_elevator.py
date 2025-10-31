@@ -148,9 +148,7 @@ def migrate_elevator():
                     if lat and lon and lat != "[1] y좌표" and lon != "":
                         try:
                             coordinate = Coordinate.objects.create(
-                                lat=Decimal(str(lat)), 
-                                lon=Decimal(str(lon)), 
-                                address=address
+                                lat=Decimal(str(lat)), lon=Decimal(str(lon)), address=address
                             )
                             MediaCoordinate.objects.create(media=media, coordinate=coordinate)
                         except (ValueError, Exception) as coord_err:
@@ -160,7 +158,7 @@ def migrate_elevator():
                     transmissions_str = row.get("transmissions", "")
                     transmission_second, transmission_per_day = parse_transmissions(transmissions_str)
                     price = to_int(row.get("unit price"))
-                    
+
                     if transmission_second and transmission_per_day:
                         option_obj = Option.objects.create(
                             transmission_second=transmission_second,

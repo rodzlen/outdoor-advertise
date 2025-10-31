@@ -2,7 +2,10 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.medias.models import Media, MediaOption, Option
-from apps.medias.serializers.common_serializer import OptionDetailSerializer, BusCoordinateSerializer
+from apps.medias.serializers.common_serializer import (
+    BusCoordinateSerializer,
+    OptionDetailSerializer,
+)
 
 
 class BusOptionDetailSerializer(serializers.ModelSerializer):
@@ -104,13 +107,9 @@ class BusADListSerializer(serializers.ModelSerializer):
         for item in busad_instance.ad_items.all():
             bus_stop = getattr(item, "bus_stop", None)
             if bus_stop and bus_stop.lat and bus_stop.lon:
-                coordinates.append({
-                    "lat": float(bus_stop.lat),
-                    "lon": float(bus_stop.lon)
-                })
-        
-        return coordinates
+                coordinates.append({"lat": float(bus_stop.lat), "lon": float(bus_stop.lon)})
 
+        return coordinates
 
 
 class BusPKGListSerializer(BusADListSerializer):
@@ -193,15 +192,17 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             first_item = busad_instance.ad_items.first()
             if first_item and first_item.bus_stop and hasattr(obj, "options"):
                 options = [media_option.option for media_option in obj.options.all() if media_option.option]
-                return [{
-                    "bus_stop_code": first_item.bus_stop.code,
-                    "bus_stop_name": first_item.bus_stop.name,
-                    "lat": first_item.bus_stop.lat,
-                    "lon": first_item.bus_stop.lon,
-                    "options": OptionDetailSerializer(options, many=True).data
-                }]
+                return [
+                    {
+                        "bus_stop_code": first_item.bus_stop.code,
+                        "bus_stop_name": first_item.bus_stop.name,
+                        "lat": first_item.bus_stop.lat,
+                        "lon": first_item.bus_stop.lon,
+                        "options": OptionDetailSerializer(options, many=True).data,
+                    }
+                ]
             return []
-        
+
         # 패키지는 기존 방식 유지 (MediaOption -> Option 변환)
         if obj.is_package:
             if hasattr(obj, "options"):
@@ -211,34 +212,36 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 
         # 일반 버스 광고: 정류소별로 옵션 그룹화
         bus_stop_options = {}
-        
+
         for media_option in obj.options.all():
             option = media_option.option
             if option and option.bus_stop:
                 bus_stop = option.bus_stop
                 stop_code = bus_stop.code
-                
+
                 if stop_code not in bus_stop_options:
                     bus_stop_options[stop_code] = {
                         "bus_stop_code": stop_code,
                         "bus_stop_name": bus_stop.name,
                         "lat": bus_stop.lat,
                         "lon": bus_stop.lon,
-                        "options": []
+                        "options": [],
                     }
-                
+
                 bus_stop_options[stop_code]["options"].append(option)
 
         # 각 정류소의 옵션들을 직렬화
         result = []
         for stop_data in bus_stop_options.values():
-            result.append({
-                "bus_stop_code": stop_data["bus_stop_code"],
-                "bus_stop_name": stop_data["bus_stop_name"],
-                "lat": stop_data["lat"],
-                "lon": stop_data["lon"],
-                "options": OptionDetailSerializer(stop_data["options"], many=True).data
-            })
+            result.append(
+                {
+                    "bus_stop_code": stop_data["bus_stop_code"],
+                    "bus_stop_name": stop_data["bus_stop_name"],
+                    "lat": stop_data["lat"],
+                    "lon": stop_data["lon"],
+                    "options": OptionDetailSerializer(stop_data["options"], many=True).data,
+                }
+            )
 
         return result
 
