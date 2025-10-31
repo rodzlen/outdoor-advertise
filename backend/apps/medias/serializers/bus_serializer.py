@@ -2,13 +2,14 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.medias.models import Media, MediaOption, Option
+from apps.medias.serializers.common_serializer import OptionDetailSerializer, BusCoordinateSerializer
 
 
 class BusOptionDetailSerializer(serializers.ModelSerializer):
     transmission_second = serializers.IntegerField(source="option.transmission_second")
     transmission_per_day = serializers.IntegerField(source="option.transmission_per_day")
     price = serializers.IntegerField(source="option.price")
-    code = serializers.PrimaryKeyRelatedField(source="option.panel.code", read_only=True)
+    description = serializers.CharField(source="option.description")
 
     class Meta:
         model = MediaOption  # 💡 모델은 MediaOption을 유지
@@ -16,7 +17,7 @@ class BusOptionDetailSerializer(serializers.ModelSerializer):
             "transmission_second",
             "transmission_per_day",
             "price",
-            "code",
+            "description",
         ]
 
 
@@ -28,14 +29,23 @@ class BusStopLocationSerializer(serializers.Serializer):
     town = serializers.CharField()
 
 
+class BusStopOptionSerializer(serializers.Serializer):
+    """정류소별 옵션 정보 Serializer"""
+
+    bus_stop_code = serializers.CharField()
+    bus_stop_name = serializers.CharField()
+    lat = serializers.DecimalField(max_digits=10, decimal_places=7)
+    lon = serializers.DecimalField(max_digits=10, decimal_places=7)
+    options = OptionDetailSerializer(many=True)
+
+
 class BusADListSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField(source="image_url")
     min_price = serializers.IntegerField(read_only=True)
 
     bus_stop_locations = serializers.SerializerMethodField()
     is_bookmarked = serializers.BooleanField(read_only=True)
-    lat = serializers.DecimalField(max_digits=10, decimal_places=7, source="ad_lat", read_only=True)
-    lon = serializers.DecimalField(max_digits=10, decimal_places=7, source="ad_lon", read_only=True)
+    coordinates = serializers.SerializerMethodField()
 
     class Meta:
         model = Media
@@ -50,8 +60,7 @@ class BusADListSerializer(serializers.ModelSerializer):
             "min_price",
             "bus_stop_locations",
             "is_bookmarked",
-            "lat",
-            "lon",
+            "coordinates",
         ]
 
     def get_image(self, obj: Media) -> str | None:
@@ -84,6 +93,25 @@ class BusADListSerializer(serializers.ModelSerializer):
         unique_locations = [dict(t) for t in {tuple(d.items()) for d in locations}]
         return unique_locations
 
+    @extend_schema_field(BusCoordinateSerializer(many=True))
+    def get_coordinates(self, obj: Media) -> list:
+        """모든 정류소의 좌표를 반환"""
+        busad_instance = getattr(obj, "busad", None)
+        if not busad_instance:
+            return []
+
+        coordinates = []
+        for item in busad_instance.ad_items.all():
+            bus_stop = getattr(item, "bus_stop", None)
+            if bus_stop and bus_stop.lat and bus_stop.lon:
+                coordinates.append({
+                    "lat": float(bus_stop.lat),
+                    "lon": float(bus_stop.lon)
+                })
+        
+        return coordinates
+
+
 
 class BusPKGListSerializer(BusADListSerializer):
     class Meta(BusADListSerializer.Meta):  # 기존 Meta 클래스 상속
@@ -107,9 +135,6 @@ class BusPKGListSerializer(BusADListSerializer):
 
 class BusADDetailSerializer(serializers.ModelSerializer):
     is_bookmarked = serializers.BooleanField(read_only=True)
-    lat = serializers.DecimalField(max_digits=10, decimal_places=7, source="ad_lat", read_only=True)
-    lon = serializers.DecimalField(max_digits=10, decimal_places=7, source="ad_lon", read_only=True)
-
     bus_stop_location = serializers.SerializerMethodField()
     options = serializers.SerializerMethodField()
 
@@ -133,8 +158,6 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "options",
             "image_url",
             "image_alt",
-            "lon",
-            "lat",
             "bus_stop_location",
             "device",
             "surface",
@@ -158,18 +181,73 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                 return BusStopLocationSerializer(location_instance).data
         return None
 
-    @extend_schema_field(BusOptionDetailSerializer(many=True))
+    @extend_schema_field(BusStopOptionSerializer(many=True))
     def get_options(self, obj: Media) -> list:
-        if hasattr(obj, "options"):
-            return BusOptionDetailSerializer(obj.options.all(), many=True).data
+        busad_instance = getattr(obj, "busad", None)
+        if not busad_instance:
+            return []
 
-        return []
+        # 스마트쉘터는 통일된 구조로, 패키지는 기존 방식 유지
+        if busad_instance.type == "스마트쉘터":
+            # 첫 번째 정류소 정보 가져오기
+            first_item = busad_instance.ad_items.first()
+            if first_item and first_item.bus_stop and hasattr(obj, "options"):
+                options = [media_option.option for media_option in obj.options.all() if media_option.option]
+                return [{
+                    "bus_stop_code": first_item.bus_stop.code,
+                    "bus_stop_name": first_item.bus_stop.name,
+                    "lat": first_item.bus_stop.lat,
+                    "lon": first_item.bus_stop.lon,
+                    "options": OptionDetailSerializer(options, many=True).data
+                }]
+            return []
+        
+        # 패키지는 기존 방식 유지 (MediaOption -> Option 변환)
+        if obj.is_package:
+            if hasattr(obj, "options"):
+                options = [media_option.option for media_option in obj.options.all() if media_option.option]
+                return OptionDetailSerializer(options, many=True).data
+            return []
+
+        # 일반 버스 광고: 정류소별로 옵션 그룹화
+        bus_stop_options = {}
+        
+        for media_option in obj.options.all():
+            option = media_option.option
+            if option and option.bus_stop:
+                bus_stop = option.bus_stop
+                stop_code = bus_stop.code
+                
+                if stop_code not in bus_stop_options:
+                    bus_stop_options[stop_code] = {
+                        "bus_stop_code": stop_code,
+                        "bus_stop_name": bus_stop.name,
+                        "lat": bus_stop.lat,
+                        "lon": bus_stop.lon,
+                        "options": []
+                    }
+                
+                bus_stop_options[stop_code]["options"].append(option)
+
+        # 각 정류소의 옵션들을 직렬화
+        result = []
+        for stop_data in bus_stop_options.values():
+            result.append({
+                "bus_stop_code": stop_data["bus_stop_code"],
+                "bus_stop_name": stop_data["bus_stop_name"],
+                "lat": stop_data["lat"],
+                "lon": stop_data["lon"],
+                "options": OptionDetailSerializer(stop_data["options"], many=True).data
+            })
+
+        return result
 
 
 class BusStationInfoSerializer(serializers.Serializer):
     """BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화"""
 
-    name = serializers.CharField(source="bus_stop.name")
+    bus_stop_code = serializers.CharField(source="bus_stop.code")
+    bus_stop_name = serializers.CharField(source="bus_stop.name")
     lat = serializers.DecimalField(max_digits=10, decimal_places=7, source="bus_stop.lat", read_only=True)
     lon = serializers.DecimalField(max_digits=10, decimal_places=7, source="bus_stop.lon", read_only=True)
 

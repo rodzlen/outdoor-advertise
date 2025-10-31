@@ -29,3 +29,11 @@ class CoordinateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Coordinate
         fields = ["lat","lon", "address"]
+
+
+class BusCoordinateSerializer(serializers.Serializer):
+    """
+    버스 정류소 좌표 Serializer
+    """
+    lat = serializers.DecimalField(max_digits=10, decimal_places=7)
+    lon = serializers.DecimalField(max_digits=10, decimal_places=7)

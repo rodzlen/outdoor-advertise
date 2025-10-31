@@ -1,4 +1,4 @@
-from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Subquery, Value
+from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Value
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
@@ -40,30 +40,17 @@ class BusAdListView(generics.ListAPIView):
         if town := query_params.get("town"):
             filter_kwargs["busad__ad_items__bus_stop__location__town__iexact"] = town
 
-        # 단일 광고 조회
-        bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=False).select_related(
-            "bus_stop", "bus_stop__location"
-        )
-        single_item_coords = BusStopItem.objects.filter(bus_ad=OuterRef("busad")).values(
-            "bus_stop__lat", "bus_stop__lon"
-        )[:1]
-
         base_qs = (
             Media.objects.filter(busad__isnull=False, is_package=False, **filter_kwargs)
             .distinct()
             .annotate(min_price=Min("options__option__price"))
             .select_related("busad")
-            # 💡 Annotate를 먼저 수행합니다.
-            .annotate(
-                ad_lat=Subquery(single_item_coords.values("bus_stop__lat")[:1]),
-                ad_lon=Subquery(single_item_coords.values("bus_stop__lon")[:1]),
-            )
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch(
                     "busad__ad_items",
-                    queryset=bus_stop_qs,
+                    queryset=BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
                 ),
             )
         )
@@ -146,7 +133,7 @@ class BusAdDetailView(generics.RetrieveAPIView):
             Media.objects.filter(busad__isnull=False, is_package=False)
             .select_related("busad")
             .prefetch_related(
-                Prefetch("options", queryset=MediaOption.objects.select_related("option", "option__panel")),
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch(
                     "busad__ad_items",
@@ -163,15 +150,6 @@ class BusAdDetailView(generics.RetrieveAPIView):
     def get_object(self):
         queryset = self.get_queryset()
         media_id = self.kwargs[self.lookup_field]
-
-        single_item_coords = BusStopItem.objects.filter(bus_ad__media_id=media_id).values(
-            "bus_stop__lat", "bus_stop__lon"
-        )[:1]
-
-        queryset = queryset.annotate(
-            ad_lat=Subquery(single_item_coords.values("bus_stop__lat")[:1]),
-            ad_lon=Subquery(single_item_coords.values("bus_stop__lon")[:1]),
-        )
         obj = generics.get_object_or_404(queryset, **{self.lookup_field: media_id})
         return obj
 
@@ -196,7 +174,7 @@ class BusPKGDetailView(generics.RetrieveAPIView):
             Media.objects.filter(busad__isnull=False, is_package=True)
             .select_related("busad")
             .prefetch_related(
-                Prefetch("options", queryset=MediaOption.objects.select_related("option", "option__panel")),
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch(
                     "busad__ad_items",
