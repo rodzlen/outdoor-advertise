@@ -123,9 +123,11 @@ export interface BillBoardType {
    * * `월` - 월
    * * `주` - 주
    */
-  period_type: PeriodTypeEnumType
+  period_type: PeriodType5F4EnumType
   /** 패키지 상품 여부 */
   is_package?: boolean
+  /** 노출 여부 */
+  is_visible?: boolean
   /**
    * * `가로형` - 가로형
    * * `세로형` - 세로형
@@ -202,7 +204,7 @@ export interface BillBoardListType {
    * * `월` - 월
    * * `주` - 주
    */
-  period_type: PeriodTypeEnumType
+  period_type: PeriodType5F4EnumType
   readonly is_bookmarked: boolean
   /**
    * @format decimal
@@ -301,7 +303,7 @@ export interface BusADListType {
    * * `월` - 월
    * * `주` - 주
    */
-  period_type: PeriodTypeEnumType
+  period_type: PeriodType5F4EnumType
   readonly min_price: number
   readonly bus_stop_locations: BusStopLocationType[]
   readonly is_bookmarked: boolean
@@ -353,7 +355,7 @@ export interface BusPKGListType {
    * * `월` - 월
    * * `주` - 주
    */
-  period_type: PeriodTypeEnumType
+  period_type: PeriodType5F4EnumType
   readonly min_price: number
   readonly bus_stop_locations: string
   readonly is_bookmarked: boolean
@@ -416,9 +418,168 @@ export interface BusStopLocationType {
   town: string
 }
 
+/**
+ * 새로운 캠페인 생성 Serializer
+ */
+export interface CampaignCreateType {
+  readonly campaign_id: number
+  /** @maxLength 30 */
+  title: string
+}
+
+/**
+ * 새로운 캠페인 생성 Serializer
+ */
+export interface CampaignCreateRequestType {
+  /**
+   * @minLength 1
+   * @maxLength 30
+   */
+  title: string
+}
+
+/**
+ * 캠페인 상세 + 매체 좌표 (points 필드)
+ */
+export interface CampaignDetailType {
+  readonly campaign_id: number
+  /** @maxLength 30 */
+  title: string
+  /**
+   * 진행 상태
+   *
+   * * `계획중` - 계획중
+   * * `문의중` - 문의중
+   * * `진행중` - 진행중
+   * * `종료` - 종료
+   */
+  status?: StatusEnumType
+  readonly medias: CampaignMediaDetailType[]
+  readonly points: string
+}
+
 export interface CampaignIdResponseType {
   /** 생성된 캠페인의 ID */
   campaign_id: number
+}
+
+export interface CampaignListType {
+  readonly campaign_id: number
+  /** @maxLength 30 */
+  title: string
+  /**
+   * 진행 상태
+   *
+   * * `계획중` - 계획중
+   * * `문의중` - 문의중
+   * * `진행중` - 진행중
+   * * `종료` - 종료
+   */
+  status?: StatusEnumType
+  total_price: number
+}
+
+/**
+* 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
+가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
+*/
+export interface CampaignMediaAddType {
+  readonly campaign_item_id: number
+  readonly campaign: number
+  /** 등록 시점 단가 */
+  readonly price: number
+  /**
+   * 희망 기간
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 희망 기간 단위
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeDeeEnumType
+}
+
+/**
+* 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
+가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
+*/
+export interface CampaignMediaAddRequestType {
+  /** 추가할 Media 모델의 ID */
+  media_id: number
+  /**
+   * 희망 기간
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 희망 기간 단위
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeDeeEnumType
+  /**
+   * 선택된 Option 모델의 ID 리스트
+   * @minItems 1
+   */
+  options: number[]
+}
+
+/**
+ * CampaignMedia + Media 상세 정보 (좌표 제외)
+ */
+export interface CampaignMediaDetailType {
+  readonly campaign_item_id: number
+  readonly media_id: number
+  readonly media_category: string
+  readonly media_name: string
+  readonly is_package: boolean
+  readonly image: string
+  /**
+   * 등록 시점 단가
+   * @min -2147483648
+   * @max 2147483647
+   */
+  price: number
+  readonly transmission_second: string
+  readonly transmission_per_day: string
+  /**
+   * 희망 기간 단위
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeDeeEnumType
+  /**
+   * 희망 기간
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+}
+
+/**
+ * campaign_media의 option 조회 Serializer
+ */
+export interface CampaignMediaOptionType {
+  readonly campaign_item_id: number
+  readonly media_id: number
+  readonly options: string
+}
+
+/**
+ * campaign media 수정 Serializer
+ */
+export interface CampaignMediaUpdateFormRequestType {
+  campaign_item_id: number
+  /** @min 1 */
+  period_value?: number
+  option_ids?: number[]
 }
 
 /**
@@ -468,7 +629,7 @@ export interface ElevatorADDetailType {
    * * `월` - 월
    * * `주` - 주
    */
-  period_type: PeriodTypeEnumType
+  period_type: PeriodType5F4EnumType
   /**
    * @format decimal
    * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
@@ -525,7 +686,7 @@ export interface ElevatorListType {
    * * `월` - 월
    * * `주` - 주
    */
-  period_type: PeriodTypeEnumType
+  period_type: PeriodType5F4EnumType
   /** @default false */
   readonly is_bookmarked: boolean
   /** 패키지 상품 여부 */
@@ -589,7 +750,7 @@ export interface ElevatorPKGDetailType {
    * * `월` - 월
    * * `주` - 주
    */
-  period_type: PeriodTypeEnumType
+  period_type: PeriodType5F4EnumType
   /** @default false */
   readonly is_bookmarked: boolean
   readonly location: LocationType
@@ -748,6 +909,38 @@ export interface PaginatedBusPKGListListType {
   results: BusPKGListType[]
 }
 
+export interface PaginatedCampaignListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: CampaignListType[]
+}
+
+export interface PaginatedCampaignMediaOptionListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: CampaignMediaOptionType[]
+}
+
 export interface PaginatedElevatorListListType {
   /** @example 123 */
   count: number
@@ -821,6 +1014,10 @@ export interface PasswordChangeRequestType {
   new_password_confirm: string
 }
 
+export interface PatchedCampaignMediaUpdateRequestType {
+  campaign_items?: CampaignMediaUpdateFormRequestType[]
+}
+
 export interface PatchedTermAdminRequestType {
   type?: Type63AEnumType | BlankEnumType | NullEnumType | null
   content?: string | null
@@ -868,7 +1065,13 @@ export interface PatchedUserUpdateRequestType {
  * * `월` - 월
  * `주` - 주
  */
-export type PeriodTypeEnumType = '월' | '주' // X-enumName Values Missing
+export type PeriodType5F4EnumType = '월' | '주' // X-enumName Values Missing
+
+/**
+ * * `개월` - 개월
+ * `주` - 주
+ */
+export type PeriodTypeDeeEnumType = '개월' | '주' // X-enumName Values Missing
 
 /**
  * AI 로직에 넘겨줄 Serializer
@@ -924,6 +1127,14 @@ export interface SocialLoginStartType {
  * `google` - Google
  */
 export type SocialProviderEnumType = 'local' | 'kakao' | 'naver' | 'google' // X-enumName Values Missing
+
+/**
+ * * `계획중` - 계획중
+ * `문의중` - 문의중
+ * `진행중` - 진행중
+ * `종료` - 종료
+ */
+export type StatusEnumType = '계획중' | '문의중' | '진행중' | '종료' // X-enumName Values Missing
 
 export interface TermAdminType {
   /** @format uuid */
@@ -1073,3 +1284,8 @@ export interface UserTermType {
   /** @format date-time */
   readonly agreed_at: string
 }
+
+/**
+ * 캠페인 상태 필터링. 사용 가능한 값: 계획중, 문의중, 진행중, 종료
+ */
+export type V1CampaignsListParamsStatusEnumType = '계획중' | '문의중' | '종료' | '진행중' // X-enumName Values Missing

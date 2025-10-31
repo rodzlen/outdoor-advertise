@@ -10,7 +10,7 @@ import { SocialLoginResponseType, SocialLoginStartType } from '../@types/data-co
 
 export class UserSocialLoginApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description 구글 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** [구글 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/google/?redirect=true)
+   * @description 구글 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** - 프론트로 인증 url을 보내고 프론트가 리디렉션
    *
    * @tags [User] Social Login
    * @name V1UsersAuthGoogleRetrieve
@@ -28,11 +28,11 @@ export class UserSocialLoginApi<SecurityDataType = unknown> extends HttpClient<S
     })
 
   /**
-   * @description 구글 로그인 후 콜백 처리를 합니다.
+   * @description 구글 로그인 코드를 쿼리 파라미터로 받아서 로그인처리
    *
    * @tags [User] Social Login
    * @name V1UsersAuthGoogleCallbackRetrieve
-   * @summary 구글 로그인 콜백 (자동 호출용)
+   * @summary 구글 로그인 콜백
    * @request GET:/api/v1/users/auth/google/callback/
    * @secure
    */
@@ -55,7 +55,7 @@ export class UserSocialLoginApi<SecurityDataType = unknown> extends HttpClient<S
     })
 
   /**
-   * @description 카카오 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** [카카오 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/kakao/?redirect=true)
+   * @description 카카오 로그인을 위한 인증 URL을 생성합니다. - 프론트로 인증 url을 보내고 프론트가 리디렉션
    *
    * @tags [User] Social Login
    * @name V1UsersAuthKakaoRetrieve
@@ -73,11 +73,11 @@ export class UserSocialLoginApi<SecurityDataType = unknown> extends HttpClient<S
     })
 
   /**
-   * @description 카카오 로그인 후 콜백 처리를 합니다.
+   * @description 카카오 로그인 후 code를 쿼리 파라미터로 받아서 로그인 처리
    *
    * @tags [User] Social Login
    * @name V1UsersAuthKakaoCallbackRetrieve
-   * @summary 카카오 로그인 콜백 (자동 호출용)
+   * @summary 카카오 로그인 콜백
    * @request GET:/api/v1/users/auth/kakao/callback/
    * @secure
    */
@@ -100,7 +100,7 @@ export class UserSocialLoginApi<SecurityDataType = unknown> extends HttpClient<S
     })
 
   /**
-   * @description 네이버 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** [네이버 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/naver/?redirect=true)
+   * @description 네이버 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** - 프론트로 인증 url을 보내고 프론트가 리디렉션
    *
    * @tags [User] Social Login
    * @name V1UsersAuthNaverRetrieve
@@ -118,21 +118,30 @@ export class UserSocialLoginApi<SecurityDataType = unknown> extends HttpClient<S
     })
 
   /**
-   * @description 네이버 로그인 후 콜백 처리를 합니다.
+   * @description 네이버 로그인 후 code와 state를 쿼리 파라미터로 받아서 로그인 처리
    *
    * @tags [User] Social Login
    * @name V1UsersAuthNaverCallbackRetrieve
-   * @summary 네이버 로그인 콜백 (자동 호출용)
+   * @summary 네이버 로그인 콜백
    * @request GET:/api/v1/users/auth/naver/callback/
    * @secure
    */
-  v1UsersAuthNaverCallbackRetrieve = (variables?: { params?: RequestParams }) =>
+  v1UsersAuthNaverCallbackRetrieve = (variables: {
+    query: {
+      /** 네이버 인증 코드 */
+      code: string
+      /** CSRF 방지용 상태값 */
+      state?: string
+    }
+    params?: RequestParams
+  }) =>
     this.request<SocialLoginResponseType, any>({
       path: `/api/v1/users/auth/naver/callback/`,
       method: 'GET',
+      query: variables.query,
       secure: true,
       format: 'json',
-      ...variables?.params,
+      ...variables.params,
     })
 }
 

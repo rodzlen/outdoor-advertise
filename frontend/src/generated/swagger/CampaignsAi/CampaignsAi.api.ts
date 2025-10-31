@@ -11,11 +11,11 @@ import { CampaignIdResponseType, RequestRequestType } from '../@types/data-contr
 
 export class CampaignsAiApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description request를 사용하여 AI가 맞춤 항목을 추천해줍니다 추천받은 항목을 사용자 캠페인에 생성합니다.
+   * @description request를 사용하여 AI가 맞춤 항목을 추천합니다. 추천받은 항목을 사용자 캠페인에 생성합니다.
    *
    * @tags [Campaigns] AI
    * @name V1CampaignsAiCreateCreate
-   * @summary AI 캠페인 생성 api
+   * @summary AI 캠페인 생성 API
    * @request POST:/api/v1/campaigns/ai-create/
    * @secure
    */

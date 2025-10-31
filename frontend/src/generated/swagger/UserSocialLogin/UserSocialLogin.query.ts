@@ -48,7 +48,7 @@ export const QUERY_KEY_USER_SOCIAL_LOGIN_API = {
 }
 
 /**
- * @description 구글 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** [구글 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/google/?redirect=true)
+ * @description 구글 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** - 프론트로 인증 url을 보내고 프론트가 리디렉션
  *
  * @tags [User] Social Login
  * @name V1UsersAuthGoogleRetrieve
@@ -74,11 +74,11 @@ export const useV1UsersAuthGoogleRetrieveQuery = <
 }
 
 /**
- * @description 구글 로그인 후 콜백 처리를 합니다.
+ * @description 구글 로그인 코드를 쿼리 파라미터로 받아서 로그인처리
  *
  * @tags [User] Social Login
  * @name V1UsersAuthGoogleCallbackRetrieve
- * @summary 구글 로그인 콜백 (자동 호출용)
+ * @summary 구글 로그인 콜백
  * @request GET:/api/v1/users/auth/google/callback/
  * @secure    */
 
@@ -102,7 +102,7 @@ export const useV1UsersAuthGoogleCallbackRetrieveQuery = <
 }
 
 /**
- * @description 카카오 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** [카카오 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/kakao/?redirect=true)
+ * @description 카카오 로그인을 위한 인증 URL을 생성합니다. - 프론트로 인증 url을 보내고 프론트가 리디렉션
  *
  * @tags [User] Social Login
  * @name V1UsersAuthKakaoRetrieve
@@ -128,11 +128,11 @@ export const useV1UsersAuthKakaoRetrieveQuery = <
 }
 
 /**
- * @description 카카오 로그인 후 콜백 처리를 합니다.
+ * @description 카카오 로그인 후 code를 쿼리 파라미터로 받아서 로그인 처리
  *
  * @tags [User] Social Login
  * @name V1UsersAuthKakaoCallbackRetrieve
- * @summary 카카오 로그인 콜백 (자동 호출용)
+ * @summary 카카오 로그인 콜백
  * @request GET:/api/v1/users/auth/kakao/callback/
  * @secure    */
 
@@ -156,7 +156,7 @@ export const useV1UsersAuthKakaoCallbackRetrieveQuery = <
 }
 
 /**
- * @description 네이버 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** [네이버 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/naver/?redirect=true)
+ * @description 네이버 로그인을 위한 인증 URL을 생성합니다. **브라우저에서 바로 로그인하기:** - 프론트로 인증 url을 보내고 프론트가 리디렉션
  *
  * @tags [User] Social Login
  * @name V1UsersAuthNaverRetrieve
@@ -182,29 +182,29 @@ export const useV1UsersAuthNaverRetrieveQuery = <
 }
 
 /**
- * @description 네이버 로그인 후 콜백 처리를 합니다.
+ * @description 네이버 로그인 후 code와 state를 쿼리 파라미터로 받아서 로그인 처리
  *
  * @tags [User] Social Login
  * @name V1UsersAuthNaverCallbackRetrieve
- * @summary 네이버 로그인 콜백 (자동 호출용)
+ * @summary 네이버 로그인 콜백
  * @request GET:/api/v1/users/auth/naver/callback/
  * @secure    */
 
 export const useV1UsersAuthNaverCallbackRetrieveQuery = <
   TData = RequestFnReturn<typeof userSocialLoginApi.v1UsersAuthNaverCallbackRetrieve>,
 >(
-  params?: QueryHookParams<
+  params: QueryHookParams<
     typeof userSocialLoginApi.v1UsersAuthNaverCallbackRetrieve,
     AxiosError<any>,
     TData
   >
 ) => {
   const queryKey = QUERY_KEY_USER_SOCIAL_LOGIN_API.V_1_USERS_AUTH_NAVER_CALLBACK_RETRIEVE(
-    params?.variables
+    params.variables
   )
   return useQuery({
     queryKey,
-    queryFn: () => userSocialLoginApi.v1UsersAuthNaverCallbackRetrieve(params?.variables),
+    queryFn: () => userSocialLoginApi.v1UsersAuthNaverCallbackRetrieve(params.variables),
     ...params?.options,
   })
 }
