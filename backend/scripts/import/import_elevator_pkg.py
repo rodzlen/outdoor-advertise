@@ -234,11 +234,12 @@ def migrate_elevator_pkg():
                                     MediaLocation.objects.create(media=media, location=location)
 
                     elif cities and districts:
-                        # 시도와 시군구가 모두 있는 경우 - 1:1 매핑
-                        for i, city in enumerate(cities):
-                            district = districts[i] if i < len(districts) else None
-                            if district:
-                                # 특정 시군구
+                        if len(cities) == 1:
+                            # 단일 시도에 복수 시군구가 있는 경우 - 모든 시군구 매핑
+                            city = cities[0]
+                            for district in districts:
+                                if not district:
+                                    continue
                                 try:
                                     location = Location.objects.get(
                                         city=city, district=district, town__isnull=True, n__isnull=True
@@ -247,22 +248,36 @@ def migrate_elevator_pkg():
                                     print(f"[WARN] Location not found: {city}, {district}")
                                     continue
                                 MediaLocation.objects.create(media=media, location=location)
-                            else:
-                                # 시도 전체
-                                locations = Location.objects.filter(city__iexact=city).values("district").distinct()
-                                for loc_data in locations:
-                                    if loc_data["district"]:
-                                        try:
-                                            location = Location.objects.get(
-                                                city=city,
-                                                district=loc_data["district"],
-                                                town__isnull=True,
-                                                n__isnull=True,
-                                            )
-                                        except Location.DoesNotExist:
-                                            print(f"[WARN] Location not found: {city}, {loc_data['district']}")
-                                            continue
-                                        MediaLocation.objects.create(media=media, location=location)
+                        else:
+                            # 시도와 시군구가 모두 있는 경우 - 1:1 매핑
+                            for i, city in enumerate(cities):
+                                district = districts[i] if i < len(districts) else None
+                                if district:
+                                    # 특정 시군구
+                                    try:
+                                        location = Location.objects.get(
+                                            city=city, district=district, town__isnull=True, n__isnull=True
+                                        )
+                                    except Location.DoesNotExist:
+                                        print(f"[WARN] Location not found: {city}, {district}")
+                                        continue
+                                    MediaLocation.objects.create(media=media, location=location)
+                                else:
+                                    # 시도 전체
+                                    locations = Location.objects.filter(city__iexact=city).values("district").distinct()
+                                    for loc_data in locations:
+                                        if loc_data["district"]:
+                                            try:
+                                                location = Location.objects.get(
+                                                    city=city,
+                                                    district=loc_data["district"],
+                                                    town__isnull=True,
+                                                    n__isnull=True,
+                                                )
+                                            except Location.DoesNotExist:
+                                                print(f"[WARN] Location not found: {city}, {loc_data['district']}")
+                                                continue
+                                            MediaLocation.objects.create(media=media, location=location)
 
                     if not cities and not districts:
                         print(f"[WARN] 패키지 '{media.name}'에 대한 location 정보가 없습니다.")

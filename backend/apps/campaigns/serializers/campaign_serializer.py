@@ -41,7 +41,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     transmission_second = serializers.SerializerMethodField()
     transmission_per_day = serializers.SerializerMethodField()
-    price = serializers.SerializerMethodField()
+    price = serializers.IntegerField()
 
     class Meta:
         model = CampaignMedia

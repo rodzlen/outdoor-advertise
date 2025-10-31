@@ -157,12 +157,7 @@ class BusAdDetailView(generics.RetrieveAPIView):
 @extend_schema(
     tags=["[Media] Bus Package"],
     summary="버스 광고 패키지 상세조회",
-    description=(
-        "버스 광고 패키지의 상세정보를 조회합니다.\n"
-        "- AllowAny\n\n"
-        "⚠️ 주의사항: bus_station_info 필드의 lat, lon 좌표가 문자열로 반환될 수 있습니다.\n"
-        "프론트엔드에서 parseFloat() 또는 Number()로 숫자 타입으로 파싱하여 사용하세요."
-    ),
+    description=("버스 광고 패키지의 상세정보를 조회합니다.\n" "- AllowAny"),
     responses={200: BusPackageDetailSerializer()},
 )
 class BusPKGDetailView(generics.RetrieveAPIView):

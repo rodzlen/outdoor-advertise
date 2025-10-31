@@ -2355,17 +2355,23 @@ components:
       description: BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
       properties:
         bus_stop_code:
-          type: integer
+          type: string
         bus_stop_name:
           type: string
         lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          type: number
+          format: double
+          maximum: 1000
+          minimum: -1000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
         lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          type: number
+          format: double
+          maximum: 1000
+          minimum: -1000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
       required:
       - bus_stop_code
       - bus_stop_name
@@ -2390,7 +2396,7 @@ components:
       description: 정류소별 옵션 정보 Serializer
       properties:
         bus_stop_code:
-          type: integer
+          type: string
         bus_stop_name:
           type: string
         lat:
@@ -2593,8 +2599,7 @@ components:
           type: string
           readOnly: true
         price:
-          type: string
-          readOnly: true
+          type: integer
         transmission_second:
           type: string
           readOnly: true

@@ -52,15 +52,11 @@ class ElevatorListSerializer(serializers.ModelSerializer):
     def get_location(self, obj: Media):
         # 패키지는 여러 location 반환, 단일은 하나의 location 반환
         locations = [ml.location for ml in obj.media_locations.all()]
+        serialized_locations = LocationSerializer(locations, many=True).data
 
         if obj.is_package:
-            # 패키지: 여러 지역 반환
-            return LocationSerializer(locations, many=True).data
-        else:
-            # 단일: 첫 번째 location만 반환 (기존 호환성)
-            if locations:
-                return LocationSerializer(locations[0]).data
-            return None
+            return serialized_locations
+        return serialized_locations[:1]
 
     @extend_schema_field(CoordinateSerializer(many=True))
     def get_coordinates(self, obj):
