@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 import requests
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from drf_spectacular.utils import OpenApiParameter, extend_schema, OpenApiRequest
+from drf_spectacular.utils import OpenApiParameter, OpenApiRequest, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -53,7 +53,7 @@ class KakaoCallbackView(APIView):
                 "client_secret": settings.KAKAO_CLIENT_SECRET,
                 "redirect_uri": settings.KAKAO_REDIRECT_URI,
                 "code": code,
-                "state": state
+                "state": state,
             }
 
             token_response = requests.post(token_url, data=token_data)

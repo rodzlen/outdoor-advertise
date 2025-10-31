@@ -1064,8 +1064,8 @@ paths:
   /api/v1/users/auth/google/:
     get:
       operationId: v1_users_auth_google_retrieve
-      description: "\n구글 로그인을 위한 인증 URL을 생성합니다.\n\n**브라우저에서 바로 로그인하기:**\n[구글 로그인 바로가기](http://127.0.0.1:8000/api/v1/users/auth/google/?redirect=true)\n\
-        \    "
+      description: "\n구글 로그인을 위한 인증 URL을 생성합니다.\n\n**브라우저에서 바로 로그인하기:**\n- 프론트로 인증\
+        \ url을 보내고 프론트가 리디렉션\n    "
       summary: 구글 회원가입 및 로그인
       tags:
       - '[User] Social Login'
@@ -1086,8 +1086,8 @@ paths:
   /api/v1/users/auth/google/callback/:
     get:
       operationId: v1_users_auth_google_callback_retrieve
-      description: 구글 로그인 후 콜백 처리를 합니다.
-      summary: 구글 로그인 콜백 (자동 호출용)
+      description: 구글 로그인 코드를 쿼리 파라미터로 받아서 로그인처리
+      summary: 구글 로그인 콜백
       parameters:
       - in: query
         name: code
@@ -1119,9 +1119,8 @@ paths:
   /api/v1/users/auth/kakao/:
     get:
       operationId: v1_users_auth_kakao_retrieve
-      description: "\n카카오 로그인을 위한 인증 URL을 생성합니다.\n\n**브라우저에서 바로 로그인하기:**\n[카카오 로그인\
-        \ 바로가기](http://127.0.0.1:8000/api/v1/users/auth/kakao/?redirect=true)\n  \
-        \  "
+      description: "\n카카오 로그인을 위한 인증 URL을 생성합니다.\n- 프론트로 인증 url을 보내고 프론트가 리디렉션\n \
+        \   "
       summary: 카카오 회원가입 및 로그인
       tags:
       - '[User] Social Login'
@@ -1142,8 +1141,8 @@ paths:
   /api/v1/users/auth/kakao/callback/:
     get:
       operationId: v1_users_auth_kakao_callback_retrieve
-      description: 카카오 로그인 후 콜백 처리를 합니다.
-      summary: 카카오 로그인 콜백 (자동 호출용)
+      description: 카카오 로그인 후 code를 쿼리 파라미터로 받아서 로그인 처리
+      summary: 카카오 로그인 콜백
       parameters:
       - in: query
         name: code
@@ -1231,9 +1230,8 @@ paths:
   /api/v1/users/auth/naver/:
     get:
       operationId: v1_users_auth_naver_retrieve
-      description: "\n네이버 로그인을 위한 인증 URL을 생성합니다.\n\n**브라우저에서 바로 로그인하기:**\n[네이버 로그인\
-        \ 바로가기](http://127.0.0.1:8000/api/v1/users/auth/naver/?redirect=true)\n  \
-        \  "
+      description: "\n네이버 로그인을 위한 인증 URL을 생성합니다.\n\n**브라우저에서 바로 로그인하기:**\n- 프론트로 인증\
+        \ url을 보내고 프론트가 리디렉션\n    "
       summary: 네이버 회원가입 및 로그인
       tags:
       - '[User] Social Login'
@@ -1254,8 +1252,20 @@ paths:
   /api/v1/users/auth/naver/callback/:
     get:
       operationId: v1_users_auth_naver_callback_retrieve
-      description: 네이버 로그인 후 콜백 처리를 합니다.
-      summary: 네이버 로그인 콜백 (자동 호출용)
+      description: 네이버 로그인 후 code와 state를 쿼리 파라미터로 받아서 로그인 처리
+      summary: 네이버 로그인 콜백
+      parameters:
+      - in: query
+        name: code
+        schema:
+          type: string
+        description: 구글 인증 코드
+        required: true
+      - in: query
+        name: state
+        schema:
+          type: string
+        description: CSRF 방지용 상태값
       tags:
       - '[User] Social Login'
       security:
