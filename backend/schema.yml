@@ -570,7 +570,7 @@ paths:
       operationId: v1_medias_elevator_packacge_list
       description: |-
         엘레베이터 광고(패키지) 목록을 조회합니다
-        - AllowAny
+        엘리베이터 패키지 목록 조회에서는 coordinate와 loactiondl 없습니다.
       summary: 엘리베이터 광고 (패키지) 리스트업
       parameters:
       - in: query
@@ -1866,11 +1866,6 @@ components:
           type: string
           description: SEO 메타 타이틀
           maxLength: 255
-        address:
-          type: string
-          nullable: true
-          description: 도로명 주소
-          maxLength: 255
         description:
           type: string
           description: 매체 설명
@@ -1979,7 +1974,9 @@ components:
           - $ref: '#/components/schemas/BillBoard'
           readOnly: true
         option:
-          type: string
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionDetail'
           readOnly: true
         is_bookmarked:
           type: boolean
@@ -2027,20 +2024,16 @@ components:
         is_bookmarked:
           type: boolean
           readOnly: true
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coordinate'
+          readOnly: true
       required:
+      - coordinates
       - image
       - is_bookmarked
-      - lat
       - location
-      - lon
       - media_id
       - min_price
       - name
@@ -2099,7 +2092,7 @@ components:
         options:
           type: array
           items:
-            $ref: '#/components/schemas/BusOptionDetail'
+            $ref: '#/components/schemas/BusStopOption'
           readOnly: true
         image_url:
           type: array
@@ -2114,16 +2107,6 @@ components:
           nullable: true
           description: 이미지 설명
           maxLength: 255
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
         bus_stop_location:
           allOf:
           - $ref: '#/components/schemas/BusStopLocation'
@@ -2149,8 +2132,6 @@ components:
       - description
       - device
       - is_bookmarked
-      - lat
-      - lon
       - media_id
       - name
       - options
@@ -2206,45 +2187,36 @@ components:
         is_bookmarked:
           type: boolean
           readOnly: true
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusCoordinate'
           readOnly: true
       required:
       - bus_stop_locations
+      - coordinates
       - image
       - is_bookmarked
-      - lat
-      - lon
       - media_id
       - min_price
       - name
       - period_type
       - period_value
-    BusOptionDetail:
+    BusCoordinate:
       type: object
+      description: 버스 정류소 좌표 Serializer
       properties:
-        transmission_second:
-          type: integer
-        transmission_per_day:
-          type: integer
-        price:
-          type: integer
-        code:
+        lat:
           type: string
-          description: 패널 코드
-          readOnly: true
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
       required:
-      - code
-      - price
-      - transmission_per_day
-      - transmission_second
+      - lat
+      - lon
     BusPKGList:
       type: object
       properties:
@@ -2322,7 +2294,7 @@ components:
         options:
           type: array
           items:
-            $ref: '#/components/schemas/BusOptionDetail'
+            $ref: '#/components/schemas/BusStopOption'
           readOnly: true
         image_url:
           type: array
@@ -2378,7 +2350,9 @@ components:
       type: object
       description: BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
       properties:
-        name:
+        bus_stop_code:
+          type: string
+        bus_stop_name:
           type: string
         lat:
           type: string
@@ -2391,9 +2365,10 @@ components:
           pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
           readOnly: true
       required:
+      - bus_stop_code
+      - bus_stop_name
       - lat
       - lon
-      - name
     BusStopLocation:
       type: object
       description: get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
@@ -2408,6 +2383,32 @@ components:
       - city
       - district
       - town
+    BusStopOption:
+      type: object
+      description: 정류소별 옵션 정보 Serializer
+      properties:
+        bus_stop_code:
+          type: string
+        bus_stop_name:
+          type: string
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionDetail'
+      required:
+      - bus_stop_code
+      - bus_stop_name
+      - lat
+      - lon
+      - options
     CampaignCreate:
       type: object
       description: 새로운 캠페인 생성 Serializer
@@ -2657,6 +2658,28 @@ components:
             type: integer
       required:
       - campaign_item_id
+    Coordinate:
+      type: object
+      description: 좌표 Serializer
+      properties:
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          description: 위도
+        lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          description: 경도
+        address:
+          type: string
+          nullable: true
+          description: 도로명 주소
+          maxLength: 255
+      required:
+      - lat
+      - lon
     ElevatorADDetail:
       type: object
       description: |-
@@ -2712,16 +2735,6 @@ components:
 
             * `월` - 월
             * `주` - 주
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
         is_bookmarked:
           type: boolean
           readOnly: true
@@ -2774,18 +2787,22 @@ components:
         resolution_height:
           type: integer
           readOnly: true
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coordinate'
+          readOnly: true
       required:
       - brand
       - building_type
       - complex_name
+      - coordinates
       - description
       - end_at
       - ev_internal_monitor
       - households
       - is_bookmarked
-      - lat
       - location
-      - lon
       - media_id
       - name
       - occupancy_year
@@ -2802,7 +2819,7 @@ components:
       - waiting_area_monitor
     ElevatorList:
       type: object
-      description: 엘리베이터 광고 단일 목록 Serializer (단일/패키지 공용)
+      description: 엘리베이터 광고 목록 Serializer (단일/패키지 공용)
       properties:
         media_id:
           type: integer
@@ -2843,22 +2860,16 @@ components:
         is_package:
           type: boolean
           description: 패키지 상품 여부
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coordinate'
           readOnly: true
       required:
+      - coordinates
       - image
       - is_bookmarked
-      - lat
       - location
-      - lon
       - media_id
       - min_price
       - name
@@ -3056,6 +3067,11 @@ components:
           maximum: 2147483647
           minimum: -2147483648
           description: 가격
+        description:
+          type: string
+          nullable: true
+          description: 엘리베이터 패키지 모니터 옵션
+          maxLength: 50
       required:
       - option_id
       - price
@@ -3564,19 +3580,13 @@ components:
         name:
           type: string
           readOnly: true
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-          readOnly: true
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coordinate'
           readOnly: true
       required:
-      - lat
-      - lon
+      - coordinates
       - media_id
       - name
     UserInfo:

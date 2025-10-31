@@ -46,11 +46,11 @@ def migrate_bus_stops():
 
             try:
                 code = to_int(row.get("station_id"))
-                name = row.get("name")
+                name = row.get("정류소명")
                 station_type = row.get("station_type") or None
                 lon = clean_float(row.get("x-coordinate"))
                 lat = clean_float(row.get("y-coordinate"))
-                location_code = row.get("location")
+                location_code = row.get("법정코드")
                 if not Location.objects.filter(location_code=location_code).exists():
                     location = None
                 else:

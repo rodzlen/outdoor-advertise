@@ -1,11 +1,27 @@
-from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Value
+from django.db.models import (
+    BooleanField,
+    Case,
+    Exists,
+    F,
+    OuterRef,
+    Prefetch,
+    Value,
+    When,
+)
 from django.db.models.aggregates import Min
+from django.db.models.functions import Coalesce
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
 from apps.medias.common_filters import AD_FILTERS
-from apps.medias.models import Bookmark, ElevatorPKGItem, Media, MediaOption
+from apps.medias.models import (
+    Bookmark,
+    ElevatorPKGItem,
+    Media,
+    MediaCoordinate,
+    MediaOption,
+)
 from apps.medias.serializers.elevator_serializer import (
     ElevatorADDetailSerializer,
     ElevatorListSerializer,
@@ -45,11 +61,26 @@ class ElevatorADListView(generics.ListAPIView):
 
         base_qs = (
             Media.objects.filter(elevatorad__isnull=False, is_package=False, **filter_kwargs)
-            .annotate(min_price=Min("options__option__price"))
+            .annotate(
+                min_price=Min("options__option__price")
+                * Case(
+                    When(
+                        elevatorad__ev_internal_monitor__isnull=True,
+                        elevatorad__waiting_area_monitor__isnull=True,
+                        then=Value(1),
+                    ),
+                    When(elevatorad__ev_internal_monitor=0, elevatorad__waiting_area_monitor=0, then=Value(1)),
+                    default=(
+                        Coalesce(F("elevatorad__ev_internal_monitor"), Value(0))
+                        + Coalesce(F("elevatorad__waiting_area_monitor"), Value(0))
+                    ),
+                )
+            )
             .select_related("elevatorad", "location")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
+                Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
             )
         )
 
@@ -84,6 +115,7 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
+                Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
             )
         )
 
@@ -97,7 +129,10 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
 @extend_schema(
     tags=["[Media] Elevator Package"],
     summary="엘리베이터 광고 (패키지) 리스트업",
-    description=("엘레베이터 광고(패키지) 목록을 조회합니다\n" "- AllowAny"),
+    description=(
+        "엘레베이터 광고(패키지) 목록을 조회합니다\n"
+        "엘리베이터 패키지 목록 조회에서는 coordinate와 location이 없습니다."
+    ),
     responses={200: ElevatorListSerializer(many=True)},
     parameters=AD_FILTERS,
 )
@@ -169,6 +204,10 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
                     queryset=ElevatorPKGItem.objects.select_related("elevator_ad__media_ptr"),
                 ),
                 "media_bookmarks",
+                Prefetch(
+                    "elevatorpkg__elevatorpkgitem_set__elevator_ad__media_coordinates",
+                    queryset=MediaCoordinate.objects.select_related("coordinate"),
+                ),
             )
         )
 

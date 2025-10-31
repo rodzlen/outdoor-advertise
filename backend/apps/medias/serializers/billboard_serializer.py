@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from apps.medias.models import BillboardAD, Media
 from apps.medias.serializers.common_serializer import (
+    CoordinateSerializer,
     LocationSerializer,
     OptionDetailSerializer,
 )
@@ -21,9 +22,8 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
     # 3. Location 필드: Media의 FK를 직접 참조하여 원하는 필드만 중첩 Serializer로 보여줌
     location = serializers.SerializerMethodField()
-    lat = serializers.DecimalField(max_digits=10, decimal_places=7)
-    lon = serializers.DecimalField(max_digits=10, decimal_places=7)
     is_bookmarked = serializers.BooleanField(read_only=True)
+    coordinates = serializers.SerializerMethodField()
 
     class Meta:
         model = Media
@@ -36,8 +36,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
             "period_value",
             "period_type",
             "is_bookmarked",
-            "lat",
-            "lon",
+            "coordinates",
         ]
 
     def get_image(self, obj: Media) -> str | None:
@@ -63,6 +62,14 @@ class BillBoardListSerializer(serializers.ModelSerializer):
             }
         return None
 
+    @extend_schema_field(CoordinateSerializer(many=True))
+    def get_coordinates(self, obj):
+        coords = []
+        for media_coord in obj.media_coordinates.all():
+            if media_coord.coordinate:
+                coords.append(CoordinateSerializer(media_coord.coordinate).data)
+        return coords
+
 
 class BillBoardSerializer(serializers.ModelSerializer):
     location = LocationSerializer(read_only=True)
@@ -84,6 +91,7 @@ class BillBoardDetailSerializer(serializers.ModelSerializer):
         model = Media
         fields = ["billboardad", "option", "is_bookmarked"]
 
+    @extend_schema_field(OptionDetailSerializer(many=True))
     def get_option(self, obj: Media):
         option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
         serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)

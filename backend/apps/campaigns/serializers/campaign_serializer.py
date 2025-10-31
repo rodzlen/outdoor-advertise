@@ -91,24 +91,46 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
         points_list = []
         for media_obj in obj.medias.all():
             media = media_obj.media
+
+            # BusAd의 경우 BusStop에서 좌표 가져오기
             if media.media_category == "bus" and getattr(media, "busad", None):
                 for item in getattr(media.busad, "_prefetched_bus_stop_items", []):
-                    if item.bus_stop:
+                    if item.bus_stop and item.bus_stop.lat and item.bus_stop.lon:
                         points_list.append(
                             {
                                 "media_id": media.media_id,
-                                "lat": item.bus_stop.lat,
-                                "lon": item.bus_stop.lon,
+                                "lat": float(item.bus_stop.lat),
+                                "lon": float(item.bus_stop.lon),
                             }
                         )
+
+            # ElevatorPKG의 경우 연결된 ElevatorAD들의 좌표 가져오기
+            elif media.media_category == "elevator_pkg" and hasattr(media, "elevatorpkg"):
+                # ElevatorPKGItem을 통해 연결된 ElevatorAD들의 좌표 가져오기
+                for pkg_item in media.elevatorpkg.elevatorpkgitem_set.all():
+                    elevator_ad = pkg_item.elevator_ad
+                    for coord in getattr(elevator_ad, "_prefetched_coordinates", []):
+                        if coord.coordinate:
+                            points_list.append(
+                                {
+                                    "media_id": media.media_id,
+                                    "lat": float(coord.coordinate.lat),
+                                    "lon": float(coord.coordinate.lon),
+                                }
+                            )
+
+            # BillboardAD, ElevatorAD의 경우 MediaCoordinate에서 좌표 가져오기
             else:
-                points_list.append(
-                    {
-                        "media_id": media.media_id,
-                        "lat": getattr(media, "lat", None),
-                        "lon": getattr(media, "lon", None),
-                    }
-                )
+                for coord in getattr(media, "_prefetched_coordinates", []):
+                    if coord.coordinate:
+                        points_list.append(
+                            {
+                                "media_id": media.media_id,
+                                "lat": float(coord.coordinate.lat),
+                                "lon": float(coord.coordinate.lon),
+                            }
+                        )
+
         return points_list
 
 

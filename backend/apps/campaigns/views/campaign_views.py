@@ -19,7 +19,7 @@ from apps.campaigns.serializers.campaign_serializer import (
     CampaignMediaOptionSerializer,
     CampaignMediaUpdateSerializer,
 )
-from apps.medias.models import BusStopItem, Option
+from apps.medias.models import BusStopItem, MediaCoordinate, Option
 
 logger = logging.getLogger(__name__)
 
@@ -71,15 +71,23 @@ class CampaignDetailView(generics.RetrieveAPIView):
             to_attr="_prefetched_options_list",
         )
 
+        # --- BusAd용 정류소 Prefetch ---
         bus_stop_prefetch = Prefetch(
             "media__busad__ad_items",  # CampaignMedia -> media -> busad -> ad_items
             queryset=BusStopItem.objects.select_related("bus_stop"),
             to_attr="_prefetched_bus_stop_items",
         )
 
-        campaign_media_queryset = CampaignMedia.objects.select_related("media", "media__busad").prefetch_related(
-            option_prefetch, bus_stop_prefetch
+        # --- 좌표 Prefetch (BillboardAD, ElevatorAD용) ---
+        coordinate_prefetch = Prefetch(
+            "media__media_coordinates",
+            queryset=MediaCoordinate.objects.select_related("coordinate"),
+            to_attr="_prefetched_coordinates",
         )
+
+        campaign_media_queryset = CampaignMedia.objects.select_related(
+            "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
+        ).prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch)
 
         # --- 최종 Campaign 쿼리 ---
         queryset = Campaign.objects.filter(user_id=user.id).prefetch_related(

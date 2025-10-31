@@ -11,7 +11,14 @@ from django.db import transaction
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
 
-from apps.medias.models import ElevatorAD, Location, MediaOption, Option
+from apps.medias.models import (
+    Coordinate,
+    ElevatorAD,
+    Location,
+    MediaCoordinate,
+    MediaOption,
+    Option,
+)
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/elevator.csv")
 
@@ -70,7 +77,7 @@ def migrate_elevator():
         reader = csv.DictReader(f)
         reader.fieldnames = [name.strip() for name in reader.fieldnames]
 
-        with transaction.atomic():  # 트랜잭션 적용
+        with transaction.atomic():
             for row in reader:
                 row = {k.strip(): v.strip() for k, v in row.items()}
 
@@ -82,7 +89,7 @@ def migrate_elevator():
                     continue
 
                 # 운영시간 처리
-                op_hours = row.get("operating hours", "").split("(")[0]  # 괄호 제거
+                op_hours = row.get("operating hours", "").split("(")[0]
                 start_at = end_at = None
                 if "-" in op_hours:
                     start_str, end_str = [x.strip() for x in op_hours.split("-")]
@@ -103,21 +110,16 @@ def migrate_elevator():
                 # period
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
-                # 좌표
-                lat = row.get("y-coordinate") if row.get("x-coordinate") != "[1] y좌표" else None
-                lon = row.get("x-coordinate") if row.get("y-coordinate") != "" else None
-
                 # ElevatorAD 생성
                 try:
                     media = ElevatorAD.objects.create(
                         location=location,
                         media_category="elevator",
                         name=row.get("name(H1)") or row.get("단지명"),
-                        title=row.get("title"),
-                        address=row.get("address"),
-                        description=row.get("desc(H2)"),
-                        uri=row.get("url"),
-                        image_url=[],  # CSV에 이미지 없음
+                        title=row.get("title") or "",
+                        description=row.get("desc(H2)") or "",
+                        uri=row.get("url") or "",
+                        image_url=[],
                         image_alt=row.get("img alt"),
                         start_at=start_at,
                         end_at=end_at,
@@ -128,32 +130,46 @@ def migrate_elevator():
                         building_type=row.get("type"),
                         occupancy_year=to_int(row.get("occupancy year(입주년도)")),
                         households=to_int(row.get("households(세대 수)")),
-                        ev_internal_monitor=to_int(row.get("EV 내부 모니터"), default=None),
-                        waiting_area_monitor=to_int(row.get("대기공간 모니터"), default=None),
+                        ev_internal_monitor=to_int(row.get("EV 내부 모니터")),
+                        waiting_area_monitor=to_int(row.get("대기공간 모니터")),
                         total_structure=to_int(row.get("총 구좌 수")),
                         unit_price=to_int(row.get("unit price")),
                         spec=to_int(row.get("규격")),
                         resolution_width=resolution_width,
                         resolution_height=resolution_height,
                         is_package=False,
-                        lat=lat,
-                        lon=lon,
                     )
+
+                    # 좌표 처리
+                    lat = row.get("y-coordinate")
+                    lon = row.get("x-coordinate")
+                    address = row.get("address")
+
+                    if lat and lon and lat != "[1] y좌표" and lon != "":
+                        try:
+                            coordinate = Coordinate.objects.create(
+                                lat=Decimal(str(lat)), lon=Decimal(str(lon)), address=address
+                            )
+                            MediaCoordinate.objects.create(media=media, coordinate=coordinate)
+                        except (ValueError, Exception) as coord_err:
+                            print(f"[WARN] 좌표 생성 실패 lat={lat}, lon={lon}: {coord_err}")
+
+                    # 옵션 처리
+                    transmissions_str = row.get("transmissions", "")
+                    transmission_second, transmission_per_day = parse_transmissions(transmissions_str)
+                    price = to_int(row.get("unit price"))
+
+                    if transmission_second and transmission_per_day:
+                        option_obj = Option.objects.create(
+                            transmission_second=transmission_second,
+                            transmission_per_day=transmission_per_day,
+                            price=price,
+                        )
+                        MediaOption.objects.create(media=media, option=option_obj)
+
                 except Exception as e:
                     print(f"[ERROR] ElevatorAD 생성 실패 row: {row}, error: {e}")
-                    raise  # 트랜잭션 롤백
-
-                # 옵션(transmissions) 처리
-                transmissions_str = row.get("transmissions", "")
-                transmission_second, transmission_per_day = parse_transmissions(transmissions_str)
-                price = to_int(row.get("unit price"))
-                if transmission_second and transmission_per_day:
-                    option_obj, _ = Option.objects.get_or_create(
-                        transmission_second=transmission_second,
-                        transmission_per_day=transmission_per_day,
-                        price=price,
-                    )
-                    MediaOption.objects.create(media=media, option=option_obj)
+                    raise
 
 
 if __name__ == "__main__":

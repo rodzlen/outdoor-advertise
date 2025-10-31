@@ -3,25 +3,25 @@ from rest_framework import serializers
 
 from apps.medias.models import ElevatorAD, ElevatorPKG, ElevatorPKGItem, Media
 from apps.medias.serializers.common_serializer import (
+    CoordinateSerializer,
     LocationSerializer,
     OptionDetailSerializer,
 )
 
 
 # ----------------------------------------------------
-# A. 엘리베이터 광고 단일 목록 Serializer
+# A. 엘리베이터 광고 목록 Serializer
 # ----------------------------------------------------
 class ElevatorListSerializer(serializers.ModelSerializer):
     """
-    엘리베이터 광고 단일 목록 Serializer (단일/패키지 공용)
+    엘리베이터 광고 목록 Serializer (단일/패키지 공용)
     """
 
     min_price = serializers.IntegerField(read_only=True)
     image = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
     is_bookmarked = serializers.BooleanField(default=False, read_only=True)
-    lat = serializers.DecimalField(max_digits=10, decimal_places=7, read_only=True)
-    lon = serializers.DecimalField(max_digits=10, decimal_places=7, read_only=True)
+    coordinates = serializers.SerializerMethodField()
 
     class Meta:
         model = Media
@@ -35,8 +35,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
             "period_type",
             "is_bookmarked",
             "is_package",
-            "lat",
-            "lon",
+            "coordinates",
         ]
 
     def get_image(self, obj: Media) -> str | None:
@@ -49,18 +48,19 @@ class ElevatorListSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(LocationSerializer)
     def get_location(self, obj: Media) -> dict | None:
-        """
-        city, district, town만 반환
-        """
         location_instance = obj.location
         if not location_instance:
             return None
 
-        return {
-            "city": location_instance.city,
-            "district": location_instance.district,
-            "town": location_instance.town,
-        }
+        return LocationSerializer(location_instance).data
+
+    @extend_schema_field(CoordinateSerializer(many=True))
+    def get_coordinates(self, obj):
+        coords = []
+        for media_coord in obj.media_coordinates.all():
+            if media_coord.coordinate:
+                coords.append(CoordinateSerializer(media_coord.coordinate).data)
+        return coords
 
 
 # ----------------------------------------------------
@@ -90,8 +90,7 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
     spec = serializers.IntegerField(source="elevatorad.spec", read_only=True)
     resolution_width = serializers.IntegerField(source="elevatorad.resolution_width", read_only=True)
     resolution_height = serializers.IntegerField(source="elevatorad.resolution_height", read_only=True)
-    lat = serializers.DecimalField(max_digits=10, decimal_places=7, read_only=True)
-    lon = serializers.DecimalField(max_digits=10, decimal_places=7, read_only=True)
+    coordinates = serializers.SerializerMethodField()
 
     class Meta:
         model = Media
@@ -106,8 +105,6 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
             "end_at",
             "period_value",
             "period_type",
-            "lat",
-            "lon",
             "is_bookmarked",
             "location",
             "option",
@@ -124,16 +121,39 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
             "spec",
             "resolution_width",
             "resolution_height",
+            "coordinates",
         ]
 
     @extend_schema_field(OptionDetailSerializer(many=True))
     def get_option(self, obj: Media) -> list[dict]:
-        """
-        Media의 option 관계를 통해 OptionDetailSerializer 반환
-        """
         option_queryset = [media_option.option for media_option in obj.options.all() if media_option.option]
         serializer = OptionDetailSerializer(option_queryset, many=True, context=self.context)
+
+        # 모니터 개수 계산
+        if hasattr(obj, "elevatorad"):
+            ev_internal = obj.elevatorad.ev_internal_monitor or 0
+            waiting_area = obj.elevatorad.waiting_area_monitor or 0
+            monitor_count = ev_internal + waiting_area
+
+            # 모니터 개수가 0인 경우 1로 설정 (최소 1개)
+            if monitor_count == 0:
+                monitor_count = 1
+
+            # 각 옵션의 가격에 모니터 개수 곱하기
+            data = serializer.data
+            for option_data in data:
+                option_data["price"] = option_data["price"] * monitor_count
+            return data
+
         return serializer.data
+
+    @extend_schema_field(CoordinateSerializer(many=True))
+    def get_coordinates(self, obj):
+        coords = []
+        for media_coord in obj.media_coordinates.all():
+            if media_coord.coordinate:
+                coords.append(CoordinateSerializer(media_coord.coordinate).data)
+        return coords
 
 
 # ----------------------------------------------------
@@ -146,12 +166,19 @@ class UnitAdInPackageSerializer(serializers.ModelSerializer):
 
     media_id = serializers.IntegerField(source="elevator_ad.media_ptr.media_id", read_only=True)
     name = serializers.CharField(source="elevator_ad.media_ptr.name", read_only=True)
-    lat = serializers.DecimalField(source="elevator_ad.media_ptr.lat", max_digits=10, decimal_places=7, read_only=True)
-    lon = serializers.DecimalField(source="elevator_ad.media_ptr.lon", max_digits=10, decimal_places=7, read_only=True)
+    coordinates = serializers.SerializerMethodField()
 
     class Meta:
         model = ElevatorPKGItem
-        fields = ("media_id", "name", "lat", "lon")
+        fields = ("media_id", "name", "coordinates")
+
+    @extend_schema_field(CoordinateSerializer(many=True))
+    def get_coordinates(self, obj):
+        coords = []
+        for media_coord in obj.elevator_ad.media_coordinates.all():
+            if media_coord.coordinate:
+                coords.append(CoordinateSerializer(media_coord.coordinate).data)
+        return coords
 
 
 # ----------------------------------------------------

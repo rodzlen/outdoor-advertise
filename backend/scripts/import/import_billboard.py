@@ -1,7 +1,7 @@
 import csv
 import os
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 import django
 from django.db import transaction
@@ -10,7 +10,14 @@ from django.db import transaction
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
 
-from apps.medias.models import BillboardAD, Location, MediaOption, Option
+from apps.medias.models import (
+    BillboardAD,
+    Coordinate,
+    Location,
+    MediaCoordinate,
+    MediaOption,
+    Option,
+)
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/billboard.csv")
 
@@ -84,17 +91,12 @@ def migrate_billboard():
                 period_value = int(row.get("PeriodValue", 1))
                 period_type = row.get("PeriodType", "월")
 
-                # 좌표 처리
-                lat = row.get("y-coordinate").split(",")[0]
-                lon = row.get("x-coordinate").split(",")[0]
-
-                # BillboardAD 생성
+                # BillboardAD 생성 (좌표 필드 제거)
                 media = BillboardAD.objects.create(
                     location=location,
                     media_category="billboard",
                     name=row.get("Name(H1)"),
                     title=row.get("Title"),
-                    address=row.get("Address"),
                     description=row.get("Description(H2)"),
                     uri=row.get("URL"),
                     image_url=[row.get("Img")] if row.get("Img") else [],
@@ -110,14 +112,30 @@ def migrate_billboard():
                     type=row.get("type"),
                     pixel_weight=pixel_weight,
                     pixel_height=pixel_height,
-                    lat=lat,
-                    lon=lon,
                 )
+
+                # 좌표 및 주소 처리 - 여러 좌표가 있을 수 있음
+                x_coords = [coord.strip() for coord in row.get("x-coordinate", "").split(",") if coord.strip()]
+                y_coords = [coord.strip() for coord in row.get("y-coordinate", "").split(",") if coord.strip()]
+                addresses = [addr.strip() for addr in row.get("Address", "").split(",") if addr.strip()]
+
+                # 좌표 개수에 맞춰 처리 (x, y 좌표가 모두 있는 것만)
+                coord_count = min(len(x_coords), len(y_coords))
+
+                for i in range(coord_count):
+                    try:
+                        lon_val = Decimal(x_coords[i])
+                        lat_val = Decimal(y_coords[i])
+                        addr = addresses[i] if i < len(addresses) else None
+
+                        coordinate = Coordinate.objects.create(lon=lon_val, lat=lat_val, address=addr)
+                        MediaCoordinate.objects.create(media=media, coordinate=coordinate)
+                    except (ValueError, InvalidOperation) as e:
+                        print(f"[WARN] 좌표 파싱 실패 x={x_coords[i]}, y={y_coords[i]}: {e}")
 
                 # 옵션 중계 테이블 생성
                 for opt in options_data:
                     option_obj = Option.objects.create(
-                        panel=None,
                         transmission_second=opt["transmission_second"],
                         transmission_per_day=opt["transmission_per_day"],
                         price=opt["price"],

@@ -5,7 +5,7 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
 from apps.medias.common_filters import AD_FILTERS
-from apps.medias.models import Bookmark, Media, MediaOption
+from apps.medias.models import Bookmark, Media, MediaCoordinate, MediaOption
 from apps.medias.serializers.billboard_serializer import (
     BillBoardDetailSerializer,
     BillBoardListSerializer,
@@ -45,6 +45,7 @@ class BillboardListView(generics.ListAPIView):
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
+                Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
             )
         )
 
@@ -79,6 +80,7 @@ class BillboardDetailView(generics.RetrieveAPIView):
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
+                Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
             )
         )
 
