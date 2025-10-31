@@ -37,6 +37,7 @@ staticfiles/
 # Environment variables
 .env
 .env.local
+terraform
 
 # IDE
 .vscode/
@@ -62,3 +63,4 @@ coverage.xml
 
 # UV
 .python-version
+AGENTS.md

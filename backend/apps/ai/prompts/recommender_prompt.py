@@ -111,8 +111,9 @@ class RecommenderPrompt(BasePrompt):
                 total_cost = media.get("total_cost", 0)
                 budget_ratio = (total_cost / total_price * 100) if total_price > 0 else 0
                 category_map = {
-                    "bus_stop_ad": "버스 정류장 광고",
-                    "elevator_ad": "엘리베이터 광고",
+                    "bus": "버스 정류장 광고",
+                    "elevator": "엘리베이터 광고",
+                    "elevator_pkg": "엘리베이터 패키지 광고",
                     "billboard": "전광판 광고",
                 }
                 category_str = category_map.get(media.get("media_category", ""), "")
@@ -129,10 +130,11 @@ class RecommenderPrompt(BasePrompt):
             transmission_per_day = media.get("transmission_per_day")
             monthly_min_transmissions = media.get("monthly_min_transmissions")
 
-            # 카테고리 한글 변환
+            # 카테고리 한글 변환 (DB 값 기준)
             category_map = {
-                "bus_stop_ad": "버스 정류장 광고",
-                "elevator_ad": "엘리베이터 광고",
+                "bus": "버스 정류장 광고",
+                "elevator": "엘리베이터 광고",
+                "elevator_pkg": "엘리베이터 패키지 광고",
                 "billboard": "전광판 광고",
             }
             category_str = category_map.get(media_category, media_category)

@@ -112,7 +112,6 @@ def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
             "n": request.location.n,
         },
         "recommendations": [],
-        "total_estimated_price": 0,
         "campaign_name": "",
         "ai_report": "",
         "next": "planner",
@@ -157,7 +156,7 @@ def _get_campaign_result(final_state: CampaignRecommendAgentState) -> CampaignRe
         MediaRecommendationDTO(
             media_id=rec["media_id"],
             category=rec["category"],
-            option=MediaOptionDTO(option_id=rec["option"]["option_id"]),
+            option=MediaOptionDTO(option_id=rec["option"]["option_id"], price=rec["option"]["price"]),
             period_type=rec["period_type"],
             period_value=rec["period_value"],
         )

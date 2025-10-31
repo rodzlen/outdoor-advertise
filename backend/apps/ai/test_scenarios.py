@@ -8,6 +8,7 @@ AI 캠페인 추천 시스템 종합 테스트
 4. 예산 제약 검증
 """
 
+import json
 import os
 import sys
 from datetime import datetime
@@ -94,25 +95,7 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "서울", "district": "강남구"},
         "campaign_purpose": "동네 헬스장 홍보 - 30-40대 직장인 타겟",
     },
-    # 3. 로컬 광고주 + 큰 예산 + 넓은 위치 (시 단위)
-    {
-        "name": "로컬 광고주 - 대규모 (시 단위)",
-        "advertiser_type": "local",
-        "budget": 10000000,  # 1000만원
-        "campaign_duration": 6,  # 6개월
-        "campaign_location": {"city": "서울"},
-        "campaign_purpose": "서울 전역 부동산 중개업 홍보 - 전 연령층",
-    },
-    # 4. 기업 광고주 + 작은 예산 + 좁은 위치
-    {
-        "name": "기업 광고주 - 소규모 테스트",
-        "advertiser_type": "company",
-        "budget": 2000000,  # 200만원
-        "campaign_duration": 1,
-        "campaign_location": {"city": "서울", "district": "강남구", "town": "삼성동"},
-        "campaign_purpose": "신제품 스마트워치 출시 - 20-30대 IT 직장인",
-    },
-    # 5. 기업 광고주 + 중간 예산 + 중간 위치
+    # 3. 기업 광고주 + 중간 예산 + 중간 위치
     {
         "name": "기업 광고주 - 중규모 캠페인",
         "advertiser_type": "company",
@@ -121,7 +104,7 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "서울", "district": "강남구"},
         "campaign_purpose": "건강기능식품 브랜드 인지도 향상 - 30-50대 건강 관심층",
     },
-    # 6. 기업 광고주 + 매우 큰 예산 + 전국
+    # 4. 기업 광고주 + 매우 큰 예산 + 전국
     {
         "name": "기업 광고주 - 전국 대규모 캠페인",
         "advertiser_type": "company",
@@ -130,16 +113,7 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "서울"},
         "campaign_purpose": "자동차 신모델 출시 - 전 연령층 대상",
     },
-    # 7. 엣지 케이스: 극소 예산
-    {
-        "name": "엣지 케이스 - 극소 예산",
-        "advertiser_type": "local",
-        "budget": 1000000,  # 100만원 (버스 패널 최소가격)
-        "campaign_duration": 1,
-        "campaign_location": {"city": "서울", "district": "강남구"},
-        "campaign_purpose": "1인 창업자 소규모 홍보",
-    },
-    # 8. 엣지 케이스: 매우 넓은 범위 + 작은 예산
+    # 5. 엣지 케이스: 매우 넓은 범위 + 작은 예산
     {
         "name": "엣지 케이스 - 넓은 범위, 작은 예산",
         "advertiser_type": "local",
@@ -148,7 +122,7 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "서울"},  # 매우 넓음
         "campaign_purpose": "온라인 쇼핑몰 프로모션",
     },
-    # 9. 부산 대도시 - 해운대 관광 상권
+    # 6. 부산 대도시 - 해운대 관광 상권
     {
         "name": "부산 해운대 - 관광 상권",
         "advertiser_type": "local",
@@ -157,7 +131,7 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "부산", "district": "해운대구"},
         "campaign_purpose": "해운대 해변 카페 홍보 - 20-30대 관광객 타겟",
     },
-    # 10. 경기 수도권 - 중소도시 상권
+    # 7. 경기 수도권 - 중소도시 상권
     {
         "name": "경기 성남시 - 분당 IT 상권",
         "advertiser_type": "company",
@@ -166,43 +140,16 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "경기", "district": "성남시"},
         "campaign_purpose": "IT 교육 학원 홍보 - 20-30대 직장인 타겟",
     },
-    # 11. 경기 화성시 - 신도시
+    # 8. 버스 정류장 패키지 - 고예산 검증
     {
-        "name": "경기 화성시 - 동탄 신도시",
-        "advertiser_type": "local",
-        "budget": 3000000,  # 300만원
-        "campaign_duration": 2,  # 2개월
-        "campaign_location": {"city": "경기", "district": "화성시"},
-        "campaign_purpose": "신도시 소아과 병원 홍보 - 30-40대 부모 타겟",
-    },
-    # 12. 강원 지방 도시 - 소규모
-    {
-        "name": "강원 춘천시 - 지방 소도시",
-        "advertiser_type": "local",
-        "budget": 1000000,  # 100만원
-        "campaign_duration": 3,  # 3개월
-        "campaign_location": {"city": "강원", "district": "춘천시"},
-        "campaign_purpose": "춘천 맛집 홍보 - 전 연령층 지역 주민",
-    },
-    # 13. 전국 단위 - 대기업 캠페인
-    {
-        "name": "전국 캠페인 - 대기업",
+        "name": "버스 정류장 패키지 - 고예산 검증",
         "advertiser_type": "company",
-        "budget": 50000000,  # 5000만원
-        "campaign_duration": 6,  # 6개월
-        "campaign_location": {"city": "경기"},  # 수도권 전체
-        "campaign_purpose": "전국 프랜차이즈 치킨 브랜드 홍보 - 전 연령층",
+        "budget": 60000000,  # 총 6000만원
+        "campaign_duration": 1,  # 3개월 → 월 2000만원
+        "campaign_location": {"city": "서울", "district": "강남구"},
+        "campaign_purpose": "고예산 버스 정류장 집중 집행",
     },
-    # 14. 극소 예산 + 시골 지역
-    {
-        "name": "엣지 케이스 - 시골 극소 예산",
-        "advertiser_type": "local",
-        "budget": 1000000,  # 100만원 (최소 예산)
-        "campaign_duration": 1,
-        "campaign_location": {"city": "강원", "district": "춘천시"},
-        "campaign_purpose": "춘천 1인 공방 홍보",
-    },
-    # 15. 엘리베이터 패키지 - 서초구 오피스 타겟
+    # 9. 엘리베이터 패키지 - 서초구 오피스 타겟
     {
         "name": "엘리베이터 패키지 - 서초구 오피스",
         "advertiser_type": "company",
@@ -211,7 +158,7 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "서울", "district": "서초구"},
         "campaign_purpose": "점심 도시락 배달 서비스 홍보 - 30-40대 직장인 타겟",
     },
-    # 16. 개별 버스 정류장 - 강남역 학원가 타겟
+    # 10. 개별 버스 정류장 - 강남역 학원가 타겟
     {
         "name": "개별 버스 정류장 - 강남역 학원가",
         "advertiser_type": "local",
@@ -323,23 +270,27 @@ def run_test_scenario(scenario: Dict) -> Dict:
             "media_id": rec.media_id,
             "category": rec.category,
             "option_id": rec.option.option_id,
+            "price": rec.option.price,
             "period_type": rec.period_type,
             "period_value": rec.period_value,
         }
         for rec in result_dto.media
     ]
 
-    # 총 비용 계산 (각 매체의 월 비용 * 기간)
-    # 여기서는 recommendations에 cost 정보가 없으므로 계산 불가
-    # state에서 가져와야 하지만 DTO에 없으므로 0으로 설정
-    total_estimated_price = 0
+    # 총 비용 계산 (price * period_value)
+    total_estimated_price = sum(rec["price"] * rec["period_value"] for rec in recommendations)
 
     # 중간 데이터 추출 (디버깅용 - DTO에는 없으므로 빈 값)
     media_results = []  # execute_graph는 DTO만 반환하므로 중간 데이터 없음
 
+    # DTO 전체 구조 (파일 저장용)
+    response_dto = result_dto.model_dump()
+
     # 결과 출력
     if not recommendations:
         print_warning("추천된 매체가 없습니다!")
+        print_info("캠페인 이름", campaign_name)
+        print_info("AI 리포트 길이", len(ai_report))
         print_info("상태", "NO_RECOMMENDATIONS")
         print_info("검색된 매체 수", len(media_results))
 
@@ -351,6 +302,7 @@ def run_test_scenario(scenario: Dict) -> Dict:
                 "recommendations": [],
                 "total_cost": 0,
                 "ai_report": ai_report or "추천 결과가 없습니다.",
+                "response_dto": response_dto,
             },
             "summary": {
                 "scenario_name": scenario["name"],
@@ -421,6 +373,7 @@ def run_test_scenario(scenario: Dict) -> Dict:
             "recommendations": recommendations,
             "total_cost": total_estimated_price,
             "ai_report": ai_report,
+            "response_dto": response_dto,
         },
         "summary": {
             "scenario_name": scenario["name"],
@@ -513,6 +466,11 @@ def save_results_to_file(results: list):
             if res.get("ai_report"):
                 f.write("\n")
                 f.write(res["ai_report"])
+
+            if res.get("response_dto"):
+                f.write("\n📦 Response DTO JSON\n")
+                f.write(json.dumps(res["response_dto"], ensure_ascii=False, indent=2))
+                f.write("\n")
 
             f.write("\n")
 

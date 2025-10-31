@@ -111,6 +111,7 @@ CREATE TABLE "campaign" (
 	"title"	VARCHAR		NOT NULL,
 	"status"	ENUM		NOT NULL,
 	"type"	ENUM		NULL,
+	"ai_report"	TEXT		NULL,
 	"created_at"	DATETIME		NOT NULL,
 	"updated_at"	DATETIME		NOT NULL
 );
@@ -125,28 +126,33 @@ COMMENT ON COLUMN "campaign"."type" IS 'user, ai';
 CREATE TABLE "campaign_history" (
 	"campaign_history_id"	INT		NOT NULL,
 	"campaign_id"	INT		NOT NULL,
-	"status"	ENUM		NULL,
-	"period"	INT		NOT NULL,
+	"is_viewed"	BOOL	DEFAULT False	NOT NULL,
+	"period_value"	INT		NOT NULL,
+	"period_type"	ENUM	DEFAULT 개월	NOT NULL,
 	"compaign_total_price"	INT		NOT NULL,
-	"modified_by"	INT		NULL,
+	"modified_by"	ENUM		NOT NULL,
 	"created_at"	DATETIME		NOT NULL,
 	"updated_at"	DATETIME		NOT NULL
 );
 
-COMMENT ON COLUMN "campaign_history"."status" IS '0:미확인, 1:확인';
+COMMENT ON COLUMN "campaign_history"."period_type" IS '개월, 주';
 
-COMMENT ON COLUMN "campaign_history"."modified_by" IS '0:관리자, 1:유저';
+COMMENT ON COLUMN "campaign_history"."modified_by" IS 'admin, user';
 
 CREATE TABLE "campaign_media" (
 	"campaign_item_id"	INT		NOT NULL,
 	"campaign_id"	INT		NOT NULL,
 	"media_id"	INT		NOT NULL,
 	"price"	INT		NOT NULL,
+	"period_value"	INT	DEFAULT 1	NOT NULL,
+	"period_type"	VARCHAR	DEFAULT 개월	NOT NULL,
 	"created_at"	DATETIME		NOT NULL,
 	"updated_at"	DATETIME		NOT NULL
 );
 
 COMMENT ON COLUMN "campaign_media"."campaign_item_id" IS 'AUTO Increment';
+
+COMMENT ON COLUMN "campaign_media"."period_type" IS '개월, 주';
 
 CREATE TABLE "bus_stop_item" (
 	"bus_stop_item_id"	INT		NOT NULL,
@@ -265,6 +271,7 @@ CREATE TABLE "option" (
 	"transmission_second"	INT		NOT NULL,
 	"transmission_per_day"	INT		NOT NULL,
 	"price"	INT		NOT NULL,
+	"description"	VARCHAR		NULL,
 	"created_at"	DATETIME		NOT NULL,
 	"updated_at"	DATETIME		NULL
 );

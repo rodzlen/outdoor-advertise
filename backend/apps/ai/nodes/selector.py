@@ -50,15 +50,15 @@ class SelectorNode(BaseNode):
         # 매체가 없으면 빈 리스트 반환 (Supervisor가 검증할 것)
         if not media_results:
             self.logger.warning("매체 데이터가 없습니다.")
-            return {"recommendations": [], "total_estimated_price": 0}
+            return {"recommendations": []}
 
         # 1. LLM으로 campaign_purpose 기반 매체 선별 및 점수 평가
         selection = self._select_medias_with_llm(media_results, user_data, state_messages)
 
         # 2. 추천 리스트 생성
-        recommendations, total_price = self._create_recommendations(selection, media_results, user_data)
+        recommendations, _ = self._create_recommendations(selection, media_results, user_data)
 
-        return {"recommendations": recommendations, "total_estimated_price": total_price}
+        return {"recommendations": recommendations}
 
     def _select_medias_with_llm(
         self, media_results: List[Dict], user_data: Dict, state_messages: List = None
@@ -145,7 +145,10 @@ class SelectorNode(BaseNode):
                     {
                         "media_id": candidate["media_id"],
                         "category": candidate["category"],
-                        "option": {"option_id": candidate["option_id"]},
+                        "option": {
+                            "option_id": candidate["option_id"],
+                            "price": candidate["monthly_cost"],  # 월 단위 가격
+                        },
                         "period_type": "월",  # 기간 단위
                         "period_value": campaign_duration,  # 기간 값 (개월 수)
                         "description": candidate["description"],

@@ -28,6 +28,7 @@ class MediaOptionDTO(BaseModel):
     """매체 옵션 정보"""
 
     option_id: int = Field(..., description="MediaOption 중계 ID")
+    price: int = Field(..., description="옵션 가격 (월 단위)")
 
 
 class MediaRecommendationDTO(BaseModel):
