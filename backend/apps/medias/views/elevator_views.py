@@ -104,7 +104,7 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
 @extend_schema(
     tags=["[Media] Elevator Package"],
     summary="엘리베이터 광고 (패키지) 리스트업",
-    description=("엘레베이터 광고(패키지) 목록을 조회합니다\n" "엘리베이터 패키지 조회에서는 coordinate는 없습니다."),
+    description=("엘레베이터 광고(패키지) 목록을 조회합니다\n" "엘리베이터 패키지 목록 조회에서는 coordinate는 없습니다."),
     responses={200: ElevatorListSerializer(many=True)},
     parameters=AD_FILTERS,
 )
