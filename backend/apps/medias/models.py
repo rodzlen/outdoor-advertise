@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.db.models import ForeignKey
 
 from apps.common.models import TimeStampedModel
 
@@ -36,7 +37,6 @@ class Media(TimeStampedModel):
     ]
     PERIOD_TYPE_CHOICES = [("월", "월"), ("주", "주")]
     media_id = models.AutoField(primary_key=True)
-    location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name="medias", null=True)
     media_category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
     name = models.CharField(max_length=255, help_text="광고(매체) 이름", db_index=True)
     title = models.CharField(max_length=255, help_text="SEO 메타 타이틀")
@@ -56,6 +56,13 @@ class Media(TimeStampedModel):
     class Meta:
         db_table = "medias"
         ordering = ["-created_at"]
+
+class MediaLocation(TimeStampedModel):
+    media_location_id = models.BigAutoField(primary_key=True)
+    media = ForeignKey("Media", on_delete=models.CASCADE, related_name="media_locations")
+    location = ForeignKey("Location", on_delete=models.CASCADE, related_name="location_medias")
+    class Meta:
+        db_table = "media_location"
 
 
 class BillboardAD(Media):
