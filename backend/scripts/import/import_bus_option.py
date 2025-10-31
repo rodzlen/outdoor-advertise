@@ -14,8 +14,6 @@ from apps.medias.models import BusStop, Option
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/bus_option.csv")
 
 
-
-
 def seperate_name(value):
     try:
         match = re.match(r"(.+?) - (\d+)초\(1일 (\d+)회\)", value)
@@ -26,7 +24,6 @@ def seperate_name(value):
             return name, seconds, per_day
     except Exception:
         return None
-
 
 
 def to_int(value, default=None):
@@ -60,13 +57,12 @@ def migrate_bus_options():
                     print(f"[SKIP] name 없음, row={row}")
                     continue
 
-
                 Option.objects.create(
-                    transmission_second = int(second),
-                    transmission_per_day = per_day,
-                    price = int(row.get("price")),
-                    description = name,
-                    bus_stop= BusStop.objects.get(code=row.get("station_id")),
+                    transmission_second=int(second),
+                    transmission_per_day=per_day,
+                    price=int(row.get("price")),
+                    description=name,
+                    bus_stop=BusStop.objects.get(code=row.get("station_id")),
                 )
 
             except Exception as e:

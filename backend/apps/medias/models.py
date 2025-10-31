@@ -165,7 +165,6 @@ class BusStop(TimeStampedModel):
         db_table = "bus_stop"
 
 
-
 class BusStopItem(TimeStampedModel):
     """
     버스광고, 버스정류장 중계 테이블
@@ -185,7 +184,9 @@ class Option(TimeStampedModel):
     """
 
     option_id = models.AutoField(primary_key=True)
-    bus_stop = models.ForeignKey(BusStop, null=True, blank=True, default=None, related_name="options", on_delete=models.CASCADE)
+    bus_stop = models.ForeignKey(
+        BusStop, null=True, blank=True, default=None, related_name="options", on_delete=models.CASCADE
+    )
     transmission_second = models.IntegerField(help_text="송출 시간")
     transmission_per_day = models.IntegerField(help_text="일별 송출 횟수")
     price = models.IntegerField(help_text="가격", db_index=True)
@@ -215,14 +216,17 @@ class Bookmark(TimeStampedModel):
     class Meta:
         db_table = "bookmark"
 
+
 class Coordinate(TimeStampedModel):
     """
     좌표 및 주소 테이블
     """
+
     coordinate_id = models.AutoField(primary_key=True)
     lon = models.DecimalField(max_digits=10, decimal_places=7, help_text="경도")
     lat = models.DecimalField(max_digits=10, decimal_places=7, help_text="위도")
     address = models.CharField(max_length=255, null=True, help_text="도로명 주소")
+
 
 class MediaCoordinate(TimeStampedModel):
     media_coordinate_id = models.AutoField(primary_key=True)

@@ -170,7 +170,9 @@ def migrate_bus_ad():
                             MediaOption.objects.create(media=busad_obj, option=option)
                             created_media_options += 1
 
-    print(f"완료: BusAd 생성 {created_ads}, MediaOption 생성 {created_media_options}, BusStopItem 생성 {created_stopitems}")
+    print(
+        f"완료: BusAd 생성 {created_ads}, MediaOption 생성 {created_media_options}, BusStopItem 생성 {created_stopitems}"
+    )
 
 
 if __name__ == "__main__":

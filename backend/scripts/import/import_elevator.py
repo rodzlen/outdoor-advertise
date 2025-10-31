@@ -11,7 +11,14 @@ from django.db import transaction
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
 
-from apps.medias.models import Coordinate, ElevatorAD, Location, MediaCoordinate, MediaOption, Option
+from apps.medias.models import (
+    Coordinate,
+    ElevatorAD,
+    Location,
+    MediaCoordinate,
+    MediaOption,
+    Option,
+)
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/elevator.csv")
 
@@ -132,24 +139,19 @@ def migrate_elevator():
                         resolution_height=resolution_height,
                         is_package=False,
                     )
-                    
+
                     # 좌표 및 주소 처리 - Coordinate 테이블에 저장 후 MediaCoordinate로 연결
                     lat = row.get("y-coordinate")
                     lon = row.get("x-coordinate")
                     address = row.get("address")
-                    
+
                     # 유효한 좌표가 있는 경우에만 Coordinate 생성
                     if lat and lon and lat != "[1] y좌표" and lon != "":
                         try:
                             coordinate = Coordinate.objects.create(
-                                lat=Decimal(str(lat)),
-                                lon=Decimal(str(lon)),
-                                address=address
+                                lat=Decimal(str(lat)), lon=Decimal(str(lon)), address=address
                             )
-                            MediaCoordinate.objects.create(
-                                media=media,
-                                coordinate=coordinate
-                            )
+                            MediaCoordinate.objects.create(media=media, coordinate=coordinate)
                         except (ValueError, Exception) as coord_err:
                             print(f"[WARN] 좌표 생성 실패 lat={lat}, lon={lon}: {coord_err}")
                 except Exception as e:

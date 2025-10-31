@@ -10,7 +10,14 @@ from django.db import transaction
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
 
-from apps.medias.models import BillboardAD, Coordinate, Location, MediaCoordinate, MediaOption, Option
+from apps.medias.models import (
+    BillboardAD,
+    Coordinate,
+    Location,
+    MediaCoordinate,
+    MediaOption,
+    Option,
+)
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/billboard.csv")
 
@@ -106,30 +113,23 @@ def migrate_billboard():
                     pixel_weight=pixel_weight,
                     pixel_height=pixel_height,
                 )
-                
+
                 # 좌표 및 주소 처리 - 여러 좌표가 있을 수 있음
                 x_coords = [coord.strip() for coord in row.get("x-coordinate", "").split(",") if coord.strip()]
                 y_coords = [coord.strip() for coord in row.get("y-coordinate", "").split(",") if coord.strip()]
                 addresses = [addr.strip() for addr in row.get("Address", "").split(",") if addr.strip()]
-                
+
                 # 좌표 개수에 맞춰 처리 (x, y 좌표가 모두 있는 것만)
                 coord_count = min(len(x_coords), len(y_coords))
-                
+
                 for i in range(coord_count):
                     try:
                         lon_val = Decimal(x_coords[i])
                         lat_val = Decimal(y_coords[i])
                         addr = addresses[i] if i < len(addresses) else None
-                        
-                        coordinate = Coordinate.objects.create(
-                            lon=lon_val,
-                            lat=lat_val,
-                            address=addr
-                        )
-                        MediaCoordinate.objects.create(
-                            media=media,
-                            coordinate=coordinate
-                        )
+
+                        coordinate = Coordinate.objects.create(lon=lon_val, lat=lat_val, address=addr)
+                        MediaCoordinate.objects.create(media=media, coordinate=coordinate)
                     except (ValueError, InvalidOperation) as e:
                         print(f"[WARN] 좌표 파싱 실패 x={x_coords[i]}, y={y_coords[i]}: {e}")
 
