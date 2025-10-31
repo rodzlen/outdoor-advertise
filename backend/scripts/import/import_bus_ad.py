@@ -162,13 +162,32 @@ def migrate_bus_ad():
                         BusStopItem.objects.create(bus_stop=stop, bus_ad=busad_obj)
                         created_stopitems += 1
 
-                # MediaOption 생성 - 각 정류소의 Option과 BusAd 연결
-                for stop in bus_stops:
-                    options = Option.objects.filter(bus_stop=stop)
-                    for option in options:
-                        if not MediaOption.objects.filter(media=busad_obj, option=option).exists():
-                            MediaOption.objects.create(media=busad_obj, option=option)
-                            created_media_options += 1
+                # MediaOption 생성
+                if is_package or ad_type == "스마트쉘터":
+                    # 패키지의 경우: 노출 수에서 옵션 생성
+                    exposure_str = row.get("노출 수") or ""
+                    transmission_second, transmission_per_day = parse_exposure(exposure_str)
+                    price = to_int_maybe(row.get("단가/월")) or 0
+                    
+                    if transmission_second and transmission_per_day:
+                        # 패키지용 옵션 생성 (bus_stop=None)
+                        package_option = Option.objects.create(
+                            transmission_second=transmission_second,
+                            transmission_per_day=transmission_per_day,
+                            price=price,
+                            description=f"{media_name} 패키지 옵션",
+                            bus_stop=None  # 패키지는 특정 정류소에 속하지 않음
+                        )
+                        MediaOption.objects.create(media=busad_obj, option=package_option)
+                        created_media_options += 1
+                else:
+                    # 일반 버스 광고: 각 정류소의 Option과 BusAd 연결
+                    for stop in bus_stops:
+                        options = Option.objects.filter(bus_stop=stop)
+                        for option in options:
+                            if not MediaOption.objects.filter(media=busad_obj, option=option).exists():
+                                MediaOption.objects.create(media=busad_obj, option=option)
+                                created_media_options += 1
 
     print(
         f"완료: BusAd 생성 {created_ads}, MediaOption 생성 {created_media_options}, BusStopItem 생성 {created_stopitems}"
