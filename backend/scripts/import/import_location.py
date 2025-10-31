@@ -23,6 +23,14 @@ def import_locations():
     with open(file_path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         locations = []
+        unite = Location.objects.create(
+            location_code="0000000000",
+            city="전국",
+            district=None,
+            town=None,
+            n=None,
+        )
+        print(f"{unite.city}데이터가 생성되었습니다.")
 
         for row in reader:
             location = Location(
@@ -35,6 +43,7 @@ def import_locations():
             locations.append(location)
 
     # 한 번에 insert
+
     Location.objects.bulk_create(locations, ignore_conflicts=True)
     print(f"{len(locations)}개의 지역 데이터가 성공적으로 삽입되었습니다.")
 

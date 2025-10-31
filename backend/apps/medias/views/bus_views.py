@@ -81,11 +81,11 @@ class BusPGKListView(generics.ListAPIView):
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
         if city := query_params.get("city"):
-            filter_kwargs["busad__ad_items__bus_stop__location__city__iexact"] = city
+            filter_kwargs["media_locations__location__city__iexact"] = city
         if district := query_params.get("district"):
-            filter_kwargs["busad__ad_items__bus_stop__location__district__iexact"] = district
+            filter_kwargs["media_locations__location__district__iexact"] = district
         if town := query_params.get("town"):
-            filter_kwargs["busad__ad_items__bus_stop__location__town__iexact"] = town
+            filter_kwargs["media_locations__location__town__iexact"] = town
 
         # 패키지 광고 조회
         bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=True)
@@ -102,6 +102,7 @@ class BusPGKListView(generics.ListAPIView):
                     "busad__ad_items",
                     queryset=bus_stop_qs,
                 ),
+                Prefetch("media_locations__location"),
             )
         )
 
@@ -179,6 +180,7 @@ class BusPKGDetailView(generics.RetrieveAPIView):
                     "busad__ad_items",
                     queryset=bus_stop_qs,
                 ),
+                Prefetch("media_locations__location"),
             )
         )
 

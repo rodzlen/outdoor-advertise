@@ -53,35 +53,23 @@ class ElevatorADListView(generics.ListAPIView):
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
         if city := query_params.get("city"):
-            filter_kwargs["location__city__iexact"] = city
+            filter_kwargs["media_locations__location__city__iexact"] = city
         if district := query_params.get("district"):
-            filter_kwargs["location__district__iexact"] = district
+            filter_kwargs["media_locations__location__district__iexact"] = district
         if town := query_params.get("town"):
-            filter_kwargs["location__town__iexact"] = town
+            filter_kwargs["media_locations__location__town__iexact"] = town
 
         base_qs = (
             Media.objects.filter(elevatorad__isnull=False, is_package=False, **filter_kwargs)
-            .annotate(
-                min_price=Min("options__option__price")
-                * Case(
-                    When(
-                        elevatorad__ev_internal_monitor__isnull=True,
-                        elevatorad__waiting_area_monitor__isnull=True,
-                        then=Value(1),
-                    ),
-                    When(elevatorad__ev_internal_monitor=0, elevatorad__waiting_area_monitor=0, then=Value(1)),
-                    default=(
-                        Coalesce(F("elevatorad__ev_internal_monitor"), Value(0))
-                        + Coalesce(F("elevatorad__waiting_area_monitor"), Value(0))
-                    ),
-                )
-            )
-            .select_related("elevatorad", "location")
+            .annotate(min_price=Min("options__option__price"))
+            .select_related("elevatorad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
+                Prefetch("media_locations__location"),
             )
+            .distinct()
         )
 
         if user and not user.is_anonymous:
@@ -111,11 +99,12 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
 
         base_qs = (
             Media.objects.filter(elevatorad__isnull=False, is_package=False)
-            .select_related("elevatorad", "location")
+            .select_related("elevatorad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
+                Prefetch("media_locations__location"),
             )
         )
 
@@ -153,20 +142,22 @@ class ElevatorPKGListView(generics.ListAPIView):
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
         if city := query_params.get("city"):
-            filter_kwargs["location__city__iexact"] = city
+            filter_kwargs["media_locations__location__city__iexact"] = city
         if district := query_params.get("district"):
-            filter_kwargs["location__district__iexact"] = district
+            filter_kwargs["media_locations__location__district__iexact"] = district
         if town := query_params.get("town"):
-            filter_kwargs["location__town__iexact"] = town
+            filter_kwargs["media_locations__location__town__iexact"] = town
 
         base_qs = (
             Media.objects.filter(elevatorpkg__isnull=False, is_package=True, **filter_kwargs)
             .annotate(min_price=Min("options__option__price"))
-            .select_related("elevatorpkg", "location")
+            .select_related("elevatorpkg")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
+                Prefetch("media_locations__location"),
             )
+            .distinct()
         )
 
         if user and not user.is_anonymous:
@@ -196,7 +187,7 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
 
         base_qs = (
             Media.objects.filter(elevatorpkg__isnull=False, is_package=True)
-            .select_related("elevatorpkg", "location")
+            .select_related("elevatorpkg")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 Prefetch(
@@ -208,6 +199,7 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
                     "elevatorpkg__elevatorpkgitem_set__elevator_ad__media_coordinates",
                     queryset=MediaCoordinate.objects.select_related("coordinate"),
                 ),
+                Prefetch("media_locations__location"),
             )
         )
 

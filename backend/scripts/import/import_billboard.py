@@ -15,6 +15,7 @@ from apps.medias.models import (
     Coordinate,
     Location,
     MediaCoordinate,
+    MediaLocation,
     MediaOption,
     Option,
 )
@@ -91,9 +92,8 @@ def migrate_billboard():
                 period_value = int(row.get("PeriodValue", 1))
                 period_type = row.get("PeriodType", "월")
 
-                # BillboardAD 생성 (좌표 필드 제거)
+                # BillboardAD 생성 (location 필드 제거)
                 media = BillboardAD.objects.create(
-                    location=location,
                     media_category="billboard",
                     name=row.get("Name(H1)"),
                     title=row.get("Title"),
@@ -113,6 +113,9 @@ def migrate_billboard():
                     pixel_weight=pixel_weight,
                     pixel_height=pixel_height,
                 )
+
+                # MediaLocation 중계 테이블에 location 연결
+                MediaLocation.objects.create(media=media, location=location)
 
                 # 좌표 및 주소 처리 - 여러 좌표가 있을 수 있음
                 x_coords = [coord.strip() for coord in row.get("x-coordinate", "").split(",") if coord.strip()]
