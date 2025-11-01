@@ -39,7 +39,7 @@ THIRD_PARTY_APPS = [
     "rest_framework",
 ]
 
-CUSTOM_APPS = ["apps.users", "apps.medias", "apps.campaigns"]
+CUSTOM_APPS = ["apps.users", "apps.medias", "apps.campaigns", "apps.admins"]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
 

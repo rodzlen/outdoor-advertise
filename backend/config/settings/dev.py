@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Optional
 
+from config.settings import base
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -41,9 +42,7 @@ THIRD_PARTY_APPS = [
     "rest_framework",
 ]
 
-CUSTOM_APPS = ["apps.users", "apps.medias", "apps.campaigns"]
-
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
+INSTALLED_APPS =base.INSTALLED_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
