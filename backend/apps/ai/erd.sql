@@ -33,6 +33,16 @@ CREATE TABLE "bus_stop" (
 
 COMMENT ON COLUMN "bus_stop"."type" IS '일반차로, 가로변전일, 가로변시간';
 
+CREATE TABLE "media_location" (
+	"media_location_id"	INT		NOT NULL,
+	"media_id"	INT		NOT NULL,
+	"location_code"	INT		NOT NULL,
+	"created_at"	DATETIME		NOT NULL,
+	"updated_at"	DATETIME		NULL
+);
+
+COMMENT ON COLUMN "media_location"."media_id" IS 'AUTO Increment';
+
 CREATE TABLE "term" (
 	"term_id"	UUID		NOT NULL,
 	"type"	ENUM		NULL,
@@ -45,8 +55,9 @@ COMMENT ON COLUMN "term"."type" IS '이용약관, 개인정보, 마케팅
 tos, privacy, marketing';
 
 CREATE TABLE "location" (
-	"location_code"	INT		NOT NULL,
-	"city"	VARCHAR		NULL,
+	"location_id"	INT		NOT NULL,
+	"locaiton_code"	VARCHAR		NOT NULL,
+	"city"	VARCHAR		NOT NULL,
 	"district"	VARCHAR		NULL,
 	"town"	VARCHAR		NULL,
 	"n"	VARCHAR		NULL
@@ -58,7 +69,6 @@ CREATE TABLE "media" (
 	"media_category"	VARCHAR		NOT NULL,
 	"name"	VARCHAR(255)		NOT NULL,
 	"title"	VARCHAR		NOT NULL,
-	"address"	VARCHAR		NULL,
 	"description"	TEXT		NULL,
 	"uri"	VARCHAR		NOT NULL,
 	"image_url"	VARCAHR		NULL,
@@ -67,8 +77,6 @@ CREATE TABLE "media" (
 	"end_at"	DATETIME		NULL,
 	"period_value"	INT		NOT NULL,
 	"period_type"	VARCHAR		NOT NULL,
-	"lat"	FLOAT		NULL,
-	"lon"	FLOAT		NULL,
 	"created_at"	DATETIME		NOT NULL,
 	"updated_at"	DATETIME		NOT NULL,
 	"is_package"	BOOL	DEFAULT False	NOT NULL
@@ -123,6 +131,16 @@ planned, inquiry, active, closed';
 
 COMMENT ON COLUMN "campaign"."type" IS 'user, ai';
 
+CREATE TABLE "media_coordinate" (
+	"media_coordinate_id"	INT		NOT NULL,
+	"created_at"	DATETIME		NOT NULL,
+	"updated_at"	DATETIME		NULL,
+	"coordinate_id"	INT		NOT NULL,
+	"media_id"	INT		NOT NULL
+);
+
+COMMENT ON COLUMN "media_coordinate"."media_id" IS 'AUTO Increment';
+
 CREATE TABLE "campaign_history" (
 	"campaign_history_id"	INT		NOT NULL,
 	"campaign_id"	INT		NOT NULL,
@@ -170,16 +188,6 @@ CREATE TABLE "bookmark" (
 
 COMMENT ON COLUMN "bookmark"."bookmark" IS 'AUTO Increment';
 
-CREATE TABLE "panel" (
-	"panel_id"	INT		NOT NULL,
-	"shelter_id"	INT		NOT NULL,
-	"code"	VARCHAR		NOT NULL,
-	"unit_price"	INT		NOT NULL,
-	"production_cost"	INT		NOT NULL,
-	"created_at"	DATETIME		NOT NULL,
-	"updated_at"	DATETIME		NOT NULL
-);
-
 CREATE TABLE "elevator_package_item" (
 	"elevator_package_item_id"	INT		NOT NULL,
 	"package_id"	INT		NOT NULL,
@@ -200,14 +208,6 @@ CREATE TABLE "user_term" (
 
 COMMENT ON COLUMN "user_term"."user_term_id" IS 'AUTO Increment';
 
-CREATE TABLE "shelter" (
-	"shelter_id"	INT		NOT NULL,
-	"station_id"	INT		NOT NULL,
-	"code"	VARCHAR		NOT NULL,
-	"created_at"	DATETIME		NOT NULL,
-	"updated_at"	DATETIME		NOT NULL
-);
-
 CREATE TABLE "elevator_ad" (
 	"media_id"	INT		NOT NULL,
 	"complex_name"	VARCHAR		NULL,
@@ -223,7 +223,6 @@ CREATE TABLE "elevator_ad" (
 	"resolution_width"	INT		NOT NULL,
 	"resolution_height"	INT		NOT NULL,
 	"region_desc"	TEXT		NULL,
-	"total_monitor"	INT		NULL,
 	"created_at"	DATETIME		NOT NULL,
 	"updated_at"	DATETIME		NOT NULL
 );
@@ -241,8 +240,6 @@ COMMENT ON COLUMN "elevator_ad"."unit_price" IS '단일 상품 시 사용 필드
 COMMENT ON COLUMN "elevator_ad"."spec" IS 'inchi 기준';
 
 COMMENT ON COLUMN "elevator_ad"."region_desc" IS '패키지 상품일 경우 사용 필드';
-
-COMMENT ON COLUMN "elevator_ad"."total_monitor" IS '패키지 상품일 경우 사용 필드';
 
 CREATE TABLE "elevator_package" (
 	"media_id"	INT		NOT NULL,
@@ -265,9 +262,18 @@ CREATE TABLE "CampaignOption" (
 	"option_id"	INT		NOT NULL
 );
 
+CREATE TABLE "coordinate" (
+	"coordinate_id"	INT		NOT NULL,
+	"lat"	DECIMAL		NOT NULL,
+	"lon"	DECIMAL		NOT NULL,
+	"address"	VARCHAR		NULL,
+	"created_at"	DATETIME		NOT NULL,
+	"updated_at"	DATETIME		NULL
+);
+
 CREATE TABLE "option" (
 	"option_id"	INT		NOT NULL,
-	"panel_id"	INT		NULL,
+	"bus_stop_id"	INT		NULL,
 	"transmission_second"	INT		NOT NULL,
 	"transmission_per_day"	INT		NOT NULL,
 	"price"	INT		NOT NULL,
@@ -312,12 +318,16 @@ ALTER TABLE "bus_stop" ADD CONSTRAINT "PK_BUS_STOP" PRIMARY KEY (
 	"bus_stop_id"
 );
 
+ALTER TABLE "media_location" ADD CONSTRAINT "PK_MEDIA_LOCATION" PRIMARY KEY (
+	"media_location_id"
+);
+
 ALTER TABLE "term" ADD CONSTRAINT "PK_TERM" PRIMARY KEY (
 	"term_id"
 );
 
 ALTER TABLE "location" ADD CONSTRAINT "PK_LOCATION" PRIMARY KEY (
-	"location_code"
+	"location_id"
 );
 
 ALTER TABLE "media" ADD CONSTRAINT "PK_MEDIA" PRIMARY KEY (
@@ -330,6 +340,10 @@ ALTER TABLE "bus_ad" ADD CONSTRAINT "PK_BUS_AD" PRIMARY KEY (
 
 ALTER TABLE "campaign" ADD CONSTRAINT "PK_CAMPAIGN" PRIMARY KEY (
 	"campaign_id"
+);
+
+ALTER TABLE "media_coordinate" ADD CONSTRAINT "PK_MEDIA_COORDINATE" PRIMARY KEY (
+	"media_coordinate_id"
 );
 
 ALTER TABLE "campaign_history" ADD CONSTRAINT "PK_CAMPAIGN_HISTORY" PRIMARY KEY (
@@ -348,20 +362,12 @@ ALTER TABLE "bookmark" ADD CONSTRAINT "PK_BOOKMARK" PRIMARY KEY (
 	"bookmark"
 );
 
-ALTER TABLE "panel" ADD CONSTRAINT "PK_PANEL" PRIMARY KEY (
-	"panel_id"
-);
-
 ALTER TABLE "elevator_package_item" ADD CONSTRAINT "PK_ELEVATOR_PACKAGE_ITEM" PRIMARY KEY (
 	"elevator_package_item_id"
 );
 
 ALTER TABLE "user_term" ADD CONSTRAINT "PK_USER_TERM" PRIMARY KEY (
 	"user_term_id"
-);
-
-ALTER TABLE "shelter" ADD CONSTRAINT "PK_SHELTER" PRIMARY KEY (
-	"shelter_id"
 );
 
 ALTER TABLE "elevator_ad" ADD CONSTRAINT "PK_ELEVATOR_AD" PRIMARY KEY (
@@ -374,6 +380,10 @@ ALTER TABLE "elevator_package" ADD CONSTRAINT "PK_ELEVATOR_PACKAGE" PRIMARY KEY 
 
 ALTER TABLE "CampaignOption" ADD CONSTRAINT "PK_CAMPAIGNOPTION" PRIMARY KEY (
 	"campaign_option_id"
+);
+
+ALTER TABLE "coordinate" ADD CONSTRAINT "PK_COORDINATE" PRIMARY KEY (
+	"coordinate_id"
 );
 
 ALTER TABLE "option" ADD CONSTRAINT "PK_OPTION" PRIMARY KEY (

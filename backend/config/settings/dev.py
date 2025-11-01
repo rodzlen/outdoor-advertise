@@ -284,6 +284,10 @@ INTERNAL_IPS = [ip[: ip.rfind(".")] + ".1" for ip in ips] + [
 MIDDLEWARE += [
     "debug_toolbar.middleware.DebugToolbarMiddleware",
 ]
-ALLOWED_ORIGINS: list[str] = os.getenv("CORS_ALLOWED_ORIGINS", "").split(" ")
-CORS_ALLOWED_ORIGINS = CORS_ALLOWED_ORIGINS + ALLOWED_ORIGINS  # type: ignore[has-type]
-CSRF_TRUSTED_ORIGINS = CSRF_TRUSTED_ORIGINS + ALLOWED_ORIGINS  # type: ignore[has-type]
+
+# 추가 CORS/CSRF 허용 origin (빈 문자열 필터링)
+ALLOWED_ORIGINS_ENV = os.getenv("CORS_ALLOWED_ORIGINS", "")
+if ALLOWED_ORIGINS_ENV:
+    ALLOWED_ORIGINS: list[str] = [origin.strip() for origin in ALLOWED_ORIGINS_ENV.split(" ") if origin.strip()]
+    CORS_ALLOWED_ORIGINS = CORS_ALLOWED_ORIGINS + ALLOWED_ORIGINS  # type: ignore[has-type]
+    CSRF_TRUSTED_ORIGINS = CSRF_TRUSTED_ORIGINS + ALLOWED_ORIGINS  # type: ignore[has-type]
