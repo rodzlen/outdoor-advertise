@@ -9,8 +9,12 @@ import { Modal } from '../../core/modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useV1UsersMeRegisterPartialUpdateMutation } from '@/generated/swagger/UserUser/UserUser.query'
+import {
+  QUERY_KEY_USER_USER_API,
+  useV1UsersMeRegisterPartialUpdateMutation,
+} from '@/generated/swagger/UserUser/UserUser.query'
 import { useModalStore } from '../../store/modal-store'
+import { useAuth } from '@/hooks/use-auth'
 
 // Zod 스키마 정의 - 추가 정보만 필요
 const additionalInfoSchema = z.object({
@@ -43,6 +47,7 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
   const [serverError, setServerError] = useState<string | null>(null)
   const { globalModals, closeAuthModals } = useModalStore()
   const queryClient = useQueryClient()
+  const { refetch } = useAuth()
 
   const {
     register,
@@ -60,16 +65,18 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
   })
 
   // 추가 정보 입력 Mutation
-  const { mutateAsync: updateAdditionalInfo, isPending: isSubmitting } = 
+  const { mutateAsync: updateAdditionalInfo, isPending: isSubmitting } =
     useV1UsersMeRegisterPartialUpdateMutation({
       options: {
-        onSuccess: () => {
+        onSuccess: async () => {
           // 성공 시 localStorage에 완료 상태 저장
           localStorage.setItem('profileCompleted', 'true')
-          
-          // React Query 캐시 무효화 - 사용자 프로필 데이터 재조회
-          queryClient.invalidateQueries({ queryKey: ['v1', 'users', 'me', 'retrieve'] })
-          
+
+          // useAuth의 refetch 직접 호출로 최신 사용자 데이터 가져오기
+          console.log('사용자 프로필 데이터 재조회 시작')
+          await refetch()
+          console.log('사용자 프로필 데이터 재조회 완료')
+
           closeAuthModals()
           reset()
           if (onSuccess) {
@@ -118,10 +125,10 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
       <Modal.Header>추가 정보 입력</Modal.Header>
 
       <Modal.Body>
-        <div className="text-center mb-6 text-neutral-500">
+        <div className="mb-6 text-center text-neutral-500">
           서비스 이용을 위해 추가 정보를 입력해주세요
         </div>
-        
+
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="space-y-4">
             {/* 회사명 필드 */}
@@ -150,10 +157,7 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
 
             {/* 이름 필드 */}
             <div>
-              <Label
-                htmlFor="name"
-                className="mb-2 block text-base font-semibold text-neutral-800"
-              >
+              <Label htmlFor="name" className="mb-2 block text-base font-semibold text-neutral-800">
                 이름
               </Label>
               <Input

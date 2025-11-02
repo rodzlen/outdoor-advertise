@@ -66,6 +66,8 @@ export const AuthService = {
       localStorage.removeItem('isAdmin')
       localStorage.removeItem('socialLoginType')
       localStorage.removeItem('socialLoginProvider')
+      localStorage.removeItem('profileCompleted')
+      localStorage.removeItem('showAdditionalInfoModal')
     }
   },
 }
