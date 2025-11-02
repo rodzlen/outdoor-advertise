@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.db.models import Q
-from drf_spectacular.utils import extend_schema, OpenApiParameter
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 
 from apps.admins.serializers.users_serializer import UserSerializer
@@ -13,7 +13,9 @@ User = get_user_model()
 @extend_schema(
     tags=["[Admins] User"],
     summary="유저 리스트를 조회합니다.",
-    description=("이름과 이메일을 keyword로 필터링 할 수 있습니다.\n" "order_by(asc, desc)로 가입일을 정렬할 수 있습니다."),
+    description=(
+        "이름과 이메일을 keyword로 필터링 할 수 있습니다.\n" "order_by(asc, desc)로 가입일을 정렬할 수 있습니다."
+    ),
     parameters=[
         OpenApiParameter(
             name="keyword",
@@ -31,7 +33,7 @@ User = get_user_model()
             description="가입일 정렬 순서 (asc: 오름차순, desc: 내림차순)",
         ),
     ],
-    responses=UserSerializer
+    responses=UserSerializer,
 )
 class UserListView(generics.ListAPIView):
     permission_classes = [IsAdmin]
@@ -53,5 +55,3 @@ class UserListView(generics.ListAPIView):
 
         queryset = User.objects.filter(role="user", **filter_kwargs).order_by(order_field).all()
         return queryset
-
-
