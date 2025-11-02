@@ -44,7 +44,7 @@ jobs:
           cd backend
 
           AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
-          ECR_REPOSITORY="helloooh-backend"
+          ECR_REPOSITORY="outsourcing-prod"
           IMAGE_TAG="latest"
           ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 
@@ -62,7 +62,7 @@ jobs:
       - name: Push to ECR
         run: |
           AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
-          ECR_REPOSITORY="helloooh-backend"
+          ECR_REPOSITORY="outsourcing-prod"
           IMAGE_TAG="latest"
           ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 
