@@ -167,6 +167,102 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "서울", "district": "강남구", "town": "역삼동"},
         "campaign_purpose": "수능 대비 입시학원 홍보 - 10-20대 학생 및 학부모 타겟",
     },
+    # ========== 🆕 DB 구조 변경 검증 테스트 (media_location 활용) ==========
+    # 11. 버스 패키지 - 서울 마포구 (media_id=5, 스마트쉘터 홍대입구역/합정역, 2000만원)
+    {
+        "name": "🔍 [신규] 버스 패키지 - 서울 마포구 (스마트쉘터 홍대)",
+        "advertiser_type": "company",
+        "budget": 60000000,  # 6000만원 (3개월 × 2000만원)
+        "campaign_duration": 3,  # 3개월
+        "campaign_location": {"city": "서울", "district": "마포구"},
+        "campaign_purpose": "홍대 상권 타겟 패션 브랜드 홍보 - 20-30대 트렌드 세터",
+        "expected_packages": ["[스마트쉘터] 홍대입구역/합정역 패키지"],
+    },
+    # 12. 버스 패키지 - 서울 전체 (media_id=1,2,3 디지털쉘터, 3000~5000만원)
+    {
+        "name": "🔍 [신규] 버스 패키지 - 서울 전체 (디지털쉘터)",
+        "advertiser_type": "company",
+        "budget": 150000000,  # 1.5억원 (3개월 × 5000만원)
+        "campaign_duration": 3,  # 3개월
+        "campaign_location": {"city": "서울"},
+        "campaign_purpose": "서울 전역 대규모 캠페인 - 전 연령층 타겟",
+        "expected_packages": ["[디지털쉘터] 서울 풀 패키지", "[디지털쉘터] 서울 하프 패키지"],
+    },
+    # 13. 버스 패키지 - 다중 구 (media_id=4, 광진구+마포구+종로구, 3000만원)
+    {
+        "name": "🔍 [신규] 버스 패키지 - 다중 구 (홍대/합정/숭례문/건대입구)",
+        "advertiser_type": "company",
+        "budget": 90000000,  # 9000만원 (3개월 × 3000만원)
+        "campaign_duration": 3,  # 3개월
+        "campaign_location": {"city": "서울", "district": "마포구"},
+        "campaign_purpose": "청년 상권 타겟 창업 플랫폼 홍보 - 20-30대 직장인",
+        "expected_packages": ["[스마트쉘터] 홍대/합정/숭례문/건대입구 패키지"],
+    },
+    # 14. 엘리베이터 패키지 - 부산 (media_id=9079, 타운보드 부산 패키지, 1000만원)
+    {
+        "name": "🔍 [신규] 엘리베이터 패키지 - 부산 (타운보드)",
+        "advertiser_type": "company",
+        "budget": 30000000,  # 3000만원 (3개월 × 1000만원)
+        "campaign_duration": 3,  # 3개월
+        "campaign_location": {"city": "부산"},
+        "campaign_purpose": "부산 지역 건강기능식품 브랜드 홍보 - 30-50대 건강 관심층",
+        "expected_packages": ["[타운보드] 부산 패키지"],
+    },
+    # 15. 엘리베이터 패키지 - 서울수도권 (media_id=9077, 4500만원)
+    {
+        "name": "🔍 [신규] 엘리베이터 패키지 - 서울수도권 (타운보드)",
+        "advertiser_type": "company",
+        "budget": 135000000,  # 1.35억원 (3개월 × 4500만원)
+        "campaign_duration": 3,  # 3개월
+        "campaign_location": {"city": "서울"},
+        "campaign_purpose": "서울 오피스 타겟 B2B SaaS 서비스 홍보 - 30-50대 관리자급",
+        "expected_packages": ["[타운보드] 서울수도권 패키지"],
+    },
+    # 16. 엘리베이터 개별 - 단순화된 가격 계산 검증 (기존 모니터 개수 계산 제거)
+    {
+        "name": "🔍 [신규] 엘리베이터 개별 - 단순 가격 계산",
+        "advertiser_type": "local",
+        "budget": 2000000,  # 200만원
+        "campaign_duration": 1,  # 1개월
+        "campaign_location": {"city": "서울", "district": "서초구"},
+        "campaign_purpose": "서초동 오피스 타워 점심 배달 서비스 홍보 - 직장인 타겟",
+    },
+    # 17. 버스 개별 - 기존 로직 유지 검증 (bus_stop_item → bus_stop → location)
+    {
+        "name": "🔍 [기존] 버스 개별 - 동 단위 필터링",
+        "advertiser_type": "local",
+        "budget": 1500000,  # 150만원
+        "campaign_duration": 1,  # 1개월
+        "campaign_location": {"city": "서울", "district": "종로구", "town": "청운동"},
+        "campaign_purpose": "청운동 동네 카페 홍보 - 20-30대 직장인",
+    },
+    # 18. 혼합 테스트 - 버스 패키지 + 엘리베이터 개별 조합 가능성
+    {
+        "name": "🔍 [혼합] 패키지 + 개별 매체 동시 검색",
+        "advertiser_type": "company",
+        "budget": 100000000,  # 1억원
+        "campaign_duration": 3,  # 3개월 → 월 3333만원
+        "campaign_location": {"city": "서울", "district": "강남구"},
+        "campaign_purpose": "강남 상권 종합 마케팅 - 다양한 매체 조합",
+    },
+    # 19. 엣지 케이스 - 예산 부족 (버스 패키지 최소 가격 미달)
+    {
+        "name": "🔍 [엣지] 예산 부족 - 패키지 불가, 개별 매체만",
+        "advertiser_type": "local",
+        "budget": 3000000,  # 300만원 (버스 패키지 최소 2000만원 미달)
+        "campaign_duration": 1,  # 1개월
+        "campaign_location": {"city": "서울", "district": "마포구"},
+        "campaign_purpose": "마포 로컬 비즈니스 - 개별 매체만 검색되어야 함",
+    },
+    # 20. 폴백 테스트 - 동 단위 → 구 단위 확장
+    {
+        "name": "🔍 [폴백] 동 단위 매체 부족 시 구 단위 확장",
+        "advertiser_type": "local",
+        "budget": 1000000,  # 100만원
+        "campaign_duration": 1,  # 1개월
+        "campaign_location": {"city": "서울", "district": "강남구", "town": "삼성동"},
+        "campaign_purpose": "삼성동 로컬 비즈니스 - 폴백 로직 검증",
+    },
 ]
 
 

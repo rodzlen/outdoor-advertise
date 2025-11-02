@@ -61,9 +61,20 @@ def create_campaign_recommend_graph():
     builder.add_edge("recommender", "supervisor")
 
     # 그래프 컴파일
-    graph = builder.compile()
+    compiled = builder.compile()
 
-    return graph
+    # 그래프 시각화 (개발 환경에서만 저장)
+    try:
+        from pathlib import Path
+
+        # apps/ai/ 디렉토리에 PNG 저장
+        output_path = Path(__file__).parent / "workflow_graph.png"
+        png_bytes = compiled.get_graph().draw_mermaid_png()
+        output_path.write_bytes(png_bytes)
+    except Exception:
+        pass  # 시각화 실패해도 무시
+
+    return compiled
 
 
 def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
