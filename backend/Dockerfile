@@ -106,4 +106,4 @@ CMD ["uv", "run", "gunicorn", \
      "config.wsgi:application"]
 
 # Alias for production
-FROM dev AS production
+FROM dev AS prod
