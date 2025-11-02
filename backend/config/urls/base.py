@@ -9,6 +9,7 @@ urlpatterns = [
     path("api/v1/users/", include("apps.users.urls")),
     path("api/v1/medias/", include("apps.medias.urls")),
     path("api/v1/campaigns/", include("apps.campaigns.urls")),
+    path("api/v1/admins/", include(admin.site.urls)),
     # docker 헬스체크
     path("api/healthcheck/", healthcheck, name="healthcheck"),
 ]
