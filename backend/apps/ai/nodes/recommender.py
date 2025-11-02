@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
@@ -15,7 +15,13 @@ class CampaignRecommendation(BaseModel):
     """LLM이 생성하는 캠페인 추천 결과"""
 
     campaign_name: str = Field(description="캠페인 이름 (간결하고 매력적인 한글 이름)")
-    ai_report: str = Field(description="AI가 생성한 캠페인 분석 리포트")
+    opening: str = Field(description="캠페인 오프닝 문구 (1-2문장, 광고 목적에 공감)")
+    media_descriptions: list[str] = Field(
+        description="각 매체 설명 (리스트). 각 항목은 '첫 번째로, ...', '두 번째로, ...' 형식으로 시작, 단 단일 항목의 경우에는 첫 번째로 삭제하고 바로 매체 설명"
+    )
+    # cost_summary는 Python에서 생성하므로 제거
+    modification_notice: str = Field(description="캠페인 수정 안내 문구 (1문장, '생성된 캠페인은 대시보드에서 직접 수정하실 수 있습니다.' 고정)")
+    closing: str = Field(description="마무리 인사 (1문장, '추가 문의는 예약 문의하기를 통해 문의해주세요.' 고정)")
 
 
 class RecommenderNode(BaseNode):
@@ -30,6 +36,85 @@ class RecommenderNode(BaseNode):
         self.llm = ChatOpenAI(model=model_name, temperature=temperature)
         self.llm_with_structure = self.llm.with_structured_output(CampaignRecommendation)
         self.prompt_provider = get_prompt_provider()
+
+    def _format_price_korean(self, price: int) -> str:
+        """금액을 한글로 변환
+
+        Args:
+            price: 금액 (원)
+
+        Returns:
+            한글 표기 금액
+            예: 1000000 → "100만원"
+                15000000 → "1천500만원"
+                60000000 → "6천만원"
+                7000 → "7천원"
+        """
+        if price < 10000:
+            # 1만원 미만은 천원 단위로 표기
+            if price % 1000 == 0:
+                return f"{price // 1000}천원"
+            else:
+                return f"{price:,}원"
+
+        result = []
+
+        # 억 단위
+        eok = price // 100000000
+        if eok > 0:
+            result.append(f"{eok}억" if eok > 1 else "1억")
+
+        # 천만원 단위
+        remain_after_eok = price % 100000000
+        cheon_man = remain_after_eok // 10000000
+        if cheon_man > 0:
+            result.append(f"{cheon_man}천")
+
+        # 만원 단위
+        remain_after_cheon = remain_after_eok % 10000000
+        man = remain_after_cheon // 10000
+        if man > 0:
+            result.append(f"{man}만원")
+        elif cheon_man > 0:  # 천만 단위는 있지만 만원은 없으면 "만원" 붙이기
+            result.append("만원")
+
+        return "".join(result) if result else "0원"
+
+    def _generate_cost_summary(self, recommendations: List[Dict], total_price: int) -> str:
+        """비용 요약 문구를 Python에서 직접 생성
+
+        LLM이 금액을 잘못 변환하는 문제를 방지하기 위해 Python에서 직접 생성합니다.
+
+        Args:
+            recommendations: 추천 매체 리스트
+            total_price: 총 예상 비용
+
+        Returns:
+            비용 요약 문구
+            예: "총 예상 비용은 21만원입니다. 화성진안1 아파트 엘리베이터 광고에 한 달에 7천원, ..."
+        """
+        total_cost_kr = self._format_price_korean(total_price)
+
+        # 각 매체의 월 비용 나열
+        media_costs = []
+        for rec in recommendations:
+            description = rec.get("description", "")
+            monthly_cost = rec.get("monthly_cost", 0)
+            monthly_cost_kr = self._format_price_korean(monthly_cost)
+
+            # 매체 이름 추출 (description의 첫 부분만 사용)
+            # 예: "화성진안1 아파트 엘리베이터 광고는..." → "화성진안1 아파트 엘리베이터 광고"
+            media_name = description.split("은 ")[0] if "은 " in description else description.split()[0]
+
+            media_costs.append(f"{media_name}에 한 달에 {monthly_cost_kr}")
+
+        # 문구 조합
+        if len(media_costs) == 1:
+            cost_detail = media_costs[0]
+        else:
+            cost_detail = ", ".join(media_costs)
+
+        return f"총 예상 비용은 {total_cost_kr}입니다. {cost_detail}으로 구성되어 있습니다."
 
     def execute(self, state: CampaignRecommendAgentState) -> Dict[str, Any]:
         """최종 추천 문구 및 캠페인 이름 생성"""
@@ -102,6 +187,18 @@ class RecommenderNode(BaseNode):
         result: CampaignRecommendation = self.llm_with_structure.invoke(messages)
 
         self.logger.info(f"캠페인 이름: {result.campaign_name}")
-        self.logger.info(f"추천 문구 생성 완료 (길이: {len(result.ai_report)}자)")
 
-        return {"campaign_name": result.campaign_name, "ai_report": result.ai_report}
+        # cost_summary를 Python에서 생성 (LLM이 금액을 잘못 변환하는 문제 방지)
+        cost_summary = self._generate_cost_summary(enriched_recommendations, total_estimated_price)
+
+        # 구조화된 필드를 줄바꿈으로 연결하여 최종 리포트 생성
+        report_parts = [result.opening]
+        report_parts.extend(result.media_descriptions)
+        report_parts.append(cost_summary)
+        report_parts.append(result.modification_notice)
+        report_parts.append(result.closing)
+
+        ai_report = "\n\n".join(report_parts)  # 각 섹션 사이에 빈 줄
+        self.logger.info(f"추천 문구 생성 완료 (길이: {len(ai_report)}자)")
+
+        return {"campaign_name": result.campaign_name, "ai_report": ai_report}

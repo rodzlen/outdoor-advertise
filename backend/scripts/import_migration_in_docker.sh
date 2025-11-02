@@ -38,10 +38,10 @@ run_script() {
 # ----------------------------------------------------------
 
 # 데이터 임포트 (컨테이너 내부 경로 사용)
+run_script "scripts/import/create_user.py"
 run_script "scripts/import/import_location.py"
 run_script "scripts/import/import_bus_stop.py"
-run_script "scripts/import/import_bus_shelter.py"
-run_script "scripts/import/import_bus_panel.py"
+run_script "scripts/import/import_bus_option.py"
 run_script "scripts/import/import_bus_ad.py"
 run_script "scripts/import/import_billboard.py"
 run_script "scripts/import/import_elevator.py"
