@@ -1,0 +1,130 @@
+name: Deploy to EC2
+
+# main 브랜치에 push (PR 머지) 시 자동 배포
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:  # 수동 실행 옵션
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: self-hosted  # Self-hosted runner 사용
+
+    # 모든 step에서 사용할 환경변수 (AWS Profile 설정)
+    env:
+      AWS_PROFILE: ${{ secrets.AWS_PROFILE || 'default' }}
+      AWS_REGION: ${{ secrets.AWS_REGION || 'ap-northeast-2' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        run: |
+          echo "Using AWS Profile: ${AWS_PROFILE}"
+          echo "Using AWS Region: ${AWS_REGION}"
+          aws sts get-caller-identity
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        run: |
+          AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
+          ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+          echo "Logging in to ECR..."
+          aws ecr get-login-password --region ${AWS_REGION} | \
+            docker login --username AWS --password-stdin ${ECR_REGISTRY}
+
+          echo "ecr_registry=${ECR_REGISTRY}" >> $GITHUB_OUTPUT
+
+      - name: Build Docker image
+        run: |
+          cd backend
+
+          AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
+          ECR_REPOSITORY="helloooh-backend"
+          IMAGE_TAG="latest"
+          ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+          echo "Building Docker image..."
+          docker build \
+            --no-cache \
+            --target prod \
+            -t ${ECR_REPOSITORY}:${IMAGE_TAG} \
+            -f Dockerfile \
+            .
+
+          echo "Tagging image..."
+          docker tag ${ECR_REPOSITORY}:${IMAGE_TAG} ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+
+      - name: Push to ECR
+        run: |
+          AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
+          ECR_REPOSITORY="helloooh-backend"
+          IMAGE_TAG="latest"
+          ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+          echo "Pushing to ECR..."
+          docker push ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+
+          echo "✅ Image pushed: ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+
+      - name: Deploy to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER || 'ubuntu' }}
+          AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+        run: |
+          echo "Preparing SSH key..."
+          echo "${{ secrets.EC2_SSH_KEY }}" > /tmp/ec2_key.pem
+          chmod 600 /tmp/ec2_key.pem
+
+          echo "Deploying to EC2 instance: ${EC2_USER}@${EC2_HOST}"
+
+          ssh -i /tmp/ec2_key.pem \
+            -o StrictHostKeyChecking=no \
+            ${EC2_USER}@${EC2_HOST} << EOF
+            set -e
+
+            echo "📦 Navigating to project directory..."
+            cd ~/outsourcing
+
+            echo "🔐 Logging in to ECR..."
+            aws ecr get-login-password --region ${AWS_REGION} | \
+              sudo docker login --username AWS --password-stdin \
+              ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+
+            echo "🐳 Pulling latest image..."
+            sudo docker-compose pull backend
+
+            echo "🔄 Restarting backend container..."
+            sudo docker-compose up -d backend
+
+            echo "🧹 Cleaning up old images..."
+            sudo docker image prune -af
+
+            echo "✅ Deployment completed!"
+
+            echo "📊 Checking container status..."
+            sudo docker-compose ps
+          EOF
+
+          rm -f /tmp/ec2_key.pem
+
+      - name: Verify deployment
+        run: |
+          EC2_HOST=${{ secrets.EC2_HOST }}
+
+          echo "Waiting for service to be ready..."
+          sleep 10
+
+          echo "Testing healthcheck endpoint..."
+          curl -f http://${EC2_HOST}:8000/api/healthcheck/ || echo "⚠️  Healthcheck failed"
+
+      - name: Cleanup
+        if: always()
+        run: |
+          rm -f /tmp/ec2_key.pem
+          echo "Cleanup completed"
