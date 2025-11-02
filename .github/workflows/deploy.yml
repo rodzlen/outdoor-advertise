@@ -12,21 +12,25 @@ jobs:
     name: Build and Deploy
     runs-on: self-hosted  # Self-hosted runner 사용
 
+    # 모든 step에서 사용할 환경변수 (AWS Profile 설정)
+    env:
+      AWS_PROFILE: ${{ secrets.AWS_PROFILE || 'default' }}
+      AWS_REGION: ${{ secrets.AWS_REGION || 'ap-northeast-2' }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Configure AWS credentials
         run: |
-          # Self-hosted runner에서는 이미 설정된 AWS profile 사용
-          export AWS_PROFILE=${{ secrets.AWS_PROFILE || 'default' }}
+          echo "Using AWS Profile: ${AWS_PROFILE}"
+          echo "Using AWS Region: ${AWS_REGION}"
           aws sts get-caller-identity
 
       - name: Login to Amazon ECR
         id: ecr-login
         run: |
           AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
-          AWS_REGION=${{ secrets.AWS_REGION || 'ap-northeast-2' }}
           ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 
           echo "Logging in to ECR..."
@@ -40,7 +44,6 @@ jobs:
           cd backend
 
           AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
-          AWS_REGION=${{ secrets.AWS_REGION || 'ap-northeast-2' }}
           ECR_REPOSITORY="helloooh-backend"
           IMAGE_TAG="latest"
           ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
@@ -59,7 +62,6 @@ jobs:
       - name: Push to ECR
         run: |
           AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
-          AWS_REGION=${{ secrets.AWS_REGION || 'ap-northeast-2' }}
           ECR_REPOSITORY="helloooh-backend"
           IMAGE_TAG="latest"
           ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
@@ -74,7 +76,6 @@ jobs:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER || 'ubuntu' }}
           AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
-          AWS_REGION: ${{ secrets.AWS_REGION || 'ap-northeast-2' }}
         run: |
           echo "Preparing SSH key..."
           echo "${{ secrets.EC2_SSH_KEY }}" > /tmp/ec2_key.pem
