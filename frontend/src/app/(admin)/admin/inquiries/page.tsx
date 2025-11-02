@@ -1,17 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { Badge } from '@/components/ui/badge'
 import {
   Select,
   SelectContent,
@@ -19,19 +11,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
-import { Search, Filter, Eye, MessageSquare, Calendar, User, Tag } from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import type { Inquiry } from '@/lib/server/mockDb'
+import { Eye, MessageSquare, Calendar, User, Tag } from 'lucide-react'
+import type { Inquiry } from '@/types/entities'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
+import { DataTable, type ColumnDef, type TableAction } from '../_components/data-table'
 
 export default function InquiriesListPage() {
   const router = useRouter()
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
-  const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
-  const [priorityFilter, setPriorityFilter] = useState<string>('all')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -51,16 +40,10 @@ export default function InquiriesListPage() {
     }
   }
 
+  // 상태 필터링
   const filteredInquiries = inquiries.filter(inquiry => {
-    const matchesSearch = searchQuery === '' ||
-      inquiry.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      inquiry.message.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      inquiry.user?.name?.toLowerCase().includes(searchQuery.toLowerCase())
-
     const matchesStatus = statusFilter === 'all' || inquiry.status === statusFilter
-    const matchesPriority = priorityFilter === 'all' || inquiry.priority === priorityFilter
-
-    return matchesSearch && matchesStatus && matchesPriority
+    return matchesStatus
   })
 
   const getStatusBadge = (status: Inquiry['status']) => {
@@ -74,16 +57,64 @@ export default function InquiriesListPage() {
     return <Badge className={variant.className}>{variant.label}</Badge>
   }
 
-  const handleViewInquiry = (id: string) => {
-    router.push(`/admin/inquiries/${id}`)
-  }
-
   const stats = {
     total: inquiries.length,
     pending: inquiries.filter(i => i.status === 'pending').length,
     processing: inquiries.filter(i => i.status === 'processing').length,
     completed: inquiries.filter(i => i.status === 'completed').length
   }
+
+  // DataTable 컬럼 정의
+  const columns: ColumnDef<Inquiry>[] = [
+    {
+      key: 'id',
+      label: 'ID',
+      sortable: true,
+      width: 100,
+      render: (value: string) => <span className="font-medium">{value}</span>,
+    },
+    {
+      key: 'subject',
+      label: '제목',
+      sortable: true,
+      searchable: true,
+      render: (value: string, row) => (
+        <div className="max-w-[300px]">
+          <p className="font-medium truncate">{value}</p>
+          <p className="text-sm text-gray-500 truncate">{row.message}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'user',
+      label: '문의자',
+      sortable: true,
+      searchable: true,
+      render: (value: Inquiry['user']) => value?.name || '알 수 없음',
+    },
+    {
+      key: 'status',
+      label: '상태',
+      sortable: true,
+      render: (value: Inquiry['status']) => getStatusBadge(value),
+    },
+    {
+      key: 'createdAt',
+      label: '작성일',
+      sortable: true,
+      render: (value: string) => format(new Date(value), 'yyyy.MM.dd', { locale: ko }),
+    },
+  ]
+
+  // DataTable 액션 정의
+  const actions: TableAction<Inquiry>[] = [
+    {
+      label: '보기',
+      icon: <Eye className="w-4 h-4" />,
+      onClick: (row) => router.push(`/admin/inquiries/${row.id}`),
+      variant: 'ghost',
+    },
+  ]
 
   return (
     <div className="container mx-auto py-6 space-y-6">
@@ -135,103 +166,37 @@ export default function InquiriesListPage() {
         </Card>
       </div>
 
-      {/* 필터 및 검색 */}
-      <Card className="p-6">
-        <div className="space-y-4">
-          <div className="flex gap-4 flex-wrap">
-            <div className="flex-1 min-w-[250px]">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  placeholder="제목, 내용, 작성자로 검색"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[150px]">
-                <SelectValue placeholder="상태" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">전체 상태</SelectItem>
-                <SelectItem value="pending">대기중</SelectItem>
-                <SelectItem value="processing">처리중</SelectItem>
-                <SelectItem value="completed">완료</SelectItem>
-                <SelectItem value="cancelled">취소</SelectItem>
-              </SelectContent>
-            </Select>
-
-            {/* <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger className="w-[150px]">
-                <SelectValue placeholder="우선순위" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">전체 우선순위</SelectItem>
-                <SelectItem value="low">낮음</SelectItem>
-                <SelectItem value="medium">보통</SelectItem>
-                <SelectItem value="high">높음</SelectItem>
-                <SelectItem value="urgent">긴급</SelectItem>
-              </SelectContent>
-            </Select> */}
-          </div>
+      {/* 필터 */}
+      <Card className="p-4">
+        <div className="flex gap-4">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue placeholder="상태" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">전체 상태</SelectItem>
+              <SelectItem value="pending">대기중</SelectItem>
+              <SelectItem value="processing">처리중</SelectItem>
+              <SelectItem value="completed">완료</SelectItem>
+              <SelectItem value="cancelled">취소</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </Card>
 
-      {/* 문의 목록 테이블 */}
-      <Card>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>제목</TableHead>
-              <TableHead>문의자</TableHead>
-              {/* <TableHead>카테고리</TableHead> */}
-              <TableHead>상태</TableHead>
-              <TableHead>작성일</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-8">
-                  데이터를 불러오는 중...
-                </TableCell>
-              </TableRow>
-            ) : filteredInquiries.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-8">
-                  문의가 없습니다
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredInquiries.map((inquiry) => (
-                <TableRow
-                  key={inquiry.id}
-                  className="cursor-pointer hover:bg-gray-50"
-                  onClick={() => handleViewInquiry(inquiry.id)}
-                >
-                  <TableCell className="font-medium">{inquiry.id}</TableCell>
-                  <TableCell>
-                    <div className="max-w-[300px]">
-                      <p className="font-medium truncate">{inquiry.subject}</p>
-                      <p className="text-sm text-gray-500 truncate">{inquiry.message}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell>{inquiry.user?.name || '알 수 없음'}</TableCell>
-                  {/* <TableCell>{getCategoryLabel(inquiry.category)}</TableCell> */}
-                  <TableCell>{getStatusBadge(inquiry.status)}</TableCell>
-                  <TableCell>
-                    {format(new Date(inquiry.createdAt), 'yyyy.MM.dd', { locale: ko })}
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+      {/* 문의 목록 DataTable */}
+      <DataTable<Inquiry>
+        columns={columns}
+        data={filteredInquiries}
+        searchKey="subject"
+        actions={actions}
+        onRowClick={(row) => router.push(`/admin/inquiries/${row.id}`)}
+        exportable
+        pageSize={25}
+        pageSizeOptions={[10, 25, 50, 100]}
+        loading={loading}
+        emptyMessage="문의가 없습니다."
+      />
     </div>
   )
 }

@@ -6,7 +6,8 @@ const config: RootConfig<{
 }> = {
   plugins: [genApi],
   'gen:api': {
-    swaggerSchemaUrl: './swagger.json',
+    // Use backend's up-to-date OpenAPI spec (YAML)
+    swaggerSchemaUrl: '../backend/schema.yml',
     httpClientType: 'axios',
     output: 'src/generated/swagger',
     instancePath: '@/configs/axios/instance', // axios 인스턴스 경로 명시
@@ -14,4 +15,3 @@ const config: RootConfig<{
 }
 
 export default config
-

@@ -1,19 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import {
   Select,
   SelectContent,
@@ -21,14 +13,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Search, Eye, FileText, MessageSquare, Play, CheckCircle, Plus } from 'lucide-react'
+import { FileText, MessageSquare, Play, CheckCircle, Plus, Eye } from 'lucide-react'
 import Link from 'next/link'
 import { formatDate } from '@/lib/utils'
-import type { Campaign } from '@/lib/server/mockDb'
+import type { Campaign } from '@/types/entities'
+import { DataTable, type ColumnDef, type TableAction } from '../../_components/data-table'
 
 
 export default function CampaignsListPage() {
-  const [searchTerm, setSearchTerm] = useState('')
+  const router = useRouter()
   const [advertiserType, setAdvertiserType] = useState<string>('all')
   const [dateFilter, setDateFilter] = useState<string>('all')
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
@@ -98,13 +91,11 @@ export default function CampaignsListPage() {
     }
   }
 
+  // 광고주 유형 필터링
   const filteredCampaigns = campaigns.filter((campaign) => {
-    const matchesSearch =
-      campaign.name.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType =
       advertiserType === 'all' || campaign.advertiserType === advertiserType
-
-    return matchesSearch && matchesType
+    return matchesType
   })
 
   const campaignsByStatus = {
@@ -115,63 +106,91 @@ export default function CampaignsListPage() {
     completed: filteredCampaigns.filter((c) => c.status === 'completed'),
   }
 
-  const CampaignTable = ({ campaigns }: { campaigns: Campaign[] }) => (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>캠페인명</TableHead>
-          <TableHead>광고주</TableHead>
-          <TableHead>유형</TableHead>
-          <TableHead>상태</TableHead>
-          <TableHead>예산</TableHead>
-          <TableHead>기간</TableHead>
-          <TableHead>매체 수</TableHead>
-          <TableHead>등록일</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {campaigns.map((campaign) => (
-          <TableRow key={campaign.id}>
-            <TableCell className="font-medium">
-              <Link
-                href={`/admin/campaigns/${campaign.id}`}
-                className="hover:text-purple-600 hover:underline cursor-pointer"
-              >
-                {campaign.name}
-              </Link>
-            </TableCell>
-            <TableCell>{campaign.advertiser || '-'}</TableCell>
-            <TableCell>{getAdvertiserTypeBadge(campaign.advertiserType)}</TableCell>
-            <TableCell>{getStatusBadge(campaign.status)}</TableCell>
-            <TableCell>₩{campaign.budget.toLocaleString()}</TableCell>
-            <TableCell>
-              {campaign.startDate} ~ {campaign.endDate}
-            </TableCell>
-            <TableCell>{campaign.selectedMedia?.length || 0}개</TableCell>
-            <TableCell>{formatDate(campaign.createdAt)}</TableCell>
-          </TableRow>
-        ))}
-        {campaigns.length === 0 && (
-          <TableRow>
-            <TableCell colSpan={9} className="text-center text-muted-foreground">
-              캠페인이 없습니다.
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
-  )
+  // DataTable 컬럼 정의
+  const columns: ColumnDef<Campaign>[] = [
+    {
+      key: 'name',
+      label: '캠페인명',
+      sortable: true,
+      searchable: true,
+      render: (value: string, row) => (
+        <Link
+          href={`/admin/campaigns/${row.id}`}
+          className="font-medium hover:text-purple-600 hover:underline cursor-pointer"
+        >
+          {value}
+        </Link>
+      ),
+    },
+    {
+      key: 'advertiser',
+      label: '광고주',
+      sortable: true,
+      searchable: true,
+      render: (value: string | undefined) => value || '-',
+    },
+    {
+      key: 'advertiserType',
+      label: '유형',
+      sortable: true,
+      render: (value: Campaign['advertiserType']) => getAdvertiserTypeBadge(value),
+    },
+    {
+      key: 'status',
+      label: '상태',
+      sortable: true,
+      render: (value: Campaign['status']) => getStatusBadge(value),
+    },
+    {
+      key: 'budget',
+      label: '예산',
+      sortable: true,
+      align: 'right' as const,
+      render: (value: number) => `₩${value.toLocaleString()}`,
+    },
+    {
+      key: 'startDate',
+      label: '기간',
+      render: (_, row) => `${row.startDate} ~ ${row.endDate}`,
+    },
+    {
+      key: 'selectedMedia',
+      label: '매체 수',
+      align: 'center' as const,
+      render: (value: Campaign['selectedMedia']) => `${(value || []).length}개`,
+    },
+    {
+      key: 'createdAt',
+      label: '등록일',
+      sortable: true,
+      render: (value: string) => formatDate(value),
+    },
+  ]
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">캠페인 데이터를 불러오는 중...</p>
-        </div>
-      </div>
-    )
-  }
+  // DataTable 액션 정의
+  const actions: TableAction<Campaign>[] = [
+    {
+      label: '보기',
+      icon: <Eye className="w-4 h-4" />,
+      onClick: (row) => router.push(`/admin/campaigns/${row.id}`),
+      variant: 'ghost',
+    },
+  ]
+
+  const CampaignDataTable = ({ campaigns }: { campaigns: Campaign[] }) => (
+    <DataTable<Campaign>
+      columns={columns}
+      data={campaigns}
+      searchKey="name"
+      actions={actions}
+      onRowClick={(row) => router.push(`/admin/campaigns/${row.id}`)}
+      exportable
+      pageSize={25}
+      pageSizeOptions={[10, 25, 50, 100]}
+      loading={loading}
+      emptyMessage="캠페인이 없습니다."
+    />
+  )
 
   return (
     <div className="space-y-6">
@@ -179,7 +198,7 @@ export default function CampaignsListPage() {
         <h1 className="text-3xl font-bold">캠페인 관리</h1>
         <div className="flex items-center gap-3">
           <Link href="/admin/campaigns/create">
-            <Button className="bg-purple-600 hover:bg-purple-700">
+            <Button className="bg-brand-primary hover:bg-brand-primary-light rounded-full">
               <Plus className="h-4 w-4 mr-2" />
               캠페인 등록
             </Button>
@@ -189,15 +208,6 @@ export default function CampaignsListPage() {
 
       <Card className="p-4">
         <div className="flex gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="캠페인명 또는 광고주 검색..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
           <Select value={advertiserType} onValueChange={setAdvertiserType}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="광고주 유형" />
@@ -243,23 +253,21 @@ export default function CampaignsListPage() {
           </TabsTrigger>
         </TabsList>
 
-        <Card>
-          <TabsContent value="all" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.all} />
-          </TabsContent>
-          <TabsContent value="planning" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.planning} />
-          </TabsContent>
-          <TabsContent value="inquiring" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.inquiring} />
-          </TabsContent>
-          <TabsContent value="in_progress" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.in_progress} />
-          </TabsContent>
-          <TabsContent value="completed" className="mt-0">
-            <CampaignTable campaigns={campaignsByStatus.completed} />
-          </TabsContent>
-        </Card>
+        <TabsContent value="all" className="mt-0">
+          <CampaignDataTable campaigns={campaignsByStatus.all} />
+        </TabsContent>
+        <TabsContent value="planning" className="mt-0">
+          <CampaignDataTable campaigns={campaignsByStatus.planning} />
+        </TabsContent>
+        <TabsContent value="inquiring" className="mt-0">
+          <CampaignDataTable campaigns={campaignsByStatus.inquiring} />
+        </TabsContent>
+        <TabsContent value="in_progress" className="mt-0">
+          <CampaignDataTable campaigns={campaignsByStatus.in_progress} />
+        </TabsContent>
+        <TabsContent value="completed" className="mt-0">
+          <CampaignDataTable campaigns={campaignsByStatus.completed} />
+        </TabsContent>
       </Tabs>
     </div>
   )

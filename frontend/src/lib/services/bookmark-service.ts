@@ -1,6 +1,6 @@
 'use client'
 
-import type { Media } from '@/lib/server/mockDb'
+import type { Media } from '@/types/entities'
 
 const BOOKMARK_STORAGE_KEY = 'adrover_bookmarked_media'
 

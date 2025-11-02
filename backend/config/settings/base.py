@@ -7,19 +7,14 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+
 load_dotenv(dotenv_path=BASE_DIR / "env/.local.env")
 
-SECRET_KEY: Optional[str] = os.getenv("DJANGO_SECRET_KEY")
+SECRET_KEY: Optional[str] = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise ValueError("DJANGO_SECRET_KEY environment variable not set")
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-DEBUG = True
-
-ALLOWED_HOSTS: list[str] = []
-CORS_ALLOWED_ORIGINS: list[str] = []
-CSRF_TRUSTED_ORIGINS: list[str] = []
+DEBUG = False
 
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = "/static/"
@@ -39,10 +34,9 @@ DJANGO_APPS = [
 ]
 
 THIRD_PARTY_APPS = [
-    "debug_toolbar",
+    "corsheaders",  # CORS 헤더 처리
     "rest_framework_simplejwt",
     "rest_framework",
-    "drf_spectacular",
 ]
 
 CUSTOM_APPS = ["apps.users", "apps.medias", "apps.campaigns"]
@@ -51,6 +45,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",  # CORS 미들웨어 - 최상단에 위치
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -59,7 +54,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "config.urls"
+ROOT_URLCONF = "config.urls.dev"
 
 TEMPLATES = [
     {
@@ -141,6 +136,8 @@ CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:3000",
 ]
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 CORS_ALLOW_HEADERS = [
@@ -155,6 +152,8 @@ CORS_ALLOW_HEADERS = [
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:3000",
 ]
 
 # drf 관련 설정
@@ -183,6 +182,10 @@ SPECTACULAR_SETTINGS = {
         "filter": True,  # True 이면 Swagger UI에서 'Filter by Tag' 검색이 가능합니다
     },
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "SERVERS": [
+        {"url": "http://127.0.0.1:8000", "description": "Local server"},
+        {"url": "http://localhost:8000", "description": "Local server - localhost"},
+    ],
     "SECURITY": [
         {
             "BearerAuth": {
@@ -193,3 +196,64 @@ SPECTACULAR_SETTINGS = {
         }
     ],
 }
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    # 1. 포맷터 (Formatter): 로그 메시지 출력 형식 정의
+    "formatters": {
+        "standard": {
+            "format": "[{levelname}] {asctime} {name} {module}.{funcName}:{lineno} - {message}",
+            "style": "{",
+        },
+    },
+    # 2. 핸들러 (Handler): 로그를 어디로 보낼지 정의 (콘솔)
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
+    },
+    # 3. 로거 (Logger): 로그 레벨 및 핸들러 정의
+    "loggers": {
+        # 최상위 로거: __name__으로 가져오는 모든 애플리케이션 로그의 기본값
+        "": {
+            "handlers": ["console"],
+            "level": "INFO",  # 기본적으로 INFO 레벨
+            "propagate": True,
+        },
+        # Django 시스템 로거 (기본값): INFO 레벨
+        "django": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,  # 상위 로거로 전달하지 않음
+        },
+        # DRF/HTTP 요청 로거: DEBUG로 설정하여 상세 요청/응답 확인 가능
+        "django.request": {
+            "handlers": ["console"],
+            "level": "DEBUG",
+            "propagate": False,
+        },
+        # DB 쿼리 로거: DEBUG로 설정하면 모든 SQL 쿼리를 콘솔에 출력 (N+1 확인용)
+        "django.db.backends": {
+            "handlers": ["console"],
+            "level": "DEBUG",  # 운영 환경에서는 INFO, 개발 시 DEBUG로 변경
+            "propagate": False,
+        },
+    },
+}
+# 소셜 로그인 환경변수
+KAKAO_CLIENT_ID = os.getenv("KAKAO_CLIENT_ID")
+KAKAO_CLIENT_SECRET = os.getenv("KAKAO_CLIENT_SECRET")
+KAKAO_REDIRECT_URI = os.getenv("KAKAO_REDIRECT_URI")
+
+NAVER_CLIENT_ID = os.getenv("NAVER_CLIENT_ID")
+NAVER_CLIENT_SECRET = os.getenv("NAVER_CLIENT_SECRET")
+NAVER_REDIRECT_URI = os.getenv("NAVER_REDIRECT_URI")
+
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI")
+
+# 프론트 도메인 주소
+FRONTEND_URL = os.getenv("FRONTEND_URL")

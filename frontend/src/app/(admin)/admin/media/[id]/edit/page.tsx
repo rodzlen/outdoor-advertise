@@ -14,10 +14,10 @@ import {
   FileUploadField,
   FormSection,
   FormGroup,
-} from '@/features/admin/components/form-fields'
-import { LoadingButton, LoadingPage } from '@/features/admin/components/loading'
-import { ErrorPage } from '@/features/admin/components/error'
-import { useNotification } from '@/features/admin/components/notification'
+} from '../../../_components/form-fields'
+import { LoadingButton, LoadingPage } from '../../../_components/loading'
+import { ErrorPage } from '../../../_components/error'
+import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save } from 'lucide-react'
 
 const mediaSchema = z.object({

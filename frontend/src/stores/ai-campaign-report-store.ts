@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { AICampaignReport, MediaCategory } from '@/lib/server/mockDb'
+import type { AICampaignReport, MediaCategory } from '@/types/entities'
 
 interface MediaQuantity {
   [mediaId: string]: number

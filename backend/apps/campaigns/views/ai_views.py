@@ -1,0 +1,161 @@
+import logging
+from typing import Dict, List, Tuple
+
+from django.db import transaction
+from drf_spectacular.utils import extend_schema
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.ai.dto import CampaignRequestDTO, CampaignResponseDTO, LocationDTO
+from apps.ai.graph import execute_graph
+from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
+from apps.campaigns.serializers.ai_serializer import (
+    CampaignIdResponseSerializer,
+    RequestSerializer,
+)
+from apps.medias.models import MediaOption
+
+logger = logging.getLogger(__name__)
+
+
+@extend_schema(
+    tags=["[Campaigns] AI"],
+    summary="AI 캠페인 생성 API",
+    description=("request를 사용하여 AI가 맞춤 항목을 추천합니다.\n" "추천받은 항목을 사용자 캠페인에 생성합니다."),
+    request=RequestSerializer,
+    responses=CampaignIdResponseSerializer,
+)
+class CreateAICampaignView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+
+        try:
+            req_serializer = RequestSerializer(data=request.data)
+            req_serializer.is_valid(raise_exception=True)
+            validated_data = req_serializer.validated_data
+
+            ai_request = CampaignRequestDTO(
+                location=LocationDTO(
+                    city=validated_data["location"]["city"],
+                    district=validated_data["location"]["district"],
+                    town=validated_data["location"]["town"],
+                    n=validated_data["location"]["n"],
+                ),
+                month=validated_data["month"],
+                budget=validated_data["budget"],
+                purpose=validated_data["purpose"],
+                advertiser_type=validated_data["advertiser_type"],
+            )
+
+            ai_result: CampaignResponseDTO = execute_graph(ai_request)
+            if (
+                ai_result.ai_report
+                == "설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요."
+            ):
+                return Response(
+                    {
+                        "detail": "설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요."
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # --- 1. AI에서 받은 media/option 쌍 수집 ---
+            media_option_pairs: List[Tuple[int, int]] = []
+            for media in ai_result.media:
+                option_id = None
+                if isinstance(media.option, dict):
+                    option_id = media.option.get("option_id")
+                elif hasattr(media.option, "option_id"):
+                    option_id = media.option.option_id
+
+                if option_id:
+                    media_option_pairs.append((media.media_id, option_id))
+
+            if not media_option_pairs:
+                logger.warning("AI에서 유효한 media/option 정보 없음")
+                return Response({"detail": "유효한 캠페인 미디어/옵션이 없습니다."}, status=status.HTTP_400_BAD_REQUEST)
+
+            media_ids = [m for m, o in media_option_pairs]
+            option_ids = [o for m, o in media_option_pairs]
+
+            # --- 2. MediaOption에서 유효한 쌍만 조회 ---
+            valid_media_options = (
+                MediaOption.objects.filter(media_id__in=media_ids, option_id__in=option_ids)
+                .select_related("option")
+                .values("media_id", "option_id", "option__price")
+            )
+
+            # 정확한 (media_id, option_id) -> price 매핑
+            price_map: Dict[Tuple[int, int], int] = {
+                (item["media_id"], item["option_id"]): item["option__price"] for item in valid_media_options
+            }
+
+            campaign_media_to_create: List[CampaignMedia] = []
+            campaign_option_mapping: List[Tuple[int, int]] = []
+
+            # --- 3. CampaignMedia 객체 생성 ---
+            for index, media in enumerate(ai_result.media):
+                option_id = None
+                if isinstance(media.option, dict):
+                    option_id = media.option.get("option_id")
+                elif hasattr(media.option, "option_id"):
+                    option_id = media.option.option_id
+
+                if option_id is None:
+                    continue
+
+                price = price_map.get((media.media_id, option_id))
+                if price is None:
+                    logger.warning(f"Option {option_id} not valid for Media {media.media_id}, skipping")
+                    continue
+
+                campaign_media_to_create.append(
+                    CampaignMedia(
+                        campaign=None,  # 트랜잭션 내부에서 설정
+                        media_id=media.media_id,
+                        price=price,
+                        period_value=media.period_value,
+                        period_type=media.period_type,
+                    )
+                )
+                campaign_option_mapping.append((index, option_id))
+
+            if not campaign_media_to_create:
+                logger.warning("유효한 CampaignMedia 없음")
+                return Response({"detail": "유효한 캠페인 미디어/옵션이 없습니다."}, status=status.HTTP_400_BAD_REQUEST)
+
+            # --- 4. Transaction 내 bulk create ---
+            with transaction.atomic():
+                new_campaign = Campaign.objects.create(
+                    user=user, title=ai_result.campaign_name, status="계획중", type="ai", ai_report=ai_result.ai_report
+                )
+
+                # campaign 객체 연결
+                for media_obj in campaign_media_to_create:
+                    media_obj.campaign = new_campaign
+                CampaignMedia.objects.bulk_create(campaign_media_to_create)
+
+                # CampaignOption 생성
+                campaign_option_to_create: List[CampaignOption] = []
+                for media_index, option_id in campaign_option_mapping:
+                    campaign_media_instance = campaign_media_to_create[media_index]
+                    campaign_option_to_create.append(
+                        CampaignOption(
+                            campaign_media=campaign_media_instance,
+                            option_id=option_id,
+                        )
+                    )
+
+                if campaign_option_to_create:
+                    CampaignOption.objects.bulk_create(campaign_option_to_create)
+
+            logger.info(f"AI campaign created: user_id={user.id}, campaign_id={new_campaign.campaign_id}")
+            return Response({"campaign_id": new_campaign.campaign_id}, status=status.HTTP_201_CREATED)
+
+        except Exception as e:
+            logger.error(f"create AI campaign error: {e}", exc_info=True)
+            return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

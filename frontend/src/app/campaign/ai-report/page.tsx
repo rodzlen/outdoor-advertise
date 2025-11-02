@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { LoadingState } from '@/components/ui/loading-state'
-import { AIReportContent } from './_components/ai-report-content'
+import { AIReportContent } from './_source/components/AiReportContent'
 
 export default function AIReportPage() {
   return (

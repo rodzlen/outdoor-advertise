@@ -1,17 +1,17 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { CampaignLayout } from '@/features/campaign/components/campaign-layout/campaign-layout'
-import { MediaFilters } from '@/features/campaign/components/media-showcase/media-filters'
-import { FloatingActionBar } from '@/app/campaign/ai-report/_components/floating-action-bar'
-import { MapViewSection } from '@/app/campaign/ai-report/_components/map-view-section'
-import { MediaCard } from '@/app/campaign/ai-report/_components/media-card'
-import { MediaEditControls } from '@/app/campaign/ai-report/_components/media-edit-controls'
+import { CampaignLayout } from '@/app/campaign/_source/components/campaign-layout/CampaignLayout'
+import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/MediaFilters'
+import { FloatingActionBar } from '@/app/campaign/ai-report/_source/components/FloatingActionBar'
+import { MapViewSection } from '@/app/campaign/ai-report/_source/components/MapViewSection'
+import { MediaCard } from '@/components/MediaCard'
+import { MediaEditControls } from '@/app/campaign/ai-report/_source/components/MediaEditControls'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import type { CampaignFeatures, MediaCategory } from '@/features/campaign/types'
-import type { Media, AICampaignReport } from '@/lib/server/mockDb'
+import type { CampaignFeatures, MediaCategory } from '@/types/campaign'
+import type { Media, AICampaignReport } from '@/types/entities'
 import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 import { parseKoreanPrice } from '@/lib/utils/price'
 
@@ -48,7 +48,10 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     setReport,
     report,
     campaignName,
-    setCampaignName
+    setCampaignName,
+    isEditMode,
+    deleteMedia,
+    canDeleteMedia,
   } = useAICampaignReportStore()
 
   const [mediaList, setMediaList] = useState<Media[]>([])
@@ -59,8 +62,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     const categories = new Set<MediaCategory | 'all'>()
     categories.add('all') // 전체는 항상 활성화
 
-    const activeMedia = mediaList.filter(media => !deletedMediaIds.has(media.id))
-    activeMedia.forEach(media => {
+    const activeMedia = mediaList.filter((media) => !deletedMediaIds.has(media.id))
+    activeMedia.forEach((media) => {
       if (media.category) {
         categories.add(media.category)
       }
@@ -83,31 +86,31 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         region: [],
         period: {
           startDate: '',
-          endDate: ''
+          endDate: '',
         },
-        budget: campaign.budget || 0
+        budget: campaign.budget || 0,
       },
       aiAnalysis: {
         summary: '',
         targetAnalysis: '',
         recommendationReason: '',
         expectedEffect: '',
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       },
-      recommendedMedia: campaign.medias.map(m => ({
+      recommendedMedia: campaign.medias.map((m) => ({
         mediaId: m.id,
         quantity: m.quantity || 1,
-        reason: ''
+        reason: '',
       })),
       totalAmount: campaign.budget || 0,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     }
 
     setReport(mockReport)
 
     // 매체 데이터 변환
-    const mediaData: Media[] = campaign.medias.map(m => ({
+    const mediaData: Media[] = campaign.medias.map((m) => ({
       id: m.id,
       name: m.name,
       category: m.type as MediaCategory,
@@ -116,14 +119,14 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         lng: m.lng || DEFAULT_LOCATIONS.SEOUL_CENTER.lng,
         address: '',
         district: '',
-        city: '서울'
+        city: '서울',
       },
       price: parseKoreanPrice(m.monthlyPrice),
       priceUnit: 'month' as const,
       availability: 'available' as const,
       imageUrl: m.imageUrl,
       specifications: {},
-      exposureInfo: m.exposureInfo
+      exposureInfo: m.exposureInfo,
     }))
 
     setMediaList(mediaData)
@@ -146,16 +149,12 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     canDelete: true,
     canInquire: true,
     canComment: false,
-    canExport: false
+    canExport: false,
   }
 
   if (isLoading) {
     return (
-      <LoadingState
-        message="캠페인 정보를 불러오는 중입니다..."
-        fullScreen
-        variant="primary"
-      />
+      <LoadingState message="캠페인 정보를 불러오는 중입니다..." fullScreen variant="primary" />
     )
   }
 
@@ -164,7 +163,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     const getStatusColor = (status: typeof campaign.status) => {
       switch (status) {
         case 'planning':
-          return 'border-[#E5E5EC] text-[#555555]'
+          return 'border-neutral-200 text-neutral-600'
         case 'inquiring':
           return 'border-orange-400 text-orange-600'
         case 'active':
@@ -172,7 +171,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         case 'completed':
           return 'border-gray-400 text-gray-500'
         default:
-          return 'border-[#E5E5EC] text-[#555555]'
+          return 'border-neutral-200 text-neutral-600'
       }
     }
 
@@ -192,7 +191,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     }
 
     return (
-      <span className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-[100px] border text-[12px] sm:text-[14px] font-normal tracking-[-0.35px] ${getStatusColor(campaign.status)}`}>
+      <span
+        className={`rounded-[100px] border px-3 py-1.5 text-[12px] font-normal tracking-[-0.35px] sm:px-4 sm:py-2.5 sm:text-[14px] ${getStatusColor(campaign.status)}`}
+      >
         {getStatusText(campaign.status)}
       </span>
     )
@@ -207,14 +208,11 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
   return (
     <CampaignLayout mode="detail" features={campaignFeatures}>
-      <CampaignLayout.Header
-        title={campaignName || campaign.name}
-        subtitle={<StatusBadge />}
-      />
+      <CampaignLayout.Header title={campaignName || campaign.name} subtitle={<StatusBadge />} />
 
       <CampaignLayout.Content>
         <div className="relative">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5 lg:gap-4">
+          <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
             <MediaFilters
               filter={{ category: selectedCategory }}
               availableCategories={availableCategories}
@@ -233,27 +231,53 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           </div>
         </div>
 
-        <div className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} gap-4 sm:gap-5 lg:gap-6 xl:gap-[30px] mt-4 sm:mt-6 ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}>
+        <div
+          className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} mt-4 gap-4 sm:mt-6 sm:gap-5 lg:gap-6 xl:gap-[30px] ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}
+        >
           {!isMapExpanded && (
-            <div className="flex-1 lg:flex-[1] xl:flex-[1] order-2 lg:order-1 xl:order-1">
+            <div className="order-2 flex-1 lg:order-1 lg:flex-[1] xl:order-1 xl:flex-[1]">
               <CampaignLayout.MediaSection title="">
                 <div className="relative">
                   {filteredMedia.length === 0 ? (
-                    <div className="text-center py-12 text-gray-500">
+                    <div className="py-12 text-center text-gray-500">
                       선택된 카테고리에 해당하는 매체가 없습니다.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 md:gap-5 xl:gap-6">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
                       {filteredMedia.map((media) => {
                         const quantity = mediaQuantities[media.id] || 1
 
                         return (
                           <MediaCard
                             key={media.id}
-                            media={media}
-                            quantity={quantity}
+                            variant="campaign-detail"
+                            media={{
+                              id: media.id,
+                              name: media.name,
+                              imageUrl: media.imageUrl,
+                              price: media.price,
+                              priceUnit: media.priceUnit,
+                              exposureInfo: media.exposureInfo,
+                              location: media.location,
+                              category: media.category,
+                              quantity,
+                            }}
+                            isEditMode={isEditMode}
+                            canDelete={canDeleteMedia()}
+                            onDelete={(id) => deleteMedia(id)}
+                            showPrice={true}
+                            showQuantity={true}
+                            minQuantity={1}
+                            maxQuantity={12}
+                            quantityDisabled={campaign.status !== 'planning'}
                             onQuantityChange={updateMediaQuantity}
-                            reportStatus={campaign.status}
+                            onClick={(id) => {
+                              if (!isEditMode) window.open(`/media-detail/${id}`, '_blank')
+                            }}
+                            onImageClick={(id) => {
+                              if (!isEditMode)
+                                window.open(`/media-detail/${id}?type=${media.category}`, '_blank')
+                            }}
                           />
                         )
                       })}
@@ -263,7 +287,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               </CampaignLayout.MediaSection>
             </div>
           )}
-          <div className={`${isMapExpanded ? 'w-full h-full' : 'order-1 lg:order-2 xl:order-2 lg:flex-[1] xl:flex-[1]'}`}>
+          <div
+            className={`${isMapExpanded ? 'h-full w-full' : 'order-1 lg:order-2 lg:flex-[1] xl:order-2 xl:flex-[1]'}`}
+          >
             {isMapExpanded ? (
               // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
               <MapViewSection report={report!} />

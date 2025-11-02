@@ -1,27 +1,21 @@
 import MediaDetailClient from './media-detail-client'
-import { mediaRepository } from '@/lib/server/repositories/media'
-import { locationsRepository } from '@/lib/server/repositories/locations'
-import { notFound } from 'next/navigation'
+import type { MediaCategory } from '@/types/entities'
 
 export default async function MediaDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ type?: string; productType?: string }>
 }) {
-  try {
-    const { id } = await params
+  const { id } = await params
+  const { type, productType } = await searchParams
 
-    // Repository를 직접 사용 (API 호출 대신)
-    const media = await mediaRepository.get(id)
-    const locations = await locationsRepository.list()
+  // type 파라미터를 MediaCategory로 변환 (기본값: billboard)
+  const category: MediaCategory = (type as MediaCategory) || 'billboard'
+  
+  // productType 파라미터 처리 (기본값: single)
+  const effectiveProductType = (productType === 'package' ? 'package' : 'single') as 'single' | 'package'
 
-    return (
-      <MediaDetailClient
-        media={media}
-        locations={locations}
-      />
-    )
-  } catch (error) {
-    notFound()
-  }
+  return <MediaDetailClient mediaId={id} category={category} productType={effectiveProductType} />
 }

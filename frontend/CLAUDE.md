@@ -1,224 +1,660 @@
-## 🔄 프로젝트 인식 및 컨텍스트
-- **새로운 대화를 시작할 때 항상 `@PLANNING.md`를 읽어** 프로젝트의 아키텍처, 목표, 스타일, 제약사항을 이해한다.
-- **`@PLANNING.md`에서 참조하는 관련 문서들도 함께 확인한다:**
-  - `@MOCK-API-STRATEGY.md`: 백엔드 없이 개발하는 Mock API 전략
-  - `@PRD.md`: 제품 요구사항 문서 (필요시)
-- **문서에 설명된 일관된 명명 규칙, 파일 구조, 아키텍처 패턴을 사용한다.**
+> AI 기반 옥외광고 캠페인 플랫폼
 
-### 📚 필수 문서 읽기 체인
- **⚠️ 중요**: AI는 아래 문서를 읽을 때 반드시 연결된 모든 참조 문서도 함께 읽어야 합니다.
-1. **`@PLANNING.md`** (메인 아키텍처 문서)
-  - 프로젝트의 아키텍처, 목표, 스타일, 제약사항을 이해
-    - **필수 참조 문서들:**
-      - `@MOCK-API-STRATEGY.md` → 백엔드 없이 개발하는 Mock API 전략
-      - `@PRD.md` → 제품 요구사항 문서
-2. **`@PRD.md`** (제품 요구사항 문서)
-    - **필수 참조 파일들:**
-      - `docs/` 폴더 내의 모든 상세 요구사항 문서
-      - 특히 작업 중인 페이지와 관련된 `.md` 파일 
-3. **`@MOCK-API-STRATEGY.md`** (Mock API 전략)
-    - API 관련 작업 시 반드시 참조
-    - 서버 메모리 Mock DB 구조와 패턴 확인
- 
- ### 🎯 문서 참조 규칙
- - **문서 내에 링크나 참조가 있으면 무조건 해당 문서도 읽기**
- - **파일 경로가 명시되어 있으면 해당 파일 확인**
- - **일관된 명명 규칙, 파일 구조, 아키텍처 패턴 사용**
+---
 
-### 🧱 코드 구조 및 모듈화
-- **500줄을 초과하는 컴포넌트나 파일을 절대 만들지 않는다.** 파일이 이 제한에 근접하면 하위 컴포넌트나 유틸리티 함수로 분할하여 리팩토링한다.
+## 📌 필수 문서 읽기 순서
 
-### 📝 **네이밍 규칙**
+**⚠️ 중요**: 새로운 대화를 시작할 때 항상 아래 순서로 문서를 읽으세요.
 
-#### 파일 및 폴더 네이밍
-- **컴포넌트 파일명**: kebab-case 권장 (`user-profile.tsx`) 또는 PascalCase (`UserProfile.tsx`) - 팀 일관성 유지 **MUST**
-- **비컴포넌트 파일명**: kebab-case 사용 (`use-auth.ts`, `format-date.ts`) **SHOULD**
-- **폴더명**: kebab-case 사용 (`user-management/`, `auth-hooks/`) **SHOULD**
-- **Next.js 특수 파일**: 소문자 고정 (`page.tsx`, `layout.tsx`, `loading.tsx`) **MUST**
-- **테스트 파일**: 컴포넌트 파일 옆에 `.test.ts` 또는 `.spec.ts` 접미사 사용 **SHOULD**
-- **Barrel exports (index.ts)**: 컴포넌트에서 사용 금지, 직접 import 사용 **MUST NOT**
-  ```typescript
-  // ❌ 금지
-  import { Button, Card } from '@/components'
+1. **`@PLANNING.md`** - 프로젝트 아키텍처 및 폴더 구조
+2. **`@PRD.md`** - 제품 요구사항 및 기능 스펙 (필요시)
+3. **이 문서 (CLAUDE.md)** - 회사 코딩 규칙 및 AI 작업 가이드
 
-  // ✅ 권장
-  import { Button } from '@/components/ui/button'
-  import { Card } from '@/components/ui/card'
-  ```
+---
 
-#### 컴포넌트 네이밍
-- **React 컴포넌트**: PascalCase 사용
-  ```typescript
-  // 파일: user-profile.tsx
-  export default function UserProfile() { }
+## 🏗️ 회사 표준 아키텍처
 
-  // 파일: product-card.tsx
-  export function ProductCard() { }
-  ```
+### 핵심 원칙
 
-#### 변수 및 함수 네이밍
-- **변수/상수**: camelCase (`userName`, `isLoading`)
-- **상수(불변값)**: UPPER_SNAKE_CASE (`MAX_RETRY_COUNT`, `API_BASE_URL`)
-- **함수**: camelCase (`getUserData`, `handleSubmit`)
-- **이벤트 핸들러**: `handle` 접두사 사용 (`handleClick`, `handleSubmit`)
+- **Next.js 15 App Router** 기반
+- **`_source` 패턴**: 페이지별 소스 체계적 관리
+- **Server Components 우선**: Client Components는 필요시만
+- **tokript2 자동화**: API/아이콘/이미지/테마 자동 생성
 
-#### TypeScript 타입/인터페이스
-- **인터페이스/타입**: PascalCase, 접두사 없이 사용 (I, T 접두사 사용 안 함)
-  ```typescript
-  // ✅ 권장
-  interface User {
-    id: string
-    name: string
-  }
+### 표준 폴더 구조
 
-  type AuthState = {
-    isAuthenticated: boolean
-    user: User | null
-  }
-
-  // ❌ 피하기
-  interface IUser { }
-  type TAuthState = { }
-  ```
-- **Props 타입**: 컴포넌트명 + `Props` 접미사
-  ```typescript
-  interface UserProfileProps {
-    userId: string
-    onEdit: () => void
-  }
-  ```
-
-#### 커스텀 훅 네이밍
-- **커스텀 훅**: 반드시 `use` 접두사 사용
-  ```typescript
-  // hooks/use-auth.ts
-  export function useAuth() { }
-
-  // hooks/use-fetch-data.ts
-  export function useFetchData() { }
-  ```
-
-#### API 및 유틸리티 함수
-- **API 함수**: 동작을 나타내는 동사로 시작 (`fetchUser`, `createPost`, `updateProfile`)
-- **유틸리티 함수**: 기능을 설명하는 이름 (`formatDate`, `validateEmail`, `parseJSON`)
-
-#### Next.js 특화 규칙
-- **동적 라우트**: `[param]` 형식 사용 (`[id]`, `[slug]`)
-- **라우트 그룹**: `(folderName)` 형식으로 조직화 (`(auth)`, `(dashboard)`)
-- **API 라우트**: RESTful 네이밍 (`/api/users/[id]`)
-
-### 🔗 **Import 규칙**
-- **절대 경로 import를 !!사용한다!!** (`@/components`, `@/lib`, `@/features` 등)
-- **순환 참조를 피한다** - 피처 간 직접 참조 금지
-
-### 🔨 작업 진행 방식
-- **작업을 의미있는 커밋 가능한 단위로 나누어 진행한다**
-- 한 번에 모든 기능을 구현하지 말고, 논리적 단위로 나누어 작업
-- 각 단계가 완료되면 개발 서버에서 테스트하여 정상 동작 확인
-- 사용자가 원할 때 커밋할 수 있도록 완성된 상태 유지
-- **작업 단위 예시**:
-1. 타입 정의 → 인터페이스 및 스키마 작성
-2. 컴포넌트 구현 → 기본 UI 구조 작성
-3. 비즈니스 로직 → 커스텀 훅으로 로직 분리
-4. 스타일링 → Tailwind CSS로 디자인 적용
-5. 테스트 작성 및 실행 → 단위 테스트와 E2E 테스트 작성
-- **각 작업 단위 완료 시**:
-- 구현한 내용 요약 제공
-- 개발 서버 실행 결과 확인
-- 다음 작업 단위 예고
-
-- **절대 하지 말아야 할 것**:
-- ❌ 여러 기능을 한꺼번에 구현
-- ❌ 테스트 없이 다음 단계로 진행
-- ❌ 미완성 상태로 다음 작업 시작
-
-### 🧪 **테스트 작성 및 실행 가이드**
-
-#### 테스트 프레임워크
-- **Vitest**: 단위 테스트 및 컴포넌트 테스트
-- **Testing Library**: React 컴포넌트 테스트
-- **Playwright**: E2E(End-to-End) 테스트
-
-#### 테스트 파일 구조
 ```
-tests/
-├── unit/                    # 단위 테스트
-│   ├── components/         # 컴포넌트 테스트
-│   ├── hooks/             # 커스텀 훅 테스트
-│   └── utils/             # 유틸리티 함수 테스트
-├── e2e/                    # E2E 테스트
-│   ├── *.spec.ts          # Playwright 테스트 파일
-│   └── fixtures/          # 테스트 데이터
-└── setup.ts               # 테스트 환경 설정
+src/
+├── app/                    # App Router (라우팅 전용)
+│   ├── example/
+│   │   ├── _source/       # ⭐ 페이지 전용 소스 패턴
+│   │   │   ├── components/ # 이 페이지 전용 컴포넌트
+│   │   │   ├── hooks/      # 이 페이지 전용 훅
+│   │   │   ├── types/      # 이 페이지 전용 타입
+│   │   │   └── utils/      # 이 페이지 전용 유틸
+│   │   └── page.tsx
+│   ├── layout.tsx
+│   └── page.tsx
+│
+├── actions/                # Server Actions
+│   └── cookie.ts
+│
+├── apis/                   # API 정의 및 React Query
+│   └── example/
+│       ├── types/
+│       │   ├── dto/        # Data Transfer Objects
+│       │   └── model/      # 데이터 모델
+│       ├── ExampleApi.ts           # API 함수
+│       ├── ExampleApi.query.ts     # React Query 훅
+│       └── ExampleApi.mutation.ts  # React Mutation 훅
+│
+├── components/             # 공용 컴포넌트
+│   ├── ui/                # shadcn/ui 컴포넌트
+│   ├── @drawer/           # 드로어
+│   ├── @layout/           # 레이아웃
+│   ├── @modal/            # 모달
+│   └── @template/         # 템플릿
+│
+├── configs/               # 앱 설정
+│   ├── fetch/            # Fetch 클라이언트
+│   ├── react-query/      # TanStack Query
+│   └── theme/            # Chakra UI v3 테마
+│
+├── constants/             # 상수 정의
+├── generated/             # ⚠️ 자동 생성 파일 (수정/삭제 절대 금지)
+│   ├── swagger/          # API 자동 생성 (pnpm gen:api)
+│   ├── fonts/            # 폰트 설정
+│   ├── icons/            # SVG 아이콘 컴포넌트
+│   ├── path/             # 이미지/라우트 경로 객체
+│   └── tokens/           # 테마 타입 정의
+│
+├── hooks/                 # 공용 훅
+├── providers/             # Context Providers
+├── stores/                # Zustand 상태 관리
+│   ├── cookie/
+│   ├── global/
+│   ├── local/            # localStorage 연동
+│   └── session/          # sessionStorage 연동
+│
+├── types/                 # 공용 타입 정의
+└── utils/                 # 유틸리티 함수
 ```
 
-#### 테스트 작성 규칙
-1. **컴포넌트 테스트 작성 시**:
-   ```typescript
-   // 파일: tests/unit/components/[component-name].test.tsx
-   import { describe, expect, it } from 'vitest'
-   import { render, screen } from '@testing-library/react'
-   import userEvent from '@testing-library/user-event'
+---
 
-   describe('ComponentName', () => {
-     it('should render correctly', () => {
-       // 렌더링 테스트
-     })
+## 📝 네이밍 규칙
 
-     it('should handle user interactions', async () => {
-       // 사용자 인터랙션 테스트
-     })
-   })
-   ```
+### 파일명
 
-2. **E2E 테스트 작성 시**:
-   ```typescript
-   // 파일: tests/e2e/[feature-name].spec.ts
-   import { test, expect } from '@playwright/test'
+| 카테고리         | 규칙       | 예시                                   |
+| ---------------- | ---------- | -------------------------------------- |
+| **컴포넌트 (일반)** | kebab-case | `media-card.tsx`, `campaign-map.tsx`   |
+| **컴포넌트 (_source)** | PascalCase | `MediaCard.tsx`, `CampaignMap.tsx`   |
+| **API 파일**     | PascalCase | `ExampleApi.ts`, `ExampleApi.query.ts` |
+| **훅**           | kebab-case | `use-auth.ts`, `use-media.ts`          |
+| **스토어**       | kebab-case | `auth-store.ts`, `media-store.ts`      |
+| **유틸리티**     | kebab-case | `format-price.ts`, `validate-form.ts`  |
+| **타입 정의**    | kebab-case | `campaign.ts`, `advertiser.ts`         |
+| **Next.js 특수** | 소문자     | `page.tsx`, `layout.tsx`, `error.tsx`  |
 
-   test.describe('Feature Name', () => {
-     test('should perform expected behavior', async ({ page }) => {
-       await page.goto('/path')
-       // E2E 테스트 로직
-     })
-   })
-   ```
+### 폴더명
 
-#### 테스트 실행 명령어
 ```bash
-# 단위 테스트
-pnpm test              # Watch 모드로 실행
+# ✅ 올바른 폴더명
+app/media-search/
+app/media-detail/[id]/
+components/@layout/
+apis/example/
+
+# ❌ 잘못된 폴더명
+app/MediaSearch/
+app/Media-Detail/
+components/Layout/
+```
+
+### 내보내기 네이밍
+
+```typescript
+// ✅ 컴포넌트 - PascalCase 함수
+export function MediaCard() { }
+export function CampaignMap() { }
+
+// ✅ 훅 - camelCase 함수
+export function useAuth() { }
+export function useMediaFilter() { }
+
+// ✅ 스토어 - camelCase 변수
+export const useAuthStore = create(...)
+export const useMediaStore = create(...)
+
+// ✅ 유틸리티 - camelCase 함수
+export function formatKoreanWon(amount: number) { }
+export function validateEmail(email: string) { }
+
+// ✅ 타입/인터페이스 - PascalCase
+export interface User { }
+export type CampaignType = 'enterprise' | 'local'
+
+// ✅ 상수 - UPPER_SNAKE_CASE
+export const MAX_RETRY_COUNT = 3
+export const API_BASE_URL = 'https://api.example.com'
+```
+
+### 변수 네이밍
+
+```typescript
+// ✅ 변수 - camelCase
+const userName = 'John'
+const isLoading = true
+const mediaList = []
+
+// ✅ 상수 - UPPER_SNAKE_CASE
+const MAX_FILE_SIZE = 5 * 1024 * 1024
+const DEFAULT_PAGE_SIZE = 20
+
+// ✅ 이벤트 핸들러 - handle 접두사
+const handleClick = () => { }
+const handleSubmit = async () => { }
+const handleFormChange = (e: ChangeEvent) => { }
+```
+
+### 타입/인터페이스
+
+```typescript
+// ✅ 접두사 없이 PascalCase
+interface User {
+  id: string
+  name: string
+}
+
+type AuthState = {
+  isAuthenticated: boolean
+  user: User | null
+}
+
+// ✅ Props 타입 - 컴포넌트명 + Props
+interface MediaCardProps {
+  media: MediaDto
+  onBookmark: (id: string) => void
+}
+
+// ❌ 피하기: I, T 접두사
+interface IUser { }      // ❌
+type TAuthState = { }    // ❌
+```
+
+---
+
+## 🔄 Import 규칙
+
+### 절대 경로 사용 (필수)
+
+```typescript
+// ✅ 올바른 import (절대 경로)
+import { Button } from '@/components/ui/button'
+import { ExampleForm } from '@/app/example/_source/components/ExampleForm'
+import { useAuthStore } from '@/stores/auth-store'
+
+// ❌ 잘못된 import (상대 경로)
+import { Button } from '../../../components/ui/button'
+import { ExampleForm } from './_source/components/ExampleForm'
+```
+
+### Import 순서
+
+```typescript
+// 1. React 및 Next.js
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+
+// 2. 외부 라이브러리
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+
+// 3. API (apis/ 폴더)
+import { useGetExampleQuery } from '@/apis/example/ExampleApi.query'
+import type { ExampleDto } from '@/apis/example/types/dto'
+
+// 4. 페이지 전용 소스 (_source/)
+import { ExampleForm } from './_source/components/ExampleForm'
+import { useExampleForm } from './_source/hooks/useExampleForm'
+
+// 5. 공용 컴포넌트
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+
+// 6. 훅, 스토어, 유틸리티
+import { useAuth } from '@/hooks/use-auth'
+import { useAuthStore } from '@/stores/auth-store'
+import { formatKoreanWon } from '@/utils/format'
+
+// 7. 타입 정의
+import type { CampaignType } from '@/types/campaign'
+
+// 8. 스타일
+import styles from './page.module.css'
+```
+
+### Barrel Exports 금지
+
+```typescript
+// ❌ 금지 - index.ts 사용 금지
+import { Button, Card, Input } from '@/components'
+
+// ✅ 권장 - 명시적 경로
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+```
+
+---
+
+## 🎯 `_source` 패턴 (회사 표준)
+
+### 언제 사용하나?
+
+페이지에 **3개 이상의 전용 파일**이 필요할 때 `_source/` 폴더를 생성합니다.
+
+### 폴더 구조
+
+```
+app/example/
+├── _source/
+│   ├── components/
+│   │   ├── ExampleForm.tsx
+│   │   ├── ExampleList.tsx
+│   │   └── ExampleDetail.tsx
+│   ├── hooks/
+│   │   ├── useExampleForm.ts
+│   │   └── useExampleData.ts
+│   ├── types/
+│   │   └── example.ts
+│   └── utils/
+│       └── validate.ts
+└── page.tsx
+```
+
+### 사용 예시
+
+```tsx
+// app/example/page.tsx
+import { ExampleForm } from './_source/components/ExampleForm'
+import { ExampleList } from './_source/components/ExampleList'
+
+export default function ExamplePage() {
+  return (
+    <div>
+      <ExampleForm />
+      <ExampleList />
+    </div>
+  )
+}
+```
+
+```tsx
+// app/example/_source/components/ExampleForm.tsx
+import { Button } from '@/components/ui/button'
+import { useExampleForm } from '../hooks/useExampleForm'
+
+export function ExampleForm() {
+  const { handleSubmit } = useExampleForm()
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Button type="submit">제출</Button>
+    </form>
+  )
+}
+```
+
+### 주의사항
+
+- `_source/` 내부 파일은 **해당 페이지 전용**입니다
+- 다른 페이지에서 재사용이 필요하면 `components/` 또는 `hooks/`로 이동하세요
+- 파일명은 **PascalCase** (예: `ExampleForm.tsx`, `ExampleList.tsx`)
+
+---
+
+## 🚀 API 자동 생성 (tokript2)
+
+### 명령어
+
+```bash
+# API 자동 생성 (Swagger → TypeScript + React Query)
+pnpm gen:api
+
+# 아이콘 컴포넌트 생성 (SVG → React)
+pnpm tokript gen:icon
+
+# 이미지 경로 객체 생성
+pnpm tokript gen:img
+
+# 테마 타입 생성
+pnpm tokript gen:theme
+```
+
+### 자동 생성 파일 구조
+
+**이 프로젝트는 `generated/swagger/` 구조를 사용합니다:**
+
+```
+generated/
+└── swagger/              # ⚠️ 절대 수정/삭제 금지
+    ├── @types/
+    │   ├── data-contracts.ts    # API 응답/요청 타입
+    │   ├── react-query-type.ts  # React Query 타입
+    │   └── util-types.ts         # 유틸리티 타입
+    ├── @http-client/             # HTTP 클라이언트 설정
+    ├── @utils/                   # 유틸리티 함수
+    └── <도메인>/
+        ├── <도메인명>.api.ts     # API 함수 (직접 사용 비권장)
+        └── <도메인명>.query.ts   # React Query 훅 (권장)
+```
+
+**예시:**
+```
+generated/swagger/
+├── media-categories/
+│   ├── MediaCategory.api.ts
+│   └── MediaCategory.query.ts
+├── admin-users/
+│   ├── AdminUser.api.ts
+│   └── AdminUser.query.ts
+└── user-users/
+    ├── UserUser.api.ts
+    └── UserUser.query.ts
+```
+
+### 사용 예시
+
+```tsx
+// ✅ 올바른 사용 - React Query 훅
+import { useMediaCategoryGetMediaCategoriesQuery } from '@/generated/swagger/media-categories/MediaCategory.query'
+import type { MediaCategoryDto } from '@/generated/swagger/@types/data-contracts'
+
+export function MediaCategoryList() {
+  const { data, isLoading, error } = useMediaCategoryGetMediaCategoriesQuery({
+    queryParams: { page: 1, size: 10 }
+  })
+
+  if (isLoading) return <div>로딩 중...</div>
+  if (error) return <div>에러 발생</div>
+
+  return (
+    <ul>
+      {data?.items.map((item) => (
+        <li key={item.id}>{item.name}</li>
+      ))}
+    </ul>
+  )
+}
+```
+
+```tsx
+// ❌ 잘못된 사용 - API 함수 직접 호출
+import { MediaCategory } from '@/generated/swagger/media-categories/MediaCategory.api'
+
+// 이렇게 하지 마세요!
+const data = await MediaCategory.getMediaCategories()
+```
+
+### ⚠️ 중요 규칙
+
+**절대 금지:**
+- ❌ `generated/` 폴더 내 파일 직접 수정
+- ❌ `generated/` 폴더 삭제
+- ❌ `.api.ts` 파일 직접 import (`.query.ts` 훅 사용)
+
+**허용:**
+- ✅ `pnpm gen:api` 실행하여 재생성
+- ✅ `.query.ts` React Query 훅 사용
+- ✅ `@types/data-contracts.ts` 타입 import
+
+### API 변경 워크플로우
+
+1. 백엔드 Swagger 스펙 업데이트 확인
+2. `pnpm gen:api` 실행
+3. `pnpm type-check` 실행하여 타입 에러 확인
+4. 영향받는 컴포넌트 수정
+5. `pnpm test` 실행하여 테스트 통과 확인
+
+---
+
+## 🎨 스타일링 규칙
+
+### Tailwind CSS 사용
+
+```tsx
+// ✅ Tailwind 유틸리티 클래스
+<div className="flex items-center gap-4 p-6">
+  <Button className="bg-blue-500 hover:bg-blue-600">
+    클릭
+  </Button>
+</div>
+
+// ⚠️ 커스텀 색상은 tailwind.config.ts에 정의
+<div className="bg-brand-primary text-white">
+  브랜드 색상
+</div>
+
+// ❌ 인라인 스타일 지양
+<div style={{ display: 'flex', padding: '24px' }}>
+  피하기
+</div>
+```
+
+### 조건부 클래스
+
+```tsx
+import { cn } from '@/lib/utils'
+
+// ✅ cn() 유틸리티 사용
+<Button
+  className={cn(
+    "base-classes",
+    isActive && "active-classes",
+    disabled && "disabled-classes"
+  )}
+>
+  버튼
+</Button>
+```
+
+---
+
+## 🧪 테스트 전략
+
+### 테스트 실행
+
+```bash
+# 단위/컴포넌트 테스트
+pnpm test              # Watch 모드
 pnpm test:run          # 단일 실행
-pnpm test:ui           # Vitest UI 모드
-pnpm test:coverage     # 커버리지 포함 실행
+pnpm test:ui           # Vitest UI
+pnpm test:coverage     # 커버리지
 
 # E2E 테스트
-pnpm test:e2e          # Playwright 테스트 실행
-pnpm test:e2e:ui       # Playwright UI 모드
-pnpm test:e2e:debug    # 디버그 모드로 실행
+pnpm test:e2e          # Playwright 실행
+pnpm test:e2e:ui       # Playwright UI
+pnpm test:e2e:debug    # 디버그 모드
+
+# 타입 체크
+pnpm type-check
 ```
 
-#### 테스트 작성 시점
-- **컴포넌트 구현 직후**: 기본 렌더링 및 props 테스트
-- **비즈니스 로직 구현 후**: 상태 변경 및 이벤트 핸들러 테스트
-- **페이지 완성 후**: E2E 테스트로 전체 플로우 검증
-- **버그 수정 시**: 재발 방지를 위한 회귀 테스트 추가
+### 테스트 작성 우선순위
 
-#### 테스트 커버리지 목표
-- **단위 테스트**: 주요 로직 80% 이상 커버
-- **컴포넌트 테스트**: 사용자 인터랙션 중심 테스트
-- **E2E 테스트**: 핵심 사용자 플로우 100% 커버
+1. **핵심 비즈니스 로직** - 유틸리티 함수, 커스텀 훅
+2. **중요 사용자 플로우** - E2E 테스트
+3. **UI 컴포넌트** - 필요시에만 (과도한 UI 테스트 지양)
 
-### 🧠 AI 동작 규칙
-- **누락된 컨텍스트를 가정하지 않는다. 불확실할 때는 질문한다.**
-- **라이브러리나 함수를 임의로 만들지 않는다** 
-– 알려진, 검증된 React/Next.js 패키지만 사용한다.
-- 코드에서 참조하기 전에 **파일 경로와 컴포넌트 이름이 존재하는지 항상 확인한다.**
-- 명시적으로 지시받거나 작업의 일부가 아닌 한 **기존 코드를 삭제하거나 덮어쓰지 않는다.**
+---
 
-**중요 지시사항**
-알림요청받은 것만 한다.
-더도 말고 덜도 말고.
-목표 달성에 절대적으로 필요한 경우가 아니라면 파일을 생성하지 않는다.
-항상 새 파일을 만드는 것보다 기존 파일을 편집하는 것을 선호한다.
-사용자가 명시적으로 요청하지 않는 한 문서 파일(*.md)이나 README 파일을 생성하지 않는다.
+## 🔒 Server Components vs Client Components
+
+### Server Components (기본값)
+
+```tsx
+// Server Component - 'use client' 없음
+export default async function ServerPage() {
+  // 서버에서 데이터 페칭
+  const data = await fetch('https://api.example.com/data', {
+    cache: 'no-store' // 또는 { next: { revalidate: 60 } }
+  })
+
+  return <div>{/* ... */}</div>
+}
+```
+
+### Client Components
+
+```tsx
+'use client' // ⭐ 최상단에 선언
+
+import { useState } from 'react'
+
+export function ClientComponent() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      {count}
+    </button>
+  )
+}
+```
+
+### 언제 Client Component를 사용하나?
+
+- `useState`, `useEffect` 등 React 훅 사용
+- 브라우저 API 사용 (localStorage, window 등)
+- 이벤트 핸들러 (`onClick`, `onChange` 등)
+- 상태 관리 (Zustand 스토어 등)
+
+---
+
+## 🔧 Server Actions
+
+### 정의
+
+```typescript
+// actions/example.ts
+'use server'
+
+export async function createExample(formData: FormData) {
+  const name = formData.get('name') as string
+
+  // 서버 작업 수행
+  // ...
+
+  return { success: true, data: { name } }
+}
+```
+
+### 사용
+
+```tsx
+// app/example/_source/components/ExampleForm.tsx
+import { createExample } from '@/actions/example'
+
+export function ExampleForm() {
+  return (
+    <form action={createExample}>
+      <input name="name" type="text" />
+      <button type="submit">제출</button>
+    </form>
+  )
+}
+```
+
+---
+
+## 🧠 AI 작업 규칙
+
+### 기본 원칙
+
+- ❌ **누락된 컨텍스트를 가정하지 않는다** - 불확실하면 질문한다
+- ❌ **라이브러리를 임의로 만들지 않는다** - 검증된 패키지만 사용
+- ❌ **파일 존재 여부를 항상 확인한다** - Read 도구로 먼저 확인
+- ❌ **기존 코드를 함부로 삭제하지 않는다** - 명시적 지시가 있을 때만
+
+### 파일 생성 규칙
+
+- **요청받은 것만 한다** - 더도 말고 덜도 말고
+- **새 파일보다 기존 파일 편집 우선**
+- **문서 파일(\*.md) 자동 생성 금지** - 명시적 요청 시에만
+
+### 작업 진행 방식
+
+- **커밋 가능한 단위로 작업** - 한 번에 모든 기능 구현 금지
+- **각 단계 완료 후 테스트** - 개발 서버 실행 결과 확인
+- **완성된 상태 유지** - 사용자가 언제든 커밋 가능하도록
+
+### 코드 품질 기준
+
+- **500줄 이상 파일 금지** - 하위 컴포넌트/유틸로 분할
+- **타입 안정성 우선** - TypeScript strict mode 준수
+- **회사 표준 준수** - 이 문서의 모든 규칙 따르기
+
+---
+
+## 📚 참고 문서
+
+- **회사 템플릿 README**: `/README.md` (똑똑한개발자 표준)
+- **프로젝트 아키텍처**: `@PLANNING.md`
+- **제품 요구사항**: `@PRD.md`
+- **Next.js 공식 문서**: https://nextjs.org/docs
+- **shadcn/ui**: https://ui.shadcn.com/
+
+---
+
+## ⚠️ 주의사항
+
+### 절대 하지 말 것
+
+- ❌ **`generated/` 폴더 수정/삭제** (가장 중요!)
+- ❌ 상대 경로 import
+- ❌ Barrel exports (`index.ts`)
+- ❌ 한글 파일명/폴더명
+- ❌ 500줄 이상 파일
+- ❌ 인라인 스타일 남용
+- ❌ 테스트 없이 배포
+
+### `generated/` 폴더 안전 규칙
+
+**⚠️ 이 폴더는 자동 생성 전용입니다:**
+
+```bash
+generated/
+├── swagger/       # pnpm gen:api로 생성
+├── fonts/         # tokript2로 생성
+├── icons/         # tokript2로 생성
+├── path/          # tokript2로 생성
+└── tokens/        # tokript2로 생성
+```
+
+**절대 금지:**
+- ❌ 파일 직접 수정
+- ❌ 파일 삭제
+- ❌ 폴더 삭제
+- ❌ 수동으로 파일 추가
+
+**문제 발생 시:**
+1. 해당 명령어 재실행 (`pnpm gen:api`, `pnpm tokript gen:icon` 등)
+2. 타입 에러 확인 (`pnpm type-check`)
+3. 영향받는 파일 수정
+
+### 반드시 할 것
+
+- ✅ 회사 표준 폴더 구조 준수
+- ✅ `_source` 패턴 활용
+- ✅ tokript2 자동 생성 도구 사용
+- ✅ 절대 경로 import
+- ✅ Server Components 우선 사용
+- ✅ 타입 안정성 확보
+- ✅ 테스트 작성
+
+---
+
+**마지막 업데이트**: 2025-01-10
+**문서 버전**: 2.0 (회사 표준 준수)

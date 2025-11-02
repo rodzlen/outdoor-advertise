@@ -41,15 +41,809 @@ export interface AdminUserType {
   readonly updated_at: string | null
 }
 
+/**
+ * * `local` - local
+ * `company` - company
+ */
+export type AdvertiserTypeEnumType = 'local' | 'company' // X-enumName Values Missing
+
+export interface BillBoardType {
+  readonly media_id: number
+  readonly location: LocationType
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lon: string
+  /** @format date-time */
+  readonly created_at: string
+  /** @format date-time */
+  readonly updated_at: string | null
+  /**
+   * 광고 매체 카테고리
+   *
+   * * `elevator` - elevator
+   * * `elevator_pkg` - elevator_pkg
+   * * `billboard` - billboard
+   * * `bus` - bus
+   */
+  media_category: MediaCategoryEnumType
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /**
+   * 도로명 주소
+   * @maxLength 255
+   */
+  address?: string | null
+  /** 매체 설명 */
+  description: string
+  /**
+   * SEO 메타 uri
+   * @maxLength 255
+   */
+  uri: string
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 가동 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 가동 종료 시간
+   * @format time
+   */
+  end_at: string
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodType5F4EnumType
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** 노출 여부 */
+  is_visible?: boolean
+  /**
+   * * `가로형` - 가로형
+   * * `세로형` - 세로형
+   * * `커브형` - 커브형
+   * * `와이드형` - 와이드형
+   * * `지주형` - 지주형
+   */
+  type: BillBoardTypeEnumType
+  /**
+   * 가로 규격
+   * @format double
+   */
+  width: number
+  /**
+   * 세로 규격
+   * @format double
+   */
+  height: number
+  /**
+   * 장비 개수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  device_amount: number
+  /**
+   * 면 개수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  surface_amount: number
+  /**
+   * 픽셀 세로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  pixel_height?: number | null
+  /**
+   * 픽셀 가로
+   * @min -2147483648
+   * @max 2147483647
+   */
+  pixel_weight?: number | null
+}
+
+export interface BillBoardDetailType {
+  readonly billboardad: BillBoardType
+  readonly option: string
+  readonly is_bookmarked: boolean
+}
+
+/**
+ * 전광판 광고 목록 Serializer
+ */
+export interface BillBoardListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  readonly min_price: number
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  readonly location: LocationType
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodType5F4EnumType
+  readonly is_bookmarked: boolean
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lon: string
+}
+
+/**
+ * * `가로형` - 가로형
+ * `세로형` - 세로형
+ * `커브형` - 커브형
+ * `와이드형` - 와이드형
+ * `지주형` - 지주형
+ */
+export type BillBoardTypeEnumType = '가로형' | '세로형' | '커브형' | '와이드형' | '지주형' // X-enumName Values Missing
+
 export type BlankEnumType = '' // X-enumName Values Missing
 
-export interface MediaCategoryType {
-  readonly id: number
-  /** @maxLength 255 */
+export interface BookmarkResponseType {
+  media_id: number
+  is_bookmarked: boolean
+}
+
+export interface BusADDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  readonly address_description: string
+  /** 매체 설명 */
+  description: string
+  readonly is_bookmarked: boolean
+  readonly options: BusOptionDetailType[]
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lon: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lat: string
+  readonly bus_stop_location: BusStopLocationType
+  readonly device: number
+  readonly surface: number
+  readonly total_structure_count: number
+  readonly spec: string
+  readonly resolution: string
+}
+
+export interface BusADListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodType5F4EnumType
+  readonly min_price: number
+  readonly bus_stop_locations: BusStopLocationType[]
+  readonly is_bookmarked: boolean
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lon: string
+}
+
+export interface BusOptionDetailType {
+  transmission_second: number
+  transmission_per_day: number
+  price: number
+  /** 패널 코드 */
+  readonly code: string
+}
+
+export interface BusPKGListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  readonly image: string | null
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodType5F4EnumType
+  readonly min_price: number
+  readonly bus_stop_locations: string
+  readonly is_bookmarked: boolean
+}
+
+export interface BusPackageDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /** 매체 설명 */
+  description: string
+  readonly is_bookmarked: boolean
+  readonly options: BusOptionDetailType[]
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  readonly address_description: string
+  readonly device: number
+  readonly surface: number
+  readonly total_structure_count: number
+  readonly spec: string
+  readonly resolution: string
+  readonly bus_station_info: BusStationInfoType[]
+}
+
+/**
+ * BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
+ */
+export interface BusStationInfoType {
+  name: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lon: string
+}
+
+/**
+ * get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
+ */
+export interface BusStopLocationType {
+  city: string
+  district: string
+  town: string
+}
+
+/**
+ * 새로운 캠페인 생성 Serializer
+ */
+export interface CampaignCreateType {
+  readonly campaign_id: number
+  /** @maxLength 30 */
   title: string
 }
 
+/**
+ * 새로운 캠페인 생성 Serializer
+ */
+export interface CampaignCreateRequestType {
+  /**
+   * @minLength 1
+   * @maxLength 30
+   */
+  title: string
+}
+
+/**
+ * 캠페인 상세 + 매체 좌표 (points 필드)
+ */
+export interface CampaignDetailType {
+  readonly campaign_id: number
+  /** @maxLength 30 */
+  title: string
+  /**
+   * 진행 상태
+   *
+   * * `계획중` - 계획중
+   * * `문의중` - 문의중
+   * * `진행중` - 진행중
+   * * `종료` - 종료
+   */
+  status?: StatusEnumType
+  readonly medias: CampaignMediaDetailType[]
+  readonly points: string
+}
+
+export interface CampaignIdResponseType {
+  /** 생성된 캠페인의 ID */
+  campaign_id: number
+}
+
+export interface CampaignListType {
+  readonly campaign_id: number
+  /** @maxLength 30 */
+  title: string
+  /**
+   * 진행 상태
+   *
+   * * `계획중` - 계획중
+   * * `문의중` - 문의중
+   * * `진행중` - 진행중
+   * * `종료` - 종료
+   */
+  status?: StatusEnumType
+  total_price: number
+}
+
+/**
+* 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
+가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
+*/
+export interface CampaignMediaAddType {
+  readonly campaign_item_id: number
+  readonly campaign: number
+  /** 등록 시점 단가 */
+  readonly price: number
+  /**
+   * 희망 기간
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 희망 기간 단위
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeDeeEnumType
+}
+
+/**
+* 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
+가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
+*/
+export interface CampaignMediaAddRequestType {
+  /** 추가할 Media 모델의 ID */
+  media_id: number
+  /**
+   * 희망 기간
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 희망 기간 단위
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeDeeEnumType
+  /**
+   * 선택된 Option 모델의 ID 리스트
+   * @minItems 1
+   */
+  options: number[]
+}
+
+/**
+ * CampaignMedia + Media 상세 정보 (좌표 제외)
+ */
+export interface CampaignMediaDetailType {
+  readonly campaign_item_id: number
+  readonly media_id: number
+  readonly media_category: string
+  readonly media_name: string
+  readonly is_package: boolean
+  readonly image: string
+  /**
+   * 등록 시점 단가
+   * @min -2147483648
+   * @max 2147483647
+   */
+  price: number
+  readonly transmission_second: string
+  readonly transmission_per_day: string
+  /**
+   * 희망 기간 단위
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeDeeEnumType
+  /**
+   * 희망 기간
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+}
+
+/**
+ * campaign_media의 option 조회 Serializer
+ */
+export interface CampaignMediaOptionType {
+  readonly campaign_item_id: number
+  readonly media_id: number
+  readonly options: string
+}
+
+/**
+ * campaign media 수정 Serializer
+ */
+export interface CampaignMediaUpdateFormRequestType {
+  campaign_item_id: number
+  /** @min 1 */
+  period_value?: number
+  option_ids?: number[]
+}
+
+/**
+* 엘리베이터 단일 광고 상세 Serializer
+- Media 모델 기반
+- ElevatorAD 관련 필드 포함
+*/
+export interface ElevatorADDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /** 매체 설명 */
+  description: string
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 가동 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 가동 종료 시간
+   * @format time
+   */
+  end_at: string
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodType5F4EnumType
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lon: string
+  /** @default false */
+  readonly is_bookmarked: boolean
+  readonly location: LocationType
+  readonly option: OptionDetailType[]
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  readonly complex_name: string
+  readonly brand: string
+  readonly building_type: string
+  readonly occupancy_year: number
+  readonly households: number
+  readonly ev_internal_monitor: number
+  readonly waiting_area_monitor: number
+  readonly total_structure: number
+  readonly unit_price: number
+  readonly spec: number
+  readonly resolution_width: number
+  readonly resolution_height: number
+}
+
+/**
+ * 엘리베이터 광고 단일 목록 Serializer (단일/패키지 공용)
+ */
+export interface ElevatorListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  readonly min_price: number
+  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환 */
+  readonly image: string | null
+  readonly location: LocationType
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodType5F4EnumType
+  /** @default false */
+  readonly is_bookmarked: boolean
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lon: string
+}
+
+/**
+* 엘리베이터 패키지 광고 상세 Serializer
+- Media 모델 기반
+- ElevatorPKG 및 연결된 Unit AD 목록 포함
+*/
+export interface ElevatorPKGDetailType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /**
+   * SEO 메타 타이틀
+   * @maxLength 255
+   */
+  title: string
+  /** 매체 설명 */
+  description: string
+  image_url?: (string | null)[]
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 가동 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 가동 종료 시간
+   * @format time
+   */
+  end_at: string
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `월` - 월
+   * * `주` - 주
+   */
+  period_type: PeriodType5F4EnumType
+  /** @default false */
+  readonly is_bookmarked: boolean
+  readonly location: LocationType
+  readonly option: OptionDetailType[]
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  readonly spec: number
+  readonly region_description: string
+  readonly brand: string
+  readonly resolution_width: number
+  readonly resolution_height: number
+  readonly total_monitor_count: number
+  readonly linked_unit_ads: UnitAdInPackageType[]
+}
+
+/**
+ * 지역 정보를 보여주는 공통 Serializer
+ */
+export interface LocationType {
+  /**
+   * 시/도
+   * @maxLength 10
+   */
+  city?: string | null
+  /**
+   * 시/군/구
+   * @maxLength 10
+   */
+  district?: string | null
+  /**
+   * 읍/면/동
+   * @maxLength 10
+   */
+  town?: string | null
+}
+
+export interface LocationRequestType {
+  /**
+   * 시/도
+   * @maxLength 10
+   */
+  city?: string | null
+  /**
+   * 시/군/구
+   * @maxLength 10
+   */
+  district?: string | null
+  /**
+   * 읍/면/동
+   * @maxLength 10
+   */
+  town?: string | null
+  /**
+   * 리
+   * @maxLength 10
+   */
+  n?: string | null
+}
+
+/**
+ * * `elevator` - elevator
+ * `elevator_pkg` - elevator_pkg
+ * `billboard` - billboard
+ * `bus` - bus
+ */
+export type MediaCategoryEnumType = 'elevator' | 'elevator_pkg' | 'billboard' | 'bus' // X-enumName Values Missing
+
 export type NullEnumType = null
+
+/**
+ * 옵션 상세 정보를 보여주는 공통 Serializer
+ */
+export interface OptionDetailType {
+  readonly option_id: number
+  /**
+   * 송출 시간
+   * @min -2147483648
+   * @max 2147483647
+   */
+  transmission_second: number
+  /**
+   * 일별 송출 횟수
+   * @min -2147483648
+   * @max 2147483647
+   */
+  transmission_per_day: number
+  /**
+   * 가격
+   * @min -2147483648
+   * @max 2147483647
+   */
+  price: number
+}
 
 export interface PaginatedAdminUserListType {
   /** @example 123 */
@@ -65,6 +859,102 @@ export interface PaginatedAdminUserListType {
    */
   previous?: string | null
   results: AdminUserType[]
+}
+
+export interface PaginatedBillBoardListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BillBoardListType[]
+}
+
+export interface PaginatedBusADListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BusADListType[]
+}
+
+export interface PaginatedBusPKGListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BusPKGListType[]
+}
+
+export interface PaginatedCampaignListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: CampaignListType[]
+}
+
+export interface PaginatedCampaignMediaOptionListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: CampaignMediaOptionType[]
+}
+
+export interface PaginatedElevatorListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: ElevatorListType[]
 }
 
 export interface PaginatedTermAdminListType {
@@ -124,11 +1014,33 @@ export interface PasswordChangeRequestType {
   new_password_confirm: string
 }
 
+export interface PatchedCampaignMediaUpdateRequestType {
+  campaign_items?: CampaignMediaUpdateFormRequestType[]
+}
+
 export interface PatchedTermAdminRequestType {
-  type?: TypeEnumType | BlankEnumType | NullEnumType | null
+  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
   content?: string | null
   /** @maxLength 255 */
   version?: string | null
+}
+
+export interface PatchedUserProfileCompleteRequestType {
+  /**
+   * @minLength 1
+   * @maxLength 255
+   */
+  company_name?: string
+  /**
+   * @minLength 1
+   * @maxLength 255
+   */
+  name?: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  phone?: string
 }
 
 export interface PatchedUserUpdateRequestType {
@@ -150,10 +1062,63 @@ export interface PatchedUserUpdateRequestType {
 }
 
 /**
+ * * `월` - 월
+ * `주` - 주
+ */
+export type PeriodType5F4EnumType = '월' | '주' // X-enumName Values Missing
+
+/**
+ * * `개월` - 개월
+ * `주` - 주
+ */
+export type PeriodTypeDeeEnumType = '개월' | '주' // X-enumName Values Missing
+
+/**
+ * AI 로직에 넘겨줄 Serializer
+ */
+export interface RequestRequestType {
+  location: LocationRequestType
+  month: number
+  budget: number
+  /** @minLength 1 */
+  purpose: string
+  /**
+   * * `local` - local
+   * * `company` - company
+   */
+  advertiser_type: AdvertiserTypeEnumType
+}
+
+/**
  * * `user` - User
  * `admin` - Admin
  */
 export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
+
+/**
+ * 소셜 로그인 응답 시리얼라이저
+ */
+export interface SocialLoginResponseType {
+  /** 응답 메시지 */
+  message: string
+  /** 사용자 정보 */
+  user: UserInfoType
+  /** JWT 토큰 */
+  tokens: TokensType
+}
+
+/**
+ * 소셜 로그인 시작 응답 시리얼라이저
+ */
+export interface SocialLoginStartType {
+  /**
+   * 소셜 로그인 인증 URL
+   * @format uri
+   */
+  auth_url: string
+  /** CSRF 방지를 위한 상태값 */
+  state?: string
+}
 
 /**
  * * `local` - Local
@@ -163,10 +1128,18 @@ export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
  */
 export type SocialProviderEnumType = 'local' | 'kakao' | 'naver' | 'google' // X-enumName Values Missing
 
+/**
+ * * `계획중` - 계획중
+ * `문의중` - 문의중
+ * `진행중` - 진행중
+ * `종료` - 종료
+ */
+export type StatusEnumType = '계획중' | '문의중' | '진행중' | '종료' // X-enumName Values Missing
+
 export interface TermAdminType {
   /** @format uuid */
   readonly id: string
-  type?: TypeEnumType | BlankEnumType | NullEnumType | null
+  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
   content?: string | null
   /** @maxLength 255 */
   version?: string | null
@@ -175,7 +1148,7 @@ export interface TermAdminType {
 }
 
 export interface TermAdminRequestType {
-  type?: TypeEnumType | BlankEnumType | NullEnumType | null
+  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
   content?: string | null
   /** @maxLength 255 */
   version?: string | null
@@ -184,9 +1157,19 @@ export interface TermAdminRequestType {
 export interface TermUserType {
   /** @format uuid */
   readonly id: string
-  readonly type: TypeEnumType | NullEnumType | null
+  readonly type: Type63AEnumType | NullEnumType | null
   readonly content: string | null
   readonly version: string | null
+}
+
+/**
+ * 토큰 시리얼라이저
+ */
+export interface TokensType {
+  /** 리프레시 토큰 */
+  refresh: string
+  /** 액세스 토큰 */
+  access: string
 }
 
 /**
@@ -194,7 +1177,49 @@ export interface TermUserType {
  * `privacy` - 개인정보
  * `marketing` - 마케팅
  */
-export type TypeEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
+export type Type63AEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
+
+/**
+ * 패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer
+ */
+export interface UnitAdInPackageType {
+  readonly media_id: number
+  readonly name: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  readonly lon: string
+}
+
+/**
+ * 사용자 정보 시리얼라이저
+ */
+export interface UserInfoType {
+  /**
+   * 사용자 ID
+   * @format uuid
+   */
+  id: string
+  /**
+   * 이메일 주소
+   * @format email
+   */
+  email: string
+  /** 사용자 이름 */
+  name: string
+  /** 전화번호 */
+  phone: string
+  /** 회사명 */
+  company_name: string
+  /** 소셜 로그인 제공자 (kakao, naver, google) */
+  social_provider: string
+}
 
 export interface UserLoginRequestType {
   /**
@@ -249,6 +1274,8 @@ export interface UserSignupRequestType {
    */
   phone: string
   terms_agreed?: Record<string, boolean>
+  /** @default true */
+  is_profile_completed?: boolean
 }
 
 export interface UserTermType {
@@ -257,3 +1284,8 @@ export interface UserTermType {
   /** @format date-time */
   readonly agreed_at: string
 }
+
+/**
+ * 캠페인 상태 필터링. 사용 가능한 값: 계획중, 문의중, 진행중, 종료
+ */
+export type V1CampaignsListParamsStatusEnumType = '계획중' | '문의중' | '종료' | '진행중' // X-enumName Values Missing

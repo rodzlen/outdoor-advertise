@@ -13,8 +13,8 @@ import {
   LogOut,
   Home
 } from 'lucide-react'
-import { cn } from '@/lib/utils/cn'
-import { NotificationProvider } from '@/features/admin/components/notification'
+import { cn } from '@/lib/utils'
+import { NotificationProvider } from './_components/notification'
 
 interface AdminLayoutProps {
   children: React.ReactNode
