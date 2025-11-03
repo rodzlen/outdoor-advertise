@@ -4,9 +4,6 @@
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
-/**
- * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
- */
 export interface AdminUserType {
   /** @format uuid */
   readonly id: string
@@ -45,6 +42,7 @@ export interface AdminUserType {
  * * `local` - local
  * `company` - company
  */
+
 export type AdvertiserTypeEnumType = 'local' | 'company' // X-enumName Values Missing
 
 export interface BillBoardType {
@@ -181,6 +179,7 @@ export interface BillBoardDetailType {
 /**
  * 전광판 광고 목록 Serializer
  */
+
 export interface BillBoardListType {
   readonly media_id: number
   /**
@@ -225,6 +224,7 @@ export interface BillBoardListType {
  * `와이드형` - 와이드형
  * `지주형` - 지주형
  */
+
 export type BillBoardTypeEnumType = '가로형' | '세로형' | '커브형' | '와이드형' | '지주형' // X-enumName Values Missing
 
 export type BlankEnumType = '' // X-enumName Values Missing
@@ -395,6 +395,7 @@ export interface BusPackageDetailType {
 /**
  * BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
  */
+
 export interface BusStationInfoType {
   name: string
   /**
@@ -412,6 +413,7 @@ export interface BusStationInfoType {
 /**
  * get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
  */
+
 export interface BusStopLocationType {
   city: string
   district: string
@@ -421,6 +423,7 @@ export interface BusStopLocationType {
 /**
  * 새로운 캠페인 생성 Serializer
  */
+
 export interface CampaignCreateType {
   readonly campaign_id: number
   /** @maxLength 30 */
@@ -430,6 +433,7 @@ export interface CampaignCreateType {
 /**
  * 새로운 캠페인 생성 Serializer
  */
+
 export interface CampaignCreateRequestType {
   /**
    * @minLength 1
@@ -441,6 +445,7 @@ export interface CampaignCreateRequestType {
 /**
  * 캠페인 상세 + 매체 좌표 (points 필드)
  */
+
 export interface CampaignDetailType {
   readonly campaign_id: number
   /** @maxLength 30 */
@@ -483,6 +488,7 @@ export interface CampaignListType {
 * 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
 가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
 */
+
 export interface CampaignMediaAddType {
   readonly campaign_item_id: number
   readonly campaign: number
@@ -507,6 +513,7 @@ export interface CampaignMediaAddType {
 * 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
 가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
 */
+
 export interface CampaignMediaAddRequestType {
   /** 추가할 Media 모델의 ID */
   media_id: number
@@ -533,6 +540,7 @@ export interface CampaignMediaAddRequestType {
 /**
  * CampaignMedia + Media 상세 정보 (좌표 제외)
  */
+
 export interface CampaignMediaDetailType {
   readonly campaign_item_id: number
   readonly media_id: number
@@ -566,6 +574,7 @@ export interface CampaignMediaDetailType {
 /**
  * campaign_media의 option 조회 Serializer
  */
+
 export interface CampaignMediaOptionType {
   readonly campaign_item_id: number
   readonly media_id: number
@@ -575,6 +584,7 @@ export interface CampaignMediaOptionType {
 /**
  * campaign media 수정 Serializer
  */
+
 export interface CampaignMediaUpdateFormRequestType {
   campaign_item_id: number
   /** @min 1 */
@@ -587,6 +597,7 @@ export interface CampaignMediaUpdateFormRequestType {
 - Media 모델 기반
 - ElevatorAD 관련 필드 포함
 */
+
 export interface ElevatorADDetailType {
   readonly media_id: number
   /**
@@ -663,6 +674,7 @@ export interface ElevatorADDetailType {
 /**
  * 엘리베이터 광고 단일 목록 Serializer (단일/패키지 공용)
  */
+
 export interface ElevatorListType {
   readonly media_id: number
   /**
@@ -708,6 +720,7 @@ export interface ElevatorListType {
 - Media 모델 기반
 - ElevatorPKG 및 연결된 Unit AD 목록 포함
 */
+
 export interface ElevatorPKGDetailType {
   readonly media_id: number
   /**
@@ -769,6 +782,7 @@ export interface ElevatorPKGDetailType {
 /**
  * 지역 정보를 보여주는 공통 Serializer
  */
+
 export interface LocationType {
   /**
    * 시/도
@@ -816,6 +830,7 @@ export interface LocationRequestType {
  * `billboard` - billboard
  * `bus` - bus
  */
+
 export type MediaCategoryEnumType = 'elevator' | 'elevator_pkg' | 'billboard' | 'bus' // X-enumName Values Missing
 
 export type NullEnumType = null
@@ -823,6 +838,7 @@ export type NullEnumType = null
 /**
  * 옵션 상세 정보를 보여주는 공통 Serializer
  */
+
 export interface OptionDetailType {
   readonly option_id: number
   /**
@@ -1065,17 +1081,20 @@ export interface PatchedUserUpdateRequestType {
  * * `월` - 월
  * `주` - 주
  */
+
 export type PeriodType5F4EnumType = '월' | '주' // X-enumName Values Missing
 
 /**
  * * `개월` - 개월
  * `주` - 주
  */
+
 export type PeriodTypeDeeEnumType = '개월' | '주' // X-enumName Values Missing
 
 /**
  * AI 로직에 넘겨줄 Serializer
  */
+
 export interface RequestRequestType {
   location: LocationRequestType
   month: number
@@ -1093,11 +1112,13 @@ export interface RequestRequestType {
  * * `user` - User
  * `admin` - Admin
  */
+
 export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
 
 /**
  * 소셜 로그인 응답 시리얼라이저
  */
+
 export interface SocialLoginResponseType {
   /** 응답 메시지 */
   message: string
@@ -1110,6 +1131,7 @@ export interface SocialLoginResponseType {
 /**
  * 소셜 로그인 시작 응답 시리얼라이저
  */
+
 export interface SocialLoginStartType {
   /**
    * 소셜 로그인 인증 URL
@@ -1126,6 +1148,7 @@ export interface SocialLoginStartType {
  * `naver` - Naver
  * `google` - Google
  */
+
 export type SocialProviderEnumType = 'local' | 'kakao' | 'naver' | 'google' // X-enumName Values Missing
 
 /**
@@ -1134,6 +1157,7 @@ export type SocialProviderEnumType = 'local' | 'kakao' | 'naver' | 'google' // X
  * `진행중` - 진행중
  * `종료` - 종료
  */
+
 export type StatusEnumType = '계획중' | '문의중' | '진행중' | '종료' // X-enumName Values Missing
 
 export interface TermAdminType {
@@ -1165,6 +1189,7 @@ export interface TermUserType {
 /**
  * 토큰 시리얼라이저
  */
+
 export interface TokensType {
   /** 리프레시 토큰 */
   refresh: string
@@ -1177,11 +1202,13 @@ export interface TokensType {
  * `privacy` - 개인정보
  * `marketing` - 마케팅
  */
+
 export type Type63AEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
 
 /**
  * 패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer
  */
+
 export interface UnitAdInPackageType {
   readonly media_id: number
   readonly name: string
@@ -1200,6 +1227,7 @@ export interface UnitAdInPackageType {
 /**
  * 사용자 정보 시리얼라이저
  */
+
 export interface UserInfoType {
   /**
    * 사용자 ID
@@ -1234,6 +1262,7 @@ export interface UserLoginRequestType {
 /**
  * 일반 사용자용 프로필 시리얼라이저 - 최소한의 정보만 노출
  */
+
 export interface UserProfileType {
   /** @format uuid */
   readonly id: string
@@ -1288,4 +1317,104 @@ export interface UserTermType {
 /**
  * 캠페인 상태 필터링. 사용 가능한 값: 계획중, 문의중, 진행중, 종료
  */
+
 export type V1CampaignsListParamsStatusEnumType = '계획중' | '문의중' | '종료' | '진행중' // X-enumName Values Missing
+
+export interface BusCoordinateType {
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lon: string
+}
+
+export interface BusStopOptionType {
+  bus_stop_code: string
+  bus_stop_name: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lon: string
+  options: OptionDetailType[]
+}
+
+/**
+ * 새로운 캠페인 생성 Serializer
+ */
+
+export interface CoordinateType {
+  readonly lat: string
+  readonly lon: string
+  /**
+   * 도로명 주소
+   * @maxLength 255
+   */
+  address?: string | null
+}
+
+/**
+* 엘리베이터 단일 광고 상세 Serializer
+- Media 모델 기반
+- ElevatorAD 관련 필드 포함
+*/
+
+export interface PaginatedUserListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: UserType[]
+}
+
+export interface UserType {
+  /** @format uuid */
+  readonly id: string
+  /**
+   * @format email
+   * @maxLength 254
+   */
+  email: string
+  /** @maxLength 255 */
+  company_name: string
+  /** @maxLength 20 */
+  phone: string
+  /** @maxLength 255 */
+  name: string
+  /** @format date-time */
+  last_login?: string | null
+  /** @format date-time */
+  readonly created_at: string | null
+}
+
+/**
+ * 사용자 정보 시리얼라이저
+ */
+
+export type V1AdminsUsersListParamsOrderByEnumType = 'asc' | 'desc' // X-enumName Values Missing
+
+/**
+ * 캠페인 상태 필터링. 사용 가능한 값: 계획중, 문의중, 진행중, 종료
+ */
+
+/**
+ * 관리자용 사용자 시리얼라이저 - 모든 정보 노출
+ */

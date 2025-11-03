@@ -12,7 +12,7 @@ export class MediaElevatorPackageApi<
   SecurityDataType = unknown,
 > extends HttpClient<SecurityDataType> {
   /**
-   * @description 엘레베이터 광고(패키지) 목록을 조회합니다 - AllowAny
+   * @description 엘레베이터 광고(패키지) 목록을 조회합니다 엘리베이터 패키지 목록 조회에서는 coordinate와 location이 없습니다.
    *
    * @tags [Media] Elevator Package
    * @name V1MediasElevatorPackacgeList
