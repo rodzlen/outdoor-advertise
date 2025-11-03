@@ -34,7 +34,7 @@ class MediaListSerializer(serializers.ModelSerializer):
                     return LocationSerializer(media_location.location).data
             else:
                 # 단일 상품: prefetch된 BusAd 데이터 활용
-                if hasattr(obj, 'busad'):
+                if hasattr(obj, "busad"):
                     bus_stop_item = obj.busad.ad_items.first()
                     if bus_stop_item and bus_stop_item.bus_stop.location:
                         return LocationSerializer(bus_stop_item.bus_stop.location).data
