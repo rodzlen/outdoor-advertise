@@ -17,7 +17,6 @@ class CampaignListSerializer(serializers.ModelSerializer):
         fields = ["campaign_id", "title", "status", "total_price"]
 
 
-
 class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     """
     CampaignMedia + Media 상세 정보 (좌표 제외)
@@ -148,11 +147,7 @@ class CampaignMediaOptionSerializer(serializers.ModelSerializer):
     def get_options(self, obj: CampaignMedia):
         # Prefetch된 CampaignOption -> Option 사용
         options_list = getattr(obj, "_prefetched_options_list", [])
-        return [
-            OptionDetailSerializer(co.option).data
-            for co in options_list
-            if co.option
-        ]
+        return [OptionDetailSerializer(co.option).data for co in options_list if co.option]
 
 
 class CampaignMediaUpdateFormSerializer(serializers.Serializer):

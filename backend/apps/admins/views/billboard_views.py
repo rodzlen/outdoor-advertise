@@ -1,5 +1,5 @@
-from drf_spectacular.utils import extend_schema, OpenApiParameter
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status
 from rest_framework.response import Response
 
@@ -13,7 +13,7 @@ from apps.medias.models import BillboardAD
     summary="전광판 생성",
     description="새로운 전광판 매체를 생성합니다. 좌표와 옵션도 함께 생성됩니다.",
     request=BillboardSerializer,
-    responses={201: BillboardSerializer}
+    responses={201: BillboardSerializer},
 )
 class BillboardCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
@@ -30,21 +30,18 @@ class BillboardCreateView(generics.CreateAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="전광판 ID"
+            description="전광판 ID",
         )
     ],
-    responses={200: BillboardSerializer}
+    responses={200: BillboardSerializer},
 )
 class BillboardDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAdmin]
     serializer_class = BillboardSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
-        return BillboardAD.objects.prefetch_related(
-            'media_coordinates__coordinate',
-            'options__option'
-        )
+        return BillboardAD.objects.prefetch_related("media_coordinates__coordinate", "options__option")
 
 
 @extend_schema(
@@ -64,20 +61,17 @@ class BillboardDetailView(generics.RetrieveAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="전광판 ID"
+            description="전광판 ID",
         )
     ],
     request=BillboardSerializer,
-    responses={200: BillboardSerializer}
+    responses={200: BillboardSerializer},
 )
 class BillboardUpdateView(generics.GenericAPIView):
-    http_method_names = ['patch']
+    http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = BillboardSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
-        return BillboardAD.objects.prefetch_related(
-            'media_coordinates__coordinate',
-            'options__option'
-        )
+        return BillboardAD.objects.prefetch_related("media_coordinates__coordinate", "options__option")

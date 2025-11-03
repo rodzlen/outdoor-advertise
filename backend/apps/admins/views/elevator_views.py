@@ -1,5 +1,5 @@
-from drf_spectacular.utils import extend_schema, OpenApiParameter
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.response import Response
 
@@ -13,7 +13,7 @@ from apps.medias.models import ElevatorAD
     summary="엘리베이터 개별 생성",
     description="새로운 엘리베이터 개별 매체를 생성합니다. 좌표와 옵션도 함께 생성됩니다.",
     request=ElevatorSerializer,
-    responses={201: ElevatorSerializer}
+    responses={201: ElevatorSerializer},
 )
 class ElevatorCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
@@ -30,21 +30,18 @@ class ElevatorCreateView(generics.CreateAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="엘리베이터 ID"
+            description="엘리베이터 ID",
         )
     ],
-    responses={200: ElevatorSerializer}
+    responses={200: ElevatorSerializer},
 )
 class ElevatorDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAdmin]
     serializer_class = ElevatorSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
-        return ElevatorAD.objects.prefetch_related(
-            'media_coordinates__coordinate',
-            'options__option'
-        )
+        return ElevatorAD.objects.prefetch_related("media_coordinates__coordinate", "options__option")
 
 
 @extend_schema(
@@ -64,24 +61,21 @@ class ElevatorDetailView(generics.RetrieveAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="엘리베이터 ID"
+            description="엘리베이터 ID",
         )
     ],
     request=ElevatorSerializer,
-    responses={200: ElevatorSerializer}
+    responses={200: ElevatorSerializer},
 )
 class ElevatorUpdateView(generics.GenericAPIView):
-    http_method_names = ['patch']
+    http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = ElevatorSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
-        return ElevatorAD.objects.prefetch_related(
-            'media_coordinates__coordinate',
-            'options__option'
-        )
-    
+        return ElevatorAD.objects.prefetch_related("media_coordinates__coordinate", "options__option")
+
     def patch(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=True)

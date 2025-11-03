@@ -1,5 +1,5 @@
-from drf_spectacular.utils import extend_schema, OpenApiParameter
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.response import Response
 
@@ -13,7 +13,7 @@ from apps.medias.models import ElevatorPKG
     summary="엘리베이터 패키지 생성",
     description="새로운 엘리베이터 패키지 상품을 생성합니다. 여러 개의 엘리베이터를 하나의 패키지로 묶고 옵션을 추가할 수 있습니다.",
     request=ElevatorPackageSerializer,
-    responses={201: ElevatorPackageSerializer}
+    responses={201: ElevatorPackageSerializer},
 )
 class ElevatorPackageCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
@@ -30,21 +30,18 @@ class ElevatorPackageCreateView(generics.CreateAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="엘리베이터 패키지 ID"
+            description="엘리베이터 패키지 ID",
         )
     ],
-    responses={200: ElevatorPackageSerializer}
+    responses={200: ElevatorPackageSerializer},
 )
 class ElevatorPackageDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAdmin]
     serializer_class = ElevatorPackageSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
-        return ElevatorPKG.objects.prefetch_related(
-            'package_items__elevator_ad',
-            'options__option'
-        )
+        return ElevatorPKG.objects.prefetch_related("package_items__elevator_ad", "options__option")
 
 
 @extend_schema(
@@ -64,24 +61,21 @@ class ElevatorPackageDetailView(generics.RetrieveAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="엘리베이터 패키지 ID"
+            description="엘리베이터 패키지 ID",
         )
     ],
     request=ElevatorPackageSerializer,
-    responses={200: ElevatorPackageSerializer}
+    responses={200: ElevatorPackageSerializer},
 )
 class ElevatorPackageUpdateView(generics.GenericAPIView):
-    http_method_names = ['patch']
+    http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = ElevatorPackageSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
-        return ElevatorPKG.objects.prefetch_related(
-            'package_items__elevator_ad',
-            'options__option'
-        )
-    
+        return ElevatorPKG.objects.prefetch_related("package_items__elevator_ad", "options__option")
+
     def patch(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=True)

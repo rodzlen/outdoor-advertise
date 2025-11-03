@@ -1,9 +1,12 @@
-from drf_spectacular.utils import extend_schema, OpenApiParameter
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.response import Response
 
-from apps.admins.serializers.media_crud_serializer import BusSingleCreateSerializer, BusSingleUpdateSerializer
+from apps.admins.serializers.media_crud_serializer import (
+    BusSingleCreateSerializer,
+    BusSingleUpdateSerializer,
+)
 from apps.common.permissions import IsAdmin
 from apps.medias.models import BusAd
 
@@ -13,7 +16,7 @@ from apps.medias.models import BusAd
     summary="버스 단일 광고 생성",
     description="새로운 버스 단일 광고를 생성합니다. 버스 정류소별 옵션을 함께 생성할 수 있습니다.",
     request=BusSingleCreateSerializer,
-    responses={201: BusSingleCreateSerializer}
+    responses={201: BusSingleCreateSerializer},
 )
 class BusSingleCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
@@ -30,20 +33,19 @@ class BusSingleCreateView(generics.CreateAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="버스 광고 ID"
+            description="버스 광고 ID",
         )
     ],
-    responses={200: BusSingleCreateSerializer}
+    responses={200: BusSingleCreateSerializer},
 )
 class BusSingleDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAdmin]
     serializer_class = BusSingleCreateSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
         return BusAd.objects.filter(is_package=False).prefetch_related(
-            'ad_items__bus_stop__location',
-            'options__option'
+            "ad_items__bus_stop__location", "options__option"
         )
 
 
@@ -65,24 +67,23 @@ class BusSingleDetailView(generics.RetrieveAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="버스 광고 ID"
+            description="버스 광고 ID",
         )
     ],
     request=BusSingleUpdateSerializer,
-    responses={200: BusSingleUpdateSerializer}
+    responses={200: BusSingleUpdateSerializer},
 )
 class BusSingleUpdateView(generics.GenericAPIView):
-    http_method_names = ['patch']
+    http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = BusSingleUpdateSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
         return BusAd.objects.filter(is_package=False).prefetch_related(
-            'ad_items__bus_stop__location',
-            'options__option'
+            "ad_items__bus_stop__location", "options__option"
         )
-    
+
     def patch(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=True)

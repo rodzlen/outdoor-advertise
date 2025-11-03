@@ -1,12 +1,12 @@
-from drf_spectacular.utils import extend_schema, OpenApiParameter
 from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.response import Response
 
 from apps.admins.serializers.media_crud_serializer import (
-    BusPackageSerializer, 
-    BusPackageCreateRequestSerializer, 
-    BusPackageUpdateRequestSerializer
+    BusPackageCreateRequestSerializer,
+    BusPackageSerializer,
+    BusPackageUpdateRequestSerializer,
 )
 from apps.common.permissions import IsAdmin
 from apps.medias.models import Media
@@ -17,7 +17,7 @@ from apps.medias.models import Media
     summary="버스 패키지 생성",
     description="새로운 버스 패키지 상품을 생성합니다. 여러 개의 버스 광고를 하나의 패키지로 묶고 좌표와 옵션을 추가할 수 있습니다.",
     request=BusPackageCreateRequestSerializer,
-    responses={201: BusPackageSerializer}
+    responses={201: BusPackageSerializer},
 )
 class BusPackageCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
@@ -34,24 +34,19 @@ class BusPackageCreateView(generics.CreateAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="버스 패키지 ID"
+            description="버스 패키지 ID",
         )
     ],
-    responses={200: BusPackageSerializer}
+    responses={200: BusPackageSerializer},
 )
 class BusPackageDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAdmin]
     serializer_class = BusPackageSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
-        return Media.objects.filter(
-            media_category='bus',
-            is_package=True
-        ).prefetch_related(
-            'media_locations__location',
-            'media_coordinates__coordinate',
-            'options__option'
+        return Media.objects.filter(media_category="bus", is_package=True).prefetch_related(
+            "media_locations__location", "media_coordinates__coordinate", "options__option"
         )
 
 
@@ -72,28 +67,23 @@ class BusPackageDetailView(generics.RetrieveAPIView):
             type=OpenApiTypes.INT,
             location=OpenApiParameter.PATH,
             required=True,
-            description="버스 패키지 ID"
+            description="버스 패키지 ID",
         )
     ],
     request=BusPackageUpdateRequestSerializer,
-    responses={200: BusPackageSerializer}
+    responses={200: BusPackageSerializer},
 )
 class BusPackageUpdateView(generics.GenericAPIView):
-    http_method_names = ['patch']
+    http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = BusPackageSerializer
-    lookup_field = 'media_id'
-    
+    lookup_field = "media_id"
+
     def get_queryset(self):
-        return Media.objects.filter(
-            media_category='bus',
-            is_package=True
-        ).prefetch_related(
-            'media_locations__location',
-            'media_coordinates__coordinate',
-            'options__option'
+        return Media.objects.filter(media_category="bus", is_package=True).prefetch_related(
+            "media_locations__location", "media_coordinates__coordinate", "options__option"
         )
-    
+
     def patch(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=True)
