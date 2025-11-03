@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
 from apps.medias.models import BusStopItem, Media, Option
+from apps.medias.serializers.common_serializer import OptionDetailSerializer
 
 
 class CampaignListSerializer(serializers.ModelSerializer):
@@ -15,19 +16,6 @@ class CampaignListSerializer(serializers.ModelSerializer):
         model = Campaign
         fields = ["campaign_id", "title", "status", "total_price"]
 
-
-class OptionDetailSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Option
-        fields = ["price", "transmission_second", "transmission_per_day"]
-
-
-class CampaignOptionSerializer(serializers.ModelSerializer):
-    option = OptionDetailSerializer()
-
-    class Meta:
-        model = CampaignOption
-        fields = ["option"]
 
 
 class CampaignMediaDetailSerializer(serializers.ModelSerializer):
@@ -156,16 +144,12 @@ class CampaignMediaOptionSerializer(serializers.ModelSerializer):
         model = CampaignMedia
         fields = ["campaign_item_id", "media_id", "options"]
 
+    @extend_schema_field(OptionDetailSerializer(many=True))
     def get_options(self, obj: CampaignMedia):
         # Prefetch된 CampaignOption -> Option 사용
         options_list = getattr(obj, "_prefetched_options_list", [])
         return [
-            {
-                "option_id": co.option.option_id,
-                "price": co.option.price,
-                "transmission_second": co.option.transmission_second,
-                "transmission_per_day": co.option.transmission_per_day,
-            }
+            OptionDetailSerializer(co.option).data
             for co in options_list
             if co.option
         ]

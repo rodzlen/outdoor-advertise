@@ -1,11 +1,19 @@
+from django.db import transaction
 from django.db.models import Min, Q
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import generics, status
 from rest_framework.generics import ListAPIView
+from rest_framework.response import Response
 
-from apps.admins.serializers.meidas_serializer import MediaListSerializer
+import logging
+
+from apps.admins.serializers.meidas_serializer import MediaListSerializer, MediaBulkDeleteSerializer
 from apps.common.permissions import IsAdmin
-from apps.medias.models import Media
+from apps.medias.models import Media, MediaOption, Option
+from apps.medias.serializers.common_serializer import OptionDetailSerializer
+
+logger = logging.getLogger(__name__)
 
 
 @extend_schema(
@@ -75,3 +83,62 @@ class MediaListView(ListAPIView):
             queryset = queryset.order_by("-created_at")
 
         return queryset
+
+
+@extend_schema(
+    tags=["[Admins] Media"],
+    summary="매체 옵션 리스트 조회",
+    description="특정 매체에 연결된 모든 옵션을 조회합니다.",
+    parameters=[
+        OpenApiParameter(
+            name="media_id",
+            type=OpenApiTypes.INT,
+            location=OpenApiParameter.PATH,
+            required=True,
+            description="매체 ID"
+        )
+    ],
+    responses=OptionDetailSerializer(many=True)
+)
+class AdminMediaOptionView(ListAPIView):
+    permission_classes = [IsAdmin]
+    serializer_class = OptionDetailSerializer
+
+    def get_queryset(self):
+        media_id = self.kwargs.get("media_id")
+        
+        # MediaOption을 통해 특정 매체의 옵션들 조회
+        return Option.objects.filter(
+            media_options__media_id=media_id
+        ).distinct().order_by("price")
+
+
+@extend_schema(
+    tags=["[Admins] Media"],
+    summary="매체 벌크 삭제",
+    description="여러 개의 매체를 한 번에 삭제합니다. 연결된 모든 데이터(옵션, 좌표, 패키지 아이템 등)도 함께 삭제됩니다.",
+    request=MediaBulkDeleteSerializer,
+    responses={
+        204: None,
+        400: {"description": "잘못된 요청 (존재하지 않는 매체 ID 등)"}
+    }
+)
+class MediaBulkDeleteView(generics.GenericAPIView):
+    permission_classes = [IsAdmin]
+    serializer_class = MediaBulkDeleteSerializer
+    
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        media_ids = serializer.validated_data['media_ids']
+        
+        # 트랜잭션으로 삭제 처리
+        with transaction.atomic():
+            deleted_count, _ = Media.objects.filter(media_id__in=media_ids).delete()
+            logger.info(f"매체 벌크 삭제 완료 - 삭제된 매체: {deleted_count}개, 요청 ID: {media_ids}")
+        
+        return Response(
+            {"message": f"{deleted_count}개의 매체가 삭제되었습니다."},
+            status=status.HTTP_204_NO_CONTENT
+        )

@@ -1,7 +1,7 @@
 import logging
 
 from django.db import transaction
-from django.db.models import Prefetch, Sum
+from django.db.models import Prefetch, Sum, Q
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound, PermissionDenied
@@ -240,11 +240,11 @@ class CampaignMediaOptionListAPIView(generics.ListAPIView):
     def get_queryset(self):
         campaign_id = self.kwargs.get("campaign_id")
         campaign_item_id = self.kwargs.get("campaign_item_id")
-
+        base_qs = Q(pk=campaign_item_id, campaign_id=campaign_id, campaign__user=self.request.user)
         # CampaignMedia + options, media prefetch
         qs = (
             CampaignMedia.objects.filter(
-                pk=campaign_item_id, campaign_id=campaign_id, campaign__user_id=self.request.user.id
+                base_qs
             )
             .prefetch_related(
                 Prefetch(
