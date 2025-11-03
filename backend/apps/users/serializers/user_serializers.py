@@ -68,26 +68,6 @@ class UserProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "email"]
 
 
-class AdminUserSerializer(serializers.ModelSerializer):
-    """관리자용 사용자 시리얼라이저 - 모든 정보 노출"""
-
-    class Meta:
-        model = User
-        fields = [
-            "id",
-            "email",
-            "company_name",
-            "name",
-            "phone",
-            "role",
-            "social_provider",
-            "last_login",
-            "created_at",
-            "updated_at",
-        ]
-        read_only_fields = ["id", "created_at", "updated_at", "last_login"]
-
-
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
