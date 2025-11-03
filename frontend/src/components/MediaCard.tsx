@@ -60,6 +60,7 @@ export interface MediaCardProps {
   onSelect?: (mediaId: string) => void
   onClick?: (mediaId: string) => void
   onImageClick?: (mediaId: string) => void
+  onOptionChange?: (mediaId: string) => void
   ariaLabels?: MediaCardAriaLabels
   overlay?: React.ReactNode
   currencySuffix?: string
@@ -150,6 +151,7 @@ export function MediaCard({
   onSelect,
   onClick,
   onImageClick,
+  onOptionChange,
   ariaLabels = {},
   overlay,
   currencySuffix,
@@ -289,7 +291,20 @@ export function MediaCard({
                 </p>
               )
             })()}
-            <div className={classes.priceValueClass}>{formatSubtotal(media.price, (localQuantity || 1), { style: 'korean', includeWon: true })}</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className={classes.priceValueClass}>{formatSubtotal(media.price, (localQuantity || 1), { style: 'korean', includeWon: true })}</div>
+              {isEditMode && onOptionChange && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onOptionChange(media.id)
+                  }}
+                  className="text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors whitespace-nowrap"
+                >
+                  옵션 변경
+                </button>
+              )}
+            </div>
             {showQuantity && (
               <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2 mt-1 sm:mt-1.5 lg:mt-2">
                 <button

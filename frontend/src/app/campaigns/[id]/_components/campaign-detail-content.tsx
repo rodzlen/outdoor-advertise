@@ -9,6 +9,7 @@ import { MediaCard } from '@/components/MediaCard'
 import { MediaEditControls } from '@/app/campaign/ai-report/_source/components/MediaEditControls'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
+import { ChangeOptionModal } from '@/components/ui/modal-v2/variants/campaign/change-option-modal'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { CampaignFeatures, MediaCategory } from '@/types/campaign'
 import type { Media, AICampaignReport } from '@/types/entities'
@@ -56,6 +57,12 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
   const [mediaList, setMediaList] = useState<Media[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [optionModalState, setOptionModalState] = useState<{
+    open: boolean
+    mediaId: string
+    mediaName: string
+    campaignItemId: number
+  } | null>(null)
 
   // 사용 가능한 카테고리 계산 (삭제되지 않은 매체들 기준)
   const availableCategories = useMemo(() => {
@@ -243,6 +250,29 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     return media.category === selectedCategory
   })
 
+  // 옵션 변경 핸들러
+  const handleOptionChange = (mediaId: string) => {
+    const media = campaign.medias.find((m) => m.id === mediaId)
+    if (media) {
+      setOptionModalState({
+        open: true,
+        mediaId: mediaId,
+        mediaName: media.name,
+        campaignItemId: parseInt(mediaId), // campaign_item_id로 사용
+      })
+    }
+  }
+
+  // 옵션 변경 확인
+  const handleOptionConfirm = (optionIds: number[]) => {
+    console.log('옵션 변경:', {
+      mediaId: optionModalState?.mediaId,
+      optionIds,
+    })
+    // TODO: store에 저장 (나중에 수정 완료 시 일괄 적용)
+    setOptionModalState(null)
+  }
+
   return (
     <CampaignLayout mode="detail" features={campaignFeatures}>
       <CampaignLayout.Header title={campaignName || campaign.name} subtitle={<StatusBadge />} />
@@ -307,6 +337,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             minQuantity={1}
                             maxQuantity={12}
                             onQuantityChange={updateMediaQuantity}
+                            onOptionChange={handleOptionChange}
                             onClick={(id) => {
                               if (!isEditMode) window.open(`/media-detail/${id}`, '_blank')
                             }}
@@ -356,6 +387,18 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       <CampaignLayout.Actions>
         <FloatingActionBar report={report!} isRegularCampaign={true} />
       </CampaignLayout.Actions>
+
+      {/* 옵션 변경 모달 */}
+      {optionModalState && (
+        <ChangeOptionModal
+          open={optionModalState.open}
+          onClose={() => setOptionModalState(null)}
+          campaignId={parseInt(campaign.id)}
+          campaignItemId={optionModalState.campaignItemId}
+          mediaName={optionModalState.mediaName}
+          onConfirm={handleOptionConfirm}
+        />
+      )}
     </CampaignLayout>
   )
 }
