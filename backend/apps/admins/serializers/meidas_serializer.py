@@ -45,3 +45,27 @@ class MediaListSerializer(serializers.ModelSerializer):
                 return LocationSerializer(media_location.location).data
 
         return None
+
+
+class MediaBulkDeleteSerializer(serializers.Serializer):
+    """매체 벌크 삭제용 Serializer"""
+    media_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        help_text="삭제할 매체 ID 목록"
+    )
+    
+    def validate_media_ids(self, value):
+        """매체 ID 검증"""
+        if not value:
+            raise serializers.ValidationError("최소 1개 이상의 매체 ID가 필요합니다.")
+        
+        # 존재하는 매체 확인
+        existing_media = Media.objects.filter(media_id__in=value)
+        existing_ids = set(existing_media.values_list('media_id', flat=True))
+        requested_ids = set(value)
+        
+        missing_ids = requested_ids - existing_ids
+        if missing_ids:
+            raise serializers.ValidationError(f"존재하지 않는 매체 ID: {sorted(missing_ids)}")
+        
+        return value
