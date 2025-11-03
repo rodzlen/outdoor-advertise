@@ -79,6 +79,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
       const coords = mediaCoordinates.get(media.media_id)
       return {
         id: String(media.media_id),
+        campaignItemId: media.campaign_item_id,
         name: media.media_name,
         type: mapMediaCategory(media.media_category),
         imageUrl: media.image || undefined,

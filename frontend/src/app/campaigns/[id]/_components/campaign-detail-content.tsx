@@ -23,6 +23,7 @@ interface CampaignWithMedias {
   budget?: number
   medias: Array<{
     id: string
+    campaignItemId: number
     name: string
     type: MediaCategory
     imageUrl?: string
@@ -258,7 +259,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         open: true,
         mediaId: mediaId,
         mediaName: media.name,
-        campaignItemId: parseInt(mediaId), // campaign_item_id로 사용
+        campaignItemId: media.campaignItemId, // 실제 campaign_item_id 사용
       })
     }
   }
