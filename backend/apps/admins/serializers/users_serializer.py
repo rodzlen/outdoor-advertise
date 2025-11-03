@@ -17,7 +17,8 @@ class UserDeleteSerializer(serializers.Serializer):
         user_ids = attrs.get("user_ids")
 
         # 한 번의 쿼리로 존재하는 유저 ID들만 가져옴
-        existing_ids = set(User.objects.filter(id__in=user_ids).values_list("id", flat=True))
+        existing_users = User.objects.filter(id__in=user_ids)
+        existing_ids = set(existing_users.values_list("id", flat=True))
         requested_ids = set(user_ids)
 
         # 존재하지 않는 ID들 찾기
@@ -25,6 +26,11 @@ class UserDeleteSerializer(serializers.Serializer):
 
         if non_existing_ids:
             raise serializers.ValidationError(f"다음 유저 ID가 존재하지 않습니다: {sorted(non_existing_ids)}")
+        
+        # 관리자 계정 삭제 방지
+        admin_ids = set(existing_users.filter(role="admin").values_list("id", flat=True))
+        if admin_ids:
+            raise serializers.ValidationError(f"관리자 계정은 삭제할 수 없습니다: {sorted(admin_ids)}")
 
         # 검증된 ID들 저장
         attrs["validated_user_ids"] = existing_ids

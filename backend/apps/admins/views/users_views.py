@@ -97,4 +97,4 @@ class AdminUserDeleteView(APIView):
 
         except Exception as e:
             logger.exception(str(e))
-            return Response(status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({"error": "사용자 삭제 중 오류가 발생했습니다."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
