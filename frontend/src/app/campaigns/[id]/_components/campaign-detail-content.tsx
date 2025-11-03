@@ -300,13 +300,12 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               quantity,
                             }}
                             isEditMode={isEditMode}
-                            canDelete={canDeleteMedia()}
+                            canDelete={isEditMode && canDeleteMedia()}
                             onDelete={(id) => deleteMedia(id)}
                             showPrice={true}
-                            showQuantity={true}
+                            showQuantity={isEditMode}
                             minQuantity={1}
                             maxQuantity={12}
-                            quantityDisabled={campaign.status !== 'planning'}
                             onQuantityChange={updateMediaQuantity}
                             onClick={(id) => {
                               if (!isEditMode) window.open(`/media-detail/${id}`, '_blank')
@@ -340,7 +339,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
             ) : (
               // 일반 모드에서는 MapSection 래퍼 사용
               <CampaignLayout.MapSection title="">
-                <div className="relative h-[300px] sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[550px] w-full">
+                <div className="relative h-[300px] w-full sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[550px]">
                   <CampaignMap
                     report={campaignMapData}
                     onMediaSelect={(mediaId) => console.log('Selected media:', mediaId)}
