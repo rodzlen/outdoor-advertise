@@ -2476,7 +2476,9 @@ components:
             $ref: '#/components/schemas/CampaignMediaDetail'
           readOnly: true
         points:
-          type: string
+          type: array
+          items:
+            $ref: '#/components/schemas/Point'
           readOnly: true
         ai_report:
           type: string
@@ -3488,6 +3490,23 @@ components:
       description: |-
         * `개월` - 개월
         * `주` - 주
+    Point:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+      required:
+      - lat
+      - lon
+      - media_id
     RequestRequest:
       type: object
       description: AI 로직에 넘겨줄 Serializer

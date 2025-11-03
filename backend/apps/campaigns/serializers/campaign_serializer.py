@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.db import transaction
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
@@ -77,6 +78,10 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
             return options_list[0].option.transmission_per_day
         return None
 
+class PointSerializer(serializers.Serializer):
+    media_id = serializers.IntegerField()
+    lat = serializers.DecimalField(max_digits=10, decimal_places=7)
+    lon = serializers.DecimalField(max_digits=10, decimal_places=7)
 
 class CampaignDetailSerializer(serializers.ModelSerializer):
     """
@@ -89,7 +94,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Campaign
         fields = ["campaign_id", "title", "status", "medias", "points", "ai_report"]
-
+    @extend_schema_field(PointSerializer(many=True))
     def get_points(self, obj: Campaign):
         points_list = []
         for media_obj in obj.medias.all():
