@@ -78,10 +78,12 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
             return options_list[0].option.transmission_per_day
         return None
 
+
 class PointSerializer(serializers.Serializer):
     media_id = serializers.IntegerField()
     lat = serializers.DecimalField(max_digits=10, decimal_places=7)
     lon = serializers.DecimalField(max_digits=10, decimal_places=7)
+
 
 class CampaignDetailSerializer(serializers.ModelSerializer):
     """
@@ -94,6 +96,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Campaign
         fields = ["campaign_id", "title", "status", "medias", "points", "ai_report"]
+
     @extend_schema_field(PointSerializer(many=True))
     def get_points(self, obj: Campaign):
         points_list = []

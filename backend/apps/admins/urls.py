@@ -22,5 +22,4 @@ urlpatterns = [
     path("terms/<uuid:id>/update/", AdminTermUpdateView.as_view(), name="admin-terms-update"),
     # Admin Media Management
     path("medias/", MediaListView.as_view(), name="admin-media-list"),
-
 ]

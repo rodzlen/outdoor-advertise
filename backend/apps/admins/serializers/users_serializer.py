@@ -26,7 +26,7 @@ class UserDeleteSerializer(serializers.Serializer):
 
         if non_existing_ids:
             raise serializers.ValidationError(f"다음 유저 ID가 존재하지 않습니다: {sorted(non_existing_ids)}")
-        
+
         # 관리자 계정 삭제 방지
         admin_ids = set(existing_users.filter(role="admin").values_list("id", flat=True))
         if admin_ids:
