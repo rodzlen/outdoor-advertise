@@ -24,4 +24,3 @@ class UserTermSerializer(serializers.ModelSerializer):
         model = UserTerm
         fields = ["id", "term", "agreed_at"]
         read_only_fields = ["id", "term", "agreed_at"]
-

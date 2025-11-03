@@ -1,4 +1,5 @@
 from django.urls import path
+
 from .views.auth_views import (
     GoogleCallbackView,
     GoogleLoginStartView,

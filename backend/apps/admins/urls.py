@@ -1,8 +1,12 @@
 from django.urls import path
 
-from apps.admins.views.terms_views import AdminTermListView, AdminTermDetailView, AdminTermCreateView, \
-    AdminTermUpdateView
-from apps.admins.views.users_views import AdminUserListView, AdminUserDetailView
+from apps.admins.views.terms_views import (
+    AdminTermCreateView,
+    AdminTermDetailView,
+    AdminTermListView,
+    AdminTermUpdateView,
+)
+from apps.admins.views.users_views import AdminUserDetailView, AdminUserListView
 
 app_name = "admins"
 

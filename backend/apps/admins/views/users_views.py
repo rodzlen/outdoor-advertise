@@ -56,6 +56,7 @@ class AdminUserListView(generics.ListAPIView):
         queryset = User.objects.filter(role="user", **filter_kwargs).order_by(order_field).all()
         return queryset
 
+
 @extend_schema(
     tags=["[Admins] User"],
     summary="특정 사용자 조회",
