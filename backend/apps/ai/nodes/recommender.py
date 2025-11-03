@@ -20,7 +20,9 @@ class CampaignRecommendation(BaseModel):
         description="각 매체 설명 (리스트). 각 항목은 '첫 번째로, ...', '두 번째로, ...' 형식으로 시작, 단 단일 항목의 경우에는 첫 번째로 삭제하고 바로 매체 설명"
     )
     # cost_summary는 Python에서 생성하므로 제거
-    modification_notice: str = Field(description="캠페인 수정 안내 문구 (1문장, '생성된 캠페인은 대시보드에서 직접 수정하실 수 있습니다.' 고정)")
+    modification_notice: str = Field(
+        description="캠페인 수정 안내 문구 (1문장, '생성된 캠페인은 대시보드에서 직접 수정하실 수 있습니다.' 고정)"
+    )
     closing: str = Field(description="마무리 인사 (1문장, '추가 문의는 예약 문의하기를 통해 문의해주세요.' 고정)")
 
 
