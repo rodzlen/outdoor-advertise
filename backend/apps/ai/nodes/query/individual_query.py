@@ -105,7 +105,7 @@ class IndividualQuery:
                 {
                     "media_id": media.media_id,
                     "media_category": media.media_category,  # Media 테이블의 media_category 사용
-                    "option_id": media_option.id,
+                    "option_id": media_option.option_id,  # ✅ option 테이블의 PK (media_option.id가 아님!)
                     "description": media.description,
                     "monthly_cost": monthly_cost,
                 }

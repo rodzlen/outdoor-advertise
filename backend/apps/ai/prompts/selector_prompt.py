@@ -35,11 +35,13 @@ class SelectorPrompt(BasePrompt):
 1. 위 매체 목록에서 광고 목적에 적합한 매체를 선별하세요
 2. **매체 설명(description)을 반드시 고려**하여 목적 적합도를 0-100점으로 평가하세요
 3. **예산을 90% 이상 활용**하면서 적합한 매체를 최대한 많이 선택하세요
-4. **반드시 제공된 매체 목록의 media_id만 사용하세요**
-5. 선택한 이유를 구체적으로 설명하세요 (description의 어떤 부분이 적합한지)
+4. **media_id는 반드시 위 목록에 있는 정확한 숫자를 사용하세요 (예: 7829, 7862 등)**
+5. **절대 순번이나 인덱스를 media_id로 사용하지 마세요**
+6. 선택한 이유를 구체적으로 설명하세요 (description의 어떤 부분이 적합한지)
 
 **필수 제약사항**:
-- media_id는 위 목록에 있는 것만 사용
+- media_id는 위 목록의 "media_id=" 뒤에 있는 정확한 숫자만 사용
+- 절대 1, 2, 3 같은 순번을 media_id로 사용하지 않음
 - total_estimated_cost = 각 매체의 (monthly_cost × {campaign_duration})의 합
 - **total_estimated_cost는 반드시 {budget}원 이하여야 함 (절대 초과 금지!)**
 - **예산 활용률 = (total_estimated_cost / {budget}) × 100% 를 90% 이상으로 최대화**"""
@@ -73,10 +75,11 @@ class SelectorPrompt(BasePrompt):
             "elevator_pkg": "엘리베이터 패키지",
         }
 
-        for idx, media in enumerate(media_results, 1):
+        for media in media_results:
             category = category_kr.get(media["media_category"], media["media_category"])
 
-            media_text = f"""{idx}. [ID: {media["media_id"]}] {category}
+            # 순번 대신 media_id를 강조하여 표시 (혼동 방지)
+            media_text = f"""● media_id={media["media_id"]} | {category}
    월 비용: {media["monthly_cost"]:,}원
    설명: {media.get("description", "설명 없음")}"""
             media_texts.append(media_text)
