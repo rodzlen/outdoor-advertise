@@ -21,54 +21,74 @@ const extractImageUrl = (imageString: string | null): string | undefined => {
  * 전광판 데이터 정규화 함수
  * MediaListClient에서 사용하는 형식으로 변환
  */
-export const normalizeBillboardData = (item: BillBoardListType) => ({
-  id: String(item.media_id),
-  name: item.name,
-  category: 'billboard' as const,
-  imageUrl: extractImageUrl(item.image),
-  price: item.min_price,
-  priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
-  availability: 'available' as const,
-  location: {
-    address:
-      `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim(),
-    city: item.location.city || undefined,
-    district: item.location.district || undefined,
-    dong: item.location.town || undefined,
-    lat: item.lat ? Number(item.lat) || 0 : 0, // 안전한 숫자 변환 (null/undefined/빈문자열 처리)
-    lng: item.lon ? Number(item.lon) || 0 : 0, // 안전한 숫자 변환 (null/undefined/빈문자열 처리)
-  },
-  specifications: {},
-  exposureInfo: `최소 ${item.period_value}${item.period_type}`,
-  isBookmarked: item.is_bookmarked,
-})
+export const normalizeBillboardData = (item: any) => {
+  // 새로운 coordinates 배열에서 첫 번째 좌표 추출
+  const primaryCoordinate = item.coordinates?.[0] || { lat: 0, lon: 0, address: '' }
+  
+  return {
+    id: String(item.media_id),
+    name: item.name,
+    category: 'billboard' as const,
+    imageUrl: extractImageUrl(item.image),
+    price: item.min_price,
+    priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
+    availability: 'available' as const,
+    location: {
+      address: primaryCoordinate.address || 
+        `${item.location?.city || ''} ${item.location?.district || ''} ${item.location?.town || ''}`.trim(),
+      city: item.location?.city || undefined,
+      district: item.location?.district || undefined,
+      dong: item.location?.town || undefined,
+      lat: typeof primaryCoordinate.lat === 'number' ? primaryCoordinate.lat : Number(primaryCoordinate.lat) || 0,
+      lng: typeof primaryCoordinate.lon === 'number' ? primaryCoordinate.lon : Number(primaryCoordinate.lon) || 0,
+    },
+    specifications: {},
+    exposureInfo: `최소 ${item.period_value}${item.period_type}`,
+    isBookmarked: item.is_bookmarked,
+    // 새로운 필드: 복수 좌표 지원
+    coordinates: item.coordinates || [],
+    isMultiLocation: item.coordinates?.length > 1,
+  }
+}
 
 /**
  * 엘리베이터 데이터 정규화 함수
  */
-export const normalizeElevatorData = (item: ElevatorListType) => ({
-  id: String(item.media_id),
-  name: item.name,
-  category: 'apartment' as const,
-  imageUrl: extractImageUrl(item.image),
-  price: item.min_price,
-  priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
-  availability: 'available' as const,
-  location: {
-    address: item.location
-      ? `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim()
-      : '',
-    city: item.location?.city || undefined,
-    district: item.location?.district || undefined,
-    dong: item.location?.town || undefined,
-    lat: typeof item.lat === 'number' ? item.lat : Number(item.lat), // 안전한 숫자 변환
-    lng: typeof item.lon === 'number' ? item.lon : Number(item.lon), // 안전한 숫자 변환
-  },
-  specifications: {},
-  exposureInfo: `최소 ${item.period_value}${item.period_type}`,
-  isBookmarked: item.is_bookmarked || false,
-  isPackage: item.is_package, // 엘리베이터 전용 필드
-})
+export const normalizeElevatorData = (item: any) => {
+  // coordinates 배열이 있는지 확인 (새로운 구조)
+  const primaryCoordinate = item.coordinates?.[0] || { 
+    lat: item.lat || 0, 
+    lon: item.lon || 0, 
+    address: '' 
+  }
+  
+  return {
+    id: String(item.media_id),
+    name: item.name,
+    category: 'apartment' as const,
+    imageUrl: extractImageUrl(item.image),
+    price: item.min_price,
+    priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
+    availability: 'available' as const,
+    location: {
+      address: primaryCoordinate.address || (item.location
+        ? `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim()
+        : ''),
+      city: item.location?.city || undefined,
+      district: item.location?.district || undefined,
+      dong: item.location?.town || undefined,
+      lat: typeof primaryCoordinate.lat === 'number' ? primaryCoordinate.lat : Number(primaryCoordinate.lat) || 0,
+      lng: typeof primaryCoordinate.lon === 'number' ? primaryCoordinate.lon : Number(primaryCoordinate.lon) || 0,
+    },
+    specifications: {},
+    exposureInfo: `최소 ${item.period_value}${item.period_type}`,
+    isBookmarked: item.is_bookmarked || false,
+    isPackage: item.is_package, // 엘리베이터 전용 필드
+    // 새로운 필드: 복수 좌표 지원
+    coordinates: item.coordinates || [],
+    isMultiLocation: item.coordinates?.length > 1,
+  }
+}
 
 /**
  * 지하철 데이터 정규화 함수 (TODO: 실제 타입으로 구현)
@@ -82,7 +102,7 @@ export const normalizeSubwayData = (item: any) => {
 /**
  * 버스정류장 데이터 정규화 함수 (단일 상품 & 패키지 상품)
  */
-export const normalizeBusStopData = (item: BusADListType | BusPKGListType) => {
+export const normalizeBusStopData = (item: any) => {
   // 버스 정류장 위치 정보를 주소로 변환
   let firstLocation: BusStopLocationType | undefined = undefined
   let address = ''
@@ -100,10 +120,31 @@ export const normalizeBusStopData = (item: BusADListType | BusPKGListType) => {
     }
   }
 
-  // 좌표 추출 (단일 상품만 lat/lon 있음)
-  const hasCoordinates = 'lat' in item && 'lon' in item
-  const lat = hasCoordinates ? Number((item as BusADListType).lat) || 0 : 0
-  const lng = hasCoordinates ? Number((item as BusADListType).lon) || 0 : 0
+  // 좌표 추출 (새로운 coordinates 배열 우선, 기존 lat/lon 호환)
+  let primaryCoordinate = { lat: 0, lon: 0, address: '' }
+  let coordinates: Array<any> = []
+
+  if (item.coordinates && Array.isArray(item.coordinates)) {
+    // 새로운 구조: coordinates 배열
+    coordinates = item.coordinates
+    primaryCoordinate = item.coordinates[0] || primaryCoordinate
+  } else if (item.bus_station_info && Array.isArray(item.bus_station_info)) {
+    // 패키지 상품: bus_station_info 배열에서 좌표 추출
+    coordinates = item.bus_station_info.map((station: any) => ({
+      lat: typeof station.lat === 'number' ? station.lat : Number(station.lat) || 0,
+      lon: typeof station.lon === 'number' ? station.lon : Number(station.lon) || 0,
+      address: station.name || '',
+    }))
+    primaryCoordinate = coordinates[0] || primaryCoordinate
+  } else if ('lat' in item && 'lon' in item) {
+    // 기존 구조: 단일 lat/lon
+    primaryCoordinate = {
+      lat: typeof item.lat === 'number' ? item.lat : Number(item.lat) || 0,
+      lon: typeof item.lon === 'number' ? item.lon : Number(item.lon) || 0,
+      address: '',
+    }
+    coordinates = [primaryCoordinate]
+  }
 
   return {
     id: String(item.media_id),
@@ -114,17 +155,20 @@ export const normalizeBusStopData = (item: BusADListType | BusPKGListType) => {
     priceUnit: item.period_type === '월' ? ('month' as const) : ('week' as const),
     availability: 'available' as const,
     location: {
-      address: address || '',
+      address: primaryCoordinate.address || address || '',
       city: firstLocation?.city,
       district: firstLocation?.district,
       dong: firstLocation?.town,
-      lat,
-      lng,
+      lat: primaryCoordinate.lat,
+      lng: primaryCoordinate.lon,
     },
     specifications: {},
     exposureInfo: `최소 ${item.period_value}${item.period_type}`,
     isBookmarked: item.is_bookmarked,
     isPackage: item.is_package || false,
+    // 새로운 필드: 복수 좌표 지원
+    coordinates: coordinates,
+    isMultiLocation: coordinates.length > 1,
   }
 }
 
