@@ -6,6 +6,8 @@ from typing import Optional
 
 from dotenv import load_dotenv
 
+from config.settings import base
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
@@ -41,9 +43,7 @@ THIRD_PARTY_APPS = [
     "rest_framework",
 ]
 
-CUSTOM_APPS = ["apps.users", "apps.medias", "apps.campaigns"]
-
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
+INSTALLED_APPS = base.INSTALLED_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
