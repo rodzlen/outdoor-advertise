@@ -50,7 +50,7 @@ class MediaListView(ListAPIView):
         )
 
         # bus 카테고리의 경우 추가 prefetch
-        queryset = queryset.select_related().prefetch_related("busad__ad_items__bus_stop__location")  # BusAd 관련
+        queryset = queryset.prefetch_related("busad__ad_items__bus_stop__location")  # BusAd 관련
 
         # 필터링 적용
         query_params = self.request.query_params

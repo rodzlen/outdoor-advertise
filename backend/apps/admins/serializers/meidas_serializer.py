@@ -28,22 +28,19 @@ class MediaListSerializer(serializers.ModelSerializer):
         # bus 카테고리인 경우
         if obj.media_category == "bus":
             if obj.is_package:
-                # 패키지 상품: MediaLocation에서 첫 번째 location
-                media_location = obj.media_locations.select_related("location").first()
+                # 패키지 상품: prefetch된 MediaLocation 데이터 활용
+                media_location = obj.media_locations.first()
                 if media_location:
                     return LocationSerializer(media_location.location).data
             else:
-                # 단일 상품: BusStopItem을 통해 첫 번째 정류장의 location
-                try:
-                    bus_ad = BusAd.objects.get(media_id=obj.media_id)
-                    bus_stop_item = bus_ad.ad_items.select_related("bus_stop__location").first()
+                # 단일 상품: prefetch된 BusAd 데이터 활용
+                if hasattr(obj, 'busad'):
+                    bus_stop_item = obj.busad.ad_items.first()
                     if bus_stop_item and bus_stop_item.bus_stop.location:
                         return LocationSerializer(bus_stop_item.bus_stop.location).data
-                except BusAd.DoesNotExist:
-                    pass
         else:
-            # 다른 매체: MediaLocation에서 첫 번째 location
-            media_location = obj.media_locations.select_related("location").first()
+            # 다른 매체: prefetch된 MediaLocation 데이터 활용
+            media_location = obj.media_locations.first()
             if media_location:
                 return LocationSerializer(media_location.location).data
 
