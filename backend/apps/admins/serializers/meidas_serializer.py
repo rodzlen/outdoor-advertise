@@ -8,7 +8,6 @@ from apps.medias.serializers.common_serializer import LocationSerializer
 class MediaListSerializer(serializers.ModelSerializer):
     location = serializers.SerializerMethodField()
     min_price = serializers.IntegerField(read_only=True)
-    address = serializers.SerializerMethodField()
 
     class Meta:
         model = Media
