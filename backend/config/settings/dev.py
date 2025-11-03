@@ -234,13 +234,13 @@ LOGGING = {
         # DRF/HTTP 요청 로거: DEBUG로 설정하여 상세 요청/응답 확인 가능
         "django.request": {
             "handlers": ["console"],
-            "level": "DEBUG",
+            "level": "INFO",
             "propagate": False,
         },
         # DB 쿼리 로거: DEBUG로 설정하면 모든 SQL 쿼리를 콘솔에 출력 (N+1 확인용)
         "django.db.backends": {
             "handlers": ["console"],
-            "level": "DEBUG",  # 운영 환경에서는 INFO, 개발 시 DEBUG로 변경
+            "level": "INFO",  # 운영 환경에서는 INFO, 개발 시 DEBUG로 변경
             "propagate": False,
         },
     },
