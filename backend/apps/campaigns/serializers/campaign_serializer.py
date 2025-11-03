@@ -88,7 +88,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Campaign
-        fields = ["campaign_id", "title", "status", "medias", "points"]
+        fields = ["campaign_id", "title", "status", "medias", "points", "ai_report"]
 
     def get_points(self, obj: Campaign):
         points_list = []
