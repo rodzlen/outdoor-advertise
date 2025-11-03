@@ -281,24 +281,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminUserList'
           description: ''
-  /api/v1/admins/users/{user_id}/:
-    get:
-      operationId: v1_admins_users_retrieve
-      description: |-
-        관리자가 특정 사용자의 상세 정보를 조회합니다.
-
-        - 관리자 권한 필요
-        - 모든 사용자 정보 조회 가능
-      summary: 특정 사용자 조회
-      parameters:
-      - in: path
-        name: user_id
-        schema:
-          type: string
-        description: 조회할 사용자 ID
-        required: true
+  /api/v1/admins/users/delete/:
+    post:
+      operationId: v1_admins_users_delete_create
+      description: 관리자가 여러 유저를 일괄 삭제합니다.
+      summary: 유저 일괄 삭제
       tags:
       - '[Admins] User'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDeleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserDeleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserDeleteRequest'
+        required: true
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -310,31 +311,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminUser'
-          description: ''
-        '401':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-                description: Unspecified response body
-          description: ''
-        '403':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-                description: Unspecified response body
-          description: ''
-        '404':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-                description: Unspecified response body
+                $ref: '#/components/schemas/UserDeleteResponse'
           description: ''
   /api/v1/campaigns/:
     get:
@@ -3553,6 +3530,31 @@ components:
       - coordinates
       - media_id
       - name
+    UserDeleteRequest:
+      type: object
+      properties:
+        user_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - user_ids
+    UserDeleteResponse:
+      type: object
+      properties:
+        deleted_count:
+          type: integer
+          description: 삭제된 유저 수
+        deleted_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 삭제된 유저 ID 목록
+      required:
+      - deleted_count
+      - deleted_ids
     UserInfo:
       type: object
       description: 사용자 정보 시리얼라이저

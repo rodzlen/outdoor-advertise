@@ -1,15 +1,20 @@
+import logging
+
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.models import Q
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import generics
+from rest_framework import generics, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from apps.admins.serializers.users_serializer import AdminUserSerializer
+from apps.admins.serializers.users_serializer import AdminUserSerializer, UserDeleteSerializer, UserDeleteResponseSerializer
 from apps.common.permissions import IsAdmin
 
 User = get_user_model()
 
-
+logger = logging.getLogger(__name__)
 @extend_schema(
     tags=["[Admins] User"],
     summary="유저 리스트를 조회합니다.",
@@ -59,20 +64,35 @@ class AdminUserListView(generics.ListAPIView):
 
 @extend_schema(
     tags=["[Admins] User"],
-    summary="특정 사용자 조회",
-    description=(
-        "관리자가 특정 사용자의 상세 정보를 조회합니다.\n\n" "- 관리자 권한 필요\n" "- 모든 사용자 정보 조회 가능"
-    ),
-    parameters=[
-        OpenApiParameter(name="user_id", description="조회할 사용자 ID", required=True, type=str, location="path")
-    ],
-    responses={200: AdminUserSerializer, 401: "인증 필요", 403: "관리자 권한 필요", 404: "사용자를 찾을 수 없음"},
+    summary="유저 일괄 삭제",
+    description="관리자가 여러 유저를 일괄 삭제합니다.",
+    request=UserDeleteSerializer,
+    responses={200: UserDeleteResponseSerializer}
 )
-class AdminUserDetailView(generics.RetrieveAPIView):
-    serializer_class = AdminUserSerializer
+class AdminUserDeleteView(APIView):
     permission_classes = [IsAdmin]
-    lookup_field = "id"
-    lookup_url_kwarg = "user_id"
 
-    def get_queryset(self):
-        return User.objects.all()
+    def post(self, request, *args, **kwargs):
+        serializer = UserDeleteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        validated_user_ids = serializer.validated_data.get('validated_user_ids')
+        
+        try:
+            with transaction.atomic():
+                # 삭제할 유저들 조회 (삭제 전에 ID 확인용)
+                users_to_delete = User.objects.filter(id__in=validated_user_ids)
+                deleted_ids = list(users_to_delete.values_list('id', flat=True))
+                
+                # 일괄 삭제
+                deleted_count, _ = users_to_delete.delete()
+                logger.info(f"Users deleted: {deleted_ids}")
+                return Response({
+                    "deleted_count": deleted_count,
+                    "deleted_ids": deleted_ids
+                }, status=status.HTTP_200_OK)
+                
+        except Exception as e:
+            logger.exception(str(e))
+            return Response(status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
