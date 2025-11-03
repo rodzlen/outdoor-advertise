@@ -7,9 +7,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import Term, UserTerm
-from ..serializers.term_serializers import TermUserSerializer, UserTermSerializer
 from ..utils.terms import save_terms_agreements
+from ...admins.models import Term, UserTerm
+from ...admins.serializers.terms_serializer import TermUserSerializer, UserTermSerializer
 
 
 @extend_schema(

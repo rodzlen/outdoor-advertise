@@ -1,6 +1,6 @@
 from django.utils import timezone
 
-from ..models import Term, UserTerm
+from apps.admins.models import Term, UserTerm
 
 
 def save_terms_agreements(user, terms_agreed):

@@ -4,7 +4,7 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 
-from apps.admins.serializers.users_serializer import UserSerializer
+from apps.admins.serializers.users_serializer import AdminUserSerializer
 from apps.common.permissions import IsAdmin
 
 User = get_user_model()
@@ -33,11 +33,11 @@ User = get_user_model()
             description="가입일 정렬 순서 (asc: 오름차순, desc: 내림차순)",
         ),
     ],
-    responses=UserSerializer,
+    responses=AdminUserSerializer,
 )
-class UserListView(generics.ListAPIView):
+class AdminUserListView(generics.ListAPIView):
     permission_classes = [IsAdmin]
-    serializer_class = UserSerializer
+    serializer_class = AdminUserSerializer
 
     def get_queryset(self):
 
@@ -55,3 +55,23 @@ class UserListView(generics.ListAPIView):
 
         queryset = User.objects.filter(role="user", **filter_kwargs).order_by(order_field).all()
         return queryset
+
+@extend_schema(
+    tags=["[Admins] User"],
+    summary="특정 사용자 조회",
+    description=(
+        "관리자가 특정 사용자의 상세 정보를 조회합니다.\n\n" "- 관리자 권한 필요\n" "- 모든 사용자 정보 조회 가능"
+    ),
+    parameters=[
+        OpenApiParameter(name="user_id", description="조회할 사용자 ID", required=True, type=str, location="path")
+    ],
+    responses={200: AdminUserSerializer, 401: "인증 필요", 403: "관리자 권한 필요", 404: "사용자를 찾을 수 없음"},
+)
+class AdminUserDetailView(generics.RetrieveAPIView):
+    serializer_class = AdminUserSerializer
+    permission_classes = [IsAdmin]
+    lookup_field = "id"
+    lookup_url_kwarg = "user_id"
+
+    def get_queryset(self):
+        return User.objects.all()

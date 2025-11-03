@@ -1,15 +1,4 @@
 from django.urls import path
-
-from .views.admin_term_views import (
-    AdminTermCreateView,
-    AdminTermDetailView,
-    AdminTermListView,
-    AdminTermUpdateView,
-)
-from .views.admin_user_views import (
-    AdminUserDetailView,
-    AdminUserListView,
-)
 from .views.auth_views import (
     GoogleCallbackView,
     GoogleLoginStartView,
@@ -54,14 +43,6 @@ urlpatterns = [
     path("me/delete/", UserDeleteView.as_view(), name="profile-delete"),
     path("password/change/", PasswordChangeView.as_view(), name="password-change"),
     path("me/register/", ProfileCompleteView.as_view(), name="profile-register"),
-    # Admin User Management
-    path("admin/users/", AdminUserListView.as_view(), name="admin-users-list"),
-    path("admin/users/<uuid:user_id>/", AdminUserDetailView.as_view(), name="admin-users-detail"),
-    # Admin Terms Management
-    path("admin/terms/", AdminTermListView.as_view(), name="admin-terms-list"),
-    path("admin/terms/create/", AdminTermCreateView.as_view(), name="admin-terms-create"),
-    path("admin/terms/<uuid:id>/", AdminTermDetailView.as_view(), name="admin-terms-detail"),
-    path("admin/terms/<uuid:id>/update/", AdminTermUpdateView.as_view(), name="admin-terms-update"),
     # User Terms
     path("terms/", UserTermListView.as_view(), name="user-terms-list"),
     path("terms/<uuid:id>/", UserTermDetailView.as_view(), name="user-terms-detail"),
