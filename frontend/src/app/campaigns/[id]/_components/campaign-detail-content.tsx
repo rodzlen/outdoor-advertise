@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { CampaignLayout } from '@/app/campaign/_source/components/campaign-layout/CampaignLayout'
 import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/MediaFilters'
 import { FloatingActionBar } from '@/app/campaign/ai-report/_source/components/FloatingActionBar'
-import { MapViewSection } from '@/app/campaign/ai-report/_source/components/MapViewSection'
+import { CampaignMap } from '@/app/campaign/ai-report/_source/components/CampaignMap'
 import { MediaCard } from '@/components/MediaCard'
 import { MediaEditControls } from '@/app/campaign/ai-report/_source/components/MediaEditControls'
 import { LoadingState } from '@/components/ui/loading-state'
@@ -132,6 +132,43 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     setMediaList(mediaData)
     setIsLoading(false)
   }, [campaign, setReport])
+
+  // CampaignMap에 전달할 데이터 변환 (Hook이므로 조건문 전에 위치)
+  const campaignMapData = useMemo(() => {
+    const transformedMedia = mediaList
+      .filter((media) => {
+        // 삭제된 매체 제외
+        if (deletedMediaIds.has(media.id)) return false
+        // 카테고리 필터링 (카드 리스트와 동일)
+        if (selectedCategory === 'all') return true
+        return media.category === selectedCategory
+      })
+      .map((media) => ({
+        id: media.id,
+        name: media.name,
+        location: {
+          latitude: media.location.lat,
+          longitude: media.location.lng,
+          address: media.location.address || '',
+        },
+        category: media.category,
+        impressions: {
+          daily: parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0,
+          monthly: (parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0) * 30,
+        },
+        pricing: {
+          monthly: media.price,
+        },
+        images: media.imageUrl ? [media.imageUrl] : undefined,
+      }))
+
+    return {
+      id: campaign.id,
+      title: campaign.name,
+      media: transformedMedia,
+      categories: Array.from(new Set(transformedMedia.map((m) => m.category))),
+    }
+  }, [mediaList, deletedMediaIds, selectedCategory, campaign.id, campaign.name])
 
   // 캠페인 기능 설정
   const campaignFeatures: CampaignFeatures = {
@@ -292,11 +329,25 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           >
             {isMapExpanded ? (
               // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
-              <MapViewSection report={report!} />
+              <div className="relative h-full w-full">
+                <CampaignMap
+                  report={campaignMapData}
+                  onMediaSelect={(mediaId) => console.log('Selected media:', mediaId)}
+                  className="h-full"
+                  expandable={true}
+                />
+              </div>
             ) : (
               // 일반 모드에서는 MapSection 래퍼 사용
               <CampaignLayout.MapSection title="">
-                <MapViewSection report={report!} />
+                <div className="relative h-[300px] sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[550px] w-full">
+                  <CampaignMap
+                    report={campaignMapData}
+                    onMediaSelect={(mediaId) => console.log('Selected media:', mediaId)}
+                    className="h-full"
+                    expandable={true}
+                  />
+                </div>
               </CampaignLayout.MapSection>
             )}
           </div>
