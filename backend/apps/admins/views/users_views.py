@@ -9,12 +9,18 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.admins.serializers.users_serializer import AdminUserSerializer, UserDeleteSerializer, UserDeleteResponseSerializer
+from apps.admins.serializers.users_serializer import (
+    AdminUserSerializer,
+    UserDeleteResponseSerializer,
+    UserDeleteSerializer,
+)
 from apps.common.permissions import IsAdmin
 
 User = get_user_model()
 
 logger = logging.getLogger(__name__)
+
+
 @extend_schema(
     tags=["[Admins] User"],
     summary="유저 리스트를 조회합니다.",
@@ -67,7 +73,7 @@ class AdminUserListView(generics.ListAPIView):
     summary="유저 일괄 삭제",
     description="관리자가 여러 유저를 일괄 삭제합니다.",
     request=UserDeleteSerializer,
-    responses={200: UserDeleteResponseSerializer}
+    responses={200: UserDeleteResponseSerializer},
 )
 class AdminUserDeleteView(APIView):
     permission_classes = [IsAdmin]
@@ -75,24 +81,20 @@ class AdminUserDeleteView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = UserDeleteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        
-        validated_user_ids = serializer.validated_data.get('validated_user_ids')
-        
+
+        validated_user_ids = serializer.validated_data.get("validated_user_ids")
+
         try:
             with transaction.atomic():
                 # 삭제할 유저들 조회 (삭제 전에 ID 확인용)
                 users_to_delete = User.objects.filter(id__in=validated_user_ids)
-                deleted_ids = list(users_to_delete.values_list('id', flat=True))
-                
+                deleted_ids = list(users_to_delete.values_list("id", flat=True))
+
                 # 일괄 삭제
                 deleted_count, _ = users_to_delete.delete()
                 logger.info(f"Users deleted: {deleted_ids}")
-                return Response({
-                    "deleted_count": deleted_count,
-                    "deleted_ids": deleted_ids
-                }, status=status.HTTP_200_OK)
-                
+                return Response({"deleted_count": deleted_count, "deleted_ids": deleted_ids}, status=status.HTTP_200_OK)
+
         except Exception as e:
             logger.exception(str(e))
             return Response(status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
