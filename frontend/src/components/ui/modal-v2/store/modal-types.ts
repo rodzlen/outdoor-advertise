@@ -47,6 +47,7 @@ export interface ModalStore {
   globalModals: {
     login: boolean
     signup: boolean
+    additionalInfo: boolean
     confirm: boolean
     alert: boolean
   }
@@ -59,6 +60,7 @@ export interface ModalStore {
   // 전역 모달 액션
   openLoginModal: () => void
   openSignupModal: () => void
+  openAdditionalInfoModal: () => void
   closeAuthModals: () => void
   switchAuthModal: () => void
 }

@@ -4,6 +4,7 @@ import React from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { LoginModal } from './login-modal'
 import { SignupModal } from './signup-modal'
+import { AdditionalInfoModal } from './additional-info-modal'
 import { useModalStore } from '../../store/modal-store'
 import { QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import { QUERY_KEY_MEDIA_ELEVATOR_AD_API } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
@@ -24,15 +25,15 @@ export function AuthModalProvider() {
 
   const handleAuthSuccess = () => {
     // 🚀 로그인 성공 후 미디어리스트 캐시 무효화 (북마크 상태 업데이트)
-    queryClient.invalidateQueries({ 
-      queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST() 
+    queryClient.invalidateQueries({
+      queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST(),
     })
-    
+
     // 🚀 엘리베이터 리스트도 캐시 무효화
-    queryClient.invalidateQueries({ 
-      queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_LIST() 
+    queryClient.invalidateQueries({
+      queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_SINGLE_LIST(),
     })
-    
+
     console.log('✅ 로그인 성공! 전광판 및 엘리베이터 미디어리스트 캐시 무효화 완료')
   }
 
@@ -48,6 +49,9 @@ export function AuthModalProvider() {
         isOpen={globalModals.signup}
         onClose={closeAuthModals}
         onSwitchToLogin={switchAuthModal}
+        onSuccess={handleAuthSuccess}
+      />
+      <AdditionalInfoModal
         onSuccess={handleAuthSuccess}
       />
     </>

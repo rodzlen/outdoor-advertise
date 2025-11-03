@@ -11,7 +11,7 @@ import type { MediaCategory } from '@/types/entities'
 
 export default function MediaBookmarkClient() {
   const router = useRouter()
-  const { toggleBookmark, bookmarkCount } = useBookmarks()
+  const { toggleBookmark } = useBookmarks()
   const [bookmarkedMedia, setBookmarkedMedia] = useState<BookmarkedMedia[]>(() => {
     // 초기값을 localStorage에서 바로 가져오기
     if (typeof window !== 'undefined') {
@@ -32,7 +32,7 @@ export default function MediaBookmarkClient() {
     // Load bookmarked media from localStorage when bookmark count changes
     const bookmarks = bookmarkService.getAllBookmarks()
     setBookmarkedMedia(bookmarks)
-  }, [bookmarkCount]) // Re-render when bookmark count changes
+  }, []) // Re-render when bookmark count changes
 
   const handleRemoveBookmark = (media: BookmarkedMedia) => {
     // Create a media object for toggleBookmark
