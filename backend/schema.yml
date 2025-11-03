@@ -4,6 +4,48 @@ info:
   version: 1.0.0
   description: 옥외광고의 웹 사이트 개발을 위한 API입니다.
 paths:
+  /api/v1/admins/users/:
+    get:
+      operationId: v1_admins_users_list
+      description: |-
+        이름과 이메일을 keyword로 필터링 할 수 있습니다.
+        order_by(asc, desc)로 가입일을 정렬할 수 있습니다.
+      summary: 유저 리스트를 조회합니다.
+      parameters:
+      - in: query
+        name: keyword
+        schema:
+          type: string
+        description: 이름 또는 이메일 검색 키워드
+      - in: query
+        name: order_by
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+        description: '가입일 정렬 순서 (asc: 오름차순, desc: 내림차순)'
+      - name: page
+        required: false
+        in: query
+        description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      tags:
+      - '[Admins] User'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserList'
+          description: ''
   /api/v1/campaigns/:
     get:
       operationId: v1_campaigns_list
@@ -3287,6 +3329,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TermUser'
+    PaginatedUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
     PaginatedUserTermList:
       type: object
       required:
@@ -3592,6 +3657,42 @@ components:
       - coordinates
       - media_id
       - name
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        company_name:
+          type: string
+          maxLength: 255
+        phone:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 255
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - company_name
+      - created_at
+      - email
+      - id
+      - name
+      - phone
     UserInfo:
       type: object
       description: 사용자 정보 시리얼라이저
