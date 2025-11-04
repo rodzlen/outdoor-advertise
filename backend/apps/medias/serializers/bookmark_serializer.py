@@ -1,6 +1,20 @@
 from rest_framework import serializers
 
+from apps.medias.serializers.common_serializer import LocationSerializer
+
 
 class BookmarkResponseSerializer(serializers.Serializer):
     media_id = serializers.IntegerField()
     is_bookmarked = serializers.BooleanField()
+
+
+class BookmarkMediaListSerializer(serializers.Serializer):
+    """북마크된 매체 리스트용 Serializer"""
+    
+    media_id = serializers.IntegerField()
+    name = serializers.CharField()
+    location = LocationSerializer()
+    min_price = serializers.IntegerField()
+    period_value = serializers.IntegerField()
+    period_type = serializers.CharField()
+    media_category = serializers.CharField()
