@@ -1,9 +1,8 @@
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
-from django.utils import timezone
 from rest_framework import serializers
 
-from ..models import Term, User, UserTerm
+User = get_user_model()
 
 
 class UserSignupSerializer(serializers.ModelSerializer):
@@ -67,26 +66,6 @@ class UserProfileSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "email", "company_name", "name", "phone"]
         read_only_fields = ["id", "email"]
-
-
-class AdminUserSerializer(serializers.ModelSerializer):
-    """관리자용 사용자 시리얼라이저 - 모든 정보 노출"""
-
-    class Meta:
-        model = User
-        fields = [
-            "id",
-            "email",
-            "company_name",
-            "name",
-            "phone",
-            "role",
-            "social_provider",
-            "last_login",
-            "created_at",
-            "updated_at",
-        ]
-        read_only_fields = ["id", "created_at", "updated_at", "last_login"]
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):

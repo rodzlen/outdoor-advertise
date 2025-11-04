@@ -60,7 +60,7 @@ class ElevatorADListView(generics.ListAPIView):
             filter_kwargs["media_locations__location__town__iexact"] = town
 
         base_qs = (
-            Media.objects.filter(elevatorad__isnull=False, is_package=False, **filter_kwargs)
+            Media.objects.filter(elevatorad__isnull=False, is_package=False, is_visible=True, **filter_kwargs)
             .annotate(min_price=Min("options__option__price"))
             .select_related("elevatorad")
             .prefetch_related(
@@ -98,7 +98,7 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
         user = self.request.user
 
         base_qs = (
-            Media.objects.filter(elevatorad__isnull=False, is_package=False)
+            Media.objects.filter(elevatorad__isnull=False, is_package=False, is_visible=True)
             .select_related("elevatorad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
@@ -149,7 +149,7 @@ class ElevatorPKGListView(generics.ListAPIView):
             filter_kwargs["media_locations__location__town__iexact"] = town
 
         base_qs = (
-            Media.objects.filter(elevatorpkg__isnull=False, is_package=True, **filter_kwargs)
+            Media.objects.filter(elevatorpkg__isnull=False, is_package=True, is_visible=True, **filter_kwargs)
             .annotate(min_price=Min("options__option__price"))
             .select_related("elevatorpkg")
             .prefetch_related(
@@ -186,7 +186,7 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
         user = self.request.user
 
         base_qs = (
-            Media.objects.filter(elevatorpkg__isnull=False, is_package=True)
+            Media.objects.filter(elevatorpkg__isnull=False, is_package=True, is_visible=True)
             .select_related("elevatorpkg")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),

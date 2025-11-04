@@ -1,0 +1,92 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import generics
+from rest_framework.response import Response
+
+from apps.admins.serializers.media_crud_serializer import (
+    BusPackageCreateRequestSerializer,
+    BusPackageSerializer,
+    BusPackageUpdateRequestSerializer,
+)
+from apps.common.permissions import IsAdmin
+from apps.medias.models import Media
+
+
+@extend_schema(
+    tags=["[Admins] Bus Package"],
+    summary="버스 패키지 생성",
+    description="새로운 버스 패키지 상품을 생성합니다. 여러 개의 버스 광고를 하나의 패키지로 묶고 좌표와 옵션을 추가할 수 있습니다.",
+    request=BusPackageCreateRequestSerializer,
+    responses={201: BusPackageSerializer},
+)
+class BusPackageCreateView(generics.CreateAPIView):
+    permission_classes = [IsAdmin]
+    serializer_class = BusPackageSerializer
+
+
+@extend_schema(
+    tags=["[Admins] Bus Package"],
+    summary="버스 패키지 상세 조회",
+    description="특정 버스 패키지의 상세 정보를 조회합니다.",
+    parameters=[
+        OpenApiParameter(
+            name="media_id",
+            type=OpenApiTypes.INT,
+            location=OpenApiParameter.PATH,
+            required=True,
+            description="버스 패키지 ID",
+        )
+    ],
+    responses={200: BusPackageSerializer},
+)
+class BusPackageDetailView(generics.RetrieveAPIView):
+    permission_classes = [IsAdmin]
+    serializer_class = BusPackageSerializer
+    lookup_field = "media_id"
+
+    def get_queryset(self):
+        return Media.objects.filter(media_category="bus", is_package=True).prefetch_related(
+            "media_locations__location", "media_coordinates__coordinate", "options__option"
+        )
+
+
+@extend_schema(
+    tags=["[Admins] Bus Package"],
+    summary="버스 패키지 수정",
+    description="""특정 버스 패키지의 정보를 수정합니다. 패키지에 포함된 버스 광고, 위치, 옵션도 함께 수정됩니다.
+
+**옵션 관리 방법:**
+- `option_ids`: 기존에 생성된 옵션의 ID 목록을 전달합니다.
+- 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다.
+- 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요.
+- 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요.
+- 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.""",
+    parameters=[
+        OpenApiParameter(
+            name="media_id",
+            type=OpenApiTypes.INT,
+            location=OpenApiParameter.PATH,
+            required=True,
+            description="버스 패키지 ID",
+        )
+    ],
+    request=BusPackageUpdateRequestSerializer,
+    responses={200: BusPackageSerializer},
+)
+class BusPackageUpdateView(generics.GenericAPIView):
+    http_method_names = ["patch"]
+    permission_classes = [IsAdmin]
+    serializer_class = BusPackageSerializer
+    lookup_field = "media_id"
+
+    def get_queryset(self):
+        return Media.objects.filter(media_category="bus", is_package=True).prefetch_related(
+            "media_locations__location", "media_coordinates__coordinate", "options__option"
+        )
+
+    def patch(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from ..models import Term, UserTerm
+from apps.admins.models import Term, UserTerm
 
 
 class TermAdminSerializer(serializers.ModelSerializer):

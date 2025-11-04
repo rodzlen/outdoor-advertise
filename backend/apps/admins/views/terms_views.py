@@ -2,13 +2,13 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.response import Response
 
-from ...common.permissions import IsAdmin
-from ..models import Term
-from ..serializers.term_serializers import TermAdminSerializer
+from apps.admins.models import Term
+from apps.admins.serializers.terms_serializer import TermAdminSerializer
+from apps.common.permissions import IsAdmin
 
 
 @extend_schema(
-    tags=["[Admin] Terms"],
+    tags=["[Admins] Terms"],
     summary="약관 목록 조회",
     description=(
         "관리자가 모든 약관 목록을 최신순으로 조회합니다.\n\n" "- 관리자 권한 필요\n" "- 모든 약관 타입 조회 가능"
@@ -22,7 +22,7 @@ class AdminTermListView(generics.ListAPIView):
 
 
 @extend_schema(
-    tags=["[Admin] Terms"],
+    tags=["[Admins] Terms"],
     summary="약관 등록",
     description=(
         "관리자가 새로운 약관을 등록합니다.\n\n"
@@ -49,7 +49,7 @@ class AdminTermCreateView(generics.CreateAPIView):
 
 
 @extend_schema(
-    tags=["[Admin] Terms"],
+    tags=["[Admins] Terms"],
     summary="특정 약관 상세 조회",
     description=("관리자가 특정 약관의 상세 정보를 조회합니다.\n\n" "- 관리자 권한 필요\n" "- UUID로 약관 조회"),
     responses={200: TermAdminSerializer, 401: "인증 필요", 403: "권한 없음", 404: "약관을 찾을 수 없음"},
@@ -62,7 +62,7 @@ class AdminTermDetailView(generics.RetrieveAPIView):
 
 
 @extend_schema(
-    tags=["[Admin] Terms"],
+    tags=["[Admins] Terms"],
     summary="약관 수정",
     description=("관리자가 기존 약관을 수정합니다.\n\n" "- 관리자 권한 필요\n" "- 내용, 버전 등 수정 가능"),
     request=TermAdminSerializer,

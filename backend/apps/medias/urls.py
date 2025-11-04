@@ -1,7 +1,7 @@
 from django.urls import path
 
 from apps.medias.views.billboard_views import BillboardDetailView, BillboardListView
-from apps.medias.views.bookmark_views import BookmarkView
+from apps.medias.views.bookmark_views import BookmarkListView, BookmarkView
 from apps.medias.views.bus_views import (
     BusAdDetailView,
     BusAdListView,
@@ -33,4 +33,5 @@ urlpatterns = [
     path("bus/package/<int:media_id>/", BusPKGDetailView.as_view(), name="bus-package-detail"),
     # 북마크 등록/해제
     path("bookmark/<int:media_id>/", BookmarkView.as_view(), name="bookmark"),
+    path("bookmark/media-list/", BookmarkListView.as_view(), name="bookmark-list"),
 ]
