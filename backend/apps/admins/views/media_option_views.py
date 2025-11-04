@@ -1,5 +1,6 @@
 import logging
 
+from django.http import Http404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status
@@ -118,8 +119,6 @@ class MediaOptionDetailView(generics.RetrieveAPIView):
         try:
             return Option.objects.select_related("bus_stop").get(option_id=option_id, media_options__media_id=media_id)
         except Option.DoesNotExist:
-            from django.http import Http404
-
             raise Http404("해당 매체에 연결된 옵션을 찾을 수 없습니다.")
 
 
@@ -155,8 +154,6 @@ class MediaOptionUpdateView(generics.GenericAPIView):
         try:
             return Option.objects.select_related("bus_stop").get(option_id=option_id, media_options__media_id=media_id)
         except Option.DoesNotExist:
-            from django.http import Http404
-
             raise Http404("해당 매체에 연결된 옵션을 찾을 수 없습니다.")
 
     def patch(self, request, *args, **kwargs):
@@ -199,8 +196,6 @@ class MediaOptionDeleteView(generics.GenericAPIView):
         try:
             return Option.objects.get(option_id=option_id, media_options__media_id=media_id)
         except Option.DoesNotExist:
-            from django.http import Http404
-
             raise Http404("해당 매체에 연결된 옵션을 찾을 수 없습니다.")
 
     def delete(self, request, *args, **kwargs):

@@ -25,6 +25,7 @@ from apps.medias.serializers.common_serializer import (
     LocationSerializer,
     OptionDetailSerializer,
 )
+from apps.admins.serializers.medias_serializer import MediaListSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -141,6 +142,9 @@ class BillboardSerializer(MediaBaseSerializer):
     # 입력용 필드
     locations = LocationInputSerializer(many=True, write_only=True)
     options = OptionInputSerializer(many=True, write_only=True, required=False)
+    option_ids = serializers.ListField(
+        child=serializers.IntegerField(), write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록"
+    )
 
     # 출력용 필드
     media_locations = serializers.SerializerMethodField(read_only=True)
@@ -167,6 +171,7 @@ class BillboardSerializer(MediaBaseSerializer):
             "pixel_height",
             "locations",
             "options",
+            "option_ids",
             "media_locations",
             "media_options",
         ]
@@ -249,6 +254,9 @@ class ElevatorSerializer(MediaBaseSerializer):
     # 입력용 필드
     locations = LocationInputSerializer(many=True, write_only=True)
     options = OptionInputSerializer(many=True, write_only=True, required=False)
+    option_ids = serializers.ListField(
+        child=serializers.IntegerField(), write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록"
+    )
 
     # 출력용 필드
     media_locations = serializers.SerializerMethodField(read_only=True)
@@ -285,6 +293,7 @@ class ElevatorSerializer(MediaBaseSerializer):
             "resolution_height",
             "locations",
             "options",
+            "option_ids",
             "media_locations",
             "media_options",
         ]
@@ -370,6 +379,9 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
     )
     locations = LocationInputSerializer(many=True, write_only=True)
     options = OptionInputSerializer(many=True, write_only=True, required=False)
+    option_ids = serializers.ListField(
+        child=serializers.IntegerField(), write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록"
+    )
 
     # 출력용 필드
     package_items = serializers.SerializerMethodField(read_only=True)
@@ -391,6 +403,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             "options",
             "package_items",
             "media_locations",
+            "option_ids",
             "media_options",
             "spec",
             "region_description",
@@ -398,12 +411,11 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             "resolution_width",
             "resolution_height",
         ]
-
+    @extend_schema_field(MediaListSerializer(many=True))
     def get_package_items(self, obj):
         """패키지 아이템 정보 반환"""
         items = getattr(obj, "package_items", None)
         if items:
-            from apps.admins.serializers.meidas_serializer import MediaListSerializer
 
             return [MediaListSerializer(item.elevator_ad).data for item in items.all()]
         return []
@@ -734,10 +746,9 @@ class BusSingleSerializer(BusSingleCreateSerializer):
     class Meta(BusSingleCreateSerializer.Meta):
         fields = BusSingleCreateSerializer.Meta.fields + ["bus_stop_option_updates"]
 
+    @extend_schema_field(BusStationInfoSerializer(many=True))
     def get_bus_stop_items(self, obj):
         """버스 정류소 아이템 정보 반환"""
-        from apps.medias.serializers.bus_serializer import BusStationInfoSerializer
-
         items = getattr(obj, "ad_items", None)
         if items:
             return BusStationInfoSerializer(items.all(), many=True).data
@@ -941,11 +952,9 @@ class BusPackageSerializer(MediaBaseSerializer):
             "media_locations",
             "media_options",
         ]
-
+    @extend_schema_field(MediaListSerializer(many=True))
     def get_package_items(self, obj):
         """패키지 아이템 정보 반환"""
-        from apps.admins.serializers.meidas_serializer import MediaListSerializer
-
         locations = getattr(obj, "media_locations", None)
         if locations:
             bus_ads = []

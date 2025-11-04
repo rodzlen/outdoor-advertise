@@ -8,7 +8,7 @@ from rest_framework import generics, status
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 
-from apps.admins.serializers.meidas_serializer import (
+from apps.admins.serializers.medias_serializer import (
     MediaBulkDeleteSerializer,
     MediaListSerializer,
 )
