@@ -39,7 +39,7 @@ class MediaRegisterSerializer(serializers.Serializer):
         media_id = validated_data["media_id"]
         option_ids = validated_data["option_ids"]
         period_value = validated_data["period_value"]
-        period_type = "개월" if validated_data["period_type"] =="월"  else "주"
+        period_type = "개월" if validated_data["period_type"] == "월" else "주"
         price = validated_data["price"]
 
         # CampaignMedia 생성 또는 조회
