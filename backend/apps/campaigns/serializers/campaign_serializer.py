@@ -30,6 +30,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     transmission_second = serializers.SerializerMethodField()
     transmission_per_day = serializers.SerializerMethodField()
     price = serializers.IntegerField()
+    options = serializers.SerializerMethodField()
 
     class Meta:
         model = CampaignMedia
@@ -45,6 +46,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
             "transmission_per_day",
             "period_type",
             "period_value",
+            "options",
         ]
 
     def get_image(self, obj: CampaignMedia):
@@ -64,6 +66,12 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
         if options_list and options_list[0].option:
             return options_list[0].option.transmission_per_day
         return None
+
+    @extend_schema_field(OptionDetailSerializer(many=True))
+    def get_options(self, obj: CampaignMedia):
+        """캠페인 매체에 연결된 옵션 목록 반환"""
+        options_list = getattr(obj, "_prefetched_options_list", [])
+        return [OptionDetailSerializer(co.option).data for co in options_list if co.option]
 
 
 class PointSerializer(serializers.Serializer):
@@ -158,6 +166,45 @@ class CampaignMediaUpdateFormSerializer(serializers.Serializer):
     campaign_item_id = serializers.IntegerField()
     period_value = serializers.IntegerField(min_value=1, required=False)
     option_ids = serializers.ListField(child=serializers.IntegerField(), required=False)
+    
+    def validate(self, data):
+        campaign_item_id = data.get("campaign_item_id")
+        option_ids = data.get("option_ids")
+        
+        if option_ids:
+            # CampaignMedia 존재 확인
+            try:
+                campaign_media = CampaignMedia.objects.select_related("media").get(pk=campaign_item_id)
+            except CampaignMedia.DoesNotExist:
+                raise serializers.ValidationError(
+                    {"campaign_item_id": f"CampaignMedia ID {campaign_item_id} not found."}, 
+                    code="not_found"
+                )
+            
+            # 옵션 목록 유효성 검사
+            selected_options = Option.objects.filter(pk__in=option_ids)
+            if selected_options.count() != len(option_ids):
+                raise serializers.ValidationError(
+                    {"option_ids": "One or more option IDs provided are invalid."}, 
+                    code="invalid_options"
+                )
+            
+            # 해당 매체에 연결된 옵션인지 검증
+            media_id = campaign_media.media.media_id
+            media_option_ids = set(
+                Option.objects.filter(media_options__media_id=media_id).values_list("option_id", flat=True)
+            )
+            invalid_option_ids = set(option_ids) - media_option_ids
+            if invalid_option_ids:
+                raise serializers.ValidationError(
+                    {"option_ids": f"Options {list(invalid_option_ids)} are not linked to media {media_id}."}, 
+                    code="invalid_media_options"
+                )
+            
+            data["campaign_media"] = campaign_media
+            data["selected_options"] = selected_options
+        
+        return data
 
 
 class CampaignMediaUpdateSerializer(serializers.Serializer):
@@ -205,11 +252,13 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         campaign_id = self.context.get("campaign_id")
         user = self.context.get("user")
 
-        # 0. campaign_media 중복 검사
-        if CampaignMedia.objects.filter(campaign=campaign_id, media_id=data["media_id"]).exists():
-            raise serializers.ValidationError(
-                {"media_id": "This media is already added to this campaign."}, code="already_exists"
-            )
+        # 0. campaign_media 중복 검사 - 중복시 업데이트 모드로 변경
+        existing_campaign_media = CampaignMedia.objects.filter(campaign=campaign_id, media_id=data["media_id"]).first()
+        if existing_campaign_media:
+            data["update_mode"] = True
+            data["existing_campaign_media"] = existing_campaign_media
+        else:
+            data["update_mode"] = False
 
         # 1. Campaign 유효성 검사 (사용자 소유권 포함)
         try:
@@ -237,6 +286,17 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
                 {"options": "One or more option IDs provided are invalid."}, code="invalid_options"
             )
 
+        # 해당 매체에 연결된 옵션인지 검증
+        media_option_ids = set(
+            Option.objects.filter(media_options__media_id=media_id).values_list("option_id", flat=True)
+        )
+        invalid_option_ids = set(option_ids) - media_option_ids
+        if invalid_option_ids:
+            raise serializers.ValidationError(
+                {"options": f"Options {list(invalid_option_ids)} are not linked to media {media_id}."}, 
+                code="invalid_media_options"
+            )
+
         # 💡 가격 계산: SUM(option.price) * period_value
         total_option_price = sum(option.price for option in selected_options)
         period_value = data.get("period_value")
@@ -257,20 +317,43 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         media = validated_data.pop("media_instance")
         price = validated_data.pop("calculated_price")
         selected_options = validated_data.pop("selected_options")
+        update_mode = validated_data.pop("update_mode")
+        
+        if update_mode:
+            # 기존 매체가 있는 경우 - 옵션만 업데이트
+            existing_campaign_media = validated_data.pop("existing_campaign_media")
+            
+            # 기존 CampaignOption 삭제
+            CampaignOption.objects.filter(campaign_media=existing_campaign_media).delete()
+            
+            # 새로운 가격과 period_value 업데이트
+            existing_campaign_media.price = price
+            existing_campaign_media.period_value = validated_data["period_value"]
+            if "period_type" in validated_data:
+                existing_campaign_media.period_type = validated_data["period_type"]
+            existing_campaign_media.save()
+            
+            # 새로운 CampaignOption 생성
+            campaign_options_to_create = [
+                CampaignOption(campaign_media=existing_campaign_media, option=option) for option in selected_options
+            ]
+            CampaignOption.objects.bulk_create(campaign_options_to_create)
+            
+            return existing_campaign_media
+        else:
+            # 새 매체 생성
+            campaign_media = CampaignMedia.objects.create(
+                campaign=campaign,
+                media=media,
+                price=price,  # 계산된 가격 주입
+                period_value=validated_data["period_value"],
+                period_type=validated_data["period_type"],
+            )
 
-        # 2. CampaignMedia 인스턴스 생성
-        campaign_media = CampaignMedia.objects.create(
-            campaign=campaign,
-            media=media,
-            price=price,  # 계산된 가격 주입
-            period_value=validated_data["period_value"],
-            period_type=validated_data["period_type"],
-        )
+            # CampaignOption 인스턴스 Bulk 생성 (CampaignMedia에 종속)
+            campaign_options_to_create = [
+                CampaignOption(campaign_media=campaign_media, option=option) for option in selected_options
+            ]
+            CampaignOption.objects.bulk_create(campaign_options_to_create)
 
-        # 3. CampaignOption 인스턴스 Bulk 생성 (CampaignMedia에 종속)
-        campaign_options_to_create = [
-            CampaignOption(campaign_media=campaign_media, option=option) for option in selected_options
-        ]
-        CampaignOption.objects.bulk_create(campaign_options_to_create)
-
-        return campaign_media
+            return campaign_media

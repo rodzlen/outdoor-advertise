@@ -1,7 +1,7 @@
 import logging
 
 from django.db import transaction
-from django.db.models import Prefetch, Q, Sum
+from django.db.models import Prefetch, Sum
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound, PermissionDenied
@@ -16,10 +16,10 @@ from apps.campaigns.serializers.campaign_serializer import (
     CampaignDetailSerializer,
     CampaignListSerializer,
     CampaignMediaAddSerializer,
-    CampaignMediaOptionSerializer,
     CampaignMediaUpdateSerializer,
 )
 from apps.medias.models import BusStopItem, MediaCoordinate, Option
+from apps.medias.serializers.common_serializer import OptionDetailSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -225,39 +225,38 @@ class CampaignMediaDeleteAPIView(generics.DestroyAPIView):
 
 @extend_schema(
     tags=["[Campaigns] Media options"],
-    summary="캠페인 내 매체 옵션 조회",
-    description="특정 CampaignMedia(캠페인 아이템)의 옵션 목록 조회",
-    responses=CampaignMediaOptionSerializer(many=True),
+    summary="캠페인 매체의 사용 가능한 옵션 조회",
+    description="특정 CampaignMedia의 매체가 가지고 있는 모든 옵션 목록 조회 (캠페인에서 선택 가능한 옵션들)",
+    responses={"200": "OptionDetailSerializer(many=True)"},
 )
 class CampaignMediaOptionListAPIView(generics.ListAPIView):
     """
-    특정 CampaignMedia의 옵션 목록 조회 API
+    특정 CampaignMedia의 매체가 가진 모든 옵션 조회 API
+    캠페인에서 해당 매체의 옵션을 선택할 때 사용
     """
 
-    serializer_class = CampaignMediaOptionSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         campaign_id = self.kwargs.get("campaign_id")
         campaign_item_id = self.kwargs.get("campaign_item_id")
-        base_qs = Q(pk=campaign_item_id, campaign_id=campaign_id, campaign__user=self.request.user)
-        # CampaignMedia + options, media prefetch
-        qs = (
-            CampaignMedia.objects.filter(base_qs)
-            .prefetch_related(
-                Prefetch(
-                    "campaign_medias",
-                    queryset=CampaignOption.objects.select_related("option"),
-                    to_attr="_prefetched_options_list",
-                )
+        
+        # CampaignMedia 존재 및 권한 확인
+        try:
+            campaign_media = CampaignMedia.objects.select_related("media", "campaign").get(
+                pk=campaign_item_id, 
+                campaign_id=campaign_id, 
+                campaign__user=self.request.user
             )
-            .select_related("media")
-        )
-
-        if not qs.exists():
-            # 권한이 없거나 존재하지 않음
-            raise NotFound()
-        return qs
+        except CampaignMedia.DoesNotExist:
+            raise NotFound("Campaign media not found or access denied")
+        
+        # 해당 매체에 연결된 모든 옵션 조회
+        media_id = campaign_media.media.media_id
+        return Option.objects.filter(media_options__media_id=media_id).order_by("price")
+    
+    def get_serializer_class(self):
+        return OptionDetailSerializer
 
 
 @extend_schema(
