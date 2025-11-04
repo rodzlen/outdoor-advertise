@@ -26,7 +26,7 @@ class RequestSerializer(serializers.Serializer):
     budget = serializers.IntegerField()
     purpose = serializers.CharField()
     advertiser_type = serializers.ChoiceField(choices=TYPE)
-    
+
     def validate(self, data):
         """location_code 검증 및 location 정보 추가"""
         location_code = data.get("location_code")
