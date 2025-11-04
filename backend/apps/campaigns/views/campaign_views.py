@@ -240,21 +240,19 @@ class CampaignMediaOptionListAPIView(generics.ListAPIView):
     def get_queryset(self):
         campaign_id = self.kwargs.get("campaign_id")
         campaign_item_id = self.kwargs.get("campaign_item_id")
-        
+
         # CampaignMedia 존재 및 권한 확인
         try:
             campaign_media = CampaignMedia.objects.select_related("media", "campaign").get(
-                pk=campaign_item_id, 
-                campaign_id=campaign_id, 
-                campaign__user=self.request.user
+                pk=campaign_item_id, campaign_id=campaign_id, campaign__user=self.request.user
             )
         except CampaignMedia.DoesNotExist:
             raise NotFound("Campaign media not found or access denied")
-        
+
         # 해당 매체에 연결된 모든 옵션 조회
         media_id = campaign_media.media.media_id
         return Option.objects.filter(media_options__media_id=media_id).order_by("price")
-    
+
     def get_serializer_class(self):
         return OptionDetailSerializer
 
