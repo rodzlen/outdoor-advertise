@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
@@ -8,14 +9,16 @@ class MediaRegisterSerializer(serializers.Serializer):
     media_id = serializers.IntegerField()
     option_ids = serializers.ListField(child=serializers.IntegerField())
     campaign_id = serializers.IntegerField()
+    period_value = serializers.IntegerField()
+    period_type = serializers.CharField()
+    price = serializers.IntegerField()
 
     def validate_campaign_id(self, value):
         user = self.context["request"].user
-        try:
-            campaign = Campaign.objects.filter(user=user).get(id=value)
-            return campaign.id
-        except Campaign.DoesNotExist:
-            raise serializers.ValidationError("Campaign does not exist")
+
+        if Campaign.objects.filter(user=user, campaign_id=value).exists():
+            return value
+        raise serializers.ValidationError("Campaign does not exist")
 
     def validate(self, data):
         try:
@@ -35,6 +38,9 @@ class MediaRegisterSerializer(serializers.Serializer):
         campaign_id = validated_data["campaign_id"]
         media_id = validated_data["media_id"]
         option_ids = validated_data["option_ids"]
+        period_value = validated_data["period_value"]
+        period_type = "개월" if validated_data["period_type"] =="월"  else "주"
+        price = validated_data["price"]
 
         # CampaignMedia 생성 또는 조회
         campaign_media, created = CampaignMedia.objects.get_or_create(campaign_id=campaign_id, media_id=media_id)
@@ -42,6 +48,11 @@ class MediaRegisterSerializer(serializers.Serializer):
         # 기존 옵션 매핑 삭제 (이미 존재하는 경우)
         if not created:
             CampaignOption.objects.filter(campaign_media=campaign_media).delete()
+        # 새로운 기간, 가격 저장
+        campaign_media.period_value = period_value
+        campaign_media.period_type = period_type
+        campaign_media.price = price
+        campaign_media.save()
 
         # 새로운 옵션 매핑 생성
         campaign_options = []
@@ -50,5 +61,4 @@ class MediaRegisterSerializer(serializers.Serializer):
 
         # 벌크 생성으로 성능 최적화
         CampaignOption.objects.bulk_create(campaign_options)
-
         return campaign_media
