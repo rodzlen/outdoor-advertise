@@ -4964,29 +4964,6 @@ components:
       - city
       - district
       - town
-    LocationRequest:
-      type: object
-      properties:
-        city:
-          type: string
-          nullable: true
-          description: 시/도
-          maxLength: 10
-        district:
-          type: string
-          nullable: true
-          description: 시/군/구
-          maxLength: 10
-        town:
-          type: string
-          nullable: true
-          description: 읍/면/동
-          maxLength: 10
-        n:
-          type: string
-          nullable: true
-          description: 리
-          maxLength: 10
     MediaBulkDeleteRequest:
       type: object
       description: 매체 벌크 삭제용 Serializer
@@ -6029,8 +6006,10 @@ components:
       type: object
       description: AI 로직에 넘겨줄 Serializer
       properties:
-        location:
-          $ref: '#/components/schemas/LocationRequest'
+        location_code:
+          type: string
+          minLength: 1
+          description: 지역 코드
         month:
           type: integer
         budget:
@@ -6043,7 +6022,7 @@ components:
       required:
       - advertiser_type
       - budget
-      - location
+      - location_code
       - month
       - purpose
     SocialLoginResponse:
