@@ -86,6 +86,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             "end_at",
             "period_value",
             "period_type",
+            "is_visible",
         ]
 
     def create_options(self, media_instance, options_data):
@@ -209,6 +210,7 @@ class BillboardSerializer(MediaBaseSerializer):
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
+            "is_visible": validated_data.pop("is_visible", True),
             "is_package": False,
             "media_category": "billboard",
         }
@@ -331,6 +333,7 @@ class ElevatorSerializer(MediaBaseSerializer):
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
+            "is_visible": validated_data.pop("is_visible", True),
             "is_package": False,
             "media_category": "elevator",
         }
@@ -476,6 +479,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
+            "is_visible": validated_data.pop("is_visible", True),
             "is_package": True,
             "media_category": "elevator_pkg",
         }
@@ -609,6 +613,7 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
+            "is_visible": validated_data.pop("is_visible", True),
             "is_package": False,
             "media_category": "bus",
         }
@@ -791,6 +796,7 @@ class BusSingleSerializer(BusSingleCreateSerializer):
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
+            "is_visible": validated_data.pop("is_visible", True),
             "is_package": False,
             "media_category": "bus",
         }
@@ -1002,6 +1008,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
+            "is_visible": validated_data.pop("is_visible", True),
             "is_package": True,
             "media_category": "bus",
         }
