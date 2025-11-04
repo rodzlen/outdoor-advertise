@@ -106,10 +106,12 @@ class BookmarkListView(generics.ListAPIView):
 
     def list(self, request, *args, **kwargs):
         queryset = self.get_queryset()
+        page = self.paginate_queryset(queryset)
+        media_iterable = page if page is not None else queryset
 
         # 직접 데이터 구성
         data = []
-        for media in queryset:
+        for media in media_iterable:
             # 위치 정보 추출 (첫 번째 위치만)
             location_data = None
             if media.media_category == "bus" and not media.is_package:
@@ -148,4 +150,6 @@ class BookmarkListView(generics.ListAPIView):
                 }
             )
 
+        if page is not None:
+            return self.get_paginated_response(data)
         return Response(data)
