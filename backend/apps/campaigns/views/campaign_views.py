@@ -227,7 +227,7 @@ class CampaignMediaDeleteAPIView(generics.DestroyAPIView):
     tags=["[Campaigns] Media options"],
     summary="캠페인 매체의 사용 가능한 옵션 조회",
     description="특정 CampaignMedia의 매체가 가지고 있는 모든 옵션 목록 조회 (캠페인에서 선택 가능한 옵션들)",
-    responses={"200": "OptionDetailSerializer(many=True)"},
+    responses={"200": OptionDetailSerializer(many=True)},
 )
 class CampaignMediaOptionListAPIView(generics.ListAPIView):
     """

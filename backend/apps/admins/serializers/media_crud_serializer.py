@@ -938,7 +938,6 @@ class BusPackageSerializer(MediaBaseSerializer):
     )
 
     # 출력용 필드
-    package_items = serializers.SerializerMethodField(read_only=True)
     media_locations = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
 
@@ -949,21 +948,9 @@ class BusPackageSerializer(MediaBaseSerializer):
             "locations",
             "options",
             "option_ids",
-            "package_items",
             "media_locations",
             "media_options",
         ]
-
-    @extend_schema_field(MediaListSerializer(many=True))
-    def get_package_items(self, obj):
-        """패키지 아이템 정보 반환"""
-        locations = getattr(obj, "media_locations", None)
-        if locations:
-            bus_ads = []
-            for location_item in locations.all():
-                bus_ads.extend(BusAd.objects.filter(media_locations__location=location_item.location, is_package=False))
-            return [MediaListSerializer(bus_ad).data for bus_ad in bus_ads]
-        return []
 
     @extend_schema_field(LocationSerializer(many=True))
     def get_media_locations(self, obj):

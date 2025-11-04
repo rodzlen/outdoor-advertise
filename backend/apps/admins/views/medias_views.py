@@ -129,7 +129,9 @@ class MediaBulkDeleteView(generics.GenericAPIView):
 
         # 트랜잭션으로 삭제 처리
         with transaction.atomic():
+            # 삭제할 매체의 실제 개수를 미리 계산
+            media_count = Media.objects.filter(media_id__in=media_ids).count()
             deleted_count, _ = Media.objects.filter(media_id__in=media_ids).delete()
-            logger.info(f"매체 벌크 삭제 완료 - 삭제된 매체: {deleted_count}개, 요청 ID: {media_ids}")
+            logger.info(f"매체 벌크 삭제 완료 - 삭제된 매체: {media_count}개, 요청 ID: {media_ids}")
 
-        return Response({"message": f"{deleted_count}개의 매체가 삭제되었습니다."}, status=status.HTTP_204_NO_CONTENT)
+        return Response({"message": f"{media_count}개의 매체가 삭제되었습니다."}, status=status.HTTP_204_NO_CONTENT)
