@@ -4,6 +4,7 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.admins.serializers.medias_serializer import MediaListSerializer
 from apps.medias.models import (
     BillboardAD,
     BusAd,
@@ -25,7 +26,6 @@ from apps.medias.serializers.common_serializer import (
     LocationSerializer,
     OptionDetailSerializer,
 )
-from apps.admins.serializers.medias_serializer import MediaListSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -411,6 +411,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             "resolution_width",
             "resolution_height",
         ]
+
     @extend_schema_field(MediaListSerializer(many=True))
     def get_package_items(self, obj):
         """패키지 아이템 정보 반환"""
@@ -952,6 +953,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "media_locations",
             "media_options",
         ]
+
     @extend_schema_field(MediaListSerializer(many=True))
     def get_package_items(self, obj):
         """패키지 아이템 정보 반환"""
