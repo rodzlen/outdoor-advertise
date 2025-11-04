@@ -1247,8 +1247,8 @@ paths:
   /api/v1/campaigns/{campaign_id}/{campaign_item_id}/media-options/:
     get:
       operationId: v1_campaigns_media_options_list
-      description: 특정 CampaignMedia(캠페인 아이템)의 옵션 목록 조회
-      summary: 캠페인 내 매체 옵션 조회
+      description: 특정 CampaignMedia의 매체가 가지고 있는 모든 옵션 목록 조회 (캠페인에서 선택 가능한 옵션들)
+      summary: 캠페인 매체의 사용 가능한 옵션 조회
       parameters:
       - in: path
         name: campaign_id
@@ -1279,7 +1279,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedCampaignMediaOptionList'
+                type: object
+                required:
+                - count
+                - results
+                properties:
+                  count:
+                    type: integer
+                    example: 123
+                  next:
+                    type: string
+                    nullable: true
+                    format: uri
+                    example: http://api.example.org/accounts/?page=4
+                  previous:
+                    type: string
+                    nullable: true
+                    format: uri
+                    example: http://api.example.org/accounts/?page=2
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: {}
+                      description: Unspecified response body
           description: ''
   /api/v1/campaigns/{campaign_id}/delete/:
     delete:
@@ -4077,28 +4100,6 @@ components:
           maximum: 2147483647
           minimum: -2147483648
           description: 희망 기간
-      required:
-      - campaign_item_id
-      - image
-      - is_package
-      - media_category
-      - media_id
-      - media_name
-      - period_type
-      - period_value
-      - price
-      - transmission_per_day
-      - transmission_second
-    CampaignMediaOption:
-      type: object
-      description: campaign_media의 option 조회 Serializer
-      properties:
-        campaign_item_id:
-          type: integer
-          readOnly: true
-        media_id:
-          type: integer
-          readOnly: true
         options:
           type: array
           items:
@@ -4106,8 +4107,17 @@ components:
           readOnly: true
       required:
       - campaign_item_id
+      - image
+      - is_package
+      - media_category
       - media_id
+      - media_name
       - options
+      - period_type
+      - period_value
+      - price
+      - transmission_per_day
+      - transmission_second
     CampaignMediaUpdateFormRequest:
       type: object
       description: campaign media 수정 Serializer
@@ -5330,29 +5340,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CampaignList'
-    PaginatedCampaignMediaOptionList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/CampaignMediaOption'
     PaginatedElevatorListList:
       type: object
       required:
