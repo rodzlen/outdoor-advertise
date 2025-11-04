@@ -1553,6 +1553,48 @@ paths:
               schema:
                 $ref: '#/components/schemas/BookmarkResponse'
           description: ''
+  /api/v1/medias/bookmark/media-list/:
+    get:
+      operationId: v1_medias_bookmark_media_list_list
+      description: 사용자가 북마크한 매체들을 카테고리별로 조회합니다. 이름 검색 필터링도 지원합니다.
+      summary: 북마크된 매체 리스트 조회
+      parameters:
+      - in: query
+        name: media_category
+        schema:
+          type: string
+          enum:
+          - billboard
+          - bus
+          - elevator
+        description: 매체 카테고리 (billboard, elevator는 단일/패키지 모두 포함, bus는 단일/패키지 모두 포함)
+        required: true
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: 매체 이름 검색 (부분 일치)
+      - name: page
+        required: false
+        in: query
+        description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      tags:
+      - '[Media] Bookmark'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookmarkMediaListList'
+          description: ''
   /api/v1/medias/bus/package/:
     get:
       operationId: v1_medias_bus_package_list
@@ -2897,6 +2939,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         type:
           type: string
           maxLength: 20
@@ -2999,6 +3044,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         type:
           type: string
           minLength: 1
@@ -3053,6 +3101,32 @@ components:
     BlankEnum:
       enum:
       - ''
+    BookmarkMediaList:
+      type: object
+      description: 북마크된 매체 리스트용 Serializer
+      properties:
+        media_id:
+          type: integer
+        name:
+          type: string
+        location:
+          $ref: '#/components/schemas/Location'
+        min_price:
+          type: integer
+        period_value:
+          type: integer
+        period_type:
+          type: string
+        media_category:
+          type: string
+      required:
+      - location
+      - media_category
+      - media_id
+      - min_price
+      - name
+      - period_type
+      - period_value
     BookmarkResponse:
       type: object
       properties:
@@ -3323,6 +3397,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         media_locations:
           type: array
           items:
@@ -3541,6 +3618,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         type:
           $ref: '#/components/schemas/TypeBf9Enum'
         address_description:
@@ -3634,6 +3714,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         type:
           $ref: '#/components/schemas/TypeBf9Enum'
         address_description:
@@ -3723,6 +3806,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         type:
           $ref: '#/components/schemas/TypeBf9Enum'
         address_description:
@@ -4175,6 +4261,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         complex_name:
           type: string
           maxLength: 30
@@ -4598,6 +4687,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         package_items:
           type: array
           items:
@@ -4698,6 +4790,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         elevator_ids:
           type: array
           items:
@@ -4805,6 +4900,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         complex_name:
           type: string
           minLength: 1
@@ -5196,6 +5294,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BillBoardList'
+    PaginatedBookmarkMediaListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookmarkMediaList'
     PaginatedBusADListList:
       type: object
       required:
@@ -5522,6 +5643,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         type:
           type: string
           minLength: 1
@@ -5668,6 +5792,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         type:
           $ref: '#/components/schemas/TypeBf9Enum'
         address_description:
@@ -5754,6 +5881,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         elevator_ids:
           type: array
           items:
@@ -5846,6 +5976,9 @@ components:
 
             * `월` - 월
             * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
         complex_name:
           type: string
           minLength: 1
