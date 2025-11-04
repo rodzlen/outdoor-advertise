@@ -31,18 +31,14 @@ class CampaignHistory(TimeStampedModel):
     """
     캠페인 수정 내역 테이블
     """
-    PREDICATE_CHOICES = [
-        ("변경", "변경"),
-        ("추가", "추가"),
-        ("삭제", "삭제")
-    ]
+
+    PREDICATE_CHOICES = [("변경", "변경"), ("추가", "추가"), ("삭제", "삭제")]
 
     campaign_history_id = models.AutoField(primary_key=True)
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="history")
     object = models.CharField(max_length=30, help_text="목적어")
-    adverb = models.CharField(max_length=50, null=True,blank=True, help_text="부사어")
-    predicate = models.CharField(max_length=20, choices=PREDICATE_CHOICES,help_text="서술어")
-
+    adverb = models.CharField(max_length=50, null=True, blank=True, help_text="부사어")
+    predicate = models.CharField(max_length=20, choices=PREDICATE_CHOICES, help_text="서술어")
 
     class Meta:
         db_table = "campaign_history"
