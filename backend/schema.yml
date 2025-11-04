@@ -3110,7 +3110,9 @@ components:
         name:
           type: string
         location:
-          $ref: '#/components/schemas/Location'
+          allOf:
+          - $ref: '#/components/schemas/Location'
+          nullable: true
         min_price:
           type: integer
         period_value:
@@ -3120,7 +3122,6 @@ components:
         media_category:
           type: string
       required:
-      - location
       - media_category
       - media_id
       - min_price
