@@ -8,14 +8,14 @@ import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 // import { campaignService } from '@/lib/api/services/campaign-service'
 import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
-import { MOCK_MEDIA_LIST } from '@/fixtures'
 
 interface FloatingActionBarProps {
   report: AICampaignReport
   isRegularCampaign?: boolean // 일반 캠페인 여부
+  mediaData: Media[] // 실제 미디어 데이터 (필수)
 }
 
-export function FloatingActionBar({ report, isRegularCampaign = false }: FloatingActionBarProps) {
+export function FloatingActionBar({ report, isRegularCampaign = false, mediaData }: FloatingActionBarProps) {
   const { mediaQuantities, isEditMode, deletedMediaIds } = useAICampaignReportStore()
   const [totalAmount, setTotalAmount] = useState(0)
   const [mediaList, setMediaList] = useState<Media[]>([])
@@ -26,7 +26,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
 
   useEffect(() => {
     fetchMediaData()
-  }, [])
+  }, [mediaData])
 
   useEffect(() => {
     calculateTotal()
@@ -34,8 +34,8 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
   }, [mediaQuantities, mediaList, deletedMediaIds])
 
   const fetchMediaData = async () => {
-    // TODO: Mock API 제거로 인해 fixture 사용
-    setMediaList(MOCK_MEDIA_LIST)
+    // 전달받은 실제 미디어 데이터 사용
+    setMediaList(mediaData)
   }
 
   const calculateTotal = () => {
@@ -46,6 +46,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
 
       const media = mediaList.find((m) => m.id === rec.mediaId)
       if (media) {
+        // 현재 수량 사용 (편집 중에도 실시간 반영)
         const quantity = mediaQuantities[rec.mediaId] || rec.quantity
         total += media.price * quantity
       }
@@ -56,25 +57,36 @@ export function FloatingActionBar({ report, isRegularCampaign = false }: Floatin
   const formatTotalAmount = (amount: number) => {
     if (amount >= 100000000) {
       const eok = Math.floor(amount / 100000000)
-      const cheon = Math.floor((amount % 100000000) / 10000000)
-      if (cheon > 0) {
-        return `${eok}억 ${cheon}천만원`
-      }
-      return `${eok}억원`
+      const remainder = amount % 100000000
+      const cheon = Math.floor(remainder / 10000000)
+      const baek = Math.floor((remainder % 10000000) / 1000000)
+      const man = Math.floor((remainder % 1000000) / 10000)
+      
+      const parts = [`${eok}억`]
+      if (cheon > 0) parts.push(`${cheon}천`)
+      if (baek > 0) parts.push(`${baek}백`)
+      if (man > 0) parts.push(`${man}`)
+      
+      return `${parts.join(' ')}만원`
     } else if (amount >= 10000000) {
       const cheon = Math.floor(amount / 10000000)
-      const baek = Math.floor((amount % 10000000) / 1000000)
-      if (baek > 0) {
-        return `${cheon}천 ${baek}백만원`
-      }
-      return `${cheon}천만원`
+      const remainder = amount % 10000000
+      const baek = Math.floor(remainder / 1000000)
+      const man = Math.floor((remainder % 1000000) / 10000)
+      
+      const parts = [`${cheon}천`]
+      if (baek > 0) parts.push(`${baek}백`)
+      if (man > 0) parts.push(`${man}`)
+      
+      return `${parts.join(' ')}만원`
     } else if (amount >= 1000000) {
       const baek = Math.floor(amount / 1000000)
       const man = Math.floor((amount % 1000000) / 10000)
-      if (man > 0) {
-        return `${baek}백 ${man}만원`
-      }
-      return `${baek}백만원`
+      
+      const parts = [`${baek}백`]
+      if (man > 0) parts.push(`${man}`)
+      
+      return `${parts.join(' ')}만원`
     } else if (amount >= 10000) {
       return `${Math.floor(amount / 10000)}만원`
     } else {

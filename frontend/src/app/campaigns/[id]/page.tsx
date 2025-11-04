@@ -1,6 +1,12 @@
+'use client'
+
+import { use } from 'react'
+import { useV1CampaignsRetrieveQuery } from '@/generated/swagger/CampaignsDetail/CampaignsDetail.query'
 import { CampaignDetailContent } from './_components/campaign-detail-content'
-import { MOCK_CAMPAIGNS, MOCK_MEDIA_LIST } from '@/fixtures'
-import { getCampaignWithMedia } from '@/lib/utils/mock-helpers'
+import { LoadingState } from '@/components/ui/loading-state'
+import { ErrorState } from '@/components/ui/error-state'
+import type { MediaCategory } from '@/types/entities'
+import type { CampaignDetailType } from '@/generated/swagger/@types/data-contracts'
 
 interface PageProps {
   params: Promise<{
@@ -8,41 +14,137 @@ interface PageProps {
   }>
 }
 
-export default async function CampaignDetailPage({ params }: PageProps) {
-  const { id } = await params
+// 백엔드 status를 프론트엔드 status로 변환
+const mapStatus = (backendStatus?: string): 'planning' | 'inquiring' | 'active' | 'completed' => {
+  switch (backendStatus) {
+    case '계획중':
+      return 'planning'
+    case '문의중':
+      return 'inquiring'
+    case '진행중':
+      return 'active'
+    case '종료':
+      return 'completed'
+    default:
+      return 'planning'
+  }
+}
 
-  // Use mock data
-  const campaignWithMedia = getCampaignWithMedia(MOCK_CAMPAIGNS, MOCK_MEDIA_LIST, id)
+// 백엔드 media_category를 프론트엔드 MediaCategory로 변환
+const mapMediaCategory = (category: string): MediaCategory => {
+  switch (category) {
+    case 'billboard':
+      return 'billboard'
+    case 'bus':
+      return 'busStop'
+    case 'elevator':
+    case 'elevator_pkg':
+      return 'apartment'
+    default:
+      return 'billboard'
+  }
+}
 
-  if (!campaignWithMedia) {
+// 백엔드 응답을 컴포넌트 데이터 구조로 변환
+const transformCampaignData = (data: CampaignDetailType) => {
+  // points 파싱 (JSON string → array)
+  let pointsArray: Array<{ media_id: number; lat: string; lon: string }> = []
+  try {
+    if (typeof data.points === 'string') {
+      pointsArray = JSON.parse(data.points)
+    } else if (Array.isArray(data.points)) {
+      pointsArray = data.points as any
+    }
+  } catch (error) {
+    console.error('Failed to parse points:', error)
+  }
+
+  // media_id별 좌표 매핑 (첫 번째 좌표만 사용)
+  const mediaCoordinates = new Map<number, { lat: number; lon: number }>()
+  pointsArray.forEach((point) => {
+    if (!mediaCoordinates.has(point.media_id)) {
+      mediaCoordinates.set(point.media_id, {
+        lat: parseFloat(point.lat),
+        lon: parseFloat(point.lon),
+      })
+    }
+  })
+
+  return {
+    id: String(data.campaign_id),
+    name: data.title,
+    status: mapStatus(data.status),
+    budget: data.medias.reduce((sum, media) => sum + media.price, 0),
+    medias: data.medias.map((media) => {
+      const coords = mediaCoordinates.get(media.media_id)
+      return {
+        id: String(media.media_id),
+        campaignItemId: media.campaign_item_id,
+        name: media.media_name,
+        type: mapMediaCategory(media.media_category),
+        imageUrl: media.image || undefined,
+        exposureInfo: media.transmission_per_day
+          ? `1일 ${media.transmission_per_day}회 노출`
+          : '노출 정보 없음',
+        monthlyPrice: `${media.price.toLocaleString()}원`,
+        quantity: media.period_value || 1,
+        lat: coords?.lat,
+        lng: coords?.lon,
+      }
+    }),
+  }
+}
+
+export default function CampaignDetailPage({ params }: PageProps) {
+  const { id } = use(params)
+  const campaignId = parseInt(id)
+
+  // React Query로 캠페인 상세 데이터 fetch
+  const { data, isLoading, error, refetch } = useV1CampaignsRetrieveQuery({
+    variables: {
+      campaignId,
+    },
+    options: {
+      enabled: !isNaN(campaignId),
+    },
+  })
+
+  // 로딩 상태
+  if (isLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <LoadingState message="캠페인 정보를 불러오는 중입니다..." fullScreen variant="primary" />
+    )
+  }
+
+  // 에러 상태
+  if (error) {
+    return (
+      <div className="min-h-screen bg-white">
+        <ErrorState
+          title="캠페인을 불러올 수 없습니다"
+          message={error.message || '다시 시도해주세요.'}
+          onRetry={() => refetch()}
+          className="min-h-screen"
+        />
+      </div>
+    )
+  }
+
+  // 데이터 없음
+  if (!data) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <p className="text-gray-600">캠페인을 찾을 수 없습니다.</p>
       </div>
     )
   }
 
-  // medias 배열 변환: Media 타입 → CampaignWithMedias의 medias 타입으로
-  const filteredCampaign = {
-    ...campaignWithMedia,
-    medias: campaignWithMedia.medias
-      ?.filter((media): media is NonNullable<typeof media> => media !== null)
-      .map((media) => ({
-        id: media.id,
-        name: media.name,
-        type: media.category, // category → type
-        imageUrl: media.imageUrl,
-        exposureInfo: media.exposureInfo || '',
-        monthlyPrice: `${media.price.toLocaleString()}원`, // number → string
-        quantity: 1, // 기본값
-        lat: media.location.lat,
-        lng: media.location.lng,
-      })) ?? []
-  }
+  // 데이터 변환
+  const transformedCampaign = transformCampaignData(data)
 
   return (
     <div className="min-h-screen bg-white">
-      <CampaignDetailContent campaign={filteredCampaign} />
+      <CampaignDetailContent campaign={transformedCampaign} />
     </div>
   )
 }

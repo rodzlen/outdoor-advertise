@@ -1,13 +1,28 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
+import { useV1CampaignsUpdatePartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
+import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
+import type { CampaignMediaUpdateFormRequestType } from '@/generated/swagger/@types/data-contracts'
 
-export function MediaEditControls() {
+interface MediaEditControlsProps {
+  campaignMedias?: Array<{
+    id: string
+    campaignItemId: number
+  }>
+}
+
+export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProps) {
   const router = useRouter()
+  const params = useParams()
+  const queryClient = useQueryClient()
+  const campaignId = params?.id ? parseInt(params.id as string) : null
+  
   const {
     isEditMode,
     setEditMode,
@@ -16,9 +31,17 @@ export function MediaEditControls() {
     campaignName: globalCampaignName,
     setCampaignName: setGlobalCampaignName,
     report,
+    changedOptions,
+    mediaQuantities,
+    deletedMediaIds,
   } = useAICampaignReportStore()
   const [tempCampaignName, setTempCampaignName] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isProcessing, setIsProcessing] = useState(false)
+
+  // API Mutations
+  const updateMutation = useV1CampaignsUpdatePartialUpdateMutation({})
+  const deleteMutation = useV1CampaignsDeleteDestroy2Mutation({})
 
   // Modal hooks
   const cancelModal = useModal()
@@ -29,12 +52,86 @@ export function MediaEditControls() {
   const deleteCompleteModal = useModal()
   const renameCompleteModal = useModal()
   const errorModal = useModal()
+  const successModal = useModal()
 
-  const handleEditToggle = () => {
+  // Helper function to get campaign_item_id from media_id
+  const getCampaignItemId = (mediaId: string): number | null => {
+    const media = campaignMedias.find(m => m.id === mediaId)
+    return media?.campaignItemId || null
+  }
+
+  const handleEditToggle = async () => {
     if (isEditMode) {
-      // 수정 모드 종료 시 변경사항 저장
-      saveChanges()
-      setEditMode(false)
+      if (!campaignId) {
+        errorModal.open()
+        return
+      }
+
+      setIsProcessing(true)
+      try {
+        // 1. 삭제된 미디어 처리
+        const deletePromises = Array.from(deletedMediaIds).map((mediaId) => {
+          const campaignItemId = getCampaignItemId(mediaId)
+          if (!campaignItemId) return Promise.resolve()
+          
+          return deleteMutation.mutateAsync({
+            campaignId,
+            campaignItemId,
+          })
+        })
+
+        // 2. 변경사항을 API 형식으로 변환
+        const updateItems: CampaignMediaUpdateFormRequestType[] = []
+        
+        // 옵션 변경된 미디어들
+        Object.entries(changedOptions).forEach(([mediaId, optionIds]) => {
+          const campaignItemId = getCampaignItemId(mediaId)
+          if (!campaignItemId) return
+          
+          updateItems.push({
+            campaign_item_id: campaignItemId,
+            option_ids: optionIds,
+            period_value: mediaQuantities[mediaId] || 1,
+          })
+        })
+        
+        // 수량만 변경된 미디어들 (옵션 변경 없는 경우)
+        Object.entries(mediaQuantities).forEach(([mediaId, quantity]) => {
+          if (!changedOptions[mediaId] && !deletedMediaIds.has(mediaId)) {
+            const campaignItemId = getCampaignItemId(mediaId)
+            if (!campaignItemId) return
+            
+            updateItems.push({
+              campaign_item_id: campaignItemId,
+              period_value: quantity,
+            })
+          }
+        })
+
+        // 병렬로 API 호출
+        await Promise.all([
+          ...deletePromises,
+          updateItems.length > 0
+            ? updateMutation.mutateAsync({
+                campaignId,
+                data: { campaign_items: updateItems },
+              })
+            : Promise.resolve(),
+        ])
+
+        // 성공 처리
+        saveChanges()
+        setEditMode(false)
+        successModal.open()
+        
+        // 쿼리 무효화하여 데이터 새로고침
+        queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+      } catch (error) {
+        console.error('Failed to save changes:', error)
+        errorModal.open()
+      } finally {
+        setIsProcessing(false)
+      }
     } else {
       // 수정 모드 진입
       setEditMode(true)
@@ -139,14 +236,24 @@ export function MediaEditControls() {
       <div className="flex items-center gap-2">
         <button
           onClick={handleEditToggle}
+          disabled={isProcessing}
           aria-pressed={isEditMode}
           aria-label={isEditMode ? '수정 완료하기' : '수정 모드 시작하기'}
           className={`flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
             isEditMode ? 'bg-neutral-800 text-white' : 'bg-neutral-50 text-neutral-800'
-          }`}
+          } disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          {isEditMode ? '수정 완료' : '수정하기'}
+          {isProcessing ? '저장 중...' : isEditMode ? '수정 완료' : '수정하기'}
         </button>
+        {isEditMode && (
+          <button
+            onClick={handleCancel}
+            disabled={isProcessing}
+            className="flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 bg-neutral-100 text-neutral-600 hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            취소
+          </button>
+        )}
         {!isEditMode && (
           <button
             onClick={moreMenuModal.open}
@@ -443,6 +550,14 @@ export function MediaEditControls() {
         onClose={renameCompleteModal.close}
         title="변경이 완료되었습니다"
         onConfirm={renameCompleteModal.close}
+      />
+
+      {/* Save Success Modal */}
+      <AlertModal
+        open={successModal.isOpen}
+        onClose={successModal.close}
+        title="변경사항이 저장되었습니다"
+        onConfirm={successModal.close}
       />
     </>
   )

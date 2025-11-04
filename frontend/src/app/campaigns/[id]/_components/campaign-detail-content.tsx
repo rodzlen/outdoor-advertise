@@ -4,11 +4,12 @@ import { useState, useEffect, useMemo } from 'react'
 import { CampaignLayout } from '@/app/campaign/_source/components/campaign-layout/CampaignLayout'
 import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/MediaFilters'
 import { FloatingActionBar } from '@/app/campaign/ai-report/_source/components/FloatingActionBar'
-import { MapViewSection } from '@/app/campaign/ai-report/_source/components/MapViewSection'
+import { CampaignMap } from '@/app/campaign/ai-report/_source/components/CampaignMap'
 import { MediaCard } from '@/components/MediaCard'
 import { MediaEditControls } from '@/app/campaign/ai-report/_source/components/MediaEditControls'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
+import { ChangeOptionModal } from '@/components/ui/modal-v2/variants/campaign/change-option-modal'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import type { CampaignFeatures, MediaCategory } from '@/types/campaign'
 import type { Media, AICampaignReport } from '@/types/entities'
@@ -22,6 +23,7 @@ interface CampaignWithMedias {
   budget?: number
   medias: Array<{
     id: string
+    campaignItemId: number
     name: string
     type: MediaCategory
     imageUrl?: string
@@ -52,10 +54,17 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     isEditMode,
     deleteMedia,
     canDeleteMedia,
+    setMediaOptions,
   } = useAICampaignReportStore()
 
   const [mediaList, setMediaList] = useState<Media[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [optionModalState, setOptionModalState] = useState<{
+    open: boolean
+    mediaId: string
+    mediaName: string
+    campaignItemId: number
+  } | null>(null)
 
   // 사용 가능한 카테고리 계산 (삭제되지 않은 매체들 기준)
   const availableCategories = useMemo(() => {
@@ -133,6 +142,43 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     setIsLoading(false)
   }, [campaign, setReport])
 
+  // CampaignMap에 전달할 데이터 변환 (Hook이므로 조건문 전에 위치)
+  const campaignMapData = useMemo(() => {
+    const transformedMedia = mediaList
+      .filter((media) => {
+        // 삭제된 매체 제외
+        if (deletedMediaIds.has(media.id)) return false
+        // 카테고리 필터링 (카드 리스트와 동일)
+        if (selectedCategory === 'all') return true
+        return media.category === selectedCategory
+      })
+      .map((media) => ({
+        id: media.id,
+        name: media.name,
+        location: {
+          latitude: media.location.lat,
+          longitude: media.location.lng,
+          address: media.location.address || '',
+        },
+        category: media.category,
+        impressions: {
+          daily: parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0,
+          monthly: (parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0) * 30,
+        },
+        pricing: {
+          monthly: media.price,
+        },
+        images: media.imageUrl ? [media.imageUrl] : undefined,
+      }))
+
+    return {
+      id: campaign.id,
+      title: campaign.name,
+      media: transformedMedia,
+      categories: Array.from(new Set(transformedMedia.map((m) => m.category))),
+    }
+  }, [mediaList, deletedMediaIds, selectedCategory, campaign.id, campaign.name])
+
   // 캠페인 기능 설정
   const campaignFeatures: CampaignFeatures = {
     enableEdit: true,
@@ -206,6 +252,32 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     return media.category === selectedCategory
   })
 
+  // 옵션 변경 핸들러
+  const handleOptionChange = (mediaId: string) => {
+    const media = campaign.medias.find((m) => m.id === mediaId)
+    if (media) {
+      setOptionModalState({
+        open: true,
+        mediaId: mediaId,
+        mediaName: media.name,
+        campaignItemId: media.campaignItemId, // 실제 campaign_item_id 사용
+      })
+    }
+  }
+
+  // 옵션 변경 확인
+  const handleOptionConfirm = (optionIds: number[]) => {
+    if (optionModalState?.mediaId) {
+      // Store에 옵션 변경사항 저장
+      setMediaOptions(optionModalState.mediaId, optionIds)
+      console.log('옵션 변경 저장:', {
+        mediaId: optionModalState.mediaId,
+        optionIds,
+      })
+    }
+    setOptionModalState(null)
+  }
+
   return (
     <CampaignLayout mode="detail" features={campaignFeatures}>
       <CampaignLayout.Header title={campaignName || campaign.name} subtitle={<StatusBadge />} />
@@ -227,7 +299,12 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               showPriceRange={false}
               className="w-full lg:flex-1"
             />
-            <MediaEditControls />
+            <MediaEditControls 
+              campaignMedias={campaign.medias.map(media => ({
+                id: media.id,
+                campaignItemId: media.campaignItemId
+              }))} 
+            />
           </div>
         </div>
 
@@ -263,14 +340,14 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               quantity,
                             }}
                             isEditMode={isEditMode}
-                            canDelete={canDeleteMedia()}
+                            canDelete={isEditMode && canDeleteMedia()}
                             onDelete={(id) => deleteMedia(id)}
                             showPrice={true}
-                            showQuantity={true}
+                            showQuantity={isEditMode}
                             minQuantity={1}
                             maxQuantity={12}
-                            quantityDisabled={campaign.status !== 'planning'}
                             onQuantityChange={updateMediaQuantity}
+                            onOptionChange={handleOptionChange}
                             onClick={(id) => {
                               if (!isEditMode) window.open(`/media-detail/${id}`, '_blank')
                             }}
@@ -292,11 +369,25 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           >
             {isMapExpanded ? (
               // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
-              <MapViewSection report={report!} />
+              <div className="relative h-full w-full">
+                <CampaignMap
+                  report={campaignMapData}
+                  onMediaSelect={(mediaId) => console.log('Selected media:', mediaId)}
+                  className="h-full"
+                  expandable={true}
+                />
+              </div>
             ) : (
               // 일반 모드에서는 MapSection 래퍼 사용
               <CampaignLayout.MapSection title="">
-                <MapViewSection report={report!} />
+                <div className="relative h-[300px] w-full sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[550px]">
+                  <CampaignMap
+                    report={campaignMapData}
+                    onMediaSelect={(mediaId) => console.log('Selected media:', mediaId)}
+                    className="h-full"
+                    expandable={true}
+                  />
+                </div>
               </CampaignLayout.MapSection>
             )}
           </div>
@@ -304,8 +395,20 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar report={report!} isRegularCampaign={true} />
+        <FloatingActionBar report={report!} isRegularCampaign={true} mediaData={mediaList} />
       </CampaignLayout.Actions>
+
+      {/* 옵션 변경 모달 */}
+      {optionModalState && (
+        <ChangeOptionModal
+          open={optionModalState.open}
+          onClose={() => setOptionModalState(null)}
+          campaignId={parseInt(campaign.id)}
+          campaignItemId={optionModalState.campaignItemId}
+          mediaName={optionModalState.mediaName}
+          onConfirm={handleOptionConfirm}
+        />
+      )}
     </CampaignLayout>
   )
 }
