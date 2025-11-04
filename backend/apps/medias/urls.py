@@ -1,7 +1,7 @@
 from django.urls import path
 
 from apps.medias.views.billboard_views import BillboardDetailView, BillboardListView
-from apps.medias.views.bookmark_views import BookmarkView, BookmarkListView
+from apps.medias.views.bookmark_views import BookmarkListView, BookmarkView
 from apps.medias.views.bus_views import (
     BusAdDetailView,
     BusAdListView,

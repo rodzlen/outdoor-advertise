@@ -10,7 +10,7 @@ class BookmarkResponseSerializer(serializers.Serializer):
 
 class BookmarkMediaListSerializer(serializers.Serializer):
     """북마크된 매체 리스트용 Serializer"""
-    
+
     media_id = serializers.IntegerField()
     name = serializers.CharField()
     location = LocationSerializer()

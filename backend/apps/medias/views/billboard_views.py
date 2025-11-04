@@ -39,7 +39,7 @@ class BillboardListView(generics.ListAPIView):
             filter_kwargs["media_locations__location__town__iexact"] = town
 
         base_qs = (
-            Media.objects.filter(billboardad__isnull=False,is_visible=True, **filter_kwargs)
+            Media.objects.filter(billboardad__isnull=False, is_visible=True, **filter_kwargs)
             .annotate(min_price=Min("options__option__price"))
             .select_related("billboardad")
             .prefetch_related(

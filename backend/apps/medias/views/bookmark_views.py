@@ -1,12 +1,15 @@
 from django.db.models import Min, Q
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema, OpenApiParameter
-from rest_framework import status, generics
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView, Response
 
 from apps.medias.models import Bookmark, Media
-from apps.medias.serializers.bookmark_serializer import BookmarkResponseSerializer, BookmarkMediaListSerializer
+from apps.medias.serializers.bookmark_serializer import (
+    BookmarkMediaListSerializer,
+    BookmarkResponseSerializer,
+)
 
 
 @extend_schema(
@@ -38,6 +41,7 @@ class BookmarkView(APIView):
             bookmark.delete()
             result["is_bookmarked"] = False
             return Response(result, status=status.HTTP_200_OK)
+
 
 @extend_schema(
     tags=["[Media] Bookmark"],
@@ -76,16 +80,14 @@ class BookmarkListView(generics.ListAPIView):
             return Media.objects.none()
 
         # 사용자의 북마크된 매체들 조회 (is_visible=True 필터링 포함)
-        bookmarked_media_ids = Bookmark.objects.filter(user=user).values_list('media_id', flat=True)
-        
-        queryset = Media.objects.filter(
-            media_id__in=bookmarked_media_ids,
-            is_visible=True  # 유저는 is_visible=True인 매체만 조회
-        ).annotate(
-            min_price=Min("options__option__price")
-        ).prefetch_related(
-            "media_locations__location",
-            "busad__ad_items__bus_stop__location"
+        bookmarked_media_ids = Bookmark.objects.filter(user=user).values_list("media_id", flat=True)
+
+        queryset = (
+            Media.objects.filter(
+                media_id__in=bookmarked_media_ids, is_visible=True  # 유저는 is_visible=True인 매체만 조회
+            )
+            .annotate(min_price=Min("options__option__price"))
+            .prefetch_related("media_locations__location", "busad__ad_items__bus_stop__location")
         )
 
         # 카테고리 필터링
@@ -104,7 +106,7 @@ class BookmarkListView(generics.ListAPIView):
 
     def list(self, request, *args, **kwargs):
         queryset = self.get_queryset()
-        
+
         # 직접 데이터 구성
         data = []
         for media in queryset:
@@ -120,7 +122,7 @@ class BookmarkListView(generics.ListAPIView):
                             "city": location.city,
                             "district": location.district,
                             "town": location.town,
-                            "n": location.n
+                            "n": location.n,
                         }
             else:
                 # 다른 매체들: MediaLocation의 첫 번째 위치
@@ -131,17 +133,19 @@ class BookmarkListView(generics.ListAPIView):
                         "city": location.city,
                         "district": location.district,
                         "town": location.town,
-                        "n": location.n
+                        "n": location.n,
                     }
 
-            data.append({
-                "media_id": media.media_id,
-                "name": media.name,
-                "location": location_data,
-                "min_price": getattr(media, 'min_price', None),
-                "period_value": media.period_value,
-                "period_type": media.period_type,
-                "media_category": media.media_category,
-            })
+            data.append(
+                {
+                    "media_id": media.media_id,
+                    "name": media.name,
+                    "location": location_data,
+                    "min_price": getattr(media, "min_price", None),
+                    "period_value": media.period_value,
+                    "period_type": media.period_type,
+                    "media_category": media.media_category,
+                }
+            )
 
         return Response(data)
