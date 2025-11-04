@@ -1279,30 +1279,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - count
-                - results
-                properties:
-                  count:
-                    type: integer
-                    example: 123
-                  next:
-                    type: string
-                    nullable: true
-                    format: uri
-                    example: http://api.example.org/accounts/?page=4
-                  previous:
-                    type: string
-                    nullable: true
-                    format: uri
-                    example: http://api.example.org/accounts/?page=2
-                  results:
-                    type: array
-                    items:
-                      type: object
-                      additionalProperties: {}
-                      description: Unspecified response body
+                $ref: '#/components/schemas/PaginatedOptionDetailList'
           description: ''
   /api/v1/campaigns/{campaign_id}/delete/:
     delete:
@@ -3346,11 +3323,6 @@ components:
 
             * `월` - 월
             * `주` - 주
-        package_items:
-          type: array
-          items:
-            $ref: '#/components/schemas/MediaList'
-          readOnly: true
         media_locations:
           type: array
           items:
@@ -3367,7 +3339,6 @@ components:
       - media_locations
       - media_options
       - name
-      - package_items
       - period_type
       - period_value
       - start_at
@@ -5386,6 +5357,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MediaOptionList'
+    PaginatedOptionDetailList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionDetail'
     PaginatedTermAdminList:
       type: object
       required:
