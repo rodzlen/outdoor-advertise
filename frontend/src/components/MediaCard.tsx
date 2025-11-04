@@ -160,6 +160,11 @@ export function MediaCard({
   const [localQuantity, setLocalQuantity] = useState(media.quantity ?? 1)
   const deleteButtonRef = useRef<HTMLButtonElement>(null)
 
+  // media.quantity 변경 시 localQuantity 동기화 (취소 기능 지원)
+  useEffect(() => {
+    setLocalQuantity(media.quantity ?? 1)
+  }, [media.quantity])
+
   const unit = priceUnitOverride ?? media.priceUnit ?? 'month'
   const normalizedUnit: 'day' | 'week' | 'month' | 'year' =
     unit === 'day' || unit === 'week' || unit === 'month' || unit === 'year' ? unit : 'month'
