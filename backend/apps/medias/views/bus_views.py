@@ -88,10 +88,10 @@ class BusPGKListView(generics.ListAPIView):
             filter_kwargs["media_locations__location__town__iexact"] = town
 
         # 패키지 광고 조회
-        bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=True, is_visible=True)
+        bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=True, bus_ad__is_visible=True)
 
         base_qs = (
-            Media.objects.filter(busad__isnull=False, is_package=True, **filter_kwargs)
+            Media.objects.filter(busad__isnull=False, is_package=True, is_visible=True, **filter_kwargs)
             .distinct()  # ✅ 필터링 적용 및 distinct() 추가
             .annotate(min_price=Min("options__option__price"))
             .select_related("busad")
