@@ -5254,10 +5254,20 @@ components:
             type: integer
         campaign_id:
           type: integer
+        period_value:
+          type: integer
+        period_type:
+          type: string
+          minLength: 1
+        price:
+          type: integer
       required:
       - campaign_id
       - media_id
       - option_ids
+      - period_type
+      - period_value
+      - price
     NullEnum:
       enum:
       - null
