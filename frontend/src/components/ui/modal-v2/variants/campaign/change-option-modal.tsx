@@ -43,12 +43,13 @@ export function ChangeOptionModal({
   // 현재 선택된 옵션으로 초기화
   useEffect(() => {
     if (data?.results?.[0]?.options) {
-      const currentOptionIds = data.results[0].options.map((opt) => opt.option_id)
+      const options = data.results[0].options as unknown as Option[]
+      const currentOptionIds = options.map((opt) => opt.option_id)
       setSelectedOptions(new Set(currentOptionIds))
     }
   }, [data])
 
-  const options: Option[] = data?.results?.[0]?.options || []
+  const options: Option[] = (data?.results?.[0]?.options as unknown as Option[]) || []
 
   const handleToggleOption = (optionId: number) => {
     setSelectedOptions((prev) => {
@@ -76,14 +77,11 @@ export function ChangeOptionModal({
   return (
     <>
       {/* 배경 딤 처리 */}
-      <div
-        className="fixed inset-0 z-[60] bg-black/60"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 z-[60] bg-black/60" onClick={onClose} />
 
       {/* 모달 */}
       <div
-        className="fixed left-1/2 top-1/2 z-[61] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
+        className="fixed top-1/2 left-1/2 z-[61] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
@@ -187,7 +185,7 @@ export function ChangeOptionModal({
             <button
               onClick={handleConfirm}
               disabled={selectedOptions.size === 0}
-              className="flex-1 rounded-full bg-brand-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-light disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-brand-primary hover:bg-brand-primary-light flex-1 rounded-full py-3 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               확인
             </button>
@@ -197,4 +195,3 @@ export function ChangeOptionModal({
     </>
   )
 }
-

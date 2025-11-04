@@ -54,6 +54,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     isEditMode,
     deleteMedia,
     canDeleteMedia,
+    setMediaOptions,
   } = useAICampaignReportStore()
 
   const [mediaList, setMediaList] = useState<Media[]>([])
@@ -266,11 +267,14 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
   // 옵션 변경 확인
   const handleOptionConfirm = (optionIds: number[]) => {
-    console.log('옵션 변경:', {
-      mediaId: optionModalState?.mediaId,
-      optionIds,
-    })
-    // TODO: store에 저장 (나중에 수정 완료 시 일괄 적용)
+    if (optionModalState?.mediaId) {
+      // Store에 옵션 변경사항 저장
+      setMediaOptions(optionModalState.mediaId, optionIds)
+      console.log('옵션 변경 저장:', {
+        mediaId: optionModalState.mediaId,
+        optionIds,
+      })
+    }
     setOptionModalState(null)
   }
 
@@ -295,7 +299,12 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               showPriceRange={false}
               className="w-full lg:flex-1"
             />
-            <MediaEditControls />
+            <MediaEditControls 
+              campaignMedias={campaign.medias.map(media => ({
+                id: media.id,
+                campaignItemId: media.campaignItemId
+              }))} 
+            />
           </div>
         </div>
 
@@ -386,7 +395,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar report={report!} isRegularCampaign={true} />
+        <FloatingActionBar report={report!} isRegularCampaign={true} mediaData={mediaList} />
       </CampaignLayout.Actions>
 
       {/* 옵션 변경 모달 */}

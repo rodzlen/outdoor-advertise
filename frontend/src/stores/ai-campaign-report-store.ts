@@ -18,9 +18,11 @@ interface AICampaignReportStore {
   // Edit mode 상태
   isEditMode: boolean
   deletedMediaIds: Set<string>
+  changedOptions: Record<string, number[]> // 옵션 변경 추적: { mediaId: [optionIds] }
   originalData: {
     mediaQuantities: MediaQuantity
     deletedMediaIds: Set<string>
+    changedOptions: Record<string, number[]>
   } | null
 
   // 액션
@@ -36,6 +38,7 @@ interface AICampaignReportStore {
   // Edit mode 액션
   setEditMode: (isEditMode: boolean) => void
   deleteMedia: (mediaId: string) => void
+  setMediaOptions: (mediaId: string, optionIds: number[]) => void
   saveChanges: () => void
   cancelChanges: () => void
 
@@ -61,6 +64,7 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
   // Edit mode 초기 상태
   isEditMode: false,
   deletedMediaIds: new Set<string>(),
+  changedOptions: {},
   originalData: null,
 
   // 액션
@@ -112,6 +116,7 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
       campaignName: '여름 프로모션 캠페인',
       isEditMode: false,
       deletedMediaIds: new Set<string>(),
+      changedOptions: {},
       originalData: null,
     }),
 
@@ -125,6 +130,7 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
         originalData: {
           mediaQuantities: { ...state.mediaQuantities },
           deletedMediaIds: new Set(state.deletedMediaIds),
+          changedOptions: { ...state.changedOptions },
         },
       })
     } else {
@@ -149,6 +155,15 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
     }))
   },
 
+  setMediaOptions: (mediaId, optionIds) => {
+    set((state) => ({
+      changedOptions: {
+        ...state.changedOptions,
+        [mediaId]: optionIds,
+      },
+    }))
+  },
+
   saveChanges: () => {
     // 변경 사항 저장 (originalData 클리어)
     set({
@@ -164,6 +179,7 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
       set({
         mediaQuantities: { ...state.originalData.mediaQuantities },
         deletedMediaIds: new Set(state.originalData.deletedMediaIds),
+        changedOptions: { ...state.originalData.changedOptions },
         isEditMode: false,
         originalData: null,
       })
