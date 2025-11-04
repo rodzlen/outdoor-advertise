@@ -1,6 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
-import { Parameter, QueryHookParams, RequestFnReturn } from '../@types/react-query-type'
+import {
+  MutationHookParams,
+  Parameter,
+  QueryHookParams,
+  RequestFnReturn,
+} from '../@types/react-query-type'
 import { AdminsUserApi } from './AdminsUser.api'
 
 import instance from '@/configs/axios/instance'
@@ -27,6 +32,7 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
 export const QUERY_KEY_ADMINS_USER_API = {
   V_1_ADMINS_USERS_LIST: (variables?: Parameter<typeof adminsUserApi.v1AdminsUsersList>) =>
     ['V_1_ADMINS_USERS_LIST', variables].filter(isDefined),
+  V_1_ADMINS_USERS_DELETE_CREATE: () => ['V_1_ADMINS_USERS_DELETE_CREATE'],
 }
 
 /**
@@ -47,6 +53,26 @@ export const useV1AdminsUsersListQuery = <
   return useQuery({
     queryKey,
     queryFn: () => adminsUserApi.v1AdminsUsersList(params?.variables),
+    ...params?.options,
+  })
+}
+
+/**
+ * @description 관리자가 여러 유저를 일괄 삭제합니다.
+ *
+ * @tags [Admins] User
+ * @name V1AdminsUsersDeleteCreate
+ * @summary 유저 일괄 삭제
+ * @request POST:/api/v1/admins/users/delete/
+ * @secure  */
+
+export const useV1AdminsUsersDeleteCreateMutation = (
+  params: MutationHookParams<typeof adminsUserApi.v1AdminsUsersDeleteCreate, AxiosError<any>>
+) => {
+  const mutationKey = QUERY_KEY_ADMINS_USER_API.V_1_ADMINS_USERS_DELETE_CREATE()
+  return useMutation({
+    mutationKey,
+    mutationFn: adminsUserApi.v1AdminsUsersDeleteCreate,
     ...params?.options,
   })
 }
