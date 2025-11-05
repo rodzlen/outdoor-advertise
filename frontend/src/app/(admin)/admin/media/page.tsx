@@ -9,6 +9,8 @@ import { Plus, Edit, Trash2, Eye } from 'lucide-react'
 import { LoadingTable } from '../_components/loading'
 import { ErrorMessage } from '../_components/error'
 import { useNotification } from '../_components/notification'
+import { useV1AdminsMediasListQuery } from '@/generated/swagger/AdminsMedia/AdminsMedia.query'
+import type { MediaListType } from '@/generated/swagger/@types/data-contracts'
 
 interface Media {
   id: string
@@ -41,28 +43,50 @@ interface Media {
 export default function MediaListPage() {
   const router = useRouter()
   const { addNotification } = useNotification()
-  const [mediaList, setMediaList] = useState<Media[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [selectedMedia, setSelectedMedia] = useState<Set<string>>(new Set())
+  const [currentPage, setCurrentPage] = useState(1)
 
-  useEffect(() => {
-    fetchMediaList()
-  }, [])
-
-  const fetchMediaList = async () => {
-    try {
-      setLoading(true)
-      const response = await fetch('/api/admin/media?limit=50')
-      if (!response.ok) {
-        throw new Error('매체 목록을 불러오는데 실패했습니다.')
+  // 실제 API 호출 - 페이지네이션 포함
+  const { data, isLoading, error, refetch } = useV1AdminsMediasListQuery({
+    variables: {
+      query: {
+        page: currentPage,
       }
-      const data = await response.json()
-      setMediaList(data.data || [])
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '오류가 발생했습니다.')
-    } finally {
-      setLoading(false)
+    }
+  })
+
+  // API 응답을 기존 컴포넌트에서 사용할 수 있는 형태로 변환
+  const mediaList: Media[] = data?.results?.map((item: MediaListType) => ({
+    id: String(item.media_id),
+    name: item.name,
+    category: mapApiCategoryToLocal(item.media_category),
+    location: {
+      city: item.location?.city || undefined,
+      district: item.location?.district || undefined,
+      address: `${item.location?.city || ''} ${item.location?.district || ''} ${item.location?.town || ''}`.trim(),
+    },
+    price: item.min_price,
+    priceUnit: mapApiPeriodToLocal(item.period_type),
+    availability: 'available' as const, // 임시값
+    status: item.is_visible ? 'active' as const : 'inactive' as const,
+  })) || []
+
+  // 카테고리 매핑 함수들
+  function mapApiCategoryToLocal(apiCategory: string): Media['category'] {
+    switch (apiCategory) {
+      case 'billboard': return 'billboard'
+      case 'bus': return 'busStop'
+      case 'elevator':
+      case 'elevator_pkg': return 'apartment'
+      default: return 'billboard'
+    }
+  }
+
+  function mapApiPeriodToLocal(periodType: string): Media['priceUnit'] {
+    switch (periodType) {
+      case '월': return 'month'
+      case '주': return 'week'
+      default: return 'month'
     }
   }
 
@@ -87,7 +111,7 @@ export default function MediaListPage() {
         message: `"${mediaItem.name}" 매체가 성공적으로 삭제되었습니다.`,
       })
 
-      fetchMediaList()
+      refetch()
     } catch (err) {
       addNotification({
         type: 'error',
@@ -116,7 +140,7 @@ export default function MediaListPage() {
         message: `${selectedRows.length}개의 매체가 성공적으로 삭제되었습니다.`,
       })
 
-      fetchMediaList()
+      refetch()
     } catch (err) {
       addNotification({
         type: 'error',
@@ -235,12 +259,12 @@ export default function MediaListPage() {
     },
   ]
 
-  if (loading) {
+  if (isLoading) {
     return <LoadingTable rows={10} columns={5} />
   }
 
   if (error) {
-    return <ErrorMessage title="오류 발생" message={error} onRetry={fetchMediaList} />
+    return <ErrorMessage title="오류 발생" message="매체 목록을 불러오는데 실패했습니다." onRetry={() => refetch()} />
   }
 
   return (
@@ -270,8 +294,11 @@ export default function MediaListPage() {
         onRowClick={(row) => router.push(`/admin/media/${row.id}/view`)}
         exportable
         customizable
-        pageSize={25}
-        pageSizeOptions={[10, 25, 50, 100]}
+        pageSize={10}
+        totalCount={data?.count || 0}
+        currentPage={currentPage}
+        onPageChange={setCurrentPage}
+        serverSidePagination
       />
     </div>
   )
