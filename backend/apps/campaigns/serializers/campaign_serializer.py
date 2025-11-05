@@ -261,6 +261,11 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         # 1. Campaign 유효성 검사 (사용자 소유권 포함)
         try:
             campaign = Campaign.objects.get(pk=campaign_id, user=user)
+            # 캠페인 상태 확인 (계획중인 것만 매체 추가 가능)
+            if campaign.status != "계획중":
+                raise serializers.ValidationError(
+                    {"campaign_status": "계획중인 캠페인에만 매체를 추가할 수 있습니다."}, code="invalid_status"
+                )
         except Campaign.DoesNotExist:
             raise serializers.ValidationError(
                 {"campaign_id": f"Campaign ID {campaign_id} not found or unauthorized."}, code="unauthorized"
