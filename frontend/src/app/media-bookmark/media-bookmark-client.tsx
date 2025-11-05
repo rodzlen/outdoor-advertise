@@ -1,9 +1,9 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
-import { Bookmark, ChevronLeft } from 'lucide-react'
+import { Bookmark, ChevronLeft, Search } from 'lucide-react'
 import { MediaCard } from '@/components/MediaCard'
 import { useV1MediasBookmarkMediaListListQuery } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
 import { V1MediasBookmarkMediaListListParamsMediaCategoryEnumType } from '@/generated/swagger/@types/data-contracts'
@@ -13,6 +13,7 @@ import { formatPrice } from '@/lib/utils/price'
 export default function MediaBookmarkClient() {
   const router = useRouter()
   const { toggleBookmark } = useBookmarks()
+  const [searchInput, setSearchInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<V1MediasBookmarkMediaListListParamsMediaCategoryEnumType>('billboard')
   const [currentPage, setCurrentPage] = useState(1)
@@ -67,6 +68,12 @@ export default function MediaBookmarkClient() {
     setCurrentPage(1)
   }
 
+  // 검색 실행 함수
+  const handleSearch = () => {
+    setSearchQuery(searchInput.trim())
+    setCurrentPage(1)
+  }
+
   // 페이지 변경 핸들러
   const handlePageChange = (page: number) => {
     setCurrentPage(page)
@@ -106,6 +113,24 @@ export default function MediaBookmarkClient() {
 
       {/* Main Content */}
       <main className="container mx-auto max-w-full py-8">
+        {/* Search Bar */}
+        <div className="mb-6 flex justify-end">
+          <div className="flex min-w-[300px] items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2">
+            <Search className="h-5 w-5 text-gray-400" />
+            <input
+              type="text"
+              placeholder="매체 이름으로 검색..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSearch()
+                }
+              }}
+              className="flex-1 text-gray-700 placeholder-gray-400 outline-none"
+            />
+          </div>
+        </div>
         {isLoading ? (
           // Loading State
           <div className="flex items-center justify-center py-20">
