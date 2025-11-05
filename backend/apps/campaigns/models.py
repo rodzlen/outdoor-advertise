@@ -22,6 +22,7 @@ class Campaign(TimeStampedModel):
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, default="계획중", help_text="진행 상태")
     type = models.CharField(max_length=10, choices=TYPE_CHOICES, default="user", help_text="생성 타입")
     registered_at = models.DateTimeField(null=True, blank=True, help_text="문의 시점")
+    is_viewed = models.BooleanField(default=True, help_text="관리자 확인 여부")
 
     class Meta:
         db_table = "campaign"
