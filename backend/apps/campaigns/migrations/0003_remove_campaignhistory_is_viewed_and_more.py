@@ -53,7 +53,7 @@ class Migration(migrations.Migration):
             name="predicate",
             field=models.CharField(
                 choices=[("변경", "변경"), ("추가", "추가"), ("삭제", "삭제")],
-                default=1,
+                default="변경",
                 help_text="서술어",
                 max_length=20,
             ),
