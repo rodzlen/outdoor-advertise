@@ -3248,6 +3248,12 @@ components:
           allOf:
           - $ref: '#/components/schemas/Location'
           nullable: true
+        image_url:
+          type: string
+          nullable: true
+        image_alt:
+          type: string
+          nullable: true
         min_price:
           type: integer
         period_value:

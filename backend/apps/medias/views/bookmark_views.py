@@ -143,6 +143,8 @@ class BookmarkListView(generics.ListAPIView):
                     "media_id": media.media_id,
                     "name": media.name,
                     "location": location_data,
+                    "image_url": media.image_url[0] if media.image_url and len(media.image_url) > 0 else None,
+                    "image_alt": media.image_alt,
                     "min_price": getattr(media, "min_price", None),
                     "period_value": media.period_value,
                     "period_type": media.period_type,
