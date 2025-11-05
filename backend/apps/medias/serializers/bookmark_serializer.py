@@ -14,6 +14,7 @@ class BookmarkMediaListSerializer(serializers.Serializer):
     media_id = serializers.IntegerField()
     name = serializers.CharField()
     location = LocationSerializer(allow_null=True, required=False)
+    image_url = serializers.CharField(allow_null=True, required=False)
     min_price = serializers.IntegerField()
     period_value = serializers.IntegerField()
     period_type = serializers.CharField()
