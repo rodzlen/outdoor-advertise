@@ -3,103 +3,59 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, Bookmark, Search } from 'lucide-react'
+import { Bookmark } from 'lucide-react'
 import { MediaCard } from '@/components/MediaCard'
-import { bookmarkService, type BookmarkedMedia } from '@/lib/services/bookmark-service'
+import { useV1MediasBookmarkMediaListListQuery } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
+import { V1MediasBookmarkMediaListListParamsMediaCategoryEnumType } from '@/generated/swagger/@types/data-contracts'
 import { useBookmarks } from '@/hooks/use-bookmarks'
-import type { MediaCategory } from '@/types/entities'
+import { formatPrice } from '@/lib/utils/price'
 
 export default function MediaBookmarkClient() {
   const router = useRouter()
   const { toggleBookmark } = useBookmarks()
-  const [bookmarkedMedia, setBookmarkedMedia] = useState<BookmarkedMedia[]>(() => {
-    // 초기값을 localStorage에서 바로 가져오기
-    if (typeof window !== 'undefined') {
-      return bookmarkService.getAllBookmarks()
-    }
-    return []
-  })
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<MediaCategory>('billboard')
-  const [isLoading, setIsLoading] = useState(true)
+  const [selectedCategory, setSelectedCategory] = useState<V1MediasBookmarkMediaListListParamsMediaCategoryEnumType>('billboard')
 
-  useEffect(() => {
-    // 초기 로딩 완료
-    setIsLoading(false)
-  }, [])
-
-  useEffect(() => {
-    // Load bookmarked media from localStorage when bookmark count changes
-    const bookmarks = bookmarkService.getAllBookmarks()
-    setBookmarkedMedia(bookmarks)
-  }, []) // Re-render when bookmark count changes
-
-  const handleRemoveBookmark = (media: BookmarkedMedia) => {
-    // Create a media object for toggleBookmark
-    const mediaObject = {
-      id: media.id,
-      name: media.name,
-      category: media.category as MediaCategory,
-      location: {
-        lat: 0,
-        lng: 0,
-        address: media.location.address,
-        district: media.location.district,
-        city: media.location.city,
-      },
-      price: media.price,
-      priceUnit: media.priceUnit as 'day' | 'week' | 'month',
-      availability: 'available' as const,
-      imageUrl: media.imageUrl,
-      specifications: {},
+  // API 호출로 북마크 데이터 가져오기
+  const { data, isLoading, error, refetch } = useV1MediasBookmarkMediaListListQuery({
+    variables: {
+      query: {
+        media_category: selectedCategory,
+        name: searchQuery || undefined,
+      }
     }
-    toggleBookmark(mediaObject)
-
-    // Update local state
-    setBookmarkedMedia((prev) => prev.filter((b) => b.id !== media.id))
-  }
-
-  // 가격 포맷은 공통 MediaCard에서 처리하므로 이 파일에서는 유틸 사용 또는 표시 없음
-
-  const getCategoryLabel = (category?: string) => {
-    switch (category) {
-      case 'billboard':
-        return '전광판'
-      case 'subway':
-        return '지하철'
-      case 'busStop':
-        return '버스 정류장'
-      case 'apartment':
-        return '아파트 엘리베이터'
-      default:
-        return '기타'
-    }
-  }
-
-  // Filter bookmarked media based on search query and category
-  const filteredMedia = bookmarkedMedia.filter((media) => {
-    // Category filter
-    if (media.category !== selectedCategory) {
-      return false
-    }
-
-    // Search filter
-    if (!searchQuery) return true
-    const query = searchQuery.toLowerCase()
-    return (
-      media.name.toLowerCase().includes(query) ||
-      media.location.district?.toLowerCase().includes(query) ||
-      media.location.city?.toLowerCase().includes(query) ||
-      media.location.address.toLowerCase().includes(query)
-    )
   })
 
-  // Media categories for tabs
+  const handleRemoveBookmark = async (mediaId: number) => {
+    // API 호출로 북마크 토글
+    await toggleBookmark({ id: String(mediaId) } as any)
+    
+    // 데이터 다시 가져오기
+    refetch()
+  }
+
+
+  // API에서 받은 데이터 변환
+  const bookmarkedMedia = data?.results?.map(media => ({
+    id: media.media_id,
+    name: media.name,
+    location: {
+      city: media.location?.city || '',
+      district: media.location?.district || '',
+      address: `${media.location?.city || ''} ${media.location?.district || ''} ${media.location?.town || ''}`.trim()
+    },
+    price: media.min_price,
+    priceUnit: media.period_type,
+    category: media.media_category,
+    // TODO: 백엔드에서 image_url 필드 추가 예정
+    imageUrl: (media as any).image_url || undefined,
+  })) || []
+
+  // Media categories for tabs (지하철 제외)
   const mediaCategories = [
-    { key: 'billboard', label: '전광판 광고' },
-    { key: 'subway', label: '지하철 광고' },
-    { key: 'busStop', label: '버스정류장 광고' },
-    { key: 'apartment', label: '아파트 엘리베이터 광고' },
+    { key: 'billboard' as V1MediasBookmarkMediaListListParamsMediaCategoryEnumType, label: '전광판 광고' },
+    { key: 'bus' as V1MediasBookmarkMediaListListParamsMediaCategoryEnumType, label: '버스정류장 광고' },
+    { key: 'elevator' as V1MediasBookmarkMediaListListParamsMediaCategoryEnumType, label: '아파트 엘리베이터 광고' },
   ]
 
   return (
@@ -111,7 +67,7 @@ export default function MediaBookmarkClient() {
             {mediaCategories.map((category) => (
               <button
                 key={category.key}
-                onClick={() => setSelectedCategory(category.key as MediaCategory)}
+                onClick={() => setSelectedCategory(category.key)}
                 className={`cursor-pointer border-b-2 px-1 py-3 whitespace-nowrap transition-all ${
                   selectedCategory === category.key
                     ? 'border-gray-900 font-semibold text-gray-900'
@@ -135,7 +91,12 @@ export default function MediaBookmarkClient() {
           <div className="flex items-center justify-center py-20">
             <div className="text-gray-500">로딩 중...</div>
           </div>
-        ) : filteredMedia.length === 0 ? (
+        ) : error ? (
+          // Error State
+          <div className="flex flex-col items-center justify-center py-20">
+            <p className="text-red-600">데이터를 불러오는데 실패했습니다.</p>
+          </div>
+        ) : bookmarkedMedia.length === 0 ? (
           // Empty State
           <div className="flex flex-col items-center justify-center py-20">
             <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-lg bg-gray-100">
@@ -157,7 +118,7 @@ export default function MediaBookmarkClient() {
         ) : (
           // Media Grid
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-            {filteredMedia.map((item) => (
+            {bookmarkedMedia.map((item) => (
               <MediaCard
                 key={item.id}
                 variant="bookmark-grid"
@@ -166,7 +127,7 @@ export default function MediaBookmarkClient() {
                   name: item.name,
                   imageUrl: item.imageUrl || '/api/placeholder/400/300',
                   price: item.price,
-                  priceUnit: item.priceUnit,
+                  priceUnit: item.priceUnit as 'day' | 'week' | 'month',
                   location: item.location,
                 }}
                 showQuantity={false}
@@ -174,12 +135,12 @@ export default function MediaBookmarkClient() {
                 onClick={() =>
                   window.open(`/media-detail/${item.id}?type=${item.category}`, '_blank')
                 }
-                onImageClick={() => window.open(`/media-detail/${item.id}`, '_blank')}
+                onImageClick={() => window.open(`/media-detail/${item.id}?type=${item.category}`, '_blank')}
                 overlay={
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
-                      handleRemoveBookmark(item)
+                      handleRemoveBookmark(item.id)
                     }}
                     className="absolute top-4 right-4 z-10 rounded-full bg-white p-2 shadow-lg transition-all hover:scale-110 hover:shadow-xl"
                     title="관심 매체에서 제거"
