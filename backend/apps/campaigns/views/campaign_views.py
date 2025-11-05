@@ -2,6 +2,8 @@ import logging
 
 from django.db import transaction
 from django.db.models import Prefetch, Sum
+from django.utils import timezone
+
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound, PermissionDenied
@@ -342,8 +344,6 @@ class CampaignRegisterAPIView(APIView):
     permission_classes = [IsAuthenticated]
     
     def post(self, request):
-        from django.utils import timezone
-        
         try:
             campaign_id = request.data.get('campaign_id')
             if not campaign_id:
@@ -364,12 +364,12 @@ class CampaignRegisterAPIView(APIView):
                     {"error": "이미 문의가 진행된 캠페인입니다."}, 
                     status=status.HTTP_400_BAD_REQUEST
                 )
-            
-            # 캠페인 상태 업데이트
-            campaign.status = "문의중"
-            campaign.registered_at = timezone.now()
-            campaign.is_viewed = False
-            campaign.save()
+            with transaction.atomic:
+                # 캠페인 상태 업데이트
+                campaign.status = "문의중"
+                campaign.registered_at = timezone.now()
+                campaign.is_viewed = False
+                campaign.save()
             
             logger.info(f"Campaign registered - campaign_id: {campaign_id}, user: {request.user.id}")
             
@@ -387,7 +387,7 @@ class CampaignRegisterAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
         except Exception as e:
-            logger.error(f"Failed to register campaign. campaign_id: {campaign_id}, error: {str(e)}")
+            logger.error(f"Failed to register campaign. error: {str(e)}")
             return Response(
                 {"error": "캠페인 문의 등록 중 오류가 발생했습니다."}, 
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
