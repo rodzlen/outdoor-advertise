@@ -7,6 +7,7 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
 from ..models import User
 from ..serializers.user_serializers import (
@@ -248,3 +249,80 @@ class ProfileCompleteView(generics.UpdateAPIView):
 
         logger.info(f"User profile updated - {self.request.user.id}")
         return Response({"message": "프로필 변경이 성공적으로 완료되었습니다."}, status=status.HTTP_200_OK)
+
+
+@extend_schema(
+    tags=["[User] User"],
+    summary="토큰 갱신",
+    description=(
+        "Refresh Token으로 새로운 Access Token을 발급받습니다.\n\n"
+        "- Refresh Token 필수\n"
+        "- 유효한 토큰인 경우 새로운 Access Token 발급\n"
+        "- Refresh Token도 새로 발급"
+    ),
+    request={
+        "type": "object",
+        "properties": {
+            "refresh": {"type": "string"}
+        },
+        "required": ["refresh"]
+    },
+    responses={
+        200: {
+            "type": "object",
+            "properties": {
+                "access": {"type": "string"},
+                "refresh": {"type": "string"},
+                "message": {"type": "string"}
+            }
+        },
+        400: "유효하지 않은 토큰",
+        401: "만료된 토큰"
+    },
+)
+class TokenRefreshView(generics.GenericAPIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        refresh_token = request.data.get('refresh')
+        
+        if not refresh_token:
+            return Response(
+                {"error": "refresh 토큰이 필요합니다."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            # Refresh Token 검증 및 새로운 토큰 생성
+            refresh = CustomRefreshToken(refresh_token)
+            
+            # 사용자 정보 가져오기
+            user = User.objects.get(id=refresh.payload['user_id'])
+            
+            # 새로운 토큰 쌍 생성
+            new_refresh = CustomRefreshToken.for_user(user)
+            
+            logger.info(f"Token refreshed - user: {user.id}")
+            
+            return Response({
+                "access": str(new_refresh.access_token),
+                "refresh": str(new_refresh),
+                "message": "토큰이 성공적으로 갱신되었습니다."
+            }, status=status.HTTP_200_OK)
+            
+        except TokenError:
+            return Response(
+                {"error": "유효하지 않은 토큰입니다."}, 
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+        except User.DoesNotExist:
+            return Response(
+                {"error": "사용자를 찾을 수 없습니다."}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
+        except Exception as e:
+            logger.error(f"Token refresh failed: {str(e)}")
+            return Response(
+                {"error": "토큰 갱신 중 오류가 발생했습니다."}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
