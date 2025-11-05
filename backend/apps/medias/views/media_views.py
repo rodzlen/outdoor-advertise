@@ -28,6 +28,9 @@ class MediaAddToCampaignView(APIView):
                     "campaign_id": {"type": "integer"},
                     "media_id": {"type": "integer"},
                     "option_ids": {"type": "array", "items": {"type": "integer"}},
+                    "period_value": {"type": "integer"},
+                    "period_type": {"type": "string"},
+                    "price": {"type": "integer"},
                     "message": {"type": "string"},
                 },
             },
@@ -51,6 +54,9 @@ class MediaAddToCampaignView(APIView):
                 "campaign_id": campaign_media.campaign_id,
                 "media_id": campaign_media.media_id,
                 "option_ids": serializer.validated_data["option_ids"],
+                "period_value": campaign_media.period_value,
+                "period_type": campaign_media.period_type,
+                "price": campaign_media.price,
                 "message": "매체가 캠페인에 성공적으로 추가되었습니다.",
             }
             return Response(response_data, status=status.HTTP_201_CREATED)

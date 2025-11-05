@@ -1953,6 +1953,12 @@ paths:
                     type: array
                     items:
                       type: integer
+                  period_value:
+                    type: integer
+                  period_type:
+                    type: string
+                  price:
+                    type: integer
                   message:
                     type: string
           description: ''
