@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { Bookmark } from 'lucide-react'
+import { Bookmark, ChevronLeft } from 'lucide-react'
 import { MediaCard } from '@/components/MediaCard'
 import { useV1MediasBookmarkMediaListListQuery } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
 import { V1MediasBookmarkMediaListListParamsMediaCategoryEnumType } from '@/generated/swagger/@types/data-contracts'
@@ -15,6 +15,8 @@ export default function MediaBookmarkClient() {
   const { toggleBookmark } = useBookmarks()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<V1MediasBookmarkMediaListListParamsMediaCategoryEnumType>('billboard')
+  const [currentPage, setCurrentPage] = useState(1)
+  const pageSize = 10 // 페이지당 아이템 수 (백엔드 기본값)
 
   // API 호출로 북마크 데이터 가져오기
   const { data, isLoading, error, refetch } = useV1MediasBookmarkMediaListListQuery({
@@ -22,6 +24,7 @@ export default function MediaBookmarkClient() {
       query: {
         media_category: selectedCategory,
         name: searchQuery || undefined,
+        page: currentPage,
       }
     }
   })
@@ -58,6 +61,23 @@ export default function MediaBookmarkClient() {
     { key: 'elevator' as V1MediasBookmarkMediaListListParamsMediaCategoryEnumType, label: '아파트 엘리베이터 광고' },
   ]
 
+  // 카테고리 변경 시 페이지 초기화
+  const handleCategoryChange = (category: V1MediasBookmarkMediaListListParamsMediaCategoryEnumType) => {
+    setSelectedCategory(category)
+    setCurrentPage(1)
+  }
+
+  // 페이지 변경 핸들러
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page)
+    // 페이지 상단으로 스크롤
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  // 페이지네이션 계산
+  const totalCount = data?.count || 0
+  const totalPages = Math.ceil(totalCount / pageSize)
+
   return (
     <div className="min-h-screen bg-white">
       {/* Header with Category Tabs */}
@@ -67,7 +87,7 @@ export default function MediaBookmarkClient() {
             {mediaCategories.map((category) => (
               <button
                 key={category.key}
-                onClick={() => setSelectedCategory(category.key)}
+                onClick={() => handleCategoryChange(category.key)}
                 className={`cursor-pointer border-b-2 px-1 py-3 whitespace-nowrap transition-all ${
                   selectedCategory === category.key
                     ? 'border-gray-900 font-semibold text-gray-900'
@@ -150,6 +170,67 @@ export default function MediaBookmarkClient() {
                 }
               />
             ))}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {!isLoading && !error && totalPages > 1 && (
+          <div className="flex items-center justify-center gap-2 pb-20 pt-10">
+            <button
+              className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              <ChevronLeft className="h-5 w-5 text-gray-400" />
+            </button>
+
+            {/* Page Numbers */}
+            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+              let pageNum
+              if (totalPages <= 5) {
+                pageNum = i + 1
+              } else if (currentPage <= 3) {
+                pageNum = i + 1
+              } else if (currentPage >= totalPages - 2) {
+                pageNum = totalPages - 4 + i
+              } else {
+                pageNum = currentPage - 2 + i
+              }
+
+              return (
+                <button
+                  key={pageNum}
+                  onClick={() => handlePageChange(pageNum)}
+                  className={`h-8 w-8 cursor-pointer rounded-lg text-sm font-medium transition-colors ${
+                    currentPage === pageNum
+                      ? 'bg-gray-900 text-white'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              )
+            })}
+
+            {currentPage < totalPages - 2 && totalPages > 5 && (
+              <>
+                <span className="px-2 text-gray-700">...</span>
+                <button
+                  onClick={() => handlePageChange(totalPages)}
+                  className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                >
+                  {totalPages}
+                </button>
+              </>
+            )}
+
+            <button
+              className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              <ChevronLeft className="h-5 w-5 rotate-180 text-gray-900" />
+            </button>
           </div>
         )}
       </main>
