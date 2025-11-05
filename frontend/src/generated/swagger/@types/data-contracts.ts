@@ -28,7 +28,6 @@ export interface AdminUserType {
  * * `local` - local
  * `company` - company
  */
-
 export type AdvertiserTypeEnumType = 'local' | 'company' // X-enumName Values Missing
 
 export interface BillBoardType {
@@ -152,7 +151,6 @@ export interface BillBoardDetailType {
 /**
  * 전광판 광고 목록 Serializer
  */
-
 export interface BillBoardListType {
   readonly media_id: number
   /**
@@ -188,13 +186,11 @@ export interface BillBoardListType {
  * `와이드형` - 와이드형
  * `지주형` - 지주형
  */
-
 export type BillBoardTypeEnumType = '가로형' | '세로형' | '커브형' | '와이드형' | '지주형' // X-enumName Values Missing
 
 /**
  * 전광판 CRUD Serializer
  */
-
 export interface BillboardType {
   /**
    * 광고(매체) 이름
@@ -261,7 +257,6 @@ export interface BillboardType {
 /**
  * 전광판 CRUD Serializer
  */
-
 export interface BillboardRequestType {
   /**
    * 광고(매체) 이름
@@ -341,11 +336,12 @@ export type BlankEnumType = '' // X-enumName Values Missing
 /**
  * 북마크된 매체 리스트용 Serializer
  */
-
 export interface BookmarkMediaListType {
   media_id: number
   name: string
   location?: LocationType | null
+  image_url?: string | null
+  image_alt?: string | null
   min_price: number
   period_value: number
   period_type: string
@@ -426,7 +422,6 @@ export interface BusADListType {
 /**
  * 버스 정류소 좌표 Serializer
  */
-
 export interface BusCoordinateType {
   /**
    * @format decimal
@@ -477,7 +472,6 @@ export interface BusPKGListType {
 /**
  * 버스 패키지 통합 Serializer (하위 호환용)
  */
-
 export interface BusPackageType {
   /**
    * 광고(매체) 이름
@@ -534,7 +528,6 @@ export interface BusPackageType {
 /**
  * 버스 패키지 생성 요청용 Serializer
  */
-
 export interface BusPackageCreateRequestRequestType {
   /**
    * @minLength 1
@@ -610,7 +603,6 @@ export interface BusPackageDetailType {
 /**
  * 버스 단일 생성 Serializer
  */
-
 export interface BusSingleCreateType {
   /**
    * 광고(매체) 이름
@@ -680,7 +672,6 @@ export interface BusSingleCreateType {
 /**
  * 버스 단일 생성 Serializer
  */
-
 export interface BusSingleCreateRequestType {
   /**
    * 광고(매체) 이름
@@ -756,7 +747,6 @@ export interface BusSingleCreateRequestType {
 /**
  * 버스 단일 수정 Serializer
  */
-
 export interface BusSingleUpdateType {
   /**
    * 광고(매체) 이름
@@ -826,7 +816,6 @@ export interface BusSingleUpdateType {
 /**
  * BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
  */
-
 export interface BusStationInfoType {
   bus_stop_code: string
   bus_stop_name: string
@@ -851,7 +840,6 @@ export interface BusStationInfoType {
 /**
  * get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
  */
-
 export interface BusStopLocationType {
   city: string
   district: string
@@ -861,7 +849,6 @@ export interface BusStopLocationType {
 /**
  * 버스 정류소별 옵션 입력용 Serializer
  */
-
 export interface BusStopOptionType {
   bus_stop_id: number
   /** 옵션 입력용 Serializer */
@@ -871,7 +858,6 @@ export interface BusStopOptionType {
 /**
  * 버스 정류소별 옵션 입력용 Serializer
  */
-
 export interface BusStopOptionRequestType {
   bus_stop_id: number
   /** 옵션 입력용 Serializer */
@@ -881,7 +867,6 @@ export interface BusStopOptionRequestType {
 /**
  * 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)
  */
-
 export interface BusStopOptionUpdateType {
   bus_stop_id: number
   option_ids: number[]
@@ -890,7 +875,6 @@ export interface BusStopOptionUpdateType {
 /**
  * 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)
  */
-
 export interface BusStopOptionUpdateRequestType {
   bus_stop_id: number
   option_ids: number[]
@@ -899,7 +883,6 @@ export interface BusStopOptionUpdateRequestType {
 /**
  * 버스 정류소 검색용 Serializer
  */
-
 export interface BusStopSearchType {
   readonly bus_stop_id: number
   bus_stop_code: string
@@ -909,7 +892,6 @@ export interface BusStopSearchType {
 /**
  * 새로운 캠페인 생성 Serializer
  */
-
 export interface CampaignCreateType {
   readonly campaign_id: number
   /** @maxLength 30 */
@@ -919,7 +901,6 @@ export interface CampaignCreateType {
 /**
  * 새로운 캠페인 생성 Serializer
  */
-
 export interface CampaignCreateRequestType {
   /**
    * @minLength 1
@@ -931,7 +912,6 @@ export interface CampaignCreateRequestType {
 /**
  * 캠페인 상세 + 매체 좌표 (points 필드)
  */
-
 export interface CampaignDetailType {
   readonly campaign_id: number
   /** @maxLength 30 */
@@ -976,7 +956,6 @@ export interface CampaignListType {
 * 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
 가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
 */
-
 export interface CampaignMediaAddType {
   readonly campaign_item_id: number
   readonly campaign: number
@@ -1001,7 +980,6 @@ export interface CampaignMediaAddType {
 * 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
 가격은 (SUM(선택된 옵션 가격) * period_value)로 계산됩니다.
 */
-
 export interface CampaignMediaAddRequestType {
   /** 추가할 Media 모델의 ID */
   media_id: number
@@ -1028,7 +1006,6 @@ export interface CampaignMediaAddRequestType {
 /**
  * CampaignMedia + Media 상세 정보 (좌표 제외)
  */
-
 export interface CampaignMediaDetailType {
   readonly campaign_item_id: number
   readonly media_id: number
@@ -1058,7 +1035,6 @@ export interface CampaignMediaDetailType {
 /**
  * campaign media 수정 Serializer
  */
-
 export interface CampaignMediaUpdateFormRequestType {
   campaign_item_id: number
   /** @min 1 */
@@ -1069,7 +1045,6 @@ export interface CampaignMediaUpdateFormRequestType {
 /**
  * 좌표 Serializer
  */
-
 export interface CoordinateType {
   readonly lat: string
   readonly lon: string
@@ -1083,7 +1058,6 @@ export interface CoordinateType {
 /**
  * 엘리베이터 개별 CRUD Serializer
  */
-
 export interface ElevatorType {
   /**
    * 광고(매체) 이름
@@ -1157,7 +1131,6 @@ export interface ElevatorType {
 - Media 모델 기반
 - ElevatorAD 관련 필드 포함
 */
-
 export interface ElevatorADDetailType {
   readonly media_id: number
   /**
@@ -1225,7 +1198,6 @@ export interface ElevatorADDetailType {
 /**
  * 엘리베이터 광고 목록 Serializer (단일/패키지 공용)
  */
-
 export interface ElevatorListType {
   readonly media_id: number
   /**
@@ -1262,7 +1234,6 @@ export interface ElevatorListType {
 - Media 모델 기반
 - ElevatorPKG 및 연결된 Unit AD 목록 포함
 */
-
 export interface ElevatorPKGDetailType {
   readonly media_id: number
   /**
@@ -1324,7 +1295,6 @@ export interface ElevatorPKGDetailType {
 /**
  * 엘리베이터 패키지 CRUD Serializer
  */
-
 export interface ElevatorPackageType {
   /**
    * 광고(매체) 이름
@@ -1389,7 +1359,6 @@ export interface ElevatorPackageType {
 /**
  * 엘리베이터 패키지 CRUD Serializer
  */
-
 export interface ElevatorPackageRequestType {
   /**
    * 광고(매체) 이름
@@ -1466,7 +1435,6 @@ export interface ElevatorPackageRequestType {
 /**
  * 엘리베이터 개별 CRUD Serializer
  */
-
 export interface ElevatorRequestType {
   /**
    * 광고(매체) 이름
@@ -1555,7 +1523,6 @@ export interface ElevatorRequestType {
 /**
  * 지역 정보를 보여주는 공통 Serializer
  */
-
 export interface LocationType {
   /**
    * 시/도
@@ -1577,7 +1544,6 @@ export interface LocationType {
 /**
  * 위치 입력용 Serializer
  */
-
 export interface LocationInputType {
   /** @maxLength 20 */
   city: string
@@ -1592,7 +1558,6 @@ export interface LocationInputType {
 /**
  * 위치 입력용 Serializer
  */
-
 export interface LocationInputRequestType {
   /**
    * @minLength 1
@@ -1616,7 +1581,6 @@ export interface LocationInputRequestType {
 /**
  * 매체 벌크 삭제용 Serializer
  */
-
 export interface MediaBulkDeleteRequestType {
   /** 삭제할 매체 ID 목록 */
   media_ids: number[]
@@ -1628,7 +1592,6 @@ export interface MediaBulkDeleteRequestType {
  * `billboard` - billboard
  * `bus` - bus
  */
-
 export type MediaCategoryEnumType = 'elevator' | 'elevator_pkg' | 'billboard' | 'bus' // X-enumName Values Missing
 
 export interface MediaListType {
@@ -1671,7 +1634,6 @@ export interface MediaListType {
 /**
  * 매체 옵션 생성용 Serializer
  */
-
 export interface MediaOptionCreateRequestType {
   transmission_second: number
   transmission_per_day: number
@@ -1685,7 +1647,6 @@ export interface MediaOptionCreateRequestType {
 /**
  * 매체 옵션 목록용 Serializer
  */
-
 export interface MediaOptionListType {
   readonly option_id: number
   /**
@@ -1718,12 +1679,21 @@ export interface MediaOptionListType {
   readonly updated_at: string | null
 }
 
+export interface MediaRegisterRequestType {
+  media_id: number
+  option_ids: number[]
+  campaign_id: number
+  period_value: number
+  /** @minLength 1 */
+  period_type: string
+  price: number
+}
+
 export type NullEnumType = null
 
 /**
  * 옵션 상세 정보를 보여주는 공통 Serializer
  */
-
 export interface OptionDetailType {
   readonly option_id: number
   /**
@@ -1754,7 +1724,6 @@ export interface OptionDetailType {
 /**
  * 옵션 입력용 Serializer
  */
-
 export interface OptionInputType {
   transmission_second: number
   transmission_per_day: number
@@ -1766,7 +1735,6 @@ export interface OptionInputType {
 /**
  * 옵션 입력용 Serializer
  */
-
 export interface OptionInputRequestType {
   transmission_second: number
   transmission_per_day: number
@@ -2011,7 +1979,6 @@ export interface PasswordChangeRequestType {
 /**
  * 전광판 CRUD Serializer
  */
-
 export interface PatchedBillboardRequestType {
   /**
    * 광고(매체) 이름
@@ -2089,7 +2056,6 @@ export interface PatchedBillboardRequestType {
 /**
  * 버스 패키지 수정 요청용 Serializer
  */
-
 export interface PatchedBusPackageUpdateRequestRequestType {
   /**
    * @minLength 1
@@ -2134,7 +2100,6 @@ export interface PatchedBusPackageUpdateRequestRequestType {
 /**
  * 버스 단일 수정 Serializer
  */
-
 export interface PatchedBusSingleUpdateRequestType {
   /**
    * 광고(매체) 이름
@@ -2214,7 +2179,6 @@ export interface PatchedCampaignMediaUpdateRequestType {
 /**
  * 엘리베이터 패키지 CRUD Serializer
  */
-
 export interface PatchedElevatorPackageRequestType {
   /**
    * 광고(매체) 이름
@@ -2291,7 +2255,6 @@ export interface PatchedElevatorPackageRequestType {
 /**
  * 엘리베이터 개별 CRUD Serializer
  */
-
 export interface PatchedElevatorRequestType {
   /**
    * 광고(매체) 이름
@@ -2380,7 +2343,6 @@ export interface PatchedElevatorRequestType {
 /**
  * 매체 옵션 수정용 Serializer
  */
-
 export interface PatchedMediaOptionUpdateRequestType {
   transmission_second?: number
   transmission_per_day?: number
@@ -2437,21 +2399,18 @@ export interface PatchedUserUpdateRequestType {
  * * `월` - 월
  * `일` - 일
  */
-
 export type PeriodType05AEnumType = '월' | '일' // X-enumName Values Missing
 
 /**
  * * `월` - 월
  * `주` - 주
  */
-
 export type PeriodType5F4EnumType = '월' | '주' // X-enumName Values Missing
 
 /**
  * * `개월` - 개월
  * `주` - 주
  */
-
 export type PeriodTypeDeeEnumType = '개월' | '주' // X-enumName Values Missing
 
 export interface PointType {
@@ -2471,7 +2430,6 @@ export interface PointType {
 /**
  * AI 로직에 넘겨줄 Serializer
  */
-
 export interface RequestRequestType {
   /**
    * 지역 코드
@@ -2492,7 +2450,6 @@ export interface RequestRequestType {
 /**
  * 소셜 로그인 응답 시리얼라이저
  */
-
 export interface SocialLoginResponseType {
   /** 응답 메시지 */
   message: string
@@ -2505,7 +2462,6 @@ export interface SocialLoginResponseType {
 /**
  * 소셜 로그인 시작 응답 시리얼라이저
  */
-
 export interface SocialLoginStartType {
   /**
    * 소셜 로그인 인증 URL
@@ -2522,7 +2478,6 @@ export interface SocialLoginStartType {
  * `진행중` - 진행중
  * `종료` - 종료
  */
-
 export type StatusEnumType = '계획중' | '문의중' | '진행중' | '종료' // X-enumName Values Missing
 
 export interface TermAdminType {
@@ -2554,7 +2509,6 @@ export interface TermUserType {
 /**
  * 토큰 시리얼라이저
  */
-
 export interface TokensType {
   /** 리프레시 토큰 */
   refresh: string
@@ -2567,20 +2521,17 @@ export interface TokensType {
  * `privacy` - 개인정보
  * `marketing` - 마케팅
  */
-
 export type Type63AEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
 
 /**
  * * `스마트쉘터` - 스마트쉘터
  * `디지털쉘터` - 디지털쉘터
  */
-
 export type TypeBf9EnumType = '스마트쉘터' | '디지털쉘터' // X-enumName Values Missing
 
 /**
  * 패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer
  */
-
 export interface UnitAdInPackageType {
   readonly media_id: number
   readonly name: string
@@ -2601,7 +2552,6 @@ export interface UserDeleteResponseType {
 /**
  * 사용자 정보 시리얼라이저
  */
-
 export interface UserInfoType {
   /**
    * 사용자 ID
@@ -2636,7 +2586,6 @@ export interface UserLoginRequestType {
 /**
  * 일반 사용자용 프로필 시리얼라이저 - 최소한의 정보만 노출
  */
-
 export interface UserProfileType {
   /** @format uuid */
   readonly id: string
@@ -2691,13 +2640,11 @@ export interface UserTermType {
 /**
  * 매체 카테고리 필터 (elevator는 단일/패키지 모두 포함)
  */
-
 export type V1AdminsMediasListParamsMediaCategoryEnumType = 'billboard' | 'bus' | 'elevator' // X-enumName Values Missing
 
 /**
  * 정렬 기준 (name: 이름순, -name: 이름 역순, created_at: 오래된 순, -created_at: 최신순)
  */
-
 export type V1AdminsMediasListParamsOrderByEnumType =
   | '-created_at'
   | '-name'
@@ -2707,30 +2654,17 @@ export type V1AdminsMediasListParamsOrderByEnumType =
 /**
  * 가입일 정렬 순서 (asc: 오름차순, desc: 내림차순)
  */
-
 export type V1AdminsUsersListParamsOrderByEnumType = 'asc' | 'desc' // X-enumName Values Missing
 
 /**
  * 캠페인 상태 필터링. 사용 가능한 값: 계획중, 문의중, 진행중, 종료
  */
-
 export type V1CampaignsListParamsStatusEnumType = '계획중' | '문의중' | '종료' | '진행중' // X-enumName Values Missing
 
 /**
  * 매체 카테고리 (billboard, elevator는 단일/패키지 모두 포함, bus는 단일/패키지 모두 포함)
  */
-
 export type V1MediasBookmarkMediaListListParamsMediaCategoryEnumType =
   | 'billboard'
   | 'bus'
   | 'elevator' // X-enumName Values Missing
-
-export interface MediaRegisterRequestType {
-  media_id: number
-  option_ids: number[]
-  campaign_id: number
-  period_value: number
-  /** @minLength 1 */
-  period_type: string
-  price: number
-}

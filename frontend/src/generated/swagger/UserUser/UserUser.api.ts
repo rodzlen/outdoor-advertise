@@ -41,6 +41,35 @@ export class UserUserApi<SecurityDataType = unknown> extends HttpClient<Security
     })
 
   /**
+   * @description Refresh Token으로 새로운 Access Token을 발급받습니다. - Refresh Token 필수 - 유효한 토큰인 경우 새로운 Access Token 발급 - Refresh Token도 새로 발급
+   *
+   * @tags [User] User
+   * @name V1UsersAuthRefreshCreate
+   * @summary 토큰 갱신
+   * @request POST:/api/v1/users/auth/refresh/
+   * @secure
+   */
+  v1UsersAuthRefreshCreate = (variables: {
+    data: DeepOmitReadOnly<Record<string, any>>
+    params?: RequestParams
+  }) =>
+    this.request<
+      {
+        access?: string
+        refresh?: string
+        message?: string
+      },
+      Record<string, any>
+    >({
+      path: `/api/v1/users/auth/refresh/`,
+      method: 'POST',
+      body: variables.data,
+      secure: true,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
    * @description 새로운 사용자 계정을 생성합니다. - 이메일, 비밀번호, 닉네임 필수 - 이메일 중복 확인 - 비밀번호 보안 정책 적용 - 약관 동의 내역 저장
    *
    * @tags [User] User
