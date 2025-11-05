@@ -118,7 +118,7 @@ export function useMediaData(
       name: billboard.name,
       category: 'billboard' as const,
       location: {
-        address: billboard.address ?? '',
+        address: '', // billboard에는 address 필드가 없음
         lat: billboard.lat ? Number(billboard.lat) : 0, // string을 number로 변환
         lng: billboard.lon ? Number(billboard.lon) : 0, // string을 number로 변환
       },
@@ -177,14 +177,19 @@ export function useMediaData(
           elevatorDetail.resolution_width && elevatorDetail.resolution_height
             ? `${elevatorDetail.resolution_width} x ${elevatorDetail.resolution_height}`
             : undefined,
-        complex: elevatorDetail.complex_name || undefined,
-        brand: elevatorDetail.brand || undefined,
-        buildingType: elevatorDetail.building_type || undefined,
-        occupancyYear: elevatorDetail.occupancy_year ? `${elevatorDetail.occupancy_year}년` : undefined,
-        households: elevatorDetail.households ? `${elevatorDetail.households}세대` : undefined,
-        monitors: elevatorDetail.ev_internal_monitor ? `${elevatorDetail.ev_internal_monitor}대` : undefined,
-        totalStructure: elevatorDetail.total_structure ? `${elevatorDetail.total_structure}기` : undefined,
-        spec: elevatorDetail.spec ? `${elevatorDetail.spec}인치` : undefined,
+        // 아파트 관련 상세 정보들
+        ...((elevatorDetail.complex_name || elevatorDetail.brand || elevatorDetail.building_type) && {
+          format: [
+            elevatorDetail.complex_name && `단지: ${elevatorDetail.complex_name}`,
+            elevatorDetail.brand && `브랜드: ${elevatorDetail.brand}`,
+            elevatorDetail.building_type && `건물유형: ${elevatorDetail.building_type}`,
+            elevatorDetail.occupancy_year && `입주년도: ${elevatorDetail.occupancy_year}년`,
+            elevatorDetail.households && `세대수: ${elevatorDetail.households}세대`,
+            elevatorDetail.ev_internal_monitor && `모니터: ${elevatorDetail.ev_internal_monitor}대`,
+            elevatorDetail.total_structure && `전체기수: ${elevatorDetail.total_structure}기`,
+            elevatorDetail.spec && `사양: ${elevatorDetail.spec}인치`,
+          ].filter(Boolean).join(', ')
+        }),
       },
       images:
         elevatorDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') ||
