@@ -85,7 +85,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
         else:
             options_list = getattr(obj, "_prefetched_options_list", [])
             option_total = sum(co.option.price for co in options_list if co.option)
-            return option_total * obj.period_value
+            return option_total
 
     @extend_schema_field(OptionDetailSerializer(many=True))
     def get_options(self, obj: CampaignMedia):
