@@ -11,6 +11,7 @@ import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-w
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal'
 import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
+import { LoadingOverlay } from '@/app/(admin)/admin/_components/loading'
 import { useRouter } from 'next/navigation'
 
 // Zod 스키마 정의
@@ -214,6 +215,11 @@ export default function Step4Page() {
         onSwitchToLogin={handleSwitchToLogin}
         onSuccess={handleSignupSuccess}
       />
+
+      {/* AI 캠페인 생성 로딩 오버레이 */}
+      {createCampaignMutation.isPending && (
+        <LoadingOverlay message="AI 분석 중입니다..." />
+      )}
     </div>
   )
 }
