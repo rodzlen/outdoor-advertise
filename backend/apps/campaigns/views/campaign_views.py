@@ -4,8 +4,8 @@ from django.db import transaction
 from django.db.models import Prefetch, Sum
 from django.utils import timezone
 
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
-from rest_framework import generics, status
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import generics, status, serializers
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -318,26 +318,31 @@ class CampaignMediaCreateView(generics.CreateAPIView):
     tags=["[Campaign] Campaign"],
     summary="캠페인 문의 등록",
     description="캠페인 상태를 '문의중'으로 변경하고 문의 시점을 기록합니다.",
-    request={
-        "type": "object",
-        "properties": {
-            "campaign_id": {"type": "integer"}
-        },
-        "required": ["campaign_id"]
-    },
+    request=inline_serializer(
+        name="CampaignRegisterRequest",
+        fields={
+            "campaign_id": serializers.IntegerField(required=True, help_text="캠페인 ID")
+        }
+    ),
     responses={
-        200: {
-            "type": "object",
-            "properties": {
-                "campaign_id": {"type": "integer"},
-                "status": {"type": "string"},
-                "registered_at": {"type": "string", "format": "date-time"},
-                "is_viewed": {"type": "boolean"},
-                "message": {"type": "string"}
+        200: inline_serializer(
+            name="CampaignRegisterResponse",
+            fields={
+                "campaign_id": serializers.IntegerField(),
+                "status": serializers.CharField(),
+                "registered_at": serializers.DateTimeField(),
+                "is_viewed": serializers.BooleanField(),
+                "message": serializers.CharField()
             }
-        },
-        400: {"type": "object", "properties": {"error": {"type": "string"}}},
-        404: {"type": "object", "properties": {"error": {"type": "string"}}},
+        ),
+        400: inline_serializer(
+            name="ErrorResponse400",
+            fields={"error": serializers.CharField()}
+        ),
+        404: inline_serializer(
+            name="ErrorResponse404",  
+            fields={"error": serializers.CharField()}
+        ),
     }
 )
 class CampaignRegisterAPIView(APIView):
