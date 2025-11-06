@@ -1,7 +1,7 @@
 import logging
 
 from django.db import transaction
-from django.db.models import Prefetch, Sum
+from django.db.models import Prefetch
 from django.utils import timezone
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -48,8 +48,9 @@ class CampaignListView(generics.ListAPIView):
         queryset = (
             Campaign.objects.filter(user_id=user.id)
             .select_related("user")
-            .prefetch_related("medias")
-            .annotate(total_price=Sum("medias__price"))
+            .prefetch_related(
+                "medias__campaign_medias__option"
+            )
         )
         if campaign_status:
             queryset = queryset.filter(status=campaign_status)
@@ -158,18 +159,11 @@ class CampaignMediaUpdateAPIView(APIView):
                 if period_value is not None:
                     media_obj.period_value = period_value
 
-                # option_ids 업데이트 및 price 계산
+                # option_ids 업데이트
                 if option_ids:
                     media_obj.campaign_medias.all().delete()
                     new_options = [CampaignOption(campaign_media=media_obj, option_id=oid) for oid in option_ids]
                     CampaignOption.objects.bulk_create(new_options)
-
-                    # price 계산: sum(option.price) * period_value
-                    total_price = sum(o.option.price for o in media_obj.campaign_medias.select_related("option"))
-                    if period_value:
-                        media_obj.price = total_price * period_value
-                    else:
-                        media_obj.price = total_price
 
                 media_obj.save()
                 updated_items.append(media_obj.campaign_item_id)
