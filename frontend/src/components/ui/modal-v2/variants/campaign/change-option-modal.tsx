@@ -16,7 +16,7 @@ interface ChangeOptionModalProps {
   campaignId: number
   campaignItemId: number
   mediaName: string
-  onConfirm: (optionIds: number[]) => void
+  onConfirm: (optionIds: number[], selectedOptions: Option[]) => void
 }
 
 export function ChangeOptionModal({
@@ -63,7 +63,9 @@ export function ChangeOptionModal({
   }
 
   const handleConfirm = () => {
-    onConfirm(Array.from(selectedOptions))
+    const selectedOptionIds = Array.from(selectedOptions)
+    const selectedOptionData = options.filter(opt => selectedOptions.has(opt.option_id))
+    onConfirm(selectedOptionIds, selectedOptionData)
     onClose()
   }
 

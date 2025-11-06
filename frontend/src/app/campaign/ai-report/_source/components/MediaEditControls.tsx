@@ -84,13 +84,13 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         const updateItems: CampaignMediaUpdateFormRequestType[] = []
         
         // 옵션 변경된 미디어들
-        Object.entries(changedOptions).forEach(([mediaId, optionIds]) => {
+        Object.entries(changedOptions).forEach(([mediaId, optionData]) => {
           const campaignItemId = getCampaignItemId(mediaId)
           if (!campaignItemId) return
           
           updateItems.push({
             campaign_item_id: campaignItemId,
-            option_ids: optionIds,
+            option_ids: optionData.optionIds,
             period_value: mediaQuantities[mediaId] || 1,
           })
         })

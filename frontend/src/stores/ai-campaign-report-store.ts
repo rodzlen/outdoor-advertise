@@ -18,11 +18,11 @@ interface AICampaignReportStore {
   // Edit mode 상태
   isEditMode: boolean
   deletedMediaIds: Set<string>
-  changedOptions: Record<string, number[]> // 옵션 변경 추적: { mediaId: [optionIds] }
+  changedOptions: Record<string, { optionIds: number[], options: any[] }> // 옵션 변경 추적: { mediaId: { optionIds, options } }
   originalData: {
     mediaQuantities: MediaQuantity
     deletedMediaIds: Set<string>
-    changedOptions: Record<string, number[]>
+    changedOptions: Record<string, { optionIds: number[], options: any[] }>
   } | null
 
   // 액션
@@ -38,7 +38,7 @@ interface AICampaignReportStore {
   // Edit mode 액션
   setEditMode: (isEditMode: boolean) => void
   deleteMedia: (mediaId: string) => void
-  setMediaOptions: (mediaId: string, optionIds: number[]) => void
+  setMediaOptions: (mediaId: string, optionIds: number[], options: any[]) => void
   saveChanges: () => void
   cancelChanges: () => void
 
@@ -155,11 +155,11 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
     }))
   },
 
-  setMediaOptions: (mediaId, optionIds) => {
+  setMediaOptions: (mediaId, optionIds, options) => {
     set((state) => ({
       changedOptions: {
         ...state.changedOptions,
-        [mediaId]: optionIds,
+        [mediaId]: { optionIds, options },
       },
     }))
   },

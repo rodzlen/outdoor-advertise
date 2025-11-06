@@ -57,6 +57,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     deleteMedia,
     canDeleteMedia,
     setMediaOptions,
+    changedOptions,
   } = useAICampaignReportStore()
 
   const [mediaList, setMediaList] = useState<Media[]>([])
@@ -268,13 +269,14 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   }
 
   // 옵션 변경 확인
-  const handleOptionConfirm = (optionIds: number[]) => {
+  const handleOptionConfirm = (optionIds: number[], selectedOptions: any[]) => {
     if (optionModalState?.mediaId) {
       // Store에 옵션 변경사항 저장
-      setMediaOptions(optionModalState.mediaId, optionIds)
+      setMediaOptions(optionModalState.mediaId, optionIds, selectedOptions)
       console.log('옵션 변경 저장:', {
         mediaId: optionModalState.mediaId,
         optionIds,
+        selectedOptions,
       })
     }
     setOptionModalState(null)
@@ -355,6 +357,18 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
                       {filteredMedia.map((media) => {
                         const quantity = mediaQuantities[media.id] || 1
+                        
+                        // 변경된 옵션이 있는지 확인
+                        const changedOption = changedOptions[media.id]
+                        let displayPrice = media.price
+                        let displayExposureInfo = media.exposureInfo
+                        
+                        if (changedOption && changedOption.options.length > 0) {
+                          // 첫 번째 선택된 옵션으로 정보 업데이트
+                          const selectedOption = changedOption.options[0]
+                          displayPrice = selectedOption.price
+                          displayExposureInfo = `1일 ${selectedOption.transmission_per_day}회 노출`
+                        }
 
                         return (
                           <MediaCard
@@ -364,9 +378,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               id: media.id,
                               name: media.name,
                               imageUrl: media.imageUrl,
-                              price: media.price,
+                              price: displayPrice,
                               priceUnit: media.priceUnit,
-                              exposureInfo: media.exposureInfo,
+                              exposureInfo: displayExposureInfo,
                               location: media.location,
                               category: media.category,
                               quantity,
