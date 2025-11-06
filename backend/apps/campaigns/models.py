@@ -24,6 +24,7 @@ class Campaign(TimeStampedModel):
     registered_at = models.DateTimeField(default=None, null=True, blank=True, help_text="문의 시점")
     is_viewed = models.BooleanField(default=True, help_text="관리자 확인 여부")
     budget = models.BigIntegerField(default=0, null=True, blank=True, help_text="예산")
+    hope_start_date = models.DateTimeField(default=None, null=True, blank=True, help_text="희망 시작 일자")
 
     class Meta:
         db_table = "campaign"

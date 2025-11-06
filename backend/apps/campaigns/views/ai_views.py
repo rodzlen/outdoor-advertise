@@ -117,7 +117,7 @@ class CreateAICampaignView(APIView):
                     CampaignMedia(
                         campaign=None,  # 트랜잭션 내부에서 설정
                         media_id=media.media_id,
-                        price=price,
+                        price=None,  # 동적 계산을 위해 None으로 설정
                         period_value=media.period_value,
                         period_type=media.period_type,
                     )
@@ -131,7 +131,7 @@ class CreateAICampaignView(APIView):
             # --- 4. Transaction 내 bulk create ---
             with transaction.atomic():
                 new_campaign = Campaign.objects.create(
-                    user=user, title=ai_result.campaign_name, status="계획중", type="ai", ai_report=ai_result.ai_report
+                    user=user, title=ai_result.campaign_name, status="계획중", type="ai", ai_report=ai_result.ai_report, budget=validated_data["budget"],
                 )
 
                 # campaign 객체 연결
