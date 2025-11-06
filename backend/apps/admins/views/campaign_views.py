@@ -106,6 +106,7 @@ class AdminCampaignDetailView(APIView):
                 "campaign_id": campaign.campaign_id,
                 "title": campaign.title,
                 "budget": campaign.budget or 0,
+                "hope_start_date": campaign.hope_start_date,
                 "media_count": media_count,
                 "registered_at": campaign.registered_at,
                 "updated_at": campaign.updated_at,
