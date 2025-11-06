@@ -7,6 +7,7 @@ import { FloatingActionBar } from '@/app/campaign/ai-report/_source/components/F
 import { CampaignMap } from '@/app/campaign/ai-report/_source/components/CampaignMap'
 import { MediaCard } from '@/components/MediaCard'
 import { MediaEditControls } from '@/app/campaign/ai-report/_source/components/MediaEditControls'
+import { AIAnalysisReport } from '@/app/campaign/ai-report/_source/components/AiAnalysisReport'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { ChangeOptionModal } from '@/components/ui/modal-v2/variants/campaign/change-option-modal'
@@ -21,6 +22,7 @@ interface CampaignWithMedias {
   name: string
   status: 'planning' | 'inquiring' | 'active' | 'completed'
   budget?: number
+  ai_report?: string // AI 리포트 텍스트 (있으면 AI 생성 캠페인)
   medias: Array<{
     id: string
     campaignItemId: number
@@ -183,7 +185,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   const campaignFeatures: CampaignFeatures = {
     enableEdit: true,
     enableInquiry: true,
-    enableAnalysis: false, // 캠페인 상세에서는 AI 분석 섹션 숨김
+    enableAnalysis: !!campaign.ai_report, // AI 리포트가 있으면 AI 분석 섹션 표시
     enableComments: false,
     enableHistory: false,
     enableMap: true,
@@ -307,6 +309,36 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
             />
           </div>
         </div>
+
+        {/* AI 분석 리포트 섹션 - AI 생성 캠페인인 경우만 표시 */}
+        {campaign.ai_report && (
+          <div className="mt-6">
+            <AIAnalysisReport 
+              report={{
+                id: campaign.id,
+                campaignName: campaign.name,
+                status: campaign.status,
+                userPrompt: '', // AI 리포트는 문자열이므로 프롬프트 정보 없음
+                conditions: {
+                  region: [],
+                  period: { startDate: '', endDate: '' },
+                  budget: campaign.budget || 0,
+                },
+                aiAnalysis: {
+                  summary: campaign.ai_report || '', // 문자열 그대로 사용
+                  targetAnalysis: '',
+                  recommendationReason: '',
+                  expectedEffect: '',
+                  createdAt: new Date().toISOString(),
+                },
+                recommendedMedia: [],
+                totalAmount: campaign.budget || 0,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              }}
+            />
+          </div>
+        )}
 
         <div
           className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} mt-4 gap-4 sm:mt-6 sm:gap-5 lg:gap-6 xl:gap-[30px] ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}
