@@ -51,12 +51,14 @@ class AdminUserListView(generics.ListAPIView):
     serializer_class = AdminUserSerializer
 
     def get_queryset(self):
-
         query_params = self.request.query_params
 
-        filter_kwargs = {}
+        # 기본 쿼리셋 (role="user"인 유저들만)
+        queryset = User.objects.filter(role="user")
+        
+        # 키워드 검색 필터링
         if keyword := query_params.get("keyword"):
-            filter_kwargs = Q(name__icontains=keyword) | Q(email__icontains=keyword)
+            queryset = queryset.filter(Q(name__icontains=keyword) | Q(email__icontains=keyword))
 
         # 정렬 처리
         if (order_by := query_params.get("order_by")) and order_by in ["asc", "desc"]:
@@ -64,8 +66,7 @@ class AdminUserListView(generics.ListAPIView):
         else:
             order_field = "-created_at"
 
-        queryset = User.objects.filter(role="user", **filter_kwargs).order_by(order_field).all()
-        return queryset
+        return queryset.order_by(order_field)
 
 
 @extend_schema(
