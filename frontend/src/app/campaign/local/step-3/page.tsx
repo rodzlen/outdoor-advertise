@@ -39,8 +39,8 @@ export default function LocalCampaignStep3Page() {
     options: {
       onSuccess: (data) => {
         console.log('로컬 캠페인 생성 성공:', data)
-        // AI 리포트 페이지로 이동
-        router.push(`/campaign/ai-report?id=${data.campaign_id}`)
+        // 캠페인 상세 페이지로 이동
+        router.push(`/campaigns/${data.campaign_id}`)
       },
       onError: (error) => {
         console.error('로컬 캠페인 생성 실패:', error)
