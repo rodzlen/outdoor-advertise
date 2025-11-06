@@ -100,12 +100,7 @@ export default function LocalCampaignStep3Page() {
 
     // RequestRequestType 형식으로 데이터 구성 (로컬 캠페인)
     const requestData = {
-      location: {
-        city: step1.locationDetail?.region?.sido || null,
-        district: step1.locationDetail?.region?.sigungu || null,
-        town: step1.locationDetail?.region?.dong || null,
-        n: null
-      },
+      location_code: step1.locationDetail?.legalCode || '',
       month: 1, // 로컬은 일반적으로 1개월
       budget: step2.monthlyBudget || 1000000,
       purpose: watchedAiPrompt,

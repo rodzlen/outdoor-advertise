@@ -109,12 +109,7 @@ export default function Step4Page() {
 
     // RequestRequestType 형식으로 데이터 구성
     const requestData = {
-      location: {
-        city: currentCampaign.locationSelection?.locationDetails?.[0]?.region?.sido || null,
-        district: currentCampaign.locationSelection?.locationDetails?.[0]?.region?.sigungu || null,
-        town: currentCampaign.locationSelection?.locationDetails?.[0]?.region?.dong || null,
-        n: null
-      },
+      location_code: currentCampaign.locationSelection?.locationDetails?.[0]?.legalCode || '',
       month: currentCampaign.duration?.months || 1,
       budget: budget || 1000000,
       purpose: watchedAiPrompt,
