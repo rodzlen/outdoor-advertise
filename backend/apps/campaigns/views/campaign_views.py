@@ -1,11 +1,15 @@
 import logging
 
 from django.db import transaction
-from django.db.models import Prefetch, Sum
+from django.db.models import Prefetch
 from django.utils import timezone
-
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
-from rest_framework import generics, status
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    inline_serializer,
+)
+from rest_framework import generics, serializers, status
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -44,8 +48,7 @@ class CampaignListView(generics.ListAPIView):
         queryset = (
             Campaign.objects.filter(user_id=user.id)
             .select_related("user")
-            .prefetch_related("medias")
-            .annotate(total_price=Sum("medias__price"))
+            .prefetch_related("medias__campaign_medias__option")
         )
         if campaign_status:
             queryset = queryset.filter(status=campaign_status)
@@ -118,16 +121,12 @@ class CampaignMediaUpdateAPIView(APIView):
         try:
             campaign = Campaign.objects.get(campaign_id=campaign_id, user=request.user)
             if campaign.status != "계획중":
-                return Response(
-                    {"error": "계획중인 캠페인만 수정할 수 있습니다."}, 
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                return Response({"error": "계획중인 캠페인만 수정할 수 있습니다."}, status=status.HTTP_400_BAD_REQUEST)
         except Campaign.DoesNotExist:
             return Response(
-                {"error": "캠페인을 찾을 수 없거나 접근 권한이 없습니다."}, 
-                status=status.HTTP_404_NOT_FOUND
+                {"error": "캠페인을 찾을 수 없거나 접근 권한이 없습니다."}, status=status.HTTP_404_NOT_FOUND
             )
-        
+
         serializer = CampaignMediaUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         campaign_items = serializer.validated_data.get("campaign_items", [])
@@ -158,18 +157,11 @@ class CampaignMediaUpdateAPIView(APIView):
                 if period_value is not None:
                     media_obj.period_value = period_value
 
-                # option_ids 업데이트 및 price 계산
+                # option_ids 업데이트
                 if option_ids:
                     media_obj.campaign_medias.all().delete()
                     new_options = [CampaignOption(campaign_media=media_obj, option_id=oid) for oid in option_ids]
                     CampaignOption.objects.bulk_create(new_options)
-
-                    # price 계산: sum(option.price) * period_value
-                    total_price = sum(o.option.price for o in media_obj.campaign_medias.select_related("option"))
-                    if period_value:
-                        media_obj.price = total_price * period_value
-                    else:
-                        media_obj.price = total_price
 
                 media_obj.save()
                 updated_items.append(media_obj.campaign_item_id)
@@ -195,7 +187,7 @@ class CampaignDeleteAPIView(generics.DestroyAPIView):
 
     permission_classes = [IsAuthenticated]
     lookup_field = "campaign_id"
-    
+
     def get_queryset(self):
         # 계획중인 캠페인만 삭제 가능
         return Campaign.objects.filter(user=self.request.user, status="계획중")
@@ -318,77 +310,66 @@ class CampaignMediaCreateView(generics.CreateAPIView):
     tags=["[Campaign] Campaign"],
     summary="캠페인 문의 등록",
     description="캠페인 상태를 '문의중'으로 변경하고 문의 시점을 기록합니다.",
-    request={
-        "type": "object",
-        "properties": {
-            "campaign_id": {"type": "integer"}
-        },
-        "required": ["campaign_id"]
-    },
+    request=inline_serializer(
+        name="CampaignRegisterRequest",
+        fields={"campaign_id": serializers.IntegerField(required=True, help_text="캠페인 ID")},
+    ),
     responses={
-        200: {
-            "type": "object",
-            "properties": {
-                "campaign_id": {"type": "integer"},
-                "status": {"type": "string"},
-                "registered_at": {"type": "string", "format": "date-time"},
-                "is_viewed": {"type": "boolean"},
-                "message": {"type": "string"}
-            }
-        },
-        400: {"type": "object", "properties": {"error": {"type": "string"}}},
-        404: {"type": "object", "properties": {"error": {"type": "string"}}},
-    }
+        200: inline_serializer(
+            name="CampaignRegisterResponse",
+            fields={
+                "campaign_id": serializers.IntegerField(),
+                "status": serializers.CharField(),
+                "registered_at": serializers.DateTimeField(),
+                "is_viewed": serializers.BooleanField(),
+                "message": serializers.CharField(),
+            },
+        ),
+        400: inline_serializer(name="ErrorResponse400", fields={"error": serializers.CharField()}),
+        404: inline_serializer(name="ErrorResponse404", fields={"error": serializers.CharField()}),
+    },
 )
 class CampaignRegisterAPIView(APIView):
     permission_classes = [IsAuthenticated]
-    
+
     def post(self, request):
         try:
-            campaign_id = request.data.get('campaign_id')
+            campaign_id = request.data.get("campaign_id")
             if not campaign_id:
-                return Response(
-                    {"error": "campaign_id가 필요합니다."}, 
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            
+                return Response({"error": "campaign_id가 필요합니다."}, status=status.HTTP_400_BAD_REQUEST)
+
             # 사용자 권한 확인 - 본인 캠페인인지 확인
-            campaign = Campaign.objects.get(
-                campaign_id=campaign_id,
-                user=request.user
-            )
-            
+            campaign = Campaign.objects.get(campaign_id=campaign_id, user=request.user)
+
             # 상태가 이미 '문의중' 이상인 경우 체크
-            if campaign.status in ['문의중', '진행중', '종료']:
-                return Response(
-                    {"error": "이미 문의가 진행된 캠페인입니다."}, 
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            with transaction.atomic:
+            if campaign.status in ["문의중", "진행중", "종료"]:
+                return Response({"error": "이미 문의가 진행된 캠페인입니다."}, status=status.HTTP_400_BAD_REQUEST)
+            with transaction.atomic():
                 # 캠페인 상태 업데이트
                 campaign.status = "문의중"
                 campaign.registered_at = timezone.now()
                 campaign.is_viewed = False
                 campaign.save()
-            
+
             logger.info(f"Campaign registered - campaign_id: {campaign_id}, user: {request.user.id}")
-            
-            return Response({
-                "campaign_id": campaign.campaign_id,
-                "status": campaign.status,
-                "registered_at": campaign.registered_at.isoformat(),
-                "is_viewed": campaign.is_viewed,
-                "message": "캠페인 문의가 성공적으로 등록되었습니다."
-            }, status=status.HTTP_200_OK)
-            
+
+            return Response(
+                {
+                    "campaign_id": campaign.campaign_id,
+                    "status": campaign.status,
+                    "registered_at": campaign.registered_at.isoformat(),
+                    "is_viewed": campaign.is_viewed,
+                    "message": "캠페인 문의가 성공적으로 등록되었습니다.",
+                },
+                status=status.HTTP_200_OK,
+            )
+
         except Campaign.DoesNotExist:
             return Response(
-                {"error": "캠페인을 찾을 수 없거나 접근 권한이 없습니다."}, 
-                status=status.HTTP_404_NOT_FOUND
+                {"error": "캠페인을 찾을 수 없거나 접근 권한이 없습니다."}, status=status.HTTP_404_NOT_FOUND
             )
         except Exception as e:
             logger.error(f"Failed to register campaign. error: {str(e)}")
             return Response(
-                {"error": "캠페인 문의 등록 중 오류가 발생했습니다."}, 
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                {"error": "캠페인 문의 등록 중 오류가 발생했습니다."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )

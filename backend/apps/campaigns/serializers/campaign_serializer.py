@@ -10,11 +10,22 @@ from apps.medias.serializers.common_serializer import OptionDetailSerializer
 
 
 class CampaignListSerializer(serializers.ModelSerializer):
-    total_price = serializers.IntegerField()
+    total_price = serializers.SerializerMethodField()
 
     class Meta:
         model = Campaign
         fields = ["campaign_id", "title", "status", "total_price"]
+
+    @extend_schema_field(serializers.IntegerField())
+    def get_total_price(self, obj):
+        total = 0
+        for media_obj in obj.medias.all():
+            if media_obj.price is not None:
+                total += media_obj.price
+            else:
+                option_total = sum(option.option.price for option in media_obj.campaign_medias.all() if option.option)
+                total += option_total * media_obj.period_value
+        return total
 
 
 class CampaignMediaDetailSerializer(serializers.ModelSerializer):
@@ -29,7 +40,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     transmission_second = serializers.SerializerMethodField()
     transmission_per_day = serializers.SerializerMethodField()
-    price = serializers.IntegerField()
+    price = serializers.SerializerMethodField()
     options = serializers.SerializerMethodField()
 
     class Meta:
@@ -66,6 +77,15 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
         if options_list and options_list[0].option:
             return options_list[0].option.transmission_per_day
         return None
+
+    @extend_schema_field(serializers.IntegerField())
+    def get_price(self, obj: CampaignMedia):
+        if obj.price is not None:
+            return obj.price
+        else:
+            options_list = getattr(obj, "_prefetched_options_list", [])
+            option_total = sum(co.option.price for co in options_list if co.option)
+            return option_total * obj.period_value
 
     @extend_schema_field(OptionDetailSerializer(many=True))
     def get_options(self, obj: CampaignMedia):
@@ -329,8 +349,7 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
             # 기존 CampaignOption 삭제
             CampaignOption.objects.filter(campaign_media=existing_campaign_media).delete()
 
-            # 새로운 가격과 period_value 업데이트
-            existing_campaign_media.price = price
+            # period_value 업데이트 (price는 None으로 유지)
             existing_campaign_media.period_value = validated_data["period_value"]
             if "period_type" in validated_data:
                 existing_campaign_media.period_type = validated_data["period_type"]
@@ -344,11 +363,11 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
 
             return existing_campaign_media
         else:
-            # 새 매체 생성
+            # 새 매체 생성 (price는 None으로 설정)
             campaign_media = CampaignMedia.objects.create(
                 campaign=campaign,
                 media=media,
-                price=price,  # 계산된 가격 주입
+                price=None,
                 period_value=validated_data["period_value"],
                 period_type=validated_data["period_type"],
             )

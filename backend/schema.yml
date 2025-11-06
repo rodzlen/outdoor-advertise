@@ -347,6 +347,12 @@ paths:
         schema:
           type: string
         description: 정류소명 검색어 (부분 검색)
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       - in: query
         name: town
         schema:
@@ -366,6 +372,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedBusStopSearchList'
+          description: ''
+  /api/v1/admins/campaigns/:
+    get:
+      operationId: v1_admins_campaigns_list
+      description: |-
+        유저들이 생성한 캠페인 목록을 조회합니다
+        캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다,
+      summary: 캠페인 리스트 조회
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminCampaignList'
+          description: ''
+  /api/v1/admins/campaigns/notifications/:
+    get:
+      operationId: v1_admins_campaigns_notifications_retrieve
+      description: status= 문의중, is_viewed=False인 캠페인을 조회합니다.
+      summary: 확인하지 않은 캠페인 리스트 조회
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignNoticeList'
           description: ''
   /api/v1/admins/elevator-packages/:
     post:
@@ -614,6 +675,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[Admins] Media'
       security:
@@ -645,6 +712,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       tags:
@@ -855,6 +928,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       tags:
@@ -1103,6 +1182,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[Admins] User'
       security:
@@ -1160,6 +1245,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       - in: query
@@ -1264,6 +1355,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       tags:
@@ -1457,20 +1554,16 @@ paths:
       - '[Campaign] Campaign'
       requestBody:
         content:
-          type:
+          application/json:
             schema:
-              type: object
-              additionalProperties: {}
-              description: Unspecified request body
-          properties:
+              $ref: '#/components/schemas/CampaignRegisterRequestRequest'
+          application/x-www-form-urlencoded:
             schema:
-              campaign_id:
-                type: integer
-          required:
+              $ref: '#/components/schemas/CampaignRegisterRequestRequest'
+          multipart/form-data:
             schema:
-              type: object
-              additionalProperties: {}
-              description: Unspecified request body
+              $ref: '#/components/schemas/CampaignRegisterRequestRequest'
+        required: true
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -1482,37 +1575,19 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  campaign_id:
-                    type: integer
-                  status:
-                    type: string
-                  registered_at:
-                    type: string
-                    format: date-time
-                  is_viewed:
-                    type: boolean
-                  message:
-                    type: string
+                $ref: '#/components/schemas/CampaignRegisterResponse'
           description: ''
         '400':
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  error:
-                    type: string
+                $ref: '#/components/schemas/ErrorResponse400'
           description: ''
         '404':
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  error:
-                    type: string
+                $ref: '#/components/schemas/ErrorResponse404'
           description: ''
   /api/v1/medias/billboard/:
     get:
@@ -1541,6 +1616,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       - in: query
@@ -1646,6 +1727,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[Media] Bookmark'
       security:
@@ -1688,6 +1775,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       - in: query
@@ -1769,6 +1862,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       - in: query
         name: town
         schema:
@@ -1848,6 +1947,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       - in: query
         name: town
         schema:
@@ -1925,6 +2030,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       - in: query
@@ -2539,6 +2650,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[User] Terms'
       security:
@@ -2754,6 +2871,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[User] Terms'
       security:
@@ -2812,6 +2935,62 @@ paths:
           description: ''
 components:
   schemas:
+    AdminCampaign:
+      type: object
+      description: 캠페인 리스트 Serializer
+      properties:
+        campaign_id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 30
+        registered_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 문의 시점
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          description: |-
+            진행 상태
+
+            * `계획중` - 계획중
+            * `문의중` - 문의중
+            * `진행중` - 진행중
+            * `종료` - 종료
+        media_count:
+          type: integer
+          default: 0
+        company_name:
+          type: string
+          readOnly: true
+        budget:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: 예산
+      required:
+      - campaign_id
+      - company_name
+      - title
+    AdminCampaignNoticeList:
+      type: object
+      description: status=문의중, is_viewed=False인 캠페인 Serializer
+      properties:
+        count:
+          type: integer
+          default: 0
+        campaigns:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignNotice'
+          readOnly: true
+      required:
+      - campaigns
     AdminUser:
       type: object
       properties:
@@ -4397,6 +4576,50 @@ components:
             type: integer
       required:
       - campaign_item_id
+    CampaignNotice:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 30
+        company_name:
+          type: string
+          readOnly: true
+      required:
+      - campaign_id
+      - company_name
+      - title
+    CampaignRegisterRequestRequest:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+          description: 캠페인 ID
+      required:
+      - campaign_id
+    CampaignRegisterResponse:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+        status:
+          type: string
+        registered_at:
+          type: string
+          format: date-time
+        is_viewed:
+          type: boolean
+        message:
+          type: string
+      required:
+      - campaign_id
+      - is_viewed
+      - message
+      - registered_at
+      - status
     Coordinate:
       type: object
       description: 좌표 Serializer
@@ -5178,6 +5401,20 @@ components:
       - total_structure
       - unit_price
       - uri
+    ErrorResponse400:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error
+    ErrorResponse404:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error
     Location:
       type: object
       description: 지역 정보를 보여주는 공통 Serializer
@@ -5480,6 +5717,29 @@ components:
       - price
       - transmission_per_day
       - transmission_second
+    PaginatedAdminCampaignList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCampaign'
     PaginatedAdminUserList:
       type: object
       required:
