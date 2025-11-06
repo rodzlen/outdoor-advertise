@@ -1,6 +1,7 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 
-from apps.campaigns.models import Campaign
+from apps.campaigns.models import Campaign, AdminCampaignMemo, CampaignHistory
 
 
 class CampaignNoticeSerializer(serializers.ModelSerializer):
@@ -31,3 +32,46 @@ class AdminCampaignSerializer(serializers.ModelSerializer):
     class Meta:
         model = Campaign
         fields = ["campaign_id", "title", "registered_at", "status", "media_count", "company_name", "budget"]
+
+class CampaignHistorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CampaignHistory
+        fields = ["campaign_history_id", "created_at", "object", "adverb", "predicate"]
+
+
+class CampaignInfoSerializer(serializers.Serializer):
+    campaign_id = serializers.IntegerField()
+    budget = serializers.IntegerField()
+    title = serializers.CharField()
+    media_count = serializers.IntegerField()
+    registered_at = serializers.DateTimeField()
+    updated_at = serializers.DateTimeField()
+
+
+class UserInfoSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    company_name = serializers.CharField()
+    email = serializers.EmailField()
+    phone = serializers.CharField()
+
+
+class MediaOptionSerializer(serializers.Serializer):
+    option_id = serializers.IntegerField()
+    price = serializers.IntegerField()
+    period_value = serializers.IntegerField()
+    period_type = serializers.CharField()
+    description = serializers.CharField()
+
+
+class MediaInfoSerializer(serializers.Serializer):
+    media_id = serializers.IntegerField()
+    name = serializers.CharField()
+    options = MediaOptionSerializer(many=True)
+
+
+class AdminCampaignDetailSerializer(serializers.Serializer):
+    campaign_info = CampaignInfoSerializer()
+    campaign_history = CampaignHistorySerializer(many=True)
+    user_info = UserInfoSerializer()
+    memo = serializers.CharField(allow_null=True)
+    media_info = MediaInfoSerializer(many=True)
