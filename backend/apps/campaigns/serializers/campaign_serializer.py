@@ -23,11 +23,7 @@ class CampaignListSerializer(serializers.ModelSerializer):
             if media_obj.price is not None:
                 total += media_obj.price
             else:
-                option_total = sum(
-                    option.option.price
-                    for option in media_obj.campaign_medias.all()
-                    if option.option
-                )
+                option_total = sum(option.option.price for option in media_obj.campaign_medias.all() if option.option)
                 total += option_total * media_obj.period_value
         return total
 

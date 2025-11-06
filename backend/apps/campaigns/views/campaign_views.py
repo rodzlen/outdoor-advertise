@@ -48,9 +48,7 @@ class CampaignListView(generics.ListAPIView):
         queryset = (
             Campaign.objects.filter(user_id=user.id)
             .select_related("user")
-            .prefetch_related(
-                "medias__campaign_medias__option"
-            )
+            .prefetch_related("medias__campaign_medias__option")
         )
         if campaign_status:
             queryset = queryset.filter(status=campaign_status)
