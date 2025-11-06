@@ -23,6 +23,7 @@ from apps.campaigns.serializers.campaign_serializer import (
     CampaignListSerializer,
     CampaignMediaAddSerializer,
     CampaignMediaUpdateSerializer,
+    CampaignUpdateSerializer,
 )
 from apps.medias.models import BusStopItem, MediaCoordinate, Option
 from apps.medias.serializers.common_serializer import OptionDetailSerializer
@@ -55,12 +56,6 @@ class CampaignListView(generics.ListAPIView):
         return queryset
 
 
-@extend_schema(
-    tags=["[Campaigns] Detail"],
-    summary="캠페인 상세",
-    description="유저의 캠페인 상세 (매체 리스트) 조회",
-    responses=CampaignDetailSerializer,
-)
 class CampaignDetailView(generics.RetrieveAPIView):
     serializer_class = CampaignDetailSerializer
     lookup_field = "campaign_id"
@@ -100,6 +95,47 @@ class CampaignDetailView(generics.RetrieveAPIView):
         )
 
         return queryset
+
+    @extend_schema(
+        tags=["[Campaigns] Detail"],
+        summary="캠페인 상세 조회",
+        description="유저의 캠페인 상세 (매체 리스트) 조회",
+        responses=CampaignDetailSerializer,
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        tags=["[Campaigns] Update"],
+        summary="캠페인 수정",
+        description="캠페인의 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.",
+        request=CampaignUpdateSerializer,
+        responses={
+            200: CampaignDetailSerializer,
+            400: OpenApiResponse(description="Bad Request"),
+            403: OpenApiResponse(description="Permission denied"),
+            404: OpenApiResponse(description="Not found"),
+        },
+    )
+    def patch(self, request, campaign_id):
+        try:
+            campaign = Campaign.objects.get(campaign_id=campaign_id, user=request.user)
+
+            # 계획중인 캠페인만 수정 가능
+            if campaign.status != "계획중":
+                return Response({"error": "계획중인 캠페인만 수정할 수 있습니다."}, status=status.HTTP_400_BAD_REQUEST)
+        except Campaign.DoesNotExist:
+            return Response(
+                {"error": "캠페인을 찾을 수 없거나 접근 권한이 없습니다."}, status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = CampaignUpdateSerializer(campaign, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        updated_campaign = serializer.save()
+
+        # 수정된 캠페인 정보를 상세 조회 형태로 반환
+        detail_serializer = CampaignDetailSerializer(updated_campaign)
+        return Response(detail_serializer.data, status=status.HTTP_200_OK)
 
 
 @extend_schema(

@@ -85,7 +85,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
         else:
             options_list = getattr(obj, "_prefetched_options_list", [])
             option_total = sum(co.option.price for co in options_list if co.option)
-            return option_total * obj.period_value
+            return option_total
 
     @extend_schema_field(OptionDetailSerializer(many=True))
     def get_options(self, obj: CampaignMedia):
@@ -110,7 +110,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Campaign
-        fields = ["campaign_id", "title", "status", "medias", "points", "ai_report"]
+        fields = ["campaign_id", "title", "status", "medias", "points", "ai_report", "budget", "hope_start_date"]
 
     @extend_schema_field(PointSerializer(many=True))
     def get_points(self, obj: Campaign):
@@ -379,3 +379,24 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
             CampaignOption.objects.bulk_create(campaign_options_to_create)
 
             return campaign_media
+
+
+class CampaignUpdateSerializer(serializers.ModelSerializer):
+    budget = serializers.IntegerField(required=False, min_value=0)
+    hope_start_date = serializers.DateTimeField(required=False)
+
+    class Meta:
+        model = Campaign
+        fields = ["budget", "hope_start_date"]
+
+    def validate(self, data):
+        if not data:
+            raise serializers.ValidationError("적어도 하나의 필드는 수정되어야 합니다.")
+        return data
+
+    def validate_hope_start_date(self, value):
+        from django.utils import timezone
+
+        if value and value < timezone.now():
+            raise serializers.ValidationError("희망 시작일자는 현재 시간보다 이후여야 합니다.")
+        return value

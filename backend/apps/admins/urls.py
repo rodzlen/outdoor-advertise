@@ -17,6 +17,7 @@ from apps.admins.views.bus_views import (
     BusSingleUpdateView,
 )
 from apps.admins.views.campaign_views import (
+    AdminCampaignDetailView,
     AdminCampaignListView,
     AdminCampaignNotificationView,
 )
@@ -110,4 +111,5 @@ urlpatterns = [
     # Campaigns
     path("campaigns/notifications/", AdminCampaignNotificationView.as_view(), name="admin-campaign-notifications"),
     path("campaigns/", AdminCampaignListView.as_view(), name="admin-campaign-list"),
+    path("campaigns/<int:campaign_id>/", AdminCampaignDetailView.as_view(), name="admin-campaign-detail"),
 ]
