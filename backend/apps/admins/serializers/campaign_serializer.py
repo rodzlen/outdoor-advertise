@@ -31,7 +31,16 @@ class AdminCampaignSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Campaign
-        fields = ["campaign_id", "title", "registered_at", "status", "media_count", "company_name", "budget", "hope_start_date"]
+        fields = [
+            "campaign_id",
+            "title",
+            "registered_at",
+            "status",
+            "media_count",
+            "company_name",
+            "budget",
+            "hope_start_date",
+        ]
 
 
 class CampaignHistorySerializer(serializers.ModelSerializer):
@@ -48,6 +57,7 @@ class CampaignInfoSerializer(serializers.Serializer):
     registered_at = serializers.DateTimeField()
     updated_at = serializers.DateTimeField()
     hope_start_date = serializers.DateTimeField()
+
 
 class UserInfoSerializer(serializers.Serializer):
     name = serializers.CharField()

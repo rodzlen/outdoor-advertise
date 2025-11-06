@@ -380,6 +380,7 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
 
             return campaign_media
 
+
 class CampaignUpdateSerializer(serializers.ModelSerializer):
     budget = serializers.IntegerField(required=False, min_value=0)
     hope_start_date = serializers.DateTimeField(required=False)
@@ -395,6 +396,7 @@ class CampaignUpdateSerializer(serializers.ModelSerializer):
 
     def validate_hope_start_date(self, value):
         from django.utils import timezone
+
         if value and value < timezone.now():
             raise serializers.ValidationError("희망 시작일자는 현재 시간보다 이후여야 합니다.")
         return value

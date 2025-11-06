@@ -120,17 +120,13 @@ class CampaignDetailView(generics.RetrieveAPIView):
     def patch(self, request, campaign_id):
         try:
             campaign = Campaign.objects.get(campaign_id=campaign_id, user=request.user)
-            
+
             # 계획중인 캠페인만 수정 가능
             if campaign.status != "계획중":
-                return Response(
-                    {"error": "계획중인 캠페인만 수정할 수 있습니다."}, 
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                return Response({"error": "계획중인 캠페인만 수정할 수 있습니다."}, status=status.HTTP_400_BAD_REQUEST)
         except Campaign.DoesNotExist:
             return Response(
-                {"error": "캠페인을 찾을 수 없거나 접근 권한이 없습니다."}, 
-                status=status.HTTP_404_NOT_FOUND
+                {"error": "캠페인을 찾을 수 없거나 접근 권한이 없습니다."}, status=status.HTTP_404_NOT_FOUND
             )
 
         serializer = CampaignUpdateSerializer(campaign, data=request.data, partial=True)
