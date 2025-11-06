@@ -344,7 +344,7 @@ class CampaignRegisterAPIView(APIView):
             # 상태가 이미 '문의중' 이상인 경우 체크
             if campaign.status in ["문의중", "진행중", "종료"]:
                 return Response({"error": "이미 문의가 진행된 캠페인입니다."}, status=status.HTTP_400_BAD_REQUEST)
-            with transaction.atomic:
+            with transaction.atomic():
                 # 캠페인 상태 업데이트
                 campaign.status = "문의중"
                 campaign.registered_at = timezone.now()
