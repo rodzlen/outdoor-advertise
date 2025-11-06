@@ -55,7 +55,7 @@ class AdminUserListView(generics.ListAPIView):
 
         # 기본 쿼리셋 (role="user"인 유저들만)
         queryset = User.objects.filter(role="user")
-        
+
         # 키워드 검색 필터링
         if keyword := query_params.get("keyword"):
             queryset = queryset.filter(Q(name__icontains=keyword) | Q(email__icontains=keyword))

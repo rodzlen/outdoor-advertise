@@ -17,11 +17,12 @@ from .views.term_views import (
 from .views.user_views import (
     PasswordChangeView,
     ProfileCompleteView,
+    TokenRefreshView,
     UserDeleteView,
     UserLoginView,
     UserProfileView,
     UserSignupView,
-    UserUpdateView, TokenRefreshView,
+    UserUpdateView,
 )
 
 app_name = "users"

@@ -16,7 +16,10 @@ from apps.admins.views.bus_views import (
     BusSingleDetailView,
     BusSingleUpdateView,
 )
-from apps.admins.views.campaign_views import AdminCampaignListView, AdminCampaignNotificationView
+from apps.admins.views.campaign_views import (
+    AdminCampaignListView,
+    AdminCampaignNotificationView,
+)
 from apps.admins.views.elevator_package_views import (
     ElevatorPackageCreateView,
     ElevatorPackageDetailView,

@@ -9,7 +9,8 @@ from apps.campaigns.views.campaign_views import (
     CampaignMediaCreateView,
     CampaignMediaDeleteAPIView,
     CampaignMediaOptionListAPIView,
-    CampaignMediaUpdateAPIView, CampaignRegisterAPIView,
+    CampaignMediaUpdateAPIView,
+    CampaignRegisterAPIView,
 )
 
 app_name = "campaigns"
