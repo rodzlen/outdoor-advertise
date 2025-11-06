@@ -1,7 +1,7 @@
-from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
 
-from apps.campaigns.models import Campaign, AdminCampaignMemo, CampaignHistory
+from apps.campaigns.models import AdminCampaignMemo, Campaign, CampaignHistory
 
 
 class CampaignNoticeSerializer(serializers.ModelSerializer):
@@ -32,6 +32,7 @@ class AdminCampaignSerializer(serializers.ModelSerializer):
     class Meta:
         model = Campaign
         fields = ["campaign_id", "title", "registered_at", "status", "media_count", "company_name", "budget"]
+
 
 class CampaignHistorySerializer(serializers.ModelSerializer):
     class Meta:

@@ -5,11 +5,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.admins.serializers.campaign_serializer import (
+    AdminCampaignDetailSerializer,
     AdminCampaignNoticeListSerializer,
     AdminCampaignSerializer,
-    AdminCampaignDetailSerializer,
 )
-from apps.campaigns.models import Campaign, AdminCampaignMemo, CampaignHistory
+from apps.campaigns.models import AdminCampaignMemo, Campaign, CampaignHistory
 from apps.common.permissions import IsAdmin
 
 
@@ -48,6 +48,7 @@ class AdminCampaignListView(generics.ListAPIView):
 
         return qs
 
+
 @extend_schema(
     tags=["[Admins] Campaign"],
     summary="캠페인 상세 조회",
@@ -66,7 +67,7 @@ class AdminCampaignDetailView(APIView):
         # 데이터 수집
         media_count = campaign.medias.count()
         campaign_history = CampaignHistory.objects.filter(campaign=campaign).order_by("-created_at")
-        
+
         try:
             memo_obj = AdminCampaignMemo.objects.get(campaign=campaign)
             memo = memo_obj.memo
@@ -80,20 +81,24 @@ class AdminCampaignDetailView(APIView):
             for campaign_option in campaign_media.campaign_medias.all():
                 # campaign_media.price가 있으면 사용, 없으면 option.price 사용
                 price = campaign_media.price if campaign_media.price is not None else campaign_option.option.price
-                
-                options.append({
-                    "option_id": campaign_option.option.option_id,
-                    "price": price,
-                    "period_value": campaign_media.period_value,
-                    "period_type": campaign_media.period_type,
-                    "description": campaign_option.option.description or "",
-                })
-            
-            media_info.append({
-                "media_id": campaign_media.media.media_id,
-                "name": campaign_media.media.name,
-                "options": options,
-            })
+
+                options.append(
+                    {
+                        "option_id": campaign_option.option.option_id,
+                        "price": price,
+                        "period_value": campaign_media.period_value,
+                        "period_type": campaign_media.period_type,
+                        "description": campaign_option.option.description or "",
+                    }
+                )
+
+            media_info.append(
+                {
+                    "media_id": campaign_media.media.media_id,
+                    "name": campaign_media.media.name,
+                    "options": options,
+                }
+            )
 
         # 응답 데이터 구성
         data = {

@@ -408,6 +408,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminCampaignList'
           description: ''
+  /api/v1/admins/campaigns/{campaign_id}/:
+    get:
+      operationId: v1_admins_campaigns_retrieve
+      description: 관리자용 캠페인 상세 정보를 조회합니다.
+      summary: 캠페인 상세 조회
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignDetail'
+          description: ''
   /api/v1/admins/campaigns/notifications/:
     get:
       operationId: v1_admins_campaigns_notifications_retrieve
@@ -2977,6 +3003,30 @@ components:
       - campaign_id
       - company_name
       - title
+    AdminCampaignDetail:
+      type: object
+      properties:
+        campaign_info:
+          $ref: '#/components/schemas/CampaignInfo'
+        campaign_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignHistory'
+        user_info:
+          $ref: '#/components/schemas/UserInfo'
+        memo:
+          type: string
+          nullable: true
+        media_info:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaInfo'
+      required:
+      - campaign_history
+      - campaign_info
+      - media_info
+      - memo
+      - user_info
     AdminCampaignNoticeList:
       type: object
       description: status=문의중, is_viewed=False인 캠페인 Serializer
@@ -4397,6 +4447,39 @@ components:
       - medias
       - points
       - title
+    CampaignHistory:
+      type: object
+      properties:
+        campaign_history_id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        object:
+          type: string
+          description: 목적어
+          maxLength: 30
+        adverb:
+          type: string
+          nullable: true
+          description: 부사어
+          maxLength: 50
+        predicate:
+          allOf:
+          - $ref: '#/components/schemas/PredicateEnum'
+          description: |-
+            서술어
+
+            * `변경` - 변경
+            * `추가` - 추가
+            * `삭제` - 삭제
+      required:
+      - campaign_history_id
+      - created_at
+      - object
+      - predicate
     CampaignIdResponse:
       type: object
       properties:
@@ -4405,6 +4488,30 @@ components:
           description: 생성된 캠페인의 ID
       required:
       - campaign_id
+    CampaignInfo:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+        budget:
+          type: integer
+        title:
+          type: string
+        media_count:
+          type: integer
+        registered_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - budget
+      - campaign_id
+      - media_count
+      - registered_at
+      - title
+      - updated_at
     CampaignList:
       type: object
       properties:
@@ -4426,6 +4533,7 @@ components:
             * `종료` - 종료
         total_price:
           type: integer
+          readOnly: true
       required:
       - campaign_id
       - title
@@ -4445,6 +4553,7 @@ components:
         price:
           type: integer
           readOnly: true
+          nullable: true
           description: 등록 시점 단가
         period_value:
           type: integer
@@ -4524,6 +4633,7 @@ components:
           readOnly: true
         price:
           type: integer
+          readOnly: true
         transmission_second:
           type: string
           readOnly: true
@@ -5500,6 +5610,21 @@ components:
         * `elevator_pkg` - elevator_pkg
         * `billboard` - billboard
         * `bus` - bus
+    MediaInfo:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        name:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaOption'
+      required:
+      - media_id
+      - name
+      - options
     MediaList:
       type: object
       properties:
@@ -5556,6 +5681,25 @@ components:
       - name
       - period_type
       - period_value
+    MediaOption:
+      type: object
+      properties:
+        option_id:
+          type: integer
+        price:
+          type: integer
+        period_value:
+          type: integer
+        period_type:
+          type: string
+        description:
+          type: string
+      required:
+      - description
+      - option_id
+      - period_type
+      - period_value
+      - price
     MediaOptionCreateRequest:
       type: object
       description: 매체 옵션 생성용 Serializer
@@ -6621,6 +6765,16 @@ components:
       - lat
       - lon
       - media_id
+    PredicateEnum:
+      enum:
+      - 변경
+      - 추가
+      - 삭제
+      type: string
+      description: |-
+        * `변경` - 변경
+        * `추가` - 추가
+        * `삭제` - 삭제
     RequestRequest:
       type: object
       description: AI 로직에 넘겨줄 Serializer
@@ -6835,35 +6989,21 @@ components:
       - deleted_ids
     UserInfo:
       type: object
-      description: 사용자 정보 시리얼라이저
       properties:
-        id:
+        name:
           type: string
-          format: uuid
-          description: 사용자 ID
+        company_name:
+          type: string
         email:
           type: string
           format: email
-          description: 이메일 주소
-        name:
-          type: string
-          description: 사용자 이름
         phone:
           type: string
-          description: 전화번호
-        company_name:
-          type: string
-          description: 회사명
-        social_provider:
-          type: string
-          description: 소셜 로그인 제공자 (kakao, naver, google)
       required:
       - company_name
       - email
-      - id
       - name
       - phone
-      - social_provider
     UserLoginRequest:
       type: object
       properties:
