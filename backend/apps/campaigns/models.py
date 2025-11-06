@@ -74,3 +74,11 @@ class CampaignOption(TimeStampedModel):
 
     class Meta:
         db_table = "campaign_option"
+
+
+class AdminCampaignMemo(TimeStampedModel):
+    memo_id = models.AutoField(primary_key=True)
+    campaign = models.ForeignKey(Campaign, unique=True, on_delete=models.CASCADE, related_name="memos")
+    memo = models.TextField(null=True, blank=True)
+    class Meta:
+        db_table = "admin_campaign_memo"
