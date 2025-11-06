@@ -16,6 +16,7 @@ from apps.admins.views.bus_views import (
     BusSingleDetailView,
     BusSingleUpdateView,
 )
+from apps.admins.views.campaign_views import AdminCampaignListView, AdminCampaignNotificationView
 from apps.admins.views.elevator_package_views import (
     ElevatorPackageCreateView,
     ElevatorPackageDetailView,
@@ -41,6 +42,7 @@ from apps.admins.views.terms_views import (
     AdminTermUpdateView,
 )
 from apps.admins.views.users_views import AdminUserDeleteView, AdminUserListView
+from apps.campaigns.views.campaign_views import CampaignListView
 
 app_name = "admins"
 
@@ -102,4 +104,7 @@ urlpatterns = [
         MediaOptionDeleteView.as_view(),
         name="admin-media-option-delete",
     ),
+    # Campaigns
+    path("campaigns/notifications/", AdminCampaignNotificationView.as_view(), name="admin-campaign-notifications"),
+    path("campaigns/", AdminCampaignListView.as_view(), name="admin-campaign-list"),
 ]
