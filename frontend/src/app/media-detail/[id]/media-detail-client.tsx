@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import { Plus, Minus } from 'lucide-react'
 import type { Media, Location, MediaCategory } from '@/types/entities'
@@ -62,6 +62,14 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   // State 선언 (모든 Hook을 먼저 선언)
   const [duration, setDuration] = useState(1)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
+  const [isBookmarked, setIsBookmarked] = useState(false)
+
+  // 북마크 상태 동기화
+  useEffect(() => {
+    if (media?.isBookmarked !== undefined) {
+      setIsBookmarked(media.isBookmarked)
+    }
+  }, [media?.isBookmarked])
 
   // 이미지 갤러리 관리 - displayImages 길이를 직접 계산해서 Hook 안정성 확보
   const imageCount =
@@ -72,6 +80,15 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
         : 0
 
   const { currentImageIndex, handlePrevious, handleNext } = useImageGallery(imageCount)
+
+  // MediaDetailMap용 데이터 변환 - useMemo로 최적화
+  const mediaDetailData = useMemo(() => {
+    return media ? transformMediaToDetailData(media) : null
+  }, [media?.id, media?.name, media?.location?.address, media?.location?.lat, media?.location?.lng, media?.price, media?.exposureInfo, media?.images])
+
+  const additionalLocations = useMemo(() => {
+    return media ? extractAdditionalLocations(media) : []
+  }, [media?.mediaOptions])
 
   // 로딩 상태
   if (isLoading) {
@@ -149,6 +166,16 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     openModal('share')
   }
 
+  const handleToggleBookmark = () => {
+    if (!media) return
+    
+    // 즉시 UI 업데이트
+    setIsBookmarked(!isBookmarked)
+    
+    // API 호출
+    toggleBookmark(media)
+  }
+
   const handleAddToCampaign = () => {
     if (isSubway && selectedSubwayOptions.length === 0) {
       alert('최소 하나 이상의 매체를 선택해주세요.')
@@ -163,10 +190,6 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
     openModal('campaign')
   }
-
-  // MediaDetailMap용 데이터 변환
-  const mediaDetailData = transformMediaToDetailData(media)
-  const additionalLocations = extractAdditionalLocations(media)
 
   return (
     <div className="min-h-screen bg-white">
@@ -227,8 +250,8 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
             <div className="mb-10 w-full lg:w-1/2 lg:pl-8 xl:pl-12">
               <MediaInfo
                 media={media}
-                isBookmarked={media.isBookmarked || false}
-                onToggleBookmark={() => media && toggleBookmark(media)}
+                isBookmarked={isBookmarked}
+                onToggleBookmark={handleToggleBookmark}
                 onShare={handleShare}
                 onShowDetail={() => openModal('detail')}
               />
