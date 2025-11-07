@@ -1,7 +1,7 @@
 import logging
 
 from django.db.models.aggregates import Count
-from drf_spectacular.utils import extend_schema, OpenApiParameter, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import generics, serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
@@ -12,16 +12,18 @@ from apps.admins.serializers.campaign_serializer import (
     AdminCampaignFinishSerializer,
     AdminCampaignInfoUpdateSerializer,
     AdminCampaignMediaAddSerializer,
-    AdminCampaignMediaBulkUpdateSerializer,
     AdminCampaignMediaBulkDeleteSerializer,
+    AdminCampaignMediaBulkUpdateSerializer,
     AdminCampaignNoticeListSerializer,
     AdminCampaignRegisterSerializer,
-    AdminCampaignSerializer, MemoSerializer,
+    AdminCampaignSerializer,
+    MemoSerializer,
 )
 from apps.campaigns.models import AdminCampaignMemo, Campaign, CampaignHistory
 from apps.common.permissions import IsAdmin
 
 logger = logging.getLogger(__name__)
+
 
 @extend_schema(
     tags=["[Admins] Campaign"],
@@ -152,26 +154,21 @@ class AdminCampaignDetailView(APIView):
     request=MemoSerializer,
     responses=MemoSerializer,
     parameters=[
-        OpenApiParameter(
-            name="campaign_id",
-            type=int,
-            location=OpenApiParameter.PATH,
-            description="캠페인 ID"
-        )
-    ]
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
 )
 class AdminMemoUpdateView(APIView):
     permission_classes = [IsAdmin]
-    
+
     def patch(self, request, campaign_id):
         # 캠페인 존재 확인
         try:
             Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
-        
+
         try:
-            serializer = MemoSerializer(data=request.data, context={'campaign_id': campaign_id})
+            serializer = MemoSerializer(data=request.data, context={"campaign_id": campaign_id})
             serializer.is_valid(raise_exception=True)
             serializer.save()
             logger.info(f"Memo update success campaign_id: {campaign_id}, memo: {serializer.validated_data['memo']}")
@@ -196,55 +193,50 @@ class AdminMemoUpdateView(APIView):
                 "campaign_item_id": serializers.IntegerField(),
                 "media_id": serializers.IntegerField(),
                 "media_name": serializers.CharField(),
-            }
+            },
         ),
         400: {"description": "잘못된 요청 데이터"},
         404: {"description": "캠페인을 찾을 수 없습니다."},
     },
     parameters=[
-        OpenApiParameter(
-            name="campaign_id",
-            type=int,
-            location=OpenApiParameter.PATH,
-            description="캠페인 ID"
-        )
-    ]
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
 )
 class AdminCampaignMediaAddView(APIView):
     permission_classes = [IsAdmin]
-    
+
     def post(self, request, campaign_id):
         # 캠페인 존재 확인
         try:
             Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
-        
+
         try:
-            serializer = AdminCampaignMediaAddSerializer(
-                data=request.data, 
-                context={'campaign_id': campaign_id}
-            )
+            serializer = AdminCampaignMediaAddSerializer(data=request.data, context={"campaign_id": campaign_id})
             serializer.is_valid(raise_exception=True)
             campaign_media = serializer.save()
-            
-            logger.info(f"Campaign media added successfully - campaign_id: {campaign_id}, media_id: {campaign_media.media.media_id}")
-            
+
+            logger.info(
+                f"Campaign media added successfully - campaign_id: {campaign_id}, media_id: {campaign_media.media.media_id}"
+            )
+
             return Response(
                 {
                     "message": "매체가 성공적으로 추가되었습니다.",
                     "campaign_item_id": campaign_media.campaign_item_id,
                     "media_id": campaign_media.media.media_id,
-                    "media_name": campaign_media.media.name
-                }, 
-                status=status.HTTP_201_CREATED
+                    "media_name": campaign_media.media.name,
+                },
+                status=status.HTTP_201_CREATED,
             )
-            
+
         except ValidationError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
             logger.exception(e)
             return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
 
 @extend_schema(
     tags=["[Admins] Campaign"],
@@ -263,53 +255,44 @@ class AdminCampaignMediaAddView(APIView):
                             "media_id": serializers.IntegerField(),
                             "media_name": serializers.CharField(),
                             "updated_options": serializers.ListField(child=serializers.IntegerField()),
-                        }
+                        },
                     )
                 ),
-            }
+            },
         ),
         400: {"description": "잘못된 요청 데이터"},
         404: {"description": "캠페인을 찾을 수 없습니다."},
     },
     parameters=[
-        OpenApiParameter(
-            name="campaign_id",
-            type=int,
-            location=OpenApiParameter.PATH,
-            description="캠페인 ID"
-        )
-    ]
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
 )
 class AdminCampaignMediaBulkUpdateView(APIView):
     permission_classes = [IsAdmin]
-    
+
     def patch(self, request, campaign_id):
         # 캠페인 존재 확인
         try:
             Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
-        
+
         try:
-            serializer = AdminCampaignMediaBulkUpdateSerializer(
-                data=request.data, 
-                context={'campaign_id': campaign_id}
-            )
+            serializer = AdminCampaignMediaBulkUpdateSerializer(data=request.data, context={"campaign_id": campaign_id})
             serializer.is_valid(raise_exception=True)
-            
+
             # update 메서드를 호출하기 위해 dummy instance 전달
             result = serializer.update(None, serializer.validated_data)
-            
-            logger.info(f"Campaign media bulk update success - campaign_id: {campaign_id}, updated_count: {len(result['updated_media'])}")
-            
-            return Response(
-                {
-                    "message": "매체 옵션이 성공적으로 수정되었습니다.",
-                    "updated_media": result['updated_media']
-                }, 
-                status=status.HTTP_200_OK
+
+            logger.info(
+                f"Campaign media bulk update success - campaign_id: {campaign_id}, updated_count: {len(result['updated_media'])}"
             )
-            
+
+            return Response(
+                {"message": "매체 옵션이 성공적으로 수정되었습니다.", "updated_media": result["updated_media"]},
+                status=status.HTTP_200_OK,
+            )
+
         except ValidationError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
@@ -333,53 +316,44 @@ class AdminCampaignMediaBulkUpdateView(APIView):
                         fields={
                             "media_id": serializers.IntegerField(),
                             "media_name": serializers.CharField(),
-                        }
+                        },
                     )
                 ),
-            }
+            },
         ),
         400: {"description": "잘못된 요청 데이터"},
         404: {"description": "캠페인을 찾을 수 없습니다."},
     },
     parameters=[
-        OpenApiParameter(
-            name="campaign_id",
-            type=int,
-            location=OpenApiParameter.PATH,
-            description="캠페인 ID"
-        )
-    ]
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
 )
 class AdminCampaignMediaBulkDeleteView(APIView):
     permission_classes = [IsAdmin]
-    
+
     def delete(self, request, campaign_id):
         # 캠페인 존재 확인
         try:
             Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
-        
+
         try:
-            serializer = AdminCampaignMediaBulkDeleteSerializer(
-                data=request.data, 
-                context={'campaign_id': campaign_id}
-            )
+            serializer = AdminCampaignMediaBulkDeleteSerializer(data=request.data, context={"campaign_id": campaign_id})
             serializer.is_valid(raise_exception=True)
-            
+
             # delete 메서드 호출
             result = serializer.delete(serializer.validated_data)
-            
-            logger.info(f"Campaign media bulk delete success - campaign_id: {campaign_id}, deleted_count: {len(result['deleted_media'])}")
-            
-            return Response(
-                {
-                    "message": "매체가 성공적으로 삭제되었습니다.",
-                    "deleted_media": result['deleted_media']
-                }, 
-                status=status.HTTP_200_OK
+
+            logger.info(
+                f"Campaign media bulk delete success - campaign_id: {campaign_id}, deleted_count: {len(result['deleted_media'])}"
             )
-            
+
+            return Response(
+                {"message": "매체가 성공적으로 삭제되었습니다.", "deleted_media": result["deleted_media"]},
+                status=status.HTTP_200_OK,
+            )
+
         except ValidationError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
@@ -401,53 +375,47 @@ class AdminCampaignMediaBulkDeleteView(APIView):
                 "budget": serializers.IntegerField(),
                 "hope_start_date": serializers.DateTimeField(),
                 "updated_fields": serializers.ListField(child=serializers.CharField()),
-            }
+            },
         ),
         400: {"description": "잘못된 요청 데이터"},
         404: {"description": "캠페인을 찾을 수 없습니다."},
     },
     parameters=[
-        OpenApiParameter(
-            name="campaign_id",
-            type=int,
-            location=OpenApiParameter.PATH,
-            description="캠페인 ID"
-        )
-    ]
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
 )
 class AdminCampaignInfoUpdateView(APIView):
     permission_classes = [IsAdmin]
-    
+
     def patch(self, request, campaign_id):
         # 캠페인 존재 확인
         try:
             Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
-        
+
         try:
-            serializer = AdminCampaignInfoUpdateSerializer(
-                data=request.data, 
-                context={'campaign_id': campaign_id}
-            )
+            serializer = AdminCampaignInfoUpdateSerializer(data=request.data, context={"campaign_id": campaign_id})
             serializer.is_valid(raise_exception=True)
-            
+
             # update 메서드 호출
             result = serializer.update(None, serializer.validated_data)
-            
-            logger.info(f"Campaign info update success - campaign_id: {campaign_id}, updated_fields: {result['updated_fields']}")
-            
+
+            logger.info(
+                f"Campaign info update success - campaign_id: {campaign_id}, updated_fields: {result['updated_fields']}"
+            )
+
             return Response(
                 {
                     "message": "캠페인 정보가 성공적으로 수정되었습니다.",
-                    "campaign_id": result['campaign_id'],
-                    "budget": result['budget'],
-                    "hope_start_date": result['hope_start_date'],
-                    "updated_fields": result['updated_fields']
-                }, 
-                status=status.HTTP_200_OK
+                    "campaign_id": result["campaign_id"],
+                    "budget": result["budget"],
+                    "hope_start_date": result["hope_start_date"],
+                    "updated_fields": result["updated_fields"],
+                },
+                status=status.HTTP_200_OK,
             )
-            
+
         except ValidationError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
@@ -468,52 +436,44 @@ class AdminCampaignInfoUpdateView(APIView):
                 "campaign_id": serializers.IntegerField(),
                 "status": serializers.CharField(),
                 "updated_media_count": serializers.IntegerField(),
-            }
+            },
         ),
         400: {"description": "잘못된 요청 데이터"},
         404: {"description": "캠페인을 찾을 수 없습니다."},
     },
     parameters=[
-        OpenApiParameter(
-            name="campaign_id",
-            type=int,
-            location=OpenApiParameter.PATH,
-            description="캠페인 ID"
-        )
-    ]
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
 )
 class AdminCampaignRegisterView(APIView):
     permission_classes = [IsAdmin]
-    
+
     def post(self, request, campaign_id):
         # 캠페인 존재 확인
         try:
             Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
-        
+
         try:
-            serializer = AdminCampaignRegisterSerializer(
-                data={}, 
-                context={'campaign_id': campaign_id}
-            )
+            serializer = AdminCampaignRegisterSerializer(data={}, context={"campaign_id": campaign_id})
             serializer.is_valid(raise_exception=True)
-            
+
             # register 메서드 호출
             result = serializer.register(serializer.validated_data)
-            
+
             logger.info(f"Campaign register success - campaign_id: {campaign_id}, status: {result['status']}")
-            
+
             return Response(
                 {
                     "message": "캠페인이 성공적으로 진행중으로 등록되었습니다.",
-                    "campaign_id": result['campaign_id'],
-                    "status": result['status'],
-                    "updated_media_count": result['updated_media_count']
-                }, 
-                status=status.HTTP_200_OK
+                    "campaign_id": result["campaign_id"],
+                    "status": result["status"],
+                    "updated_media_count": result["updated_media_count"],
+                },
+                status=status.HTTP_200_OK,
             )
-            
+
         except ValidationError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
@@ -533,51 +493,43 @@ class AdminCampaignRegisterView(APIView):
                 "message": serializers.CharField(),
                 "campaign_id": serializers.IntegerField(),
                 "status": serializers.CharField(),
-            }
+            },
         ),
         400: {"description": "잘못된 요청 데이터"},
         404: {"description": "캠페인을 찾을 수 없습니다."},
     },
     parameters=[
-        OpenApiParameter(
-            name="campaign_id",
-            type=int,
-            location=OpenApiParameter.PATH,
-            description="캠페인 ID"
-        )
-    ]
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
 )
 class AdminCampaignFinishView(APIView):
     permission_classes = [IsAdmin]
-    
+
     def post(self, request, campaign_id):
         # 캠페인 존재 확인
         try:
             Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
-        
+
         try:
-            serializer = AdminCampaignFinishSerializer(
-                data={}, 
-                context={'campaign_id': campaign_id}
-            )
+            serializer = AdminCampaignFinishSerializer(data={}, context={"campaign_id": campaign_id})
             serializer.is_valid(raise_exception=True)
-            
+
             # finish 메서드 호출
             result = serializer.finish(serializer.validated_data)
-            
+
             logger.info(f"Campaign finish success - campaign_id: {campaign_id}, status: {result['status']}")
-            
+
             return Response(
                 {
                     "message": "캠페인이 성공적으로 종료 처리되었습니다.",
-                    "campaign_id": result['campaign_id'],
-                    "status": result['status']
-                }, 
-                status=status.HTTP_200_OK
+                    "campaign_id": result["campaign_id"],
+                    "status": result["status"],
+                },
+                status=status.HTTP_200_OK,
             )
-            
+
         except ValidationError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:

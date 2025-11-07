@@ -22,9 +22,9 @@ from apps.admins.views.campaign_views import (
     AdminCampaignInfoUpdateView,
     AdminCampaignListView,
     AdminCampaignMediaAddView,
-    AdminCampaignMediaBulkUpdateView,
     AdminCampaignMediaBulkDeleteView,
-    AdminCampaignNotificationView, 
+    AdminCampaignMediaBulkUpdateView,
+    AdminCampaignNotificationView,
     AdminCampaignRegisterView,
     AdminMemoUpdateView,
 )
@@ -119,11 +119,21 @@ urlpatterns = [
     path("campaigns/notifications/", AdminCampaignNotificationView.as_view(), name="admin-campaign-notifications"),
     path("campaigns/", AdminCampaignListView.as_view(), name="admin-campaign-list"),
     path("campaigns/<int:campaign_id>/", AdminCampaignDetailView.as_view(), name="admin-campaign-detail"),
-    path("campaigns/<int:campaign_id>/update/", AdminCampaignInfoUpdateView.as_view(), name="admin-campaign-info-update"),
+    path(
+        "campaigns/<int:campaign_id>/update/", AdminCampaignInfoUpdateView.as_view(), name="admin-campaign-info-update"
+    ),
     path("campaigns/<int:campaign_id>/register/", AdminCampaignRegisterView.as_view(), name="admin-campaign-register"),
     path("campaigns/<int:campaign_id>/memo/", AdminMemoUpdateView.as_view(), name="admin-memo-update"),
     path("campaigns/<int:campaign_id>/media/", AdminCampaignMediaAddView.as_view(), name="admin-campaign-media-add"),
-    path("campaigns/<int:campaign_id>/media/update/", AdminCampaignMediaBulkUpdateView.as_view(), name="admin-campaign-media-bulk-update"),
-    path("campaigns/<int:campaign_id>/media/delete/", AdminCampaignMediaBulkDeleteView.as_view(), name="admin-campaign-media-bulk-delete"),
+    path(
+        "campaigns/<int:campaign_id>/media/update/",
+        AdminCampaignMediaBulkUpdateView.as_view(),
+        name="admin-campaign-media-bulk-update",
+    ),
+    path(
+        "campaigns/<int:campaign_id>/media/delete/",
+        AdminCampaignMediaBulkDeleteView.as_view(),
+        name="admin-campaign-media-bulk-delete",
+    ),
     path("campaigns/<int:campaign_id>/finish/", AdminCampaignFinishView.as_view(), name="admin-campaign-finish"),
 ]
