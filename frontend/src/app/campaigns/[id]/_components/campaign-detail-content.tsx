@@ -441,7 +441,12 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar report={report!} isRegularCampaign={true} mediaData={mediaList} />
+        <FloatingActionBar 
+          report={report!} 
+          isRegularCampaign={true} 
+          mediaData={mediaList}
+          changedOptions={changedOptions}
+        />
       </CampaignLayout.Actions>
 
       {/* 옵션 변경 모달 */}
