@@ -1,17 +1,21 @@
+import logging
+
 from django.db.models.aggregates import Count
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.admins.serializers.campaign_serializer import (
     AdminCampaignDetailSerializer,
     AdminCampaignNoticeListSerializer,
-    AdminCampaignSerializer,
+    AdminCampaignSerializer, MemoSerializer,
 )
 from apps.campaigns.models import AdminCampaignMemo, Campaign, CampaignHistory
 from apps.common.permissions import IsAdmin
 
+logger = logging.getLogger(__name__)
 
 @extend_schema(
     tags=["[Admins] Campaign"],
@@ -133,3 +137,45 @@ class AdminCampaignDetailView(APIView):
 
         serializer = AdminCampaignDetailSerializer(data)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 메모 수정",
+    description="특정 캠페인의 메모를 수정합니다. 메모가 없는 경우 새로 생성합니다.",
+    request=MemoSerializer,
+    responses=MemoSerializer,
+    parameters=[
+        OpenApiParameter(
+            name="campaign_id",
+            type=int,
+            location=OpenApiParameter.PATH,
+            description="캠페인 ID"
+        )
+    ]
+)
+class AdminMemoUpdateView(APIView):
+    permission_classes = [IsAdmin]
+    
+    def patch(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+        
+        # request.data에 campaign_id 추가
+        data = request.data.copy()
+        data['campaign_id'] = campaign_id
+        
+        try:
+            serializer = MemoSerializer(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            logger.info(f"Memo update success campaign_id: {campaign_id}, memo: {serializer.validated_data['memo']}")
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

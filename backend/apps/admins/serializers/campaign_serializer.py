@@ -86,3 +86,25 @@ class AdminCampaignDetailSerializer(serializers.Serializer):
     user_info = UserInfoSerializer()
     memo = serializers.CharField(allow_null=True)
     media_info = MediaInfoSerializer(many=True)
+
+
+class MemoSerializer(serializers.ModelSerializer):
+    campaign_id = serializers.IntegerField(write_only=True)
+    
+    class Meta:
+        model = AdminCampaignMemo
+        fields = ["memo_id", "campaign_id", "memo"]
+    
+    def validate_campaign_id(self, value):
+        if not Campaign.objects.filter(campaign_id=value).exists():
+            raise serializers.ValidationError("해당 캠페인이 존재하지 않습니다.")
+        return value
+    
+    def create(self, validated_data):
+        campaign_id = validated_data.pop("campaign_id")
+        campaign = Campaign.objects.get(campaign_id=campaign_id)
+        memo, created = AdminCampaignMemo.objects.update_or_create(
+            campaign=campaign,
+            defaults={"memo": validated_data["memo"]}
+        )
+        return memo

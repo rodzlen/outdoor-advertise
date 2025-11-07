@@ -19,7 +19,7 @@ from apps.admins.views.bus_views import (
 from apps.admins.views.campaign_views import (
     AdminCampaignDetailView,
     AdminCampaignListView,
-    AdminCampaignNotificationView,
+    AdminCampaignNotificationView, AdminMemoUpdateView,
 )
 from apps.admins.views.elevator_package_views import (
     ElevatorPackageCreateView,
@@ -112,4 +112,5 @@ urlpatterns = [
     path("campaigns/notifications/", AdminCampaignNotificationView.as_view(), name="admin-campaign-notifications"),
     path("campaigns/", AdminCampaignListView.as_view(), name="admin-campaign-list"),
     path("campaigns/<int:campaign_id>/", AdminCampaignDetailView.as_view(), name="admin-campaign-detail"),
+    path("campaigns/<int:campaign_id>/memo/", AdminMemoUpdateView.as_view(), name="admin-memo-update"),
 ]
