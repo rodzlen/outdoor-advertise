@@ -164,12 +164,8 @@ class AdminMemoUpdateView(APIView):
         except Campaign.DoesNotExist:
             return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
         
-        # request.data에 campaign_id 추가
-        data = request.data.copy()
-        data['campaign_id'] = campaign_id
-        
         try:
-            serializer = MemoSerializer(data=data)
+            serializer = MemoSerializer(data=request.data, context={'campaign_id': campaign_id})
             serializer.is_valid(raise_exception=True)
             serializer.save()
             logger.info(f"Memo update success campaign_id: {campaign_id}, memo: {serializer.validated_data['memo']}")

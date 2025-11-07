@@ -6802,9 +6802,6 @@ components:
     PatchedMemoRequest:
       type: object
       properties:
-        campaign_id:
-          type: integer
-          writeOnly: true
         memo:
           type: string
           nullable: true
