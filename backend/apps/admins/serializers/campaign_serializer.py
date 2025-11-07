@@ -315,3 +315,78 @@ class AdminCampaignMediaBulkUpdateSerializer(serializers.Serializer):
             CampaignHistory.objects.bulk_create(all_histories)
         
         return {'updated_media': updated_media_list}
+
+
+class AdminCampaignMediaBulkDeleteSerializer(serializers.Serializer):
+    media_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        min_length=1,
+        help_text="삭제할 Media ID 리스트"
+    )
+    
+    def validate(self, data):
+        campaign_id = self.context.get('campaign_id')
+        media_ids = data['media_ids']
+        
+        # Campaign 존재 확인
+        try:
+            campaign = Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
+        
+        # CampaignMedia 존재 확인 (해당 캠페인에 있는 미디어들)
+        existing_campaign_medias = CampaignMedia.objects.filter(
+            campaign=campaign,
+            media_id__in=media_ids
+        ).select_related('media')
+        
+        existing_media_ids = set(existing_campaign_medias.values_list('media_id', flat=True))
+        missing_media_ids = set(media_ids) - existing_media_ids
+        
+        if missing_media_ids:
+            raise serializers.ValidationError(
+                f"Media ID {list(missing_media_ids)}가 이 캠페인에 존재하지 않습니다."
+            )
+        
+        data['campaign'] = campaign
+        data['campaign_medias'] = list(existing_campaign_medias)
+        return data
+    
+    @transaction.atomic
+    def delete(self, validated_data):
+        campaign = validated_data['campaign']
+        campaign_medias = validated_data['campaign_medias']
+        
+        # 삭제할 CampaignMedia ID 수집
+        campaign_item_ids = [cm.campaign_item_id for cm in campaign_medias]
+        
+        # 히스토리 기록을 위한 미디어 정보 수집
+        deleted_media_list = []
+        all_histories = []
+        
+        for campaign_media in campaign_medias:
+            deleted_media_list.append({
+                'media_id': campaign_media.media.media_id,
+                'media_name': campaign_media.media.name
+            })
+            
+            all_histories.append(
+                CampaignHistory(
+                    campaign=campaign,
+                    object=f"{campaign_media.media.name}을(를)",
+                    adverb=None,
+                    predicate="삭제하였습니다."
+                )
+            )
+        
+        # 1. CampaignOption 삭제 (CampaignMedia 삭제 전에)
+        CampaignOption.objects.filter(campaign_media_id__in=campaign_item_ids).delete()
+        
+        # 2. CampaignMedia 삭제
+        CampaignMedia.objects.filter(campaign_item_id__in=campaign_item_ids).delete()
+        
+        # 3. 히스토리 생성
+        if all_histories:
+            CampaignHistory.objects.bulk_create(all_histories)
+        
+        return {'deleted_media': deleted_media_list}

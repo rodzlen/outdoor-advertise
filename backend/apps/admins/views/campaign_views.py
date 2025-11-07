@@ -11,6 +11,7 @@ from apps.admins.serializers.campaign_serializer import (
     AdminCampaignDetailSerializer,
     AdminCampaignMediaAddSerializer,
     AdminCampaignMediaBulkUpdateSerializer,
+    AdminCampaignMediaBulkDeleteSerializer,
     AdminCampaignNoticeListSerializer,
     AdminCampaignSerializer, MemoSerializer,
 )
@@ -302,6 +303,76 @@ class AdminCampaignMediaBulkUpdateView(APIView):
                 {
                     "message": "매체 옵션이 성공적으로 수정되었습니다.",
                     "updated_media": result['updated_media']
+                }, 
+                status=status.HTTP_200_OK
+            )
+            
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 매체 벌크 삭제",
+    description="관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.",
+    request=AdminCampaignMediaBulkDeleteSerializer,
+    responses={
+        200: inline_serializer(
+            name="AdminCampaignMediaBulkDeleteResponse",
+            fields={
+                "message": serializers.CharField(),
+                "deleted_media": serializers.ListField(
+                    child=inline_serializer(
+                        name="DeletedMediaItem",
+                        fields={
+                            "media_id": serializers.IntegerField(),
+                            "media_name": serializers.CharField(),
+                        }
+                    )
+                ),
+            }
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(
+            name="campaign_id",
+            type=int,
+            location=OpenApiParameter.PATH,
+            description="캠페인 ID"
+        )
+    ]
+)
+class AdminCampaignMediaBulkDeleteView(APIView):
+    permission_classes = [IsAdmin]
+    
+    def delete(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+        
+        try:
+            serializer = AdminCampaignMediaBulkDeleteSerializer(
+                data=request.data, 
+                context={'campaign_id': campaign_id}
+            )
+            serializer.is_valid(raise_exception=True)
+            
+            # delete 메서드 호출
+            result = serializer.delete(serializer.validated_data)
+            
+            logger.info(f"Campaign media bulk delete success - campaign_id: {campaign_id}, deleted_count: {len(result['deleted_media'])}")
+            
+            return Response(
+                {
+                    "message": "매체가 성공적으로 삭제되었습니다.",
+                    "deleted_media": result['deleted_media']
                 }, 
                 status=status.HTTP_200_OK
             )

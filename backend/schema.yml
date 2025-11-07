@@ -485,6 +485,45 @@ paths:
               schema:
                 description: 캠페인을 찾을 수 없습니다.
           description: ''
+  /api/v1/admins/campaigns/{campaign_id}/media/delete/:
+    delete:
+      operationId: v1_admins_campaigns_media_delete_destroy
+      description: 관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.
+      summary: 캠페인 매체 벌크 삭제
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignMediaBulkDeleteResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
   /api/v1/admins/campaigns/{campaign_id}/media/update/:
     patch:
       operationId: v1_admins_campaigns_media_update_partial_update
@@ -3250,6 +3289,18 @@ components:
       - media_id
       - media_name
       - message
+    AdminCampaignMediaBulkDeleteResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        deleted_media:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeletedMediaItem'
+      required:
+      - deleted_media
+      - message
     AdminCampaignMediaBulkUpdateResponse:
       type: object
       properties:
@@ -4999,6 +5050,16 @@ components:
       required:
       - lat
       - lon
+    DeletedMediaItem:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        media_name:
+          type: string
+      required:
+      - media_id
+      - media_name
     Elevator:
       type: object
       description: 엘리베이터 개별 CRUD Serializer

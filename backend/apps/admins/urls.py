@@ -21,6 +21,7 @@ from apps.admins.views.campaign_views import (
     AdminCampaignListView,
     AdminCampaignMediaAddView,
     AdminCampaignMediaBulkUpdateView,
+    AdminCampaignMediaBulkDeleteView,
     AdminCampaignNotificationView, AdminMemoUpdateView,
 )
 from apps.admins.views.elevator_package_views import (
@@ -117,4 +118,5 @@ urlpatterns = [
     path("campaigns/<int:campaign_id>/memo/", AdminMemoUpdateView.as_view(), name="admin-memo-update"),
     path("campaigns/<int:campaign_id>/media/", AdminCampaignMediaAddView.as_view(), name="admin-campaign-media-add"),
     path("campaigns/<int:campaign_id>/media/update/", AdminCampaignMediaBulkUpdateView.as_view(), name="admin-campaign-media-bulk-update"),
+    path("campaigns/<int:campaign_id>/media/delete/", AdminCampaignMediaBulkDeleteView.as_view(), name="admin-campaign-media-bulk-delete"),
 ]
