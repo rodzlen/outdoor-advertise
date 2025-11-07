@@ -196,7 +196,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
       {/* Main Content */}
       <main className="mx-auto max-w-full py-4 sm:py-6 lg:py-8">
         {/* 지도 확장 시 GNB 아래부터 화면 하단까지 */}
-        {isMapExpanded && !isSubway ? (
+        {isMapExpanded && !isSubway && mediaDetailData ? (
           <div className="fixed top-20 right-0 bottom-0 left-0 z-[9999] bg-white p-4">
             <MediaDetailMap
               media={mediaDetailData}
@@ -232,7 +232,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                     priority
                   />
                 </div>
-              ) : (
+              ) : mediaDetailData ? (
                 // Map for other media types
                 <div className="h-[280px] w-full sm:h-[350px] lg:h-[400px] xl:h-[450px]">
                   <MediaDetailMap
@@ -242,6 +242,11 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                     onExpandChange={setIsMapExpanded}
                     additionalLocations={additionalLocations}
                   />
+                </div>
+              ) : (
+                // Fallback when no map data
+                <div className="h-[280px] w-full sm:h-[350px] lg:h-[400px] xl:h-[450px] bg-gray-100 rounded-lg flex items-center justify-center">
+                  <span className="text-gray-500">지도 정보를 불러올 수 없습니다</span>
                 </div>
               )}
             </div>
