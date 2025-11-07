@@ -27,7 +27,28 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
  * query-keys
  */
 export const QUERY_KEY_CAMPAIGNS_UPDATE_API = {
+  V_1_CAMPAIGNS_PARTIAL_UPDATE: () => ['V_1_CAMPAIGNS_PARTIAL_UPDATE'],
   V_1_CAMPAIGNS_UPDATE_PARTIAL_UPDATE: () => ['V_1_CAMPAIGNS_UPDATE_PARTIAL_UPDATE'],
+}
+
+/**
+ * @description 캠페인의 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.
+ *
+ * @tags [Campaigns] Update
+ * @name V1CampaignsPartialUpdate
+ * @summary 캠페인 수정
+ * @request PATCH:/api/v1/campaigns/{campaign_id}/
+ * @secure  */
+
+export const useV1CampaignsPartialUpdateMutation = (
+  params: MutationHookParams<typeof campaignsUpdateApi.v1CampaignsPartialUpdate, AxiosError<void>>
+) => {
+  const mutationKey = QUERY_KEY_CAMPAIGNS_UPDATE_API.V_1_CAMPAIGNS_PARTIAL_UPDATE()
+  return useMutation({
+    mutationKey,
+    mutationFn: campaignsUpdateApi.v1CampaignsPartialUpdate,
+    ...params?.options,
+  })
 }
 
 /**

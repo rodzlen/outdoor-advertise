@@ -28,6 +28,8 @@ export class AdminsBusStopApi<SecurityDataType = unknown> extends HttpClient<Sec
       page?: number
       /** 정류소명 검색어 (부분 검색) */
       search?: string
+      /** 페이지당 반환할 결과 수. */
+      size?: number
       /** 동/읍/면 */
       town?: string
     }

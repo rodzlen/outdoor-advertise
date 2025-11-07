@@ -36,7 +36,7 @@ export const QUERY_KEY_CAMPAIGNS_DETAIL_API = {
  *
  * @tags [Campaigns] Detail
  * @name V1CampaignsRetrieve
- * @summary 캠페인 상세
+ * @summary 캠페인 상세 조회
  * @request GET:/api/v1/campaigns/{campaign_id}/
  * @secure    */
 

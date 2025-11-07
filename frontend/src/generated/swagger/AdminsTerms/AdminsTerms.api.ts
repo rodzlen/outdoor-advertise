@@ -28,6 +28,8 @@ export class AdminsTermsApi<SecurityDataType = unknown> extends HttpClient<Secur
     query?: {
       /** 페이지네이션된 결과 집합 내의 페이지 번호. */
       page?: number
+      /** 페이지당 반환할 결과 수. */
+      size?: number
     }
     params?: RequestParams
   }) =>

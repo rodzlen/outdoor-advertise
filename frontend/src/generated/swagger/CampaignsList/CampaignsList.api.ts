@@ -25,6 +25,8 @@ export class CampaignsListApi<SecurityDataType = unknown> extends HttpClient<Sec
     query?: {
       /** 페이지네이션된 결과 집합 내의 페이지 번호. */
       page?: number
+      /** 페이지당 반환할 결과 수. */
+      size?: number
       /** 캠페인 상태 필터링. 사용 가능한 값: 계획중, 문의중, 진행중, 종료 */
       status?: V1CampaignsListParamsStatusEnumType
     }

@@ -4,6 +4,61 @@
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
+/**
+ * 캠페인 리스트 Serializer
+ */
+export interface AdminCampaignType {
+  readonly campaign_id: number
+  /** @maxLength 30 */
+  title: string
+  /**
+   * 문의 시점
+   * @format date-time
+   */
+  registered_at?: string | null
+  /**
+   * 진행 상태
+   *
+   * * `계획중` - 계획중
+   * * `문의중` - 문의중
+   * * `진행중` - 진행중
+   * * `종료` - 종료
+   */
+  status?: StatusEnumType
+  /** @default 0 */
+  media_count?: number
+  readonly company_name: string
+  /**
+   * 예산
+   * @format int64
+   * @min -9223372036854776000
+   * @max 9223372036854776000
+   */
+  budget?: number | null
+  /**
+   * 희망 시작 일자
+   * @format date-time
+   */
+  hope_start_date?: string | null
+}
+
+export interface AdminCampaignDetailType {
+  campaign_info: CampaignInfoType
+  campaign_history: CampaignHistoryType[]
+  user_info: UserInfoType
+  memo: string | null
+  media_info: MediaInfoType[]
+}
+
+/**
+ * status=문의중, is_viewed=False인 캠페인 Serializer
+ */
+export interface AdminCampaignNoticeListType {
+  /** @default 0 */
+  count?: number
+  readonly campaigns: CampaignNoticeType[]
+}
+
 export interface AdminUserType {
   /** @format uuid */
   readonly id: string
@@ -929,11 +984,60 @@ export interface CampaignDetailType {
   readonly points: PointType[]
   /** ai 생성 시 리포트 */
   ai_report?: string | null
+  /**
+   * 예산
+   * @format int64
+   * @min -9223372036854776000
+   * @max 9223372036854776000
+   */
+  budget?: number | null
+  /**
+   * 희망 시작 일자
+   * @format date-time
+   */
+  hope_start_date?: string | null
+}
+
+export interface CampaignHistoryType {
+  readonly campaign_history_id: number
+  /** @format date-time */
+  readonly created_at: string
+  /**
+   * 목적어
+   * @maxLength 30
+   */
+  object: string
+  /**
+   * 부사어
+   * @maxLength 50
+   */
+  adverb?: string | null
+  /**
+   * 서술어
+   *
+   * * `변경` - 변경
+   * * `추가` - 추가
+   * * `삭제` - 삭제
+   */
+  predicate: PredicateEnumType
 }
 
 export interface CampaignIdResponseType {
   /** 생성된 캠페인의 ID */
   campaign_id: number
+}
+
+export interface CampaignInfoType {
+  campaign_id: number
+  budget: number
+  title: string
+  media_count: number
+  /** @format date-time */
+  registered_at: string
+  /** @format date-time */
+  updated_at: string
+  /** @format date-time */
+  hope_start_date: string
 }
 
 export interface CampaignListType {
@@ -949,7 +1053,7 @@ export interface CampaignListType {
    * * `종료` - 종료
    */
   status?: StatusEnumType
-  total_price: number
+  readonly total_price: number
 }
 
 /**
@@ -960,7 +1064,7 @@ export interface CampaignMediaAddType {
   readonly campaign_item_id: number
   readonly campaign: number
   /** 등록 시점 단가 */
-  readonly price: number
+  readonly price: number | null
   /**
    * 희망 기간
    * @min -2147483648
@@ -1013,7 +1117,7 @@ export interface CampaignMediaDetailType {
   readonly media_name: string
   readonly is_package: boolean
   readonly image: string
-  price: number
+  readonly price: number
   readonly transmission_second: string
   readonly transmission_per_day: string
   /**
@@ -1040,6 +1144,27 @@ export interface CampaignMediaUpdateFormRequestType {
   /** @min 1 */
   period_value?: number
   option_ids?: number[]
+}
+
+export interface CampaignNoticeType {
+  readonly campaign_id: number
+  /** @maxLength 30 */
+  title: string
+  readonly company_name: string
+}
+
+export interface CampaignRegisterRequestRequestType {
+  /** 캠페인 ID */
+  campaign_id: number
+}
+
+export interface CampaignRegisterResponseType {
+  campaign_id: number
+  status: string
+  /** @format date-time */
+  registered_at: string
+  is_viewed: boolean
+  message: string
 }
 
 /**
@@ -1520,6 +1645,14 @@ export interface ElevatorRequestType {
   option_ids?: number[]
 }
 
+export interface ErrorResponse400Type {
+  error: string
+}
+
+export interface ErrorResponse404Type {
+  error: string
+}
+
 /**
  * 지역 정보를 보여주는 공통 Serializer
  */
@@ -1594,6 +1727,12 @@ export interface MediaBulkDeleteRequestType {
  */
 export type MediaCategoryEnumType = 'elevator' | 'elevator_pkg' | 'billboard' | 'bus' // X-enumName Values Missing
 
+export interface MediaInfoType {
+  media_id: number
+  name: string
+  options: MediaOptionType[]
+}
+
 export interface MediaListType {
   readonly media_id: number
   /**
@@ -1629,6 +1768,14 @@ export interface MediaListType {
   readonly created_at: string
   /** 노출 여부 */
   is_visible?: boolean
+}
+
+export interface MediaOptionType {
+  option_id: number
+  price: number
+  period_value: number
+  period_type: string
+  description: string
 }
 
 /**
@@ -1741,6 +1888,22 @@ export interface OptionInputRequestType {
   price: number
   /** @maxLength 50 */
   description?: string
+}
+
+export interface PaginatedAdminCampaignListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: AdminCampaignType[]
 }
 
 export interface PaginatedAdminUserListType {
@@ -2176,6 +2339,13 @@ export interface PatchedCampaignMediaUpdateRequestType {
   campaign_items?: CampaignMediaUpdateFormRequestType[]
 }
 
+export interface PatchedCampaignUpdateRequestType {
+  /** @min 0 */
+  budget?: number
+  /** @format date-time */
+  hope_start_date?: string
+}
+
 /**
  * 엘리베이터 패키지 CRUD Serializer
  */
@@ -2428,6 +2598,13 @@ export interface PointType {
 }
 
 /**
+ * * `변경` - 변경
+ * `추가` - 추가
+ * `삭제` - 삭제
+ */
+export type PredicateEnumType = '변경' | '추가' | '삭제' // X-enumName Values Missing
+
+/**
  * AI 로직에 넘겨줄 Serializer
  */
 export interface RequestRequestType {
@@ -2446,6 +2623,12 @@ export interface RequestRequestType {
    */
   advertiser_type: AdvertiserTypeEnumType
 }
+
+/**
+ * * `user` - User
+ * `admin` - Admin
+ */
+export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
 
 /**
  * 소셜 로그인 응답 시리얼라이저
@@ -2549,28 +2732,12 @@ export interface UserDeleteResponseType {
   deleted_ids: string[]
 }
 
-/**
- * 사용자 정보 시리얼라이저
- */
 export interface UserInfoType {
-  /**
-   * 사용자 ID
-   * @format uuid
-   */
-  id: string
-  /**
-   * 이메일 주소
-   * @format email
-   */
-  email: string
-  /** 사용자 이름 */
   name: string
-  /** 전화번호 */
-  phone: string
-  /** 회사명 */
   company_name: string
-  /** 소셜 로그인 제공자 (kakao, naver, google) */
-  social_provider: string
+  /** @format email */
+  email: string
+  phone: string
 }
 
 export interface UserLoginRequestType {
@@ -2597,6 +2764,11 @@ export interface UserProfileType {
   name: string
   /** @maxLength 20 */
   phone: string
+  /**
+   * * `user` - User
+   * * `admin` - Admin
+   */
+  role?: RoleEnumType
 }
 
 export interface UserSignupRequestType {

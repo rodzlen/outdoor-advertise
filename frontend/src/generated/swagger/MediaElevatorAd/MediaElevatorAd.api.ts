@@ -28,6 +28,8 @@ export class MediaElevatorAdApi<SecurityDataType = unknown> extends HttpClient<S
       name?: string
       /** 페이지네이션된 결과 집합 내의 페이지 번호. */
       page?: number
+      /** 페이지당 반환할 결과 수. */
+      size?: number
       /** 읍/면/동 필터링 (예: 역삼동) */
       town?: string
     }
