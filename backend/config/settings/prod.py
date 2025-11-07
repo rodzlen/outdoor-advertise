@@ -138,7 +138,8 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
-    "https://helloooh.vercel.app/"
+    "https://helloooh.vercel.app/",
+    "https://outsourcing.test-os.site"
 ]
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 CORS_ALLOW_HEADERS = [
@@ -154,7 +155,8 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
-    "https://helloooh.vercel.app"
+    "https://helloooh.vercel.app",
+    "https://outsourcing.test-os.site"
 ]
 
 # drf 관련 설정
@@ -186,6 +188,7 @@ SPECTACULAR_SETTINGS = {
     "SERVERS": [
         {"url": "http://127.0.0.1:8000", "description": "Local server"},
         {"url": "http://localhost:8000", "description": "Local server - localhost"},
+        {"url": "https://outsourcing.test-os.site", "description": "Production server"},
     ],
     "SECURITY": [
         {
