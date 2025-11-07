@@ -87,7 +87,17 @@ export function MediaDetailMap({
     }))
 
     return [mainMarker, ...additionalMarkers]
-  }, [media, additionalLocations])
+  }, [
+    media.media_id,
+    media.latitude,
+    media.longitude,
+    media.name,
+    media.address,
+    media.daily_impressions,
+    media.price,
+    media.images?.[0]?.image_url,
+    additionalLocations
+  ])
 
   // 모든 마커를 포함하는 중심점 및 줄 레벨 계산
   const { center, zoom } = useMemo(() => {
