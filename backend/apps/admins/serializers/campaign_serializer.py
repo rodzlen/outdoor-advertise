@@ -148,6 +148,10 @@ class AdminCampaignMediaAddSerializer(serializers.Serializer):
         except Campaign.DoesNotExist:
             raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
         
+        # 문의중 상태만 수정 가능
+        if campaign.status != "문의중":
+            raise serializers.ValidationError("문의중인 캠페인만 매체를 추가할 수 있습니다.")
+        
         # 이미 해당 미디어가 캠페인에 추가되어 있는지 확인
         if CampaignMedia.objects.filter(campaign=campaign, media_id=media_id).exists():
             raise serializers.ValidationError(f"Media ID {media_id}는 이미 이 캠페인에 추가되어 있습니다.")
@@ -197,6 +201,7 @@ class MediaUpdateItemSerializer(serializers.Serializer):
         min_length=1,
         help_text="Option ID 리스트"
     )
+    period_value = serializers.IntegerField(min_value=1, required=False, help_text="기간 값")
 
 
 class AdminCampaignMediaBulkUpdateSerializer(serializers.Serializer):
@@ -210,6 +215,10 @@ class AdminCampaignMediaBulkUpdateSerializer(serializers.Serializer):
             campaign = Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
+        
+        # 문의중 상태만 수정 가능
+        if campaign.status != "문의중":
+            raise serializers.ValidationError("문의중인 캠페인만 매체를 수정할 수 있습니다.")
         
         media_updates = data['media_updates']
         validated_updates = []
@@ -257,7 +266,8 @@ class AdminCampaignMediaBulkUpdateSerializer(serializers.Serializer):
                 'campaign_media': campaign_media,
                 'media': media,
                 'existing_options': existing_options,
-                'option_ids': option_ids
+                'option_ids': option_ids,
+                'period_value': update_item.get('period_value')
             })
         
         data['validated_updates'] = validated_updates
@@ -273,7 +283,16 @@ class AdminCampaignMediaBulkUpdateSerializer(serializers.Serializer):
         campaign_media_ids = [update_data['campaign_media'].campaign_item_id for update_data in validated_updates]
         CampaignOption.objects.filter(campaign_media_id__in=campaign_media_ids).delete()
         
-        # 2. 모든 새로운 CampaignOption을 한 번에 생성
+        # 2. CampaignMedia의 period_value 업데이트 (있는 경우)
+        for update_data in validated_updates:
+            campaign_media = update_data['campaign_media']
+            period_value = update_data.get('period_value')
+            
+            if period_value is not None:
+                campaign_media.period_value = period_value
+                campaign_media.save(update_fields=['period_value'])
+        
+        # 3. 모든 새로운 CampaignOption을 한 번에 생성
         all_campaign_options = []
         for update_data in validated_updates:
             campaign_media = update_data['campaign_media']
@@ -333,6 +352,10 @@ class AdminCampaignMediaBulkDeleteSerializer(serializers.Serializer):
             campaign = Campaign.objects.get(campaign_id=campaign_id)
         except Campaign.DoesNotExist:
             raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
+        
+        # 문의중 상태만 삭제 가능
+        if campaign.status != "문의중":
+            raise serializers.ValidationError("문의중인 캠페인만 매체를 삭제할 수 있습니다.")
         
         # CampaignMedia 존재 확인 (해당 캠페인에 있는 미디어들)
         existing_campaign_medias = CampaignMedia.objects.filter(
@@ -482,4 +505,110 @@ class AdminCampaignInfoUpdateSerializer(serializers.Serializer):
             'budget': campaign.budget,
             'hope_start_date': campaign.hope_start_date,
             'updated_fields': update_fields
+        }
+
+
+class AdminCampaignRegisterSerializer(serializers.Serializer):
+    """
+    캠페인을 문의중에서 진행중으로 변경하는 시리얼라이저
+    각 CampaignMedia의 price를 연결된 옵션 price의 합으로 설정
+    """
+    
+    def validate(self, data):
+        campaign_id = self.context.get('campaign_id')
+        try:
+            campaign = Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
+        
+        # 문의중 상태만 진행중으로 변경 가능
+        if campaign.status != "문의중":
+            raise serializers.ValidationError("문의중인 캠페인만 진행중으로 등록할 수 있습니다.")
+        
+        data['campaign'] = campaign
+        return data
+    
+    @transaction.atomic
+    def register(self, validated_data):
+        campaign = validated_data['campaign']
+        
+        # 1. 캠페인의 모든 CampaignMedia 가져오기
+        campaign_medias = CampaignMedia.objects.filter(campaign=campaign).prefetch_related(
+            'campaign_medias__option'
+        )
+        
+        if not campaign_medias.exists():
+            raise serializers.ValidationError("캠페인에 매체가 없어서 진행중으로 등록할 수 없습니다.")
+        
+        # 2. 각 CampaignMedia의 price를 연결된 옵션들의 price 합으로 설정
+        for campaign_media in campaign_medias:
+            option_price_sum = sum(
+                campaign_option.option.price 
+                for campaign_option in campaign_media.campaign_medias.all()
+            )
+            campaign_media.price = option_price_sum
+            campaign_media.save(update_fields=['price'])
+        
+        # 3. 캠페인 상태를 진행중으로 변경
+        campaign.status = "진행중"
+        campaign.save(update_fields=['status'])
+        
+        # 4. 히스토리 기록
+        CampaignHistory.objects.create(
+            campaign=campaign,
+            object="해당 캠페인을",
+            adverb="진행중으로",
+            predicate="등록하였습니다."
+        )
+        
+        return {
+            'campaign_id': campaign.campaign_id,
+            'status': campaign.status,
+            'updated_media_count': len(campaign_medias)
+        }
+
+
+class AdminCampaignFinishSerializer(serializers.Serializer):
+    """
+    캠페인을 종료로 변경하는 시리얼라이저
+    계획중 상태는 종료 처리 불가
+    """
+    
+    def validate(self, data):
+        campaign_id = self.context.get('campaign_id')
+        try:
+            campaign = Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
+        
+        # 계획중 상태는 종료 처리 불가
+        if campaign.status == "계획중":
+            raise serializers.ValidationError("계획중인 캠페인은 종료 처리할 수 없습니다.")
+        
+        # 이미 종료된 캠페인은 처리 불가
+        if campaign.status == "종료":
+            raise serializers.ValidationError("이미 종료된 캠페인입니다.")
+        
+        data['campaign'] = campaign
+        return data
+    
+    @transaction.atomic
+    def finish(self, validated_data):
+        campaign = validated_data['campaign']
+        
+        # 캠페인 상태를 종료로 변경
+        campaign.status = "종료"
+        campaign.save(update_fields=['status'])
+        
+        # 히스토리 기록
+        CampaignHistory.objects.create(
+            campaign=campaign,
+            object="해당 캠페인을",
+            adverb="종료로",
+            predicate="처리하였습니다."
+        )
+        
+        return {
+            'campaign_id': campaign.campaign_id,
+            'status': campaign.status
         }

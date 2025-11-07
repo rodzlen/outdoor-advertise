@@ -434,6 +434,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminCampaignDetail'
           description: ''
+  /api/v1/admins/campaigns/{campaign_id}/finish/:
+    post:
+      operationId: v1_admins_campaigns_finish_create
+      description: 관리자가 캠페인을 종료 상태로 변경합니다. 계획중인 캠페인은 종료할 수 없습니다.
+      summary: 캠페인 종료 처리
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignFinishResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
   /api/v1/admins/campaigns/{campaign_id}/media/:
     post:
       operationId: v1_admins_campaigns_media_create
@@ -611,6 +650,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Memo'
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/register/:
+    post:
+      operationId: v1_admins_campaigns_register_create
+      description: 관리자가 문의중인 캠페인을 진행중으로 등록합니다. 각 매체의 price가 옵션 가격 합으로 설정됩니다.
+      summary: 캠페인 등록 (문의중 → 진행중)
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignRegisterResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
           description: ''
   /api/v1/admins/campaigns/{campaign_id}/update/:
     patch:
@@ -3302,6 +3380,19 @@ components:
       - media_info
       - memo
       - user_info
+    AdminCampaignFinishResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_id:
+          type: integer
+        status:
+          type: string
+      required:
+      - campaign_id
+      - message
+      - status
     AdminCampaignInfoUpdateResponse:
       type: object
       properties:
@@ -3399,6 +3490,22 @@ components:
           readOnly: true
       required:
       - campaigns
+    AdminCampaignRegisterResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_id:
+          type: integer
+        status:
+          type: string
+        updated_media_count:
+          type: integer
+      required:
+      - campaign_id
+      - message
+      - status
+      - updated_media_count
     AdminUser:
       type: object
       properties:
@@ -6187,6 +6294,10 @@ components:
             type: integer
           description: Option ID 리스트
           minItems: 1
+        period_value:
+          type: integer
+          minimum: 1
+          description: 기간 값
       required:
       - media_id
       - options
