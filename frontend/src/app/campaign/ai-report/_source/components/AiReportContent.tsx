@@ -12,7 +12,7 @@ import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/M
 import { ErrorState } from '@/components/ui/error-state'
 import { LoadingState } from '@/components/ui/loading-state'
 import { AIAnalysisReport } from './AiAnalysisReport'
-import { MediaEditControls } from './MediaEditControls'
+import { MediaEditControls } from '@/components/@campaign/MediaEditControls'
 import { MapViewSection } from './MapViewSection'
 import { FloatingActionBar } from './FloatingActionBar'
 import { MediaCard } from '@/components/MediaCard'

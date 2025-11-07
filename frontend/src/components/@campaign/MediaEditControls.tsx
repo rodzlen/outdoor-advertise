@@ -468,14 +468,40 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                 취소
               </button>
               <button
-                onClick={() => {
-                  setGlobalCampaignName(tempCampaignName)
-                  renameModal.close()
-                  renameCompleteModal.open()
+                onClick={async () => {
+                  if (!campaignId || !tempCampaignName.trim()) {
+                    return
+                  }
+                  
+                  try {
+                    setIsProcessing(true)
+                    
+                    // 캠페인 이름(title) 업데이트 시도
+                    // 현재 swagger 타입에 title이 없어서 any로 캐스팅
+                    await updateMutation.mutateAsync({
+                      campaignId,
+                      data: { title: tempCampaignName.trim() } as any
+                    })
+                    
+                    // 로컬 상태도 업데이트
+                    setGlobalCampaignName(tempCampaignName)
+                    renameModal.close()
+                    renameCompleteModal.open()
+                    
+                    // 쿼리 무효화하여 데이터 새로고침
+                    queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+                  } catch (error) {
+                    console.error('Failed to update campaign name:', error)
+                    renameModal.close()
+                    errorModal.open()
+                  } finally {
+                    setIsProcessing(false)
+                  }
                 }}
-                className="min-w-[120px] rounded-full bg-[#111111] px-5 py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-gray-800"
+                disabled={!tempCampaignName.trim() || isProcessing}
+                className="min-w-[120px] rounded-full bg-[#111111] px-5 py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                저장
+                {isProcessing ? '저장 중...' : '저장'}
               </button>
             </div>
           </div>
@@ -539,8 +565,8 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
       <AlertModal
         open={errorModal.isOpen}
         onClose={errorModal.close}
-        title="삭제에 실패했습니다"
-        message="캠페인 삭제 중 오류가 발생했습니다. 다시 시도해주세요."
+        title="오류가 발생했습니다"
+        message="작업 중 오류가 발생했습니다. 다시 시도해주세요."
         onConfirm={errorModal.close}
       />
 

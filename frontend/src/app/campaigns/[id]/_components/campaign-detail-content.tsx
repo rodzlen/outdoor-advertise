@@ -6,7 +6,7 @@ import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/M
 import { FloatingActionBar } from '@/app/campaign/ai-report/_source/components/FloatingActionBar'
 import { CampaignMap } from '@/app/campaign/ai-report/_source/components/CampaignMap'
 import { MediaCard } from '@/components/MediaCard'
-import { MediaEditControls } from '@/app/campaign/ai-report/_source/components/MediaEditControls'
+import { MediaEditControls } from '@/components/@campaign/MediaEditControls'
 import { AIAnalysisReport } from '@/app/campaign/ai-report/_source/components/AiAnalysisReport'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
@@ -441,7 +441,12 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar report={report!} isRegularCampaign={true} mediaData={mediaList} />
+        <FloatingActionBar 
+          report={report!} 
+          isRegularCampaign={true} 
+          mediaData={mediaList}
+          changedOptions={changedOptions}
+        />
       </CampaignLayout.Actions>
 
       {/* 옵션 변경 모달 */}

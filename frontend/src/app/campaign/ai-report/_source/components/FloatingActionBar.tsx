@@ -13,9 +13,10 @@ interface FloatingActionBarProps {
   report: AICampaignReport
   isRegularCampaign?: boolean // 일반 캠페인 여부
   mediaData: Media[] // 실제 미디어 데이터 (필수)
+  changedOptions?: Record<string, { optionIds: number[], options: any[] }> // 변경된 옵션 정보
 }
 
-export function FloatingActionBar({ report, isRegularCampaign = false, mediaData }: FloatingActionBarProps) {
+export function FloatingActionBar({ report, isRegularCampaign = false, mediaData, changedOptions = {} }: FloatingActionBarProps) {
   const { mediaQuantities, isEditMode, deletedMediaIds } = useAICampaignReportStore()
   const [totalAmount, setTotalAmount] = useState(0)
   const [mediaList, setMediaList] = useState<Media[]>([])
@@ -31,7 +32,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
   useEffect(() => {
     calculateTotal()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mediaQuantities, mediaList, deletedMediaIds])
+  }, [mediaQuantities, mediaList, deletedMediaIds, changedOptions])
 
   const fetchMediaData = async () => {
     // 전달받은 실제 미디어 데이터 사용
@@ -48,7 +49,17 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
       if (media) {
         // 현재 수량 사용 (편집 중에도 실시간 반영)
         const quantity = mediaQuantities[rec.mediaId] || rec.quantity
-        total += media.price * quantity
+        
+        // 변경된 옵션이 있으면 해당 가격 사용
+        const changedOption = changedOptions[rec.mediaId]
+        let price = media.price
+        
+        if (changedOption && changedOption.options.length > 0) {
+          // 첫 번째 선택된 옵션의 가격 사용
+          price = changedOption.options[0].price
+        }
+        
+        total += price * quantity
       }
     })
     setTotalAmount(total)
