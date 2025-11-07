@@ -390,3 +390,96 @@ class AdminCampaignMediaBulkDeleteSerializer(serializers.Serializer):
             CampaignHistory.objects.bulk_create(all_histories)
         
         return {'deleted_media': deleted_media_list}
+
+
+class AdminCampaignInfoUpdateSerializer(serializers.Serializer):
+    budget = serializers.IntegerField(
+        min_value=0, 
+        max_value=2147483647,  # BigInteger 최대값
+        required=False, 
+        help_text="캠페인 예산 (21억까지 가능)"
+    )
+    hope_start_date = serializers.DateTimeField(
+        required=False, 
+        help_text="희망 시작일자"
+    )
+    
+    def validate(self, data):
+        if not data:
+            raise serializers.ValidationError("수정할 데이터가 없습니다.")
+        
+        campaign_id = self.context.get('campaign_id')
+        try:
+            campaign = Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
+        
+        data['campaign'] = campaign
+        return data
+    
+    def update(self, instance, validated_data):
+        campaign = validated_data.pop('campaign')
+        
+        # 기존 값 저장
+        original_budget = campaign.budget
+        original_hope_start_date = campaign.hope_start_date
+        
+        # 업데이트할 필드들과 실제 변경된 필드들 추출
+        update_fields = []
+        changed_fields = []
+        histories_to_create = []
+        
+        if 'budget' in validated_data:
+            new_budget = validated_data['budget']
+            if original_budget != new_budget:
+                campaign.budget = new_budget
+                update_fields.append('budget')
+                changed_fields.append('budget')
+                
+                # 히스토리 기록
+                budget_formatted = f"{new_budget:,}"  # 천 단위 콤마 추가
+                histories_to_create.append(
+                    CampaignHistory(
+                        campaign=campaign,
+                        object="예산을",
+                        adverb=f"{budget_formatted}원으로",
+                        predicate="변경하였습니다."
+                    )
+                )
+        
+        if 'hope_start_date' in validated_data:
+            new_hope_start_date = validated_data['hope_start_date']
+            # 날짜 비교 시 날짜 부분만 비교 (시간 무시)
+            original_date = original_hope_start_date.date() if original_hope_start_date else None
+            new_date = new_hope_start_date.date()
+            
+            if original_date != new_date:
+                campaign.hope_start_date = new_hope_start_date
+                update_fields.append('hope_start_date')
+                changed_fields.append('hope_start_date')
+                
+                # 히스토리 기록
+                date_formatted = new_hope_start_date.strftime('%Y-%m-%d')
+                histories_to_create.append(
+                    CampaignHistory(
+                        campaign=campaign,
+                        object="시작일자를",
+                        adverb=f"{date_formatted}로",
+                        predicate="변경하였습니다."
+                    )
+                )
+        
+        # 실제로 변경된 필드가 있을 때만 저장
+        if update_fields:
+            campaign.save(update_fields=update_fields)
+        
+        # 히스토리 기록
+        if histories_to_create:
+            CampaignHistory.objects.bulk_create(histories_to_create)
+        
+        return {
+            'campaign_id': campaign.campaign_id,
+            'budget': campaign.budget,
+            'hope_start_date': campaign.hope_start_date,
+            'updated_fields': update_fields
+        }
