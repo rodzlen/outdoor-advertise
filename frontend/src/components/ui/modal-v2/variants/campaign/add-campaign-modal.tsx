@@ -8,6 +8,7 @@ import { CreateCampaignModal } from './create-campaign-modal'
 import { CampaignSuccessModal } from './campaign-success-modal'
 import { useV1CampaignsListQuery } from '@/generated/swagger/CampaignsList/CampaignsList.query'
 import { useV1CampaignsMediaCreateMutation } from '@/generated/swagger/CampaignsCreateCampaignMedia/CampaignsCreateCampaignMedia.query'
+import { useV1CampaignsCreateCreateMutation } from '@/generated/swagger/CampaignsCreate/CampaignsCreate.query'
 import Image from 'next/image'
 
 interface Campaign {
@@ -73,6 +74,25 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
     }
   })
 
+  // 새 캠페인 생성
+  const createCampaignMutation = useV1CampaignsCreateCreateMutation({
+    options: {
+      onSuccess: (data) => {
+        setNewCampaignId(data.campaign_id.toString())
+        setIsNewCampaign(true)
+        setShowCreateModal(false)
+        setShowSuccessModal(true)
+        onClose()
+        // 캠페인 목록 새로고침
+        refetchCampaigns()
+      },
+      onError: (error) => {
+        console.error('Failed to create campaign:', error)
+        alert('캠페인 생성에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
+  })
+
   // 캠페인 데이터 변환
   const campaigns = campaignsData?.results?.map(campaign => ({
     id: campaign.campaign_id.toString(),
@@ -108,31 +128,11 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
   }
 
   const handleConfirmCreate = async (campaignName: string) => {
-    try {
-      const response = await fetch('/api/campaigns', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: campaignName,
-          media: [mediaData],
-        }),
-      })
-
-      if (!response.ok) {
-        throw new Error('캠페인 생성에 실패했습니다.')
+    createCampaignMutation.mutate({
+      data: {
+        title: campaignName
       }
-
-      const newCampaign = await response.json()
-      setNewCampaignId(newCampaign.id)
-      setIsNewCampaign(true)
-      setShowCreateModal(false)
-      setShowSuccessModal(true)
-      onClose()
-    } catch (err) {
-      alert(err instanceof Error ? err.message : '오류가 발생했습니다.')
-    }
+    })
   }
 
   const handleSuccessConfirm = () => {
