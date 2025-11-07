@@ -1,16 +1,28 @@
+import logging
+
 from django.db.models.aggregates import Count
-from drf_spectacular.utils import extend_schema
-from rest_framework import generics, status
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import generics, serializers, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.admins.serializers.campaign_serializer import (
     AdminCampaignDetailSerializer,
+    AdminCampaignFinishSerializer,
+    AdminCampaignInfoUpdateSerializer,
+    AdminCampaignMediaAddSerializer,
+    AdminCampaignMediaBulkDeleteSerializer,
+    AdminCampaignMediaBulkUpdateSerializer,
     AdminCampaignNoticeListSerializer,
+    AdminCampaignRegisterSerializer,
     AdminCampaignSerializer,
+    MemoSerializer,
 )
 from apps.campaigns.models import AdminCampaignMemo, Campaign, CampaignHistory
 from apps.common.permissions import IsAdmin
+
+logger = logging.getLogger(__name__)
 
 
 @extend_schema(
@@ -133,3 +145,393 @@ class AdminCampaignDetailView(APIView):
 
         serializer = AdminCampaignDetailSerializer(data)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 메모 수정",
+    description="특정 캠페인의 메모를 수정합니다. 메모가 없는 경우 새로 생성합니다.",
+    request=MemoSerializer,
+    responses=MemoSerializer,
+    parameters=[
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
+)
+class AdminMemoUpdateView(APIView):
+    permission_classes = [IsAdmin]
+
+    def patch(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            serializer = MemoSerializer(data=request.data, context={"campaign_id": campaign_id})
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            logger.info(f"Memo update success campaign_id: {campaign_id}, memo: {serializer.validated_data['memo']}")
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 매체 추가",
+    description="관리자가 특정 캠페인에 매체와 옵션을 추가합니다.",
+    request=AdminCampaignMediaAddSerializer,
+    responses={
+        201: inline_serializer(
+            name="AdminCampaignMediaAddResponse",
+            fields={
+                "message": serializers.CharField(),
+                "campaign_item_id": serializers.IntegerField(),
+                "media_id": serializers.IntegerField(),
+                "media_name": serializers.CharField(),
+            },
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
+)
+class AdminCampaignMediaAddView(APIView):
+    permission_classes = [IsAdmin]
+
+    def post(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            serializer = AdminCampaignMediaAddSerializer(data=request.data, context={"campaign_id": campaign_id})
+            serializer.is_valid(raise_exception=True)
+            campaign_media = serializer.save()
+
+            logger.info(
+                f"Campaign media added successfully - campaign_id: {campaign_id}, media_id: {campaign_media.media.media_id}"
+            )
+
+            return Response(
+                {
+                    "message": "매체가 성공적으로 추가되었습니다.",
+                    "campaign_item_id": campaign_media.campaign_item_id,
+                    "media_id": campaign_media.media.media_id,
+                    "media_name": campaign_media.media.name,
+                },
+                status=status.HTTP_201_CREATED,
+            )
+
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 매체 벌크 수정",
+    description="관리자가 특정 캠페인의 여러 매체 옵션을 한 번에 수정합니다.",
+    request=AdminCampaignMediaBulkUpdateSerializer,
+    responses={
+        200: inline_serializer(
+            name="AdminCampaignMediaBulkUpdateResponse",
+            fields={
+                "message": serializers.CharField(),
+                "updated_media": serializers.ListField(
+                    child=inline_serializer(
+                        name="UpdatedMediaItem",
+                        fields={
+                            "media_id": serializers.IntegerField(),
+                            "media_name": serializers.CharField(),
+                            "updated_options": serializers.ListField(child=serializers.IntegerField()),
+                        },
+                    )
+                ),
+            },
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
+)
+class AdminCampaignMediaBulkUpdateView(APIView):
+    permission_classes = [IsAdmin]
+
+    def patch(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            serializer = AdminCampaignMediaBulkUpdateSerializer(data=request.data, context={"campaign_id": campaign_id})
+            serializer.is_valid(raise_exception=True)
+
+            # update 메서드를 호출하기 위해 dummy instance 전달
+            result = serializer.update(None, serializer.validated_data)
+
+            logger.info(
+                f"Campaign media bulk update success - campaign_id: {campaign_id}, updated_count: {len(result['updated_media'])}"
+            )
+
+            return Response(
+                {"message": "매체 옵션이 성공적으로 수정되었습니다.", "updated_media": result["updated_media"]},
+                status=status.HTTP_200_OK,
+            )
+
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 매체 벌크 삭제",
+    description="관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.",
+    request=AdminCampaignMediaBulkDeleteSerializer,
+    responses={
+        200: inline_serializer(
+            name="AdminCampaignMediaBulkDeleteResponse",
+            fields={
+                "message": serializers.CharField(),
+                "deleted_media": serializers.ListField(
+                    child=inline_serializer(
+                        name="DeletedMediaItem",
+                        fields={
+                            "media_id": serializers.IntegerField(),
+                            "media_name": serializers.CharField(),
+                        },
+                    )
+                ),
+            },
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
+)
+class AdminCampaignMediaBulkDeleteView(APIView):
+    permission_classes = [IsAdmin]
+
+    def delete(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            serializer = AdminCampaignMediaBulkDeleteSerializer(data=request.data, context={"campaign_id": campaign_id})
+            serializer.is_valid(raise_exception=True)
+
+            # delete 메서드 호출
+            result = serializer.delete(serializer.validated_data)
+
+            logger.info(
+                f"Campaign media bulk delete success - campaign_id: {campaign_id}, deleted_count: {len(result['deleted_media'])}"
+            )
+
+            return Response(
+                {"message": "매체가 성공적으로 삭제되었습니다.", "deleted_media": result["deleted_media"]},
+                status=status.HTTP_200_OK,
+            )
+
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 정보 수정",
+    description="관리자가 특정 캠페인의 예산과 희망 시작일자를 수정합니다. (상태, 캠페인명은 수정 불가)",
+    request=AdminCampaignInfoUpdateSerializer,
+    responses={
+        200: inline_serializer(
+            name="AdminCampaignInfoUpdateResponse",
+            fields={
+                "message": serializers.CharField(),
+                "campaign_id": serializers.IntegerField(),
+                "budget": serializers.IntegerField(),
+                "hope_start_date": serializers.DateTimeField(),
+                "updated_fields": serializers.ListField(child=serializers.CharField()),
+            },
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
+)
+class AdminCampaignInfoUpdateView(APIView):
+    permission_classes = [IsAdmin]
+
+    def patch(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            serializer = AdminCampaignInfoUpdateSerializer(data=request.data, context={"campaign_id": campaign_id})
+            serializer.is_valid(raise_exception=True)
+
+            # update 메서드 호출
+            result = serializer.update(None, serializer.validated_data)
+
+            logger.info(
+                f"Campaign info update success - campaign_id: {campaign_id}, updated_fields: {result['updated_fields']}"
+            )
+
+            return Response(
+                {
+                    "message": "캠페인 정보가 성공적으로 수정되었습니다.",
+                    "campaign_id": result["campaign_id"],
+                    "budget": result["budget"],
+                    "hope_start_date": result["hope_start_date"],
+                    "updated_fields": result["updated_fields"],
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 등록 (문의중 → 진행중)",
+    description="관리자가 문의중인 캠페인을 진행중으로 등록합니다. 각 매체의 price가 옵션 가격 합으로 설정됩니다.",
+    request=AdminCampaignRegisterSerializer,
+    responses={
+        200: inline_serializer(
+            name="AdminCampaignRegisterResponse",
+            fields={
+                "message": serializers.CharField(),
+                "campaign_id": serializers.IntegerField(),
+                "status": serializers.CharField(),
+                "updated_media_count": serializers.IntegerField(),
+            },
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
+)
+class AdminCampaignRegisterView(APIView):
+    permission_classes = [IsAdmin]
+
+    def post(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            serializer = AdminCampaignRegisterSerializer(data={}, context={"campaign_id": campaign_id})
+            serializer.is_valid(raise_exception=True)
+
+            # register 메서드 호출
+            result = serializer.register(serializer.validated_data)
+
+            logger.info(f"Campaign register success - campaign_id: {campaign_id}, status: {result['status']}")
+
+            return Response(
+                {
+                    "message": "캠페인이 성공적으로 진행중으로 등록되었습니다.",
+                    "campaign_id": result["campaign_id"],
+                    "status": result["status"],
+                    "updated_media_count": result["updated_media_count"],
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 종료 처리",
+    description="관리자가 캠페인을 종료 상태로 변경합니다. 계획중인 캠페인은 종료할 수 없습니다.",
+    request=AdminCampaignFinishSerializer,
+    responses={
+        200: inline_serializer(
+            name="AdminCampaignFinishResponse",
+            fields={
+                "message": serializers.CharField(),
+                "campaign_id": serializers.IntegerField(),
+                "status": serializers.CharField(),
+            },
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(name="campaign_id", type=int, location=OpenApiParameter.PATH, description="캠페인 ID")
+    ],
+)
+class AdminCampaignFinishView(APIView):
+    permission_classes = [IsAdmin]
+
+    def post(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            serializer = AdminCampaignFinishSerializer(data={}, context={"campaign_id": campaign_id})
+            serializer.is_valid(raise_exception=True)
+
+            # finish 메서드 호출
+            result = serializer.finish(serializer.validated_data)
+
+            logger.info(f"Campaign finish success - campaign_id: {campaign_id}, status: {result['status']}")
+
+            return Response(
+                {
+                    "message": "캠페인이 성공적으로 종료 처리되었습니다.",
+                    "campaign_id": result["campaign_id"],
+                    "status": result["status"],
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

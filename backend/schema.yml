@@ -434,6 +434,312 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminCampaignDetail'
           description: ''
+  /api/v1/admins/campaigns/{campaign_id}/finish/:
+    post:
+      operationId: v1_admins_campaigns_finish_create
+      description: 관리자가 캠페인을 종료 상태로 변경합니다. 계획중인 캠페인은 종료할 수 없습니다.
+      summary: 캠페인 종료 처리
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignFinishResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/media/:
+    post:
+      operationId: v1_admins_campaigns_media_create
+      description: 관리자가 특정 캠페인에 매체와 옵션을 추가합니다.
+      summary: 캠페인 매체 추가
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaAddRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaAddRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaAddRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignMediaAddResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/media/delete/:
+    delete:
+      operationId: v1_admins_campaigns_media_delete_destroy
+      description: 관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.
+      summary: 캠페인 매체 벌크 삭제
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignMediaBulkDeleteResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/media/update/:
+    patch:
+      operationId: v1_admins_campaigns_media_update_partial_update
+      description: 관리자가 특정 캠페인의 여러 매체 옵션을 한 번에 수정합니다.
+      summary: 캠페인 매체 벌크 수정
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignMediaBulkUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignMediaBulkUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignMediaBulkUpdateRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignMediaBulkUpdateResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/memo/:
+    patch:
+      operationId: v1_admins_campaigns_memo_partial_update
+      description: 특정 캠페인의 메모를 수정합니다. 메모가 없는 경우 새로 생성합니다.
+      summary: 캠페인 메모 수정
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Memo'
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/register/:
+    post:
+      operationId: v1_admins_campaigns_register_create
+      description: 관리자가 문의중인 캠페인을 진행중으로 등록합니다. 각 매체의 price가 옵션 가격 합으로 설정됩니다.
+      summary: 캠페인 등록 (문의중 → 진행중)
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignRegisterResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/update/:
+    patch:
+      operationId: v1_admins_campaigns_update_partial_update
+      description: 관리자가 특정 캠페인의 예산과 희망 시작일자를 수정합니다. (상태, 캠페인명은 수정 불가)
+      summary: 캠페인 정보 수정
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignInfoUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignInfoUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignInfoUpdateRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignInfoUpdateResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
   /api/v1/admins/campaigns/notifications/:
     get:
       operationId: v1_admins_campaigns_notifications_retrieve
@@ -3074,6 +3380,102 @@ components:
       - media_info
       - memo
       - user_info
+    AdminCampaignFinishResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_id:
+          type: integer
+        status:
+          type: string
+      required:
+      - campaign_id
+      - message
+      - status
+    AdminCampaignInfoUpdateResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_id:
+          type: integer
+        budget:
+          type: integer
+        hope_start_date:
+          type: string
+          format: date-time
+        updated_fields:
+          type: array
+          items:
+            type: string
+      required:
+      - budget
+      - campaign_id
+      - hope_start_date
+      - message
+      - updated_fields
+    AdminCampaignMediaAddRequest:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        options:
+          type: array
+          items:
+            type: integer
+          description: Option ID 리스트
+          minItems: 1
+        period_value:
+          type: integer
+          minimum: 1
+        period_type:
+          $ref: '#/components/schemas/PeriodTypeDeeEnum'
+      required:
+      - media_id
+      - options
+      - period_type
+      - period_value
+    AdminCampaignMediaAddResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_item_id:
+          type: integer
+        media_id:
+          type: integer
+        media_name:
+          type: string
+      required:
+      - campaign_item_id
+      - media_id
+      - media_name
+      - message
+    AdminCampaignMediaBulkDeleteResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        deleted_media:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeletedMediaItem'
+      required:
+      - deleted_media
+      - message
+    AdminCampaignMediaBulkUpdateResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        updated_media:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdatedMediaItem'
+      required:
+      - message
+      - updated_media
     AdminCampaignNoticeList:
       type: object
       description: status=문의중, is_viewed=False인 캠페인 Serializer
@@ -3088,6 +3490,22 @@ components:
           readOnly: true
       required:
       - campaigns
+    AdminCampaignRegisterResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_id:
+          type: integer
+        status:
+          type: string
+        updated_media_count:
+          type: integer
+      required:
+      - campaign_id
+      - message
+      - status
+      - updated_media_count
     AdminUser:
       type: object
       properties:
@@ -4811,6 +5229,16 @@ components:
       required:
       - lat
       - lon
+    DeletedMediaItem:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        media_name:
+          type: string
+      required:
+      - media_id
+      - media_name
     Elevator:
       type: object
       description: 엘리베이터 개별 CRUD Serializer
@@ -5855,6 +6283,35 @@ components:
       - period_type
       - period_value
       - price
+    MediaUpdateItemRequest:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        options:
+          type: array
+          items:
+            type: integer
+          description: Option ID 리스트
+          minItems: 1
+        period_value:
+          type: integer
+          minimum: 1
+          description: 기간 값
+      required:
+      - media_id
+      - options
+    Memo:
+      type: object
+      properties:
+        memo_id:
+          type: integer
+          readOnly: true
+        memo:
+          type: string
+          nullable: true
+      required:
+      - memo_id
     NullEnum:
       enum:
       - null
@@ -6285,6 +6742,25 @@ components:
       - current_password
       - new_password
       - new_password_confirm
+    PatchedAdminCampaignInfoUpdateRequest:
+      type: object
+      properties:
+        budget:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: 캠페인 예산 (21억까지 가능)
+        hope_start_date:
+          type: string
+          format: date-time
+          description: 희망 시작일자
+    PatchedAdminCampaignMediaBulkUpdateRequest:
+      type: object
+      properties:
+        media_updates:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaUpdateItemRequest'
     PatchedBillboardRequest:
       type: object
       description: 전광판 CRUD Serializer
@@ -6750,6 +7226,12 @@ components:
           maxLength: 50
         bus_stop_id:
           type: integer
+    PatchedMemoRequest:
+      type: object
+      properties:
+        memo:
+          type: string
+          nullable: true
     PatchedTermAdminRequest:
       type: object
       properties:
@@ -7042,6 +7524,21 @@ components:
       - coordinates
       - media_id
       - name
+    UpdatedMediaItem:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        media_name:
+          type: string
+        updated_options:
+          type: array
+          items:
+            type: integer
+      required:
+      - media_id
+      - media_name
+      - updated_options
     UserDeleteRequest:
       type: object
       properties:
