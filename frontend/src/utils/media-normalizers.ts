@@ -194,7 +194,5 @@ export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboard
   longitude:
     typeof media.location.lng === 'number' ? media.location.lng : Number(media.location.lng) || 0,
   media_types: [{ name: media.category }],
-  daily_impressions: media.exposureInfo
-    ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100
-    : undefined,
+  // daily_impressions 제거: 백엔드에서 실제 데이터를 제공하지 않음
 })

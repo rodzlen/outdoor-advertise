@@ -70,9 +70,7 @@ export function CampaignMap({
       title: item.name,
       content: item.location.address,
       category: item.category,
-      exposureInfo: item.impressions?.daily
-        ? `일 평균 ${item.impressions.daily.toLocaleString()}회 노출`
-        : undefined,
+      // exposureInfo 제거: 실제 노출 데이터를 제공하지 않음
       price: item.pricing?.monthly
         ? `월 ${(item.pricing.monthly / 10000).toLocaleString()}만원`
         : undefined,
