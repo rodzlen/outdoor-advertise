@@ -3,9 +3,7 @@
 import { useState, useEffect } from 'react'
 import type { AICampaignReport, Media } from '@/types/entities'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-// TODO: Mock API 제거로 인해 임시 주석 처리
-// import { aiCampaignReportService } from '@/lib/api/services/ai-campaign-report-service'
-// import { campaignService } from '@/lib/api/services/campaign-service'
+import { useV1CampaignsRegisterCreateMutation } from '@/generated/swagger/CampaignCampaign/CampaignCampaign.query'
 import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 
@@ -24,6 +22,31 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
 
   // Modal hook
   const confirmModal = useModal()
+  const errorModal = useModal()
+  const [errorMessage, setErrorMessage] = useState('')
+
+  // API mutation
+  const registerMutation = useV1CampaignsRegisterCreateMutation({
+    options: {
+      onSuccess: () => {
+        confirmModal.open()
+      },
+      onError: (error) => {
+        // API 에러 메시지 처리
+        let message = '문의 접수에 실패했습니다.'
+        if (error.response?.data) {
+          const errorData = error.response.data as any
+          if (errorData.detail) {
+            message = errorData.detail
+          } else if (errorData.message) {
+            message = errorData.message
+          }
+        }
+        setErrorMessage(message)
+        errorModal.open()
+      },
+    },
+  })
 
   useEffect(() => {
     fetchMediaData()
@@ -109,14 +132,15 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
     try {
       setIsSubmitting(true)
 
-      // TODO: Mock API 제거로 인해 임시 비활성화
-      // 백엔드 API 준비되면 활성화 필요
-      console.log('문의 접수 (Mock):', report.id)
-
-      confirmModal.open()
+      // 캠페인 문의 등록 API 호출
+      await registerMutation.mutateAsync({
+        data: {
+          campaign_id: parseInt(report.id),
+        },
+      })
     } catch (error) {
+      // 에러는 mutation의 onError에서 처리됨
       console.error('Failed to submit inquiry:', error)
-      alert('문의 접수에 실패했습니다.')
     } finally {
       setIsSubmitting(false)
     }
@@ -168,6 +192,15 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
         title="예약 문의가 접수되었습니다."
         message="영업일 기준 24시간 이내에 연락 드리겠습니다."
         onConfirm={handleConfirmClose}
+      />
+
+      {/* 에러 모달 */}
+      <AlertModal
+        open={errorModal.isOpen}
+        onClose={errorModal.close}
+        title="문의 접수 실패"
+        message={errorMessage}
+        onConfirm={errorModal.close}
       />
     </>
   )
