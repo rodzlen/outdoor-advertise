@@ -17,6 +17,7 @@ from .views.term_views import (
 from .views.user_views import (
     PasswordChangeView,
     ProfileCompleteView,
+    TokenRefreshView,
     UserDeleteView,
     UserLoginView,
     UserProfileView,
@@ -30,6 +31,7 @@ urlpatterns = [
     # User Authentication
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
     path("auth/login/", UserLoginView.as_view(), name="login"),
+    path("auth/refresh/", TokenRefreshView.as_view(), name="refresh"),
     # Social Authentication - Start
     path("auth/kakao/", KakaoLoginStartView.as_view(), name="kakao-start"),
     path("auth/naver/", NaverLoginStartView.as_view(), name="naver-start"),

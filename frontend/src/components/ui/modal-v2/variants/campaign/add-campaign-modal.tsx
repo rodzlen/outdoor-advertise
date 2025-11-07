@@ -2,10 +2,14 @@
 
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { Modal } from '../../core/modal'
 import { Button } from '@/components/ui/button'
 import { CreateCampaignModal } from './create-campaign-modal'
 import { CampaignSuccessModal } from './campaign-success-modal'
+import { useV1CampaignsListQuery } from '@/generated/swagger/CampaignsList/CampaignsList.query'
+import { useV1CampaignsMediaCreateMutation } from '@/generated/swagger/CampaignsCreateCampaignMedia/CampaignsCreateCampaignMedia.query'
+import { useV1CampaignsCreateCreateMutation } from '@/generated/swagger/CampaignsCreate/CampaignsCreate.query'
 import Image from 'next/image'
 
 interface Campaign {
@@ -33,66 +37,92 @@ interface AddCampaignModalProps {
 
 export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalProps) {
   const router = useRouter()
-  const [campaigns, setCampaigns] = useState<Campaign[]>([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const queryClient = useQueryClient()
   const [addingToCampaign, setAddingToCampaign] = useState<string | null>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showSuccessModal, setShowSuccessModal] = useState(false)
   const [newCampaignId, setNewCampaignId] = useState<string | null>(null)
   const [isNewCampaign, setIsNewCampaign] = useState(false)
 
-  useEffect(() => {
-    if (open) {
-      fetchCampaigns()
+  // 캠페인 목록 조회
+  const { 
+    data: campaignsData, 
+    isLoading: loading, 
+    error: queryError,
+    refetch: refetchCampaigns 
+  } = useV1CampaignsListQuery({
+    variables: undefined,
+    options: {
+      enabled: open,
     }
-  }, [open])
+  })
 
-  const fetchCampaigns = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const response = await fetch('/api/campaigns')
-      if (!response.ok) {
-        throw new Error('캠페인 목록을 불러올 수 없습니다.')
+  // 캠페인에 매체 추가
+  const addMediaMutation = useV1CampaignsMediaCreateMutation({
+    options: {
+      onSuccess: (data, variables) => {
+        setNewCampaignId(variables.campaignId.toString())
+        setIsNewCampaign(false)
+        setShowSuccessModal(true)
+        onClose()
+      },
+      onError: (error) => {
+        console.error('Failed to add media to campaign:', error)
+        alert('매체 추가에 실패했습니다. 다시 시도해주세요.')
+      },
+      onSettled: () => {
+        setAddingToCampaign(null)
       }
-      const data = await response.json()
-      // API 응답이 페이지네이션 형태인 경우 data 속성을 사용
-      const campaignList = Array.isArray(data) ? data : data.data || data.campaigns || []
-      setCampaigns(campaignList)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '오류가 발생했습니다.')
-    } finally {
-      setLoading(false)
     }
-  }
+  })
+
+  // 새 캠페인 생성
+  const createCampaignMutation = useV1CampaignsCreateCreateMutation({
+    options: {
+      onSuccess: (data) => {
+        setNewCampaignId(data.campaign_id.toString())
+        setIsNewCampaign(true)
+        setShowCreateModal(false)
+        setShowSuccessModal(true)
+        onClose()
+        // 캠페인 목록 새로고침
+        refetchCampaigns()
+      },
+      onError: (error) => {
+        console.error('Failed to create campaign:', error)
+        alert('캠페인 생성에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
+  })
+
+  // 캠페인 데이터 변환
+  const campaigns = campaignsData?.results?.map(campaign => ({
+    id: campaign.campaign_id.toString(),
+    name: campaign.title || '제목 없음',
+    thumbnail: undefined,
+    status: campaign.status || 'planning',
+    createdAt: new Date().toISOString()
+  })) || []
+
+  const error = queryError?.message || null
 
   const handleAddToCampaign = async (campaignId: string) => {
     setAddingToCampaign(campaignId)
-    try {
-      const response = await fetch(`/api/campaigns/${campaignId}/media`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...mediaData,
-        }),
-      })
-
-      if (!response.ok) {
-        throw new Error('매체 추가에 실패했습니다.')
-      }
-
-      setNewCampaignId(campaignId)
-      setIsNewCampaign(false)
-      setShowSuccessModal(true)
-      onClose()
-    } catch (err) {
-      alert(err instanceof Error ? err.message : '오류가 발생했습니다.')
-    } finally {
-      setAddingToCampaign(null)
+    
+    // API 요청 데이터 구성
+    const requestData = {
+      media_id: parseInt(mediaData.mediaId),
+      options: mediaData.optionIds.map(id => parseInt(id)),
+      campaign_id: parseInt(campaignId),
+      period_value: mediaData.duration,
+      period_type: '개월' as const,
+      price: mediaData.totalPrice
     }
+
+    addMediaMutation.mutate({
+      campaignId: parseInt(campaignId),
+      data: requestData
+    })
   }
 
   const handleCreateNewCampaign = () => {
@@ -100,31 +130,11 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
   }
 
   const handleConfirmCreate = async (campaignName: string) => {
-    try {
-      const response = await fetch('/api/campaigns', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: campaignName,
-          media: [mediaData],
-        }),
-      })
-
-      if (!response.ok) {
-        throw new Error('캠페인 생성에 실패했습니다.')
+    createCampaignMutation.mutate({
+      data: {
+        title: campaignName
       }
-
-      const newCampaign = await response.json()
-      setNewCampaignId(newCampaign.id)
-      setIsNewCampaign(true)
-      setShowCreateModal(false)
-      setShowSuccessModal(true)
-      onClose()
-    } catch (err) {
-      alert(err instanceof Error ? err.message : '오류가 발생했습니다.')
-    }
+    })
   }
 
   const handleSuccessConfirm = () => {
@@ -154,7 +164,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
           ) : error ? (
             <div className="py-8 text-center">
               <p className="mb-4 text-red-500">{error}</p>
-              <Button onClick={fetchCampaigns} variant="outline">
+              <Button onClick={() => refetchCampaigns()} variant="outline">
                 다시 시도
               </Button>
             </div>

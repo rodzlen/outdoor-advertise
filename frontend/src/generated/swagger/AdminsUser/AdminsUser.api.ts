@@ -1,7 +1,10 @@
-import { HttpClient, RequestParams } from '../@http-client'
+import { ContentType, HttpClient, RequestParams } from '../@http-client'
+import { DeepOmitReadOnly } from '../@types/util-types'
 
 import {
-  PaginatedUserListType,
+  PaginatedAdminUserListType,
+  UserDeleteRequestType,
+  UserDeleteResponseType,
   V1AdminsUsersListParamsOrderByEnumType,
 } from '../@types/data-contracts'
 
@@ -29,16 +32,41 @@ export class AdminsUserApi<SecurityDataType = unknown> extends HttpClient<Securi
       order_by?: V1AdminsUsersListParamsOrderByEnumType
       /** 페이지네이션된 결과 집합 내의 페이지 번호. */
       page?: number
+      /** 페이지당 반환할 결과 수. */
+      size?: number
     }
     params?: RequestParams
   }) =>
-    this.request<PaginatedUserListType, any>({
+    this.request<PaginatedAdminUserListType, any>({
       path: `/api/v1/admins/users/`,
       method: 'GET',
       query: variables?.query,
       secure: true,
       format: 'json',
       ...variables?.params,
+    })
+
+  /**
+   * @description 관리자가 여러 유저를 일괄 삭제합니다.
+   *
+   * @tags [Admins] User
+   * @name V1AdminsUsersDeleteCreate
+   * @summary 유저 일괄 삭제
+   * @request POST:/api/v1/admins/users/delete/
+   * @secure
+   */
+  v1AdminsUsersDeleteCreate = (variables: {
+    data: DeepOmitReadOnly<UserDeleteRequestType>
+    params?: RequestParams
+  }) =>
+    this.request<UserDeleteResponseType, any>({
+      path: `/api/v1/admins/users/delete/`,
+      method: 'POST',
+      body: variables.data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...variables.params,
     })
 }
 

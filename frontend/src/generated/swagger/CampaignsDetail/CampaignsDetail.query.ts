@@ -1,43 +1,3 @@
-export const campaignsDetailApi = new CampaignsDetailApi({
-  instance: instance,
-})
-
-/**
- * query key 에 undefined 를 포함시키지 않기 위한 함수입니다.
- */
-const isDefined = (v: unknown) => typeof v !== 'undefined'
-
-/**
- * query-keys
- */
-
-export const QUERY_KEY_CAMPAIGNS_DETAIL_API = {
-  V_1_CAMPAIGNS_RETRIEVE: (variables?: Parameter<typeof campaignsDetailApi.v1CampaignsRetrieve>) =>
-    ['V_1_CAMPAIGNS_RETRIEVE', variables].filter(isDefined),
-}
-
-/**
- * @description 유저의 캠페인 상세 (매체 리스트) 조회
- *
- * @tags [Campaigns] Detail
- * @name V1CampaignsRetrieve
- * @summary 캠페인 상세
- * @request GET:/api/v1/campaigns/{campaign_id}/
- * @secure    */
-
-export const useV1CampaignsRetrieveQuery = <
-  TData = RequestFnReturn<typeof campaignsDetailApi.v1CampaignsRetrieve>,
->(
-  params: QueryHookParams<typeof campaignsDetailApi.v1CampaignsRetrieve, AxiosError<any>, TData>
-) => {
-  const queryKey = QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE(params.variables)
-  return useQuery({
-    queryKey,
-    queryFn: () => campaignsDetailApi.v1CampaignsRetrieve(params.variables),
-    ...params?.options,
-  })
-}
-
 import { useQuery } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
 import { Parameter, QueryHookParams, RequestFnReturn } from '../@types/react-query-type'
@@ -54,3 +14,41 @@ import instance from '@/configs/axios/instance'
 /**
  * tok-cli.config.ts 에서 설정된 instance 경로의 axios instace 가 적용된, api 의 instance 입니다.
  */
+export const campaignsDetailApi = new CampaignsDetailApi({
+  instance: instance,
+})
+
+/**
+ * query key 에 undefined 를 포함시키지 않기 위한 함수입니다.
+ */
+const isDefined = (v: unknown) => typeof v !== 'undefined'
+
+/**
+ * query-keys
+ */
+export const QUERY_KEY_CAMPAIGNS_DETAIL_API = {
+  V_1_CAMPAIGNS_RETRIEVE: (variables?: Parameter<typeof campaignsDetailApi.v1CampaignsRetrieve>) =>
+    ['V_1_CAMPAIGNS_RETRIEVE', variables].filter(isDefined),
+}
+
+/**
+ * @description 유저의 캠페인 상세 (매체 리스트) 조회
+ *
+ * @tags [Campaigns] Detail
+ * @name V1CampaignsRetrieve
+ * @summary 캠페인 상세 조회
+ * @request GET:/api/v1/campaigns/{campaign_id}/
+ * @secure    */
+
+export const useV1CampaignsRetrieveQuery = <
+  TData = RequestFnReturn<typeof campaignsDetailApi.v1CampaignsRetrieve>,
+>(
+  params: QueryHookParams<typeof campaignsDetailApi.v1CampaignsRetrieve, AxiosError<any>, TData>
+) => {
+  const queryKey = QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE(params.variables)
+  return useQuery({
+    queryKey,
+    queryFn: () => campaignsDetailApi.v1CampaignsRetrieve(params.variables),
+    ...params?.options,
+  })
+}

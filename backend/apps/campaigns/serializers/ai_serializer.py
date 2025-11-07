@@ -31,7 +31,7 @@ class RequestSerializer(serializers.Serializer):
         """location_code 검증 및 location 정보 추가"""
         location_code = data.get("location_code")
         try:
-            location = Location.objects.get(code=location_code)
+            location = Location.objects.get(location_code=location_code)
             # validated_data에 location 정보 추가
             data["location"] = {
                 "city": location.city,

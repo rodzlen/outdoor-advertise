@@ -10,11 +10,22 @@ from apps.medias.serializers.common_serializer import OptionDetailSerializer
 
 
 class CampaignListSerializer(serializers.ModelSerializer):
-    total_price = serializers.IntegerField()
+    total_price = serializers.SerializerMethodField()
 
     class Meta:
         model = Campaign
         fields = ["campaign_id", "title", "status", "total_price"]
+
+    @extend_schema_field(serializers.IntegerField())
+    def get_total_price(self, obj):
+        total = 0
+        for media_obj in obj.medias.all():
+            if media_obj.price is not None:
+                total += media_obj.price
+            else:
+                option_total = sum(option.option.price for option in media_obj.campaign_medias.all() if option.option)
+                total += option_total * media_obj.period_value
+        return total
 
 
 class CampaignMediaDetailSerializer(serializers.ModelSerializer):
@@ -29,7 +40,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     transmission_second = serializers.SerializerMethodField()
     transmission_per_day = serializers.SerializerMethodField()
-    price = serializers.IntegerField()
+    price = serializers.SerializerMethodField()
     options = serializers.SerializerMethodField()
 
     class Meta:
@@ -67,6 +78,15 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
             return options_list[0].option.transmission_per_day
         return None
 
+    @extend_schema_field(serializers.IntegerField())
+    def get_price(self, obj: CampaignMedia):
+        if obj.price is not None:
+            return obj.price
+        else:
+            options_list = getattr(obj, "_prefetched_options_list", [])
+            option_total = sum(co.option.price for co in options_list if co.option)
+            return option_total
+
     @extend_schema_field(OptionDetailSerializer(many=True))
     def get_options(self, obj: CampaignMedia):
         """캠페인 매체에 연결된 옵션 목록 반환"""
@@ -90,7 +110,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Campaign
-        fields = ["campaign_id", "title", "status", "medias", "points", "ai_report"]
+        fields = ["campaign_id", "title", "status", "medias", "points", "ai_report", "budget", "hope_start_date"]
 
     @extend_schema_field(PointSerializer(many=True))
     def get_points(self, obj: Campaign):
@@ -261,6 +281,11 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         # 1. Campaign 유효성 검사 (사용자 소유권 포함)
         try:
             campaign = Campaign.objects.get(pk=campaign_id, user=user)
+            # 캠페인 상태 확인 (계획중인 것만 매체 추가 가능)
+            if campaign.status != "계획중":
+                raise serializers.ValidationError(
+                    {"campaign_status": "계획중인 캠페인에만 매체를 추가할 수 있습니다."}, code="invalid_status"
+                )
         except Campaign.DoesNotExist:
             raise serializers.ValidationError(
                 {"campaign_id": f"Campaign ID {campaign_id} not found or unauthorized."}, code="unauthorized"
@@ -324,8 +349,7 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
             # 기존 CampaignOption 삭제
             CampaignOption.objects.filter(campaign_media=existing_campaign_media).delete()
 
-            # 새로운 가격과 period_value 업데이트
-            existing_campaign_media.price = price
+            # period_value 업데이트 (price는 None으로 유지)
             existing_campaign_media.period_value = validated_data["period_value"]
             if "period_type" in validated_data:
                 existing_campaign_media.period_type = validated_data["period_type"]
@@ -339,11 +363,11 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
 
             return existing_campaign_media
         else:
-            # 새 매체 생성
+            # 새 매체 생성 (price는 None으로 설정)
             campaign_media = CampaignMedia.objects.create(
                 campaign=campaign,
                 media=media,
-                price=price,  # 계산된 가격 주입
+                price=None,
                 period_value=validated_data["period_value"],
                 period_type=validated_data["period_type"],
             )
@@ -355,3 +379,24 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
             CampaignOption.objects.bulk_create(campaign_options_to_create)
 
             return campaign_media
+
+
+class CampaignUpdateSerializer(serializers.ModelSerializer):
+    budget = serializers.IntegerField(required=False, min_value=0)
+    hope_start_date = serializers.DateTimeField(required=False)
+
+    class Meta:
+        model = Campaign
+        fields = ["budget", "hope_start_date"]
+
+    def validate(self, data):
+        if not data:
+            raise serializers.ValidationError("적어도 하나의 필드는 수정되어야 합니다.")
+        return data
+
+    def validate_hope_start_date(self, value):
+        from django.utils import timezone
+
+        if value and value < timezone.now():
+            raise serializers.ValidationError("희망 시작일자는 현재 시간보다 이후여야 합니다.")
+        return value

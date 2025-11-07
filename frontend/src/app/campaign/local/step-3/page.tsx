@@ -10,7 +10,9 @@ import { WizardNavigation } from '@/app/campaign/local/_source/components/Wizard
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal'
 import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
+import { LoadingOverlay } from '@/app/(admin)/admin/_components/loading'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 
 // Zod 스키마 정의
 const aiPromptSchema = z.object({
@@ -29,6 +31,7 @@ type FormData = z.infer<typeof aiPromptSchema>
 
 export default function LocalCampaignStep3Page() {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const { step1, step2, step3, updateStep3, setCurrentStep, setStepCompleted } = useLocalCampaignStore()
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
@@ -39,8 +42,8 @@ export default function LocalCampaignStep3Page() {
     options: {
       onSuccess: (data) => {
         console.log('로컬 캠페인 생성 성공:', data)
-        // AI 리포트 페이지로 이동
-        router.push(`/campaign/ai-report?id=${data.campaign_id}`)
+        // 캠페인 상세 페이지로 이동
+        router.push(`/campaigns/${data.campaign_id}`)
       },
       onError: (error) => {
         console.error('로컬 캠페인 생성 실패:', error)
@@ -100,12 +103,7 @@ export default function LocalCampaignStep3Page() {
 
     // RequestRequestType 형식으로 데이터 구성 (로컬 캠페인)
     const requestData = {
-      location: {
-        city: step1.locationDetail?.region?.sido || null,
-        district: step1.locationDetail?.region?.sigungu || null,
-        town: step1.locationDetail?.region?.dong || null,
-        n: null
-      },
+      location_code: step1.locationDetail?.legalCode || '',
       month: 1, // 로컬은 일반적으로 1개월
       budget: step2.monthlyBudget || 1000000,
       purpose: watchedAiPrompt,
@@ -223,6 +221,11 @@ export default function LocalCampaignStep3Page() {
         onSwitchToLogin={handleSwitchToLogin}
         onSuccess={handleSignupSuccess}
       />
+
+      {/* AI 캠페인 생성 로딩 오버레이 */}
+      {createCampaignMutation.isPending && (
+        <LoadingOverlay message="AI 분석 중입니다..." />
+      )}
     </div>
   )
 }

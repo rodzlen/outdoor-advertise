@@ -11,7 +11,6 @@ interface Media {
   latitude: number
   longitude: number
   media_types: Array<{ name: string }>
-  daily_impressions?: number
   price?: number
   images?: Array<{ image_url: string }>
 }
@@ -63,9 +62,7 @@ export function MediaListMap({
       lng: item.longitude,
       title: item.name,
       category: item.media_types?.[0]?.name,
-      exposureInfo: item.daily_impressions
-        ? `일 평균 ${item.daily_impressions.toLocaleString()}회 노출`
-        : undefined,
+      // exposureInfo 제거: 백엔드에서 실제 노출 데이터를 제공하지 않음
       price: item.price ? `월 ${(item.price / 10000).toLocaleString()}만원` : undefined,
       imageUrl: item.images?.[0]?.image_url,
       metadata: {

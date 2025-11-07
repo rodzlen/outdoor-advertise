@@ -1,7 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
+import { useV1CampaignsListQuery } from '@/generated/swagger/CampaignsList/CampaignsList.query'
+import { V1CampaignsListParamsStatusEnumType } from '@/generated/swagger/@types/data-contracts'
+import { formatPrice } from '@/lib/utils/price'
 
 type CampaignStatus = 'planning' | 'inquiring' | 'active' | 'completed'
 
@@ -11,11 +14,6 @@ interface Campaign {
   budgetDisplay: string
   status: CampaignStatus
   imageUrl?: string
-}
-
-interface CampaignListContentProps {
-  initialCampaigns: Campaign[]
-  initialStatus: CampaignStatus
 }
 
 // 상태를 한글로 표시하기 위한 매핑
@@ -28,51 +26,51 @@ const statusDisplayMap: Record<CampaignStatus, string> = {
 
 const statusTabs: CampaignStatus[] = ['planning', 'inquiring', 'active', 'completed']
 
-export function CampaignListContent({ initialCampaigns, initialStatus }: CampaignListContentProps) {
-  const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns)
-  const [selectedStatus, setSelectedStatus] = useState<CampaignStatus>(initialStatus)
-  const [loading, setLoading] = useState(false)
-  const [isFirstLoad, setIsFirstLoad] = useState(true)
+// API 상태값을 내부 상태값으로 매핑
+const statusMapping: Record<CampaignStatus, V1CampaignsListParamsStatusEnumType> = {
+  'planning': '계획중',
+  'inquiring': '문의중', 
+  'active': '진행중',
+  'completed': '종료'
+}
+
+export function CampaignListContent() {
+  const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-
-  // 상태 변경 시 API 호출
-  useEffect(() => {
-    // 첫 로드가 아닌 경우에만 API 호출
-    if (!isFirstLoad) {
-      fetchCampaigns(selectedStatus)
-    } else {
-      // 첫 로드 이후로 설정
-      setIsFirstLoad(false)
+  
+  // URL에서 현재 상태 가져오기
+  const selectedStatus = (searchParams.get('status') as CampaignStatus) || 'planning'
+  
+  // API 호출
+  const { data, isLoading, error } = useV1CampaignsListQuery({
+    variables: {
+      query: {
+        status: statusMapping[selectedStatus]
+      }
     }
-  }, [selectedStatus])
+  })
 
-  const fetchCampaigns = async (status: CampaignStatus) => {
-    setLoading(true)
-    try {
-      const response = await fetch(`/api/campaigns?status=${status}`)
-      const data = await response.json()
-      setCampaigns(data.data || [])
-
-      // URL 업데이트
-      const params = new URLSearchParams(searchParams.toString())
-      params.set('status', status)
-      router.push(`${pathname}?${params.toString()}`)
-    } catch (error) {
-      console.error('Failed to fetch campaigns:', error)
-      setCampaigns([])
-    } finally {
-      setLoading(false)
-    }
-  }
+  // API 응답을 컴포넌트 형식으로 변환
+  const campaigns: Campaign[] = data?.results?.map(campaign => ({
+    id: String(campaign.campaign_id),
+    name: campaign.title,
+    budgetDisplay: formatPrice(campaign.total_price, { includeWon: true }),
+    status: Object.keys(statusMapping).find(
+      key => statusMapping[key as CampaignStatus] === campaign.status
+    ) as CampaignStatus || 'planning',
+    imageUrl: undefined // API에 이미지 정보가 없음
+  })) || []
 
   const handleCampaignClick = (campaignId: string) => {
     router.push(`/campaigns/${campaignId}`)
   }
 
   const handleStatusChange = (status: CampaignStatus) => {
-    setSelectedStatus(status)
+    // URL 업데이트 (React Query가 자동으로 데이터 다시 가져옴)
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('status', status)
+    router.push(`${pathname}?${params.toString()}`)
   }
 
   return (
@@ -91,7 +89,7 @@ export function CampaignListContent({ initialCampaigns, initialStatus }: Campaig
             <button
               key={status}
               onClick={() => handleStatusChange(status)}
-              disabled={loading}
+              disabled={isLoading}
               className={`
                 h-9 sm:h-9 md:h-10
                 px-3 sm:px-3.5 md:px-4
@@ -103,7 +101,7 @@ export function CampaignListContent({ initialCampaigns, initialStatus }: Campaig
                   ? 'ring-1 ring-gray-900 text-gray-900 font-medium'
                   : 'border border-gray-200 text-gray-600 hover:border-gray-300'
                 }
-                ${loading ? 'opacity-50 cursor-not-allowed' : ''}
+                ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}
               `}
             >
               {statusDisplayMap[status]}
@@ -113,7 +111,7 @@ export function CampaignListContent({ initialCampaigns, initialStatus }: Campaig
 
         {/* 캠페인 카드 그리드 섹션 */}
         <div>
-          {loading ? (
+          {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <p className="text-base sm:text-lg text-gray-600">로딩 중...</p>
             </div>

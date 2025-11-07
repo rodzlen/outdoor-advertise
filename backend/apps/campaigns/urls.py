@@ -10,6 +10,7 @@ from apps.campaigns.views.campaign_views import (
     CampaignMediaDeleteAPIView,
     CampaignMediaOptionListAPIView,
     CampaignMediaUpdateAPIView,
+    CampaignRegisterAPIView,
 )
 
 app_name = "campaigns"
@@ -31,6 +32,7 @@ urlpatterns = [
     ),
     path("create/", CampaignCreateAPIView.as_view(), name="campaign-create"),
     path("<int:campaign_id>/media/", CampaignMediaCreateView.as_view(), name="campaign-media"),
+    path("register/", CampaignRegisterAPIView.as_view(), name="campaign-register"),
     # AI 캠페인 생성
     path("ai-create/", CreateAICampaignView.as_view(), name="campaign-ai-create"),
 ]

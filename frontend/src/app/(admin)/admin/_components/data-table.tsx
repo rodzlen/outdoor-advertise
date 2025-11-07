@@ -82,6 +82,11 @@ interface DataTableProps<T extends Record<string, any>> {
   loading?: boolean
   emptyMessage?: string
   rowKey?: keyof T
+  // 서버 사이드 페이지네이션 관련
+  serverSidePagination?: boolean
+  totalCount?: number
+  currentPage?: number
+  onPageChange?: (page: number) => void
 }
 
 type SortDirection = 'asc' | 'desc' | null
@@ -101,9 +106,17 @@ export function DataTable<T extends Record<string, any>>({
   loading = false,
   emptyMessage = '데이터가 없습니다.',
   rowKey = 'id' as keyof T,
+  // 서버 사이드 페이지네이션 관련
+  serverSidePagination = false,
+  totalCount,
+  currentPage: externalCurrentPage,
+  onPageChange,
 }: DataTableProps<T>) {
-  const [currentPage, setCurrentPage] = useState(1)
+  const [internalCurrentPage, setInternalCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(initialPageSize)
+  
+  // 서버 사이드 페이지네이션일 때는 외부에서 관리하는 상태 사용
+  const currentPage = serverSidePagination ? (externalCurrentPage || 1) : internalCurrentPage
   const [searchTerm, setSearchTerm] = useState('')
   const [sortColumn, setSortColumn] = useState<string | null>(null)
   const [sortDirection, setSortDirection] = useState<SortDirection>(null)
@@ -113,11 +126,13 @@ export function DataTable<T extends Record<string, any>>({
   )
   const [activeFilters, setActiveFilters] = useState<Record<string, string | number>>({})
 
-  // Reset page when data changes
+  // Reset page when data changes (클라이언트 사이드만)
   useEffect(() => {
-    setCurrentPage(1)
+    if (!serverSidePagination) {
+      setInternalCurrentPage(1)
+    }
     setSelectedRows(new Set())
-  }, [data])
+  }, [data, serverSidePagination])
 
   // Filter and search data
   const filteredData = useMemo(() => {
@@ -166,12 +181,20 @@ export function DataTable<T extends Record<string, any>>({
   }, [data, searchTerm, searchKey, columns, activeFilters, sortColumn, sortDirection])
 
   // Pagination
-  const totalPages = Math.ceil(filteredData.length / pageSize)
+  const totalPages = serverSidePagination 
+    ? Math.ceil((totalCount || 0) / pageSize)
+    : Math.ceil(filteredData.length / pageSize)
+    
   const paginatedData = useMemo(() => {
+    if (serverSidePagination) {
+      // 서버 사이드 페이지네이션일 때는 받은 데이터 그대로 사용
+      return data
+    }
+    // 클라이언트 사이드 페이지네이션
     const start = (currentPage - 1) * pageSize
     const end = start + pageSize
     return filteredData.slice(start, end)
-  }, [filteredData, currentPage, pageSize])
+  }, [serverSidePagination, data, filteredData, currentPage, pageSize])
 
   // Handle sorting
   const handleSort = (column: string) => {
@@ -421,28 +444,37 @@ export function DataTable<T extends Record<string, any>>({
       {/* Pagination */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-500">표시</span>
-          <Select
-            value={String(pageSize)}
-            onValueChange={(value) => {
-              setPageSize(Number(value))
-              setCurrentPage(1)
-            }}
-          >
-            <SelectTrigger className="w-20">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {pageSizeOptions.map(size => (
-                <SelectItem key={size} value={String(size)}>
-                  {size}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {!serverSidePagination && (
+            <>
+              <span className="text-sm text-gray-500">표시</span>
+              <Select
+                value={String(pageSize)}
+                onValueChange={(value) => {
+                  setPageSize(Number(value))
+                  setInternalCurrentPage(1)
+                }}
+              >
+                <SelectTrigger className="w-20">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {pageSizeOptions.map(size => (
+                    <SelectItem key={size} value={String(size)}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </>
+          )}
           <span className="text-sm text-gray-500">
-            총 {filteredData.length}개 중 {(currentPage - 1) * pageSize + 1}-
-            {Math.min(currentPage * pageSize, filteredData.length)}
+            {serverSidePagination ? (
+              <>총 {totalCount || 0}개 중 {(currentPage - 1) * pageSize + 1}-
+              {Math.min(currentPage * pageSize, totalCount || 0)}</>
+            ) : (
+              <>총 {filteredData.length}개 중 {(currentPage - 1) * pageSize + 1}-
+              {Math.min(currentPage * pageSize, filteredData.length)}</>
+            )}
           </span>
         </div>
 
@@ -450,7 +482,13 @@ export function DataTable<T extends Record<string, any>>({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setCurrentPage(1)}
+            onClick={() => {
+              if (serverSidePagination) {
+                onPageChange?.(1)
+              } else {
+                setInternalCurrentPage(1)
+              }
+            }}
             disabled={currentPage === 1}
           >
             <ChevronsLeft className="w-4 h-4" />
@@ -458,7 +496,13 @@ export function DataTable<T extends Record<string, any>>({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setCurrentPage(currentPage - 1)}
+            onClick={() => {
+              if (serverSidePagination) {
+                onPageChange?.(currentPage - 1)
+              } else {
+                setInternalCurrentPage(currentPage - 1)
+              }
+            }}
             disabled={currentPage === 1}
           >
             <ChevronLeft className="w-4 h-4" />
@@ -469,7 +513,13 @@ export function DataTable<T extends Record<string, any>>({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setCurrentPage(currentPage + 1)}
+            onClick={() => {
+              if (serverSidePagination) {
+                onPageChange?.(currentPage + 1)
+              } else {
+                setInternalCurrentPage(currentPage + 1)
+              }
+            }}
             disabled={currentPage === totalPages || totalPages === 0}
           >
             <ChevronRight className="w-4 h-4" />
@@ -477,7 +527,13 @@ export function DataTable<T extends Record<string, any>>({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setCurrentPage(totalPages)}
+            onClick={() => {
+              if (serverSidePagination) {
+                onPageChange?.(totalPages)
+              } else {
+                setInternalCurrentPage(totalPages)
+              }
+            }}
             disabled={currentPage === totalPages || totalPages === 0}
           >
             <ChevronsRight className="w-4 h-4" />

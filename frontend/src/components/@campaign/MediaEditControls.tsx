@@ -8,6 +8,7 @@ import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 import { useV1CampaignsUpdatePartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
+import { useV1CampaignsDeleteDestroyMutation } from '@/generated/swagger/CampaignsDelete/CampaignsDelete.query'
 import type { CampaignMediaUpdateFormRequestType } from '@/generated/swagger/@types/data-contracts'
 
 interface MediaEditControlsProps {
@@ -42,6 +43,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
   // API Mutations
   const updateMutation = useV1CampaignsUpdatePartialUpdateMutation({})
   const deleteMutation = useV1CampaignsDeleteDestroy2Mutation({})
+  const campaignDeleteMutation = useV1CampaignsDeleteDestroyMutation({})
 
   // Modal hooks
   const cancelModal = useModal()
@@ -84,13 +86,13 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         const updateItems: CampaignMediaUpdateFormRequestType[] = []
         
         // 옵션 변경된 미디어들
-        Object.entries(changedOptions).forEach(([mediaId, optionIds]) => {
+        Object.entries(changedOptions).forEach(([mediaId, optionData]) => {
           const campaignItemId = getCampaignItemId(mediaId)
           if (!campaignItemId) return
           
           updateItems.push({
             campaign_item_id: campaignItemId,
-            option_ids: optionIds,
+            option_ids: optionData.optionIds,
             period_value: mediaQuantities[mediaId] || 1,
           })
         })
@@ -468,14 +470,40 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                 취소
               </button>
               <button
-                onClick={() => {
-                  setGlobalCampaignName(tempCampaignName)
-                  renameModal.close()
-                  renameCompleteModal.open()
+                onClick={async () => {
+                  if (!campaignId || !tempCampaignName.trim()) {
+                    return
+                  }
+                  
+                  try {
+                    setIsProcessing(true)
+                    
+                    // 캠페인 이름(title) 업데이트 시도
+                    // 현재 swagger 타입에 title이 없어서 any로 캐스팅
+                    await updateMutation.mutateAsync({
+                      campaignId,
+                      data: { title: tempCampaignName.trim() } as any
+                    })
+                    
+                    // 로컬 상태도 업데이트
+                    setGlobalCampaignName(tempCampaignName)
+                    renameModal.close()
+                    renameCompleteModal.open()
+                    
+                    // 쿼리 무효화하여 데이터 새로고침
+                    queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+                  } catch (error) {
+                    console.error('Failed to update campaign name:', error)
+                    renameModal.close()
+                    errorModal.open()
+                  } finally {
+                    setIsProcessing(false)
+                  }
                 }}
-                className="min-w-[120px] rounded-full bg-[#111111] px-5 py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-gray-800"
+                disabled={!tempCampaignName.trim() || isProcessing}
+                className="min-w-[120px] rounded-full bg-[#111111] px-5 py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                저장
+                {isProcessing ? '저장 중...' : '저장'}
               </button>
             </div>
           </div>
@@ -491,31 +519,24 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         confirmText={isDeleting ? '삭제 중...' : '삭제'}
         cancelText="취소"
         onConfirm={async () => {
+          if (!campaignId) {
+            errorModal.open()
+            return
+          }
+
           setIsDeleting(true)
           try {
-            // API call to delete campaign
-            const campaignId = report?.campaignId || report?.id
-
-            if (!campaignId) {
-              throw new Error('캠페인 ID를 찾을 수 없습니다.')
-            }
-
-            const response = await fetch(`/api/campaigns/${campaignId}`, {
-              method: 'DELETE',
+            // Swagger API를 사용하여 캠페인 삭제
+            await campaignDeleteMutation.mutateAsync({
+              campaignId,
             })
 
-            if (!response.ok) {
-              const errorData = await response.json()
-              throw new Error(errorData.error || '캠페인 삭제에 실패했습니다.')
-            }
-
-            // Close delete modal and show success modal
+            // 성공 시 모달 닫기 및 완료 모달 표시
             deleteModal.close()
             deleteCompleteModal.open()
           } catch (error) {
             console.error('Failed to delete campaign:', error)
             deleteModal.close()
-            // Show error modal instead
             errorModal.open()
           } finally {
             setIsDeleting(false)
@@ -539,8 +560,8 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
       <AlertModal
         open={errorModal.isOpen}
         onClose={errorModal.close}
-        title="삭제에 실패했습니다"
-        message="캠페인 삭제 중 오류가 발생했습니다. 다시 시도해주세요."
+        title="오류가 발생했습니다"
+        message="작업 중 오류가 발생했습니다. 다시 시도해주세요."
         onConfirm={errorModal.close}
       />
 

@@ -16,7 +16,7 @@ interface ChangeOptionModalProps {
   campaignId: number
   campaignItemId: number
   mediaName: string
-  onConfirm: (optionIds: number[]) => void
+  onConfirm: (optionIds: number[], selectedOptions: Option[]) => void
 }
 
 export function ChangeOptionModal({
@@ -42,14 +42,13 @@ export function ChangeOptionModal({
 
   // 현재 선택된 옵션으로 초기화
   useEffect(() => {
-    if (data?.results?.[0]?.options) {
-      const options = data.results[0].options as unknown as Option[]
-      const currentOptionIds = options.map((opt) => opt.option_id)
-      setSelectedOptions(new Set(currentOptionIds))
+    if (data?.results) {
+      // API에서 이미 선택된 옵션이 표시되면 여기서 처리
+      // 현재는 모든 사용 가능한 옵션이 반환되므로 별도 처리 필요 없음
     }
   }, [data])
 
-  const options: Option[] = (data?.results?.[0]?.options as unknown as Option[]) || []
+  const options: Option[] = (data?.results as unknown as Option[]) || []
 
   const handleToggleOption = (optionId: number) => {
     setSelectedOptions((prev) => {
@@ -64,7 +63,9 @@ export function ChangeOptionModal({
   }
 
   const handleConfirm = () => {
-    onConfirm(Array.from(selectedOptions))
+    const selectedOptionIds = Array.from(selectedOptions)
+    const selectedOptionData = options.filter(opt => selectedOptions.has(opt.option_id))
+    onConfirm(selectedOptionIds, selectedOptionData)
     onClose()
   }
 

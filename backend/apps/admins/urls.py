@@ -16,6 +16,18 @@ from apps.admins.views.bus_views import (
     BusSingleDetailView,
     BusSingleUpdateView,
 )
+from apps.admins.views.campaign_views import (
+    AdminCampaignDetailView,
+    AdminCampaignFinishView,
+    AdminCampaignInfoUpdateView,
+    AdminCampaignListView,
+    AdminCampaignMediaAddView,
+    AdminCampaignMediaBulkDeleteView,
+    AdminCampaignMediaBulkUpdateView,
+    AdminCampaignNotificationView,
+    AdminCampaignRegisterView,
+    AdminMemoUpdateView,
+)
 from apps.admins.views.elevator_package_views import (
     ElevatorPackageCreateView,
     ElevatorPackageDetailView,
@@ -41,6 +53,7 @@ from apps.admins.views.terms_views import (
     AdminTermUpdateView,
 )
 from apps.admins.views.users_views import AdminUserDeleteView, AdminUserListView
+from apps.campaigns.views.campaign_views import CampaignListView
 
 app_name = "admins"
 
@@ -102,4 +115,25 @@ urlpatterns = [
         MediaOptionDeleteView.as_view(),
         name="admin-media-option-delete",
     ),
+    # Campaigns
+    path("campaigns/notifications/", AdminCampaignNotificationView.as_view(), name="admin-campaign-notifications"),
+    path("campaigns/", AdminCampaignListView.as_view(), name="admin-campaign-list"),
+    path("campaigns/<int:campaign_id>/", AdminCampaignDetailView.as_view(), name="admin-campaign-detail"),
+    path(
+        "campaigns/<int:campaign_id>/update/", AdminCampaignInfoUpdateView.as_view(), name="admin-campaign-info-update"
+    ),
+    path("campaigns/<int:campaign_id>/register/", AdminCampaignRegisterView.as_view(), name="admin-campaign-register"),
+    path("campaigns/<int:campaign_id>/memo/", AdminMemoUpdateView.as_view(), name="admin-memo-update"),
+    path("campaigns/<int:campaign_id>/media/", AdminCampaignMediaAddView.as_view(), name="admin-campaign-media-add"),
+    path(
+        "campaigns/<int:campaign_id>/media/update/",
+        AdminCampaignMediaBulkUpdateView.as_view(),
+        name="admin-campaign-media-bulk-update",
+    ),
+    path(
+        "campaigns/<int:campaign_id>/media/delete/",
+        AdminCampaignMediaBulkDeleteView.as_view(),
+        name="admin-campaign-media-bulk-delete",
+    ),
+    path("campaigns/<int:campaign_id>/finish/", AdminCampaignFinishView.as_view(), name="admin-campaign-finish"),
 ]

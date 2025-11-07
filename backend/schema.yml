@@ -347,6 +347,12 @@ paths:
         schema:
           type: string
         description: 정류소명 검색어 (부분 검색)
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       - in: query
         name: town
         schema:
@@ -366,6 +372,393 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedBusStopSearchList'
+          description: ''
+  /api/v1/admins/campaigns/:
+    get:
+      operationId: v1_admins_campaigns_list
+      description: |-
+        유저들이 생성한 캠페인 목록을 조회합니다
+        캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다,
+      summary: 캠페인 리스트 조회
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminCampaignList'
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/:
+    get:
+      operationId: v1_admins_campaigns_retrieve
+      description: 관리자용 캠페인 상세 정보를 조회합니다.
+      summary: 캠페인 상세 조회
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignDetail'
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/finish/:
+    post:
+      operationId: v1_admins_campaigns_finish_create
+      description: 관리자가 캠페인을 종료 상태로 변경합니다. 계획중인 캠페인은 종료할 수 없습니다.
+      summary: 캠페인 종료 처리
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignFinishResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/media/:
+    post:
+      operationId: v1_admins_campaigns_media_create
+      description: 관리자가 특정 캠페인에 매체와 옵션을 추가합니다.
+      summary: 캠페인 매체 추가
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaAddRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaAddRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaAddRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignMediaAddResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/media/delete/:
+    delete:
+      operationId: v1_admins_campaigns_media_delete_destroy
+      description: 관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.
+      summary: 캠페인 매체 벌크 삭제
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignMediaBulkDeleteResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/media/update/:
+    patch:
+      operationId: v1_admins_campaigns_media_update_partial_update
+      description: 관리자가 특정 캠페인의 여러 매체 옵션을 한 번에 수정합니다.
+      summary: 캠페인 매체 벌크 수정
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignMediaBulkUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignMediaBulkUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignMediaBulkUpdateRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignMediaBulkUpdateResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/memo/:
+    patch:
+      operationId: v1_admins_campaigns_memo_partial_update
+      description: 특정 캠페인의 메모를 수정합니다. 메모가 없는 경우 새로 생성합니다.
+      summary: 캠페인 메모 수정
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMemoRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Memo'
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/register/:
+    post:
+      operationId: v1_admins_campaigns_register_create
+      description: 관리자가 문의중인 캠페인을 진행중으로 등록합니다. 각 매체의 price가 옵션 가격 합으로 설정됩니다.
+      summary: 캠페인 등록 (문의중 → 진행중)
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignRegisterResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/{campaign_id}/update/:
+    patch:
+      operationId: v1_admins_campaigns_update_partial_update
+      description: 관리자가 특정 캠페인의 예산과 희망 시작일자를 수정합니다. (상태, 캠페인명은 수정 불가)
+      summary: 캠페인 정보 수정
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignInfoUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignInfoUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCampaignInfoUpdateRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignInfoUpdateResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청 데이터
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없습니다.
+          description: ''
+  /api/v1/admins/campaigns/notifications/:
+    get:
+      operationId: v1_admins_campaigns_notifications_retrieve
+      description: status= 문의중, is_viewed=False인 캠페인을 조회합니다.
+      summary: 확인하지 않은 캠페인 리스트 조회
+      tags:
+      - '[Admins] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCampaignNoticeList'
           description: ''
   /api/v1/admins/elevator-packages/:
     post:
@@ -614,6 +1007,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[Admins] Media'
       security:
@@ -645,6 +1044,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       tags:
@@ -855,6 +1260,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       tags:
@@ -1103,6 +1514,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[Admins] User'
       security:
@@ -1162,6 +1579,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       - in: query
         name: status
         schema:
@@ -1191,7 +1614,7 @@ paths:
     get:
       operationId: v1_campaigns_retrieve
       description: 유저의 캠페인 상세 (매체 리스트) 조회
-      summary: 캠페인 상세
+      summary: 캠페인 상세 조회
       parameters:
       - in: path
         name: campaign_id
@@ -1213,6 +1636,48 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignDetail'
           description: ''
+    patch:
+      operationId: v1_campaigns_partial_update
+      description: 캠페인의 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.
+      summary: 캠페인 수정
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - '[Campaigns] Update'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignUpdateRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignDetail'
+          description: ''
+        '400':
+          description: Bad Request
+        '403':
+          description: Permission denied
+        '404':
+          description: Not found
   /api/v1/campaigns/{campaign_id}/{campaign_item_id}/delete/:
     delete:
       operationId: v1_campaigns_delete_destroy_2
@@ -1264,6 +1729,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       tags:
@@ -1448,6 +1919,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignCreate'
           description: ''
+  /api/v1/campaigns/register/:
+    post:
+      operationId: v1_campaigns_register_create
+      description: 캠페인 상태를 '문의중'으로 변경하고 문의 시점을 기록합니다.
+      summary: 캠페인 문의 등록
+      tags:
+      - '[Campaign] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignRegisterRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignRegisterRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignRegisterRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignRegisterResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse400'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse404'
+          description: ''
   /api/v1/medias/billboard/:
     get:
       operationId: v1_medias_billboard_list
@@ -1475,6 +1990,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       - in: query
@@ -1580,6 +2101,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[Media] Bookmark'
       security:
@@ -1622,6 +2149,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       - in: query
@@ -1703,6 +2236,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       - in: query
         name: town
         schema:
@@ -1780,6 +2319,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       - in: query
@@ -1861,6 +2406,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       - in: query
         name: town
         schema:
@@ -1910,6 +2461,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ElevatorADDetail'
+          description: ''
+  /api/v1/medias/media/to-campaign/:
+    post:
+      operationId: v1_medias_media_to_campaign_create
+      description: 매체를 캠페인에 등록합니다.
+      summary: 매체 캠페인 추가
+      tags:
+      - '[Media] Media'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaRegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MediaRegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MediaRegisterRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  campaign_media_id:
+                    type: integer
+                  campaign_id:
+                    type: integer
+                  media_id:
+                    type: integer
+                  option_ids:
+                    type: array
+                    items:
+                      type: integer
+                  period_value:
+                    type: integer
+                  period_type:
+                    type: string
+                  price:
+                    type: integer
+                  message:
+                    type: string
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
           description: ''
   /api/v1/users/auth/google/:
     get:
@@ -2132,6 +2752,71 @@ paths:
               schema:
                 $ref: '#/components/schemas/SocialLoginResponse'
           description: ''
+  /api/v1/users/auth/refresh/:
+    post:
+      operationId: v1_users_auth_refresh_create
+      description: |-
+        Refresh Token으로 새로운 Access Token을 발급받습니다.
+
+        - Refresh Token 필수
+        - 유효한 토큰인 경우 새로운 Access Token 발급
+        - Refresh Token도 새로 발급
+      summary: 토큰 갱신
+      tags:
+      - '[User] User'
+      requestBody:
+        content:
+          type:
+            schema:
+              type: object
+              additionalProperties: {}
+              description: Unspecified request body
+          properties:
+            schema:
+              refresh:
+                type: string
+          required:
+            schema:
+              type: object
+              additionalProperties: {}
+              description: Unspecified request body
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access:
+                    type: string
+                  refresh:
+                    type: string
+                  message:
+                    type: string
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+                description: Unspecified response body
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+                description: Unspecified response body
+          description: ''
   /api/v1/users/auth/signup/:
     post:
       operationId: v1_users_auth_signup_create
@@ -2337,6 +3022,12 @@ paths:
         required: false
         in: query
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
+        schema:
+          type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
         schema:
           type: integer
       tags:
@@ -2554,6 +3245,12 @@ paths:
         description: 페이지네이션된 결과 집합 내의 페이지 번호.
         schema:
           type: integer
+      - name: size
+        required: false
+        in: query
+        description: 페이지당 반환할 결과 수.
+        schema:
+          type: integer
       tags:
       - '[User] Terms'
       security:
@@ -2612,6 +3309,203 @@ paths:
           description: ''
 components:
   schemas:
+    AdminCampaign:
+      type: object
+      description: 캠페인 리스트 Serializer
+      properties:
+        campaign_id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 30
+        registered_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 문의 시점
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          description: |-
+            진행 상태
+
+            * `계획중` - 계획중
+            * `문의중` - 문의중
+            * `진행중` - 진행중
+            * `종료` - 종료
+        media_count:
+          type: integer
+          default: 0
+        company_name:
+          type: string
+          readOnly: true
+        budget:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: 예산
+        hope_start_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: 희망 시작 일자
+      required:
+      - campaign_id
+      - company_name
+      - title
+    AdminCampaignDetail:
+      type: object
+      properties:
+        campaign_info:
+          $ref: '#/components/schemas/CampaignInfo'
+        campaign_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignHistory'
+        user_info:
+          $ref: '#/components/schemas/UserInfo'
+        memo:
+          type: string
+          nullable: true
+        media_info:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaInfo'
+      required:
+      - campaign_history
+      - campaign_info
+      - media_info
+      - memo
+      - user_info
+    AdminCampaignFinishResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_id:
+          type: integer
+        status:
+          type: string
+      required:
+      - campaign_id
+      - message
+      - status
+    AdminCampaignInfoUpdateResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_id:
+          type: integer
+        budget:
+          type: integer
+        hope_start_date:
+          type: string
+          format: date-time
+        updated_fields:
+          type: array
+          items:
+            type: string
+      required:
+      - budget
+      - campaign_id
+      - hope_start_date
+      - message
+      - updated_fields
+    AdminCampaignMediaAddRequest:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        options:
+          type: array
+          items:
+            type: integer
+          description: Option ID 리스트
+          minItems: 1
+        period_value:
+          type: integer
+          minimum: 1
+        period_type:
+          $ref: '#/components/schemas/PeriodTypeDeeEnum'
+      required:
+      - media_id
+      - options
+      - period_type
+      - period_value
+    AdminCampaignMediaAddResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_item_id:
+          type: integer
+        media_id:
+          type: integer
+        media_name:
+          type: string
+      required:
+      - campaign_item_id
+      - media_id
+      - media_name
+      - message
+    AdminCampaignMediaBulkDeleteResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        deleted_media:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeletedMediaItem'
+      required:
+      - deleted_media
+      - message
+    AdminCampaignMediaBulkUpdateResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        updated_media:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdatedMediaItem'
+      required:
+      - message
+      - updated_media
+    AdminCampaignNoticeList:
+      type: object
+      description: status=문의중, is_viewed=False인 캠페인 Serializer
+      properties:
+        count:
+          type: integer
+          default: 0
+        campaigns:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignNotice'
+          readOnly: true
+      required:
+      - campaigns
+    AdminCampaignRegisterResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        campaign_id:
+          type: integer
+        status:
+          type: string
+        updated_media_count:
+          type: integer
+      required:
+      - campaign_id
+      - message
+      - status
+      - updated_media_count
     AdminUser:
       type: object
       properties:
@@ -3112,6 +4006,12 @@ components:
         location:
           allOf:
           - $ref: '#/components/schemas/Location'
+          nullable: true
+        image_url:
+          type: string
+          nullable: true
+        image_alt:
+          type: string
           nullable: true
         min_price:
           type: integer
@@ -4007,11 +4907,56 @@ components:
           type: string
           nullable: true
           description: ai 생성 시 리포트
+        budget:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          description: 예산
+        hope_start_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: 희망 시작 일자
       required:
       - campaign_id
       - medias
       - points
       - title
+    CampaignHistory:
+      type: object
+      properties:
+        campaign_history_id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        object:
+          type: string
+          description: 목적어
+          maxLength: 30
+        adverb:
+          type: string
+          nullable: true
+          description: 부사어
+          maxLength: 50
+        predicate:
+          allOf:
+          - $ref: '#/components/schemas/PredicateEnum'
+          description: |-
+            서술어
+
+            * `변경` - 변경
+            * `추가` - 추가
+            * `삭제` - 삭제
+      required:
+      - campaign_history_id
+      - created_at
+      - object
+      - predicate
     CampaignIdResponse:
       type: object
       properties:
@@ -4020,6 +4965,34 @@ components:
           description: 생성된 캠페인의 ID
       required:
       - campaign_id
+    CampaignInfo:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+        budget:
+          type: integer
+        title:
+          type: string
+        media_count:
+          type: integer
+        registered_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        hope_start_date:
+          type: string
+          format: date-time
+      required:
+      - budget
+      - campaign_id
+      - hope_start_date
+      - media_count
+      - registered_at
+      - title
+      - updated_at
     CampaignList:
       type: object
       properties:
@@ -4041,6 +5014,7 @@ components:
             * `종료` - 종료
         total_price:
           type: integer
+          readOnly: true
       required:
       - campaign_id
       - title
@@ -4060,6 +5034,7 @@ components:
         price:
           type: integer
           readOnly: true
+          nullable: true
           description: 등록 시점 단가
         period_value:
           type: integer
@@ -4139,6 +5114,7 @@ components:
           readOnly: true
         price:
           type: integer
+          readOnly: true
         transmission_second:
           type: string
           readOnly: true
@@ -4191,6 +5167,50 @@ components:
             type: integer
       required:
       - campaign_item_id
+    CampaignNotice:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 30
+        company_name:
+          type: string
+          readOnly: true
+      required:
+      - campaign_id
+      - company_name
+      - title
+    CampaignRegisterRequestRequest:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+          description: 캠페인 ID
+      required:
+      - campaign_id
+    CampaignRegisterResponse:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+        status:
+          type: string
+        registered_at:
+          type: string
+          format: date-time
+        is_viewed:
+          type: boolean
+        message:
+          type: string
+      required:
+      - campaign_id
+      - is_viewed
+      - message
+      - registered_at
+      - status
     Coordinate:
       type: object
       description: 좌표 Serializer
@@ -4209,6 +5229,16 @@ components:
       required:
       - lat
       - lon
+    DeletedMediaItem:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        media_name:
+          type: string
+      required:
+      - media_id
+      - media_name
     Elevator:
       type: object
       description: 엘리베이터 개별 CRUD Serializer
@@ -4972,6 +6002,20 @@ components:
       - total_structure
       - unit_price
       - uri
+    ErrorResponse400:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error
+    ErrorResponse404:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error
     Location:
       type: object
       description: 지역 정보를 보여주는 공통 Serializer
@@ -5057,6 +6101,21 @@ components:
         * `elevator_pkg` - elevator_pkg
         * `billboard` - billboard
         * `bus` - bus
+    MediaInfo:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        name:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaOption'
+      required:
+      - media_id
+      - name
+      - options
     MediaList:
       type: object
       properties:
@@ -5113,6 +6172,25 @@ components:
       - name
       - period_type
       - period_value
+    MediaOption:
+      type: object
+      properties:
+        option_id:
+          type: integer
+        price:
+          type: integer
+        period_value:
+          type: integer
+        period_type:
+          type: string
+        description:
+          type: string
+      required:
+      - description
+      - option_id
+      - period_type
+      - period_value
+      - price
     MediaOptionCreateRequest:
       type: object
       description: 매체 옵션 생성용 Serializer
@@ -5180,6 +6258,60 @@ components:
       - transmission_per_day
       - transmission_second
       - updated_at
+    MediaRegisterRequest:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        option_ids:
+          type: array
+          items:
+            type: integer
+        campaign_id:
+          type: integer
+        period_value:
+          type: integer
+        period_type:
+          type: string
+          minLength: 1
+        price:
+          type: integer
+      required:
+      - campaign_id
+      - media_id
+      - option_ids
+      - period_type
+      - period_value
+      - price
+    MediaUpdateItemRequest:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        options:
+          type: array
+          items:
+            type: integer
+          description: Option ID 리스트
+          minItems: 1
+        period_value:
+          type: integer
+          minimum: 1
+          description: 기간 값
+      required:
+      - media_id
+      - options
+    Memo:
+      type: object
+      properties:
+        memo_id:
+          type: integer
+          readOnly: true
+        memo:
+          type: string
+          nullable: true
+      required:
+      - memo_id
     NullEnum:
       enum:
       - null
@@ -5249,6 +6381,29 @@ components:
       - price
       - transmission_per_day
       - transmission_second
+    PaginatedAdminCampaignList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCampaign'
     PaginatedAdminUserList:
       type: object
       required:
@@ -5587,6 +6742,25 @@ components:
       - current_password
       - new_password
       - new_password_confirm
+    PatchedAdminCampaignInfoUpdateRequest:
+      type: object
+      properties:
+        budget:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: 캠페인 예산 (21억까지 가능)
+        hope_start_date:
+          type: string
+          format: date-time
+          description: 희망 시작일자
+    PatchedAdminCampaignMediaBulkUpdateRequest:
+      type: object
+      properties:
+        media_updates:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaUpdateItemRequest'
     PatchedBillboardRequest:
       type: object
       description: 전광판 CRUD Serializer
@@ -5825,6 +6999,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CampaignMediaUpdateFormRequest'
+    PatchedCampaignUpdateRequest:
+      type: object
+      properties:
+        budget:
+          type: integer
+          minimum: 0
+        hope_start_date:
+          type: string
+          format: date-time
     PatchedElevatorPackageRequest:
       type: object
       description: 엘리베이터 패키지 CRUD Serializer
@@ -6043,6 +7226,12 @@ components:
           maxLength: 50
         bus_stop_id:
           type: integer
+    PatchedMemoRequest:
+      type: object
+      properties:
+        memo:
+          type: string
+          nullable: true
     PatchedTermAdminRequest:
       type: object
       properties:
@@ -6130,6 +7319,16 @@ components:
       - lat
       - lon
       - media_id
+    PredicateEnum:
+      enum:
+      - 변경
+      - 추가
+      - 삭제
+      type: string
+      description: |-
+        * `변경` - 변경
+        * `추가` - 추가
+        * `삭제` - 삭제
     RequestRequest:
       type: object
       description: AI 로직에 넘겨줄 Serializer
@@ -6153,6 +7352,14 @@ components:
       - location_code
       - month
       - purpose
+    RoleEnum:
+      enum:
+      - user
+      - admin
+      type: string
+      description: |-
+        * `user` - User
+        * `admin` - Admin
     SocialLoginResponse:
       type: object
       description: 소셜 로그인 응답 시리얼라이저
@@ -6317,6 +7524,21 @@ components:
       - coordinates
       - media_id
       - name
+    UpdatedMediaItem:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        media_name:
+          type: string
+        updated_options:
+          type: array
+          items:
+            type: integer
+      required:
+      - media_id
+      - media_name
+      - updated_options
     UserDeleteRequest:
       type: object
       properties:
@@ -6344,35 +7566,21 @@ components:
       - deleted_ids
     UserInfo:
       type: object
-      description: 사용자 정보 시리얼라이저
       properties:
-        id:
+        name:
           type: string
-          format: uuid
-          description: 사용자 ID
+        company_name:
+          type: string
         email:
           type: string
           format: email
-          description: 이메일 주소
-        name:
-          type: string
-          description: 사용자 이름
         phone:
           type: string
-          description: 전화번호
-        company_name:
-          type: string
-          description: 회사명
-        social_provider:
-          type: string
-          description: 소셜 로그인 제공자 (kakao, naver, google)
       required:
       - company_name
       - email
-      - id
       - name
       - phone
-      - social_provider
     UserLoginRequest:
       type: object
       properties:
@@ -6407,6 +7615,8 @@ components:
         phone:
           type: string
           maxLength: 20
+        role:
+          $ref: '#/components/schemas/RoleEnum'
       required:
       - company_name
       - email

@@ -14,6 +14,7 @@ from apps.medias.views.elevator_views import (
     ElevatorPKGDetailView,
     ElevatorPKGListView,
 )
+from apps.medias.views.media_views import MediaAddToCampaignView
 
 app_name = "medias"
 
@@ -31,6 +32,8 @@ urlpatterns = [
     path("bus/single/<int:media_id>/", BusAdDetailView.as_view(), name="bus-detail"),
     path("bus/package/", BusPGKListView.as_view(), name="bus-package-list"),
     path("bus/package/<int:media_id>/", BusPKGDetailView.as_view(), name="bus-package-detail"),
+    # 매체 to 캠페인
+    path("media/to-campaign/", MediaAddToCampaignView.as_view(), name="media-to-campaign"),
     # 북마크 등록/해제
     path("bookmark/<int:media_id>/", BookmarkView.as_view(), name="bookmark"),
     path("bookmark/media-list/", BookmarkListView.as_view(), name="bookmark-list"),

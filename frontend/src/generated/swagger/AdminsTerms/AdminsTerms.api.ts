@@ -14,25 +14,27 @@ import {
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
-export class AdminTermsApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
+export class AdminsTermsApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
    * @description 관리자가 모든 약관 목록을 최신순으로 조회합니다. - 관리자 권한 필요 - 모든 약관 타입 조회 가능
    *
-   * @tags [Admin] Terms
-   * @name V1UsersAdminTermsList
+   * @tags [Admins] Terms
+   * @name V1AdminsTermsList
    * @summary 약관 목록 조회
-   * @request GET:/api/v1/users/admin/terms/
+   * @request GET:/api/v1/admins/terms/
    * @secure
    */
-  v1UsersAdminTermsList = (variables?: {
+  v1AdminsTermsList = (variables?: {
     query?: {
       /** 페이지네이션된 결과 집합 내의 페이지 번호. */
       page?: number
+      /** 페이지당 반환할 결과 수. */
+      size?: number
     }
     params?: RequestParams
   }) =>
     this.request<PaginatedTermAdminListType, Record<string, any>>({
-      path: `/api/v1/users/admin/terms/`,
+      path: `/api/v1/admins/terms/`,
       method: 'GET',
       query: variables?.query,
       secure: true,
@@ -43,15 +45,15 @@ export class AdminTermsApi<SecurityDataType = unknown> extends HttpClient<Securi
   /**
    * @description 관리자가 특정 약관의 상세 정보를 조회합니다. - 관리자 권한 필요 - UUID로 약관 조회
    *
-   * @tags [Admin] Terms
-   * @name V1UsersAdminTermsRetrieve
+   * @tags [Admins] Terms
+   * @name V1AdminsTermsRetrieve
    * @summary 특정 약관 상세 조회
-   * @request GET:/api/v1/users/admin/terms/{id}/
+   * @request GET:/api/v1/admins/terms/{id}/
    * @secure
    */
-  v1UsersAdminTermsRetrieve = (variables: { id: string; params?: RequestParams }) =>
+  v1AdminsTermsRetrieve = (variables: { id: string; params?: RequestParams }) =>
     this.request<TermAdminType, Record<string, any>>({
-      path: `/api/v1/users/admin/terms/${variables.id}/`,
+      path: `/api/v1/admins/terms/${variables.id}/`,
       method: 'GET',
       secure: true,
       format: 'json',
@@ -61,19 +63,19 @@ export class AdminTermsApi<SecurityDataType = unknown> extends HttpClient<Securi
   /**
    * @description 관리자가 기존 약관을 수정합니다. - 관리자 권한 필요 - 내용, 버전 등 수정 가능
    *
-   * @tags [Admin] Terms
-   * @name V1UsersAdminTermsUpdatePartialUpdate
+   * @tags [Admins] Terms
+   * @name V1AdminsTermsUpdatePartialUpdate
    * @summary 약관 수정
-   * @request PATCH:/api/v1/users/admin/terms/{id}/update/
+   * @request PATCH:/api/v1/admins/terms/{id}/update/
    * @secure
    */
-  v1UsersAdminTermsUpdatePartialUpdate = (variables: {
+  v1AdminsTermsUpdatePartialUpdate = (variables: {
     id: string
     data: DeepOmitReadOnly<PatchedTermAdminRequestType>
     params?: RequestParams
   }) =>
     this.request<TermAdminType, Record<string, any>>({
-      path: `/api/v1/users/admin/terms/${variables.id}/update/`,
+      path: `/api/v1/admins/terms/${variables.id}/update/`,
       method: 'PATCH',
       body: variables.data,
       secure: true,
@@ -85,18 +87,18 @@ export class AdminTermsApi<SecurityDataType = unknown> extends HttpClient<Securi
   /**
    * @description 관리자가 새로운 약관을 등록합니다. - 관리자 권한 필요 - 약관 타입: tos(이용약관), privacy(개인정보), marketing(마케팅)
    *
-   * @tags [Admin] Terms
-   * @name V1UsersAdminTermsCreateCreate
+   * @tags [Admins] Terms
+   * @name V1AdminsTermsCreateCreate
    * @summary 약관 등록
-   * @request POST:/api/v1/users/admin/terms/create/
+   * @request POST:/api/v1/admins/terms/create/
    * @secure
    */
-  v1UsersAdminTermsCreateCreate = (variables: {
+  v1AdminsTermsCreateCreate = (variables: {
     data: DeepOmitReadOnly<TermAdminRequestType>
     params?: RequestParams
   }) =>
     this.request<TermAdminType, Record<string, any>>({
-      path: `/api/v1/users/admin/terms/create/`,
+      path: `/api/v1/admins/terms/create/`,
       method: 'POST',
       body: variables.data,
       secure: true,

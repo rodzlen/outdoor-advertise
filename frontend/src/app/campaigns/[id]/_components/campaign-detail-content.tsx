@@ -6,7 +6,8 @@ import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/M
 import { FloatingActionBar } from '@/app/campaign/ai-report/_source/components/FloatingActionBar'
 import { CampaignMap } from '@/app/campaign/ai-report/_source/components/CampaignMap'
 import { MediaCard } from '@/components/MediaCard'
-import { MediaEditControls } from '@/app/campaign/ai-report/_source/components/MediaEditControls'
+import { MediaEditControls } from '@/components/@campaign/MediaEditControls'
+import { AIAnalysisReport } from '@/app/campaign/ai-report/_source/components/AiAnalysisReport'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { ChangeOptionModal } from '@/components/ui/modal-v2/variants/campaign/change-option-modal'
@@ -21,6 +22,7 @@ interface CampaignWithMedias {
   name: string
   status: 'planning' | 'inquiring' | 'active' | 'completed'
   budget?: number
+  ai_report?: string // AI 리포트 텍스트 (있으면 AI 생성 캠페인)
   medias: Array<{
     id: string
     campaignItemId: number
@@ -55,6 +57,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     deleteMedia,
     canDeleteMedia,
     setMediaOptions,
+    changedOptions,
   } = useAICampaignReportStore()
 
   const [mediaList, setMediaList] = useState<Media[]>([])
@@ -183,7 +186,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   const campaignFeatures: CampaignFeatures = {
     enableEdit: true,
     enableInquiry: true,
-    enableAnalysis: false, // 캠페인 상세에서는 AI 분석 섹션 숨김
+    enableAnalysis: !!campaign.ai_report, // AI 리포트가 있으면 AI 분석 섹션 표시
     enableComments: false,
     enableHistory: false,
     enableMap: true,
@@ -266,13 +269,14 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   }
 
   // 옵션 변경 확인
-  const handleOptionConfirm = (optionIds: number[]) => {
+  const handleOptionConfirm = (optionIds: number[], selectedOptions: any[]) => {
     if (optionModalState?.mediaId) {
       // Store에 옵션 변경사항 저장
-      setMediaOptions(optionModalState.mediaId, optionIds)
+      setMediaOptions(optionModalState.mediaId, optionIds, selectedOptions)
       console.log('옵션 변경 저장:', {
         mediaId: optionModalState.mediaId,
         optionIds,
+        selectedOptions,
       })
     }
     setOptionModalState(null)
@@ -308,6 +312,36 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           </div>
         </div>
 
+        {/* AI 분석 리포트 섹션 - AI 생성 캠페인인 경우만 표시 */}
+        {campaign.ai_report && (
+          <div className="mt-6">
+            <AIAnalysisReport 
+              report={{
+                id: campaign.id,
+                campaignName: campaign.name,
+                status: campaign.status,
+                userPrompt: '', // AI 리포트는 문자열이므로 프롬프트 정보 없음
+                conditions: {
+                  region: [],
+                  period: { startDate: '', endDate: '' },
+                  budget: campaign.budget || 0,
+                },
+                aiAnalysis: {
+                  summary: campaign.ai_report || '', // 문자열 그대로 사용
+                  targetAnalysis: '',
+                  recommendationReason: '',
+                  expectedEffect: '',
+                  createdAt: new Date().toISOString(),
+                },
+                recommendedMedia: [],
+                totalAmount: campaign.budget || 0,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              }}
+            />
+          </div>
+        )}
+
         <div
           className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} mt-4 gap-4 sm:mt-6 sm:gap-5 lg:gap-6 xl:gap-[30px] ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}
         >
@@ -323,6 +357,18 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
                       {filteredMedia.map((media) => {
                         const quantity = mediaQuantities[media.id] || 1
+                        
+                        // 변경된 옵션이 있는지 확인
+                        const changedOption = changedOptions[media.id]
+                        let displayPrice = media.price
+                        let displayExposureInfo = media.exposureInfo
+                        
+                        if (changedOption && changedOption.options.length > 0) {
+                          // 첫 번째 선택된 옵션으로 정보 업데이트
+                          const selectedOption = changedOption.options[0]
+                          displayPrice = selectedOption.price
+                          displayExposureInfo = `1일 ${selectedOption.transmission_per_day}회 노출`
+                        }
 
                         return (
                           <MediaCard
@@ -332,9 +378,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               id: media.id,
                               name: media.name,
                               imageUrl: media.imageUrl,
-                              price: media.price,
+                              price: displayPrice,
                               priceUnit: media.priceUnit,
-                              exposureInfo: media.exposureInfo,
+                              exposureInfo: displayExposureInfo,
                               location: media.location,
                               category: media.category,
                               quantity,
@@ -395,7 +441,12 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar report={report!} isRegularCampaign={true} mediaData={mediaList} />
+        <FloatingActionBar 
+          report={report!} 
+          isRegularCampaign={true} 
+          mediaData={mediaList}
+          changedOptions={changedOptions}
+        />
       </CampaignLayout.Actions>
 
       {/* 옵션 변경 모달 */}
