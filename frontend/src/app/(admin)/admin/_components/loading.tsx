@@ -34,11 +34,9 @@ interface LoadingOverlayProps {
 
 export function LoadingOverlay({ message = '로딩 중...' }: LoadingOverlayProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-20">
-      <div className="bg-white rounded-lg p-6 shadow-xl">
-        <LoadingSpinner size="lg" className="mb-4" />
-        <p className="text-gray-700">{message}</p>
-      </div>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/30">
+      <LoadingSpinner size="lg" className="mb-4" />
+      <p className="text-lg font-semibold text-neutral-800">{message}</p>
     </div>
   )
 }
@@ -49,7 +47,7 @@ interface LoadingPageProps {
 
 export function LoadingPage({ message = '페이지를 불러오는 중입니다...' }: LoadingPageProps) {
   return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
         <LoadingSpinner size="xl" className="mb-6" />
         <p className="text-lg text-gray-600">{message}</p>
@@ -64,10 +62,10 @@ interface LoadingCardProps {
 
 export function LoadingCard({ rows = 3 }: LoadingCardProps) {
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">
-      <div className="h-4 bg-gray-200 rounded w-3/4 mb-4"></div>
+    <div className="animate-pulse rounded-lg border border-gray-200 bg-white p-6">
+      <div className="mb-4 h-4 w-3/4 rounded bg-gray-200"></div>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-3 bg-gray-200 rounded w-full mb-3"></div>
+        <div key={i} className="mb-3 h-3 w-full rounded bg-gray-200"></div>
       ))}
     </div>
   )
@@ -80,21 +78,21 @@ interface LoadingTableProps {
 
 export function LoadingTable({ rows = 5, columns = 4 }: LoadingTableProps) {
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
       <div className="border-b border-gray-200 bg-gray-50 p-4">
         <div className="flex gap-4">
           {Array.from({ length: columns }).map((_, i) => (
-            <div key={i} className="h-4 bg-gray-300 rounded flex-1"></div>
+            <div key={i} className="h-4 flex-1 rounded bg-gray-300"></div>
           ))}
         </div>
       </div>
-      <div className="p-4 space-y-4">
+      <div className="space-y-4 p-4">
         {Array.from({ length: rows }).map((_, rowIndex) => (
           <div key={rowIndex} className="flex gap-4">
             {Array.from({ length: columns }).map((_, colIndex) => (
               <div
                 key={colIndex}
-                className="h-3 bg-gray-200 rounded flex-1 animate-pulse"
+                className="h-3 flex-1 animate-pulse rounded bg-gray-200"
                 style={{
                   animationDelay: `${(rowIndex * columns + colIndex) * 100}ms`,
                 }}
@@ -136,7 +134,7 @@ export function LoadingButton({
     <button
       disabled
       className={cn(
-        'inline-flex items-center justify-center rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center rounded-lg font-medium disabled:cursor-not-allowed disabled:opacity-50',
         sizeClasses[size],
         variantClasses[variant],
         className
