@@ -1,14 +1,16 @@
 import logging
 
 from django.db.models.aggregates import Count
-from drf_spectacular.utils import extend_schema, OpenApiParameter
-from rest_framework import generics, status
+from drf_spectacular.utils import extend_schema, OpenApiParameter, inline_serializer
+from rest_framework import generics, serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.admins.serializers.campaign_serializer import (
     AdminCampaignDetailSerializer,
+    AdminCampaignMediaAddSerializer,
+    AdminCampaignMediaBulkUpdateSerializer,
     AdminCampaignNoticeListSerializer,
     AdminCampaignSerializer, MemoSerializer,
 )
@@ -170,6 +172,140 @@ class AdminMemoUpdateView(APIView):
             serializer.save()
             logger.info(f"Memo update success campaign_id: {campaign_id}, memo: {serializer.validated_data['memo']}")
             return Response(serializer.data, status=status.HTTP_200_OK)
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 매체 추가",
+    description="관리자가 특정 캠페인에 매체와 옵션을 추가합니다.",
+    request=AdminCampaignMediaAddSerializer,
+    responses={
+        201: inline_serializer(
+            name="AdminCampaignMediaAddResponse",
+            fields={
+                "message": serializers.CharField(),
+                "campaign_item_id": serializers.IntegerField(),
+                "media_id": serializers.IntegerField(),
+                "media_name": serializers.CharField(),
+            }
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(
+            name="campaign_id",
+            type=int,
+            location=OpenApiParameter.PATH,
+            description="캠페인 ID"
+        )
+    ]
+)
+class AdminCampaignMediaAddView(APIView):
+    permission_classes = [IsAdmin]
+    
+    def post(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+        
+        try:
+            serializer = AdminCampaignMediaAddSerializer(
+                data=request.data, 
+                context={'campaign_id': campaign_id}
+            )
+            serializer.is_valid(raise_exception=True)
+            campaign_media = serializer.save()
+            
+            logger.info(f"Campaign media added successfully - campaign_id: {campaign_id}, media_id: {campaign_media.media.media_id}")
+            
+            return Response(
+                {
+                    "message": "매체가 성공적으로 추가되었습니다.",
+                    "campaign_item_id": campaign_media.campaign_item_id,
+                    "media_id": campaign_media.media.media_id,
+                    "media_name": campaign_media.media.name
+                }, 
+                status=status.HTTP_201_CREATED
+            )
+            
+        except ValidationError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception(e)
+            return Response({"error": "서버 내부 오류 발생"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@extend_schema(
+    tags=["[Admins] Campaign"],
+    summary="캠페인 매체 벌크 수정",
+    description="관리자가 특정 캠페인의 여러 매체 옵션을 한 번에 수정합니다.",
+    request=AdminCampaignMediaBulkUpdateSerializer,
+    responses={
+        200: inline_serializer(
+            name="AdminCampaignMediaBulkUpdateResponse",
+            fields={
+                "message": serializers.CharField(),
+                "updated_media": serializers.ListField(
+                    child=inline_serializer(
+                        name="UpdatedMediaItem",
+                        fields={
+                            "media_id": serializers.IntegerField(),
+                            "media_name": serializers.CharField(),
+                            "updated_options": serializers.ListField(child=serializers.IntegerField()),
+                        }
+                    )
+                ),
+            }
+        ),
+        400: {"description": "잘못된 요청 데이터"},
+        404: {"description": "캠페인을 찾을 수 없습니다."},
+    },
+    parameters=[
+        OpenApiParameter(
+            name="campaign_id",
+            type=int,
+            location=OpenApiParameter.PATH,
+            description="캠페인 ID"
+        )
+    ]
+)
+class AdminCampaignMediaBulkUpdateView(APIView):
+    permission_classes = [IsAdmin]
+    
+    def patch(self, request, campaign_id):
+        # 캠페인 존재 확인
+        try:
+            Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            return Response({"error": "캠페인을 찾을 수 없습니다."}, status=status.HTTP_404_NOT_FOUND)
+        
+        try:
+            serializer = AdminCampaignMediaBulkUpdateSerializer(
+                data=request.data, 
+                context={'campaign_id': campaign_id}
+            )
+            serializer.is_valid(raise_exception=True)
+            
+            # update 메서드를 호출하기 위해 dummy instance 전달
+            result = serializer.update(None, serializer.validated_data)
+            
+            logger.info(f"Campaign media bulk update success - campaign_id: {campaign_id}, updated_count: {len(result['updated_media'])}")
+            
+            return Response(
+                {
+                    "message": "매체 옵션이 성공적으로 수정되었습니다.",
+                    "updated_media": result['updated_media']
+                }, 
+                status=status.HTTP_200_OK
+            )
+            
         except ValidationError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:

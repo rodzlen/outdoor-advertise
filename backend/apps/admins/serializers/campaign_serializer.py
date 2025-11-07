@@ -1,7 +1,9 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.campaigns.models import AdminCampaignMemo, Campaign, CampaignHistory
+from django.db import transaction
+from apps.campaigns.models import AdminCampaignMemo, Campaign, CampaignHistory, CampaignMedia, CampaignOption
+from apps.medias.models import Media, MediaOption, Option
 
 
 class CampaignNoticeSerializer(serializers.ModelSerializer):
@@ -101,3 +103,215 @@ class MemoSerializer(serializers.ModelSerializer):
             defaults={"memo": validated_data["memo"]}
         )
         return memo
+
+
+class AdminCampaignMediaAddSerializer(serializers.Serializer):
+    media_id = serializers.IntegerField()
+    options = serializers.ListField(
+        child=serializers.IntegerField(),
+        min_length=1,
+        help_text="Option ID 리스트"
+    )
+    period_value = serializers.IntegerField(min_value=1)
+    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")])
+
+    def validate(self, data):
+        media_id = data['media_id']
+        option_ids = data['options']
+        
+        # Media 존재 확인
+        try:
+            media = Media.objects.get(media_id=media_id)
+        except Media.DoesNotExist:
+            raise serializers.ValidationError(f"Media ID {media_id}가 존재하지 않습니다.")
+        
+        # Option들이 존재하는지 확인
+        existing_options = Option.objects.filter(option_id__in=option_ids)
+        if existing_options.count() != len(option_ids):
+            raise serializers.ValidationError("일부 옵션 ID가 존재하지 않습니다.")
+        
+        # MediaOption을 통해 해당 미디어에 연결된 옵션인지 확인
+        valid_option_ids = set(
+            MediaOption.objects.filter(media_id=media_id, option_id__in=option_ids)
+            .values_list('option_id', flat=True)
+        )
+        invalid_options = set(option_ids) - valid_option_ids
+        if invalid_options:
+            raise serializers.ValidationError(
+                f"옵션 {list(invalid_options)}은(는) Media ID {media_id}에 연결되지 않은 옵션입니다."
+            )
+        
+        # Campaign 존재 확인 (context에서)
+        campaign_id = self.context.get('campaign_id')
+        try:
+            campaign = Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
+        
+        # 이미 해당 미디어가 캠페인에 추가되어 있는지 확인
+        if CampaignMedia.objects.filter(campaign=campaign, media_id=media_id).exists():
+            raise serializers.ValidationError(f"Media ID {media_id}는 이미 이 캠페인에 추가되어 있습니다.")
+        
+        data['media'] = media
+        data['campaign'] = campaign
+        data['existing_options'] = existing_options
+        return data
+
+    @transaction.atomic
+    def create(self, validated_data):
+        campaign = validated_data['campaign']
+        media = validated_data['media']
+        existing_options = validated_data['existing_options']
+        
+        # CampaignMedia 생성 (price는 None으로 설정)
+        campaign_media = CampaignMedia.objects.create(
+            campaign=campaign,
+            media=media,
+            price=None,
+            period_value=validated_data['period_value'],
+            period_type=validated_data['period_type']
+        )
+        
+        # CampaignOption 생성
+        campaign_options = [
+            CampaignOption(campaign_media=campaign_media, option=option)
+            for option in existing_options
+        ]
+        CampaignOption.objects.bulk_create(campaign_options)
+        
+        # CampaignHistory 생성
+        CampaignHistory.objects.create(
+            campaign=campaign,
+            object=f"{media.name}을(를)",
+            adverb=None,
+            predicate="추가하였습니다."
+        )
+        
+        return campaign_media
+
+
+class MediaUpdateItemSerializer(serializers.Serializer):
+    media_id = serializers.IntegerField()
+    options = serializers.ListField(
+        child=serializers.IntegerField(),
+        min_length=1,
+        help_text="Option ID 리스트"
+    )
+
+
+class AdminCampaignMediaBulkUpdateSerializer(serializers.Serializer):
+    media_updates = MediaUpdateItemSerializer(many=True, min_length=1)
+    
+    def validate(self, data):
+        campaign_id = self.context.get('campaign_id')
+        
+        # Campaign 존재 확인
+        try:
+            campaign = Campaign.objects.get(campaign_id=campaign_id)
+        except Campaign.DoesNotExist:
+            raise serializers.ValidationError("캠페인이 존재하지 않습니다.")
+        
+        media_updates = data['media_updates']
+        validated_updates = []
+        
+        for update_item in media_updates:
+            media_id = update_item['media_id']
+            option_ids = update_item['options']
+            
+            # 해당 Media가 Campaign에 존재하는지 확인
+            try:
+                campaign_media = CampaignMedia.objects.get(
+                    campaign=campaign, 
+                    media_id=media_id
+                )
+            except CampaignMedia.DoesNotExist:
+                raise serializers.ValidationError(
+                    f"Media ID {media_id}가 이 캠페인에 존재하지 않습니다."
+                )
+            
+            # Media 객체 가져오기
+            try:
+                media = Media.objects.get(media_id=media_id)
+            except Media.DoesNotExist:
+                raise serializers.ValidationError(f"Media ID {media_id}가 존재하지 않습니다.")
+            
+            # Option들이 존재하는지 확인
+            existing_options = Option.objects.filter(option_id__in=option_ids)
+            if existing_options.count() != len(option_ids):
+                raise serializers.ValidationError(
+                    f"Media ID {media_id}의 일부 옵션 ID가 존재하지 않습니다."
+                )
+            
+            # MediaOption을 통해 해당 미디어에 연결된 옵션인지 확인
+            valid_option_ids = set(
+                MediaOption.objects.filter(media_id=media_id, option_id__in=option_ids)
+                .values_list('option_id', flat=True)
+            )
+            invalid_options = set(option_ids) - valid_option_ids
+            if invalid_options:
+                raise serializers.ValidationError(
+                    f"옵션 {list(invalid_options)}은(는) Media ID {media_id}에 연결되지 않은 옵션입니다."
+                )
+            
+            validated_updates.append({
+                'campaign_media': campaign_media,
+                'media': media,
+                'existing_options': existing_options,
+                'option_ids': option_ids
+            })
+        
+        data['validated_updates'] = validated_updates
+        data['campaign'] = campaign
+        return data
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        campaign = validated_data['campaign']
+        validated_updates = validated_data['validated_updates']
+        
+        # 1. 모든 CampaignMedia ID 수집 후 한 번에 삭제
+        campaign_media_ids = [update_data['campaign_media'].campaign_item_id for update_data in validated_updates]
+        CampaignOption.objects.filter(campaign_media_id__in=campaign_media_ids).delete()
+        
+        # 2. 모든 새로운 CampaignOption을 한 번에 생성
+        all_campaign_options = []
+        for update_data in validated_updates:
+            campaign_media = update_data['campaign_media']
+            existing_options = update_data['existing_options']
+            
+            campaign_options = [
+                CampaignOption(campaign_media=campaign_media, option=option)
+                for option in existing_options
+            ]
+            all_campaign_options.extend(campaign_options)
+        
+        if all_campaign_options:
+            CampaignOption.objects.bulk_create(all_campaign_options)
+        
+        # 3. 모든 히스토리를 한 번에 생성
+        all_histories = []
+        updated_media_list = []
+        
+        for update_data in validated_updates:
+            media = update_data['media']
+            option_ids = update_data['option_ids']
+            
+            all_histories.append(
+                CampaignHistory(
+                    campaign=campaign,
+                    object=f"{media.name}의",
+                    adverb="옵션을",
+                    predicate="수정하였습니다."
+                )
+            )
+            
+            updated_media_list.append({
+                'media_id': media.media_id,
+                'media_name': media.name,
+                'updated_options': option_ids
+            })
+        
+        if all_histories:
+            CampaignHistory.objects.bulk_create(all_histories)
+        
+        return {'updated_media': updated_media_list}
