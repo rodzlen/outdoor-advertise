@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { Modal } from '../../core/modal'
 import { Button } from '@/components/ui/button'
 import { CreateCampaignModal } from './create-campaign-modal'
@@ -36,6 +37,7 @@ interface AddCampaignModalProps {
 
 export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalProps) {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [addingToCampaign, setAddingToCampaign] = useState<string | null>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showSuccessModal, setShowSuccessModal] = useState(false)

@@ -12,6 +12,7 @@ import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal
 import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
 import { LoadingOverlay } from '@/app/(admin)/admin/_components/loading'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 
 // Zod 스키마 정의
 const aiPromptSchema = z.object({
@@ -30,6 +31,7 @@ type FormData = z.infer<typeof aiPromptSchema>
 
 export default function LocalCampaignStep3Page() {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const { step1, step2, step3, updateStep3, setCurrentStep, setStepCompleted } = useLocalCampaignStore()
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
