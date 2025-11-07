@@ -50,6 +50,54 @@ export interface AdminCampaignDetailType {
   media_info: MediaInfoType[]
 }
 
+export interface AdminCampaignFinishResponseType {
+  message: string
+  campaign_id: number
+  status: string
+}
+
+export interface AdminCampaignInfoUpdateResponseType {
+  message: string
+  campaign_id: number
+  budget: number
+  /** @format date-time */
+  hope_start_date: string
+  updated_fields: string[]
+}
+
+export interface AdminCampaignMediaAddRequestType {
+  media_id: number
+  /**
+   * Option ID 리스트
+   * @minItems 1
+   */
+  options: number[]
+  /** @min 1 */
+  period_value: number
+  /**
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeDeeEnumType
+}
+
+export interface AdminCampaignMediaAddResponseType {
+  message: string
+  campaign_item_id: number
+  media_id: number
+  media_name: string
+}
+
+export interface AdminCampaignMediaBulkDeleteResponseType {
+  message: string
+  deleted_media: DeletedMediaItemType[]
+}
+
+export interface AdminCampaignMediaBulkUpdateResponseType {
+  message: string
+  updated_media: UpdatedMediaItemType[]
+}
+
 /**
  * status=문의중, is_viewed=False인 캠페인 Serializer
  */
@@ -57,6 +105,13 @@ export interface AdminCampaignNoticeListType {
   /** @default 0 */
   count?: number
   readonly campaigns: CampaignNoticeType[]
+}
+
+export interface AdminCampaignRegisterResponseType {
+  message: string
+  campaign_id: number
+  status: string
+  updated_media_count: number
 }
 
 export interface AdminUserType {
@@ -1180,6 +1235,11 @@ export interface CoordinateType {
   address?: string | null
 }
 
+export interface DeletedMediaItemType {
+  media_id: number
+  media_name: string
+}
+
 /**
  * 엘리베이터 개별 CRUD Serializer
  */
@@ -1836,6 +1896,25 @@ export interface MediaRegisterRequestType {
   price: number
 }
 
+export interface MediaUpdateItemRequestType {
+  media_id: number
+  /**
+   * Option ID 리스트
+   * @minItems 1
+   */
+  options: number[]
+  /**
+   * 기간 값
+   * @min 1
+   */
+  period_value?: number
+}
+
+export interface MemoType {
+  readonly memo_id: number
+  memo?: string | null
+}
+
 export type NullEnumType = null
 
 /**
@@ -2137,6 +2216,24 @@ export interface PasswordChangeRequestType {
   new_password: string
   /** @minLength 1 */
   new_password_confirm: string
+}
+
+export interface PatchedAdminCampaignInfoUpdateRequestType {
+  /**
+   * 캠페인 예산 (21억까지 가능)
+   * @min 0
+   * @max 2147483647
+   */
+  budget?: number
+  /**
+   * 희망 시작일자
+   * @format date-time
+   */
+  hope_start_date?: string
+}
+
+export interface PatchedAdminCampaignMediaBulkUpdateRequestType {
+  media_updates?: MediaUpdateItemRequestType[]
 }
 
 /**
@@ -2522,6 +2619,10 @@ export interface PatchedMediaOptionUpdateRequestType {
   bus_stop_id?: number
 }
 
+export interface PatchedMemoRequestType {
+  memo?: string | null
+}
+
 export interface PatchedTermAdminRequestType {
   type?: Type63AEnumType | BlankEnumType | NullEnumType | null
   content?: string | null
@@ -2719,6 +2820,12 @@ export interface UnitAdInPackageType {
   readonly media_id: number
   readonly name: string
   readonly coordinates: CoordinateType[]
+}
+
+export interface UpdatedMediaItemType {
+  media_id: number
+  media_name: string
+  updated_options: number[]
 }
 
 export interface UserDeleteRequestType {

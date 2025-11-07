@@ -1,9 +1,21 @@
-import { HttpClient, RequestParams } from '../@http-client'
+import { ContentType, HttpClient, RequestParams } from '../@http-client'
+import { DeepOmitReadOnly } from '../@types/util-types'
 
 import {
   AdminCampaignDetailType,
+  AdminCampaignFinishResponseType,
+  AdminCampaignInfoUpdateResponseType,
+  AdminCampaignMediaAddRequestType,
+  AdminCampaignMediaAddResponseType,
+  AdminCampaignMediaBulkDeleteResponseType,
+  AdminCampaignMediaBulkUpdateResponseType,
   AdminCampaignNoticeListType,
+  AdminCampaignRegisterResponseType,
+  MemoType,
   PaginatedAdminCampaignListType,
+  PatchedAdminCampaignInfoUpdateRequestType,
+  PatchedAdminCampaignMediaBulkUpdateRequestType,
+  PatchedMemoRequestType,
 } from '../@types/data-contracts'
 
 /**
@@ -54,6 +66,159 @@ export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<Se
       path: `/api/v1/admins/campaigns/${variables.campaignId}/`,
       method: 'GET',
       secure: true,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
+   * @description 관리자가 캠페인을 종료 상태로 변경합니다. 계획중인 캠페인은 종료할 수 없습니다.
+   *
+   * @tags [Admins] Campaign
+   * @name V1AdminsCampaignsFinishCreate
+   * @summary 캠페인 종료 처리
+   * @request POST:/api/v1/admins/campaigns/{campaign_id}/finish/
+   * @secure
+   */
+  v1AdminsCampaignsFinishCreate = (variables: { campaignId: number; params?: RequestParams }) =>
+    this.request<AdminCampaignFinishResponseType, any>({
+      path: `/api/v1/admins/campaigns/${variables.campaignId}/finish/`,
+      method: 'POST',
+      secure: true,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
+   * @description 관리자가 특정 캠페인에 매체와 옵션을 추가합니다.
+   *
+   * @tags [Admins] Campaign
+   * @name V1AdminsCampaignsMediaCreate
+   * @summary 캠페인 매체 추가
+   * @request POST:/api/v1/admins/campaigns/{campaign_id}/media/
+   * @secure
+   */
+  v1AdminsCampaignsMediaCreate = (variables: {
+    campaignId: number
+    data: DeepOmitReadOnly<AdminCampaignMediaAddRequestType>
+    params?: RequestParams
+  }) =>
+    this.request<AdminCampaignMediaAddResponseType, any>({
+      path: `/api/v1/admins/campaigns/${variables.campaignId}/media/`,
+      method: 'POST',
+      body: variables.data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
+   * @description 관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.
+   *
+   * @tags [Admins] Campaign
+   * @name V1AdminsCampaignsMediaDeleteDestroy
+   * @summary 캠페인 매체 벌크 삭제
+   * @request DELETE:/api/v1/admins/campaigns/{campaign_id}/media/delete/
+   * @secure
+   */
+  v1AdminsCampaignsMediaDeleteDestroy = (variables: {
+    campaignId: number
+    params?: RequestParams
+  }) =>
+    this.request<AdminCampaignMediaBulkDeleteResponseType, any>({
+      path: `/api/v1/admins/campaigns/${variables.campaignId}/media/delete/`,
+      method: 'DELETE',
+      secure: true,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
+   * @description 관리자가 특정 캠페인의 여러 매체 옵션을 한 번에 수정합니다.
+   *
+   * @tags [Admins] Campaign
+   * @name V1AdminsCampaignsMediaUpdatePartialUpdate
+   * @summary 캠페인 매체 벌크 수정
+   * @request PATCH:/api/v1/admins/campaigns/{campaign_id}/media/update/
+   * @secure
+   */
+  v1AdminsCampaignsMediaUpdatePartialUpdate = (variables: {
+    campaignId: number
+    data: DeepOmitReadOnly<PatchedAdminCampaignMediaBulkUpdateRequestType>
+    params?: RequestParams
+  }) =>
+    this.request<AdminCampaignMediaBulkUpdateResponseType, any>({
+      path: `/api/v1/admins/campaigns/${variables.campaignId}/media/update/`,
+      method: 'PATCH',
+      body: variables.data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
+   * @description 특정 캠페인의 메모를 수정합니다. 메모가 없는 경우 새로 생성합니다.
+   *
+   * @tags [Admins] Campaign
+   * @name V1AdminsCampaignsMemoPartialUpdate
+   * @summary 캠페인 메모 수정
+   * @request PATCH:/api/v1/admins/campaigns/{campaign_id}/memo/
+   * @secure
+   */
+  v1AdminsCampaignsMemoPartialUpdate = (variables: {
+    campaignId: number
+    data: DeepOmitReadOnly<PatchedMemoRequestType>
+    params?: RequestParams
+  }) =>
+    this.request<MemoType, any>({
+      path: `/api/v1/admins/campaigns/${variables.campaignId}/memo/`,
+      method: 'PATCH',
+      body: variables.data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
+   * @description 관리자가 문의중인 캠페인을 진행중으로 등록합니다. 각 매체의 price가 옵션 가격 합으로 설정됩니다.
+   *
+   * @tags [Admins] Campaign
+   * @name V1AdminsCampaignsRegisterCreate
+   * @summary 캠페인 등록 (문의중 → 진행중)
+   * @request POST:/api/v1/admins/campaigns/{campaign_id}/register/
+   * @secure
+   */
+  v1AdminsCampaignsRegisterCreate = (variables: { campaignId: number; params?: RequestParams }) =>
+    this.request<AdminCampaignRegisterResponseType, any>({
+      path: `/api/v1/admins/campaigns/${variables.campaignId}/register/`,
+      method: 'POST',
+      secure: true,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
+   * @description 관리자가 특정 캠페인의 예산과 희망 시작일자를 수정합니다. (상태, 캠페인명은 수정 불가)
+   *
+   * @tags [Admins] Campaign
+   * @name V1AdminsCampaignsUpdatePartialUpdate
+   * @summary 캠페인 정보 수정
+   * @request PATCH:/api/v1/admins/campaigns/{campaign_id}/update/
+   * @secure
+   */
+  v1AdminsCampaignsUpdatePartialUpdate = (variables: {
+    campaignId: number
+    data: DeepOmitReadOnly<PatchedAdminCampaignInfoUpdateRequestType>
+    params?: RequestParams
+  }) =>
+    this.request<AdminCampaignInfoUpdateResponseType, any>({
+      path: `/api/v1/admins/campaigns/${variables.campaignId}/update/`,
+      method: 'PATCH',
+      body: variables.data,
+      secure: true,
+      type: ContentType.Json,
       format: 'json',
       ...variables.params,
     })
