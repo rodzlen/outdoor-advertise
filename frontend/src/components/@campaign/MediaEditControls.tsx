@@ -8,6 +8,7 @@ import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 import { useV1CampaignsUpdatePartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
+import { useV1CampaignsDeleteDestroyMutation } from '@/generated/swagger/CampaignsDelete/CampaignsDelete.query'
 import type { CampaignMediaUpdateFormRequestType } from '@/generated/swagger/@types/data-contracts'
 
 interface MediaEditControlsProps {
@@ -42,6 +43,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
   // API Mutations
   const updateMutation = useV1CampaignsUpdatePartialUpdateMutation({})
   const deleteMutation = useV1CampaignsDeleteDestroy2Mutation({})
+  const campaignDeleteMutation = useV1CampaignsDeleteDestroyMutation({})
 
   // Modal hooks
   const cancelModal = useModal()
@@ -517,31 +519,24 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         confirmText={isDeleting ? '삭제 중...' : '삭제'}
         cancelText="취소"
         onConfirm={async () => {
+          if (!campaignId) {
+            errorModal.open()
+            return
+          }
+
           setIsDeleting(true)
           try {
-            // API call to delete campaign
-            const campaignId = report?.campaignId || report?.id
-
-            if (!campaignId) {
-              throw new Error('캠페인 ID를 찾을 수 없습니다.')
-            }
-
-            const response = await fetch(`/api/campaigns/${campaignId}`, {
-              method: 'DELETE',
+            // Swagger API를 사용하여 캠페인 삭제
+            await campaignDeleteMutation.mutateAsync({
+              campaignId,
             })
 
-            if (!response.ok) {
-              const errorData = await response.json()
-              throw new Error(errorData.error || '캠페인 삭제에 실패했습니다.')
-            }
-
-            // Close delete modal and show success modal
+            // 성공 시 모달 닫기 및 완료 모달 표시
             deleteModal.close()
             deleteCompleteModal.open()
           } catch (error) {
             console.error('Failed to delete campaign:', error)
             deleteModal.close()
-            // Show error modal instead
             errorModal.open()
           } finally {
             setIsDeleting(false)
