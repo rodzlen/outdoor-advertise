@@ -55,7 +55,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "config.urls.dev"
+ROOT_URLCONF = "config.urls.prod"  # ✅ 수정 (dev → prod)
 
 TEMPLATES = [
     {
@@ -129,17 +129,23 @@ TIME_ZONE = "Asia/Seoul"
 USE_I18N = True
 USE_TZ = True
 
-# Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ALLOWED_HOSTS
+ALLOWED_HOSTS = [
+    "outsourcing.test-os.site",  # ✅ 도메인 추가
+    "43.201.255.255",
+    "localhost",
+    "127.0.0.1",
+]
 
 # CORS Settings
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-    "https://helloooh.vercel.app/",
-    "https://outsourcing.test-os.site"
+    "https://helloooh.vercel.app",  # 프론트엔드
+    "https://outsourcing.test-os.site",  # 백엔드 (필요시)
+    "http://localhost:5173",  # 로컬 개발
+    "http://localhost:3000",
 ]
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 CORS_ALLOW_HEADERS = [
@@ -151,15 +157,23 @@ CORS_ALLOW_HEADERS = [
     "x-csrftoken",
     "x-requested-with",
 ]
+
+# CSRF Settings
 CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:5173",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
     "https://helloooh.vercel.app",
-    "https://outsourcing.test-os.site"
+    "https://outsourcing.test-os.site",  # ✅ 도메인 추가
 ]
 
-# drf 관련 설정
+# Security Settings (ALB 사용)
+SECURE_SSL_REDIRECT = False
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+# DRF 설정
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
@@ -169,7 +183,7 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 10,
 }
 
-# drf-spectacular 관련 설정
+# Spectacular 설정
 SPECTACULAR_SETTINGS = {
     "TITLE": "옥외광고 Backend API",
     "DESCRIPTION": "옥외광고의 웹 사이트 개발을 위한 API입니다.",
@@ -179,16 +193,15 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_SETTINGS": {
         "dom_id": "#swagger-ui",
         "layout": "BaseLayout",
-        "deepLinking": True,  # API를 클릭할때 마다 SwaggerUI의 url이 변경됩니다. (특정 API url 공유시 유용하기때문에 True설정을 사용합니다)
-        "persistAuthorization": True,  # True 이면 SwaggerUI상 Authorize에 입력된 정보가 새로고침을 하더라도 초기화되지 않습니다.
-        "displayOperationId": True,  # True이면 API의 urlId 값을 노출합니다. 대체로 DRF api name둘과 일치하기때문에 api를 찾을때 유용합니다.
-        "filter": True,  # True 이면 Swagger UI에서 'Filter by Tag' 검색이 가능합니다
+        "deepLinking": True,
+        "persistAuthorization": True,
+        "displayOperationId": True,
+        "filter": True,
     },
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
     "SERVERS": [
+        {"url": "https://outsourcing.test-os.site", "description": "Production server"},  # ✅ HTTPS + 도메인
         {"url": "http://127.0.0.1:8000", "description": "Local server"},
-        {"url": "http://localhost:8000", "description": "Local server - localhost"},
-        {"url": "https://outsourcing.test-os.site", "description": "Production server"},
     ],
     "SECURITY": [
         {
@@ -201,52 +214,47 @@ SPECTACULAR_SETTINGS = {
     ],
 }
 
+# Logging
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    # 1. 포맷터 (Formatter): 로그 메시지 출력 형식 정의
     "formatters": {
         "standard": {
             "format": "[{levelname}] {asctime} {name} {module}.{funcName}:{lineno} - {message}",
             "style": "{",
         },
     },
-    # 2. 핸들러 (Handler): 로그를 어디로 보낼지 정의 (콘솔)
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
             "formatter": "standard",
         },
     },
-    # 3. 로거 (Logger): 로그 레벨 및 핸들러 정의
     "loggers": {
-        # 최상위 로거: __name__으로 가져오는 모든 애플리케이션 로그의 기본값
         "": {
             "handlers": ["console"],
-            "level": "INFO",  # 기본적으로 INFO 레벨
+            "level": "INFO",
             "propagate": True,
         },
-        # Django 시스템 로거 (기본값): INFO 레벨
         "django": {
-            "handlers": ["console"],
-            "level": "INFO",
-            "propagate": False,  # 상위 로거로 전달하지 않음
-        },
-        # DRF/HTTP 요청 로거: DEBUG로 설정하여 상세 요청/응답 확인 가능
-        "django.request": {
             "handlers": ["console"],
             "level": "INFO",
             "propagate": False,
         },
-        # DB 쿼리 로거: DEBUG로 설정하면 모든 SQL 쿼리를 콘솔에 출력 (N+1 확인용)
+        "django.request": {
+            "handlers": ["console"],
+            "level": "WARNING",  # ✅ 프로덕션 최적화
+            "propagate": False,
+        },
         "django.db.backends": {
             "handlers": ["console"],
-            "level": "INFO",  # 운영 환경에서는 INFO, 개발 시 DEBUG로 변경
+            "level": "WARNING",  # ✅ 프로덕션 최적화
             "propagate": False,
         },
     },
 }
-# 소셜 로그인 환경변수
+
+# 소셜 로그인
 KAKAO_CLIENT_ID = os.getenv("KAKAO_CLIENT_ID")
 KAKAO_CLIENT_SECRET = os.getenv("KAKAO_CLIENT_SECRET")
 KAKAO_REDIRECT_URI = os.getenv("KAKAO_REDIRECT_URI")
@@ -259,5 +267,4 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI")
 
-# 프론트 도메인 주소
 FRONTEND_URL = os.getenv("FRONTEND_URL")
