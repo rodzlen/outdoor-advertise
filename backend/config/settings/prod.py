@@ -1,4 +1,3 @@
-from config.settings.base import *
 import os
 from datetime import timedelta
 from pathlib import Path

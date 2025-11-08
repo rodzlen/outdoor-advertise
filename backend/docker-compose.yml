@@ -50,7 +50,7 @@ services:
       target: ${ENV:-dev}
     container_name: helloooh-backend
     env_file:
-      - env/.local.env
+      - env/.prod.env
     environment:
       - UV_PROJECT_ENVIRONMENT=/app/.venv
     volumes:
