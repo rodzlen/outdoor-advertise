@@ -1,4 +1,3 @@
-from config.settings.base import *
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -166,7 +165,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 # Security Settings (ALB 사용)
 SECURE_SSL_REDIRECT = False
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_BROWSER_XSS_FILTER = True
