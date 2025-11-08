@@ -5,6 +5,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
 from apps.ai.state import CampaignRecommendAgentState
+from apps.ai.utils.price_formatter import format_price_korean
 from apps.medias.models import Option
 
 from ..prompts.prompt_provider import get_prompt_provider
@@ -39,49 +40,6 @@ class RecommenderNode(BaseNode):
         self.llm_with_structure = self.llm.with_structured_output(CampaignRecommendation)
         self.prompt_provider = get_prompt_provider()
 
-    def _format_price_korean(self, price: int) -> str:
-        """금액을 한글로 변환
-
-        Args:
-            price: 금액 (원)
-
-        Returns:
-            한글 표기 금액
-            예: 1000000 → "100만원"
-                15000000 → "1천500만원"
-                60000000 → "6천만원"
-                7000 → "7천원"
-        """
-        if price < 10000:
-            # 1만원 미만은 천원 단위로 표기
-            if price % 1000 == 0:
-                return f"{price // 1000}천원"
-            else:
-                return f"{price:,}원"
-
-        result = []
-
-        # 억 단위
-        eok = price // 100000000
-        if eok > 0:
-            result.append(f"{eok}억" if eok > 1 else "1억")
-
-        # 천만원 단위
-        remain_after_eok = price % 100000000
-        cheon_man = remain_after_eok // 10000000
-        if cheon_man > 0:
-            result.append(f"{cheon_man}천")
-
-        # 만원 단위
-        remain_after_cheon = remain_after_eok % 10000000
-        man = remain_after_cheon // 10000
-        if man > 0:
-            result.append(f"{man}만원")
-        elif cheon_man > 0:  # 천만 단위는 있지만 만원은 없으면 "만원" 붙이기
-            result.append("만원")
-
-        return "".join(result) if result else "0원"
-
     def _generate_cost_summary(self, recommendations: List[Dict], total_price: int) -> str:
         """비용 요약 문구를 Python에서 직접 생성
 
@@ -95,18 +53,14 @@ class RecommenderNode(BaseNode):
             비용 요약 문구
             예: "총 예상 비용은 21만원입니다. 화성진안1 아파트 엘리베이터 광고에 한 달에 7천원, ..."
         """
-        total_cost_kr = self._format_price_korean(total_price)
+        total_cost_kr = format_price_korean(total_price)
 
         # 각 매체의 월 비용 나열
         media_costs = []
         for rec in recommendations:
-            description = rec.get("description", "")
+            media_name = rec.get("name", "매체")
             monthly_cost = rec.get("monthly_cost", 0)
-            monthly_cost_kr = self._format_price_korean(monthly_cost)
-
-            # 매체 이름 추출 (description의 첫 부분만 사용)
-            # 예: "화성진안1 아파트 엘리베이터 광고는..." → "화성진안1 아파트 엘리베이터 광고"
-            media_name = description.split("은 ")[0] if "은 " in description else description.split()[0]
+            monthly_cost_kr = format_price_korean(monthly_cost)
 
             media_costs.append(f"{media_name}에 한 달에 {monthly_cost_kr}")
 
