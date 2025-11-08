@@ -124,6 +124,7 @@ class SelectorNode(BaseNode):
                     "media_id": media["media_id"],
                     "category": media["media_category"],
                     "option_id": media["option_id"],
+                    "name": media.get("name", ""),
                     "description": media["description"],
                     "monthly_cost": media["monthly_cost"],
                     "total_cost": media_total_cost,
@@ -151,6 +152,7 @@ class SelectorNode(BaseNode):
                         },
                         "period_type": "월",  # 기간 단위
                         "period_value": campaign_duration,  # 기간 값 (개월 수)
+                        "name": candidate["name"],
                         "description": candidate["description"],
                         "monthly_cost": candidate["monthly_cost"],
                         "total_cost": candidate["total_cost"],

@@ -111,8 +111,7 @@ jobs:
           sleep 10
 
           echo "Testing healthcheck endpoint..."
-          curl -f https://${EC2_HOST}:8000/api/healthcheck/ || echo "⚠️  Healthcheck failed"
-
+          curl -f http://${EC2_HOST}/api/healthcheck/ || echo "⚠️  Healthcheck failed"
       - name: Cleanup
         if: always()
         run: |

@@ -1,5 +1,7 @@
 from typing import Dict, List
 
+from apps.ai.utils.price_formatter import format_price_korean
+
 from .base_prompt import BasePrompt
 from .prompt_input import PromptInput
 
@@ -103,8 +105,8 @@ class RecommenderPrompt(BasePrompt):
             monthly_min_transmissions = media.get("monthly_min_transmissions")
 
             # 한글 금액 변환 (LLM이 계산 실수하지 않도록)
-            monthly_cost_kr = self._format_price_korean(monthly_cost)
-            total_cost_kr = self._format_price_korean(total_cost)
+            monthly_cost_kr = format_price_korean(monthly_cost)
+            total_cost_kr = format_price_korean(total_cost)
 
             lines.append(f"{idx}. {description}")
             lines.append(f"   월 {monthly_cost_kr} × {duration}개월 = 총 {total_cost_kr}")
@@ -116,46 +118,6 @@ class RecommenderPrompt(BasePrompt):
             lines.append("")  # 매체 간 빈 줄
 
         return "\n".join(lines)
-
-    def _format_price_korean(self, price: int) -> str:
-        """금액을 한글로 변환
-
-        Args:
-            price: 금액 (원)
-
-        Returns:
-            한글 표기 금액
-            예: 1000000 → "100만원"
-                15000000 → "1천500만원"
-                60000000 → "6천만원"
-                7000 → "7,000원"
-        """
-        if price < 10000:
-            # 1만원 미만은 숫자 그대로
-            return f"{price:,}원"
-
-        result = []
-
-        # 억 단위
-        eok = price // 100000000
-        if eok > 0:
-            result.append(f"{eok}억" if eok > 1 else "1억")
-
-        # 천만원 단위
-        remain_after_eok = price % 100000000
-        cheon_man = remain_after_eok // 10000000
-        if cheon_man > 0:
-            result.append(f"{cheon_man}천")
-
-        # 만원 단위
-        remain_after_cheon = remain_after_eok % 10000000
-        man = remain_after_cheon // 10000
-        if man > 0:
-            result.append(f"{man}만원")
-        elif cheon_man > 0:  # 천만 단위는 있지만 만원은 없으면 "만원" 붙이기
-            result.append("만원")
-
-        return "".join(result) if result else "0원"
 
     def _get_variables(self) -> dict:
         """템플릿 변수 반환
@@ -179,5 +141,5 @@ class RecommenderPrompt(BasePrompt):
             "purpose": user_data["campaign_purpose"],
             "media_count": len(medias),
             "media_list": self._format_media_list(medias, user_data["campaign_duration"]),
-            "total_cost": self._format_price_korean(total_price),  # 한글 변환
+            "total_cost": format_price_korean(total_price),  # 한글 변환
         }

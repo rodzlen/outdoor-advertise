@@ -1,3 +1,4 @@
+import re
 from typing import Dict, List
 
 from django.db.models import Prefetch, Q
@@ -101,11 +102,15 @@ class IndividualQuery:
             media_option = media.budget_options[0]  # 가장 저렴한 옵션 (order_by 적용됨)
             monthly_cost = media_option.option.price
 
+            # 매체 이름에서 "애드로버 AI", "| 애드로버 AI" 등 모든 패턴 제거
+            media_title = re.sub(r"(\s*\|\s*)?애드로버\s*AI", "", media.title).strip()
+
             results.append(
                 {
                     "media_id": media.media_id,
                     "media_category": media.media_category,  # Media 테이블의 media_category 사용
                     "option_id": media_option.option_id,  # ✅ option 테이블의 PK (media_option.id가 아님!)
+                    "name": media_title,
                     "description": media.description,
                     "monthly_cost": monthly_cost,
                 }
