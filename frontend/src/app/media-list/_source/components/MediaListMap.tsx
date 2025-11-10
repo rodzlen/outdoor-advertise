@@ -13,6 +13,7 @@ interface Media {
   media_types: Array<{ name: string }>
   price?: number
   images?: Array<{ image_url: string }>
+  isPackage?: boolean
 }
 
 interface MediaListMapProps {
@@ -68,6 +69,7 @@ export function MediaListMap({
       metadata: {
         mediaTypes: item.media_types,
         mediaId: item.media_id,
+        isPackage: item.isPackage,
       },
     })
   }, [])

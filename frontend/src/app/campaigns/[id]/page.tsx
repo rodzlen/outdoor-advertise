@@ -91,6 +91,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
         quantity: media.period_value || 1,
         lat: coords?.lat,
         lng: coords?.lon,
+        isPackage: media.is_package, // is_package 정보 추가
       }
     }),
   }

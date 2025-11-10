@@ -27,7 +27,7 @@ export function ChangeOptionModal({
   mediaName,
   onConfirm,
 }: ChangeOptionModalProps) {
-  const [selectedOptions, setSelectedOptions] = useState<Set<number>>(new Set())
+  const [selectedOption, setSelectedOption] = useState<number | null>(null)
 
   // 옵션 목록 조회
   const { data, isLoading } = useV1CampaignsMediaOptionsListQuery({
@@ -50,28 +50,24 @@ export function ChangeOptionModal({
 
   const options: Option[] = (data?.results as unknown as Option[]) || []
 
-  const handleToggleOption = (optionId: number) => {
-    setSelectedOptions((prev) => {
-      const newSet = new Set(prev)
-      if (newSet.has(optionId)) {
-        newSet.delete(optionId)
-      } else {
-        newSet.add(optionId)
-      }
-      return newSet
-    })
+  const handleSelectOption = (optionId: number) => {
+    // 단일 선택: 이미 선택된 옵션을 다시 클릭하면 선택 해제
+    setSelectedOption(selectedOption === optionId ? null : optionId)
   }
 
   const handleConfirm = () => {
-    const selectedOptionIds = Array.from(selectedOptions)
-    const selectedOptionData = options.filter(opt => selectedOptions.has(opt.option_id))
-    onConfirm(selectedOptionIds, selectedOptionData)
+    if (selectedOption !== null) {
+      const selectedOptionData = options.find(opt => opt.option_id === selectedOption)
+      onConfirm([selectedOption], selectedOptionData ? [selectedOptionData] : [])
+    } else {
+      onConfirm([], [])
+    }
     onClose()
   }
 
-  const totalPrice = options
-    .filter((opt) => selectedOptions.has(opt.option_id))
-    .reduce((sum, opt) => sum + opt.price, 0)
+  const totalPrice = selectedOption !== null 
+    ? options.find(opt => opt.option_id === selectedOption)?.price || 0 
+    : 0
 
   if (!open) return null
 
@@ -123,11 +119,11 @@ export function ChangeOptionModal({
           ) : (
             <div className="space-y-3">
               {options.map((option) => {
-                const isSelected = selectedOptions.has(option.option_id)
+                const isSelected = selectedOption === option.option_id
                 return (
                   <button
                     key={option.option_id}
-                    onClick={() => handleToggleOption(option.option_id)}
+                    onClick={() => handleSelectOption(option.option_id)}
                     className={`w-full rounded-xl border-2 p-4 text-left transition-all ${
                       isSelected
                         ? 'border-brand-primary bg-brand-primary/5'
@@ -185,7 +181,7 @@ export function ChangeOptionModal({
             </button>
             <button
               onClick={handleConfirm}
-              disabled={selectedOptions.size === 0}
+              disabled={selectedOption === null}
               className="bg-brand-primary hover:bg-brand-primary-light flex-1 rounded-full py-3 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               확인

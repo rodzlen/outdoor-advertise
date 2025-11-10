@@ -41,7 +41,8 @@ export function CampaignSubmitHandler({ children, className }: CampaignSubmitHan
     currentCampaign,
     budget,
     validateAiPrompt,
-    save
+    save,
+    reset
   } = useEnterpriseCampaignWizardStore()
 
   const { isAuthenticated, openLoginModal } = useAuthStore()

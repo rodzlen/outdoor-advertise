@@ -112,8 +112,19 @@ export function CampaignListContent() {
         {/* 캠페인 카드 그리드 섹션 */}
         <div>
           {isLoading ? (
-            <div className="flex items-center justify-center py-20">
-              <p className="text-base sm:text-lg text-gray-600">로딩 중...</p>
+            // 스켈레톤 로딩
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5 animate-pulse">
+              {[...Array(10)].map((_, i) => (
+                <div key={i} className="w-full">
+                  {/* 이미지 스켈레톤 */}
+                  <div className="w-full aspect-square rounded-2xl sm:rounded-2xl md:rounded-3xl bg-gray-200"></div>
+                  {/* 텍스트 스켈레톤 */}
+                  <div className="mt-3 sm:mt-4 md:mt-5 px-1 sm:px-1.5 md:px-2 space-y-2">
+                    <div className="h-4 w-3/4 rounded bg-gray-200"></div>
+                    <div className="h-3 w-1/2 rounded bg-gray-200"></div>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <>

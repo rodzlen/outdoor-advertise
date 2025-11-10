@@ -65,6 +65,8 @@ export interface Media {
   createdAt?: string  // 생성일
   updatedAt?: string  // 수정일
   isBookmarked?: boolean  // 북마크 여부
+  isPackage?: boolean     // 패키지 매체 여부
+  options?: any[]         // 원본 API 옵션 데이터 (버스정류장용)
 }
 
 export interface MediaType {

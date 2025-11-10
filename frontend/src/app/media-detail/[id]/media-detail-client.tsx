@@ -63,6 +63,8 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const [duration, setDuration] = useState(1)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
+  // 버스정류장별 선택된 옵션 관리 (정류장 코드별로 독립적 선택)
+  const [selectedBusStopOptions, setSelectedBusStopOptions] = useState<Record<number, number>>({})
 
   // 북마크 상태 동기화
   useEffect(() => {
@@ -90,12 +92,96 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     return media ? extractAdditionalLocations(media) : []
   }, [media?.mediaOptions])
 
-  // 로딩 상태
+  // 버스정류장에서 선택된 옵션들 수집 (Hook이므로 조건문 이전에 위치)
+  const selectedBusStopOptionsList = useMemo(() => {
+    if (!media || category !== 'busStop' || productType !== 'single') return []
+    
+    const selectedOptions: any[] = []
+    Object.entries(selectedBusStopOptions).forEach(([busStopCode, optionId]) => {
+      // media.options에서 해당 정류장과 옵션 찾기
+      const group = (media.options as any[])?.find((g: any) => g.bus_stop_code === Number(busStopCode))
+      if (group) {
+        const option = group.options?.find((opt: any) => opt.option_id === optionId)
+        if (option) {
+          selectedOptions.push({
+            id: String(option.option_id),
+            name: `${option.transmission_second}초`,
+            description: `${group.bus_stop_name} - 1일 ${option.transmission_per_day}회`,
+            price: option.price,
+            priceUnit: 'month' as const,
+            busStopCode: group.bus_stop_code,
+            busStopName: group.bus_stop_name
+          })
+        }
+      }
+    })
+    return selectedOptions
+  }, [media?.options, selectedBusStopOptions, category, productType])
+
+  // 로딩 상태 - 스켈레톤
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
-        <div className="text-center">
-          <div className="text-lg text-neutral-600">로딩 중...</div>
+      <div className="min-h-screen bg-white">
+        {/* Main Content Skeleton */}
+        <main className="mx-auto max-w-full py-4 sm:py-6 lg:py-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:gap-8 xl:gap-12 animate-pulse">
+            {/* Left Column - Image Gallery & Map Skeleton */}
+            <div className="w-full lg:w-1/2 space-y-6">
+              {/* Image Gallery Skeleton */}
+              <div className="relative aspect-square w-full rounded-lg bg-gray-200 sm:rounded-xl lg:rounded-[24px]"></div>
+              
+              {/* Map Skeleton */}
+              <div className="relative h-[280px] w-full rounded-lg bg-gray-200 sm:h-[350px] sm:rounded-xl lg:h-[400px] lg:rounded-[24px] xl:h-[450px]"></div>
+            </div>
+
+            {/* Right Column - Media Info Skeleton */}
+            <div className="mb-10 w-full lg:w-1/2 lg:pl-8 xl:pl-12 space-y-6">
+              {/* Header Info Skeleton */}
+              <div className="space-y-4">
+                <div className="h-8 w-3/4 rounded bg-gray-200"></div>
+                <div className="h-5 w-1/2 rounded bg-gray-200"></div>
+                <div className="h-6 w-1/3 rounded bg-gray-200"></div>
+                
+                {/* Action Buttons Skeleton */}
+                <div className="flex items-center gap-3 pt-4">
+                  <div className="h-10 w-20 rounded-full bg-gray-200"></div>
+                  <div className="h-10 w-20 rounded-full bg-gray-200"></div>
+                  <div className="h-10 w-24 rounded-full bg-gray-200"></div>
+                </div>
+              </div>
+
+              {/* Delivery Options Skeleton */}
+              <div className="border-t-1 border-neutral-200 pt-7 space-y-4">
+                <div className="h-5 w-32 rounded bg-gray-200"></div>
+                <div className="space-y-3">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="h-14 w-full rounded-full bg-gray-200"></div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Duration Selection Skeleton */}
+              <div className="space-y-4">
+                <div className="h-5 w-16 rounded bg-gray-200"></div>
+                <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 rounded-full bg-gray-200"></div>
+                  <div className="h-5 w-16 rounded bg-gray-200"></div>
+                  <div className="h-10 w-10 rounded-full bg-gray-200"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        {/* Floating CTA Skeleton */}
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 p-4">
+          <div className="mx-auto max-w-screen-xl flex items-center justify-between">
+            <div className="space-y-1">
+              <div className="h-4 w-16 rounded bg-gray-200"></div>
+              <div className="h-6 w-24 rounded bg-gray-200"></div>
+            </div>
+            <div className="h-12 w-32 rounded-full bg-gray-200"></div>
+          </div>
         </div>
       </div>
     )
@@ -144,11 +230,31 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
   // 매체 타입에 따른 옵션 선택
   const isSubway = false // 전광판은 항상 false
+  
+  // 옵션 타입 결정 (버스정류장 단일 매체인지 확인)
+  const isBusStopSingle = category === 'busStop' && productType === 'single'
+  const optionType = isBusStopSingle ? 'busStop' : isSubway ? 'subway' : 'delivery'
+  
+  // 버스정류장 데이터 변환 (API 응답의 options 배열을 BusStopGroup 형태로 변환)
+  const busStopGroups = isBusStopSingle && media?.options ? media.options : []
+  
+  // 디버깅: 버스정류장 데이터 확인
+  console.log('버스정류장 디버깅:', {
+    isBusStopSingle,
+    category,
+    productType,
+    optionType,
+    mediaOptions: (media as any).options,
+    busStopGroups,
+    mediaData: media
+  })
 
-  // 총 가격 계산 - 지하철은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
+  // 총 가격 계산 - 지하철/버스정류장은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
   const totalPrice = isSubway
     ? selectedSubwayOptions.reduce((sum, opt) => sum + opt.price, 0) * duration
-    : (currentOption?.price ?? 0) * duration
+    : (category === 'busStop' && productType === 'single')
+      ? selectedBusStopOptionsList.reduce((sum, opt) => sum + opt.price, 0) * duration
+      : (currentOption?.price ?? 0) * duration
 
   const handleIncreaseDuration = () => {
     if (duration < 12) {
@@ -176,9 +282,47 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     toggleBookmark(media)
   }
 
+  // 버스정류장 옵션 토글 핸들러 (정류장별 독립적 선택/해제)
+  const handleSelectBusStopOption = (optionId: number, option: any, groupInfo: { code: number, name: string }) => {
+    setSelectedBusStopOptions(prev => {
+      const currentSelected = prev[groupInfo.code]
+      
+      if (currentSelected === optionId) {
+        // 같은 옵션 다시 클릭 → 선택 해제
+        const newState = { ...prev }
+        delete newState[groupInfo.code]
+        console.log('버스정류장 옵션 해제:', { 
+          busStopCode: groupInfo.code, 
+          optionId, 
+          groupInfo 
+        })
+        return newState
+      } else {
+        // 다른 옵션 클릭 → 새로운 옵션으로 교체
+        console.log('버스정류장 옵션 선택:', { 
+          busStopCode: groupInfo.code, 
+          optionId, 
+          option, 
+          groupInfo 
+        })
+        return {
+          ...prev,
+          [groupInfo.code]: optionId // 해당 정류장 코드에 옵션 ID 저장
+        }
+      }
+    })
+  }
+
   const handleAddToCampaign = () => {
+    // 지하철 매체 체크
     if (isSubway && selectedSubwayOptions.length === 0) {
       alert('최소 하나 이상의 매체를 선택해주세요.')
+      return
+    }
+
+    // 버스정류장 매체 체크
+    if (category === 'busStop' && productType === 'single' && Object.keys(selectedBusStopOptions).length === 0) {
+      alert('최소 하나 이상의 정류장 옵션을 선택해주세요.')
       return
     }
 
@@ -262,13 +406,16 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
               />
 
               <DeliveryOptions
-                isSubway={isSubway}
+                optionType={optionType}
                 deliveryOptions={deliveryOptions}
                 subwayOptions={subwayOptions}
+                busStopGroups={busStopGroups}
                 selectedOption={selectedOption}
                 selectedSubwayOptions={selectedSubwayOptions}
+                selectedBusStopOptions={selectedBusStopOptions}
                 onSelectOption={setSelectedOption}
                 onToggleSubwayOption={toggleSubwayOption}
+                onSelectBusStopOption={handleSelectBusStopOption}
               />
 
               {/* Duration Selection */}
@@ -322,10 +469,18 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
           mediaName: media?.name ?? '',
           optionIds: isSubway
             ? selectedSubwayOptions.map((o) => o.id)
-            : currentOption
-              ? [currentOption.id]
-              : [],
-          options: isSubway ? selectedSubwayOptions : currentOption ? [currentOption] : [],
+            : (category === 'busStop' && productType === 'single')
+              ? selectedBusStopOptionsList.map((o) => o.id)
+              : currentOption
+                ? [currentOption.id]
+                : [],
+          options: isSubway 
+            ? selectedSubwayOptions 
+            : (category === 'busStop' && productType === 'single')
+              ? selectedBusStopOptionsList
+              : currentOption 
+                ? [currentOption] 
+                : [],
           duration,
           totalPrice,
         }}

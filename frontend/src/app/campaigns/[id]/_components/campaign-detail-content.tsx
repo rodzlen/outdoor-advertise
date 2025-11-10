@@ -34,6 +34,7 @@ interface CampaignWithMedias {
     quantity: number
     lat?: number
     lng?: number
+    isPackage?: boolean
   }>
 }
 
@@ -54,6 +55,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     campaignName,
     setCampaignName,
     isEditMode,
+    setEditMode,
     deleteMedia,
     canDeleteMedia,
     setMediaOptions,
@@ -139,11 +141,17 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       imageUrl: m.imageUrl,
       specifications: {},
       exposureInfo: m.exposureInfo,
+      isPackage: m.isPackage, // isPackage 정보 추가
     }))
 
     setMediaList(mediaData)
     setIsLoading(false)
   }, [campaign, setReport])
+
+  // 캠페인 상세 페이지 진입 시 편집 모드 해제
+  useEffect(() => {
+    setEditMode(false)
+  }, [campaign.id, setEditMode])
 
   // CampaignMap에 전달할 데이터 변환 (Hook이므로 조건문 전에 위치)
   const campaignMapData = useMemo(() => {
@@ -394,12 +402,18 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             maxQuantity={12}
                             onQuantityChange={updateMediaQuantity}
                             onOptionChange={handleOptionChange}
-                            onClick={(id) => {
-                              if (!isEditMode) window.open(`/media-detail/${id}`, '_blank')
-                            }}
+onClick={undefined}
                             onImageClick={(id) => {
-                              if (!isEditMode)
-                                window.open(`/media-detail/${id}?type=${media.category}`, '_blank')
+                              if (!isEditMode) {
+                                const params = new URLSearchParams()
+                                params.set('type', media.category)
+                                // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
+                                if (media.category === 'busStop' || media.category === 'apartment') {
+                                  const isPackage = media.isPackage || false
+                                  params.set('productType', isPackage ? 'package' : 'single')
+                                }
+                                window.open(`/media-detail/${id}?${params.toString()}`, '_blank')
+                              }
                             }}
                           />
                         )

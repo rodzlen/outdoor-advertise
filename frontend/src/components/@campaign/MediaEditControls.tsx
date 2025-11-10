@@ -242,7 +242,9 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
           aria-pressed={isEditMode}
           aria-label={isEditMode ? '수정 완료하기' : '수정 모드 시작하기'}
           className={`flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
-            isEditMode ? 'bg-neutral-800 text-white' : 'bg-neutral-50 text-neutral-800'
+            isEditMode 
+              ? 'bg-neutral-800 text-white hover:bg-neutral-700' 
+              : 'bg-neutral-50 text-neutral-800 hover:bg-neutral-200'
           } disabled:opacity-50 disabled:cursor-not-allowed`}
         >
           {isProcessing ? '저장 중...' : isEditMode ? '수정 완료' : '수정하기'}
