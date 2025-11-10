@@ -92,6 +92,32 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     return media ? extractAdditionalLocations(media) : []
   }, [media?.mediaOptions])
 
+  // 버스정류장에서 선택된 옵션들 수집 (Hook이므로 조건문 이전에 위치)
+  const selectedBusStopOptionsList = useMemo(() => {
+    if (!media || category !== 'busStop' || productType !== 'single') return []
+    
+    const selectedOptions: any[] = []
+    Object.entries(selectedBusStopOptions).forEach(([busStopCode, optionId]) => {
+      // media.options에서 해당 정류장과 옵션 찾기
+      const group = (media.options as any[])?.find((g: any) => g.bus_stop_code === Number(busStopCode))
+      if (group) {
+        const option = group.options?.find((opt: any) => opt.option_id === optionId)
+        if (option) {
+          selectedOptions.push({
+            id: String(option.option_id),
+            name: `${option.transmission_second}초`,
+            description: `${group.bus_stop_name} - 1일 ${option.transmission_per_day}회`,
+            price: option.price,
+            priceUnit: 'month' as const,
+            busStopCode: group.bus_stop_code,
+            busStopName: group.bus_stop_name
+          })
+        }
+      }
+    })
+    return selectedOptions
+  }, [media?.options, selectedBusStopOptions, category, productType])
+
   // 로딩 상태 - 스켈레톤
   if (isLoading) {
     return (
@@ -223,10 +249,12 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     mediaData: media
   })
 
-  // 총 가격 계산 - 지하철은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
+  // 총 가격 계산 - 지하철/버스정류장은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
   const totalPrice = isSubway
     ? selectedSubwayOptions.reduce((sum, opt) => sum + opt.price, 0) * duration
-    : (currentOption?.price ?? 0) * duration
+    : (category === 'busStop' && productType === 'single')
+      ? selectedBusStopOptionsList.reduce((sum, opt) => sum + opt.price, 0) * duration
+      : (currentOption?.price ?? 0) * duration
 
   const handleIncreaseDuration = () => {
     if (duration < 12) {
@@ -286,8 +314,15 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   }
 
   const handleAddToCampaign = () => {
+    // 지하철 매체 체크
     if (isSubway && selectedSubwayOptions.length === 0) {
       alert('최소 하나 이상의 매체를 선택해주세요.')
+      return
+    }
+
+    // 버스정류장 매체 체크
+    if (category === 'busStop' && productType === 'single' && Object.keys(selectedBusStopOptions).length === 0) {
+      alert('최소 하나 이상의 정류장 옵션을 선택해주세요.')
       return
     }
 
@@ -434,10 +469,18 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
           mediaName: media?.name ?? '',
           optionIds: isSubway
             ? selectedSubwayOptions.map((o) => o.id)
-            : currentOption
-              ? [currentOption.id]
-              : [],
-          options: isSubway ? selectedSubwayOptions : currentOption ? [currentOption] : [],
+            : (category === 'busStop' && productType === 'single')
+              ? selectedBusStopOptionsList.map((o) => o.id)
+              : currentOption
+                ? [currentOption.id]
+                : [],
+          options: isSubway 
+            ? selectedSubwayOptions 
+            : (category === 'busStop' && productType === 'single')
+              ? selectedBusStopOptionsList
+              : currentOption 
+                ? [currentOption] 
+                : [],
           duration,
           totalPrice,
         }}

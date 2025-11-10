@@ -31,6 +31,7 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
       ...normalizeToMapFormat(media),
       price: media.price,
       images: media.imageUrl ? [{ image_url: media.imageUrl }] : [],
+      isPackage: media.isPackage,
     }))
   }, [normalizedData])
 
