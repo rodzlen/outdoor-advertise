@@ -1,7 +1,6 @@
 'use client'
 
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 import type {
   EnterpriseCampaign,
   EnterpriseCampaignWizardState,
@@ -89,9 +88,7 @@ interface EnterpriseCampaignWizardStore extends EnterpriseCampaignWizardState {
   isWizardCompleted: () => boolean
 }
 
-export const useEnterpriseCampaignWizardStore = create<EnterpriseCampaignWizardStore>()(
-  persist(
-    (set, get) => ({
+export const useEnterpriseCampaignWizardStore = create<EnterpriseCampaignWizardStore>((set, get) => ({
       // Initial state
       currentCampaign: createDefaultCampaign(),
       currentStep: 1,
@@ -458,9 +455,8 @@ export const useEnterpriseCampaignWizardStore = create<EnterpriseCampaignWizardS
       },
 
       load: () => {
-        // This method can be used to explicitly load from storage
-        // The persist middleware handles automatic loading
-        console.log('캠페인 데이터를 로드했습니다')
+        // No persistence - data is always fresh in memory
+        console.log('캠페인 데이터는 메모리에서만 관리됩니다')
       },
 
       // Utility methods
@@ -474,21 +470,4 @@ export const useEnterpriseCampaignWizardStore = create<EnterpriseCampaignWizardS
         const { completedSteps } = get()
         return completedSteps.every(Boolean)
       },
-    }),
-    {
-      name: 'enterprise-campaign-wizard', // sessionStorage key
-      storage: {
-        getItem: (name) => {
-          const item = sessionStorage.getItem(name)
-          return item ? JSON.parse(item) : null
-        },
-        setItem: (name, value) => {
-          sessionStorage.setItem(name, JSON.stringify(value))
-        },
-        removeItem: (name) => {
-          sessionStorage.removeItem(name)
-        },
-      },
-    }
-  )
-)
+    }))

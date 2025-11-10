@@ -8,12 +8,14 @@ import { WizardNavigation } from '@/app/campaign/local/_source/components/Wizard
 import type { LocationDetail } from '@/services/location/naver-search.service'
 
 export default function LocalCampaignStep1Page() {
-  const { step1, updateStep1, setCurrentStep } = useLocalCampaignStore()
-  const [selectedLocation, setSelectedLocation] = useState<string | null>(step1.selectedLocation)
+  const { step1, updateStep1, setCurrentStep, resetCampaign } = useLocalCampaignStore()
+  const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
 
   useEffect(() => {
+    resetCampaign() // 스토어 데이터 초기화
     setCurrentStep(1)
-  }, [setCurrentStep])
+    setSelectedLocation(null) // 로컬 상태도 초기화
+  }, [setCurrentStep, resetCampaign])
 
   const handleLocationSelect = (location: string) => {
     setSelectedLocation(location)
