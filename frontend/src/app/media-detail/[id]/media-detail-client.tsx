@@ -63,6 +63,8 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const [duration, setDuration] = useState(1)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
+  // 버스정류장별 선택된 옵션 관리 (정류장 코드별로 독립적 선택)
+  const [selectedBusStopOptions, setSelectedBusStopOptions] = useState<Record<number, number>>({})
 
   // 북마크 상태 동기화
   useEffect(() => {
@@ -144,6 +146,24 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
   // 매체 타입에 따른 옵션 선택
   const isSubway = false // 전광판은 항상 false
+  
+  // 옵션 타입 결정 (버스정류장 단일 매체인지 확인)
+  const isBusStopSingle = category === 'busStop' && productType === 'single'
+  const optionType = isBusStopSingle ? 'busStop' : isSubway ? 'subway' : 'delivery'
+  
+  // 버스정류장 데이터 변환 (API 응답의 options 배열을 BusStopGroup 형태로 변환)
+  const busStopGroups = isBusStopSingle && media?.options ? media.options : []
+  
+  // 디버깅: 버스정류장 데이터 확인
+  console.log('버스정류장 디버깅:', {
+    isBusStopSingle,
+    category,
+    productType,
+    optionType,
+    mediaOptions: (media as any).options,
+    busStopGroups,
+    mediaData: media
+  })
 
   // 총 가격 계산 - 지하철은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
   const totalPrice = isSubway
@@ -174,6 +194,20 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     
     // API 호출
     toggleBookmark(media)
+  }
+
+  // 버스정류장 옵션 선택 핸들러 (정류장별 독립적 선택)
+  const handleSelectBusStopOption = (optionId: number, option: any, groupInfo: { code: number, name: string }) => {
+    setSelectedBusStopOptions(prev => ({
+      ...prev,
+      [groupInfo.code]: optionId // 해당 정류장 코드에 옵션 ID 저장
+    }))
+    console.log('버스정류장 옵션 선택:', { 
+      busStopCode: groupInfo.code, 
+      optionId, 
+      option, 
+      groupInfo 
+    })
   }
 
   const handleAddToCampaign = () => {
@@ -262,13 +296,16 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
               />
 
               <DeliveryOptions
-                isSubway={isSubway}
+                optionType={optionType}
                 deliveryOptions={deliveryOptions}
                 subwayOptions={subwayOptions}
+                busStopGroups={busStopGroups}
                 selectedOption={selectedOption}
                 selectedSubwayOptions={selectedSubwayOptions}
+                selectedBusStopOptions={selectedBusStopOptions}
                 onSelectOption={setSelectedOption}
                 onToggleSubwayOption={toggleSubwayOption}
+                onSelectBusStopOption={handleSelectBusStopOption}
               />
 
               {/* Duration Selection */}

@@ -281,6 +281,8 @@ export function useMediaData(
           }))
         : undefined,
       isBookmarked: busDetail.is_bookmarked || false,
+      // 원본 options 데이터 추가 (버스정류장별 옵션 표시용)
+      options: busDetail.options || [],
     }
 
     return { media, isLoading, error: error as Error | null }
