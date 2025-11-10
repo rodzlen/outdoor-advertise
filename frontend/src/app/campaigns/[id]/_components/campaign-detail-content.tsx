@@ -402,18 +402,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             maxQuantity={12}
                             onQuantityChange={updateMediaQuantity}
                             onOptionChange={handleOptionChange}
-                            onClick={(id) => {
-                              if (!isEditMode) {
-                                const params = new URLSearchParams()
-                                params.set('type', media.category)
-                                // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
-                                if (media.category === 'busStop' || media.category === 'apartment') {
-                                  const isPackage = media.isPackage || false
-                                  params.set('productType', isPackage ? 'package' : 'single')
-                                }
-                                window.open(`/media-detail/${id}?${params.toString()}`, '_blank')
-                              }
-                            }}
+onClick={undefined}
                             onImageClick={(id) => {
                               if (!isEditMode) {
                                 const params = new URLSearchParams()
