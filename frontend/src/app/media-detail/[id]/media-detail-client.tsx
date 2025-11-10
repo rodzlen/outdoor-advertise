@@ -92,12 +92,70 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     return media ? extractAdditionalLocations(media) : []
   }, [media?.mediaOptions])
 
-  // 로딩 상태
+  // 로딩 상태 - 스켈레톤
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
-        <div className="text-center">
-          <div className="text-lg text-neutral-600">로딩 중...</div>
+      <div className="min-h-screen bg-white">
+        {/* Main Content Skeleton */}
+        <main className="mx-auto max-w-full py-4 sm:py-6 lg:py-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:gap-8 xl:gap-12 animate-pulse">
+            {/* Left Column - Image Gallery & Map Skeleton */}
+            <div className="w-full lg:w-1/2 space-y-6">
+              {/* Image Gallery Skeleton */}
+              <div className="relative aspect-square w-full rounded-lg bg-gray-200 sm:rounded-xl lg:rounded-[24px]"></div>
+              
+              {/* Map Skeleton */}
+              <div className="relative h-[280px] w-full rounded-lg bg-gray-200 sm:h-[350px] sm:rounded-xl lg:h-[400px] lg:rounded-[24px] xl:h-[450px]"></div>
+            </div>
+
+            {/* Right Column - Media Info Skeleton */}
+            <div className="mb-10 w-full lg:w-1/2 lg:pl-8 xl:pl-12 space-y-6">
+              {/* Header Info Skeleton */}
+              <div className="space-y-4">
+                <div className="h-8 w-3/4 rounded bg-gray-200"></div>
+                <div className="h-5 w-1/2 rounded bg-gray-200"></div>
+                <div className="h-6 w-1/3 rounded bg-gray-200"></div>
+                
+                {/* Action Buttons Skeleton */}
+                <div className="flex items-center gap-3 pt-4">
+                  <div className="h-10 w-20 rounded-full bg-gray-200"></div>
+                  <div className="h-10 w-20 rounded-full bg-gray-200"></div>
+                  <div className="h-10 w-24 rounded-full bg-gray-200"></div>
+                </div>
+              </div>
+
+              {/* Delivery Options Skeleton */}
+              <div className="border-t-1 border-neutral-200 pt-7 space-y-4">
+                <div className="h-5 w-32 rounded bg-gray-200"></div>
+                <div className="space-y-3">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="h-14 w-full rounded-full bg-gray-200"></div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Duration Selection Skeleton */}
+              <div className="space-y-4">
+                <div className="h-5 w-16 rounded bg-gray-200"></div>
+                <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 rounded-full bg-gray-200"></div>
+                  <div className="h-5 w-16 rounded bg-gray-200"></div>
+                  <div className="h-10 w-10 rounded-full bg-gray-200"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        {/* Floating CTA Skeleton */}
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 p-4">
+          <div className="mx-auto max-w-screen-xl flex items-center justify-between">
+            <div className="space-y-1">
+              <div className="h-4 w-16 rounded bg-gray-200"></div>
+              <div className="h-6 w-24 rounded bg-gray-200"></div>
+            </div>
+            <div className="h-12 w-32 rounded-full bg-gray-200"></div>
+          </div>
         </div>
       </div>
     )

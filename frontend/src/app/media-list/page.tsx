@@ -187,9 +187,7 @@ export default async function MediaListPage({ searchParams }: PageProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <Suspense fallback={<div>Loading...</div>}>
-        <MediaListClient searchParams={params} locations={KOREA_LOCATIONS} />
-      </Suspense>
+      <MediaListClient searchParams={params} locations={KOREA_LOCATIONS} />
     </HydrationBoundary>
   )
 }

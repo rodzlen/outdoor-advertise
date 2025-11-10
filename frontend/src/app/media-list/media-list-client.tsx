@@ -213,38 +213,6 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     router.push(`/media-list?${params.toString()}`)
   }
 
-  // // 🔄 로딩 상태 렌더링
-  // if (isLoading) {
-  //   return (
-  //     <div className="min-h-screen bg-white">
-  //       <div className="container mx-auto py-8">
-  //         <div className="animate-pulse">
-  //           <div className="mb-4 h-8 rounded bg-gray-200"></div>
-  //           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-  //             {[...Array(8)].map((_, i) => (
-  //               <div key={i} className="h-64 rounded bg-gray-200"></div>
-  //             ))}
-  //           </div>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   )
-  // }
-
-  // 🔄 에러 상태 렌더링
-  if (error) {
-    return (
-      <div className="min-h-screen bg-white">
-        <div className="container mx-auto py-8">
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
-            <p className="font-medium">데이터를 불러오는 중 오류가 발생했습니다</p>
-            <p className="mt-1 text-sm">{error.message}</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
@@ -370,157 +338,191 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
       {/* Main Content */}
       <main className="container mx-auto max-w-full py-8">
-        {/* Page Title */}
-        {!showMap && (
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 lg:text-3xl">{getMediaTitle()} 광고</h2>
-            <p className="mt-2 text-sm text-gray-600">총 {pagination.totalCount || 0}개의 매체</p>
-          </div>
-        )}
-
-        {/* Map and Media Grid Container */}
-        <div className={`${showMap ? 'h-[calc(100vh-200px)]' : ''}`}>
-          {/* Map Section - Show when expanded */}
-          {showMap && (
-            <div className="relative h-full w-full overflow-hidden rounded-[24px]">
-              <MediaListMap
-                media={mediaListData}
-                onMediaSelect={handleMediaSelect}
-                className="h-full"
-              />
-
-              {/* Close Button - Positioned over the map */}
-              <button
-                onClick={() => setShowMap(false)}
-                className="absolute top-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-[100px] bg-white shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] hover:bg-gray-50"
-              >
-                <X className="h-5 w-5" />
-              </button>
+        {/* 🔄 로딩 상태일 때 콘텐츠 영역만 스켈레톤 */}
+        {isLoading ? (
+          <>
+            {/* Page Title Skeleton */}
+            <div className="mb-6 animate-pulse">
+              <div className="h-8 w-40 rounded bg-gray-200 mb-2"></div>
+              <div className="h-4 w-24 rounded bg-gray-200"></div>
             </div>
-          )}
 
-          {/* Media Grid - Show when not expanded */}
-          {!showMap && (
-            <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-              {transformedData.map((item) => (
-                <MediaCard
-                  key={item.id}
-                  variant="media-list"
-                  media={{
-                    id: String(item.id),
-                    name: item.name,
-                    imageUrl: item.imageUrl || '/api/placeholder/400/300',
-                    price: item.price,
-                    priceUnit: item.priceUnit,
-                    location: item.location,
-                  }}
-                  showQuantity={false}
-                  showActions={false}
-                  onClick={() => {
-                    const params = new URLSearchParams()
-                    params.set('type', mediaType)
-                    if (mediaType === 'busStop' || mediaType === 'apartment') {
-                      params.set('productType', productType)
-                    }
-                    window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
-                  }}
-                  onImageClick={() => {
-                    const params = new URLSearchParams()
-                    params.set('type', mediaType)
-                    if (mediaType === 'busStop' || mediaType === 'apartment') {
-                      params.set('productType', productType)
-                    }
-                    window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
-                  }}
-                  overlay={
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        if (!isAuthenticated) {
-                          openLoginModal()
-                          return
-                        }
-                        toggleBookmark(item)
-                      }}
-                      className="absolute top-4 right-4 z-10 rounded-full bg-white p-2 shadow-lg transition-all hover:scale-110 hover:shadow-xl"
-                      title={item.isBookmarked ? '관심 해제' : '관심 등록'}
-                    >
-                      <Bookmark
-                        className={`h-5 w-5 transition-colors ${
-                          item.isBookmarked
-                            ? 'text-brand-primary fill-[#6040B0]'
-                            : 'text-gray-600 hover:text-gray-900'
-                        }`}
-                      />
-                    </button>
-                  }
-                />
+            {/* Media Grid Skeleton */}
+            <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 animate-pulse">
+              {[...Array(10)].map((_, i) => (
+                <div key={i} className="space-y-3">
+                  {/* 이미지 영역 */}
+                  <div className="aspect-square w-full rounded-2xl bg-gray-200"></div>
+                  {/* 텍스트 영역 */}
+                  <div className="space-y-2 px-1">
+                    <div className="h-4 w-3/4 rounded bg-gray-200"></div>
+                    <div className="h-3 w-1/2 rounded bg-gray-200"></div>
+                  </div>
+                </div>
               ))}
             </div>
-          )}
-        </div>
+          </>
+        ) : error ? (
+          // 🔄 에러 상태
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+            <p className="font-medium">데이터를 불러오는 중 오류가 발생했습니다</p>
+            <p className="mt-1 text-sm">{error.message}</p>
+          </div>
+        ) : (
+          <>
+            {/* Page Title */}
+            {!showMap && (
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-gray-900 lg:text-3xl">{getMediaTitle()} 광고</h2>
+                <p className="mt-2 text-sm text-gray-600">총 {pagination.totalCount || 0}개의 매체</p>
+              </div>
+            )}
 
-        {/* Pagination */}
-        {!showMap && pagination.totalCount > 0 && Math.ceil(pagination.totalCount / 10) >= 1 && (
-          <div className="flex items-center justify-center gap-2 pb-20">
-            <button
-              className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-            >
-              <ChevronLeft className="h-5 w-5 text-gray-400" />
-            </button>
+            {/* Map and Media Grid Container */}
+            <div className={`${showMap ? 'h-[calc(100vh-200px)]' : ''}`}>
+              {/* Map Section - Show when expanded */}
+              {showMap && (
+                <div className="relative h-full w-full overflow-hidden rounded-[24px]">
+                  <MediaListMap
+                    media={mediaListData}
+                    onMediaSelect={handleMediaSelect}
+                    className="h-full"
+                  />
 
-            {/* Page Numbers */}
-            {Array.from({ length: Math.min(5, Math.ceil(pagination.totalCount / 10)) }, (_, i) => {
-              const totalPages = Math.ceil(pagination.totalCount / 10)
-              let pageNum
-              if (totalPages <= 5) {
-                pageNum = i + 1
-              } else if (currentPage <= 3) {
-                pageNum = i + 1
-              } else if (currentPage >= totalPages - 2) {
-                pageNum = totalPages - 4 + i
-              } else {
-                pageNum = currentPage - 2 + i
-              }
-
-              return (
-                <button
-                  key={pageNum}
-                  onClick={() => handlePageChange(pageNum)}
-                  className={`h-8 w-8 cursor-pointer rounded-lg text-sm font-medium transition-colors ${
-                    currentPage === pageNum
-                      ? 'bg-gray-900 text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              )
-            })}
-
-            {currentPage < Math.ceil(pagination.totalCount / 10) - 2 &&
-              Math.ceil(pagination.totalCount / 10) > 5 && (
-                <>
-                  <span className="px-2 text-gray-700">...</span>
+                  {/* Close Button - Positioned over the map */}
                   <button
-                    onClick={() => handlePageChange(Math.ceil(pagination.totalCount / 10))}
-                    className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                    onClick={() => setShowMap(false)}
+                    className="absolute top-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-[100px] bg-white shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] hover:bg-gray-50"
                   >
-                    {Math.ceil(pagination.totalCount / 10)}
+                    <X className="h-5 w-5" />
                   </button>
-                </>
+                </div>
               )}
 
-            <button
-              className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === Math.ceil(pagination.totalCount / 10)}
-            >
-              <ChevronLeft className="h-5 w-5 rotate-180 text-gray-900" />
-            </button>
-          </div>
+              {/* Media Grid - Show when not expanded */}
+              {!showMap && (
+                <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                  {transformedData.map((item) => (
+                    <MediaCard
+                      key={item.id}
+                      variant="media-list"
+                      media={{
+                        id: String(item.id),
+                        name: item.name,
+                        imageUrl: item.imageUrl || '/api/placeholder/400/300',
+                        price: item.price,
+                        priceUnit: item.priceUnit,
+                        location: item.location,
+                      }}
+                      showQuantity={false}
+                      showActions={false}
+                      onClick={() => {
+                        const params = new URLSearchParams()
+                        params.set('type', mediaType)
+                        if (mediaType === 'busStop' || mediaType === 'apartment') {
+                          params.set('productType', productType)
+                        }
+                        window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
+                      }}
+                      onImageClick={() => {
+                        const params = new URLSearchParams()
+                        params.set('type', mediaType)
+                        if (mediaType === 'busStop' || mediaType === 'apartment') {
+                          params.set('productType', productType)
+                        }
+                        window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
+                      }}
+                      overlay={
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            if (!isAuthenticated) {
+                              openLoginModal()
+                              return
+                            }
+                            toggleBookmark(item)
+                          }}
+                          className="absolute top-4 right-4 z-10 rounded-full bg-white p-2 shadow-lg transition-all hover:scale-110 hover:shadow-xl"
+                          title={item.isBookmarked ? '관심 해제' : '관심 등록'}
+                        >
+                          <Bookmark
+                            className={`h-5 w-5 transition-colors ${
+                              item.isBookmarked
+                                ? 'text-brand-primary fill-[#6040B0]'
+                                : 'text-gray-600 hover:text-gray-900'
+                            }`}
+                          />
+                        </button>
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Pagination */}
+            {!showMap && pagination.totalCount > 0 && Math.ceil(pagination.totalCount / 10) >= 1 && (
+              <div className="flex items-center justify-center gap-2 pb-20">
+                <button
+                  className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft className="h-5 w-5 text-gray-400" />
+                </button>
+
+                {/* Page Numbers */}
+                {Array.from({ length: Math.min(5, Math.ceil(pagination.totalCount / 10)) }, (_, i) => {
+                  const totalPages = Math.ceil(pagination.totalCount / 10)
+                  let pageNum
+                  if (totalPages <= 5) {
+                    pageNum = i + 1
+                  } else if (currentPage <= 3) {
+                    pageNum = i + 1
+                  } else if (currentPage >= totalPages - 2) {
+                    pageNum = totalPages - 4 + i
+                  } else {
+                    pageNum = currentPage - 2 + i
+                  }
+
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => handlePageChange(pageNum)}
+                      className={`h-8 w-8 cursor-pointer rounded-lg text-sm font-medium transition-colors ${
+                        currentPage === pageNum
+                          ? 'bg-gray-900 text-white'
+                          : 'text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  )
+                })}
+
+                {currentPage < Math.ceil(pagination.totalCount / 10) - 2 &&
+                  Math.ceil(pagination.totalCount / 10) > 5 && (
+                    <>
+                      <span className="px-2 text-gray-700">...</span>
+                      <button
+                        onClick={() => handlePageChange(Math.ceil(pagination.totalCount / 10))}
+                        className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                      >
+                        {Math.ceil(pagination.totalCount / 10)}
+                      </button>
+                    </>
+                  )}
+
+                <button
+                  className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === Math.ceil(pagination.totalCount / 10)}
+                >
+                  <ChevronLeft className="h-5 w-5 rotate-180 text-gray-900" />
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
 
