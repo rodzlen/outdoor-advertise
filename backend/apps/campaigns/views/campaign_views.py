@@ -67,7 +67,7 @@ class CampaignDetailView(generics.RetrieveAPIView):
         # --- 옵션 Prefetch ---
         option_prefetch = Prefetch(
             "campaign_medias",
-            queryset=CampaignOption.objects.select_related("option"),
+            queryset=CampaignOption.objects.select_related("option__bus_stop"),
             to_attr="_prefetched_options_list",
         )
 
@@ -298,7 +298,7 @@ class CampaignMediaOptionListAPIView(generics.ListAPIView):
 
         # 해당 매체에 연결된 모든 옵션 조회
         media_id = campaign_media.media.media_id
-        return Option.objects.filter(media_options__media_id=media_id).order_by("price")
+        return Option.objects.filter(media_options__media_id=media_id).select_related("bus_stop").order_by("price")
 
     def get_serializer_class(self):
         return OptionDetailSerializer
