@@ -15,6 +15,7 @@ class LocationSerializer(serializers.ModelSerializer):
         model = Location
         fields = ["city", "district", "town"]
 
+
 class BusStopSerializer(serializers.Serializer):
     code = serializers.IntegerField()
     name = serializers.CharField()
@@ -24,6 +25,7 @@ class OptionDetailSerializer(serializers.ModelSerializer):
     """
     옵션 상세 정보를 보여주는 공통 Serializer
     """
+
     bus_stop = serializers.SerializerMethodField(source="bus_stop")
 
     class Meta:
@@ -33,6 +35,7 @@ class OptionDetailSerializer(serializers.ModelSerializer):
     @extend_schema_field(BusStopSerializer)
     def get_bus_stop(self, obj):
         return BusStopSerializer(obj.bus_stop).data
+
 
 class CoordinateSerializer(serializers.ModelSerializer):
     """
