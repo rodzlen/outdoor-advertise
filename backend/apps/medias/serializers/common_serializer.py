@@ -26,7 +26,7 @@ class OptionDetailSerializer(serializers.ModelSerializer):
     옵션 상세 정보를 보여주는 공통 Serializer
     """
 
-    bus_stop = serializers.SerializerMethodField(source="bus_stop")
+    bus_stop = serializers.SerializerMethodField(source="bus_stop", read_only=True)
 
     class Meta:
         model = Option
