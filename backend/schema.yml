@@ -4773,6 +4773,16 @@ components:
       - bus_stop_name
       - lat
       - lon
+    BusStop:
+      type: object
+      properties:
+        code:
+          type: integer
+        name:
+          type: string
+      required:
+      - code
+      - name
     BusStopLocation:
       type: object
       description: get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
@@ -6342,7 +6352,12 @@ components:
           nullable: true
           description: 엘리베이터 패키지 모니터 옵션
           maxLength: 50
+        bus_stop:
+          allOf:
+          - $ref: '#/components/schemas/BusStop'
+          readOnly: true
       required:
+      - bus_stop
       - option_id
       - price
       - transmission_per_day
