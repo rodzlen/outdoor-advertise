@@ -131,7 +131,7 @@ export function DeliveryOptions({
                       })}
                       className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
                         selectedBusStopOptions[group.bus_stop_code] === option.option_id
-                          ? 'bg-white border border-neutral-800'
+                          ? 'bg-white border border-neutral-800 hover:bg-neutral-50'
                           : 'bg-white border border-neutral-200 hover:bg-neutral-50'
                       }`}
                     >

@@ -254,17 +254,34 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     toggleBookmark(media)
   }
 
-  // 버스정류장 옵션 선택 핸들러 (정류장별 독립적 선택)
+  // 버스정류장 옵션 토글 핸들러 (정류장별 독립적 선택/해제)
   const handleSelectBusStopOption = (optionId: number, option: any, groupInfo: { code: number, name: string }) => {
-    setSelectedBusStopOptions(prev => ({
-      ...prev,
-      [groupInfo.code]: optionId // 해당 정류장 코드에 옵션 ID 저장
-    }))
-    console.log('버스정류장 옵션 선택:', { 
-      busStopCode: groupInfo.code, 
-      optionId, 
-      option, 
-      groupInfo 
+    setSelectedBusStopOptions(prev => {
+      const currentSelected = prev[groupInfo.code]
+      
+      if (currentSelected === optionId) {
+        // 같은 옵션 다시 클릭 → 선택 해제
+        const newState = { ...prev }
+        delete newState[groupInfo.code]
+        console.log('버스정류장 옵션 해제:', { 
+          busStopCode: groupInfo.code, 
+          optionId, 
+          groupInfo 
+        })
+        return newState
+      } else {
+        // 다른 옵션 클릭 → 새로운 옵션으로 교체
+        console.log('버스정류장 옵션 선택:', { 
+          busStopCode: groupInfo.code, 
+          optionId, 
+          option, 
+          groupInfo 
+        })
+        return {
+          ...prev,
+          [groupInfo.code]: optionId // 해당 정류장 코드에 옵션 ID 저장
+        }
+      }
     })
   }
 
