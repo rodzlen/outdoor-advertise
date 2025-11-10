@@ -55,6 +55,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     campaignName,
     setCampaignName,
     isEditMode,
+    setEditMode,
     deleteMedia,
     canDeleteMedia,
     setMediaOptions,
@@ -146,6 +147,11 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     setMediaList(mediaData)
     setIsLoading(false)
   }, [campaign, setReport])
+
+  // 캠페인 상세 페이지 진입 시 편집 모드 해제
+  useEffect(() => {
+    setEditMode(false)
+  }, [campaign.id, setEditMode])
 
   // CampaignMap에 전달할 데이터 변환 (Hook이므로 조건문 전에 위치)
   const campaignMapData = useMemo(() => {
