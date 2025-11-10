@@ -57,12 +57,11 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
 
   const password = watch('password')
 
-
   // 소셜 로그인 핸들러
   const handleSocialLogin = async (type: 'kakao' | 'naver' | 'google') => {
     try {
       setServerError(null)
-      
+
       if (type === 'naver') {
         // 네이버는 백엔드 방식: Start API 호출
         localStorage.setItem('socialLoginProvider', 'naver')
@@ -99,7 +98,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
     setServerError(null)
 
     try {
-      await AuthService.login({ email: data.email, password: data.password })
+      const result = await AuthService.login({ email: data.email, password: data.password })
 
       // 모달 닫기
       onClose()
@@ -108,7 +107,13 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
       // useAuth의 폴링이 감지하도록 기다림
       await new Promise((resolve) => setTimeout(resolve, 100))
 
-      // 콜백 호출 (있는 경우)
+      // Admin 사용자인 경우 관리자 페이지로 리다이렉트
+      if (result?.user?.role === 'admin') {
+        window.location.href = '/admin'
+        return
+      }
+
+      // 일반 사용자는 콜백 호출 (있는 경우)
       if (onSuccess) {
         onSuccess()
       }

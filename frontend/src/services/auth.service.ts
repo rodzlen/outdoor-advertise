@@ -35,6 +35,11 @@ export const AuthService = {
       if (typeof window !== 'undefined') {
         localStorage.setItem('isAuthenticated', 'true')
         if (data?.user?.name) localStorage.setItem('userName', data.user.name)
+        
+        // Admin role 체크 및 저장
+        if (data?.user?.role === 'admin') {
+          localStorage.setItem('isAdmin', 'true')
+        }
       }
 
       return { user: data?.user }

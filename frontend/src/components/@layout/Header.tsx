@@ -24,6 +24,9 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { openLoginModal, openSignupModal } = useAuthModal()
   const pathname = usePathname()
+  
+  // Admin 여부 체크
+  const isAdmin = typeof window !== 'undefined' && localStorage.getItem('isAdmin') === 'true'
 
   // 매체 찾기 관련 페이지인지 확인
   const isMediaPage =
@@ -46,7 +49,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
       <div className="mx-auto w-full max-w-full">
         <div className="relative flex h-20 items-center justify-between px-2 sm:px-10 md:px-10 lg:px-20">
           {/* 로고 */}
-          <Link href="/" className="flex items-center">
+          <Link href={isAdmin ? "/admin" : "/"} className="flex items-center">
             <span className="text-2xl font-bold text-neutral-800">adrover</span>
           </Link>
 
