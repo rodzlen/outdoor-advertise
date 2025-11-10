@@ -65,6 +65,7 @@ export interface Media {
   createdAt?: string  // 생성일
   updatedAt?: string  // 수정일
   isBookmarked?: boolean  // 북마크 여부
+  isPackage?: boolean     // 패키지 매체 여부
 }
 
 export interface MediaType {

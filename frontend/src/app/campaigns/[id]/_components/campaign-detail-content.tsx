@@ -34,6 +34,7 @@ interface CampaignWithMedias {
     quantity: number
     lat?: number
     lng?: number
+    isPackage?: boolean
   }>
 }
 
@@ -139,6 +140,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       imageUrl: m.imageUrl,
       specifications: {},
       exposureInfo: m.exposureInfo,
+      isPackage: m.isPackage, // isPackage 정보 추가
     }))
 
     setMediaList(mediaData)
@@ -395,11 +397,28 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             onQuantityChange={updateMediaQuantity}
                             onOptionChange={handleOptionChange}
                             onClick={(id) => {
-                              if (!isEditMode) window.open(`/media-detail/${id}`, '_blank')
+                              if (!isEditMode) {
+                                const params = new URLSearchParams()
+                                params.set('type', media.category)
+                                // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
+                                if (media.category === 'busStop' || media.category === 'apartment') {
+                                  const isPackage = media.isPackage || false
+                                  params.set('productType', isPackage ? 'package' : 'single')
+                                }
+                                window.open(`/media-detail/${id}?${params.toString()}`, '_blank')
+                              }
                             }}
                             onImageClick={(id) => {
-                              if (!isEditMode)
-                                window.open(`/media-detail/${id}?type=${media.category}`, '_blank')
+                              if (!isEditMode) {
+                                const params = new URLSearchParams()
+                                params.set('type', media.category)
+                                // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
+                                if (media.category === 'busStop' || media.category === 'apartment') {
+                                  const isPackage = media.isPackage || false
+                                  params.set('productType', isPackage ? 'package' : 'single')
+                                }
+                                window.open(`/media-detail/${id}?${params.toString()}`, '_blank')
+                              }
                             }}
                           />
                         )
