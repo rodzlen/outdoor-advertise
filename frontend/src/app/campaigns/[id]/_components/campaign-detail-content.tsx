@@ -388,9 +388,14 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                         
                         if (changedOption && changedOption.options.length > 0) {
                           // 첫 번째 선택된 옵션으로 정보 업데이트
-                          const selectedOption = changedOption.options[0]
+                          const selectedOption = changedOption.options[0] as any
                           displayPrice = selectedOption.price
-                          displayExposureInfo = `1일 ${selectedOption.transmission_per_day}회 노출`
+                          
+                          if (selectedOption.bus_stop?.name) {
+                            displayExposureInfo = `${selectedOption.bus_stop.name}(${selectedOption.bus_stop.code}), ${selectedOption.transmission_second}초, 1일 ${selectedOption.transmission_per_day}회 노출`
+                          } else {
+                            displayExposureInfo = `${selectedOption.transmission_second}초, 1일 ${selectedOption.transmission_per_day}회 노출`
+                          }
                         }
 
                         return (
