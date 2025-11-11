@@ -279,8 +279,11 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   const handleOptionChange = (mediaId: string) => {
     const media = campaign.medias.find((m) => m.id === mediaId)
     if (media) {
-      // 현재 선택된 옵션 ID들 추출
-      const currentOptionIds = media.options?.map(opt => opt.option_id) || []
+      // 현재 선택된 옵션 ID들 추출 (변경된 옵션이 있으면 그것을 우선 사용)
+      const changedOption = changedOptions[mediaId]
+      const currentOptionIds = changedOption 
+        ? changedOption.optionIds 
+        : media.options?.map(opt => opt.option_id) || []
       
       setOptionModalState({
         open: true,
