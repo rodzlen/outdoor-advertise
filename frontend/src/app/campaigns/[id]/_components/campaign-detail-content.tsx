@@ -35,6 +35,17 @@ interface CampaignWithMedias {
     lat?: number
     lng?: number
     isPackage?: boolean
+    options?: Array<{
+      option_id: number
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description?: string | null
+      bus_stop?: {
+        code: number | null
+        name: string
+      }
+    }>
   }>
 }
 
@@ -267,11 +278,15 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   const handleOptionChange = (mediaId: string) => {
     const media = campaign.medias.find((m) => m.id === mediaId)
     if (media) {
+      // 현재 선택된 옵션 ID들 추출
+      const currentOptionIds = media.options?.map(opt => opt.option_id) || []
+      
       setOptionModalState({
         open: true,
         mediaId: mediaId,
         mediaName: media.name,
         campaignItemId: media.campaignItemId, // 실제 campaign_item_id 사용
+        currentOptionIds, // 현재 선택된 옵션 ID들 추가
       })
     }
   }
@@ -471,6 +486,7 @@ onClick={undefined}
           campaignId={parseInt(campaign.id)}
           campaignItemId={optionModalState.campaignItemId}
           mediaName={optionModalState.mediaName}
+          currentOptionIds={optionModalState.currentOptionIds}
           onConfirm={handleOptionConfirm}
         />
       )}
