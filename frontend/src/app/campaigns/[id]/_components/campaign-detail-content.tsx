@@ -80,6 +80,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     mediaId: string
     mediaName: string
     campaignItemId: number
+    currentOptionIds?: number[]
   } | null>(null)
 
   // 사용 가능한 카테고리 계산 (삭제되지 않은 매체들 기준)
@@ -387,14 +388,25 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                         let displayExposureInfo = media.exposureInfo
                         
                         if (changedOption && changedOption.options.length > 0) {
-                          // 첫 번째 선택된 옵션으로 정보 업데이트
-                          const selectedOption = changedOption.options[0] as any
-                          displayPrice = selectedOption.price
+                          // 총 가격 계산
+                          displayPrice = changedOption.options.reduce((sum, opt) => sum + opt.price, 0)
                           
-                          if (selectedOption.bus_stop?.name) {
-                            displayExposureInfo = `${selectedOption.bus_stop.name}(${selectedOption.bus_stop.code}), ${selectedOption.transmission_second}초, 1일 ${selectedOption.transmission_per_day}회 노출`
+                          if (changedOption.options.length === 1) {
+                            // 단일 옵션
+                            const selectedOption = changedOption.options[0] as any
+                            if (selectedOption.bus_stop?.name) {
+                              displayExposureInfo = `${selectedOption.bus_stop.name}(${selectedOption.bus_stop.code}), ${selectedOption.transmission_second}초, 1일 ${selectedOption.transmission_per_day}회 노출`
+                            } else {
+                              displayExposureInfo = `${selectedOption.transmission_second}초, 1일 ${selectedOption.transmission_per_day}회 노출`
+                            }
                           } else {
-                            displayExposureInfo = `${selectedOption.transmission_second}초, 1일 ${selectedOption.transmission_per_day}회 노출`
+                            // 다중 옵션
+                            const firstOption = changedOption.options[0] as any
+                            if (firstOption.bus_stop?.name) {
+                              displayExposureInfo = `${firstOption.bus_stop.name}(${firstOption.bus_stop.code}) 외 ${changedOption.options.length - 1}개`
+                            } else {
+                              displayExposureInfo = `옵션 ${changedOption.options.length}개 선택됨`
+                            }
                           }
                         }
 
