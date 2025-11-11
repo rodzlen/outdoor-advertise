@@ -51,9 +51,9 @@ export function ChangeOptionModal({
   useEffect(() => {
     if (currentOptionIds && data?.results) {
       const newMap = new Map<number, number>()
-      
-      currentOptionIds.forEach(optionId => {
-        const option = (data.results as unknown as Option[]).find(o => o.option_id === optionId)
+
+      currentOptionIds.forEach((optionId) => {
+        const option = (data.results as unknown as Option[]).find((o) => o.option_id === optionId)
         if (option) {
           if (option.bus_stop?.code) {
             // 버스 정류장 매체: 정류장 코드를 키로 사용
@@ -64,7 +64,7 @@ export function ChangeOptionModal({
           }
         }
       })
-      
+
       setSelectedOptions(newMap)
     }
   }, [currentOptionIds, data])
@@ -73,11 +73,11 @@ export function ChangeOptionModal({
 
   const handleSelectOption = (option: Option) => {
     const newMap = new Map(selectedOptions)
-    
+
     if (option.bus_stop?.code) {
       // 버스 정류장 매체: 정류장별 선택
       const busStopCode = option.bus_stop.code
-      
+
       // 이미 선택된 같은 옵션 클릭시 선택 해제
       if (newMap.get(busStopCode) === option.option_id) {
         newMap.delete(busStopCode)
@@ -88,7 +88,7 @@ export function ChangeOptionModal({
     } else {
       // 다른 매체: 단일 선택
       const key = 0 // 고정 키 사용
-      
+
       // 이미 선택된 같은 옵션 클릭시 선택 해제
       if (newMap.get(key) === option.option_id) {
         newMap.delete(key)
@@ -97,25 +97,24 @@ export function ChangeOptionModal({
         newMap.set(key, option.option_id)
       }
     }
-    
+
     setSelectedOptions(newMap)
   }
 
   const handleConfirm = () => {
     const selectedOptionIds = Array.from(selectedOptions.values())
     const selectedOptionData = selectedOptionIds
-      .map(id => options.find(opt => opt.option_id === id))
+      .map((id) => options.find((opt) => opt.option_id === id))
       .filter((opt): opt is Option => opt !== undefined)
-    
+
     onConfirm(selectedOptionIds, selectedOptionData)
     onClose()
   }
 
-  const totalPrice = Array.from(selectedOptions.values())
-    .reduce((sum, optionId) => {
-      const option = options.find(o => o.option_id === optionId)
-      return sum + (option?.price || 0)
-    }, 0)
+  const totalPrice = Array.from(selectedOptions.values()).reduce((sum, optionId) => {
+    const option = options.find((o) => o.option_id === optionId)
+    return sum + (option?.price || 0)
+  }, 0)
 
   if (!open) return null
 
@@ -126,7 +125,7 @@ export function ChangeOptionModal({
 
       {/* 모달 */}
       <div
-        className="fixed top-1/2 left-1/2 z-[61] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
+        className="fixed top-1/2 left-1/2 z-[61] z-[200] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
@@ -167,7 +166,8 @@ export function ChangeOptionModal({
           ) : (
             <div className="space-y-3">
               {options.map((option) => {
-                const isSelected = selectedOptions.get(option.bus_stop?.code || 0) === option.option_id
+                const isSelected =
+                  selectedOptions.get(option.bus_stop?.code || 0) === option.option_id
                 return (
                   <button
                     key={option.option_id}
