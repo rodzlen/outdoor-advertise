@@ -31,6 +31,62 @@ def migrate_billboard():
         reader.fieldnames = [name.strip() for name in reader.fieldnames]
 
         with transaction.atomic():
+            # 테스트용 데이터 생성
+            from datetime import time
+            test_media = BillboardAD.objects.create(
+                name="홍준기홍준기홍준기",
+                title="강남역 대형 전광판",
+                description="강남역 사거리에 위치한 프리미엄 전광판입니다",
+                media_category="billboard",
+                uri="https://example.com/test-billboard",
+                image_url=["https://imagescdn.gettyimagesbank.com/500/202305/a13083392.jpg", "https://i.namu.wiki/i/j2AxLP9AtrcJebh4DVfGxowfXwI3a95dG_YZb_Ktczc6Ca7ACyd_NJL3YHQMw8SABGTQiJDwSpySOSSBLZVEZw.webp","https://img-cf.kurly.com/hdims/resize/%3E720x/quality/90/src/shop/data/goodsview/20230803/gv20000714335_1.jpg"],
+                image_alt="배고프다",
+                start_at=time(6, 0),  # 오전 6시
+                end_at=time(23, 0),   # 오후 11시
+                period_value=1,
+                period_type="월",
+                width=15.5,
+                height=8.2,
+                device_amount=1,
+                surface_amount=2,
+                type="디지털",
+                pixel_weight=1920,
+                pixel_height=1080,
+            )
+            
+            # 테스트용 옵션 추가
+            test_options = [
+                {"transmission_second": 10, "transmission_per_day": 180, "price": 500000, "description": "기본 패키지"},
+                {"transmission_second": 15, "transmission_per_day": 240, "price": 700000, "description": "프리미엄 패키지"},
+                {"transmission_second": 30, "transmission_per_day": 480, "price": 1200000, "description": "VIP 패키지"},
+            ]
+            
+            for opt_data in test_options:
+                option = Option.objects.create(
+                    transmission_second=opt_data["transmission_second"],
+                    transmission_per_day=opt_data["transmission_per_day"],
+                    price=opt_data["price"],
+                    description=opt_data["description"]
+                )
+                MediaOption.objects.create(media=test_media, option=option)
+            
+            # 테스트용 위치 정보 추가
+            test_location = Location.objects.filter(
+                district__contains="강남"
+            ).first() or Location.objects.first()
+            
+            if test_location:
+                MediaLocation.objects.create(media=test_media, location=test_location)
+            
+            # 테스트용 좌표 추가
+            test_coordinate = Coordinate.objects.create(
+                lon=Decimal("127.0276"),
+                lat=Decimal("37.4979"),
+                address="서울특별시 강남구 테헤란로 123"
+            )
+            MediaCoordinate.objects.create(media=test_media, coordinate=test_coordinate)
+            
+            print(f"테스트 빌보드 생성 완료: {test_media.name}")
             for row in reader:
                 # row 키도 정규화
                 row = {k.strip(): v for k, v in row.items()}
