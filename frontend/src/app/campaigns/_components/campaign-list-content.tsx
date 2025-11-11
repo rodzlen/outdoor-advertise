@@ -15,6 +15,7 @@ interface Campaign {
   budgetDisplay: string
   status: CampaignStatus
   imageUrl?: string
+  type: 'ai' | 'user'
 }
 
 // 상태를 한글로 표시하기 위한 매핑
@@ -71,6 +72,7 @@ export function CampaignListContent() {
           (key) => statusMapping[key as CampaignStatus] === campaign.status
         ) as CampaignStatus) || 'planning',
       imageUrl: undefined, // API에 이미지 정보가 없음
+      type: campaign.type as 'ai' | 'user'
     })) || []
 
   const handleCampaignClick = (campaignId: string) => {
@@ -164,9 +166,16 @@ export function CampaignListContent() {
                       </div>
                       {/* 텍스트 영역 */}
                       <div className="mt-3 px-1 sm:mt-4 sm:px-1.5 md:mt-5 md:px-2">
-                        <h3 className="truncate text-sm leading-snug font-semibold tracking-tight text-gray-900 sm:text-base md:text-base">
-                          {campaign.name}
-                        </h3>
+                        <div className="flex items-center gap-2">
+                          <h3 className="truncate text-sm leading-snug font-semibold tracking-tight text-gray-900 sm:text-base md:text-base">
+                            {campaign.name}
+                          </h3>
+                          {campaign.type === 'ai' && (
+                            <span className="shrink-0 rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-medium text-purple-700 sm:text-xs">
+                              AI 생성
+                            </span>
+                          )}
+                        </div>
                         <p className="mt-0.5 text-xs leading-snug tracking-tight text-gray-600 sm:mt-1 sm:text-sm md:text-sm">
                           {campaign.budgetDisplay}
                         </p>
