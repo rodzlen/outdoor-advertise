@@ -9,6 +9,7 @@ import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 import { useV1CampaignsUpdatePartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
 import { useV1CampaignsDeleteDestroyMutation } from '@/generated/swagger/CampaignsDelete/CampaignsDelete.query'
+import { QUERY_KEY_CAMPAIGNS_LIST_API } from '@/generated/swagger/CampaignsList/CampaignsList.query'
 import type { CampaignMediaUpdateFormRequestType } from '@/generated/swagger/@types/data-contracts'
 
 interface MediaEditControlsProps {
@@ -43,7 +44,17 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
   // API Mutations
   const updateMutation = useV1CampaignsUpdatePartialUpdateMutation({})
   const deleteMutation = useV1CampaignsDeleteDestroy2Mutation({})
-  const campaignDeleteMutation = useV1CampaignsDeleteDestroyMutation({})
+  const campaignDeleteMutation = useV1CampaignsDeleteDestroyMutation({
+    options: {
+      onSuccess: () => {
+        // 캠페인 삭제 성공 시 캠페인 리스트 쿼리 무효화
+        queryClient.invalidateQueries({ 
+          queryKey: ['V_1_CAMPAIGNS_LIST'],
+          exact: false 
+        })
+      }
+    }
+  })
 
   // Modal hooks
   const cancelModal = useModal()
@@ -526,6 +537,12 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
             // Swagger API를 사용하여 캠페인 삭제
             await campaignDeleteMutation.mutateAsync({
               campaignId,
+            })
+
+            // 캠페인 리스트 쿼리 invalidate (모든 상태의 리스트)
+            await queryClient.invalidateQueries({ 
+              queryKey: ['V_1_CAMPAIGNS_LIST'],
+              exact: false
             })
 
             // 성공 시 모달 닫기 및 완료 모달 표시
