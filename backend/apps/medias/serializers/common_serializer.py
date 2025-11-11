@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.medias.models import Coordinate, Location, MediaCoordinate, Option
@@ -15,14 +16,25 @@ class LocationSerializer(serializers.ModelSerializer):
         fields = ["city", "district", "town"]
 
 
+class BusStopSerializer(serializers.Serializer):
+    code = serializers.IntegerField()
+    name = serializers.CharField()
+
+
 class OptionDetailSerializer(serializers.ModelSerializer):
     """
     옵션 상세 정보를 보여주는 공통 Serializer
     """
 
+    bus_stop = serializers.SerializerMethodField(source="bus_stop", read_only=True)
+
     class Meta:
         model = Option
-        fields = ["option_id", "transmission_second", "transmission_per_day", "price", "description"]
+        fields = ["option_id", "transmission_second", "transmission_per_day", "price", "description", "bus_stop"]
+
+    @extend_schema_field(BusStopSerializer)
+    def get_bus_stop(self, obj):
+        return BusStopSerializer(obj.bus_stop).data
 
 
 class CoordinateSerializer(serializers.ModelSerializer):
