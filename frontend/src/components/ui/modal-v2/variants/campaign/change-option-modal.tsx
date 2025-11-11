@@ -125,7 +125,7 @@ export function ChangeOptionModal({
 
       {/* 모달 */}
       <div
-        className="fixed top-1/2 left-1/2 z-[61] z-[200] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
+        className="fixed top-1/2 left-1/2 z-[200] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
