@@ -54,6 +54,10 @@ export function CampaignListContent() {
         size: pageSize,
       },
     },
+    options: {
+      refetchOnMount: 'always', // 컴포넌트 마운트 시 항상 새로고침
+      refetchOnWindowFocus: true, // 윈도우 포커스 시 새로고침
+    }
   })
 
   // API 응답을 컴포넌트 형식으로 변환
