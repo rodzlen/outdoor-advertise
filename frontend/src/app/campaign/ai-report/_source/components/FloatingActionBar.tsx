@@ -78,8 +78,8 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
         let price = media.price
         
         if (changedOption && changedOption.options.length > 0) {
-          // 첫 번째 선택된 옵션의 가격 사용
-          price = changedOption.options[0].price
+          // 모든 선택된 옵션의 가격 합계 사용
+          price = changedOption.options.reduce((sum, opt) => sum + opt.price, 0)
         }
         
         total += price * quantity

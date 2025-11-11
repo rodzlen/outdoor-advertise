@@ -54,8 +54,14 @@ export function ChangeOptionModal({
       
       currentOptionIds.forEach(optionId => {
         const option = (data.results as unknown as Option[]).find(o => o.option_id === optionId)
-        if (option?.bus_stop?.code) {
-          newMap.set(option.bus_stop.code, optionId)
+        if (option) {
+          if (option.bus_stop?.code) {
+            // 버스 정류장 매체: 정류장 코드를 키로 사용
+            newMap.set(option.bus_stop.code, optionId)
+          } else {
+            // 다른 매체: 옵션 ID를 키로 사용 (단일 선택이므로 고정값 0 사용)
+            newMap.set(0, optionId)
+          }
         }
       })
       
@@ -66,17 +72,30 @@ export function ChangeOptionModal({
   const options: Option[] = (data?.results as unknown as Option[]) || []
 
   const handleSelectOption = (option: Option) => {
-    if (!option.bus_stop) return
-    
     const newMap = new Map(selectedOptions)
-    const busStopCode = option.bus_stop.code
     
-    // 이미 선택된 같은 옵션 클릭시 선택 해제
-    if (newMap.get(busStopCode) === option.option_id) {
-      newMap.delete(busStopCode)
+    if (option.bus_stop?.code) {
+      // 버스 정류장 매체: 정류장별 선택
+      const busStopCode = option.bus_stop.code
+      
+      // 이미 선택된 같은 옵션 클릭시 선택 해제
+      if (newMap.get(busStopCode) === option.option_id) {
+        newMap.delete(busStopCode)
+      } else {
+        // 같은 버스정류장의 다른 옵션 선택
+        newMap.set(busStopCode, option.option_id)
+      }
     } else {
-      // 같은 버스정류장의 다른 옵션 선택
-      newMap.set(busStopCode, option.option_id)
+      // 다른 매체: 단일 선택
+      const key = 0 // 고정 키 사용
+      
+      // 이미 선택된 같은 옵션 클릭시 선택 해제
+      if (newMap.get(key) === option.option_id) {
+        newMap.delete(key)
+      } else {
+        // 새로운 옵션 선택 (기존 선택 대체)
+        newMap.set(key, option.option_id)
+      }
     }
     
     setSelectedOptions(newMap)
