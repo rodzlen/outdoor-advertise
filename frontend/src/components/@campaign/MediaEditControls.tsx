@@ -71,37 +71,31 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
 
       setIsProcessing(true)
       try {
-        // 1. 삭제된 미디어 처리
-        const deletePromises = Array.from(deletedMediaIds).map((mediaId) => {
-          const campaignItemId = getCampaignItemId(mediaId)
-          if (!campaignItemId) return Promise.resolve()
-          
-          return deleteMutation.mutateAsync({
-            campaignId,
-            campaignItemId,
-          })
-        })
+        // 1. 삭제는 이제 즉시 처리되므로 수정완료 시에는 삭제 로직 불필요
+        const currentStore = useAICampaignReportStore.getState()
 
-        // 2. 변경사항을 API 형식으로 변환
+        // 2. 변경사항을 API 형식으로 변환 (삭제된 미디어는 제외)
         const updateItems: CampaignMediaUpdateFormRequestType[] = []
         
-        // 옵션 변경된 미디어들
-        Object.entries(changedOptions).forEach(([mediaId, optionData]) => {
+        // 옵션 변경된 미디어들 (존재하는 미디어만 처리)
+        Object.entries(currentStore.changedOptions).forEach(([mediaId, optionData]) => {
           const campaignItemId = getCampaignItemId(mediaId)
-          if (!campaignItemId) return
+          // 실제 존재하는 미디어인지 확인 (삭제된 미디어 제외)
+          if (!campaignItemId || !campaignMedias.find(m => m.id === mediaId)) return
           
           updateItems.push({
             campaign_item_id: campaignItemId,
             option_ids: optionData.optionIds,
-            period_value: mediaQuantities[mediaId] || 1,
+            period_value: currentStore.mediaQuantities[mediaId] || 1,
           })
         })
         
-        // 수량만 변경된 미디어들 (옵션 변경 없는 경우)
-        Object.entries(mediaQuantities).forEach(([mediaId, quantity]) => {
-          if (!changedOptions[mediaId] && !deletedMediaIds.has(mediaId)) {
+        // 수량만 변경된 미디어들 (옵션 변경 없고, 존재하는 미디어만)
+        Object.entries(currentStore.mediaQuantities).forEach(([mediaId, quantity]) => {
+          if (!currentStore.changedOptions[mediaId]) {
             const campaignItemId = getCampaignItemId(mediaId)
-            if (!campaignItemId) return
+            // 실제 존재하는 미디어인지 확인 (삭제된 미디어 제외)
+            if (!campaignItemId || !campaignMedias.find(m => m.id === mediaId)) return
             
             updateItems.push({
               campaign_item_id: campaignItemId,
@@ -110,26 +104,27 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
           }
         })
 
-        // 병렬로 API 호출
-        await Promise.all([
-          ...deletePromises,
-          updateItems.length > 0
-            ? updateMutation.mutateAsync({
-                campaignId,
-                data: { campaign_items: updateItems },
-              })
-            : Promise.resolve(),
-        ])
+        // 변경사항이 있으면 API 호출
+        if (updateItems.length > 0) {
+          await updateMutation.mutateAsync({
+            campaignId,
+            data: { campaign_items: updateItems },
+          })
+        }
 
         // 성공 처리
-        saveChanges()
         setEditMode(false)
-        successModal.open()
         
-        // 쿼리 무효화하여 데이터 새로고침
-        queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+        // 쿼리 무효화하여 데이터 새로고침 (await로 완료 대기)
+        await queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+        
+        // 데이터 새로고침 후 상태 초기화
+        saveChanges()
+        successModal.open()
       } catch (error) {
         console.error('Failed to save changes:', error)
+        // 에러가 발생해도 상태 초기화 (중복 요청 방지)
+        saveChanges()
         errorModal.open()
       } finally {
         setIsProcessing(false)
