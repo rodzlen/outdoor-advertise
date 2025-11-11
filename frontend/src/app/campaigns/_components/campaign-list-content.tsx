@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useV1CampaignsListQuery } from '@/generated/swagger/CampaignsList/CampaignsList.query'
 import { V1CampaignsListParamsStatusEnumType } from '@/generated/swagger/@types/data-contracts'
 import { formatPrice } from '@/lib/utils/price'
+import { ChevronLeft } from 'lucide-react'
 
 type CampaignStatus = 'planning' | 'inquiring' | 'active' | 'completed'
 
@@ -39,14 +40,18 @@ export function CampaignListContent() {
   const router = useRouter()
   const pathname = usePathname()
   
-  // URL에서 현재 상태 가져오기
+  // URL에서 현재 상태와 페이지 가져오기
   const selectedStatus = (searchParams.get('status') as CampaignStatus) || 'planning'
+  const currentPage = Number(searchParams.get('page') || '1')
   
-  // API 호출
+  // API 호출 (페이지당 10개로 고정)
+  const pageSize = 10
   const { data, isLoading, error } = useV1CampaignsListQuery({
     variables: {
       query: {
-        status: statusMapping[selectedStatus]
+        status: statusMapping[selectedStatus],
+        page: currentPage,
+        size: pageSize
       }
     }
   })
@@ -68,8 +73,16 @@ export function CampaignListContent() {
 
   const handleStatusChange = (status: CampaignStatus) => {
     // URL 업데이트 (React Query가 자동으로 데이터 다시 가져옴)
+    // 상태 변경 시 페이지를 1로 리셋
     const params = new URLSearchParams(searchParams.toString())
     params.set('status', status)
+    params.set('page', '1')
+    router.push(`${pathname}?${params.toString()}`)
+  }
+
+  const handlePageChange = (page: number) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('page', page.toString())
     router.push(`${pathname}?${params.toString()}`)
   }
 
@@ -171,6 +184,76 @@ export function CampaignListContent() {
                   <p className="text-base sm:text-lg text-gray-600 text-center">
                     {statusDisplayMap[selectedStatus]} 상태의 캠페인이 없습니다.
                   </p>
+                </div>
+              )}
+
+              {/* 페이지네이션 - 데이터가 있고 총 페이지가 1보다 클 때만 표시 */}
+              {!isLoading && data?.count && Math.ceil(data.count / pageSize) > 1 && (
+                <div className="flex items-center justify-center gap-2 py-16">
+                  {/* 이전 페이지 버튼 */}
+                  <button
+                    className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    <ChevronLeft className={`h-5 w-5 ${currentPage === 1 ? 'text-gray-400' : 'text-gray-900'}`} />
+                  </button>
+
+                  {/* 페이지 번호들 */}
+                  {Array.from({ length: Math.min(5, Math.ceil(data.count / pageSize)) }, (_, i) => {
+                    const totalPages = Math.ceil(data.count / pageSize)
+                    let pageNum
+                    
+                    if (totalPages <= 5) {
+                      // 총 페이지가 5개 이하면 모두 표시
+                      pageNum = i + 1
+                    } else if (currentPage <= 3) {
+                      // 현재 페이지가 3 이하면 1-5 표시
+                      pageNum = i + 1
+                    } else if (currentPage >= totalPages - 2) {
+                      // 현재 페이지가 끝에서 2번째 이내면 마지막 5개 표시
+                      pageNum = totalPages - 4 + i
+                    } else {
+                      // 그 외의 경우 현재 페이지 중심으로 표시
+                      pageNum = currentPage - 2 + i
+                    }
+
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => handlePageChange(pageNum)}
+                        className={`h-8 w-8 cursor-pointer rounded-lg text-sm font-medium transition-colors ${
+                          currentPage === pageNum
+                            ? 'bg-gray-900 text-white'
+                            : 'text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    )
+                  })}
+
+                  {/* 마지막 페이지 표시 (현재 페이지가 끝에서 3번째 이전이고 총 페이지가 5개 초과일 때) */}
+                  {currentPage < Math.ceil(data.count / pageSize) - 2 && Math.ceil(data.count / pageSize) > 5 && (
+                    <>
+                      <span className="px-2 text-gray-700">...</span>
+                      <button
+                        onClick={() => handlePageChange(Math.ceil(data.count / pageSize))}
+                        className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                      >
+                        {Math.ceil(data.count / pageSize)}
+                      </button>
+                    </>
+                  )}
+
+                  {/* 다음 페이지 버튼 */}
+                  <button
+                    className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === Math.ceil(data.count / pageSize)}
+                  >
+                    <ChevronLeft className={`h-5 w-5 rotate-180 ${currentPage === Math.ceil(data.count / pageSize) ? 'text-gray-400' : 'text-gray-900'}`} />
+                  </button>
                 </div>
               )}
             </>
