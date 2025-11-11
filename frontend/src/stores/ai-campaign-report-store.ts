@@ -169,6 +169,8 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
     set({
       originalData: null,
       isEditMode: false,
+      deletedMediaIds: new Set<string>(), // 삭제된 미디어 목록 초기화
+      changedOptions: {}, // 변경된 옵션도 초기화
     })
   },
 

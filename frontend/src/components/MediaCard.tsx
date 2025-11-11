@@ -179,16 +179,21 @@ export function MediaCard({
   // 삭제
   const handleDelete = () => {
     if (!canDelete) return
+    // 모달에서 확인 후 삭제되도록 핸들러 호출 (카드는 그대로 유지)
+    onDelete?.(media.id)
+  }
+
+  // 삭제 애니메이션을 위한 함수 (실제 삭제 시 호출)
+  const startDeletingAnimation = () => {
     setIsDeleting(true)
+    // 포커스 다음 카드로 이동
     setTimeout(() => {
-      onDelete?.(media.id)
-      // 포커스 다음 카드로 이동
       const nextCard = document.querySelector('[data-media-card]:not([data-deleting="true"])') as HTMLElement | null
       if (nextCard) {
         const nextButton = nextCard.querySelector('[aria-label*="삭제"]') as HTMLButtonElement | null
         nextButton?.focus()
       }
-    }, 300)
+    }, 150)
   }
 
   // 편집 모드 진입 시 첫 번째 X 버튼 포커스
@@ -217,7 +222,7 @@ export function MediaCard({
       data-media-card
       data-media-id={media.id}
       data-deleting={isDeleting}
-      className={`${classes.container} ${isDeleting ? 'opacity-0 scale-95' : ''} ${className}`}
+      className={`${classes.container} ${isDeleting ? 'opacity-0 scale-95' : ''} transition-all duration-200 ${className}`}
       onClick={() => onClick?.(media.id)}
       role={onClick ? 'button' : undefined}
     >

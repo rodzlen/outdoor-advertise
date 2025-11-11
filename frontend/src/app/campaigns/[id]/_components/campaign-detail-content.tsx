@@ -16,6 +16,11 @@ import type { CampaignFeatures, MediaCategory } from '@/types/campaign'
 import type { Media, AICampaignReport } from '@/types/entities'
 import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 import { parseKoreanPrice } from '@/lib/utils/price'
+import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
+import { QUERY_KEY_CAMPAIGNS_DETAIL_API } from '@/generated/swagger/CampaignsDetail/CampaignsDetail.query'
+import { useQueryClient } from '@tanstack/react-query'
+import { ConfirmModal } from '@/components/ui/modal-v2'
+import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 
 interface CampaignWithMedias {
   id: string
@@ -82,6 +87,47 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     campaignItemId: number
     currentOptionIds?: number[]
   } | null>(null)
+
+  // 삭제 관련
+  const queryClient = useQueryClient()
+  const deleteConfirmModal = useModal()
+  const [deletingMediaId, setDeletingMediaId] = useState<string | null>(null)
+
+  // Delete mutation (모든 Hook을 컴포넌트 상단에 위치)
+  const deleteMutation = useV1CampaignsDeleteDestroy2Mutation({
+    options: {
+      onSuccess: async () => {
+        // 삭제 성공 시 store에서 관련 데이터 정리
+        if (deletingMediaId) {
+          const currentStore = useAICampaignReportStore.getState()
+          
+          // changedOptions에서 삭제된 미디어 제거
+          if (currentStore.changedOptions[deletingMediaId]) {
+            delete currentStore.changedOptions[deletingMediaId]
+          }
+          
+          // mediaQuantities에서 삭제된 미디어 제거
+          if (currentStore.mediaQuantities[deletingMediaId]) {
+            delete currentStore.mediaQuantities[deletingMediaId]
+          }
+        }
+        
+        // 짧은 애니메이션 후 즉시 데이터 새로고침
+        setTimeout(async () => {
+          // 올바른 쿼리 키로 무효화
+          await queryClient.invalidateQueries({ 
+            queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId: parseInt(campaign.id) })
+          })
+          setDeletingMediaId(null)
+        }, 200) // 200ms 후 DOM에서 완전 제거
+      },
+      onError: (error) => {
+        console.error('Failed to delete media:', error)
+        setDeletingMediaId(null)
+        // TODO: 에러 모달 표시
+      },
+    },
+  })
 
   // 사용 가능한 카테고리 계산 (삭제되지 않은 매체들 기준)
   const availableCategories = useMemo(() => {
@@ -281,10 +327,10 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     if (media) {
       // 현재 선택된 옵션 ID들 추출 (변경된 옵션이 있으면 그것을 우선 사용)
       const changedOption = changedOptions[mediaId]
-      const currentOptionIds = changedOption 
-        ? changedOption.optionIds 
-        : media.options?.map(opt => opt.option_id) || []
-      
+      const currentOptionIds = changedOption
+        ? changedOption.optionIds
+        : media.options?.map((opt) => opt.option_id) || []
+
       setOptionModalState({
         open: true,
         mediaId: mediaId,
@@ -309,6 +355,51 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     setOptionModalState(null)
   }
 
+  // 삭제 핸들러
+  const handleDeleteMedia = async (mediaId: string) => {
+    const media = campaign.medias.find((m) => m.id === mediaId)
+    if (!media) return
+
+    setDeletingMediaId(mediaId)
+    deleteConfirmModal.open()
+  }
+
+  // 삭제 확인
+  const confirmDeleteMedia = async () => {
+    if (!deletingMediaId) return
+
+    const media = campaign.medias.find((m) => m.id === deletingMediaId)
+    if (!media) return
+
+    try {
+      // 삭제 애니메이션 시작 (짧게)
+      const mediaCard = document.querySelector(`[data-media-id="${deletingMediaId}"]`) as HTMLElement
+      if (mediaCard) {
+        mediaCard.setAttribute('data-deleting', 'true')
+        mediaCard.style.opacity = '0'
+        mediaCard.style.transform = 'scale(0.95)'
+        mediaCard.style.transition = 'opacity 200ms ease, transform 200ms ease'
+      }
+
+      // API 호출로 실제 삭제
+      await deleteMutation.mutateAsync({
+        campaignId: parseInt(campaign.id),
+        campaignItemId: media.campaignItemId,
+      })
+      
+      deleteConfirmModal.close()
+    } catch (error) {
+      // Error 발생 시 애니메이션 롤백
+      const mediaCard = document.querySelector(`[data-media-id="${deletingMediaId}"]`) as HTMLElement
+      if (mediaCard) {
+        mediaCard.setAttribute('data-deleting', 'false')
+        mediaCard.style.opacity = '1'
+        mediaCard.style.transform = 'scale(1)'
+      }
+      // Error handled in mutation options
+    }
+  }
+
   return (
     <CampaignLayout mode="detail" features={campaignFeatures}>
       <CampaignLayout.Header title={campaignName || campaign.name} subtitle={<StatusBadge />} />
@@ -330,11 +421,11 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               showPriceRange={false}
               className="w-full lg:flex-1"
             />
-            <MediaEditControls 
-              campaignMedias={campaign.medias.map(media => ({
+            <MediaEditControls
+              campaignMedias={campaign.medias.map((media) => ({
                 id: media.id,
-                campaignItemId: media.campaignItemId
-              }))} 
+                campaignItemId: media.campaignItemId,
+              }))}
             />
           </div>
         </div>
@@ -342,7 +433,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         {/* AI 분석 리포트 섹션 - AI 생성 캠페인인 경우만 표시 */}
         {campaign.ai_report && (
           <div className="mt-6">
-            <AIAnalysisReport 
+            <AIAnalysisReport
               report={{
                 id: campaign.id,
                 campaignName: campaign.name,
@@ -381,19 +472,22 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                       선택된 카테고리에 해당하는 매체가 없습니다.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3 transition-all duration-300">
                       {filteredMedia.map((media) => {
                         const quantity = mediaQuantities[media.id] || 1
-                        
+
                         // 변경된 옵션이 있는지 확인
                         const changedOption = changedOptions[media.id]
                         let displayPrice = media.price
                         let displayExposureInfo = media.exposureInfo
-                        
+
                         if (changedOption && changedOption.options.length > 0) {
                           // 총 가격 계산
-                          displayPrice = changedOption.options.reduce((sum, opt) => sum + opt.price, 0)
-                          
+                          displayPrice = changedOption.options.reduce(
+                            (sum, opt) => sum + opt.price,
+                            0
+                          )
+
                           if (changedOption.options.length === 1) {
                             // 단일 옵션
                             const selectedOption = changedOption.options[0] as any
@@ -430,20 +524,23 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             }}
                             isEditMode={isEditMode}
                             canDelete={isEditMode && canDeleteMedia()}
-                            onDelete={(id) => deleteMedia(id)}
+                            onDelete={handleDeleteMedia}
                             showPrice={true}
                             showQuantity={isEditMode}
                             minQuantity={1}
                             maxQuantity={12}
                             onQuantityChange={updateMediaQuantity}
                             onOptionChange={handleOptionChange}
-onClick={undefined}
+                            onClick={undefined}
                             onImageClick={(id) => {
                               if (!isEditMode) {
                                 const params = new URLSearchParams()
                                 params.set('type', media.category)
                                 // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
-                                if (media.category === 'busStop' || media.category === 'apartment') {
+                                if (
+                                  media.category === 'busStop' ||
+                                  media.category === 'apartment'
+                                ) {
                                   const isPackage = media.isPackage || false
                                   params.set('productType', isPackage ? 'package' : 'single')
                                 }
@@ -490,9 +587,9 @@ onClick={undefined}
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar 
-          report={report!} 
-          isRegularCampaign={true} 
+        <FloatingActionBar
+          report={report!}
+          isRegularCampaign={true}
           mediaData={mediaList}
           changedOptions={changedOptions}
         />
@@ -510,6 +607,19 @@ onClick={undefined}
           onConfirm={handleOptionConfirm}
         />
       )}
+
+      {/* 삭제 확인 모달 */}
+      <ConfirmModal
+        open={deleteConfirmModal.isOpen}
+        onClose={deleteConfirmModal.close}
+        onConfirm={confirmDeleteMedia}
+        title="매체 삭제"
+        message="정말로 이 매체를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
+        confirmText="삭제"
+        cancelText="취소"
+        variant="danger"
+        loading={deleteMutation.isPending}
+      />
     </CampaignLayout>
   )
 }

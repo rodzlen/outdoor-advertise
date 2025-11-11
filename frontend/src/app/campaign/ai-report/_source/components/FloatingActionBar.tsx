@@ -15,7 +15,7 @@ interface FloatingActionBarProps {
 }
 
 export function FloatingActionBar({ report, isRegularCampaign = false, mediaData, changedOptions = {} }: FloatingActionBarProps) {
-  const { mediaQuantities, isEditMode, deletedMediaIds } = useAICampaignReportStore()
+  const { mediaQuantities, isEditMode, deletedMediaIds, saveChanges } = useAICampaignReportStore()
   const [totalAmount, setTotalAmount] = useState(0)
   const [mediaList, setMediaList] = useState<Media[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -29,6 +29,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
   const registerMutation = useV1CampaignsRegisterCreateMutation({
     options: {
       onSuccess: () => {
+        saveChanges() // 성공 시 변경사항 저장 및 상태 초기화
         confirmModal.open()
       },
       onError: (error) => {
