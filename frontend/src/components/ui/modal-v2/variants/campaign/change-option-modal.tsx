@@ -8,6 +8,11 @@ interface Option {
   price: number
   transmission_second: number
   transmission_per_day: number
+  description?: string
+  bus_stop?: {
+    code: number
+    name: string
+  }
 }
 
 interface ChangeOptionModalProps {
@@ -16,6 +21,7 @@ interface ChangeOptionModalProps {
   campaignId: number
   campaignItemId: number
   mediaName: string
+  currentOptionIds?: number[]
   onConfirm: (optionIds: number[], selectedOptions: Option[]) => void
 }
 
@@ -25,9 +31,10 @@ export function ChangeOptionModal({
   campaignId,
   campaignItemId,
   mediaName,
+  currentOptionIds,
   onConfirm,
 }: ChangeOptionModalProps) {
-  const [selectedOption, setSelectedOption] = useState<number | null>(null)
+  const [selectedOptions, setSelectedOptions] = useState<Map<number, number>>(new Map())
 
   // 옵션 목록 조회
   const { data, isLoading } = useV1CampaignsMediaOptionsListQuery({
@@ -42,32 +49,72 @@ export function ChangeOptionModal({
 
   // 현재 선택된 옵션으로 초기화
   useEffect(() => {
-    if (data?.results) {
-      // API에서 이미 선택된 옵션이 표시되면 여기서 처리
-      // 현재는 모든 사용 가능한 옵션이 반환되므로 별도 처리 필요 없음
+    if (currentOptionIds && data?.results) {
+      const newMap = new Map<number, number>()
+
+      currentOptionIds.forEach((optionId) => {
+        const option = (data.results as unknown as Option[]).find((o) => o.option_id === optionId)
+        if (option) {
+          if (option.bus_stop?.code) {
+            // 버스 정류장 매체: 정류장 코드를 키로 사용
+            newMap.set(option.bus_stop.code, optionId)
+          } else {
+            // 다른 매체: 옵션 ID를 키로 사용 (단일 선택이므로 고정값 0 사용)
+            newMap.set(0, optionId)
+          }
+        }
+      })
+
+      setSelectedOptions(newMap)
     }
-  }, [data])
+  }, [currentOptionIds, data])
 
   const options: Option[] = (data?.results as unknown as Option[]) || []
 
-  const handleSelectOption = (optionId: number) => {
-    // 단일 선택: 이미 선택된 옵션을 다시 클릭하면 선택 해제
-    setSelectedOption(selectedOption === optionId ? null : optionId)
+  const handleSelectOption = (option: Option) => {
+    const newMap = new Map(selectedOptions)
+
+    if (option.bus_stop?.code) {
+      // 버스 정류장 매체: 정류장별 선택
+      const busStopCode = option.bus_stop.code
+
+      // 이미 선택된 같은 옵션 클릭시 선택 해제
+      if (newMap.get(busStopCode) === option.option_id) {
+        newMap.delete(busStopCode)
+      } else {
+        // 같은 버스정류장의 다른 옵션 선택
+        newMap.set(busStopCode, option.option_id)
+      }
+    } else {
+      // 다른 매체: 단일 선택
+      const key = 0 // 고정 키 사용
+
+      // 이미 선택된 같은 옵션 클릭시 선택 해제
+      if (newMap.get(key) === option.option_id) {
+        newMap.delete(key)
+      } else {
+        // 새로운 옵션 선택 (기존 선택 대체)
+        newMap.set(key, option.option_id)
+      }
+    }
+
+    setSelectedOptions(newMap)
   }
 
   const handleConfirm = () => {
-    if (selectedOption !== null) {
-      const selectedOptionData = options.find(opt => opt.option_id === selectedOption)
-      onConfirm([selectedOption], selectedOptionData ? [selectedOptionData] : [])
-    } else {
-      onConfirm([], [])
-    }
+    const selectedOptionIds = Array.from(selectedOptions.values())
+    const selectedOptionData = selectedOptionIds
+      .map((id) => options.find((opt) => opt.option_id === id))
+      .filter((opt): opt is Option => opt !== undefined)
+
+    onConfirm(selectedOptionIds, selectedOptionData)
     onClose()
   }
 
-  const totalPrice = selectedOption !== null 
-    ? options.find(opt => opt.option_id === selectedOption)?.price || 0 
-    : 0
+  const totalPrice = Array.from(selectedOptions.values()).reduce((sum, optionId) => {
+    const option = options.find((o) => o.option_id === optionId)
+    return sum + (option?.price || 0)
+  }, 0)
 
   if (!open) return null
 
@@ -78,7 +125,7 @@ export function ChangeOptionModal({
 
       {/* 모달 */}
       <div
-        className="fixed top-1/2 left-1/2 z-[61] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
+        className="fixed top-1/2 left-1/2 z-[200] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
@@ -119,11 +166,12 @@ export function ChangeOptionModal({
           ) : (
             <div className="space-y-3">
               {options.map((option) => {
-                const isSelected = selectedOption === option.option_id
+                const isSelected =
+                  selectedOptions.get(option.bus_stop?.code || 0) === option.option_id
                 return (
                   <button
                     key={option.option_id}
-                    onClick={() => handleSelectOption(option.option_id)}
+                    onClick={() => handleSelectOption(option)}
                     className={`w-full rounded-xl border-2 p-4 text-left transition-all ${
                       isSelected
                         ? 'border-brand-primary bg-brand-primary/5'
@@ -134,7 +182,7 @@ export function ChangeOptionModal({
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-medium text-gray-900">
-                            {option.transmission_second}초 송출
+                            {option.description || `${option.transmission_second}초 송출`}
                           </span>
                           {isSelected && (
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -149,9 +197,16 @@ export function ChangeOptionModal({
                             </svg>
                           )}
                         </div>
-                        <p className="mt-1 text-xs text-gray-600">
-                          1일 {option.transmission_per_day.toLocaleString()}회 노출
-                        </p>
+                        <div className="mt-1 space-y-1">
+                          <p className="text-xs text-gray-600">
+                            1일 {option.transmission_per_day.toLocaleString()}회 노출
+                          </p>
+                          {option.bus_stop && (
+                            <p className="text-xs text-gray-500">
+                              {option.bus_stop.name} ({option.bus_stop.code})
+                            </p>
+                          )}
+                        </div>
                       </div>
                       <div className="text-sm font-semibold text-gray-900">
                         월 {(option.price / 10000).toLocaleString()}만원
@@ -181,7 +236,7 @@ export function ChangeOptionModal({
             </button>
             <button
               onClick={handleConfirm}
-              disabled={selectedOption === null}
+              disabled={selectedOptions.size === 0}
               className="bg-brand-primary hover:bg-brand-primary-light flex-1 rounded-full py-3 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               확인

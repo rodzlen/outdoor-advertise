@@ -84,14 +84,38 @@ const transformCampaignData = (data: CampaignDetailType) => {
         name: media.media_name,
         type: mapMediaCategory(media.media_category),
         imageUrl: media.image || undefined,
-        exposureInfo: media.transmission_per_day
-          ? `1일 ${media.transmission_per_day}회 노출`
-          : '노출 정보 없음',
+        exposureInfo: (() => {
+          const options = media.options || []
+          if (options.length === 0) {
+            return media.transmission_per_day
+              ? `1일 ${media.transmission_per_day}회 노출`
+              : '노출 정보 없음'
+          }
+          
+          if (options.length === 1) {
+            // 단일 옵션
+            const firstOption = options[0] as any
+            if (firstOption.bus_stop?.name) {
+              return `${firstOption.bus_stop.name}(${firstOption.bus_stop.code}), ${firstOption.transmission_second}초, 1일 ${firstOption.transmission_per_day}회 노출`
+            } else {
+              return `${firstOption.transmission_second}초, 1일 ${firstOption.transmission_per_day}회 노출`
+            }
+          } else {
+            // 다중 옵션
+            const firstOption = options[0] as any
+            if (firstOption.bus_stop?.name) {
+              return `${firstOption.bus_stop.name}(${firstOption.bus_stop.code}) 외 ${options.length - 1}개`
+            } else {
+              return `옵션 ${options.length}개 선택됨`
+            }
+          }
+        })(),
         monthlyPrice: `${media.price.toLocaleString()}원`,
         quantity: media.period_value || 1,
         lat: coords?.lat,
         lng: coords?.lon,
         isPackage: media.is_package, // is_package 정보 추가
+        options: media.options, // options 정보 추가
       }
     }),
   }

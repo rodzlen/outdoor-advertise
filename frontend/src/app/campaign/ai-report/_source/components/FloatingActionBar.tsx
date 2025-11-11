@@ -15,7 +15,7 @@ interface FloatingActionBarProps {
 }
 
 export function FloatingActionBar({ report, isRegularCampaign = false, mediaData, changedOptions = {} }: FloatingActionBarProps) {
-  const { mediaQuantities, isEditMode, deletedMediaIds } = useAICampaignReportStore()
+  const { mediaQuantities, isEditMode, deletedMediaIds, saveChanges } = useAICampaignReportStore()
   const [totalAmount, setTotalAmount] = useState(0)
   const [mediaList, setMediaList] = useState<Media[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -29,6 +29,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
   const registerMutation = useV1CampaignsRegisterCreateMutation({
     options: {
       onSuccess: () => {
+        saveChanges() // 성공 시 변경사항 저장 및 상태 초기화
         confirmModal.open()
       },
       onError: (error) => {
@@ -78,8 +79,8 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
         let price = media.price
         
         if (changedOption && changedOption.options.length > 0) {
-          // 첫 번째 선택된 옵션의 가격 사용
-          price = changedOption.options[0].price
+          // 모든 선택된 옵션의 가격 합계 사용
+          price = changedOption.options.reduce((sum, opt) => sum + opt.price, 0)
         }
         
         total += price * quantity

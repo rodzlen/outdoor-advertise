@@ -13,6 +13,7 @@ export interface MapMarker {
   exposureInfo?: string
   price?: string
   imageUrl?: string
+  detailUrl?: string
   metadata?: Record<string, any>
 }
 
