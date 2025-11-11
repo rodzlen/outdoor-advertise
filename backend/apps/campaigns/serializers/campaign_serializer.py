@@ -14,7 +14,7 @@ class CampaignListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Campaign
-        fields = ["campaign_id", "title", "status", "total_price"]
+        fields = ["campaign_id", "title", "status", "total_price", "type"]
 
     @extend_schema_field(serializers.IntegerField())
     def get_total_price(self, obj):
