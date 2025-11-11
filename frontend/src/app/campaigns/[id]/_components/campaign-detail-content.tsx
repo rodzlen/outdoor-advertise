@@ -211,6 +211,20 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     setEditMode(false)
   }, [campaign.id, setEditMode])
 
+  // 매체 상세페이지 URL 생성 함수
+  const generateMediaDetailUrl = (media: any) => {
+    const params = new URLSearchParams()
+    params.set('type', media.category)
+    
+    // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
+    if (media.category === 'busStop' || media.category === 'apartment') {
+      const isPackage = media.isPackage || false
+      params.set('productType', isPackage ? 'package' : 'single')
+    }
+    
+    return `/media-detail/${media.id}?${params.toString()}`
+  }
+
   // CampaignMap에 전달할 데이터 변환 (Hook이므로 조건문 전에 위치)
   const campaignMapData = useMemo(() => {
     const transformedMedia = mediaList
@@ -238,6 +252,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           monthly: media.price,
         },
         images: media.imageUrl ? [media.imageUrl] : undefined,
+        isPackage: media.isPackage, // 패키지 상품 정보 추가
+        detailUrl: generateMediaDetailUrl(media), // 완전한 URL 추가
       }))
 
     return {
@@ -353,6 +369,13 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       })
     }
     setOptionModalState(null)
+  }
+
+  // 지도 마커 클릭 시 팝업만 표시 (실제 이동은 팝업 클릭 시)
+  const handleMediaSelect = (mediaId: string) => {
+    console.log('마커 클릭:', mediaId)
+    // 마커 클릭 시에는 팝업만 표시됨
+    // 실제 페이지 이동은 팝업 내부의 onClick 이벤트에서 처리
   }
 
   // 삭제 핸들러
@@ -564,7 +587,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               <div className="relative h-full w-full">
                 <CampaignMap
                   report={campaignMapData}
-                  onMediaSelect={(mediaId) => console.log('Selected media:', mediaId)}
+                  onMediaSelect={handleMediaSelect}
                   className="h-full"
                   expandable={true}
                 />
@@ -575,7 +598,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                 <div className="relative h-[300px] w-full sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[550px]">
                   <CampaignMap
                     report={campaignMapData}
-                    onMediaSelect={(mediaId) => console.log('Selected media:', mediaId)}
+                    onMediaSelect={handleMediaSelect}
                     className="h-full"
                     expandable={true}
                   />

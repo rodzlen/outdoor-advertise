@@ -170,7 +170,7 @@ export function NaverMap({
             width: 280px;
             cursor: pointer;
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-          " onclick="window.open('/media-detail/${markerData.id}${markerData.category ? `?type=${markerData.category}` : ''}', '_blank')">
+          " onclick="window.open('${markerData.detailUrl || `/media-detail/${markerData.id}${markerData.category ? `?type=${markerData.category}` : ''}`}', '_blank')">
             ${
               markerData.imageUrl
                 ? `
