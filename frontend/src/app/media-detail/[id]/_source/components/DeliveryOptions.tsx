@@ -163,7 +163,7 @@ export function DeliveryOptions({
             >
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="text-xs sm:text-sm text-neutral-800 text-left flex-1">
-                  {option.name} ({option.description})
+                  {option.name}, {option.description}
                 </span>
                 <span className="text-xs sm:text-sm text-neutral-800 text-right whitespace-nowrap flex-shrink-0">
                   {formatPrice(option.price)}원/{getPriceUnitLabel(option.priceUnit)}
