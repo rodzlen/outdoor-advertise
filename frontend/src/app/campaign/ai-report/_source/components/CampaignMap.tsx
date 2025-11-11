@@ -24,6 +24,7 @@ interface CampaignMedia {
     discount?: number
   }
   images?: string[]
+  detailUrl?: string
 }
 
 interface CampaignReport {
@@ -75,9 +76,11 @@ export function CampaignMap({
         ? `월 ${(item.pricing.monthly / 10000).toLocaleString()}만원`
         : undefined,
       imageUrl: item.images?.[0],
+      detailUrl: item.detailUrl,
       metadata: {
         mediaId: item.id,
         category: item.category,
+        detailUrl: item.detailUrl,
       },
     })
   }, [])
