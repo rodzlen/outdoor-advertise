@@ -384,10 +384,11 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
 class CampaignUpdateSerializer(serializers.ModelSerializer):
     budget = serializers.IntegerField(required=False, min_value=0)
     hope_start_date = serializers.DateTimeField(required=False)
+    title = serializers.CharField(required=False, max_length=30)
 
     class Meta:
         model = Campaign
-        fields = ["budget", "hope_start_date"]
+        fields = ["budget", "hope_start_date", "title"]
 
     def validate(self, data):
         if not data:
