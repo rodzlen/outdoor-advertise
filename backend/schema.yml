@@ -2032,16 +2032,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBillBoardListList'
           description: ''
-  /api/v1/medias/billboard/{media_id}/:
+  /api/v1/medias/billboard/{uri}/:
     get:
       operationId: v1_medias_billboard_retrieve
       description: 전광판 광고 상세 항목을 조회합니다.
       summary: 전광판 광고 상세
       parameters:
       - in: path
-        name: media_id
+        name: uri
         schema:
-          type: integer
+          type: string
         required: true
       tags:
       - '[Media] BillboardAd'
@@ -2191,7 +2191,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBusPKGListList'
           description: ''
-  /api/v1/medias/bus/package/{media_id}/:
+  /api/v1/medias/bus/package/{uri}/:
     get:
       operationId: v1_medias_bus_package_retrieve
       description: |-
@@ -2200,9 +2200,9 @@ paths:
       summary: 버스 광고 패키지 상세조회
       parameters:
       - in: path
-        name: media_id
+        name: uri
         schema:
-          type: integer
+          type: string
         required: true
       tags:
       - '[Media] Bus Package'
@@ -2276,7 +2276,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBusADListList'
           description: ''
-  /api/v1/medias/bus/single/{media_id}/:
+  /api/v1/medias/bus/single/{uri}/:
     get:
       operationId: v1_medias_bus_single_retrieve
       description: |-
@@ -2285,9 +2285,9 @@ paths:
       summary: 버스 광고(단일) 상세조회
       parameters:
       - in: path
-        name: media_id
+        name: uri
         schema:
-          type: integer
+          type: string
         required: true
       tags:
       - '[Media] Bus AD'
@@ -2361,7 +2361,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedElevatorListList'
           description: ''
-  /api/v1/medias/elevator/packacge/{media_id}/:
+  /api/v1/medias/elevator/packacge/{uri}/:
     get:
       operationId: v1_medias_elevator_packacge_retrieve
       description: |-
@@ -2370,9 +2370,9 @@ paths:
       summary: 엘리베이터 광고 (패키지) 상세조회
       parameters:
       - in: path
-        name: media_id
+        name: uri
         schema:
-          type: integer
+          type: string
         required: true
       tags:
       - '[Media] Elevator Package'
@@ -2446,7 +2446,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedElevatorListList'
           description: ''
-  /api/v1/medias/elevator/single/{media_id}/:
+  /api/v1/medias/elevator/single/{uri}/:
     get:
       operationId: v1_medias_elevator_single_retrieve
       description: |-
@@ -2455,9 +2455,9 @@ paths:
       summary: 엘리베이터 광고 (단일) 상세조회
       parameters:
       - in: path
-        name: media_id
+        name: uri
         schema:
-          type: integer
+          type: string
         required: true
       tags:
       - '[Media] Elevator AD'
@@ -3732,6 +3732,10 @@ components:
         media_id:
           type: integer
           readOnly: true
+        uri:
+          type: string
+          description: SEO 메타 uri
+          maxLength: 255
         name:
           type: string
           description: 광고(매체) 이름
@@ -3779,6 +3783,7 @@ components:
       - name
       - period_type
       - period_value
+      - uri
     BillBoardTypeEnum:
       enum:
       - 가로형
@@ -4014,6 +4019,8 @@ components:
       properties:
         media_id:
           type: integer
+        uri:
+          type: string
         name:
           type: string
         location:
@@ -4041,6 +4048,7 @@ components:
       - name
       - period_type
       - period_value
+      - uri
     BookmarkResponse:
       type: object
       properties:
@@ -4131,6 +4139,10 @@ components:
         media_id:
           type: integer
           readOnly: true
+        uri:
+          type: string
+          description: SEO 메타 uri
+          maxLength: 255
         name:
           type: string
           description: 광고(매체) 이름
@@ -4187,6 +4199,7 @@ components:
       - name
       - period_type
       - period_value
+      - uri
     BusCoordinate:
       type: object
       description: 버스 정류소 좌표 Serializer
@@ -4208,6 +4221,10 @@ components:
         media_id:
           type: integer
           readOnly: true
+        uri:
+          type: string
+          description: SEO 메타 uri
+          maxLength: 255
         name:
           type: string
           description: 광고(매체) 이름
@@ -4258,6 +4275,7 @@ components:
       - name
       - period_type
       - period_value
+      - uri
     BusPackage:
       type: object
       description: 버스 패키지 통합 Serializer (하위 호환용)
@@ -5142,6 +5160,9 @@ components:
         media_id:
           type: integer
           readOnly: true
+        uri:
+          type: string
+          readOnly: true
         media_category:
           type: string
           readOnly: true
@@ -5194,6 +5215,7 @@ components:
       - price
       - transmission_per_day
       - transmission_second
+      - uri
     CampaignMediaUpdateFormRequest:
       type: object
       description: campaign media 수정 Serializer
@@ -5541,6 +5563,10 @@ components:
         media_id:
           type: integer
           readOnly: true
+        uri:
+          type: string
+          description: SEO 메타 uri
+          maxLength: 255
         name:
           type: string
           description: 광고(매체) 이름
@@ -5593,6 +5619,7 @@ components:
       - name
       - period_type
       - period_value
+      - uri
     ElevatorPKGDetail:
       type: object
       description: |-

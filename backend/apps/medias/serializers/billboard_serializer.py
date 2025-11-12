@@ -31,6 +31,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
         model = Media
         fields = [
             "media_id",
+            "uri",
             "name",
             "min_price",
             "image",

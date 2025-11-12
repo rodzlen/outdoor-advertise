@@ -111,6 +111,11 @@ def migrate_elevator():
                 # period
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
+                # URL에서 마지막 부분만 추출하여 uri로 사용
+                url = row.get("url", "")
+                base_uri = url.split("/")[-1] if url and "/" in url else url
+                uri = f"{base_uri}-elevator" if base_uri else "elevator"
+
                 # ElevatorAD 생성
                 try:
                     media = ElevatorAD.objects.create(
@@ -118,7 +123,7 @@ def migrate_elevator():
                         name=row.get("name(H1)") or row.get("단지명"),
                         title=row.get("title") or "",
                         description=row.get("desc(H2)") or "",
-                        uri=row.get("url") or "",
+                        uri=uri,
                         image_url=[],
                         image_alt=row.get("img alt"),
                         start_at=start_at,

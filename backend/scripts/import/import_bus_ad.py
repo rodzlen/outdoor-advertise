@@ -2,6 +2,7 @@
 import csv
 import os
 import re
+import uuid
 from datetime import datetime
 
 import django
@@ -133,12 +134,16 @@ def migrate_bus_ad():
                     # 새로운 BusAd 생성
                     start_at, end_at = parse_time_str_part(row.get("operating hours") or "")
 
+                    # UUID로 12자리 랜덤 문자열 생성
+                    base_uri = str(uuid.uuid4()).replace("-", "")[:12]
+                    uri = f"{base_uri}-bus"
+
                     busad_obj = BusAd.objects.create(
                         media_category="bus",
                         name=media_name,
                         title=row.get("title") or "",
                         description=row.get("description(H2)") or "",
-                        uri="",
+                        uri=uri,
                         image_url=[],
                         image_alt=row.get("img alt") or None,
                         start_at=start_at,

@@ -113,13 +113,20 @@ def parse_csv_list_string(csv_string: str) -> List[str]:
         # Read the first (and only) row
         for row in reader:
             # row will be a list of parsed items: ['00아파트 1, 2단지', '00아파트 3단지']
-            # Clean up residual whitespace from each item
-            return [name.strip() for name in row if name.strip()]
+            # Clean up residual whitespace and quotes from each item
+            cleaned_names = []
+            for name in row:
+                if name.strip():
+                    # 앞뒤 공백 제거 후 따옴표 제거
+                    cleaned_name = name.strip().strip("'\"")
+                    cleaned_names.append(cleaned_name)
+            return cleaned_names
         return []
     except csv.Error as e:
         # Fallback for severe parsing error
         print(f"[ERROR] CSV 파싱 중 오류 발생: {e}. 기존 split 방식으로 폴백합니다.")
-        return [name.strip() for name in csv_string.split(",") if name.strip()]
+        # 폴백에서도 따옴표 제거 적용
+        return [name.strip().strip("'\"") for name in csv_string.split(",") if name.strip()]
 
 
 # ==============================================================================
@@ -161,6 +168,11 @@ def migrate_elevator_pkg():
                 # period
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
+                # URL에서 마지막 부분만 추출하여 uri로 사용
+                url = row.get("URL", "")
+                base_uri = url.split("/")[-1] if url and "/" in url else url
+                uri = f"{base_uri}-elevator-pkg" if base_uri else "elevator-pkg"
+
                 try:
                     # 1. ElevatorPKG (Media) 객체 생성
                     media = ElevatorPKG.objects.create(
@@ -171,7 +183,7 @@ def migrate_elevator_pkg():
                         # 필드명 'region_description' 사용
                         region_description=row.get("region"),
                         description=row.get("description(H2)"),
-                        uri=row.get("URL"),
+                        uri=uri,
                         image_url=[],
                         image_alt=row.get("img alt"),
                         start_at=start_at,
