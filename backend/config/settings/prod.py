@@ -282,7 +282,7 @@ AWS_S3_CUSTOM_DOMAIN = os.getenv("AWS_S3_CUSTOM_DOMAIN", "d2neqde4w72ay5.cloudfr
 
 # S3 추가 설정
 AWS_S3_OBJECT_PARAMETERS = {
-    'CacheControl': 'max-age=86400',
+    "CacheControl": "max-age=86400",
 }
 AWS_DEFAULT_ACL = os.getenv("AWS_DEFAULT_ACL", "public-read")
 AWS_S3_USE_SSL = True
