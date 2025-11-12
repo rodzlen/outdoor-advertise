@@ -22,8 +22,15 @@ logger = logging.getLogger(__name__)
 @extend_schema(
     tags=["[Admins] Media"],
     summary="매체 리스트 조회",
-    description="관리자가 모든 매체 리스트를 조회합니다. 카테고리, 패키지 여부로 필터링 가능하며 정렬 기능을 제공합니다.",
+    description="관리자가 모든 매체 리스트를 조회합니다. 카테고리, 패키지 여부, 매체명으로 필터링 가능하며 정렬 기능을 제공합니다.",
     parameters=[
+        OpenApiParameter(
+            name="name",
+            type=OpenApiTypes.STR,
+            location=OpenApiParameter.QUERY,
+            required=False,
+            description="매체명으로 검색 (부분 일치)",
+        ),
         OpenApiParameter(
             name="media_category",
             type=OpenApiTypes.STR,
@@ -65,6 +72,10 @@ class MediaListView(ListAPIView):
 
         # 필터링 적용
         query_params = self.request.query_params
+
+        # 이름으로 검색 (부분 일치)
+        if name := query_params.get("name"):
+            queryset = queryset.filter(name__icontains=name)
 
         # 카테고리 필터링 (elevator는 elevator, elevator_pkg 모두 포함)
         if media_category := query_params.get("media_category"):

@@ -65,6 +65,7 @@ class CampaignInfoSerializer(serializers.Serializer):
     registered_at = serializers.DateTimeField()
     updated_at = serializers.DateTimeField()
     hope_start_date = serializers.DateTimeField()
+    status = serializers.CharField()
 
 
 class UserInfoSerializer(serializers.Serializer):
