@@ -165,14 +165,14 @@ def migrate_billboard():
                 # URL에서 마지막 부분만 추출하여 uri로 사용
                 url = row.get("url", "")
                 base_uri = url.split("/")[-1] if url and "/" in url else url
-                
+
                 # URI가 비어있거나 유효하지 않은 경우 랜덤 문자열 생성
                 if not base_uri or base_uri.strip() == "":
-                    base_uri = str(uuid.uuid4()).replace('-', '')[:12]
+                    base_uri = str(uuid.uuid4()).replace("-", "")[:12]
                     print(f"[INFO] 빈 URI 발견, 랜덤 URI 생성: {base_uri} (행: {row_index})")
-                
+
                 uri = f"{base_uri}-billboard"
-                
+
                 # BillboardAD 생성 (location 필드 제거)
                 try:
                     media = BillboardAD.objects.create(
@@ -200,7 +200,7 @@ def migrate_billboard():
                         print(f"[ERROR] URI 중복 에러 발생 - 행: {row_index}, URI: {uri}, 이름: {row.get('Name(H1)')}")
                         print(f"[ERROR] 상세: {e}")
                         # 새로운 랜덤 URI로 재시도
-                        new_uri = str(uuid.uuid4()).replace('-', '')[:12] + "-billboard"
+                        new_uri = str(uuid.uuid4()).replace("-", "")[:12] + "-billboard"
                         print(f"[RETRY] 새로운 URI로 재시도: {new_uri}")
                         media = BillboardAD.objects.create(
                             media_category="billboard",
