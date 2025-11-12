@@ -19,6 +19,7 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
   const [totalAmount, setTotalAmount] = useState(0)
   const [mediaList, setMediaList] = useState<Media[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [hasActiveMedia, setHasActiveMedia] = useState(false) // 활성 매체 유무 상태
 
   // Modal hook
   const confirmModal = useModal()
@@ -65,12 +66,15 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
 
   const calculateTotal = () => {
     let total = 0
+    let activeMediaCount = 0
+    
     report.recommendedMedia.forEach((rec) => {
       // 삭제된 매체 제외
       if (deletedMediaIds.has(rec.mediaId)) return
 
       const media = mediaList.find((m) => m.id === rec.mediaId)
       if (media) {
+        activeMediaCount++
         // 현재 수량 사용 (편집 중에도 실시간 반영)
         const quantity = mediaQuantities[rec.mediaId] || rec.quantity
         
@@ -86,7 +90,9 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
         total += price * quantity
       }
     })
+    
     setTotalAmount(total)
+    setHasActiveMedia(activeMediaCount > 0)
   }
 
   const formatTotalAmount = (amount: number) => {
@@ -169,14 +175,15 @@ export function FloatingActionBar({ report, isRegularCampaign = false, mediaData
 
           <button
             onClick={handleInquiry}
-            disabled={isSubmitting || report.status !== 'planning' || isEditMode}
+            disabled={isSubmitting || report.status !== 'planning' || isEditMode || !hasActiveMedia}
             className={`px-3 sm:px-4 py-1.5 sm:py-2 md:py-2.5 lg:py-3 h-8 sm:h-10 md:h-11 lg:h-12 rounded-full font-semibold text-xs sm:text-sm md:text-[15px] lg:text-base tracking-tight sm:tracking-[-0.2px] md:tracking-[-0.3px] lg:tracking-[-0.4px] leading-snug w-full sm:w-[180px] md:w-[200px] lg:w-[212px] transition-colors ${
-              report.status === 'planning' && !isEditMode
+              report.status === 'planning' && !isEditMode && hasActiveMedia
                 ? 'bg-brand-primary text-white hover:bg-brand-primary-light'
                 : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'
             } disabled:opacity-50`}
           >
             {isSubmitting ? '처리 중...' :
+             !hasActiveMedia ? '매체를 추가해주세요' :
              isEditMode ? '예약 문의하기' :
              report.status === 'planning' ? '예약 문의하기' :
              report.status === 'inquiring' ? '문의 중' :
