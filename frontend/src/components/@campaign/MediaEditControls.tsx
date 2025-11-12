@@ -160,18 +160,6 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
     cancelModal.close()
   }
 
-  // ESC 키 처리
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isEditMode) {
-        handleCancel()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEditMode])
 
   // Menu items for more menu modal
   const menuItems = [
