@@ -47,7 +47,7 @@ class AdminCampaignNotificationView(APIView):
     tags=["[Admins] Campaign"],
     summary="캠페인 리스트 조회",
     description=(
-        "유저들이 생성한 캠페인 목록을 조회합니다\n" 
+        "유저들이 생성한 캠페인 목록을 조회합니다\n"
         "캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다\n"
         "title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)"
     ),
@@ -67,7 +67,7 @@ class AdminCampaignListView(generics.ListAPIView):
 
     def get_queryset(self):
         qs = Campaign.objects.select_related("user").prefetch_related("medias").annotate(media_count=Count("medias"))
-        
+
         # title 검색 필터
         title = self.request.GET.get("title")
         if title:
