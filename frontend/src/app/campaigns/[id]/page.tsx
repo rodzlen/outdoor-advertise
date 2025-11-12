@@ -74,7 +74,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
     id: String(data.campaign_id),
     name: data.title,
     status: mapStatus(data.status),
-    budget: data.medias.reduce((sum, media) => sum + media.price, 0),
+    budget: data.budget,
     ai_report: data.ai_report || undefined, // AI 리포트 데이터 (없으면 undefined)
     medias: data.medias.map((media) => {
       const coords = mediaCoordinates.get(media.media_id)
