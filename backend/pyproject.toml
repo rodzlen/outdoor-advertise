@@ -23,6 +23,8 @@ dependencies = [
     "langgraph>=0.2.0",
     "langsmith>=0.1.0",
     "whitenoise>=6.11.0",
+    "django-storages>=1.14.6",
+    "boto3>=1.40.71",
 ]
 
 [dependency-groups]
