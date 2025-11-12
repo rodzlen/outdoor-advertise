@@ -33,9 +33,9 @@ import {
   User,
 } from 'lucide-react'
 import Link from 'next/link'
-import { LoadingTable } from '../../_components/loading'
-import { ErrorMessage } from '../../_components/error'
-import { useNotification } from '../../_components/notification'
+import { LoadingTable } from '@/app/(admin)/admin/_components/loading'
+import { ErrorMessage } from '@/app/(admin)/admin/_components/error'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 import { useV1AdminsCampaignsRetrieveQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
 import type {
   AdminCampaignDetailType,
