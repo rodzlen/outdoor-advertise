@@ -69,11 +69,11 @@ class BillboardListView(generics.ListAPIView):
 class BillboardDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     serializer_class = BillBoardDetailSerializer
-    lookup_field = "media_id"
+    lookup_field = "uri"
 
     def get_queryset(self):
         user = self.request.user
-        media_id = self.kwargs.get(self.lookup_field)
+        uri = self.kwargs.get(self.lookup_field)
 
         # 북마크 여부를 Exists 서브쿼리로 미리 계산 → is_bookmarked 필드처럼 annotate됨
         base_qs = (

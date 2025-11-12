@@ -56,6 +56,7 @@ class BusADListSerializer(serializers.ModelSerializer):
         model = Media
         fields = [
             "media_id",
+            "uri",
             "name",
             "is_package",
             "image",
@@ -119,6 +120,7 @@ class BusPKGListSerializer(BusADListSerializer):
         # fields를 Meta 클래스 내부에서 재정의
         fields = [
             "media_id",
+            "uri",
             "name",
             "is_package",
             "image",
