@@ -47,8 +47,18 @@ class AdminCampaignNotificationView(APIView):
     tags=["[Admins] Campaign"],
     summary="캠페인 리스트 조회",
     description=(
-        "유저들이 생성한 캠페인 목록을 조회합니다\n" "캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다,"
+        "유저들이 생성한 캠페인 목록을 조회합니다\n"
+        "캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다\n"
+        "title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)"
     ),
+    parameters=[
+        OpenApiParameter(
+            name="title",
+            description="캠페인명으로 검색 (부분 일치)",
+            required=False,
+            type=str,
+        ),
+    ],
     responses=AdminCampaignSerializer,
 )
 class AdminCampaignListView(generics.ListAPIView):
@@ -57,6 +67,11 @@ class AdminCampaignListView(generics.ListAPIView):
 
     def get_queryset(self):
         qs = Campaign.objects.select_related("user").prefetch_related("medias").annotate(media_count=Count("medias"))
+
+        # title 검색 필터
+        title = self.request.GET.get("title")
+        if title:
+            qs = qs.filter(title__icontains=title)
 
         return qs
 
@@ -120,6 +135,7 @@ class AdminCampaignDetailView(APIView):
                 "budget": campaign.budget or 0,
                 "hope_start_date": campaign.hope_start_date,
                 "media_count": media_count,
+                "status": campaign.status,
                 "registered_at": campaign.registered_at,
                 "updated_at": campaign.updated_at,
             },

@@ -378,7 +378,8 @@ paths:
       operationId: v1_admins_campaigns_list
       description: |-
         유저들이 생성한 캠페인 목록을 조회합니다
-        캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다,
+        캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다
+        title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)
       summary: 캠페인 리스트 조회
       parameters:
       - name: page
@@ -393,6 +394,11 @@ paths:
         description: 페이지당 반환할 결과 수.
         schema:
           type: integer
+      - in: query
+        name: title
+        schema:
+          type: string
+        description: 캠페인명으로 검색 (부분 일치)
       tags:
       - '[Admins] Campaign'
       security:
@@ -973,7 +979,7 @@ paths:
   /api/v1/admins/medias/:
     get:
       operationId: v1_admins_medias_list
-      description: 관리자가 모든 매체 리스트를 조회합니다. 카테고리, 패키지 여부로 필터링 가능하며 정렬 기능을 제공합니다.
+      description: 관리자가 모든 매체 리스트를 조회합니다. 카테고리, 패키지 여부, 매체명으로 필터링 가능하며 정렬 기능을 제공합니다.
       summary: 매체 리스트 조회
       parameters:
       - in: query
@@ -990,6 +996,11 @@ paths:
           - bus
           - elevator
         description: 매체 카테고리 필터 (elevator는 단일/패키지 모두 포함)
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: 매체명으로 검색 (부분 일치)
       - in: query
         name: order_by
         schema:
@@ -1638,7 +1649,9 @@ paths:
           description: ''
     patch:
       operationId: v1_campaigns_partial_update
-      description: 캠페인의 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.
+      description: |-
+        캠페인의 이름, 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.
+         바뀌는 필드만 request에 담아주세요
       summary: 캠페인 수정
       parameters:
       - in: path
@@ -4995,12 +5008,15 @@ components:
         hope_start_date:
           type: string
           format: date-time
+        status:
+          type: string
       required:
       - budget
       - campaign_id
       - hope_start_date
       - media_count
       - registered_at
+      - status
       - title
       - updated_at
     CampaignList:
@@ -7039,6 +7055,10 @@ components:
         hope_start_date:
           type: string
           format: date-time
+        title:
+          type: string
+          minLength: 1
+          maxLength: 30
     PatchedElevatorPackageRequest:
       type: object
       description: 엘리베이터 패키지 CRUD Serializer

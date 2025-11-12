@@ -257,3 +257,45 @@ GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI")
 
 # 프론트 도메인 주소
 FRONTEND_URL = os.getenv("FRONTEND_URL")
+
+# AWS S3 설정
+USE_S3 = os.getenv("USE_S3", "False") == "True"
+
+if USE_S3:
+    # AWS S3 Credentials
+    AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
+    AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
+    AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "ap-northeast-2")
+
+    # CloudFront 설정
+    AWS_S3_CUSTOM_DOMAIN = os.getenv("AWS_S3_CUSTOM_DOMAIN")
+    if not AWS_S3_CUSTOM_DOMAIN:
+        raise ValueError("AWS_S3_CUSTOM_DOMAIN environment variable must be set when USE_S3=True")
+
+    # S3 추가 설정
+    AWS_S3_OBJECT_PARAMETERS = {
+        "CacheControl": "max-age=86400",
+    }
+    AWS_DEFAULT_ACL = os.getenv("AWS_DEFAULT_ACL", "public-read")
+    AWS_S3_USE_SSL = os.getenv("AWS_S3_USE_SSL", "True") == "True"
+    AWS_S3_VERIFY = os.getenv("AWS_S3_VERIFY", "True") == "True"
+    AWS_QUERYSTRING_AUTH = False  # URL에 인증 파라미터 포함 안함
+
+    # Storage 백엔드 설정 (Django 4.2+)
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+        },
+        "staticfiles": {
+            "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+        },
+    }
+
+    # Media 및 Static URL
+    MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/media/"
+    STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/static/"
+else:
+    # 로컬 파일 시스템 사용
+    MEDIA_URL = "/media/"
+    STATIC_URL = "/static/"
