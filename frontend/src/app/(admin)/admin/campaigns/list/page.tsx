@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -15,60 +15,53 @@ import {
 } from '@/components/ui/select'
 import { FileText, MessageSquare, Play, CheckCircle, Plus, Eye } from 'lucide-react'
 import Link from 'next/link'
-import { formatDate } from '@/lib/utils'
-import type { Campaign } from '@/types/entities'
 import { DataTable, type ColumnDef, type TableAction } from '../../_components/data-table'
+import { LoadingTable } from '../../_components/loading'
+import { ErrorMessage } from '../../_components/error'
+import { useV1AdminsCampaignsListQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
+import type { AdminCampaignType, StatusEnumType } from '@/generated/swagger/@types/data-contracts'
 
 
 export default function CampaignsListPage() {
   const router = useRouter()
+  const [currentPage, setCurrentPage] = useState(1)
   const [advertiserType, setAdvertiserType] = useState<string>('all')
   const [dateFilter, setDateFilter] = useState<string>('all')
-  const [campaigns, setCampaigns] = useState<Campaign[]>([])
-  const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetchCampaigns()
-  }, [])
-
-  const fetchCampaigns = async () => {
-    try {
-      const response = await fetch('/api/admin/campaigns')
-      if (response.ok) {
-        const data = await response.json()
-        setCampaigns(data)
+  // API 호출
+  const { data, isLoading, error, refetch } = useV1AdminsCampaignsListQuery({
+    variables: {
+      query: {
+        page: currentPage,
+        size: 25, // 페이지당 25개
       }
-    } catch (error) {
-      console.error('Failed to fetch campaigns:', error)
-    } finally {
-      setLoading(false)
     }
-  }
+  })
 
-  const getStatusBadge = (status: Campaign['status']) => {
+  const getStatusBadge = (status?: StatusEnumType) => {
     switch (status) {
-      case 'planning':
+      case '계획중':
         return (
           <Badge className="bg-gray-100 text-gray-800">
             <FileText className="mr-1 h-3 w-3" />
             계획중
           </Badge>
         )
-      case 'inquiring':
+      case '문의중':
         return (
           <Badge className="bg-yellow-100 text-yellow-800">
             <MessageSquare className="mr-1 h-3 w-3" />
             문의중
           </Badge>
         )
-      case 'active':
+      case '진행중':
         return (
           <Badge className="bg-blue-100 text-blue-800">
             <Play className="mr-1 h-3 w-3" />
             진행중
           </Badge>
         )
-      case 'completed':
+      case '종료':
         return (
           <Badge className="bg-green-100 text-green-800">
             <CheckCircle className="mr-1 h-3 w-3" />
@@ -76,46 +69,32 @@ export default function CampaignsListPage() {
           </Badge>
         )
       default:
-        return <Badge>{status}</Badge>
+        return <Badge>{status || '상태없음'}</Badge>
     }
   }
 
-  const getAdvertiserTypeBadge = (type: Campaign['advertiserType']) => {
-    switch (type) {
-      case 'enterprise':
-        return <Badge variant="secondary">기업 광고주</Badge>
-      case 'local':
-        return <Badge variant="secondary">로컬 광고주</Badge>
-      default:
-        return <Badge variant="secondary">{type}</Badge>
-    }
-  }
+  // API 응답을 테이블에서 사용할 수 있는 형태로 변환
+  const campaigns: AdminCampaignType[] = data?.results || []
 
-  // 광고주 유형 필터링
-  const filteredCampaigns = campaigns.filter((campaign) => {
-    const matchesType =
-      advertiserType === 'all' || campaign.advertiserType === advertiserType
-    return matchesType
-  })
-
+  // 상태별로 캠페인 필터링
   const campaignsByStatus = {
-    all: filteredCampaigns,
-    planning: filteredCampaigns.filter((c) => c.status === 'planning'),
-    inquiring: filteredCampaigns.filter((c) => c.status === 'inquiring'),
-    in_progress: filteredCampaigns.filter((c) => c.status === 'active'),
-    completed: filteredCampaigns.filter((c) => c.status === 'completed'),
+    all: campaigns,
+    planning: campaigns.filter((c) => c.status === '계획중'),
+    inquiring: campaigns.filter((c) => c.status === '문의중'),
+    in_progress: campaigns.filter((c) => c.status === '진행중'),
+    completed: campaigns.filter((c) => c.status === '종료'),
   }
 
   // DataTable 컬럼 정의
-  const columns: ColumnDef<Campaign>[] = [
+  const columns: ColumnDef<AdminCampaignType>[] = [
     {
-      key: 'name',
+      key: 'title',
       label: '캠페인명',
       sortable: true,
       searchable: true,
-      render: (value: string, row) => (
+      render: (value: any, row: any) => (
         <Link
-          href={`/admin/campaigns/${row.id}`}
+          href={`/admin/campaigns/${row.campaign_id}`}
           className="font-medium hover:text-purple-600 hover:underline cursor-pointer"
         >
           {value}
@@ -123,74 +102,86 @@ export default function CampaignsListPage() {
       ),
     },
     {
-      key: 'advertiser',
-      label: '광고주',
+      key: 'company_name',
+      label: '광고회사',
       sortable: true,
       searchable: true,
-      render: (value: string | undefined) => value || '-',
-    },
-    {
-      key: 'advertiserType',
-      label: '유형',
-      sortable: true,
-      render: (value: Campaign['advertiserType']) => getAdvertiserTypeBadge(value),
+      render: (value: any) => value || '-',
     },
     {
       key: 'status',
       label: '상태',
       sortable: true,
-      render: (value: Campaign['status']) => getStatusBadge(value),
+      render: (value: any) => getStatusBadge(value as StatusEnumType),
     },
     {
       key: 'budget',
       label: '예산',
       sortable: true,
       align: 'right' as const,
-      render: (value: number) => `₩${value.toLocaleString()}`,
+      render: (value: any) => {
+        if (value === null || value === undefined) return '-'
+        return `₩${Number(value).toLocaleString()}`
+      },
     },
     {
-      key: 'startDate',
-      label: '기간',
-      render: (_, row) => `${row.startDate} ~ ${row.endDate}`,
-    },
-    {
-      key: 'selectedMedia',
+      key: 'media_count',
       label: '매체 수',
       align: 'center' as const,
-      render: (value: Campaign['selectedMedia']) => `${(value || []).length}개`,
+      render: (value: any) => `${value || 0}개`,
     },
     {
-      key: 'createdAt',
+      key: 'registered_at',
       label: '등록일',
       sortable: true,
-      render: (value: string) => formatDate(value),
+      render: (value: any) => {
+        if (!value) return '-'
+        return new Date(value).toLocaleDateString('ko-KR', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        })
+      },
     },
   ]
 
   // DataTable 액션 정의
-  const actions: TableAction<Campaign>[] = [
+  const actions: TableAction<AdminCampaignType>[] = [
     {
       label: '보기',
       icon: <Eye className="w-4 h-4" />,
-      onClick: (row) => router.push(`/admin/campaigns/${row.id}`),
+      onClick: (row: any) => router.push(`/admin/campaigns/${row.campaign_id}`),
       variant: 'ghost',
     },
   ]
 
-  const CampaignDataTable = ({ campaigns }: { campaigns: Campaign[] }) => (
-    <DataTable<Campaign>
+  const CampaignDataTable = ({ campaigns }: { campaigns: AdminCampaignType[] }) => (
+    <DataTable<AdminCampaignType>
       columns={columns}
-      data={campaigns}
-      searchKey="name"
+      data={campaigns as any}
+      searchKey="title"
       actions={actions}
-      onRowClick={(row) => router.push(`/admin/campaigns/${row.id}`)}
+      onRowClick={(row: any) => router.push(`/admin/campaigns/${row.campaign_id}`)}
       exportable
       pageSize={25}
       pageSizeOptions={[10, 25, 50, 100]}
-      loading={loading}
+      loading={isLoading}
       emptyMessage="캠페인이 없습니다."
+      totalCount={data?.count || 0}
+      currentPage={currentPage}
+      onPageChange={setCurrentPage}
+      serverSidePagination
+      rowKey="campaign_id"
     />
   )
+
+  if (isLoading) {
+    return <LoadingTable rows={10} columns={6} />
+  }
+
+  if (error) {
+    return <ErrorMessage title="오류 발생" message="캠페인 목록을 불러오는데 실패했습니다." onRetry={() => refetch()} />
+  }
 
   return (
     <div className="space-y-6">
@@ -205,34 +196,6 @@ export default function CampaignsListPage() {
           </Link>
         </div>
       </div>
-
-      <Card className="p-4">
-        <div className="flex gap-4">
-          <Select value={advertiserType} onValueChange={setAdvertiserType}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="광고주 유형" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">전체</SelectItem>
-              <SelectItem value="enterprise">기업 광고주</SelectItem>
-              <SelectItem value="local">로컬 광고주</SelectItem>
-              <SelectItem value="individual">개인</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={dateFilter} onValueChange={setDateFilter}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="기간 필터" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">전체 기간</SelectItem>
-              <SelectItem value="today">오늘</SelectItem>
-              <SelectItem value="week">이번 주</SelectItem>
-              <SelectItem value="month">이번 달</SelectItem>
-              <SelectItem value="quarter">이번 분기</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </Card>
 
       <Tabs defaultValue="all" className="space-y-4">
         <TabsList className="grid w-full grid-cols-5">
