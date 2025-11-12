@@ -9,6 +9,8 @@ import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
 import { useV1CampaignsUpdatePartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
 import { useV1CampaignsDeleteDestroyMutation } from '@/generated/swagger/CampaignsDelete/CampaignsDelete.query'
+import { QUERY_KEY_CAMPAIGNS_LIST_API } from '@/generated/swagger/CampaignsList/CampaignsList.query'
+import { QUERY_KEY_CAMPAIGNS_DETAIL_API } from '@/generated/swagger/CampaignsDetail/CampaignsDetail.query'
 import type { CampaignMediaUpdateFormRequestType } from '@/generated/swagger/@types/data-contracts'
 
 interface MediaEditControlsProps {
@@ -43,7 +45,17 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
   // API Mutations
   const updateMutation = useV1CampaignsUpdatePartialUpdateMutation({})
   const deleteMutation = useV1CampaignsDeleteDestroy2Mutation({})
-  const campaignDeleteMutation = useV1CampaignsDeleteDestroyMutation({})
+  const campaignDeleteMutation = useV1CampaignsDeleteDestroyMutation({
+    options: {
+      onSuccess: () => {
+        // 캠페인 삭제 성공 시 캠페인 리스트 쿼리 무효화
+        queryClient.invalidateQueries({ 
+          queryKey: QUERY_KEY_CAMPAIGNS_LIST_API.V_1_CAMPAIGNS_LIST(),
+          exact: false 
+        })
+      }
+    }
+  })
 
   // Modal hooks
   const cancelModal = useModal()
@@ -116,7 +128,9 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         setEditMode(false)
         
         // 쿼리 무효화하여 데이터 새로고침 (await로 완료 대기)
-        await queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+        await queryClient.invalidateQueries({ 
+          queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId })
+        })
         
         // 데이터 새로고침 후 상태 초기화
         saveChanges()
@@ -146,18 +160,6 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
     cancelModal.close()
   }
 
-  // ESC 키 처리
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isEditMode) {
-        handleCancel()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEditMode])
 
   // Menu items for more menu modal
   const menuItems = [
@@ -488,7 +490,9 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                     renameCompleteModal.open()
                     
                     // 쿼리 무효화하여 데이터 새로고침
-                    queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+                    queryClient.invalidateQueries({ 
+                      queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId })
+                    })
                   } catch (error) {
                     console.error('Failed to update campaign name:', error)
                     renameModal.close()
@@ -526,6 +530,12 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
             // Swagger API를 사용하여 캠페인 삭제
             await campaignDeleteMutation.mutateAsync({
               campaignId,
+            })
+
+            // 캠페인 리스트 쿼리 invalidate (모든 상태의 리스트)
+            await queryClient.invalidateQueries({ 
+              queryKey: QUERY_KEY_CAMPAIGNS_LIST_API.V_1_CAMPAIGNS_LIST(),
+              exact: false
             })
 
             // 성공 시 모달 닫기 및 완료 모달 표시
