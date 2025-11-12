@@ -1638,7 +1638,9 @@ paths:
           description: ''
     patch:
       operationId: v1_campaigns_partial_update
-      description: 캠페인의 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.
+      description: |-
+        캠페인의 이름, 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.
+         바뀌는 필드만 request에 담아주세요
       summary: 캠페인 수정
       parameters:
       - in: path
@@ -7039,6 +7041,10 @@ components:
         hope_start_date:
           type: string
           format: date-time
+        title:
+          type: string
+          minLength: 1
+          maxLength: 30
     PatchedElevatorPackageRequest:
       type: object
       description: 엘리베이터 패키지 CRUD Serializer
