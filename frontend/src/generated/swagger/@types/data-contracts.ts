@@ -1098,6 +1098,7 @@ export interface CampaignInfoType {
   updated_at: string
   /** @format date-time */
   hope_start_date: string
+  status: string
 }
 
 export interface CampaignListType {
@@ -2460,6 +2461,11 @@ export interface PatchedCampaignUpdateRequestType {
   budget?: number
   /** @format date-time */
   hope_start_date?: string
+  /**
+   * @minLength 1
+   * @maxLength 30
+   */
+  title?: string
 }
 
 /**
