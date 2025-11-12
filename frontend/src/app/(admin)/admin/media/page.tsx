@@ -9,8 +9,9 @@ import { Plus, Edit, Trash2, Eye } from 'lucide-react'
 import { LoadingTable } from '../_components/loading'
 import { ErrorMessage } from '../_components/error'
 import { useNotification } from '../_components/notification'
-import { useV1AdminsMediasListQuery } from '@/generated/swagger/AdminsMedia/AdminsMedia.query'
+import { useV1AdminsMediasListQuery, useV1AdminsMediasDeleteCreateMutation } from '@/generated/swagger/AdminsMedia/AdminsMedia.query'
 import type { MediaListType } from '@/generated/swagger/@types/data-contracts'
+import { MediaFilters } from './_source/components/MediaFilters'
 
 interface Media {
   id: string
@@ -45,12 +46,41 @@ export default function MediaListPage() {
   const { addNotification } = useNotification()
   const [selectedMedia, setSelectedMedia] = useState<Set<string>>(new Set())
   const [currentPage, setCurrentPage] = useState(1)
+  
+  // 필터 상태
+  const [isPackageFilter, setIsPackageFilter] = useState<'all' | 'true' | 'false'>('all')
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'billboard' | 'bus' | 'elevator'>('all')
+  const [orderBy, setOrderBy] = useState<'name' | '-name' | 'created_at' | '-created_at'>('-created_at')
 
-  // 실제 API 호출 - 페이지네이션 포함
+  // 실제 API 호출 - 페이지네이션 및 필터 포함
   const { data, isLoading, error, refetch } = useV1AdminsMediasListQuery({
     variables: {
       query: {
         page: currentPage,
+        ...(isPackageFilter !== 'all' && { is_package: isPackageFilter === 'true' }),
+        ...(categoryFilter !== 'all' && { media_category: categoryFilter as any }),
+        order_by: orderBy as any,
+      }
+    }
+  })
+
+  // 벌크 삭제 mutation
+  const deleteMediaMutation = useV1AdminsMediasDeleteCreateMutation({
+    options: {
+      onSuccess: () => {
+        addNotification({
+          type: 'success',
+          title: '삭제 완료',
+          message: '선택한 매체가 성공적으로 삭제되었습니다.',
+        })
+        refetch()
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '삭제 실패',
+          message: error.message || '매체 삭제에 실패했습니다.',
+        })
       }
     }
   })
@@ -96,29 +126,12 @@ export default function MediaListPage() {
       return
     }
 
-    try {
-      const response = await fetch(`/api/admin/media/${mediaItem.id}`, {
-        method: 'DELETE',
-      })
-
-      if (!response.ok) {
-        throw new Error('매체 삭제에 실패했습니다.')
+    // 벌크 삭제 API 사용 (단일 삭제도 배열로 처리)
+    deleteMediaMutation.mutate({
+      data: {
+        media_ids: [Number(mediaItem.id)]
       }
-
-      addNotification({
-        type: 'success',
-        title: '매체가 삭제되었습니다.',
-        message: `"${mediaItem.name}" 매체가 성공적으로 삭제되었습니다.`,
-      })
-
-      refetch()
-    } catch (err) {
-      addNotification({
-        type: 'error',
-        title: '삭제 실패',
-        message: err instanceof Error ? err.message : '매체 삭제에 실패했습니다.',
-      })
-    }
+    })
   }
 
   const handleBulkDelete = async (selectedRows: Record<string, unknown>[]) => {
@@ -126,28 +139,18 @@ export default function MediaListPage() {
       return
     }
 
-    try {
-      const deletePromises = selectedRows.map((row) => {
-        const media = row as unknown as Media
-        return fetch(`/api/admin/media/${media.id}`, { method: 'DELETE' })
-      })
+    // 선택된 매체들의 ID 추출
+    const mediaIds = selectedRows.map((row) => {
+      const media = row as unknown as Media
+      return Number(media.id)
+    })
 
-      await Promise.all(deletePromises)
-
-      addNotification({
-        type: 'success',
-        title: '매체가 삭제되었습니다.',
-        message: `${selectedRows.length}개의 매체가 성공적으로 삭제되었습니다.`,
-      })
-
-      refetch()
-    } catch (err) {
-      addNotification({
-        type: 'error',
-        title: '삭제 실패',
-        message: '일부 매체 삭제에 실패했습니다.',
-      })
-    }
+    // 벌크 삭제 API 호출
+    deleteMediaMutation.mutate({
+      data: {
+        media_ids: mediaIds
+      }
+    })
   }
 
   const columns = [
@@ -284,6 +287,17 @@ export default function MediaListPage() {
           매체 등록
         </Button>
       </div>
+
+      {/* 필터 컴포넌트 */}
+      <MediaFilters
+        isPackageFilter={isPackageFilter}
+        setIsPackageFilter={setIsPackageFilter}
+        categoryFilter={categoryFilter}
+        setCategoryFilter={setCategoryFilter}
+        orderBy={orderBy}
+        setOrderBy={setOrderBy}
+        onFilterChange={() => setCurrentPage(1)}
+      />
 
       <DataTable
         columns={columns}
