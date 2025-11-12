@@ -127,7 +127,9 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         setEditMode(false)
         
         // 쿼리 무효화하여 데이터 새로고침 (await로 완료 대기)
-        await queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+        await queryClient.invalidateQueries({ 
+          queryKey: ['V_1_CAMPAIGNS_RETRIEVE'] 
+        })
         
         // 데이터 새로고침 후 상태 초기화
         saveChanges()
