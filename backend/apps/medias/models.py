@@ -41,7 +41,7 @@ class Media(TimeStampedModel):
     name = models.CharField(max_length=255, help_text="광고(매체) 이름", db_index=True)
     title = models.CharField(max_length=255, help_text="SEO 메타 타이틀")
     description = models.TextField(help_text="매체 설명")
-    uri = models.CharField(max_length=255, help_text="SEO 메타 uri")
+    uri = models.CharField(max_length=255, help_text="SEO 메타 uri", unique=True, db_index=True)
     image_url = ArrayField(
         models.CharField(max_length=255, blank=True, null=True, help_text="이미지 url"), blank=True, null=True
     )
