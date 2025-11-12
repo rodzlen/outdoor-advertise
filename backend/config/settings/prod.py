@@ -278,7 +278,9 @@ AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
 AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "ap-northeast-2")
 
 # CloudFront 설정
-AWS_S3_CUSTOM_DOMAIN = os.getenv("AWS_S3_CUSTOM_DOMAIN", "d2neqde4w72ay5.cloudfront.net")
+AWS_S3_CUSTOM_DOMAIN = os.getenv("AWS_S3_CUSTOM_DOMAIN")
+if not AWS_S3_CUSTOM_DOMAIN:
+    raise ValueError("AWS_S3_CUSTOM_DOMAIN environment variable must be set in production")
 
 # S3 추가 설정
 AWS_S3_OBJECT_PARAMETERS = {
@@ -289,9 +291,15 @@ AWS_S3_USE_SSL = True
 AWS_S3_VERIFY = True
 AWS_QUERYSTRING_AUTH = False  # URL에 인증 파라미터 포함 안함
 
-# Storage 백엔드 설정
-DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
-STATICFILES_STORAGE = "storages.backends.s3boto3.S3StaticStorage"
+# Storage 백엔드 설정 (Django 4.2+)
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+    },
+    "staticfiles": {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+    },
+}
 
 # Media 및 Static URL (CloudFront 사용)
 MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/media/"
