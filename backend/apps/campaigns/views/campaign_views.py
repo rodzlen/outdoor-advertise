@@ -108,7 +108,7 @@ class CampaignDetailView(generics.RetrieveAPIView):
     @extend_schema(
         tags=["[Campaigns] Update"],
         summary="캠페인 수정",
-        description="캠페인의 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.",
+        description="캠페인의 이름, 예산과 희망 시작일자를 수정합니다. 계획중인 캠페인만 수정 가능합니다.\n 바뀌는 필드만 request에 담아주세요",
         request=CampaignUpdateSerializer,
         responses={
             200: CampaignDetailSerializer,
