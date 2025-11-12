@@ -1,5 +1,6 @@
 import csv
 import os
+import uuid
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
@@ -93,7 +94,7 @@ def migrate_billboard():
             MediaCoordinate.objects.create(media=test_media, coordinate=test_coordinate)
 
             print(f"테스트 빌보드 생성 완료: {test_media.name}")
-            for row in reader:
+            for row_index, row in enumerate(reader, start=2):  # start=2는 헤더 다음 행부터 시작
                 # row 키도 정규화
                 row = {k.strip(): v for k, v in row.items()}
 
@@ -108,14 +109,21 @@ def migrate_billboard():
                 op_hours = row.get("Operating hours", "")
                 op_hours = op_hours.split("(")[0].strip() if "(" in op_hours else op_hours
                 try:
-                    start_str, end_str = [x.strip() for x in op_hours.split("-")]
-                    if end_str == "24:00":
-                        end_str = "00:00"
-                    start_at = datetime.strptime(start_str, "%H:%M").time()
-                    end_at = datetime.strptime(end_str, "%H:%M").time()
+                    if op_hours and "-" in op_hours:
+                        start_str, end_str = [x.strip() for x in op_hours.split("-")]
+                        if end_str == "24:00":
+                            end_str = "00:00"
+                        start_at = datetime.strptime(start_str, "%H:%M").time()
+                        end_at = datetime.strptime(end_str, "%H:%M").time()
+                    else:
+                        # 운영시간이 비어있거나 유효하지 않은 경우 기본값 설정
+                        start_at = datetime.strptime("06:00", "%H:%M").time()
+                        end_at = datetime.strptime("18:00", "%H:%M").time()
+                        print(f"[INFO] 빈 운영시간 발견, 기본값 설정 (06:00-18:00) (행: {row_index})")
                 except Exception as e:
-                    print(f"[WARN] 잘못된 운영시간 '{op_hours}': {e}")
-                    start_at = end_at = None
+                    print(f"[WARN] 잘못된 운영시간 '{op_hours}': {e}, 기본값 설정 (06:00-18:00) (행: {row_index})")
+                    start_at = datetime.strptime("06:00", "%H:%M").time()
+                    end_at = datetime.strptime("18:00", "%H:%M").time()
 
                 # pixel 처리
                 pixel = row.get("pixel")
@@ -154,27 +162,70 @@ def migrate_billboard():
                 period_value = int(row.get("PeriodValue", 1))
                 period_type = row.get("PeriodType", "월")
 
+                # URL에서 마지막 부분만 추출하여 uri로 사용
+                url = row.get("url", "")
+                base_uri = url.split("/")[-1] if url and "/" in url else url
+                
+                # URI가 비어있거나 유효하지 않은 경우 랜덤 문자열 생성
+                if not base_uri or base_uri.strip() == "":
+                    base_uri = str(uuid.uuid4()).replace('-', '')[:12]
+                    print(f"[INFO] 빈 URI 발견, 랜덤 URI 생성: {base_uri} (행: {row_index})")
+                
+                uri = f"{base_uri}-billboard"
+                
                 # BillboardAD 생성 (location 필드 제거)
-                media = BillboardAD.objects.create(
-                    media_category="billboard",
-                    name=row.get("Name(H1)"),
-                    title=row.get("Title"),
-                    description=row.get("Description(H2)"),
-                    uri=row.get("URL"),
-                    image_url=[row.get("Img")] if row.get("Img") else [],
-                    image_alt=row.get("img alt"),
-                    start_at=start_at,
-                    end_at=end_at,
-                    period_value=period_value,
-                    period_type=period_type,
-                    width=float(row.get("Width", 0)),
-                    height=float(row.get("Height", 0)),
-                    device_amount=int(row.get("Devices(기)", 0)),
-                    surface_amount=int(row.get("Surfaces(면)", 0)),
-                    type=row.get("type"),
-                    pixel_weight=pixel_weight,
-                    pixel_height=pixel_height,
-                )
+                try:
+                    media = BillboardAD.objects.create(
+                        media_category="billboard",
+                        name=row.get("Name(H1)"),
+                        title=row.get("title"),
+                        description=row.get("desc"),
+                        uri=uri,
+                        image_url=[row.get("Img")] if row.get("Img") else [],
+                        image_alt=row.get("img alt"),
+                        start_at=start_at,
+                        end_at=end_at,
+                        period_value=period_value,
+                        period_type=period_type,
+                        width=float(row.get("width", 0)),
+                        height=float(row.get("height", 0)),
+                        device_amount=int(row.get("devices", 0)),
+                        surface_amount=int(row.get("surfaces", 0)),
+                        type=row.get("type"),
+                        pixel_weight=pixel_weight,
+                        pixel_height=pixel_height,
+                    )
+                except Exception as e:
+                    if "UNIQUE constraint failed" in str(e) or "duplicate key" in str(e).lower():
+                        print(f"[ERROR] URI 중복 에러 발생 - 행: {row_index}, URI: {uri}, 이름: {row.get('Name(H1)')}")
+                        print(f"[ERROR] 상세: {e}")
+                        # 새로운 랜덤 URI로 재시도
+                        new_uri = str(uuid.uuid4()).replace('-', '')[:12] + "-billboard"
+                        print(f"[RETRY] 새로운 URI로 재시도: {new_uri}")
+                        media = BillboardAD.objects.create(
+                            media_category="billboard",
+                            name=row.get("Name(H1)"),
+                            title=row.get("title"),
+                            description=row.get("desc"),
+                            uri=new_uri,
+                            image_url=[row.get("Img")] if row.get("Img") else [],
+                            image_alt=row.get("img alt"),
+                            start_at=start_at,
+                            end_at=end_at,
+                            period_value=period_value,
+                            period_type=period_type,
+                            width=float(row.get("width", 0)),
+                            height=float(row.get("height", 0)),
+                            device_amount=int(row.get("devices", 0)),
+                            surface_amount=int(row.get("surfaces", 0)),
+                            type=row.get("type"),
+                            pixel_weight=pixel_weight,
+                            pixel_height=pixel_height,
+                        )
+                    else:
+                        print(f"[ERROR] BillboardAD 생성 실패 - 행: {row_index}, 이름: {row.get('Name(H1)')}")
+                        print(f"[ERROR] 상세: {e}")
+                        raise
 
                 # MediaLocation 중계 테이블에 location 연결
                 MediaLocation.objects.create(media=media, location=location)
