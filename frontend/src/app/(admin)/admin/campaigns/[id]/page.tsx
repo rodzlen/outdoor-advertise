@@ -41,6 +41,7 @@ import type {
   AdminCampaignDetailType,
   StatusEnumType,
 } from '@/generated/swagger/@types/data-contracts'
+import { optimizeImage } from 'next/dist/server/image-optimizer'
 
 export default function CampaignDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params)
@@ -335,13 +336,19 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                     >
                       <div>
                         <p className="font-medium">{media.name}</p>
+                        <p className="text-muted-foreground text-sm">
+                          {media.options[0].description}
+                        </p>
                       </div>
                       <div className="text-right">
                         {media.options.map((opt, idx) => (
                           <div key={idx}>
-                            <p className="font-medium">₩{opt.price.toLocaleString()}</p>
+                            <p className="font-medium">
+                              ₩{(opt.price * opt.period_value).toLocaleString()}
+                            </p>
                             <p className="text-muted-foreground text-sm">
-                              {opt.period_value} {opt.period_type}
+                              {opt.price.toLocaleString()}원 / {opt.period_value}
+                              {opt.period_type === '월' ? '개월' : '주'}
                             </p>
                           </div>
                         ))}
@@ -356,7 +363,11 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                         {data.media_info
                           .reduce(
                             (sum, m) =>
-                              sum + m.options.reduce((optSum, opt) => optSum + opt.price, 0),
+                              sum +
+                              m.options.reduce(
+                                (optSum, opt) => optSum + opt.price * opt.period_value,
+                                0
+                              ),
                             0
                           )
                           .toLocaleString()}
