@@ -52,12 +52,12 @@ export class MediaElevatorPackageApi<
    * @tags [Media] Elevator Package
    * @name V1MediasElevatorPackacgeRetrieve
    * @summary 엘리베이터 광고 (패키지) 상세조회
-   * @request GET:/api/v1/medias/elevator/packacge/{media_id}/
+   * @request GET:/api/v1/medias/elevator/packacge/{uri}/
    * @secure
    */
-  v1MediasElevatorPackacgeRetrieve = (variables: { mediaId: number; params?: RequestParams }) =>
+  v1MediasElevatorPackacgeRetrieve = (variables: { uri: string; params?: RequestParams }) =>
     this.request<ElevatorPKGDetailType, any>({
-      path: `/api/v1/medias/elevator/packacge/${variables.mediaId}/`,
+      path: `/api/v1/medias/elevator/packacge/${variables.uri}/`,
       method: 'GET',
       secure: true,
       format: 'json',
