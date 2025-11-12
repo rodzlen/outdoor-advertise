@@ -615,6 +615,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           isRegularCampaign={true}
           mediaData={mediaList}
           changedOptions={changedOptions}
+          campaignBudget={campaign.budget}
         />
       </CampaignLayout.Actions>
 
