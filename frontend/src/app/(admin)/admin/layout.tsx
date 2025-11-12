@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { NotificationProvider } from './_components/notification'
+import { AuthService } from '@/services/auth.service'
 
 interface AdminLayoutProps {
   children: React.ReactNode
@@ -137,15 +138,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
             {/* Logout */}
             <button
-              onClick={async () => {
-                const response = await fetch('/api/admin/logout', { method: 'POST' })
-                if (response.ok) {
+              onClick={() => {
+                if (confirm('로그아웃 하시겠습니까?')) {
+                  AuthService.logout()
                   window.location.href = '/'
                 }
               }}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors group"
+              title="로그아웃"
             >
-              <LogOut className="w-5 h-5 text-gray-600" />
+              <LogOut className="w-5 h-5 text-gray-600 group-hover:text-gray-800" />
             </button>
           </div>
         </div>
