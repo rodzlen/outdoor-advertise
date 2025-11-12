@@ -180,8 +180,8 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     }
   }
 
-  // 캠페인 상태 확인 (수정 필요)
-  const campaignStatus = data.campaign_history?.find((h) => h.status)?.status
+  // 캠페인 상태 확인
+  const campaignStatus = data.campaign_info.status as StatusEnumType
 
   return (
     <div className="space-y-6">
@@ -290,7 +290,9 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                   <p className="text-muted-foreground text-sm">희망 시작일</p>
                   <p className="flex items-center gap-2 font-medium">
                     <Calendar className="h-4 w-4" />
-                    {new Date(data.campaign_info.hope_start_date).toLocaleDateString('ko-KR')}
+                    {data.campaign_info.hope_start_date
+                      ? new Date(data.campaign_info.hope_start_date).toLocaleDateString('ko-KR')
+                      : '-'}
                   </p>
                 </div>
                 <div>
@@ -300,7 +302,9 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                 <div>
                   <p className="text-muted-foreground text-sm">등록일</p>
                   <p className="font-medium">
-                    {new Date(data.campaign_info.registered_at).toLocaleDateString('ko-KR')}
+                    {data.campaign_info.registered_at
+                      ? new Date(data.campaign_info.registered_at).toLocaleDateString('ko-KR')
+                      : '-'}
                   </p>
                 </div>
                 <div>
