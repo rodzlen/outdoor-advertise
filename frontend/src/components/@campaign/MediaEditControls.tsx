@@ -10,6 +10,7 @@ import { useV1CampaignsUpdatePartialUpdateMutation } from '@/generated/swagger/C
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
 import { useV1CampaignsDeleteDestroyMutation } from '@/generated/swagger/CampaignsDelete/CampaignsDelete.query'
 import { QUERY_KEY_CAMPAIGNS_LIST_API } from '@/generated/swagger/CampaignsList/CampaignsList.query'
+import { QUERY_KEY_CAMPAIGNS_DETAIL_API } from '@/generated/swagger/CampaignsDetail/CampaignsDetail.query'
 import type { CampaignMediaUpdateFormRequestType } from '@/generated/swagger/@types/data-contracts'
 
 interface MediaEditControlsProps {
@@ -49,7 +50,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
       onSuccess: () => {
         // 캠페인 삭제 성공 시 캠페인 리스트 쿼리 무효화
         queryClient.invalidateQueries({ 
-          queryKey: ['V_1_CAMPAIGNS_LIST'],
+          queryKey: QUERY_KEY_CAMPAIGNS_LIST_API.V_1_CAMPAIGNS_LIST(),
           exact: false 
         })
       }
@@ -128,7 +129,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         
         // 쿼리 무효화하여 데이터 새로고침 (await로 완료 대기)
         await queryClient.invalidateQueries({ 
-          queryKey: ['V_1_CAMPAIGNS_RETRIEVE'] 
+          queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId })
         })
         
         // 데이터 새로고침 후 상태 초기화
@@ -501,7 +502,9 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                     renameCompleteModal.open()
                     
                     // 쿼리 무효화하여 데이터 새로고침
-                    queryClient.invalidateQueries({ queryKey: ['campaigns', campaignId] })
+                    queryClient.invalidateQueries({ 
+                      queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId })
+                    })
                   } catch (error) {
                     console.error('Failed to update campaign name:', error)
                     renameModal.close()
@@ -543,7 +546,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
 
             // 캠페인 리스트 쿼리 invalidate (모든 상태의 리스트)
             await queryClient.invalidateQueries({ 
-              queryKey: ['V_1_CAMPAIGNS_LIST'],
+              queryKey: QUERY_KEY_CAMPAIGNS_LIST_API.V_1_CAMPAIGNS_LIST(),
               exact: false
             })
 
