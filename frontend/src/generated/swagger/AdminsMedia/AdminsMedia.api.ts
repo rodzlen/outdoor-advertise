@@ -16,7 +16,7 @@ import {
 
 export class AdminsMediaApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description 관리자가 모든 매체 리스트를 조회합니다. 카테고리, 패키지 여부로 필터링 가능하며 정렬 기능을 제공합니다.
+   * @description 관리자가 모든 매체 리스트를 조회합니다. 카테고리, 패키지 여부, 매체명으로 필터링 가능하며 정렬 기능을 제공합니다.
    *
    * @tags [Admins] Media
    * @name V1AdminsMediasList
@@ -30,6 +30,8 @@ export class AdminsMediaApi<SecurityDataType = unknown> extends HttpClient<Secur
       is_package?: boolean
       /** 매체 카테고리 필터 (elevator는 단일/패키지 모두 포함) */
       media_category?: V1AdminsMediasListParamsMediaCategoryEnumType
+      /** 매체명으로 검색 (부분 일치) */
+      name?: string
       /** 정렬 기준 (name: 이름순, -name: 이름 역순, created_at: 오래된 순, -created_at: 최신순) */
       order_by?: V1AdminsMediasListParamsOrderByEnumType
       /** 페이지네이션된 결과 집합 내의 페이지 번호. */

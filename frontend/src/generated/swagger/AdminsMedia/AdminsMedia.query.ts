@@ -36,7 +36,7 @@ export const QUERY_KEY_ADMINS_MEDIA_API = {
 }
 
 /**
- * @description 관리자가 모든 매체 리스트를 조회합니다. 카테고리, 패키지 여부로 필터링 가능하며 정렬 기능을 제공합니다.
+ * @description 관리자가 모든 매체 리스트를 조회합니다. 카테고리, 패키지 여부, 매체명으로 필터링 가능하며 정렬 기능을 제공합니다.
  *
  * @tags [Admins] Media
  * @name V1AdminsMediasList
