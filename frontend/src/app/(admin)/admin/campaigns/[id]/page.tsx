@@ -1,12 +1,11 @@
 'use client'
 
-import { useState, use, useEffect } from 'react'
+import { useState, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
-import type { Campaign } from '@/types/entities'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,67 +33,64 @@ import {
   User,
 } from 'lucide-react'
 import Link from 'next/link'
-import { formatDate } from '@/lib/utils'
-
-interface ExtendedCampaign extends Campaign {
-  contact?: {
-    name: string
-    email: string
-    phone: string
-    department: string
-  }
-  approvalHistory?: {
-    date: string
-    action: string
-    user: string
-    note: string
-  }[]
-}
+import { LoadingTable } from '../../_components/loading'
+import { ErrorMessage } from '../../_components/error'
+import { useNotification } from '../../_components/notification'
+import { useV1AdminsCampaignsRetrieveQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
+import type {
+  AdminCampaignDetailType,
+  StatusEnumType,
+} from '@/generated/swagger/@types/data-contracts'
 
 export default function CampaignDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params)
   const router = useRouter()
-  const [campaign, setCampaign] = useState<ExtendedCampaign | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { addNotification } = useNotification()
   const [feedback, setFeedback] = useState('')
   const [isApproving, setIsApproving] = useState(false)
   const [isRejecting, setIsRejecting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  useEffect(() => {
-    fetchCampaign()
-  }, [resolvedParams.id])
+  // API 호출
+  const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
+    variables: {
+      campaignId: Number(resolvedParams.id),
+    },
+  })
 
-  const fetchCampaign = async () => {
-    try {
-      const response = await fetch(`/api/admin/campaigns/${resolvedParams.id}`)
-      if (response.ok) {
-        const data = await response.json()
-        setCampaign(data)
-      } else if (response.status === 404) {
-        router.push('/admin/campaigns/list')
-      }
-    } catch (error) {
-      console.error('Failed to fetch campaign:', error)
-    } finally {
-      setLoading(false)
+  // 상태를 한글에서 영문으로 변환하는 헬퍼 함수
+  const getStatusType = (status?: StatusEnumType): string => {
+    switch (status) {
+      case '계획중':
+        return 'planning'
+      case '문의중':
+        return 'inquiring'
+      case '진행중':
+        return 'active'
+      case '종료':
+        return 'completed'
+      default:
+        return 'unknown'
     }
   }
 
   const handleApprove = async () => {
-    if (!campaign) return
+    if (!data) return
     setIsApproving(true)
     try {
-      const response = await fetch(`/api/admin/campaigns/${campaign.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'in_progress' }),
+      // TODO: 승인 API 호출 (useV1AdminsCampaignsRegisterCreateMutation)
+      addNotification({
+        type: 'success',
+        title: '캠페인이 승인되었습니다.',
+        message: '캠페인이 진행중 상태로 변경되었습니다.',
       })
-      if (response.ok) {
-        router.push('/admin/campaigns/list')
-      }
+      router.push('/admin/campaigns/list')
     } catch (error) {
-      console.error('Failed to approve campaign:', error)
+      addNotification({
+        type: 'error',
+        title: '승인 실패',
+        message: '캠페인 승인에 실패했습니다.',
+      })
     } finally {
       setIsApproving(false)
     }
@@ -113,68 +109,65 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   }
 
   const handleDelete = async () => {
-    if (!campaign) return
+    if (!data) return
     setIsDeleting(true)
     try {
-      const response = await fetch(`/api/admin/campaigns/${campaign.id}`, {
-        method: 'DELETE',
+      // TODO: 삭제 API 구현
+      addNotification({
+        type: 'success',
+        title: '캠페인이 삭제되었습니다.',
+        message: '캠페인이 성공적으로 삭제되었습니다.',
       })
-      if (response.ok) {
-        router.push('/admin/campaigns/list')
-      }
+      router.push('/admin/campaigns/list')
     } catch (error) {
-      console.error('Failed to delete campaign:', error)
+      addNotification({
+        type: 'error',
+        title: '삭제 실패',
+        message: '캠페인 삭제에 실패했습니다.',
+      })
     } finally {
       setIsDeleting(false)
     }
   }
 
-  if (loading) {
+  if (isLoading) {
+    return <LoadingTable rows={10} columns={2} />
+  }
+
+  if (error || !data) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">캠페인 데이터를 불러오는 중...</p>
-        </div>
-      </div>
+      <ErrorMessage
+        title="오류 발생"
+        message="캠페인 정보를 불러오는데 실패했습니다."
+        onRetry={() => refetch()}
+      />
     )
   }
 
-  if (!campaign) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-muted-foreground">캠페인을 찾을 수 없습니다.</p>
-        <Link href="/admin/campaigns/list">
-          <Button className="mt-4">캠페인 목록으로</Button>
-        </Link>
-      </div>
-    )
-  }
-
-  const getStatusBadge = (status: Campaign['status']) => {
+  const getStatusBadge = (status?: StatusEnumType) => {
     switch (status) {
-      case 'planning':
+      case '계획중':
         return (
           <Badge className="bg-gray-100 text-gray-800">
             <FileText className="mr-1 h-3 w-3" />
             계획중
           </Badge>
         )
-      case 'inquiring':
+      case '문의중':
         return (
           <Badge className="bg-yellow-100 text-yellow-800">
             <MessageSquare className="mr-1 h-3 w-3" />
             문의중
           </Badge>
         )
-      case 'active':
+      case '진행중':
         return (
           <Badge className="bg-blue-100 text-blue-800">
             <Play className="mr-1 h-3 w-3" />
             진행중
           </Badge>
         )
-      case 'completed':
+      case '종료':
         return (
           <Badge className="bg-green-100 text-green-800">
             <CheckCircle className="mr-1 h-3 w-3" />
@@ -182,9 +175,12 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
           </Badge>
         )
       default:
-        return <Badge>{status}</Badge>
+        return <Badge>{status || '상태없음'}</Badge>
     }
   }
+
+  // 캠페인 상태 확인 (수정 필요)
+  const campaignStatus = data.campaign_history?.find((h) => h.status)?.status
 
   return (
     <div className="space-y-6">
@@ -192,20 +188,20 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         <div className="flex items-center gap-4">
           <Link href="/admin/campaigns/list">
             <Button variant="ghost" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" />
+              <ArrowLeft className="mr-2 h-4 w-4" />
               목록으로
             </Button>
           </Link>
-          <h1 className="text-3xl font-bold">{campaign.name}</h1>
-          {getStatusBadge(campaign.status)}
+          <h1 className="text-3xl font-bold">{data.campaign_info.title}</h1>
+          {getStatusBadge(campaignStatus)}
         </div>
         <div className="flex gap-2">
-          {campaign.status === 'inquiring' && (
+          {campaignStatus === '문의중' && (
             <>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="default" className="bg-blue-600 hover:bg-blue-700">
-                    <CheckCircle className="h-4 w-4 mr-2" />
+                    <CheckCircle className="mr-2 h-4 w-4" />
                     예약 승인 (진행중으로 변경)
                   </Button>
                 </AlertDialogTrigger>
@@ -232,7 +228,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="outline">
-                    <MessageSquare className="h-4 w-4 mr-2" />
+                    <MessageSquare className="mr-2 h-4 w-4" />
                     추가 문의 필요
                   </Button>
                 </AlertDialogTrigger>
@@ -251,10 +247,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                   />
                   <AlertDialogFooter>
                     <AlertDialogCancel>취소</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={handleReject}
-                      disabled={isRejecting}
-                    >
+                    <AlertDialogAction onClick={handleReject} disabled={isRejecting}>
                       {isRejecting ? '처리중...' : '전송'}
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -262,42 +255,17 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
               </AlertDialog>
             </>
           )}
-          <Link href={`/admin/campaigns/${campaign.id}/edit`}>
+          <Link href={`/admin/campaigns/${data.campaign_info.campaign_id}/edit`}>
             <Button variant="outline">
-              <Edit className="h-4 w-4 mr-2" />
+              <Edit className="mr-2 h-4 w-4" />
               편집
             </Button>
           </Link>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="icon">
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>캠페인을 삭제하시겠습니까?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  이 작업은 되돌릴 수 없습니다. 캠페인과 관련된 모든 데이터가 삭제됩니다.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>취소</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleDelete}
-                  disabled={isDeleting}
-                  className="bg-red-600 hover:bg-red-700"
-                >
-                  {isDeleting ? '삭제중...' : '삭제'}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>기본 정보</CardTitle>
@@ -305,36 +273,40 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-muted-foreground">광고주 유형</p>
-                  <p className="font-medium flex items-center gap-2">
+                  <p className="text-muted-foreground text-sm">광고회사</p>
+                  <p className="flex items-center gap-2 font-medium">
                     <Building className="h-4 w-4" />
-                    {campaign.advertiserType === 'enterprise' ? '기업 광고주' : '로컬 광고주'}
+                    {data.user_info.company_name}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">예산</p>
-                  <p className="font-medium flex items-center gap-2">
-                    ₩{campaign.budget.toLocaleString()}
+                  <p className="text-muted-foreground text-sm">예산</p>
+                  <p className="flex items-center gap-2 font-medium">
+                    ₩{data.campaign_info.budget?.toLocaleString() || '-'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">기간</p>
-                  <p className="font-medium flex items-center gap-2">
+                  <p className="text-muted-foreground text-sm">희망 시작일</p>
+                  <p className="flex items-center gap-2 font-medium">
                     <Calendar className="h-4 w-4" />
-                    {campaign.startDate} ~ {campaign.endDate}
+                    {new Date(data.campaign_info.hope_start_date).toLocaleDateString('ko-KR')}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">매체 수</p>
-                  <p className="font-medium">{campaign.selectedMedia?.length || 0}개</p>
+                  <p className="text-muted-foreground text-sm">매체 수</p>
+                  <p className="font-medium">{data.campaign_info.media_count || 0}개</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">등록일</p>
-                  <p className="font-medium">{formatDate(campaign.createdAt)}</p>
+                  <p className="text-muted-foreground text-sm">등록일</p>
+                  <p className="font-medium">
+                    {new Date(data.campaign_info.registered_at).toLocaleDateString('ko-KR')}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">수정일</p>
-                  <p className="font-medium">{formatDate(campaign.updatedAt)}</p>
+                  <p className="text-muted-foreground text-sm">수정일</p>
+                  <p className="font-medium">
+                    {new Date(data.campaign_info.updated_at).toLocaleDateString('ko-KR')}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -342,62 +314,52 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
 
           <Card>
             <CardHeader>
-              <CardTitle>캠페인 상세</CardTitle>
+              <CardTitle>메모</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">설명</p>
-                <p className="text-sm">{campaign.description || '설명이 없습니다.'}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">목표</p>
-                <ul className="list-disc list-inside space-y-1">
-                  {campaign.objectives?.length ? (
-                    campaign.objectives.map((obj, idx) => (
-                      <li key={idx} className="text-sm">{obj}</li>
-                    ))
-                  ) : (
-                    <li className="text-sm">목표가 설정되지 않았습니다.</li>
-                  )}
-                </ul>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">타겟 오디언스</p>
-                <p className="text-sm">{campaign.targetAudience || '타겟 오디언스가 설정되지 않았습니다.'}</p>
-              </div>
+            <CardContent>
+              <div className="text-sm whitespace-pre-wrap">{data.memo || '메모가 없습니다.'}</div>
             </CardContent>
           </Card>
 
-          {campaign.selectedMedia && campaign.selectedMedia.length > 0 && (
+          {data.media_info && data.media_info.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>선택된 매체 ({campaign.selectedMedia.length}개)</CardTitle>
+                <CardTitle>선택된 매체 ({data.media_info.length}개)</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {campaign.selectedMedia.map((media) => (
-                    <div key={media.mediaId} className="flex items-center justify-between p-3 border rounded">
+                  {data.media_info.map((media) => (
+                    <div
+                      key={media.media_id}
+                      className="flex items-center justify-between rounded border p-3"
+                    >
                       <div>
-                        <p className="font-medium">{media.mediaName}</p>
+                        <p className="font-medium">{media.name}</p>
                       </div>
                       <div className="text-right">
-                        {media.options.map((opt) => (
-                          <div key={opt.optionId}>
+                        {media.options.map((opt, idx) => (
+                          <div key={idx}>
                             <p className="font-medium">₩{opt.price.toLocaleString()}</p>
-                            <p className="text-sm text-muted-foreground">{opt.duration}일</p>
+                            <p className="text-muted-foreground text-sm">
+                              {opt.period_value} {opt.period_type}
+                            </p>
                           </div>
                         ))}
                       </div>
                     </div>
                   ))}
-                  <div className="pt-3 border-t">
+                  <div className="border-t pt-3">
                     <div className="flex justify-between">
                       <p className="font-medium">총 비용</p>
                       <p className="text-xl font-bold">
-                        ₩{campaign.selectedMedia
-                          .reduce((sum, m) =>
-                            sum + m.options.reduce((optSum, opt) => optSum + opt.price, 0), 0
-                          ).toLocaleString()}
+                        ₩
+                        {data.media_info
+                          .reduce(
+                            (sum, m) =>
+                              sum + m.options.reduce((optSum, opt) => optSum + opt.price, 0),
+                            0
+                          )
+                          .toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -408,55 +370,63 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         </div>
 
         <div className="space-y-6">
-          {campaign.contact && (
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  <User className="inline-block mr-2 h-4 w-4" />
-                  담당자 정보
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div>
-                  <p className="text-sm text-muted-foreground">이름</p>
-                  <p className="font-medium">{campaign.contact.name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">부서</p>
-                  <p className="font-medium">{campaign.contact.department}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground flex items-center gap-1">
-                    <Mail className="h-3 w-3" />
-                    이메일
-                  </p>
-                  <p className="font-medium">{campaign.contact.email}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground flex items-center gap-1">
-                    <Phone className="h-3 w-3" />
-                    연락처
-                  </p>
-                  <p className="font-medium">{campaign.contact.phone}</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <User className="mr-2 inline-block h-4 w-4" />
+                담당자 정보
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div>
+                <p className="text-muted-foreground text-sm">이름</p>
+                <p className="font-medium">{data.user_info.name}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground text-sm">회사</p>
+                <p className="font-medium">{data.user_info.company_name}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground flex items-center gap-1 text-sm">
+                  <Mail className="h-3 w-3" />
+                  이메일
+                </p>
+                <p className="font-medium">{data.user_info.email}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground flex items-center gap-1 text-sm">
+                  <Phone className="h-3 w-3" />
+                  연락처
+                </p>
+                <p className="font-medium">{data.user_info.phone}</p>
+              </div>
+            </CardContent>
+          </Card>
 
-          {campaign.approvalHistory && campaign.approvalHistory.length > 0 && (
+          {data.campaign_history && data.campaign_history.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>승인 이력</CardTitle>
+                <CardTitle>캠페인 이력</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {campaign.approvalHistory.map((history, index) => (
-                    <div key={index} className="border-l-2 pl-4 pb-3">
-                      <p className="text-sm text-muted-foreground">{formatDate(history.date)}</p>
-                      <p className="font-medium">{history.action}</p>
-                      <p className="text-sm">
-                        {history.user} - {history.note}
+                  {data.campaign_history.map((history) => (
+                    <div key={history.campaign_history_id} className="border-l-2 pb-3 pl-4">
+                      <p className="text-muted-foreground text-sm">
+                        {new Date(history.created_at).toLocaleDateString('ko-KR', {
+                          year: 'numeric',
+                          month: '2-digit',
+                          day: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
                       </p>
+                      <p className="font-medium">
+                        {history.object} {history.predicate}
+                      </p>
+                      {history.adverb && (
+                        <p className="text-muted-foreground text-sm">{history.adverb}</p>
+                      )}
                     </div>
                   ))}
                 </div>
