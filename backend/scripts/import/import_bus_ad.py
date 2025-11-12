@@ -133,9 +133,9 @@ def migrate_bus_ad():
                 else:
                     # 새로운 BusAd 생성
                     start_at, end_at = parse_time_str_part(row.get("operating hours") or "")
-                    
+
                     # UUID로 12자리 랜덤 문자열 생성
-                    base_uri = str(uuid.uuid4()).replace('-', '')[:12]
+                    base_uri = str(uuid.uuid4()).replace("-", "")[:12]
                     uri = f"{base_uri}-bus"
 
                     busad_obj = BusAd.objects.create(
