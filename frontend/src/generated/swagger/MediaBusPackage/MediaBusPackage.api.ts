@@ -50,12 +50,12 @@ export class MediaBusPackageApi<SecurityDataType = unknown> extends HttpClient<S
    * @tags [Media] Bus Package
    * @name V1MediasBusPackageRetrieve
    * @summary 버스 광고 패키지 상세조회
-   * @request GET:/api/v1/medias/bus/package/{media_id}/
+   * @request GET:/api/v1/medias/bus/package/{uri}/
    * @secure
    */
-  v1MediasBusPackageRetrieve = (variables: { mediaId: number; params?: RequestParams }) =>
+  v1MediasBusPackageRetrieve = (variables: { uri: string; params?: RequestParams }) =>
     this.request<BusPackageDetailType, any>({
-      path: `/api/v1/medias/bus/package/${variables.mediaId}/`,
+      path: `/api/v1/medias/bus/package/${variables.uri}/`,
       method: 'GET',
       secure: true,
       format: 'json',

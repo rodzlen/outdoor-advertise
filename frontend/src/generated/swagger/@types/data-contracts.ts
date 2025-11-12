@@ -264,6 +264,11 @@ export interface BillBoardDetailType {
 export interface BillBoardListType {
   readonly media_id: number
   /**
+   * SEO 메타 uri
+   * @maxLength 255
+   */
+  uri: string
+  /**
    * 광고(매체) 이름
    * @maxLength 255
    */
@@ -448,6 +453,7 @@ export type BlankEnumType = '' // X-enumName Values Missing
  */
 export interface BookmarkMediaListType {
   media_id: number
+  uri: string
   name: string
   location?: LocationType | null
   image_url?: string | null
@@ -496,6 +502,11 @@ export interface BusADDetailType {
 
 export interface BusADListType {
   readonly media_id: number
+  /**
+   * SEO 메타 uri
+   * @maxLength 255
+   */
+  uri: string
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -547,6 +558,11 @@ export interface BusCoordinateType {
 
 export interface BusPKGListType {
   readonly media_id: number
+  /**
+   * SEO 메타 uri
+   * @maxLength 255
+   */
+  uri: string
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -1187,6 +1203,7 @@ export interface CampaignMediaAddRequestType {
 export interface CampaignMediaDetailType {
   readonly campaign_item_id: number
   readonly media_id: number
+  readonly uri: string
   readonly media_category: string
   readonly media_name: string
   readonly is_package: boolean
@@ -1404,6 +1421,11 @@ export interface ElevatorADDetailType {
  */
 export interface ElevatorListType {
   readonly media_id: number
+  /**
+   * SEO 메타 uri
+   * @maxLength 255
+   */
+  uri: string
   /**
    * 광고(매체) 이름
    * @maxLength 255
