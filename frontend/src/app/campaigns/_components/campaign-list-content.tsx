@@ -201,7 +201,7 @@ export function CampaignListContent() {
                       onClick={() => handlePageChange(currentPage - 1)}
                       disabled={currentPage === 1}
                     >
-                      <ChevronLeft className="h-5 w-5 text-gray-400" />
+                      <ChevronLeft className="h-5 w-5 text-gray-900" />
                     </button>
 
                     {/* Page Numbers */}
