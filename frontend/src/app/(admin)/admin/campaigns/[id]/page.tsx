@@ -37,7 +37,8 @@ import Link from 'next/link'
 import { LoadingTable } from '@/app/(admin)/admin/_components/loading'
 import { ErrorMessage } from '@/app/(admin)/admin/_components/error'
 import { useNotification } from '@/app/(admin)/admin/_components/notification'
-import { 
+import { AddMediaModal } from './_source/components/AddMediaModal'
+import {
   useV1AdminsCampaignsRetrieveQuery,
   useV1AdminsCampaignsRegisterCreateMutation,
   useV1AdminsCampaignsFinishCreateMutation,
@@ -58,6 +59,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   const [isApproving, setIsApproving] = useState(false)
   const [isRejecting, setIsRejecting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isAddMediaModalOpen, setIsAddMediaModalOpen] = useState(false)
 
   // API 호출
   const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
@@ -170,6 +172,20 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     }
   }
 
+  const handleAddMediaSuccess = async () => {
+    // 캠페인 상세 정보 새로고침
+    await queryClient.invalidateQueries({
+      queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+        campaignId: Number(resolvedParams.id),
+      }),
+    })
+
+    addNotification({
+      type: 'success',
+      title: '매체가 추가되었습니다.',
+      message: '선택한 매체가 캠페인에 성공적으로 추가되었습니다.',
+    })
+  }
 
   if (isLoading) {
     return <LoadingTable rows={10} columns={2} />
@@ -382,16 +398,16 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             </CardContent>
           </Card>
 
-          {data.media_info && data.media_info.length > 0 && (
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>선택된 매체 ({data.media_info.length}개)</CardTitle>
-                <Button size="sm" variant="outline">
-                  <Plus className="h-3 w-3 mr-1" />
-                  매체 추가
-                </Button>
-              </CardHeader>
-              <CardContent>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>선택된 매체 ({data.media_info?.length || 0}개)</CardTitle>
+              <Button size="sm" variant="outline" onClick={() => setIsAddMediaModalOpen(true)}>
+                <Plus className="mr-1 h-3 w-3" />
+                매체 추가
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {data.media_info && data.media_info.length > 0 ? (
                 <div className="space-y-3">
                   {data.media_info.map((media) => (
                     <div
@@ -413,7 +429,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                               </p>
                               <p className="text-muted-foreground text-sm">
                                 {opt.price.toLocaleString()}원 / {opt.period_value}
-                                {opt.period_type === '월' ? '개월' : '주'}
+                                {opt.period_type === '개월' ? '개월' : '주'}
                               </p>
                             </div>
                           ))}
@@ -463,9 +479,13 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                     </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          )}
+              ) : (
+                <div className="py-8 text-center text-sm text-gray-500">
+                  아직 선택된 매체가 없습니다. 매체를 추가해보세요.
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         <div className="space-y-6">
@@ -534,6 +554,14 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
           )}
         </div>
       </div>
+
+      {/* 매체 추가 모달 */}
+      <AddMediaModal
+        open={isAddMediaModalOpen}
+        onClose={() => setIsAddMediaModalOpen(false)}
+        campaignId={Number(resolvedParams.id)}
+        onSuccess={handleAddMediaSuccess}
+      />
     </div>
   )
 }
