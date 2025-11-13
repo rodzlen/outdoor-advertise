@@ -186,7 +186,7 @@ def migrate_billboard():
                         start_at=start_at,
                         end_at=end_at,
                         period_value=period_value,
-                        period_type="개월" if period_type =="개월" else period_type,
+                        period_type="개월" if period_type == "개월" else period_type,
                         width=float(row.get("width", 0)),
                         height=float(row.get("height", 0)),
                         device_amount=int(row.get("devices", 0)),
