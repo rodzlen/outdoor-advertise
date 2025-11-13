@@ -531,8 +531,8 @@ paths:
                 description: 캠페인을 찾을 수 없습니다.
           description: ''
   /api/v1/admins/campaigns/{campaign_id}/media/delete/:
-    delete:
-      operationId: v1_admins_campaigns_media_delete_destroy
+    post:
+      operationId: v1_admins_campaigns_media_delete_create
       description: 관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.
       summary: 캠페인 매체 벌크 삭제
       parameters:
@@ -544,6 +544,18 @@ paths:
         required: true
       tags:
       - '[Admins] Campaign'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaBulkDeleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaBulkDeleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCampaignMediaBulkDeleteRequest'
+        required: true
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -3465,6 +3477,17 @@ components:
       - media_id
       - media_name
       - message
+    AdminCampaignMediaBulkDeleteRequest:
+      type: object
+      properties:
+        media_ids:
+          type: array
+          items:
+            type: integer
+          description: 삭제할 Media ID 리스트
+          minItems: 1
+      required:
+      - media_ids
     AdminCampaignMediaBulkDeleteResponse:
       type: object
       properties:

@@ -347,7 +347,7 @@ class AdminCampaignMediaBulkUpdateView(APIView):
 class AdminCampaignMediaBulkDeleteView(APIView):
     permission_classes = [IsAdmin]
 
-    def delete(self, request, campaign_id):
+    def post(self, request, campaign_id):
         # 캠페인 존재 확인
         try:
             Campaign.objects.get(campaign_id=campaign_id)
