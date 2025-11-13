@@ -227,7 +227,7 @@ export function MediaCard({
       role={onClick ? 'button' : undefined}
     >
       {/* 이미지 영역 */}
-      <div className={classes.imageWrap} onClick={(e) => { e.stopPropagation(); onImageClick?.(media.id) }}>
+      <div className={classes.imageWrap} onClick={(e) => { e.stopPropagation(); onImageClick?.(media.uri || media.id) }}>
         {/* 삭제 버튼: 편집 모드 + 액션 표시 시 - 이미지 영역 내부로 이동 */}
         {isEditMode && showActions && (
           <button

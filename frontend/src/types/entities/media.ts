@@ -30,6 +30,7 @@ export interface PackageMediaOption {
 
 export interface Media {
   id: string
+  uri?: string
   name: string
   category: MediaCategory
   location: {

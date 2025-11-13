@@ -79,8 +79,8 @@ export function MediaListSection({ report }: MediaListSectionProps) {
               maxQuantity={12}
               quantityDisabled={report.status !== 'planning'}
               onQuantityChange={updateMediaQuantity}
-              onImageClick={(id) => {
-                if (!isEditMode) window.location.href = `/media-detail/${id}?type=${media.category}`
+              onImageClick={(uri) => {
+                if (!isEditMode) window.location.href = `/media-detail/${uri}?type=${media.category}`
               }}
             />
           )

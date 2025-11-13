@@ -78,8 +78,15 @@ const transformCampaignData = (data: CampaignDetailType) => {
     ai_report: data.ai_report || undefined, // AI 리포트 데이터 (없으면 undefined)
     medias: data.medias.map((media) => {
       const coords = mediaCoordinates.get(media.media_id)
+      console.log('🔍 [DEBUG] Campaign media data:', {
+        media_id: media.media_id,
+        uri: media.uri,
+        media_name: media.media_name,
+        media_category: media.media_category
+      })
       return {
         id: String(media.media_id),
+        uri: media.uri,
         campaignItemId: media.campaign_item_id,
         name: media.media_name,
         type: mapMediaCategory(media.media_category),

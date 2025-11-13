@@ -7,6 +7,7 @@ import type { MapMarker } from '@/components/map/types'
 
 interface Media {
   media_id: number
+  uri: string
   name: string
   latitude: number
   longitude: number
@@ -57,21 +58,49 @@ export function MediaListMap({
   }
   // 미디어 데이터를 마커로 변환
   const transformMediaToMarker = useMemo(() => {
-    return (item: Media): MapMarker => ({
-      id: String(item.media_id),
-      lat: item.latitude,
-      lng: item.longitude,
-      title: item.name,
-      category: item.media_types?.[0]?.name,
-      // exposureInfo 제거: 백엔드에서 실제 노출 데이터를 제공하지 않음
-      price: item.price ? `월 ${(item.price / 10000).toLocaleString()}만원` : undefined,
-      imageUrl: item.images?.[0]?.image_url,
-      metadata: {
-        mediaTypes: item.media_types,
-        mediaId: item.media_id,
-        isPackage: item.isPackage,
-      },
-    })
+    return (item: Media): MapMarker => {
+      // 매체 카테고리에 따른 detailUrl 생성
+      const getDetailUrl = (media: Media) => {
+        const mediaType = media.media_types?.[0]?.name
+        const params = new URLSearchParams()
+        
+        // 매체 타입에 따른 type 파라미터 설정
+        switch (mediaType) {
+          case 'billboard':
+            params.set('type', 'billboard')
+            break
+          case 'busStop':
+            params.set('type', 'busStop')
+            params.set('productType', media.isPackage ? 'package' : 'single')
+            break
+          case 'apartment':
+            params.set('type', 'apartment')
+            params.set('productType', media.isPackage ? 'package' : 'single')
+            break
+          default:
+            params.set('type', 'billboard')
+        }
+        
+        return `/media-detail/${media.uri}?${params.toString()}`
+      }
+
+      return {
+        id: String(item.media_id),
+        lat: item.latitude,
+        lng: item.longitude,
+        title: item.name,
+        category: item.media_types?.[0]?.name,
+        // exposureInfo 제거: 백엔드에서 실제 노출 데이터를 제공하지 않음
+        price: item.price ? `월 ${(item.price / 10000).toLocaleString()}만원` : undefined,
+        imageUrl: item.images?.[0]?.image_url,
+        detailUrl: getDetailUrl(item),
+        metadata: {
+          mediaTypes: item.media_types,
+          mediaId: item.media_id,
+          isPackage: item.isPackage,
+        },
+      }
+    }
   }, [])
 
   const { markers } = useMapMarkers({
