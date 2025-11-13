@@ -31,26 +31,60 @@ import {
   Mail,
   Phone,
   User,
+  Plus,
 } from 'lucide-react'
 import Link from 'next/link'
-import { LoadingTable } from '../../_components/loading'
-import { ErrorMessage } from '../../_components/error'
-import { useNotification } from '../../_components/notification'
-import { useV1AdminsCampaignsRetrieveQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
+
+import { LoadingTable } from '@/app/(admin)/admin/_components/loading'
+import { ErrorMessage } from '@/app/(admin)/admin/_components/error'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
+import { AddMediaModal } from './_source/components/AddMediaModal'
+import { EditMediaModal } from './_source/components/EditMediaModal'
+import {
+  useV1AdminsCampaignsRetrieveQuery,
+  useV1AdminsCampaignsRegisterCreateMutation,
+  useV1AdminsCampaignsFinishCreateMutation,
+  useV1AdminsCampaignsMediaDeleteDestroyMutation,
+  QUERY_KEY_ADMINS_CAMPAIGN_API,
+} from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
+
 import type {
   AdminCampaignDetailType,
   StatusEnumType,
 } from '@/generated/swagger/@types/data-contracts'
-import { optimizeImage } from 'next/dist/server/image-optimizer'
+
+import { useQueryClient } from '@tanstack/react-query'
+
 
 export default function CampaignDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params)
   const router = useRouter()
+
+  const queryClient = useQueryClient()
+
   const { addNotification } = useNotification()
   const [feedback, setFeedback] = useState('')
   const [isApproving, setIsApproving] = useState(false)
   const [isRejecting, setIsRejecting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isAddMediaModalOpen, setIsAddMediaModalOpen] = useState(false)
+  const [editMediaModal, setEditMediaModal] = useState<{
+    isOpen: boolean
+    mediaInfo: {
+      media_id: number
+      name: string
+      options: Array<{
+        option_id: number
+        price: number
+        period_value: number
+        period_type: string
+        description?: string
+      }>
+    } | null
+  }>({
+    isOpen: false,
+    mediaInfo: null,
+  })
 
   // API 호출
   const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
@@ -58,6 +92,13 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
       campaignId: Number(resolvedParams.id),
     },
   })
+
+
+  // Mutation 훅
+  const registerMutation = useV1AdminsCampaignsRegisterCreateMutation({})
+  const finishMutation = useV1AdminsCampaignsFinishCreateMutation({})
+  const deleteMediaMutation = useV1AdminsCampaignsMediaDeleteDestroyMutation({})
+
 
   // 상태를 한글에서 영문으로 변환하는 헬퍼 함수
   const getStatusType = (status?: StatusEnumType): string => {
@@ -79,7 +120,22 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     if (!data) return
     setIsApproving(true)
     try {
-      // TODO: 승인 API 호출 (useV1AdminsCampaignsRegisterCreateMutation)
+
+      await registerMutation.mutateAsync({
+        campaignId: Number(resolvedParams.id),
+      })
+
+      // 캠페인 상세 정보 및 목록 쿼리 무효화
+      await queryClient.invalidateQueries({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+          campaignId: Number(resolvedParams.id),
+        }),
+      })
+      await queryClient.invalidateQueries({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_LIST(),
+      })
+
+
       addNotification({
         type: 'success',
         title: '캠페인이 승인되었습니다.',
@@ -87,6 +143,9 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
       })
       router.push('/admin/campaigns/list')
     } catch (error) {
+
+      console.error('Failed to approve campaign:', error)
+
       addNotification({
         type: 'error',
         title: '승인 실패',
@@ -109,31 +168,117 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     router.push('/admin/campaigns/list')
   }
 
-  const handleDelete = async () => {
+
+  const handleFinish = async () => {
     if (!data) return
     setIsDeleting(true)
     try {
-      // TODO: 삭제 API 구현
+      await finishMutation.mutateAsync({
+        campaignId: Number(resolvedParams.id),
+      })
+
+      // 캠페인 상세 정보 및 목록 쿼리 무효화
+      await queryClient.invalidateQueries({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+          campaignId: Number(resolvedParams.id),
+        }),
+      })
+      await queryClient.invalidateQueries({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_LIST(),
+      })
+
       addNotification({
         type: 'success',
-        title: '캠페인이 삭제되었습니다.',
-        message: '캠페인이 성공적으로 삭제되었습니다.',
+        title: '캠페인이 종료되었습니다.',
+        message: '캠페인이 성공적으로 종료 상태로 변경되었습니다.',
       })
       router.push('/admin/campaigns/list')
     } catch (error) {
+      console.error('Failed to finish campaign:', error)
       addNotification({
         type: 'error',
-        title: '삭제 실패',
-        message: '캠페인 삭제에 실패했습니다.',
+        title: '종료 실패',
+        message: '캠페인 종료에 실패했습니다.',
+
       })
     } finally {
       setIsDeleting(false)
     }
   }
 
+
+  const handleAddMediaSuccess = async () => {
+    // 캠페인 상세 정보 새로고침
+    await queryClient.invalidateQueries({
+      queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+        campaignId: Number(resolvedParams.id),
+      }),
+    })
+
+    addNotification({
+      type: 'success',
+      title: '매체가 추가되었습니다.',
+      message: '선택한 매체가 캠페인에 성공적으로 추가되었습니다.',
+    })
+  }
+
+  const handleEditMedia = (media: any) => {
+    setEditMediaModal({
+      isOpen: true,
+      mediaInfo: {
+        media_id: media.media_id,
+        name: media.name,
+        options: media.options,
+      },
+    })
+  }
+
+  const handleEditMediaSuccess = async () => {
+    // 캠페인 상세 정보 새로고침
+    await queryClient.invalidateQueries({
+      queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+        campaignId: Number(resolvedParams.id),
+      }),
+    })
+  }
+
+  const handleDeleteMedia = async (mediaId: number) => {
+    try {
+      // API 호출 시 body에 media_ids를 포함 (백엔드 수정 후 사용 예정)
+      await deleteMediaMutation.mutateAsync({
+        campaignId: Number(resolvedParams.id),
+        // @ts-ignore - 백엔드에서 request body 타입 추가 후 제거 예정
+        data: {
+          media_ids: [mediaId]
+        }
+      })
+
+      // 캠페인 상세 정보 새로고침
+      await queryClient.invalidateQueries({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+          campaignId: Number(resolvedParams.id),
+        }),
+      })
+
+      addNotification({
+        type: 'success',
+        title: '매체가 삭제되었습니다.',
+        message: '선택한 매체가 캠페인에서 성공적으로 제거되었습니다.',
+      })
+    } catch (error) {
+      console.error('Failed to delete media:', error)
+      addNotification({
+        type: 'error',
+        title: '삭제 실패',
+        message: '매체 삭제에 실패했습니다.',
+      })
+    }
+  }
+
   if (isLoading) {
     return <LoadingTable rows={10} columns={2} />
   }
+
 
   if (error || !data) {
     return (
@@ -180,8 +325,10 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     }
   }
 
-  // 캠페인 상태 확인 (수정 필요)
-  const campaignStatus = data.campaign_history?.find((h) => h.status)?.status
+
+  // 캠페인 상태 확인
+  const campaignStatus = data.campaign_info.status as StatusEnumType
+
 
   return (
     <div className="space-y-6">
@@ -197,13 +344,45 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
           {getStatusBadge(campaignStatus)}
         </div>
         <div className="flex gap-2">
+
+          {campaignStatus === '진행중' && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="default" className="rounded-lg bg-red-600 hover:bg-red-700">
+                  <CheckCircle className="mr-2 h-4 w-4" />
+                  캠페인 종료
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>캠페인을 종료하시겠습니까?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    이 캠페인을 종료하면 더 이상 진행할 수 없습니다.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>취소</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleFinish}
+                    disabled={isDeleting}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    {isDeleting ? '처리중...' : '종료'}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+
           {campaignStatus === '문의중' && (
             <>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="default" className="bg-blue-600 hover:bg-blue-700">
+
+                  <Button variant="default" className="rounded-lg bg-blue-600 hover:bg-blue-700">
                     <CheckCircle className="mr-2 h-4 w-4" />
-                    예약 승인 (진행중으로 변경)
+                    예약 승인
+
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -227,19 +406,9 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
               </AlertDialog>
 
               <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="outline">
-                    <MessageSquare className="mr-2 h-4 w-4" />
-                    추가 문의 필요
-                  </Button>
-                </AlertDialogTrigger>
+
+
                 <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>추가 정보를 요청하시겠습니까?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      광고주에게 추가 정보를 요청할 내용을 입력해주세요.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
                   <Textarea
                     placeholder="요청 사항을 입력하세요..."
                     value={feedback}
@@ -257,7 +426,9 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             </>
           )}
           <Link href={`/admin/campaigns/${data.campaign_info.campaign_id}/edit`}>
-            <Button variant="outline">
+
+            <Button variant="outline" className="rounded-lg">
+
               <Edit className="mr-2 h-4 w-4" />
               편집
             </Button>
@@ -290,7 +461,11 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                   <p className="text-muted-foreground text-sm">희망 시작일</p>
                   <p className="flex items-center gap-2 font-medium">
                     <Calendar className="h-4 w-4" />
-                    {new Date(data.campaign_info.hope_start_date).toLocaleDateString('ko-KR')}
+
+                    {data.campaign_info.hope_start_date
+                      ? new Date(data.campaign_info.hope_start_date).toLocaleDateString('ko-KR')
+                      : '-'}
+
                   </p>
                 </div>
                 <div>
@@ -300,7 +475,11 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                 <div>
                   <p className="text-muted-foreground text-sm">등록일</p>
                   <p className="font-medium">
-                    {new Date(data.campaign_info.registered_at).toLocaleDateString('ko-KR')}
+
+                    {data.campaign_info.registered_at
+                      ? new Date(data.campaign_info.registered_at).toLocaleDateString('ko-KR')
+                      : '-'}
+
                   </p>
                 </div>
                 <div>
@@ -322,36 +501,81 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             </CardContent>
           </Card>
 
-          {data.media_info && data.media_info.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>선택된 매체 ({data.media_info.length}개)</CardTitle>
-              </CardHeader>
-              <CardContent>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>선택된 매체 ({data.media_info?.length || 0}개)</CardTitle>
+              <Button size="sm" variant="outline" onClick={() => setIsAddMediaModalOpen(true)}>
+                <Plus className="mr-1 h-3 w-3" />
+                매체 추가
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {data.media_info && data.media_info.length > 0 ? (
+
                 <div className="space-y-3">
                   {data.media_info.map((media) => (
                     <div
                       key={media.media_id}
-                      className="flex items-center justify-between rounded border p-3"
+
+                      className="group relative flex items-center justify-between rounded border p-3 transition-colors hover:bg-gray-50"
                     >
-                      <div>
+                      <div className="flex-1">
+
                         <p className="font-medium">{media.name}</p>
                         <p className="text-muted-foreground text-sm">
                           {media.options[0].description}
                         </p>
                       </div>
-                      <div className="text-right">
-                        {media.options.map((opt, idx) => (
-                          <div key={idx}>
-                            <p className="font-medium">
-                              ₩{(opt.price * opt.period_value).toLocaleString()}
-                            </p>
-                            <p className="text-muted-foreground text-sm">
-                              {opt.price.toLocaleString()}원 / {opt.period_value}
-                              {opt.period_type === '월' ? '개월' : '주'}
-                            </p>
-                          </div>
-                        ))}
+
+                      <div className="flex items-center gap-2">
+                        <div className="text-right">
+                          {media.options.map((opt, idx) => (
+                            <div key={idx}>
+                              <p className="font-medium">
+                                ₩{(opt.price * opt.period_value).toLocaleString()}
+                              </p>
+                              <p className="text-muted-foreground text-sm">
+                                {opt.price.toLocaleString()}원 / {opt.period_value}
+                                {opt.period_type === '개월' ? '개월' : '주'}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleEditMedia(media)}
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button size="sm" variant="ghost">
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>매체를 삭제하시겠습니까?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  "{media.name}" 매체를 이 캠페인에서 제거합니다. 이 작업은 되돌릴 수 없습니다.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>취소</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDeleteMedia(media.media_id)}
+                                  className="bg-red-600 hover:bg-red-700"
+                                >
+                                  삭제
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
+
                       </div>
                     </div>
                   ))}
@@ -375,9 +599,13 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                     </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          )}
+              ) : (
+                <div className="py-8 text-center text-sm text-gray-500">
+                  아직 선택된 매체가 없습니다. 매체를 추가해보세요.
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         <div className="space-y-6">
@@ -446,6 +674,25 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
           )}
         </div>
       </div>
+
+      {/* 매체 추가 모달 */}
+      <AddMediaModal
+        open={isAddMediaModalOpen}
+        onClose={() => setIsAddMediaModalOpen(false)}
+        campaignId={Number(resolvedParams.id)}
+        onSuccess={handleAddMediaSuccess}
+      />
+
+      {/* 매체 수정 모달 */}
+      {editMediaModal.isOpen && editMediaModal.mediaInfo && (
+        <EditMediaModal
+          open={editMediaModal.isOpen}
+          onClose={() => setEditMediaModal({ isOpen: false, mediaInfo: null })}
+          campaignId={Number(resolvedParams.id)}
+          mediaInfo={editMediaModal.mediaInfo}
+          onSuccess={handleEditMediaSuccess}
+        />
+      )}
     </div>
   )
 }
