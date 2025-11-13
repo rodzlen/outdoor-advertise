@@ -7,6 +7,7 @@ import {
   AdminCampaignInfoUpdateResponseType,
   AdminCampaignMediaAddRequestType,
   AdminCampaignMediaAddResponseType,
+  AdminCampaignMediaBulkDeleteRequestType,
   AdminCampaignMediaBulkDeleteResponseType,
   AdminCampaignMediaBulkUpdateResponseType,
   AdminCampaignNoticeListType,
@@ -118,19 +119,22 @@ export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<Se
    * @description 관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.
    *
    * @tags [Admins] Campaign
-   * @name V1AdminsCampaignsMediaDeleteDestroy
+   * @name V1AdminsCampaignsMediaDeleteCreate
    * @summary 캠페인 매체 벌크 삭제
-   * @request DELETE:/api/v1/admins/campaigns/{campaign_id}/media/delete/
+   * @request POST:/api/v1/admins/campaigns/{campaign_id}/media/delete/
    * @secure
    */
-  v1AdminsCampaignsMediaDeleteDestroy = (variables: {
+  v1AdminsCampaignsMediaDeleteCreate = (variables: {
     campaignId: number
+    data: DeepOmitReadOnly<AdminCampaignMediaBulkDeleteRequestType>
     params?: RequestParams
   }) =>
     this.request<AdminCampaignMediaBulkDeleteResponseType, any>({
       path: `/api/v1/admins/campaigns/${variables.campaignId}/media/delete/`,
-      method: 'DELETE',
+      method: 'POST',
+      body: variables.data,
       secure: true,
+      type: ContentType.Json,
       format: 'json',
       ...variables.params,
     })

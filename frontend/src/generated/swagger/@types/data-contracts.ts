@@ -78,7 +78,7 @@ export interface AdminCampaignMediaAddRequestType {
    * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodTypeDeeEnumType
+  period_type: PeriodTypeEnumType
 }
 
 export interface AdminCampaignMediaAddResponseType {
@@ -86,6 +86,14 @@ export interface AdminCampaignMediaAddResponseType {
   campaign_item_id: number
   media_id: number
   media_name: string
+}
+
+export interface AdminCampaignMediaBulkDeleteRequestType {
+  /**
+   * 삭제할 Media ID 리스트
+   * @minItems 1
+   */
+  media_ids: number[]
 }
 
 export interface AdminCampaignMediaBulkDeleteResponseType {
@@ -200,10 +208,10 @@ export interface BillBoardType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 패키지 상품 여부 */
   is_package?: boolean
   /** 노출 여부 */
@@ -286,10 +294,10 @@ export interface BillBoardListType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   readonly is_bookmarked: boolean
   readonly coordinates: CoordinateType[]
 }
@@ -349,10 +357,10 @@ export interface BillboardType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /** @maxLength 20 */
@@ -421,10 +429,10 @@ export interface BillboardRequestType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /**
@@ -530,10 +538,10 @@ export interface BusADListType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   readonly min_price: number
   readonly bus_stop_locations: BusStopLocationType[]
   readonly is_bookmarked: boolean
@@ -586,10 +594,10 @@ export interface BusPKGListType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   readonly min_price: number
   readonly bus_stop_locations: BusStopLocationType[]
   readonly is_bookmarked: boolean
@@ -641,10 +649,10 @@ export interface BusPackageType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   readonly media_locations: LocationType[]
@@ -684,10 +692,10 @@ export interface BusPackageCreateRequestRequestType {
   end_at: string
   period_value: number
   /**
-   * * `월` - 월
-   * * `일` - 일
+   * * `개월` - 개월
+   * * `주` - 주
    */
-  period_type: PeriodType05AEnumType
+  period_type: PeriodTypeEnumType
   /** 패키지에 포함할 버스 광고 ID 목록 */
   bus_ad_ids: number[]
   locations: LocationInputRequestType[]
@@ -772,10 +780,10 @@ export interface BusSingleCreateType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /**
@@ -847,10 +855,10 @@ export interface BusSingleCreateRequestType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /**
@@ -916,10 +924,10 @@ export interface BusSingleUpdateType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /**
@@ -1167,7 +1175,7 @@ export interface CampaignMediaAddType {
    * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodTypeDeeEnumType
+  period_type: PeriodTypeEnumType
 }
 
 /**
@@ -1189,7 +1197,7 @@ export interface CampaignMediaAddRequestType {
    * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodTypeDeeEnumType
+  period_type: PeriodTypeEnumType
   /**
    * 선택된 Option 모델의 ID 리스트
    * @minItems 1
@@ -1217,7 +1225,7 @@ export interface CampaignMediaDetailType {
    * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodTypeDeeEnumType
+  period_type: PeriodTypeEnumType
   /**
    * 희망 기간
    * @min -2147483648
@@ -1322,10 +1330,10 @@ export interface ElevatorType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /** @maxLength 30 */
@@ -1391,10 +1399,10 @@ export interface ElevatorADDetailType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** @default false */
   readonly is_bookmarked: boolean
   readonly location: LocationType
@@ -1444,10 +1452,10 @@ export interface ElevatorListType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** @default false */
   readonly is_bookmarked: boolean
   /** 패키지 상품 여부 */
@@ -1499,10 +1507,10 @@ export interface ElevatorPKGDetailType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** @default false */
   readonly is_bookmarked: boolean
   readonly location: LocationType[]
@@ -1564,10 +1572,10 @@ export interface ElevatorPackageType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   readonly package_items: MediaListType[]
@@ -1634,10 +1642,10 @@ export interface ElevatorPackageRequestType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /** 패키지에 포함할 엘리베이터 ID 목록 */
@@ -1710,10 +1718,10 @@ export interface ElevatorRequestType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /**
@@ -1854,10 +1862,10 @@ export interface MediaListType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type: PeriodType5F4EnumType
+  period_type: PeriodTypeEnumType
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -2330,10 +2338,10 @@ export interface PatchedBillboardRequestType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type?: PeriodType5F4EnumType
+  period_type?: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /**
@@ -2388,10 +2396,10 @@ export interface PatchedBusPackageUpdateRequestRequestType {
   end_at?: string
   period_value?: number
   /**
-   * * `월` - 월
-   * * `일` - 일
+   * * `개월` - 개월
+   * * `주` - 주
    */
-  period_type?: PeriodType05AEnumType
+  period_type?: PeriodTypeEnumType
   /** 패키지에 포함할 버스 광고 ID 목록 */
   bus_ad_ids?: number[]
   locations?: LocationInputRequestType[]
@@ -2451,10 +2459,10 @@ export interface PatchedBusSingleUpdateRequestType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type?: PeriodType5F4EnumType
+  period_type?: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /**
@@ -2542,10 +2550,10 @@ export interface PatchedElevatorPackageRequestType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type?: PeriodType5F4EnumType
+  period_type?: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /** 패키지에 포함할 엘리베이터 ID 목록 */
@@ -2618,10 +2626,10 @@ export interface PatchedElevatorRequestType {
   /**
    * 계약 단위 타입
    *
-   * * `월` - 월
+   * * `개월` - 개월
    * * `주` - 주
    */
-  period_type?: PeriodType5F4EnumType
+  period_type?: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
   /**
@@ -2714,22 +2722,10 @@ export interface PatchedUserUpdateRequestType {
 }
 
 /**
- * * `월` - 월
- * `일` - 일
- */
-export type PeriodType05AEnumType = '월' | '일' // X-enumName Values Missing
-
-/**
- * * `월` - 월
- * `주` - 주
- */
-export type PeriodType5F4EnumType = '월' | '주' // X-enumName Values Missing
-
-/**
  * * `개월` - 개월
  * `주` - 주
  */
-export type PeriodTypeDeeEnumType = '개월' | '주' // X-enumName Values Missing
+export type PeriodTypeEnumType = '개월' | '주' // X-enumName Values Missing
 
 export interface PointType {
   media_id: number

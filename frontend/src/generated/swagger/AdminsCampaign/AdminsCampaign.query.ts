@@ -38,7 +38,7 @@ export const QUERY_KEY_ADMINS_CAMPAIGN_API = {
   ) => ['V_1_ADMINS_CAMPAIGNS_RETRIEVE', variables].filter(isDefined),
   V_1_ADMINS_CAMPAIGNS_FINISH_CREATE: () => ['V_1_ADMINS_CAMPAIGNS_FINISH_CREATE'],
   V_1_ADMINS_CAMPAIGNS_MEDIA_CREATE: () => ['V_1_ADMINS_CAMPAIGNS_MEDIA_CREATE'],
-  V_1_ADMINS_CAMPAIGNS_MEDIA_DELETE_DESTROY: () => ['V_1_ADMINS_CAMPAIGNS_MEDIA_DELETE_DESTROY'],
+  V_1_ADMINS_CAMPAIGNS_MEDIA_DELETE_CREATE: () => ['V_1_ADMINS_CAMPAIGNS_MEDIA_DELETE_CREATE'],
   V_1_ADMINS_CAMPAIGNS_MEDIA_UPDATE_PARTIAL_UPDATE: () => [
     'V_1_ADMINS_CAMPAIGNS_MEDIA_UPDATE_PARTIAL_UPDATE',
   ],
@@ -145,21 +145,21 @@ export const useV1AdminsCampaignsMediaCreateMutation = (
  * @description 관리자가 특정 캠페인의 여러 매체를 한 번에 삭제합니다.
  *
  * @tags [Admins] Campaign
- * @name V1AdminsCampaignsMediaDeleteDestroy
+ * @name V1AdminsCampaignsMediaDeleteCreate
  * @summary 캠페인 매체 벌크 삭제
- * @request DELETE:/api/v1/admins/campaigns/{campaign_id}/media/delete/
+ * @request POST:/api/v1/admins/campaigns/{campaign_id}/media/delete/
  * @secure  */
 
-export const useV1AdminsCampaignsMediaDeleteDestroyMutation = (
+export const useV1AdminsCampaignsMediaDeleteCreateMutation = (
   params: MutationHookParams<
-    typeof adminsCampaignApi.v1AdminsCampaignsMediaDeleteDestroy,
+    typeof adminsCampaignApi.v1AdminsCampaignsMediaDeleteCreate,
     AxiosError<any>
   >
 ) => {
-  const mutationKey = QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_MEDIA_DELETE_DESTROY()
+  const mutationKey = QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_MEDIA_DELETE_CREATE()
   return useMutation({
     mutationKey,
-    mutationFn: adminsCampaignApi.v1AdminsCampaignsMediaDeleteDestroy,
+    mutationFn: adminsCampaignApi.v1AdminsCampaignsMediaDeleteCreate,
     ...params?.options,
   })
 }

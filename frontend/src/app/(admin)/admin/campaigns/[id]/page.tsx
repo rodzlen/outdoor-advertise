@@ -44,7 +44,7 @@ import {
   useV1AdminsCampaignsRetrieveQuery,
   useV1AdminsCampaignsRegisterCreateMutation,
   useV1AdminsCampaignsFinishCreateMutation,
-  useV1AdminsCampaignsMediaDeleteDestroyMutation,
+  useV1AdminsCampaignsMediaDeleteCreateMutation,
   QUERY_KEY_ADMINS_CAMPAIGN_API,
 } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
 
@@ -54,7 +54,6 @@ import type {
 } from '@/generated/swagger/@types/data-contracts'
 
 import { useQueryClient } from '@tanstack/react-query'
-
 
 export default function CampaignDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params)
@@ -93,12 +92,10 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     },
   })
 
-
   // Mutation 훅
   const registerMutation = useV1AdminsCampaignsRegisterCreateMutation({})
   const finishMutation = useV1AdminsCampaignsFinishCreateMutation({})
-  const deleteMediaMutation = useV1AdminsCampaignsMediaDeleteDestroyMutation({})
-
+  const deleteMediaMutation = useV1AdminsCampaignsMediaDeleteCreateMutation({})
 
   // 상태를 한글에서 영문으로 변환하는 헬퍼 함수
   const getStatusType = (status?: StatusEnumType): string => {
@@ -120,7 +117,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     if (!data) return
     setIsApproving(true)
     try {
-
       await registerMutation.mutateAsync({
         campaignId: Number(resolvedParams.id),
       })
@@ -135,7 +131,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_LIST(),
       })
 
-
       addNotification({
         type: 'success',
         title: '캠페인이 승인되었습니다.',
@@ -143,7 +138,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
       })
       router.push('/admin/campaigns/list')
     } catch (error) {
-
       console.error('Failed to approve campaign:', error)
 
       addNotification({
@@ -167,7 +161,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     setIsRejecting(false)
     router.push('/admin/campaigns/list')
   }
-
 
   const handleFinish = async () => {
     if (!data) return
@@ -199,13 +192,11 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         type: 'error',
         title: '종료 실패',
         message: '캠페인 종료에 실패했습니다.',
-
       })
     } finally {
       setIsDeleting(false)
     }
   }
-
 
   const handleAddMediaSuccess = async () => {
     // 캠페인 상세 정보 새로고침
@@ -249,8 +240,8 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         campaignId: Number(resolvedParams.id),
         // @ts-ignore - 백엔드에서 request body 타입 추가 후 제거 예정
         data: {
-          media_ids: [mediaId]
-        }
+          media_ids: [mediaId],
+        },
       })
 
       // 캠페인 상세 정보 새로고침
@@ -278,7 +269,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   if (isLoading) {
     return <LoadingTable rows={10} columns={2} />
   }
-
 
   if (error || !data) {
     return (
@@ -325,10 +315,8 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     }
   }
 
-
   // 캠페인 상태 확인
   const campaignStatus = data.campaign_info.status as StatusEnumType
-
 
   return (
     <div className="space-y-6">
@@ -344,7 +332,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
           {getStatusBadge(campaignStatus)}
         </div>
         <div className="flex gap-2">
-
           {campaignStatus === '진행중' && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
@@ -378,11 +365,9 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             <>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-
                   <Button variant="default" className="rounded-lg bg-blue-600 hover:bg-blue-700">
                     <CheckCircle className="mr-2 h-4 w-4" />
                     예약 승인
-
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -406,8 +391,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
               </AlertDialog>
 
               <AlertDialog>
-
-
                 <AlertDialogContent>
                   <Textarea
                     placeholder="요청 사항을 입력하세요..."
@@ -426,9 +409,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             </>
           )}
           <Link href={`/admin/campaigns/${data.campaign_info.campaign_id}/edit`}>
-
             <Button variant="outline" className="rounded-lg">
-
               <Edit className="mr-2 h-4 w-4" />
               편집
             </Button>
@@ -465,7 +446,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                     {data.campaign_info.hope_start_date
                       ? new Date(data.campaign_info.hope_start_date).toLocaleDateString('ko-KR')
                       : '-'}
-
                   </p>
                 </div>
                 <div>
@@ -475,11 +455,9 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                 <div>
                   <p className="text-muted-foreground text-sm">등록일</p>
                   <p className="font-medium">
-
                     {data.campaign_info.registered_at
                       ? new Date(data.campaign_info.registered_at).toLocaleDateString('ko-KR')
                       : '-'}
-
                   </p>
                 </div>
                 <div>
@@ -501,7 +479,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             </CardContent>
           </Card>
 
-
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>선택된 매체 ({data.media_info?.length || 0}개)</CardTitle>
@@ -512,16 +489,13 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
             </CardHeader>
             <CardContent>
               {data.media_info && data.media_info.length > 0 ? (
-
                 <div className="space-y-3">
                   {data.media_info.map((media) => (
                     <div
                       key={media.media_id}
-
                       className="group relative flex items-center justify-between rounded border p-3 transition-colors hover:bg-gray-50"
                     >
                       <div className="flex-1">
-
                         <p className="font-medium">{media.name}</p>
                         <p className="text-muted-foreground text-sm">
                           {media.options[0].description}
@@ -543,11 +517,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                           ))}
                         </div>
                         <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleEditMedia(media)}
-                          >
+                          <Button size="sm" variant="ghost" onClick={() => handleEditMedia(media)}>
                             <Edit className="h-3 w-3" />
                           </Button>
                           <AlertDialog>
@@ -560,7 +530,8 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                               <AlertDialogHeader>
                                 <AlertDialogTitle>매체를 삭제하시겠습니까?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  "{media.name}" 매체를 이 캠페인에서 제거합니다. 이 작업은 되돌릴 수 없습니다.
+                                  "{media.name}" 매체를 이 캠페인에서 제거합니다. 이 작업은 되돌릴
+                                  수 없습니다.
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
@@ -575,7 +546,6 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                             </AlertDialogContent>
                           </AlertDialog>
                         </div>
-
                       </div>
                     </div>
                   ))}
