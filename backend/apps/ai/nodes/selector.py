@@ -46,6 +46,7 @@ class SelectorNode(BaseNode):
         media_results = state.get("media_results", [])
         user_data = state["user_data"]
         state_messages = state.get("messages", [])
+        budget_multiplier = state.get("budget_multiplier", 1.0)  # budget_multiplier 가져오기
 
         # 매체가 없으면 빈 리스트 반환 (Supervisor가 검증할 것)
         if not media_results:
@@ -55,8 +56,8 @@ class SelectorNode(BaseNode):
         # 1. LLM으로 campaign_purpose 기반 매체 선별 및 점수 평가
         selection = self._select_medias_with_llm(media_results, user_data, state_messages)
 
-        # 2. 추천 리스트 생성
-        recommendations, _ = self._create_recommendations(selection, media_results, user_data)
+        # 2. 추천 리스트 생성 (budget_multiplier 전달)
+        recommendations, _ = self._create_recommendations(selection, media_results, user_data, budget_multiplier)
 
         return {"recommendations": recommendations}
 
@@ -91,7 +92,7 @@ class SelectorNode(BaseNode):
         return selection
 
     def _create_recommendations(
-        self, selection: MediaSelection, media_results: List[Dict], user_data: Dict
+        self, selection: MediaSelection, media_results: List[Dict], user_data: Dict, budget_multiplier: float = 1.0
     ) -> tuple[List[Dict], int]:
         """선별된 매체로 추천 리스트 생성 (예산 제약 적용)
 
@@ -104,7 +105,7 @@ class SelectorNode(BaseNode):
             (recommendations, total_estimated_price)
         """
         media_map = {m["media_id"]: m for m in media_results}
-        user_budget = user_data["budget"]
+        user_budget = user_data["budget"] * budget_multiplier  # budget_multiplier 적용
         campaign_duration = user_data["campaign_duration"]
 
         # 1. LLM 선택 매체에 비용 계산 추가
@@ -169,8 +170,9 @@ class SelectorNode(BaseNode):
 
         self.logger.info(
             f"최종 선택: {len(recommendations)}개 매체, "
-            f"총 비용: {accumulated_cost:,}원 (예산: {user_budget:,}원, "
-            f"활용률: {accumulated_cost/user_budget*100:.1f}%)"
+            f"총 비용: {accumulated_cost:,}원 (조정 예산: {user_budget:,}원, "
+            f"활용률: {accumulated_cost/user_budget*100:.1f}%, "
+            f"budget_multiplier: {budget_multiplier})"
         )
 
         return recommendations, accumulated_cost

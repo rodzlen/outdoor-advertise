@@ -31,6 +31,12 @@ class IndividualQuery:
         district = location.get("district")
         town = location.get("town")
 
+        # "전국"인 경우 None으로 처리 (전국 검색)
+        if city == "전국":
+            city = None
+            district = None
+            town = None
+
         # 예산 내 옵션만 prefetch
         budget_options_prefetch = Prefetch(
             "options",

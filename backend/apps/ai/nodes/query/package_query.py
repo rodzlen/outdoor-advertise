@@ -45,6 +45,12 @@ class PackageQuery:
         district = location.get("district")
         town = location.get("town")
 
+        # "전국"인 경우 None으로 처리 (전국 검색)
+        if city == "전국":
+            city = None
+            district = None
+            town = None
+
         # 1. Media 테이블에서 패키지 조회 (is_package=True, media_category)
         queryset = Media.objects.filter(is_package=True, media_category=media_category)
 

@@ -897,7 +897,7 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     start_at = serializers.TimeField()
     end_at = serializers.TimeField()
     period_value = serializers.IntegerField()
-    period_type = serializers.ChoiceField(choices=[("월", "월"), ("일", "일")])
+    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")])
 
     # 버스 패키지 고유 필드
     bus_ad_ids = serializers.ListField(child=serializers.IntegerField(), help_text="패키지에 포함할 버스 광고 ID 목록")
@@ -918,7 +918,7 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     start_at = serializers.TimeField(required=False)
     end_at = serializers.TimeField(required=False)
     period_value = serializers.IntegerField(required=False)
-    period_type = serializers.ChoiceField(choices=[("월", "월"), ("일", "일")], required=False)
+    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], required=False)
 
     # 버스 패키지 고유 필드
     bus_ad_ids = serializers.ListField(
