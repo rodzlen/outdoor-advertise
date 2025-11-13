@@ -42,6 +42,7 @@ export default function MediaBookmarkClient() {
   // API에서 받은 데이터 변환
   const bookmarkedMedia = data?.results?.map(media => ({
     id: media.media_id,
+    uri: media.uri,
     name: media.name,
     location: {
       city: media.location?.city || '',
@@ -82,20 +83,20 @@ export default function MediaBookmarkClient() {
   }
 
   // 북마크 카테고리를 매체 상세 페이지 링크로 변환
-  const getCategoryDetailUrl = (mediaId: number, category: string): string => {
+  const getCategoryDetailUrl = (mediaUri: string, category: string): string => {
     switch (category) {
       case 'billboard':
-        return `/media-detail/${mediaId}?type=billboard`
+        return `/media-detail/${mediaUri}?type=billboard`
       case 'bus':
-        return `/media-detail/${mediaId}?type=busStop&productType=single`
+        return `/media-detail/${mediaUri}?type=busStop&productType=single`
       case 'bus_pkg':
-        return `/media-detail/${mediaId}?type=busStop&productType=package`
+        return `/media-detail/${mediaUri}?type=busStop&productType=package`
       case 'elevator':
-        return `/media-detail/${mediaId}?type=apartment&productType=single`
+        return `/media-detail/${mediaUri}?type=apartment&productType=single`
       case 'elevator_pkg':
-        return `/media-detail/${mediaId}?type=apartment&productType=package`
+        return `/media-detail/${mediaUri}?type=apartment&productType=package`
       default:
-        return `/media-detail/${mediaId}?type=billboard`
+        return `/media-detail/${mediaUri}?type=billboard`
     }
   }
 
@@ -206,9 +207,9 @@ export default function MediaBookmarkClient() {
                 showQuantity={false}
                 showActions={false}
                 onClick={() =>
-                  window.open(getCategoryDetailUrl(item.id, item.category), '_blank')
+                  window.open(getCategoryDetailUrl(item.uri, item.category), '_blank')
                 }
-                onImageClick={() => window.open(getCategoryDetailUrl(item.id, item.category), '_blank')}
+                onImageClick={() => window.open(getCategoryDetailUrl(item.uri, item.category), '_blank')}
                 overlay={
                   <button
                     onClick={(e) => {

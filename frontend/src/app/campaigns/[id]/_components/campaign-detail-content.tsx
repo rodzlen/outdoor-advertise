@@ -30,6 +30,7 @@ interface CampaignWithMedias {
   ai_report?: string // AI 리포트 텍스트 (있으면 AI 생성 캠페인)
   medias: Array<{
     id: string
+    uri: string
     campaignItemId: number
     name: string
     type: MediaCategory
@@ -184,6 +185,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     // 매체 데이터 변환
     const mediaData: Media[] = campaign.medias.map((m) => ({
       id: m.id,
+      uri: m.uri,
       name: m.name,
       category: m.type as MediaCategory,
       location: {
@@ -214,15 +216,17 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   // 매체 상세페이지 URL 생성 함수
   const generateMediaDetailUrl = (media: any) => {
     const params = new URLSearchParams()
-    params.set('type', media.category)
+    // CampaignMap 데이터에서는 category 필드를, MediaCard에서는 type 필드를 사용
+    const mediaType = media.category || media.type
+    params.set('type', mediaType)
     
     // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
-    if (media.category === 'busStop' || media.category === 'apartment') {
+    if (mediaType === 'busStop' || mediaType === 'apartment') {
       const isPackage = media.isPackage || false
       params.set('productType', isPackage ? 'package' : 'single')
     }
     
-    return `/media-detail/${media.id}?${params.toString()}`
+    return `/media-detail/${media.uri}?${params.toString()}`
   }
 
   // CampaignMap에 전달할 데이터 변환 (Hook이므로 조건문 전에 위치)
@@ -243,7 +247,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           longitude: media.location.lng,
           address: media.location.address || '',
         },
-        category: media.category,
+        category: media.type,
         impressions: {
           daily: parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0,
           monthly: (parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0) * 30,
@@ -536,6 +540,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             variant="campaign-detail"
                             media={{
                               id: media.id,
+                              uri: media.uri,
                               name: media.name,
                               imageUrl: media.imageUrl,
                               price: displayPrice,
@@ -555,7 +560,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             onQuantityChange={updateMediaQuantity}
                             onOptionChange={handleOptionChange}
                             onClick={undefined}
-                            onImageClick={(id) => {
+                            onImageClick={(uri) => {
                               if (!isEditMode) {
                                 const params = new URLSearchParams()
                                 params.set('type', media.category)
@@ -567,7 +572,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                                   const isPackage = media.isPackage || false
                                   params.set('productType', isPackage ? 'package' : 'single')
                                 }
-                                window.open(`/media-detail/${id}?${params.toString()}`, '_blank')
+                                window.open(`/media-detail/${uri}?${params.toString()}`, '_blank')
                               }
                             }}
                           />

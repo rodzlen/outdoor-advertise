@@ -6,6 +6,7 @@ import Footer from '@/components/@layout/Footer'
 import { AuthModalProvider } from '@/components/ui/modal-v2/variants/auth/auth-modal-provider'
 import { MSWProvider } from '@/components/providers/msw-provider'
 import { QueryProvider } from '@/providers/query-provider'
+import { NotificationProvider } from '@/app/(admin)/admin/_components/notification'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -27,10 +28,12 @@ export default function RootLayout({
       <body className={`${inter.className} font-sans`}>
         <MSWProvider>
           <QueryProvider>
-            <ConditionalHeader />
-            <main className="min-h-screen px-5 sm:px-20 mb-28">{children}</main>
-            <Footer />
-            <AuthModalProvider />
+            <NotificationProvider>
+              <ConditionalHeader />
+              <main className="min-h-screen px-5 sm:px-20 mb-28">{children}</main>
+              <Footer />
+              <AuthModalProvider />
+            </NotificationProvider>
           </QueryProvider>
         </MSWProvider>
       </body>

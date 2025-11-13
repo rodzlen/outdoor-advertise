@@ -14,6 +14,7 @@ import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/Campai
 import { LoadingOverlay } from '@/app/(admin)/admin/_components/loading'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 // Zod 스키마 정의
 const aiPromptSchema = z.object({
@@ -33,6 +34,7 @@ type FormData = z.infer<typeof aiPromptSchema>
 export default function Step4Page() {
   const router = useRouter()
   const queryClient = useQueryClient()
+  const { addNotification } = useNotification()
   const {
     aiPrompt,
     setAiPrompt,
@@ -50,10 +52,33 @@ export default function Step4Page() {
         // 캠페인 상세 페이지로 이동
         router.push(`/campaigns/${data.campaign_id}`)
       },
-      onError: (error) => {
-        console.error('캠페인 생성 실패:', error)
-        // 에러 처리 (나중에 토스트나 알림으로 대체)
-        alert('캠페인 생성에 실패했습니다. 다시 시도해주세요.')
+      onError: (error: any) => {
+        console.error('캠페인 생성 실패 전체:', error)
+        console.error('error.status:', error?.status)
+        console.error('error.data:', error?.data)
+        console.error('error.response:', error?.response)
+        console.error('error.response.data:', error?.response?.data)
+        
+        // 400 에러의 경우 백엔드에서 온 에러 메시지 사용
+        const errorMessage = error?.data?.detail || 
+                           error?.response?.data?.detail || 
+                           error?.detail ||
+                           "캠페인 생성 중 오류가 발생했습니다. 다시 시도해주세요."
+        
+        if (error?.status === 400 || error?.response?.status === 400) {
+          addNotification({
+            type: "error",
+            title: "캠페인 생성 실패",
+            message: errorMessage
+          })
+        } else {
+          // 기타 에러의 경우 일반적인 에러 메시지
+          addNotification({
+            type: "error",
+            title: "캠페인 생성 실패",
+            message: "캠페인 생성 중 오류가 발생했습니다. 다시 시도해주세요."
+          })
+        }
       }
     }
   })
