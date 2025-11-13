@@ -38,6 +38,7 @@ import { LoadingTable } from '@/app/(admin)/admin/_components/loading'
 import { ErrorMessage } from '@/app/(admin)/admin/_components/error'
 import { useNotification } from '@/app/(admin)/admin/_components/notification'
 import { AddMediaModal } from './_source/components/AddMediaModal'
+import { EditMediaModal } from './_source/components/EditMediaModal'
 import {
   useV1AdminsCampaignsRetrieveQuery,
   useV1AdminsCampaignsRegisterCreateMutation,
@@ -60,6 +61,23 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   const [isRejecting, setIsRejecting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isAddMediaModalOpen, setIsAddMediaModalOpen] = useState(false)
+  const [editMediaModal, setEditMediaModal] = useState<{
+    isOpen: boolean
+    mediaInfo: {
+      media_id: number
+      name: string
+      options: Array<{
+        option_id: number
+        price: number
+        period_value: number
+        period_type: string
+        description?: string
+      }>
+    } | null
+  }>({
+    isOpen: false,
+    mediaInfo: null,
+  })
 
   // API 호출
   const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
@@ -184,6 +202,26 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
       type: 'success',
       title: '매체가 추가되었습니다.',
       message: '선택한 매체가 캠페인에 성공적으로 추가되었습니다.',
+    })
+  }
+
+  const handleEditMedia = (media: any) => {
+    setEditMediaModal({
+      isOpen: true,
+      mediaInfo: {
+        media_id: media.media_id,
+        name: media.name,
+        options: media.options,
+      },
+    })
+  }
+
+  const handleEditMediaSuccess = async () => {
+    // 캠페인 상세 정보 새로고침
+    await queryClient.invalidateQueries({
+      queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+        campaignId: Number(resolvedParams.id),
+      }),
     })
   }
 
@@ -438,10 +476,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                           <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => {
-                              // TODO: 매체 수정 모달 열기
-                              console.log('Edit media:', media.media_id)
-                            }}
+                            onClick={() => handleEditMedia(media)}
                           >
                             <Edit className="h-3 w-3" />
                           </Button>
@@ -562,6 +597,17 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         campaignId={Number(resolvedParams.id)}
         onSuccess={handleAddMediaSuccess}
       />
+
+      {/* 매체 수정 모달 */}
+      {editMediaModal.isOpen && editMediaModal.mediaInfo && (
+        <EditMediaModal
+          open={editMediaModal.isOpen}
+          onClose={() => setEditMediaModal({ isOpen: false, mediaInfo: null })}
+          campaignId={Number(resolvedParams.id)}
+          mediaInfo={editMediaModal.mediaInfo}
+          onSuccess={handleEditMediaSuccess}
+        />
+      )}
     </div>
   )
 }
