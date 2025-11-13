@@ -35,7 +35,7 @@ class Media(TimeStampedModel):
         ("billboard", "billboard"),
         ("bus", "bus"),
     ]
-    PERIOD_TYPE_CHOICES = [("월", "월"), ("주", "주")]
+    PERIOD_TYPE_CHOICES = [("개월", "개월"), ("주", "주")]
     media_id = models.AutoField(primary_key=True)
     media_category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리")
     name = models.CharField(max_length=255, help_text="광고(매체) 이름", db_index=True)

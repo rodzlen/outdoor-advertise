@@ -48,17 +48,17 @@ def parse_transmissions(trans_str):
 
 
 def parse_period(period_str):
-    """예: '1개월' -> (1, '월'), '4주' -> (4, '주')"""
+    """예: '1개월' -> (1, '개월'), '4주' -> (4, '주')"""
     try:
         num_match = re.search(r"(\d+)", period_str)
         if not num_match:
-            return 1, "월"
+            return 1, "개월"
         num = int(num_match.group(1))
         if "주" in period_str:
             return num, "주"
-        return num, "월"
+        return num, "개월"
     except Exception:
-        return 1, "월"
+        return 1, "개월"
 
 
 def to_int(value, default=0):
