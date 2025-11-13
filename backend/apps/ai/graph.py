@@ -122,7 +122,7 @@ def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
             "town": request.location.town,
             "n": request.location.n,
         },
-        "recommendations": [],
+        # recommendations는 Selector에서 생성 (초기화 X)
         "campaign_name": "",
         "ai_report": "",
         "next": "planner",
