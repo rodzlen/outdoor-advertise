@@ -43,6 +43,7 @@ import {
   useV1AdminsCampaignsRetrieveQuery,
   useV1AdminsCampaignsRegisterCreateMutation,
   useV1AdminsCampaignsFinishCreateMutation,
+  useV1AdminsCampaignsMediaDeleteDestroyMutation,
   QUERY_KEY_ADMINS_CAMPAIGN_API,
 } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
 import type {
@@ -89,6 +90,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   // Mutation 훅
   const registerMutation = useV1AdminsCampaignsRegisterCreateMutation({})
   const finishMutation = useV1AdminsCampaignsFinishCreateMutation({})
+  const deleteMediaMutation = useV1AdminsCampaignsMediaDeleteDestroyMutation({})
 
   // 상태를 한글에서 영문으로 변환하는 헬퍼 함수
   const getStatusType = (status?: StatusEnumType): string => {
@@ -223,6 +225,39 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         campaignId: Number(resolvedParams.id),
       }),
     })
+  }
+
+  const handleDeleteMedia = async (mediaId: number) => {
+    try {
+      // API 호출 시 body에 media_ids를 포함 (백엔드 수정 후 사용 예정)
+      await deleteMediaMutation.mutateAsync({
+        campaignId: Number(resolvedParams.id),
+        // @ts-ignore - 백엔드에서 request body 타입 추가 후 제거 예정
+        data: {
+          media_ids: [mediaId]
+        }
+      })
+
+      // 캠페인 상세 정보 새로고침
+      await queryClient.invalidateQueries({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+          campaignId: Number(resolvedParams.id),
+        }),
+      })
+
+      addNotification({
+        type: 'success',
+        title: '매체가 삭제되었습니다.',
+        message: '선택한 매체가 캠페인에서 성공적으로 제거되었습니다.',
+      })
+    } catch (error) {
+      console.error('Failed to delete media:', error)
+      addNotification({
+        type: 'error',
+        title: '삭제 실패',
+        message: '매체 삭제에 실패했습니다.',
+      })
+    }
   }
 
   if (isLoading) {
@@ -480,16 +515,30 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                           >
                             <Edit className="h-3 w-3" />
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              // TODO: 매체 삭제 확인
-                              console.log('Delete media:', media.media_id)
-                            }}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button size="sm" variant="ghost">
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>매체를 삭제하시겠습니까?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  "{media.name}" 매체를 이 캠페인에서 제거합니다. 이 작업은 되돌릴 수 없습니다.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>취소</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDeleteMedia(media.media_id)}
+                                  className="bg-red-600 hover:bg-red-700"
+                                >
+                                  삭제
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                       </div>
                     </div>
