@@ -185,7 +185,7 @@ def migrate_billboard():
                         image_alt=row.get("img alt"),
                         start_at=start_at,
                         end_at=end_at,
-                        period_value= "개월" if period_value == "월" else period_value,
+                        period_value="개월" if period_value == "월" else period_value,
                         period_type=period_type,
                         width=float(row.get("width", 0)),
                         height=float(row.get("height", 0)),

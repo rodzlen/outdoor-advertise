@@ -26,34 +26,6 @@ from apps.medias.serializers.common_serializer import (
     LocationSerializer,
     OptionDetailSerializer,
 )
-import logging
-
-from django.db import transaction
-from drf_spectacular.utils import extend_schema_field
-from rest_framework import serializers
-
-from apps.admins.serializers.medias_serializer import MediaListSerializer
-from apps.medias.models import (
-    BillboardAD,
-    BusAd,
-    BusStopItem,
-    Coordinate,
-    ElevatorAD,
-    ElevatorPKG,
-    ElevatorPKGItem,
-    Location,
-    Media,
-    MediaCoordinate,
-    MediaLocation,
-    MediaOption,
-    Option,
-)
-from apps.medias.serializers.bus_serializer import BusStationInfoSerializer
-from apps.medias.serializers.common_serializer import (
-    CoordinateSerializer,
-    LocationSerializer,
-    OptionDetailSerializer,
-)
 
 logger = logging.getLogger(__name__)
 
