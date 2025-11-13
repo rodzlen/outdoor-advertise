@@ -16,6 +16,7 @@ export interface MediaLikeLocationObject {
 
 export interface MediaLike {
   id: string
+  uri?: string
   name: string
   imageUrl?: string
   price: number

@@ -78,36 +78,34 @@ export const useMediaListQuery = (type: MediaCategory, params: any) => {
  * const { data, isLoading } = useMediaDetailQuery('busStop', '789', true) // 패키지 상품
  */
 export const useMediaDetailQuery = (type: MediaCategory, id: string, isPackage?: boolean) => {
-  const numericId = Number(id)
-
   switch (type) {
     case 'billboard':
       return useV1MediasBillboardRetrieveQuery({
-        variables: { mediaId: numericId },
+        variables: { uri: id },
         options: { enabled: !!id },
       })
 
     case 'apartment': // elevator API - 단일/패키지 구분
       if (isPackage) {
         return useV1MediasElevatorPackacgeRetrieveQuery({
-          variables: { mediaId: numericId },
+          variables: { uri: id },
           options: { enabled: !!id },
         })
       }
       return useV1MediasElevatorSingleRetrieveQuery({
-        variables: { mediaId: numericId },
+        variables: { uri: id },
         options: { enabled: !!id },
       })
 
     case 'subway':
       // TODO: 지하철 API 추가 시 아래 주석 해제하고 임시 코드 제거
       // return useV1MediasSubwayRetrieveQuery({
-      //   variables: { mediaId: numericId },
+      //   variables: { uri: id },
       //   options: { enabled: !!id }
       // })
       console.warn('🚧 지하철 상세 API 미구현 - 임시로 전광판 데이터 사용')
       return useV1MediasElevatorSingleRetrieveQuery({
-        variables: { mediaId: numericId },
+        variables: { uri: id },
         options: { enabled: !!id },
       })
 
@@ -115,17 +113,17 @@ export const useMediaDetailQuery = (type: MediaCategory, id: string, isPackage?:
       // 단일 상품 / 패키지 상품 분기
       if (isPackage) {
         return useV1MediasBusPackageRetrieveQuery({
-          variables: { mediaId: numericId },
+          variables: { uri: id },
         })
       }
       return useV1MediasBusSingleRetrieveQuery({
-        variables: { mediaId: numericId },
+        variables: { uri: id },
       })
 
     default:
       console.warn(`⚠️ 알 수 없는 미디어 타입: ${type} - 기본값으로 전광판 사용`)
       return useV1MediasElevatorSingleRetrieveQuery({
-        variables: { mediaId: numericId },
+        variables: { uri: id },
         options: { enabled: !!id },
       })
   }

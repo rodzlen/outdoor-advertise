@@ -6,10 +6,7 @@ import { useV1AdminsMediasListQuery } from '@/generated/swagger/AdminsMedia/Admi
 import { useV1AdminsCampaignsMediaCreateMutation } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
 import { useV1AdminsMediasOptionsListQuery } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 import { useNotification } from '@/app/(admin)/admin/_components/notification'
-import type {
-  MediaListType,
-  PeriodTypeDeeEnumType,
-} from '@/generated/swagger/@types/data-contracts'
+import type { MediaListType, PeriodTypeEnumType } from '@/generated/swagger/@types/data-contracts'
 
 interface Option {
   option_id: number
@@ -35,7 +32,7 @@ interface AddMediaModalProps {
 
 export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMediaModalProps) {
   const { addNotification } = useNotification()
-  
+
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
   const [selectedMedia, setSelectedMedia] = useState<MediaListType | null>(null)
@@ -84,19 +81,19 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
       },
       onError: (error: any) => {
         console.error('Failed to add media:', error)
-        
+
         let message = '매체 추가에 실패했습니다. 다시 시도해주세요.'
-        
+
         // 백엔드 에러 메시지 파싱
         const errorData = error.response?.data
-        
+
         // error 필드가 문자열로 오는 경우 처리
         if (errorData?.error && typeof errorData.error === 'string') {
           if (errorData.error.includes('이미 이 캠페인에 추가되어 있습니다')) {
             message = '이미 추가된 매체입니다. 다른 매체를 선택해주세요.'
           }
         }
-        
+
         // 사용자에게 알림 표시
         addNotification({
           type: 'error',
@@ -177,7 +174,7 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
         media_id: selectedMedia.media_id,
         options: selectedOptionIds,
         period_value: duration, // 사용자가 선택한 기간
-        period_type: '개월' as PeriodTypeDeeEnumType, // 개월 단위 고정
+        period_type: '개월' as PeriodTypeEnumType, // 개월 단위 고정
       },
     })
   }
@@ -262,7 +259,7 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
                           • {media.media_category}
                         </p>
                         <p className="mt-1 text-sm font-semibold text-gray-900">
-                          {media.period_type === '월' ? '월' : '주'}{' '}
+                          {media.period_type === '개월' ? '개월' : '주'}{' '}
                           {(media.min_price / 10000).toLocaleString()}만원부터
                         </p>
                       </div>
@@ -300,7 +297,7 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
               ) : (
                 <div className="space-y-3">
                   {options.map((option) => {
-                    const isSelected = 
+                    const isSelected =
                       selectedOptions.get(option.bus_stop_info?.code || 0) === option.option_id
                     return (
                       <button

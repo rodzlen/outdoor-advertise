@@ -26,7 +26,7 @@ interface CampaignWithMedias {
   id: string
   name: string
   status: 'planning' | 'inquiring' | 'active' | 'completed'
-  budget?: number
+  budget?: number | null
   ai_report?: string // AI 리포트 텍스트 (있으면 AI 생성 캠페인)
   medias: Array<{
     id: string
@@ -216,8 +216,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   // 매체 상세페이지 URL 생성 함수
   const generateMediaDetailUrl = (media: any) => {
     const params = new URLSearchParams()
-    // CampaignMap 데이터에서는 category 필드를, MediaCard에서는 type 필드를 사용
-    const mediaType = media.category || media.type
+    // Media 타입에서는 category 필드 사용
+    const mediaType = media.category
     params.set('type', mediaType)
     
     // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
@@ -247,7 +247,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           longitude: media.location.lng,
           address: media.location.address || '',
         },
-        category: media.type,
+        category: media.category,
         impressions: {
           daily: parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0,
           monthly: (parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0) * 30,
