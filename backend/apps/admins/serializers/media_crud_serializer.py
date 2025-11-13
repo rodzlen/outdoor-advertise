@@ -26,6 +26,34 @@ from apps.medias.serializers.common_serializer import (
     LocationSerializer,
     OptionDetailSerializer,
 )
+import logging
+
+from django.db import transaction
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.admins.serializers.medias_serializer import MediaListSerializer
+from apps.medias.models import (
+    BillboardAD,
+    BusAd,
+    BusStopItem,
+    Coordinate,
+    ElevatorAD,
+    ElevatorPKG,
+    ElevatorPKGItem,
+    Location,
+    Media,
+    MediaCoordinate,
+    MediaLocation,
+    MediaOption,
+    Option,
+)
+from apps.medias.serializers.bus_serializer import BusStationInfoSerializer
+from apps.medias.serializers.common_serializer import (
+    CoordinateSerializer,
+    LocationSerializer,
+    OptionDetailSerializer,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -897,7 +925,7 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     start_at = serializers.TimeField()
     end_at = serializers.TimeField()
     period_value = serializers.IntegerField()
-    period_type = serializers.ChoiceField(choices=[("월", "월"), ("일", "일")])
+    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")])
 
     # 버스 패키지 고유 필드
     bus_ad_ids = serializers.ListField(child=serializers.IntegerField(), help_text="패키지에 포함할 버스 광고 ID 목록")
@@ -918,7 +946,7 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     start_at = serializers.TimeField(required=False)
     end_at = serializers.TimeField(required=False)
     period_value = serializers.IntegerField(required=False)
-    period_type = serializers.ChoiceField(choices=[("월", "월"), ("일", "일")], required=False)
+    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], required=False)
 
     # 버스 패키지 고유 필드
     bus_ad_ids = serializers.ListField(

@@ -3443,7 +3443,7 @@ components:
           type: integer
           minimum: 1
         period_type:
-          $ref: '#/components/schemas/PeriodTypeDeeEnum'
+          $ref: '#/components/schemas/PeriodTypeEnum'
       required:
       - media_id
       - options
@@ -3641,11 +3641,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_package:
           type: boolean
@@ -3759,11 +3759,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_bookmarked:
           type: boolean
@@ -3845,11 +3845,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -3950,11 +3950,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -4167,11 +4167,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         min_price:
           type: integer
@@ -4249,11 +4249,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         min_price:
           type: integer
@@ -4323,11 +4323,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -4391,7 +4391,7 @@ components:
         period_value:
           type: integer
         period_type:
-          $ref: '#/components/schemas/PeriodType05aEnum'
+          $ref: '#/components/schemas/PeriodTypeEnum'
         bus_ad_ids:
           type: array
           items:
@@ -4544,11 +4544,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -4640,11 +4640,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -4732,11 +4732,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -5103,7 +5103,7 @@ components:
           description: 희망 기간
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodTypeDeeEnum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             희망 기간 단위
 
@@ -5132,7 +5132,7 @@ components:
           description: 희망 기간
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodTypeDeeEnum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             희망 기간 단위
 
@@ -5186,7 +5186,7 @@ components:
           readOnly: true
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodTypeDeeEnum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             희망 기간 단위
 
@@ -5350,11 +5350,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -5468,11 +5468,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_bookmarked:
           type: boolean
@@ -5591,11 +5591,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_bookmarked:
           type: boolean
@@ -5669,11 +5669,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_bookmarked:
           type: boolean
@@ -5781,11 +5781,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -5884,11 +5884,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -5994,11 +5994,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -6211,11 +6211,11 @@ components:
           readOnly: true
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         period_value:
           type: integer
@@ -6886,11 +6886,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -6969,7 +6969,7 @@ components:
         period_value:
           type: integer
         period_type:
-          $ref: '#/components/schemas/PeriodType05aEnum'
+          $ref: '#/components/schemas/PeriodTypeEnum'
         bus_ad_ids:
           type: array
           items:
@@ -7035,11 +7035,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -7137,11 +7137,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -7232,11 +7232,11 @@ components:
           description: 최소 계약 단위 값
         period_type:
           allOf:
-          - $ref: '#/components/schemas/PeriodType5f4Enum'
+          - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
             계약 단위 타입
 
-            * `월` - 월
+            * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
@@ -7356,23 +7356,7 @@ components:
           type: string
           minLength: 1
           maxLength: 20
-    PeriodType05aEnum:
-      enum:
-      - 월
-      - 일
-      type: string
-      description: |-
-        * `월` - 월
-        * `일` - 일
-    PeriodType5f4Enum:
-      enum:
-      - 월
-      - 주
-      type: string
-      description: |-
-        * `월` - 월
-        * `주` - 주
-    PeriodTypeDeeEnum:
+    PeriodTypeEnum:
       enum:
       - 개월
       - 주

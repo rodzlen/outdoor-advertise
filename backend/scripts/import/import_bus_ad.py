@@ -149,7 +149,7 @@ def migrate_bus_ad():
                         start_at=start_at,
                         end_at=end_at,
                         period_value=1,
-                        period_type="월",
+                        period_type="개월",
                         type=ad_type,
                         is_package=is_package,
                         address_description=row.get("address") or None,

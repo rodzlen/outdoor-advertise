@@ -50,7 +50,7 @@ def migrate_billboard():
                 start_at=time(6, 0),  # 오전 6시
                 end_at=time(23, 0),  # 오후 11시
                 period_value=1,
-                period_type="월",
+                period_type="개월",
                 width=15.5,
                 height=8.2,
                 device_amount=1,
@@ -160,7 +160,7 @@ def migrate_billboard():
 
                 # period_value/type
                 period_value = int(row.get("PeriodValue", 1))
-                period_type = row.get("PeriodType", "월")
+                period_type = row.get("PeriodType", "개월")
 
                 # URL에서 마지막 부분만 추출하여 uri로 사용
                 url = row.get("url", "")
@@ -185,7 +185,7 @@ def migrate_billboard():
                         image_alt=row.get("img alt"),
                         start_at=start_at,
                         end_at=end_at,
-                        period_value=period_value,
+                        period_value= "개월" if period_value == "월" else period_value,
                         period_type=period_type,
                         width=float(row.get("width", 0)),
                         height=float(row.get("height", 0)),
