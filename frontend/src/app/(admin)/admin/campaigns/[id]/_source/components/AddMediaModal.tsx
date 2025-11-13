@@ -5,6 +5,7 @@ import { Search, ArrowLeft, Plus, Minus } from 'lucide-react'
 import { useV1AdminsMediasListQuery } from '@/generated/swagger/AdminsMedia/AdminsMedia.query'
 import { useV1AdminsCampaignsMediaCreateMutation } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
 import { useV1AdminsMediasOptionsListQuery } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 import type {
   MediaListType,
   PeriodTypeDeeEnumType,
@@ -33,6 +34,8 @@ interface AddMediaModalProps {
 }
 
 export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMediaModalProps) {
+  const { addNotification } = useNotification()
+  
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
   const [selectedMedia, setSelectedMedia] = useState<MediaListType | null>(null)
@@ -79,9 +82,27 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
         onSuccess()
         handleClose()
       },
-      onError: (error) => {
+      onError: (error: any) => {
         console.error('Failed to add media:', error)
-        // TODO: 에러 알림 처리
+        
+        let message = '매체 추가에 실패했습니다. 다시 시도해주세요.'
+        
+        // 백엔드 에러 메시지 파싱
+        const errorData = error.response?.data
+        
+        // error 필드가 문자열로 오는 경우 처리
+        if (errorData?.error && typeof errorData.error === 'string') {
+          if (errorData.error.includes('이미 이 캠페인에 추가되어 있습니다')) {
+            message = '이미 추가된 매체입니다. 다른 매체를 선택해주세요.'
+          }
+        }
+        
+        // 사용자에게 알림 표시
+        addNotification({
+          type: 'error',
+          title: '매체 추가 실패',
+          message: message,
+        })
       },
     },
   })
