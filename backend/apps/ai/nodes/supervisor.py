@@ -40,7 +40,7 @@ class SupervisorNode(BaseNode):
                 }
 
         # 3. Selector 검증
-        if not state.get("recommendations"):
+        if state.get("recommendations") is None:  # 아직 Selector 실행 안 됨
             self.logger.info("→ Selector 노드 실행 필요")
             return {"next": "selector"}
 
