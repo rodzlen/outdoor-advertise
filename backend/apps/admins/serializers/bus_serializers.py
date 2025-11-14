@@ -601,14 +601,7 @@ class BusPackageSerializer(MediaBaseSerializer):
         """버스 정류소 목록 반환"""
         items = getattr(obj, "ad_items", None)
         if items:
-            return [
-                {
-                    "bus_stop_id": item.bus_stop.bus_stop_id,
-                    "code": item.bus_stop.code,
-                    "name": item.bus_stop.name,
-                }
-                for item in items.all()
-            ]
+            return BusStopInfoSerializer([item.bus_stop for item in items.all()], many=True).data
         return []
 
     @transaction.atomic
