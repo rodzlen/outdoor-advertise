@@ -2,9 +2,9 @@ import { ContentType, HttpClient, RequestParams } from '../@http-client'
 import { DeepOmitReadOnly } from '../@types/util-types'
 
 import {
-  BillboardRequestType,
+  BillboardCreateRequestRequestType,
   BillboardType,
-  PatchedBillboardRequestType,
+  PatchedBillboardUpdateRequestRequestType,
 } from '../@types/data-contracts'
 
 /**
@@ -24,7 +24,7 @@ export class AdminsBillboardApi<SecurityDataType = unknown> extends HttpClient<S
    * @secure
    */
   v1AdminsBillboardsCreate = (variables: {
-    data: DeepOmitReadOnly<BillboardRequestType>
+    data: DeepOmitReadOnly<BillboardCreateRequestRequestType>
     params?: RequestParams
   }) =>
     this.request<BillboardType, any>({
@@ -32,7 +32,7 @@ export class AdminsBillboardApi<SecurityDataType = unknown> extends HttpClient<S
       method: 'POST',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })
@@ -66,7 +66,7 @@ export class AdminsBillboardApi<SecurityDataType = unknown> extends HttpClient<S
    */
   v1AdminsBillboardsUpdatePartialUpdate = (variables: {
     mediaId: number
-    data: DeepOmitReadOnly<PatchedBillboardRequestType>
+    data: DeepOmitReadOnly<PatchedBillboardUpdateRequestRequestType>
     params?: RequestParams
   }) =>
     this.request<BillboardType, any>({
@@ -74,7 +74,7 @@ export class AdminsBillboardApi<SecurityDataType = unknown> extends HttpClient<S
       method: 'PATCH',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })

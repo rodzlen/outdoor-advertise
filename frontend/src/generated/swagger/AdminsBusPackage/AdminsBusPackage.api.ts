@@ -32,7 +32,7 @@ export class AdminsBusPackageApi<SecurityDataType = unknown> extends HttpClient<
       method: 'POST',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })
@@ -74,7 +74,7 @@ export class AdminsBusPackageApi<SecurityDataType = unknown> extends HttpClient<
       method: 'PATCH',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })

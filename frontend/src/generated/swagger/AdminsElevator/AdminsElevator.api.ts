@@ -2,9 +2,9 @@ import { ContentType, HttpClient, RequestParams } from '../@http-client'
 import { DeepOmitReadOnly } from '../@types/util-types'
 
 import {
-  ElevatorRequestType,
+  ElevatorCreateRequestRequestType,
   ElevatorType,
-  PatchedElevatorRequestType,
+  PatchedElevatorUpdateRequestRequestType,
 } from '../@types/data-contracts'
 
 /**
@@ -24,7 +24,7 @@ export class AdminsElevatorApi<SecurityDataType = unknown> extends HttpClient<Se
    * @secure
    */
   v1AdminsElevatorsCreate = (variables: {
-    data: DeepOmitReadOnly<ElevatorRequestType>
+    data: DeepOmitReadOnly<ElevatorCreateRequestRequestType>
     params?: RequestParams
   }) =>
     this.request<ElevatorType, any>({
@@ -32,7 +32,7 @@ export class AdminsElevatorApi<SecurityDataType = unknown> extends HttpClient<Se
       method: 'POST',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })
@@ -66,7 +66,7 @@ export class AdminsElevatorApi<SecurityDataType = unknown> extends HttpClient<Se
    */
   v1AdminsElevatorsUpdatePartialUpdate = (variables: {
     mediaId: number
-    data: DeepOmitReadOnly<PatchedElevatorRequestType>
+    data: DeepOmitReadOnly<PatchedElevatorUpdateRequestRequestType>
     params?: RequestParams
   }) =>
     this.request<ElevatorType, any>({
@@ -74,7 +74,7 @@ export class AdminsElevatorApi<SecurityDataType = unknown> extends HttpClient<Se
       method: 'PATCH',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })

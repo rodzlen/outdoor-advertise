@@ -315,6 +315,7 @@ export type BillBoardTypeEnumType = '가로형' | '세로형' | '커브형' | '�
  * 전광판 CRUD Serializer
  */
 export interface BillboardType {
+  readonly media_id: number
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -332,7 +333,6 @@ export interface BillboardType {
    * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -373,85 +373,103 @@ export interface BillboardType {
   surface_amount: number
   pixel_weight?: number | null
   pixel_height?: number | null
+  readonly addresses: string
   readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
 }
 
 /**
- * 전광판 CRUD Serializer
+ * 전광판 생성 Request Serializer (Swagger 표시용)
  */
-export interface BillboardRequestType {
+export interface BillboardCreateRequestRequestType {
   /**
-   * 광고(매체) 이름
+   * 매체명
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   name: string
   /**
-   * SEO 메타 타이틀
+   * 제목
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   title: string
   /**
-   * 매체 설명
+   * 설명
    * @minLength 1
+   * @maxLength 255
    */
   description: string
   /**
-   * SEO 메타 uri
+   * URI
+   * @format uri
    * @minLength 1
-   * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
-   * 이미지 설명
-   * @maxLength 255
+   * 이미지 alt 텍스트
+   * @maxLength 100
    */
-  image_alt?: string | null
+  image_alt?: string
   /**
-   * 가동 시작 시간
+   * 시작 시간
    * @format time
    */
   start_at: string
   /**
-   * 가동 종료 시간
+   * 종료 시간
    * @format time
    */
   end_at: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
+  /** 기간 값 */
   period_value: number
   /**
-   * 계약 단위 타입
+   * 기간 유형
    *
    * * `개월` - 개월
    * * `주` - 주
    */
   period_type: PeriodTypeEnumType
-  /** 노출 여부 */
+  /**
+   * 노출 여부
+   * @default true
+   */
   is_visible?: boolean
   /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /**
+   * 전광판 타입
    * @minLength 1
    * @maxLength 20
    */
   type: string
-  /** @format double */
+  /**
+   * 가로
+   * @format double
+   */
   width: number
-  /** @format double */
+  /**
+   * 세로
+   * @format double
+   */
   height: number
+  /** 기기 수 */
   device_amount: number
+  /** 면 수 */
   surface_amount: number
+  /** 픽셀 가로 */
   pixel_weight?: number | null
+  /** 픽셀 세로 */
   pixel_height?: number | null
-  locations: LocationInputRequestType[]
+  /** 위치 코드 목록 (필수) */
+  locations: LocationCodeInputRequestType[]
+  /** 좌표 정보 목록 */
+  coordinates?: CoordinateInputRequestType[]
+  /** 옵션 정보 목록 */
   options?: OptionInputRequestType[]
-  /** 수정 시 연결할 기존 옵션 ID 목록 */
-  option_ids?: number[]
 }
 
 export type BlankEnumType = '' // X-enumName Values Missing
@@ -607,6 +625,7 @@ export interface BusPKGListType {
  * 버스 패키지 통합 Serializer (하위 호환용)
  */
 export interface BusPackageType {
+  readonly media_id: number
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -624,7 +643,6 @@ export interface BusPackageType {
    * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -655,50 +673,119 @@ export interface BusPackageType {
   period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
+  /**
+   * * `스마트쉘터` - 스마트쉘터
+   * * `디지털쉘터` - 디지털쉘터
+   */
+  type: TypeBf9EnumType
+  /** @maxLength 100 */
+  address_description?: string
+  device: number
+  surface: number
+  total_structure_count: number
+  /** @maxLength 50 */
+  spec?: string
+  /** @maxLength 50 */
+  resolution?: string
   readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
 }
 
 /**
- * 버스 패키지 생성 요청용 Serializer
+ * 버스 패키지 생성 Request Serializer (Swagger 표시용)
  */
 export interface BusPackageCreateRequestRequestType {
   /**
+   * 매체명
    * @minLength 1
    * @maxLength 100
    */
   name: string
   /**
+   * 제목
    * @minLength 1
    * @maxLength 100
    */
   title: string
   /**
+   * 설명
    * @minLength 1
    * @maxLength 255
    */
   description: string
   /**
+   * URI
    * @format uri
    * @minLength 1
    */
   uri: string
-  image_url?: string[]
-  /** @maxLength 100 */
+  /**
+   * 이미지 alt 텍스트
+   * @maxLength 100
+   */
   image_alt?: string
-  /** @format time */
+  /**
+   * 시작 시간
+   * @format time
+   */
   start_at: string
-  /** @format time */
+  /**
+   * 종료 시간
+   * @format time
+   */
   end_at: string
+  /** 기간 값 */
   period_value: number
   /**
+   * 기간 유형
+   *
    * * `개월` - 개월
    * * `주` - 주
    */
   period_type: PeriodTypeEnumType
-  /** 패키지에 포함할 버스 광고 ID 목록 */
-  bus_ad_ids: number[]
-  locations: LocationInputRequestType[]
+  /**
+   * 노출 여부
+   * @default true
+   */
+  is_visible?: boolean
+  /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /**
+   * 버스 쉘터 타입
+   *
+   * * `스마트쉘터` - 스마트쉘터
+   * * `디지털쉘터` - 디지털쉘터
+   */
+  type: TypeBf9EnumType
+  /**
+   * 주소 설명
+   * @maxLength 100
+   */
+  address_description?: string
+  /** 기기 수 */
+  device: number
+  /** 면 수 */
+  surface: number
+  /** 총 구조물 수 */
+  total_structure_count: number
+  /**
+   * 스펙
+   * @maxLength 50
+   */
+  spec?: string
+  /**
+   * 해상도
+   * @maxLength 50
+   */
+  resolution?: string
+  /** 버스 정류소 코드 목록 (필수) */
+  bus_stop_items: BusStopCodeInputRequestType[]
+  /** 위치 코드 목록 (필수) */
+  locations: LocationCodeInputRequestType[]
+  /** 옵션 정보 목록 */
   options?: OptionInputRequestType[]
 }
 
@@ -738,6 +825,7 @@ export interface BusPackageDetailType {
  * 버스 단일 생성 Serializer
  */
 export interface BusSingleCreateType {
+  readonly media_id: number
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -755,7 +843,6 @@ export interface BusSingleCreateType {
    * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -804,77 +891,96 @@ export interface BusSingleCreateType {
 }
 
 /**
- * 버스 단일 생성 Serializer
+ * 버스 단일 생성 Request Serializer (Swagger 표시용)
  */
-export interface BusSingleCreateRequestType {
+export interface BusSingleCreateRequestRequestType {
   /**
-   * 광고(매체) 이름
+   * 매체명
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   name: string
   /**
-   * SEO 메타 타이틀
+   * 제목
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   title: string
   /**
-   * 매체 설명
+   * 설명
    * @minLength 1
+   * @maxLength 255
    */
   description: string
   /**
-   * SEO 메타 uri
+   * URI
+   * @format uri
    * @minLength 1
-   * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
-   * 이미지 설명
-   * @maxLength 255
+   * 이미지 alt 텍스트
+   * @maxLength 100
    */
-  image_alt?: string | null
+  image_alt?: string
   /**
-   * 가동 시작 시간
+   * 시작 시간
    * @format time
    */
   start_at: string
   /**
-   * 가동 종료 시간
+   * 종료 시간
    * @format time
    */
   end_at: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
+  /** 기간 값 */
   period_value: number
   /**
-   * 계약 단위 타입
+   * 기간 유형
    *
    * * `개월` - 개월
    * * `주` - 주
    */
   period_type: PeriodTypeEnumType
-  /** 노출 여부 */
+  /**
+   * 노출 여부
+   * @default true
+   */
   is_visible?: boolean
   /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /**
+   * 버스 쉘터 타입
+   *
    * * `스마트쉘터` - 스마트쉘터
    * * `디지털쉘터` - 디지털쉘터
    */
   type: TypeBf9EnumType
-  /** @maxLength 100 */
+  /**
+   * 주소 설명
+   * @maxLength 100
+   */
   address_description?: string
+  /** 기기 수 */
   device: number
+  /** 면 수 */
   surface: number
+  /** 총 구조물 수 */
   total_structure_count: number
-  /** @maxLength 50 */
+  /**
+   * 스펙
+   * @maxLength 50
+   */
   spec?: string
-  /** @maxLength 50 */
+  /**
+   * 해상도
+   * @maxLength 50
+   */
   resolution?: string
+  /** 버스 정류소별 옵션 목록 (필수) */
   bus_stop_options: BusStopOptionRequestType[]
 }
 
@@ -882,6 +988,7 @@ export interface BusSingleCreateRequestType {
  * 버스 단일 수정 Serializer
  */
 export interface BusSingleUpdateType {
+  readonly media_id: number
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -899,7 +1006,6 @@ export interface BusSingleUpdateType {
    * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -977,6 +1083,14 @@ export interface BusStopType {
 }
 
 /**
+ * 버스 정류소 코드 입력용 Serializer
+ */
+export interface BusStopCodeInputRequestType {
+  /** 버스 정류소 코드 */
+  code: number
+}
+
+/**
  * get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
  */
 export interface BusStopLocationType {
@@ -986,19 +1100,30 @@ export interface BusStopLocationType {
 }
 
 /**
- * 버스 정류소별 옵션 입력용 Serializer
+ * 정류소별 옵션 정보 Serializer
  */
 export interface BusStopOptionType {
-  bus_stop_id: number
-  /** 옵션 입력용 Serializer */
-  option: OptionInputType
+  bus_stop_code: string
+  bus_stop_name: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lon: string
+  options: OptionDetailType[]
 }
 
 /**
  * 버스 정류소별 옵션 입력용 Serializer
  */
 export interface BusStopOptionRequestType {
-  bus_stop_id: number
+  /** 버스 정류소 코드 */
+  bus_stop_code: number
   /** 옵션 입력용 Serializer */
   option: OptionInputRequestType
 }
@@ -1006,16 +1131,10 @@ export interface BusStopOptionRequestType {
 /**
  * 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)
  */
-export interface BusStopOptionUpdateType {
-  bus_stop_id: number
-  option_ids: number[]
-}
-
-/**
- * 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)
- */
 export interface BusStopOptionUpdateRequestType {
-  bus_stop_id: number
+  /** 버스 정류소 코드 */
+  bus_stop_code: number
+  /** 옵션 ID 목록 */
   option_ids: number[]
 }
 
@@ -1279,6 +1398,24 @@ export interface CoordinateType {
   address?: string | null
 }
 
+/**
+ * 좌표 입력용 Serializer
+ */
+export interface CoordinateInputRequestType {
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lon: string
+  /** @maxLength 255 */
+  address?: string
+}
+
 export interface DeletedMediaItemType {
   media_id: number
   media_name: string
@@ -1288,6 +1425,7 @@ export interface DeletedMediaItemType {
  * 엘리베이터 개별 CRUD Serializer
  */
 export interface ElevatorType {
+  readonly media_id: number
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -1305,7 +1443,6 @@ export interface ElevatorType {
    * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1351,6 +1488,7 @@ export interface ElevatorType {
   spec: number
   resolution_width: number
   resolution_height: number
+  readonly addresses: string
   readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
 }
@@ -1422,6 +1560,112 @@ export interface ElevatorADDetailType {
   readonly resolution_width: number
   readonly resolution_height: number
   readonly coordinates: CoordinateType[]
+}
+
+/**
+ * 엘리베이터 생성 Request Serializer (Swagger 표시용)
+ */
+export interface ElevatorCreateRequestRequestType {
+  /**
+   * 매체명
+   * @minLength 1
+   * @maxLength 100
+   */
+  name: string
+  /**
+   * 제목
+   * @minLength 1
+   * @maxLength 100
+   */
+  title: string
+  /**
+   * 설명
+   * @minLength 1
+   * @maxLength 255
+   */
+  description: string
+  /**
+   * URI
+   * @format uri
+   * @minLength 1
+   */
+  uri: string
+  /**
+   * 이미지 alt 텍스트
+   * @maxLength 100
+   */
+  image_alt?: string
+  /**
+   * 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 종료 시간
+   * @format time
+   */
+  end_at: string
+  /** 기간 값 */
+  period_value: number
+  /**
+   * 기간 유형
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  /**
+   * 노출 여부
+   * @default true
+   */
+  is_visible?: boolean
+  /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /**
+   * 단지명
+   * @minLength 1
+   * @maxLength 30
+   */
+  complex_name: string
+  /**
+   * 브랜드
+   * @minLength 1
+   * @maxLength 20
+   */
+  brand: string
+  /**
+   * 건물 유형
+   * @minLength 1
+   * @maxLength 20
+   */
+  building_type: string
+  /** 입주년도 */
+  occupancy_year: number
+  /** 세대수 */
+  households: number
+  /** 엘리베이터 내부 모니터 수 */
+  ev_internal_monitor?: number | null
+  /** 대기공간 모니터 수 */
+  waiting_area_monitor?: number | null
+  /** 총 동수 */
+  total_structure: number
+  /** 단가 */
+  unit_price: number
+  /** 스펙 */
+  spec: number
+  /** 해상도 가로 */
+  resolution_width: number
+  /** 해상도 세로 */
+  resolution_height: number
+  /** 위치 코드 목록 (필수) */
+  locations: LocationCodeInputRequestType[]
+  /** 좌표 정보 목록 */
+  coordinates?: CoordinateInputRequestType[]
+  /** 옵션 정보 목록 */
+  options?: OptionInputRequestType[]
 }
 
 /**
@@ -1530,6 +1774,7 @@ export interface ElevatorPKGDetailType {
  * 엘리베이터 패키지 CRUD Serializer
  */
 export interface ElevatorPackageType {
+  readonly media_id: number
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -1547,7 +1792,6 @@ export interface ElevatorPackageType {
    * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1591,167 +1835,90 @@ export interface ElevatorPackageType {
 }
 
 /**
- * 엘리베이터 패키지 CRUD Serializer
+ * 엘리베이터 패키지 생성 Request Serializer (Swagger 표시용)
  */
-export interface ElevatorPackageRequestType {
+export interface ElevatorPackageCreateRequestRequestType {
   /**
-   * 광고(매체) 이름
+   * 매체명
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   name: string
   /**
-   * SEO 메타 타이틀
+   * 제목
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   title: string
   /**
-   * 매체 설명
+   * 설명
    * @minLength 1
+   * @maxLength 255
    */
   description: string
   /**
-   * SEO 메타 uri
+   * URI
+   * @format uri
    * @minLength 1
-   * @maxLength 255
    */
   uri: string
-  image_url?: (string | null)[]
   /**
-   * 이미지 설명
-   * @maxLength 255
+   * 이미지 alt 텍스트
+   * @maxLength 100
    */
-  image_alt?: string | null
+  image_alt?: string
   /**
-   * 가동 시작 시간
+   * 시작 시간
    * @format time
    */
   start_at: string
   /**
-   * 가동 종료 시간
+   * 종료 시간
    * @format time
    */
   end_at: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
+  /** 기간 값 */
   period_value: number
   /**
-   * 계약 단위 타입
+   * 기간 유형
    *
    * * `개월` - 개월
    * * `주` - 주
    */
   period_type: PeriodTypeEnumType
-  /** 노출 여부 */
+  /**
+   * 노출 여부
+   * @default true
+   */
   is_visible?: boolean
-  /** 패키지에 포함할 엘리베이터 ID 목록 */
-  elevator_ids: number[]
-  locations: LocationInputRequestType[]
-  options?: OptionInputRequestType[]
-  /** 수정 시 연결할 기존 옵션 ID 목록 */
-  option_ids?: number[]
+  /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /** 스펙 */
   spec: number
-  /** @maxLength 100 */
+  /**
+   * 지역 설명
+   * @maxLength 100
+   */
   region_description?: string
   /**
+   * 브랜드
    * @minLength 1
    * @maxLength 20
    */
   brand: string
+  /** 해상도 가로 */
   resolution_width: number
+  /** 해상도 세로 */
   resolution_height: number
-}
-
-/**
- * 엘리베이터 개별 CRUD Serializer
- */
-export interface ElevatorRequestType {
-  /**
-   * 광고(매체) 이름
-   * @minLength 1
-   * @maxLength 255
-   */
-  name: string
-  /**
-   * SEO 메타 타이틀
-   * @minLength 1
-   * @maxLength 255
-   */
-  title: string
-  /**
-   * 매체 설명
-   * @minLength 1
-   */
-  description: string
-  /**
-   * SEO 메타 uri
-   * @minLength 1
-   * @maxLength 255
-   */
-  uri: string
-  image_url?: (string | null)[]
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /**
-   * 가동 시작 시간
-   * @format time
-   */
-  start_at: string
-  /**
-   * 가동 종료 시간
-   * @format time
-   */
-  end_at: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
-  period_value: number
-  /**
-   * 계약 단위 타입
-   *
-   * * `개월` - 개월
-   * * `주` - 주
-   */
-  period_type: PeriodTypeEnumType
-  /** 노출 여부 */
-  is_visible?: boolean
-  /**
-   * @minLength 1
-   * @maxLength 30
-   */
-  complex_name: string
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
-  brand: string
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
-  building_type: string
-  occupancy_year: number
-  households: number
-  ev_internal_monitor?: number | null
-  waiting_area_monitor?: number | null
-  total_structure: number
-  unit_price: number
-  spec: number
-  resolution_width: number
-  resolution_height: number
-  locations: LocationInputRequestType[]
+  /** 패키지에 포함할 엘리베이터 ID 목록 (필수) */
+  elevator_ids: number[]
+  /** 위치 코드 목록 (필수) */
+  locations: LocationCodeInputRequestType[]
+  /** 옵션 정보 목록 */
   options?: OptionInputRequestType[]
-  /** 수정 시 연결할 기존 옵션 ID 목록 */
-  option_ids?: number[]
 }
 
 export interface ErrorResponse400Type {
@@ -1784,40 +1951,15 @@ export interface LocationType {
 }
 
 /**
- * 위치 입력용 Serializer
+ * 위치 코드 입력용 Serializer
  */
-export interface LocationInputType {
-  /** @maxLength 20 */
-  city: string
-  /** @maxLength 20 */
-  district: string
-  /** @maxLength 20 */
-  town: string
-  /** @maxLength 20 */
-  n?: string
-}
-
-/**
- * 위치 입력용 Serializer
- */
-export interface LocationInputRequestType {
+export interface LocationCodeInputRequestType {
   /**
+   * 위치 코드
    * @minLength 1
    * @maxLength 20
    */
-  city: string
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
-  district: string
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
-  town: string
-  /** @maxLength 20 */
-  n?: string
+  location_code: string
 }
 
 /**
@@ -1998,14 +2140,11 @@ export interface OptionDetailType {
 }
 
 /**
- * 옵션 입력용 Serializer
+ * 옵션 ID 입력용 Serializer
  */
-export interface OptionInputType {
-  transmission_second: number
-  transmission_per_day: number
-  price: number
-  /** @maxLength 50 */
-  description?: string
+export interface OptionIdInputRequestType {
+  /** 옵션 ID */
+  id: number
 }
 
 /**
@@ -2016,7 +2155,7 @@ export interface OptionInputRequestType {
   transmission_per_day: number
   price: number
   /** @maxLength 50 */
-  description?: string
+  description?: string | null
 }
 
 export interface PaginatedAdminCampaignListType {
@@ -2287,177 +2426,52 @@ export interface PatchedAdminCampaignMediaBulkUpdateRequestType {
 }
 
 /**
- * 전광판 CRUD Serializer
+ * 전광판 수정 Request Serializer (Swagger 표시용)
  */
-export interface PatchedBillboardRequestType {
+export interface PatchedBillboardUpdateRequestRequestType {
   /**
-   * 광고(매체) 이름
-   * @minLength 1
-   * @maxLength 255
-   */
-  name?: string
-  /**
-   * SEO 메타 타이틀
-   * @minLength 1
-   * @maxLength 255
-   */
-  title?: string
-  /**
-   * 매체 설명
-   * @minLength 1
-   */
-  description?: string
-  /**
-   * SEO 메타 uri
-   * @minLength 1
-   * @maxLength 255
-   */
-  uri?: string
-  image_url?: (string | null)[]
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /**
-   * 가동 시작 시간
-   * @format time
-   */
-  start_at?: string
-  /**
-   * 가동 종료 시간
-   * @format time
-   */
-  end_at?: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
-  period_value?: number
-  /**
-   * 계약 단위 타입
-   *
-   * * `개월` - 개월
-   * * `주` - 주
-   */
-  period_type?: PeriodTypeEnumType
-  /** 노출 여부 */
-  is_visible?: boolean
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
-  type?: string
-  /** @format double */
-  width?: number
-  /** @format double */
-  height?: number
-  device_amount?: number
-  surface_amount?: number
-  pixel_weight?: number | null
-  pixel_height?: number | null
-  locations?: LocationInputRequestType[]
-  options?: OptionInputRequestType[]
-  /** 수정 시 연결할 기존 옵션 ID 목록 */
-  option_ids?: number[]
-}
-
-/**
- * 버스 패키지 수정 요청용 Serializer
- */
-export interface PatchedBusPackageUpdateRequestRequestType {
-  /**
+   * 매체명
    * @minLength 1
    * @maxLength 100
    */
   name?: string
   /**
+   * 제목
    * @minLength 1
    * @maxLength 100
    */
   title?: string
   /**
+   * 설명
    * @minLength 1
    * @maxLength 255
    */
   description?: string
   /**
+   * URI
    * @format uri
    * @minLength 1
    */
   uri?: string
-  image_url?: string[]
-  /** @maxLength 100 */
+  /**
+   * 이미지 alt 텍스트
+   * @maxLength 100
+   */
   image_alt?: string
-  /** @format time */
-  start_at?: string
-  /** @format time */
-  end_at?: string
-  period_value?: number
   /**
-   * * `개월` - 개월
-   * * `주` - 주
-   */
-  period_type?: PeriodTypeEnumType
-  /** 패키지에 포함할 버스 광고 ID 목록 */
-  bus_ad_ids?: number[]
-  locations?: LocationInputRequestType[]
-  /** 연결할 기존 옵션 ID 목록 */
-  option_ids?: number[]
-}
-
-/**
- * 버스 단일 수정 Serializer
- */
-export interface PatchedBusSingleUpdateRequestType {
-  /**
-   * 광고(매체) 이름
-   * @minLength 1
-   * @maxLength 255
-   */
-  name?: string
-  /**
-   * SEO 메타 타이틀
-   * @minLength 1
-   * @maxLength 255
-   */
-  title?: string
-  /**
-   * 매체 설명
-   * @minLength 1
-   */
-  description?: string
-  /**
-   * SEO 메타 uri
-   * @minLength 1
-   * @maxLength 255
-   */
-  uri?: string
-  image_url?: (string | null)[]
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /**
-   * 가동 시작 시간
+   * 시작 시간
    * @format time
    */
   start_at?: string
   /**
-   * 가동 종료 시간
+   * 종료 시간
    * @format time
    */
   end_at?: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
+  /** 기간 값 */
   period_value?: number
   /**
-   * 계약 단위 타입
+   * 기간 유형
    *
    * * `개월` - 개월
    * * `주` - 주
@@ -2466,19 +2480,225 @@ export interface PatchedBusSingleUpdateRequestType {
   /** 노출 여부 */
   is_visible?: boolean
   /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /**
+   * 전광판 타입
+   * @minLength 1
+   * @maxLength 20
+   */
+  type?: string
+  /**
+   * 가로
+   * @format double
+   */
+  width?: number
+  /**
+   * 세로
+   * @format double
+   */
+  height?: number
+  /** 기기 수 */
+  device_amount?: number
+  /** 면 수 */
+  surface_amount?: number
+  /** 픽셀 가로 */
+  pixel_weight?: number | null
+  /** 픽셀 세로 */
+  pixel_height?: number | null
+  /** 위치 코드 목록 */
+  locations?: LocationCodeInputRequestType[]
+  /** 좌표 정보 목록 */
+  coordinates?: CoordinateInputRequestType[]
+  /** 연결할 기존 옵션 ID 목록 */
+  option_ids?: OptionIdInputRequestType[]
+}
+
+/**
+ * 버스 패키지 수정 Request Serializer (Swagger 표시용)
+ */
+export interface PatchedBusPackageUpdateRequestRequestType {
+  /**
+   * 매체명
+   * @minLength 1
+   * @maxLength 100
+   */
+  name?: string
+  /**
+   * 제목
+   * @minLength 1
+   * @maxLength 100
+   */
+  title?: string
+  /**
+   * 설명
+   * @minLength 1
+   * @maxLength 255
+   */
+  description?: string
+  /**
+   * URI
+   * @format uri
+   * @minLength 1
+   */
+  uri?: string
+  /**
+   * 이미지 alt 텍스트
+   * @maxLength 100
+   */
+  image_alt?: string
+  /**
+   * 시작 시간
+   * @format time
+   */
+  start_at?: string
+  /**
+   * 종료 시간
+   * @format time
+   */
+  end_at?: string
+  /** 기간 값 */
+  period_value?: number
+  /**
+   * 기간 유형
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type?: PeriodTypeEnumType
+  /** 노출 여부 */
+  is_visible?: boolean
+  /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /**
+   * 버스 쉘터 타입
+   *
    * * `스마트쉘터` - 스마트쉘터
    * * `디지털쉘터` - 디지털쉘터
    */
   type?: TypeBf9EnumType
-  /** @maxLength 100 */
+  /**
+   * 주소 설명
+   * @maxLength 100
+   */
   address_description?: string
+  /** 기기 수 */
   device?: number
+  /** 면 수 */
   surface?: number
+  /** 총 구조물 수 */
   total_structure_count?: number
-  /** @maxLength 50 */
+  /**
+   * 스펙
+   * @maxLength 50
+   */
   spec?: string
-  /** @maxLength 50 */
+  /**
+   * 해상도
+   * @maxLength 50
+   */
   resolution?: string
+  /** 버스 정류소 코드 목록 */
+  bus_stop_items?: BusStopCodeInputRequestType[]
+  /** 위치 코드 목록 */
+  locations?: LocationCodeInputRequestType[]
+  /** 연결할 기존 옵션 ID 목록 */
+  option_ids?: OptionIdInputRequestType[]
+}
+
+/**
+ * 버스 단일 수정 Request Serializer (Swagger 표시용)
+ */
+export interface PatchedBusSingleUpdateRequestRequestType {
+  /**
+   * 매체명
+   * @minLength 1
+   * @maxLength 100
+   */
+  name?: string
+  /**
+   * 제목
+   * @minLength 1
+   * @maxLength 100
+   */
+  title?: string
+  /**
+   * 설명
+   * @minLength 1
+   * @maxLength 255
+   */
+  description?: string
+  /**
+   * URI
+   * @format uri
+   * @minLength 1
+   */
+  uri?: string
+  /**
+   * 이미지 alt 텍스트
+   * @maxLength 100
+   */
+  image_alt?: string
+  /**
+   * 시작 시간
+   * @format time
+   */
+  start_at?: string
+  /**
+   * 종료 시간
+   * @format time
+   */
+  end_at?: string
+  /** 기간 값 */
+  period_value?: number
+  /**
+   * 기간 유형
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type?: PeriodTypeEnumType
+  /** 노출 여부 */
+  is_visible?: boolean
+  /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /**
+   * 버스 쉘터 타입
+   *
+   * * `스마트쉘터` - 스마트쉘터
+   * * `디지털쉘터` - 디지털쉘터
+   */
+  type?: TypeBf9EnumType
+  /**
+   * 주소 설명
+   * @maxLength 100
+   */
+  address_description?: string
+  /** 기기 수 */
+  device?: number
+  /** 면 수 */
+  surface?: number
+  /** 총 구조물 수 */
+  total_structure_count?: number
+  /**
+   * 스펙
+   * @maxLength 50
+   */
+  spec?: string
+  /**
+   * 해상도
+   * @maxLength 50
+   */
+  resolution?: string
+  /** 버스 정류소별 옵션 업데이트 목록 */
   bus_stop_option_updates?: BusStopOptionUpdateRequestType[]
 }
 
@@ -2499,56 +2719,52 @@ export interface PatchedCampaignUpdateRequestType {
 }
 
 /**
- * 엘리베이터 패키지 CRUD Serializer
+ * 엘리베이터 패키지 수정 Request Serializer (Swagger 표시용)
  */
-export interface PatchedElevatorPackageRequestType {
+export interface PatchedElevatorPackageUpdateRequestRequestType {
   /**
-   * 광고(매체) 이름
+   * 매체명
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   name?: string
   /**
-   * SEO 메타 타이틀
+   * 제목
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   title?: string
   /**
-   * 매체 설명
+   * 설명
    * @minLength 1
+   * @maxLength 255
    */
   description?: string
   /**
-   * SEO 메타 uri
+   * URI
+   * @format uri
    * @minLength 1
-   * @maxLength 255
    */
   uri?: string
-  image_url?: (string | null)[]
   /**
-   * 이미지 설명
-   * @maxLength 255
+   * 이미지 alt 텍스트
+   * @maxLength 100
    */
-  image_alt?: string | null
+  image_alt?: string
   /**
-   * 가동 시작 시간
+   * 시작 시간
    * @format time
    */
   start_at?: string
   /**
-   * 가동 종료 시간
+   * 종료 시간
    * @format time
    */
   end_at?: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
+  /** 기간 값 */
   period_value?: number
   /**
-   * 계약 단위 타입
+   * 기간 유형
    *
    * * `개월` - 개월
    * * `주` - 주
@@ -2556,75 +2772,83 @@ export interface PatchedElevatorPackageRequestType {
   period_type?: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
-  /** 패키지에 포함할 엘리베이터 ID 목록 */
-  elevator_ids?: number[]
-  locations?: LocationInputRequestType[]
-  options?: OptionInputRequestType[]
-  /** 수정 시 연결할 기존 옵션 ID 목록 */
-  option_ids?: number[]
+  /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /** 스펙 */
   spec?: number
-  /** @maxLength 100 */
+  /**
+   * 지역 설명
+   * @maxLength 100
+   */
   region_description?: string
   /**
+   * 브랜드
    * @minLength 1
    * @maxLength 20
    */
   brand?: string
+  /** 해상도 가로 */
   resolution_width?: number
+  /** 해상도 세로 */
   resolution_height?: number
+  /** 패키지에 포함할 엘리베이터 ID 목록 */
+  elevator_ids?: number[]
+  /** 위치 코드 목록 */
+  locations?: LocationCodeInputRequestType[]
+  /** 연결할 기존 옵션 ID 목록 */
+  option_ids?: OptionIdInputRequestType[]
 }
 
 /**
- * 엘리베이터 개별 CRUD Serializer
+ * 엘리베이터 수정 Request Serializer (Swagger 표시용)
  */
-export interface PatchedElevatorRequestType {
+export interface PatchedElevatorUpdateRequestRequestType {
   /**
-   * 광고(매체) 이름
+   * 매체명
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   name?: string
   /**
-   * SEO 메타 타이틀
+   * 제목
    * @minLength 1
-   * @maxLength 255
+   * @maxLength 100
    */
   title?: string
   /**
-   * 매체 설명
+   * 설명
    * @minLength 1
+   * @maxLength 255
    */
   description?: string
   /**
-   * SEO 메타 uri
+   * URI
+   * @format uri
    * @minLength 1
-   * @maxLength 255
    */
   uri?: string
-  image_url?: (string | null)[]
   /**
-   * 이미지 설명
-   * @maxLength 255
+   * 이미지 alt 텍스트
+   * @maxLength 100
    */
-  image_alt?: string | null
+  image_alt?: string
   /**
-   * 가동 시작 시간
+   * 시작 시간
    * @format time
    */
   start_at?: string
   /**
-   * 가동 종료 시간
+   * 종료 시간
    * @format time
    */
   end_at?: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
+  /** 기간 값 */
   period_value?: number
   /**
-   * 계약 단위 타입
+   * 기간 유형
    *
    * * `개월` - 개월
    * * `주` - 주
@@ -2633,33 +2857,52 @@ export interface PatchedElevatorRequestType {
   /** 노출 여부 */
   is_visible?: boolean
   /**
+   * 이미지 파일들 (최대 8개)
+   * @maxItems 8
+   */
+  images?: File[]
+  /**
+   * 단지명
    * @minLength 1
    * @maxLength 30
    */
   complex_name?: string
   /**
+   * 브랜드
    * @minLength 1
    * @maxLength 20
    */
   brand?: string
   /**
+   * 건물 유형
    * @minLength 1
    * @maxLength 20
    */
   building_type?: string
+  /** 입주년도 */
   occupancy_year?: number
+  /** 세대수 */
   households?: number
+  /** 엘리베이터 내부 모니터 수 */
   ev_internal_monitor?: number | null
+  /** 대기공간 모니터 수 */
   waiting_area_monitor?: number | null
+  /** 총 동수 */
   total_structure?: number
+  /** 단가 */
   unit_price?: number
+  /** 스펙 */
   spec?: number
+  /** 해상도 가로 */
   resolution_width?: number
+  /** 해상도 세로 */
   resolution_height?: number
-  locations?: LocationInputRequestType[]
-  options?: OptionInputRequestType[]
-  /** 수정 시 연결할 기존 옵션 ID 목록 */
-  option_ids?: number[]
+  /** 위치 코드 목록 */
+  locations?: LocationCodeInputRequestType[]
+  /** 좌표 정보 목록 */
+  coordinates?: CoordinateInputRequestType[]
+  /** 연결할 기존 옵션 ID 목록 */
+  option_ids?: OptionIdInputRequestType[]
 }
 
 /**

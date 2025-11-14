@@ -51,7 +51,7 @@ export class AdminsMediaApi<SecurityDataType = unknown> extends HttpClient<Secur
     })
 
   /**
-   * @description 여러 개의 매체를 한 번에 삭제합니다. 연결된 모든 데이터(옵션, 좌표, 패키지 아이템 등)도 함께 삭제됩니다.
+   * @description 여러 개의 매체를 한 번에 삭제합니다. 연결된 모든 데이터(옵션, 좌표, 패키지 아이템 등)와 S3 이미지도 함께 삭제됩니다.
    *
    * @tags [Admins] Media
    * @name V1AdminsMediasDeleteCreate

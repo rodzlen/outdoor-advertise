@@ -2,10 +2,10 @@ import { ContentType, HttpClient, RequestParams } from '../@http-client'
 import { DeepOmitReadOnly } from '../@types/util-types'
 
 import {
-  BusSingleCreateRequestType,
+  BusSingleCreateRequestRequestType,
   BusSingleCreateType,
   BusSingleUpdateType,
-  PatchedBusSingleUpdateRequestType,
+  PatchedBusSingleUpdateRequestRequestType,
 } from '../@types/data-contracts'
 
 /**
@@ -25,7 +25,7 @@ export class AdminsBusSingleApi<SecurityDataType = unknown> extends HttpClient<S
    * @secure
    */
   v1AdminsBusSinglesCreate = (variables: {
-    data: DeepOmitReadOnly<BusSingleCreateRequestType>
+    data: DeepOmitReadOnly<BusSingleCreateRequestRequestType>
     params?: RequestParams
   }) =>
     this.request<BusSingleCreateType, any>({
@@ -33,7 +33,7 @@ export class AdminsBusSingleApi<SecurityDataType = unknown> extends HttpClient<S
       method: 'POST',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })
@@ -67,7 +67,7 @@ export class AdminsBusSingleApi<SecurityDataType = unknown> extends HttpClient<S
    */
   v1AdminsBusSinglesUpdatePartialUpdate = (variables: {
     mediaId: number
-    data: DeepOmitReadOnly<PatchedBusSingleUpdateRequestType>
+    data: DeepOmitReadOnly<PatchedBusSingleUpdateRequestRequestType>
     params?: RequestParams
   }) =>
     this.request<BusSingleUpdateType, any>({
@@ -75,7 +75,7 @@ export class AdminsBusSingleApi<SecurityDataType = unknown> extends HttpClient<S
       method: 'PATCH',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })

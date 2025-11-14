@@ -2,9 +2,9 @@ import { ContentType, HttpClient, RequestParams } from '../@http-client'
 import { DeepOmitReadOnly } from '../@types/util-types'
 
 import {
-  ElevatorPackageRequestType,
+  ElevatorPackageCreateRequestRequestType,
   ElevatorPackageType,
-  PatchedElevatorPackageRequestType,
+  PatchedElevatorPackageUpdateRequestRequestType,
 } from '../@types/data-contracts'
 
 /**
@@ -26,7 +26,7 @@ export class AdminsElevatorPackageApi<
    * @secure
    */
   v1AdminsElevatorPackagesCreate = (variables: {
-    data: DeepOmitReadOnly<ElevatorPackageRequestType>
+    data: DeepOmitReadOnly<ElevatorPackageCreateRequestRequestType>
     params?: RequestParams
   }) =>
     this.request<ElevatorPackageType, any>({
@@ -34,7 +34,7 @@ export class AdminsElevatorPackageApi<
       method: 'POST',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })
@@ -68,7 +68,7 @@ export class AdminsElevatorPackageApi<
    */
   v1AdminsElevatorPackagesUpdatePartialUpdate = (variables: {
     mediaId: number
-    data: DeepOmitReadOnly<PatchedElevatorPackageRequestType>
+    data: DeepOmitReadOnly<PatchedElevatorPackageUpdateRequestRequestType>
     params?: RequestParams
   }) =>
     this.request<ElevatorPackageType, any>({
@@ -76,7 +76,7 @@ export class AdminsElevatorPackageApi<
       method: 'PATCH',
       body: variables.data,
       secure: true,
-      type: ContentType.Json,
+      type: ContentType.UrlEncoded,
       format: 'json',
       ...variables.params,
     })
