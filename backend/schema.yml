@@ -4355,6 +4355,11 @@ components:
         resolution:
           type: string
           maxLength: 50
+        bus_stop_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusStopInfo'
+          readOnly: true
         media_locations:
           type: array
           items:
@@ -4366,6 +4371,7 @@ components:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
       required:
+      - bus_stop_items
       - description
       - device
       - end_at
@@ -4919,6 +4925,20 @@ components:
           description: 버스 정류소 코드
       required:
       - code
+    BusStopInfo:
+      type: object
+      description: 버스 정류소 정보 Serializer
+      properties:
+        bus_stop_id:
+          type: integer
+        code:
+          type: integer
+        name:
+          type: string
+      required:
+      - bus_stop_id
+      - code
+      - name
     BusStopLocation:
       type: object
       description: get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시

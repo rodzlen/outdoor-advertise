@@ -23,6 +23,13 @@ from apps.medias.serializers.common_serializer import (
 )
 
 
+class BusStopInfoSerializer(serializers.Serializer):
+    """버스 정류소 정보 Serializer"""
+    bus_stop_id = serializers.IntegerField()
+    code = serializers.IntegerField()
+    name = serializers.CharField()
+
+
 class BusSingleCreateSerializer(MediaBaseSerializer):
     """버스 단일 생성 Serializer"""
 
@@ -427,6 +434,7 @@ class BusPackageSerializer(MediaBaseSerializer):
     # 출력용 필드
     media_locations = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
+    bus_stop_items = serializers.SerializerMethodField(read_only=True)
 
     # 버스 고유 필드
     type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
@@ -585,6 +593,21 @@ class BusPackageSerializer(MediaBaseSerializer):
         options = getattr(obj, "options", None)
         if options:
             return [OptionDetailSerializer(opt.option).data for opt in options.all()]
+        return []
+
+    @extend_schema_field(BusStopInfoSerializer(many=True))
+    def get_bus_stop_items(self, obj):
+        """버스 정류소 목록 반환"""
+        items = getattr(obj, "ad_items", None)
+        if items:
+            return [
+                {
+                    "bus_stop_id": item.bus_stop.bus_stop_id,
+                    "code": item.bus_stop.code,
+                    "name": item.bus_stop.name,
+                }
+                for item in items.all()
+            ]
         return []
 
     @transaction.atomic
