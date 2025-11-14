@@ -187,29 +187,29 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
 
           <Card className="p-6 mt-6">
             <h2 className="text-lg font-semibold mb-4">상세 정보</h2>
-            <div className="space-y-4">
+            <div className="space-y-6">
               <div>
-                <h3 className="font-medium text-gray-700 mb-2">매체명</h3>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">📋 매체명</h3>
                 <p className="text-gray-600">{media.name}</p>
               </div>
               
               <div>
-                <h3 className="font-medium text-gray-700 mb-2">카테고리</h3>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">🏷️ 카테고리</h3>
                 <p className="text-gray-600">{getCategoryLabel(mediaCategory)}</p>
               </div>
 
               <div>
-                <h3 className="font-medium text-gray-700 mb-2">설명</h3>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">📝 설명</h3>
                 <p className="text-gray-600">{(media as any).description || '설명 정보가 없습니다.'}</p>
               </div>
               
               <div>
-                <h3 className="font-medium text-gray-700 mb-2">제목</h3>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">📌 제목</h3>
                 <p className="text-gray-600">{(media as any).title || '제목 정보가 없습니다.'}</p>
               </div>
 
               <div>
-                <h3 className="font-medium text-gray-700 mb-2">운영 시간</h3>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">⏰ 운영 시간</h3>
                 <p className="text-gray-600">
                   {(media as any).start_at && (media as any).end_at 
                     ? `${(media as any).start_at} ~ ${(media as any).end_at}`
@@ -219,7 +219,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
               </div>
 
               <div>
-                <h3 className="font-medium text-gray-700 mb-2">사양 정보</h3>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">⚙️ 사양 정보</h3>
                 <div className="text-gray-600 space-y-1">
                   {/* 전광판 사양 정보 */}
                   {(media as any).width && (media as any).height && (
@@ -260,7 +260,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
               {/* 버스 단일 - 정류장 정보 */}
               {(media as any).bus_stop_items && (media as any).bus_stop_items.length > 0 && (
                 <div>
-                  <h3 className="font-medium text-gray-700 mb-2">정류장 정보</h3>
+                  <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">🚌 정류장 정보</h3>
                   <div className="text-gray-600 space-y-2">
                     {(media as any).bus_stop_items.map((stop: any, idx: number) => (
                       <div key={idx} className="p-3 bg-gray-50 rounded-lg">
@@ -276,7 +276,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
               {/* 버스 패키지 - 패키지 정보 */}
               {(media as any).media_options && (media as any).media_options.length > 0 && !((media as any).bus_stop_items) && mediaCategory === 'bus_pkg' && (
                 <div>
-                  <h3 className="font-medium text-gray-700 mb-2">패키지 구성</h3>
+                  <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">📦 패키지 구성</h3>
                   <div className="text-gray-600 space-y-3">
                     <div className="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
                       <p className="font-medium text-blue-800">📦 패키지 상품</p>
@@ -320,7 +320,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
 
               {/* 운영 정보 */}
               <div>
-                <h3 className="font-medium text-gray-700 mb-2">운영 정보</h3>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">🎛️ 운영 정보</h3>
                 <div className="text-gray-600 space-y-1">
                   {(media as any).period_value && (media as any).period_type && (
                     <p>계약 기간: {(media as any).period_value} {(media as any).period_type}</p>
