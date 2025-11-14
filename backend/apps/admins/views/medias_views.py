@@ -83,6 +83,8 @@ class MediaListView(ListAPIView):
         if media_category := query_params.get("media_category"):
             if media_category == "elevator":
                 queryset = queryset.filter(Q(media_category="elevator") | Q(media_category="elevator_pkg"))
+            elif media_category == "bus":
+                queryset = queryset.filter(Q(media_category="bus") | Q(media_category="bus_pkg"))
             else:
                 queryset = queryset.filter(media_category=media_category)
 

@@ -121,7 +121,7 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
             media = media_obj.media
 
             # BusAd의 경우 BusStop에서 좌표 가져오기
-            if media.media_category == "bus" and getattr(media, "busad", None):
+            if media.media_category in ["bus", "bus_pkg"] and getattr(media, "busad", None):
                 for item in getattr(media.busad, "_prefetched_bus_stop_items", []):
                     if item.bus_stop and item.bus_stop.lat and item.bus_stop.lon:
                         points_list.append(

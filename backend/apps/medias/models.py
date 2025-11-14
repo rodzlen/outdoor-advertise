@@ -34,6 +34,7 @@ class Media(TimeStampedModel):
         ("elevator_pkg", "elevator_pkg"),
         ("billboard", "billboard"),
         ("bus", "bus"),
+        ("bus_pkg", "bus_pkg"),
     ]
     PERIOD_TYPE_CHOICES = [("개월", "개월"), ("주", "주")]
     media_id = models.AutoField(primary_key=True)

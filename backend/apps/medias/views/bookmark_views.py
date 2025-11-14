@@ -94,7 +94,7 @@ class BookmarkListView(generics.ListAPIView):
         if media_category == "elevator":
             queryset = queryset.filter(Q(media_category="elevator") | Q(media_category="elevator_pkg"))
         elif media_category == "bus":
-            queryset = queryset.filter(media_category="bus")
+            queryset = queryset.filter(Q(media_category="bus") | Q(media_category="bus_pkg"))
         elif media_category == "billboard":
             queryset = queryset.filter(media_category="billboard")
 
@@ -114,7 +114,7 @@ class BookmarkListView(generics.ListAPIView):
         for media in media_iterable:
             # 위치 정보 추출 (첫 번째 위치만)
             location_data = None
-            if media.media_category == "bus" and not media.is_package:
+            if media.media_category == "bus":
                 # 버스 단일 상품: BusStopItem의 첫 번째 정류소 위치
                 if hasattr(media, "busad") and media.busad.ad_items.exists():
                     bus_stop_item = media.busad.ad_items.first()
@@ -126,6 +126,17 @@ class BookmarkListView(generics.ListAPIView):
                             "town": location.town,
                             "n": location.n,
                         }
+            elif media.media_category == "bus_pkg":
+                # 버스 패키지 상품: MediaLocation의 첫 번째 위치
+                if media.media_locations.exists():
+                    media_location = media.media_locations.first()
+                    location = media_location.location
+                    location_data = {
+                        "city": location.city,
+                        "district": location.district,
+                        "town": location.town,
+                        "n": location.n,
+                    }
             else:
                 # 다른 매체들: MediaLocation의 첫 번째 위치
                 if media.media_locations.exists():

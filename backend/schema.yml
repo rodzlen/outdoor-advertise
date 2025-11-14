@@ -3592,6 +3592,7 @@ components:
             * `elevator_pkg` - elevator_pkg
             * `billboard` - billboard
             * `bus` - bus
+            * `bus_pkg` - bus_pkg
         name:
           type: string
           description: 광고(매체) 이름
@@ -6236,12 +6237,14 @@ components:
       - elevator_pkg
       - billboard
       - bus
+      - bus_pkg
       type: string
       description: |-
         * `elevator` - elevator
         * `elevator_pkg` - elevator_pkg
         * `billboard` - billboard
         * `bus` - bus
+        * `bus_pkg` - bus_pkg
     MediaInfo:
       type: object
       properties:
@@ -6277,6 +6280,7 @@ components:
             * `elevator_pkg` - elevator_pkg
             * `billboard` - billboard
             * `bus` - bus
+            * `bus_pkg` - bus_pkg
         location:
           allOf:
           - $ref: '#/components/schemas/Location'
@@ -6345,7 +6349,7 @@ components:
         description:
           type: string
           maxLength: 50
-        bus_stop_id:
+        bus_stop_code:
           type: integer
           description: 버스 단일 광고인 경우 필수
       required:
@@ -7430,7 +7434,7 @@ components:
         description:
           type: string
           maxLength: 50
-        bus_stop_id:
+        bus_stop_code:
           type: integer
     PatchedMemoRequest:
       type: object

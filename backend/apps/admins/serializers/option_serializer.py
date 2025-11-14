@@ -17,27 +17,27 @@ class MediaOptionCreateSerializer(serializers.Serializer):
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
     description = serializers.CharField(max_length=50, required=False, allow_blank=True)
-    bus_stop_id = serializers.IntegerField(required=False, help_text="버스 단일 광고인 경우 필수")
+    bus_stop_code = serializers.IntegerField(required=False, help_text="버스 단일 광고인 경우 필수")
 
     def validate(self, attrs):
         media_id = self.context.get("media_id")
         try:
             media = Media.objects.get(media_id=media_id)
 
-            # 버스 단일 광고인 경우 bus_stop_id 필수
+            # 버스 단일 광고인 경우 bus_stop_code 필수
             if media.media_category == "bus" and not media.is_package:
-                if not attrs.get("bus_stop_id"):
-                    raise serializers.ValidationError("버스 단일 광고는 bus_stop_id가 필수입니다.")
+                if not attrs.get("bus_stop_code"):
+                    raise serializers.ValidationError("버스 단일 광고는 bus_stop_code가 필수입니다.")
 
                 # 버스 정류소 존재 확인
                 try:
-                    BusStop.objects.get(bus_stop_id=attrs["bus_stop_id"])
+                    BusStop.objects.get(code=attrs["bus_stop_code"])
                 except BusStop.DoesNotExist:
                     raise serializers.ValidationError("존재하지 않는 버스 정류소입니다.")
             else:
-                # 다른 매체는 bus_stop_id 불필요
-                if attrs.get("bus_stop_id"):
-                    raise serializers.ValidationError("이 매체 유형은 bus_stop_id를 사용하지 않습니다.")
+                # 다른 매체는 bus_stop_code 불필요
+                if attrs.get("bus_stop_code"):
+                    raise serializers.ValidationError("이 매체 유형은 bus_stop_code를 사용하지 않습니다.")
 
         except Media.DoesNotExist:
             raise serializers.ValidationError("존재하지 않는 매체입니다.")
@@ -57,9 +57,11 @@ class MediaOptionCreateSerializer(serializers.Serializer):
             "description": validated_data.get("description", ""),
         }
 
-        # 버스 단일인 경우 bus_stop_id 추가
-        if validated_data.get("bus_stop_id"):
-            option_data["bus_stop_id"] = validated_data["bus_stop_id"]
+        # 버스 단일인 경우 bus_stop_code 추가 (DB에는 bus_stop_id로 저장)
+        if validated_data.get("bus_stop_code"):
+            # BusStop.code로 실제 bus_stop_id 조회
+            bus_stop = BusStop.objects.get(code=validated_data["bus_stop_code"])
+            option_data["bus_stop_id"] = bus_stop.bus_stop_id
 
         option = Option.objects.create(**option_data)
 
@@ -77,18 +79,27 @@ class MediaOptionUpdateSerializer(serializers.Serializer):
     transmission_per_day = serializers.IntegerField(required=False)
     price = serializers.IntegerField(required=False)
     description = serializers.CharField(max_length=50, required=False, allow_blank=True)
-    bus_stop_id = serializers.IntegerField(required=False)
+    bus_stop_code = serializers.IntegerField(required=False)
 
     def validate(self, attrs):
         # 수정 시에도 버스 정류소 확인
-        if "bus_stop_id" in attrs and attrs["bus_stop_id"]:
+        if "bus_stop_code" in attrs and attrs["bus_stop_code"]:
             try:
-                BusStop.objects.get(bus_stop_id=attrs["bus_stop_id"])
+                BusStop.objects.get(code=attrs["bus_stop_code"])
             except BusStop.DoesNotExist:
                 raise serializers.ValidationError("존재하지 않는 버스 정류소입니다.")
         return attrs
 
     def update(self, instance, validated_data):
+        # bus_stop_code가 있으면 실제 bus_stop_id로 변환
+        if "bus_stop_code" in validated_data:
+            bus_stop_code = validated_data.pop("bus_stop_code")
+            if bus_stop_code:
+                bus_stop = BusStop.objects.get(code=bus_stop_code)
+                validated_data["bus_stop_id"] = bus_stop.bus_stop_id
+            else:
+                validated_data["bus_stop_id"] = None
+
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
