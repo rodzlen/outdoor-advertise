@@ -11,12 +11,13 @@ import { Card } from '@/components/ui/card'
 import {
   TextField,
   TextAreaField,
+  FileUploadField,
   FormSection,
   FormGroup,
 } from '../../../_components/form-fields'
 import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
-import { ArrowLeft, Save } from 'lucide-react'
+import { ArrowLeft, Save, X } from 'lucide-react'
 import { useV1AdminsBillboardsUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBillboard/AdminsBillboard.query'
 
 // 전광판 수정 스키마
@@ -48,6 +49,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   const queryClient = useQueryClient()
   const { addNotification } = useNotification()
   const [loading, setLoading] = useState(false)
+  const [images, setImages] = useState<File[]>([])
+  const [existingImages, setExistingImages] = useState<string[]>([])
 
   const {
     register,
@@ -101,29 +104,49 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         period_value: initialData.period_value || 1,
         period_type: initialData.period_type || '개월',
       })
+      
+      // 기존 이미지 설정
+      if (initialData.image_url && initialData.image_url.length > 0) {
+        setExistingImages(initialData.image_url.filter((url: string | null) => url !== null) as string[])
+      }
     }
   }, [initialData, reset])
 
   const onSubmit = async (data: BillboardEditFormData) => {
     try {
       setLoading(true)
+      
+      // FormData 생성 (multipart/form-data 지원)
+      const formData = new FormData()
+      formData.append('name', data.name)
+      formData.append('type', data.type)
+      formData.append('width', data.width.toString())
+      formData.append('height', data.height.toString())
+      formData.append('pixel_weight', data.pixel_weight.toString())
+      formData.append('pixel_height', data.pixel_height.toString())
+      formData.append('device_amount', data.device_amount.toString())
+      formData.append('surface_amount', data.surface_amount.toString())
+      formData.append('description', data.description || '')
+      formData.append('start_at', data.start_at || '')
+      formData.append('end_at', data.end_at || '')
+      formData.append('period_value', data.period_value.toString())
+      formData.append('period_type', data.period_type)
+      
+      // 기존 이미지 URL 유지 (삭제되지 않은 것들)
+      if (existingImages.length > 0) {
+        existingImages.forEach((url) => {
+          formData.append('existing_images', url)
+        })
+      }
+      
+      // 새로운 이미지 추가
+      images.forEach((file) => {
+        formData.append('images', file)
+      })
+      
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
-        data: {
-          name: data.name,
-          type: data.type,
-          width: data.width,
-          height: data.height,
-          pixel_weight: data.pixel_weight,
-          pixel_height: data.pixel_height,
-          device_amount: data.device_amount,
-          surface_amount: data.surface_amount,
-          description: data.description,
-          start_at: data.start_at,
-          end_at: data.end_at,
-          period_value: data.period_value,
-          period_type: data.period_type,
-        },
+        data: formData as any, // FormData를 any로 캐스팅
       })
     } finally {
       setLoading(false)
@@ -317,6 +340,118 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   )}
                 </div>
               </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 이미지 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="이미지 관리"
+            description="전광판 이미지를 추가하거나 수정할 수 있습니다."
+          >
+            <FormGroup>
+              {/* 기존 이미지 목록 */}
+              {existingImages.length > 0 && (
+                <div className="mb-6">
+                  <p className="text-sm font-medium text-gray-700 mb-3">
+                    기존 이미지 ({existingImages.length}개)
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {existingImages.map((imageUrl, index) => (
+                      <div
+                        key={index}
+                        className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden border group"
+                      >
+                        <img
+                          src={imageUrl}
+                          alt={`기존 이미지 ${index + 1}`}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement
+                            target.style.display = 'none'
+                          }}
+                        />
+                        
+                        {/* 삭제 버튼 */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newExistingImages = existingImages.filter((_, i) => i !== index)
+                            setExistingImages(newExistingImages)
+                          }}
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          title="이미지 삭제"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                        
+                        {/* 이미지 오버레이 정보 */}
+                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
+                          <span className="text-white text-xs font-medium">
+                            이미지 {index + 1}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 새로 선택한 이미지 미리보기 */}
+              {images.length > 0 && (
+                <div className="mb-6">
+                  <p className="text-sm font-medium text-gray-700 mb-3">
+                    새로 추가할 이미지 ({images.length}개)
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {images.map((file, index) => (
+                      <div
+                        key={index}
+                        className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden border group"
+                      >
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`새 이미지 ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        
+                        {/* 삭제 버튼 */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newImages = images.filter((_, i) => i !== index)
+                            setImages(newImages)
+                          }}
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          title="이미지 제거"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                        
+                        {/* 이미지 오버레이 정보 */}
+                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
+                          <span className="text-white text-xs font-medium">
+                            {file.name}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {/* 새 이미지 업로드 */}
+              <FileUploadField
+                label="새 이미지 추가"
+                name="images"
+                accept="image/*"
+                multiple={true}
+                maxSize={10} // 10MB
+                value={images}
+                onChange={setImages}
+                hint={`추가로 업로드할 이미지를 선택하세요. 현재: 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개`}
+              />
             </FormGroup>
           </FormSection>
         </Card>

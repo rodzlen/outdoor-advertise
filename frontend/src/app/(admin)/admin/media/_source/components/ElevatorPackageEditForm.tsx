@@ -10,12 +10,13 @@ import { Card } from '@/components/ui/card'
 import {
   TextField,
   TextAreaField,
+  FileUploadField,
   FormSection,
   FormGroup,
 } from '../../../_components/form-fields'
 import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
-import { ArrowLeft, Save } from 'lucide-react'
+import { ArrowLeft, Save, X } from 'lucide-react'
 import { useV1AdminsElevatorPackagesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsElevatorPackage/AdminsElevatorPackage.query'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -47,6 +48,8 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   const { addNotification } = useNotification()
   const [loading, setLoading] = useState(false)
   const queryClient = useQueryClient()
+  const [images, setImages] = useState<File[]>([])
+  const [existingImages, setExistingImages] = useState<string[]>([])
 
   const {
     register,
@@ -97,28 +100,39 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         period_value: initialData.period_value || 1,
         period_type: initialData.period_type || '개월',
       })
+      
+      if (initialData.image_url && initialData.image_url.length > 0) {
+        setExistingImages(initialData.image_url.filter((url: string | null) => url !== null) as string[])
+      }
     }
   }, [initialData, reset])
 
   const onSubmit = async (data: ElevatorPackageEditFormData) => {
     try {
       setLoading(true)
+      
+      const formData = new FormData()
+      formData.append('name', data.name)
+      formData.append('title', data.title)
+      formData.append('description', data.description || '')
+      formData.append('brand', data.brand)
+      formData.append('region_description', data.region_description || '')
+      formData.append('spec', data.spec.toString())
+      formData.append('resolution_width', data.resolution_width.toString())
+      formData.append('resolution_height', data.resolution_height.toString())
+      formData.append('start_at', data.start_at || '')
+      formData.append('end_at', data.end_at || '')
+      formData.append('period_value', data.period_value.toString())
+      formData.append('period_type', data.period_type)
+      
+      if (existingImages.length > 0) {
+        existingImages.forEach((url) => formData.append('existing_images', url))
+      }
+      images.forEach((file) => formData.append('images', file))
+      
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
-        data: {
-          name: data.name,
-          title: data.title,
-          description: data.description,
-          brand: data.brand,
-          region_description: data.region_description,
-          spec: data.spec,
-          resolution_width: data.resolution_width,
-          resolution_height: data.resolution_height,
-          start_at: data.start_at,
-          end_at: data.end_at,
-          period_value: data.period_value,
-          period_type: data.period_type,
-        },
+        data: formData as any,
       })
     } finally {
       setLoading(false)
@@ -332,6 +346,86 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
               </div>
             </div>
           </div>
+        </Card>
+
+        {/* 이미지 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="이미지 관리"
+            description="엘리베이터 패키지 이미지를 추가하거나 수정할 수 있습니다."
+          >
+            <FormGroup>
+              {existingImages.length > 0 && (
+                <div className="mb-6">
+                  <p className="text-sm font-medium text-gray-700 mb-3">
+                    기존 이미지 ({existingImages.length}개)
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {existingImages.map((imageUrl, index) => (
+                      <div key={index} className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden border group">
+                        <img
+                          src={imageUrl}
+                          alt={`기존 이미지 ${index + 1}`}
+                          className="w-full h-full object-cover"
+                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setExistingImages(existingImages.filter((_, i) => i !== index))}
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          title="이미지 삭제"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
+                          <span className="text-white text-xs font-medium">이미지 {index + 1}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {images.length > 0 && (
+                <div className="mb-6">
+                  <p className="text-sm font-medium text-gray-700 mb-3">
+                    새로 추가할 이미지 ({images.length}개)
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {images.map((file, index) => (
+                      <div key={index} className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden border group">
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`새 이미지 ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setImages(images.filter((_, i) => i !== index))}
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          title="이미지 제거"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
+                          <span className="text-white text-xs font-medium">{file.name}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <FileUploadField
+                label="새 이미지 추가"
+                name="images"
+                accept="image/*"
+                multiple={true}
+                maxSize={10}
+                value={images}
+                onChange={setImages}
+                hint={`추가로 업로드할 이미지를 선택하세요. 현재: 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개`}
+              />
+            </FormGroup>
+          </FormSection>
         </Card>
 
         <div className="flex justify-end gap-3">
