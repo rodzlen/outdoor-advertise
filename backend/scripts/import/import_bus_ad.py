@@ -128,7 +128,7 @@ def migrate_bus_ad():
                 is_package = "패키지" in media_name
                 if is_package:
                     media_category = "bus_pkg"
-                else :
+                else:
                     media_category = "bus"
 
                 # Name(H1)이 같으면 같은 BusAd 사용
