@@ -25,6 +25,7 @@ from apps.medias.serializers.common_serializer import (
 
 class BusStopInfoSerializer(serializers.Serializer):
     """버스 정류소 정보 Serializer"""
+
     bus_stop_id = serializers.IntegerField()
     code = serializers.IntegerField()
     name = serializers.CharField()
