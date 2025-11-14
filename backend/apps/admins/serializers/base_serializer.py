@@ -172,13 +172,17 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             s3_key = f"media/{media_category}/{media_id}/{new_name}"
 
             # S3에 업로드
+            extra_args = {
+                "ContentType": image.content_type,
+                "CacheControl": "max-age=86400",  # 캐시 설정
+                # ACL 제거 - Object Ownership이 "Bucket owner enforced"일 때
+            }
+            
             s3_client.upload_fileobj(
                 image,
                 bucket_name,
                 s3_key,
-                ExtraArgs={
-                    "ContentType": image.content_type,
-                },
+                ExtraArgs=extra_args,
             )
 
             # CloudFront URL 생성
