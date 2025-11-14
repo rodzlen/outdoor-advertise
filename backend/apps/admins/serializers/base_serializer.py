@@ -38,6 +38,13 @@ class MediaBaseSerializer(serializers.ModelSerializer):
         write_only=True,
         help_text="최대 8개, 각 10MB 이하",
     )
+    
+    # 수정 시 유지할 기존 이미지 URL 목록
+    image_url = serializers.ListField(
+        child=serializers.URLField(),
+        required=False,
+        help_text="유지할 기존 이미지 URL 목록"
+    )
 
     class Meta:
         model = Media
@@ -47,6 +54,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "uri",
+            "image_url",
             "image_alt",
             "start_at",
             "end_at",
@@ -215,3 +223,57 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             MediaCoordinate.objects.create(media=media_instance, coordinate=coordinate)
 
         logger.info(f"매체 ID {media_instance.media_id}: {len(coordinates_data)}개 좌표 생성 완료")
+
+    def delete_selective_s3_images(self, media_id: int, media_category: str, keep_urls: List[str]):
+        """유지할 URL을 제외한 S3 이미지 삭제"""
+        s3_client = boto3.client(
+            "s3",
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME,
+        )
+
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        prefix = f"media/{media_category}/{media_id}/"
+        cloudfront_domain = settings.AWS_S3_CUSTOM_DOMAIN
+
+        # 기존 모든 S3 객체 조회
+        response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
+        
+        if "Contents" not in response:
+            return
+
+        # 유지할 URL들을 S3 키로 변환
+        keep_keys = set()
+        for url in keep_urls:
+            if cloudfront_domain in url:
+                # CloudFront URL에서 S3 키 추출
+                s3_key = url.replace(f"https://{cloudfront_domain}/", "")
+                keep_keys.add(s3_key)
+
+        # 삭제할 객체 목록 생성 (유지할 키 제외)
+        delete_objects = []
+        for obj in response["Contents"]:
+            if obj["Key"] not in keep_keys:
+                delete_objects.append({"Key": obj["Key"]})
+
+        # 삭제할 객체가 있으면 일괄 삭제
+        if delete_objects:
+            s3_client.delete_objects(Bucket=bucket_name, Delete={"Objects": delete_objects})
+            logger.info(f"매체 ID {media_id}: {len(delete_objects)}개 S3 이미지 삭제 완료")
+
+    def update_images_selectively(self, instance, existing_image_urls: List[str], new_images: List[InMemoryUploadedFile], media_category: str) -> List[str]:
+        """선택적 이미지 업데이트 (기존 URL 유지 + 새 파일 업로드)"""
+        # 유지할 기존 URL은 그대로 두고, 나머지 S3 이미지 삭제
+        self.delete_selective_s3_images(instance.media_id, media_category, existing_image_urls)
+        
+        # 새 이미지가 있으면 업로드
+        new_image_urls = []
+        if new_images:
+            new_image_urls = self.upload_images_to_s3(instance.media_id, media_category, new_images)
+        
+        # 최종 이미지 URL 목록 = 기존 유지 + 새로 업로드
+        final_image_urls = existing_image_urls + new_image_urls
+        
+        logger.info(f"매체 ID {instance.media_id}: 기존 {len(existing_image_urls)}개 유지, 새로 {len(new_image_urls)}개 업로드")
+        return final_image_urls

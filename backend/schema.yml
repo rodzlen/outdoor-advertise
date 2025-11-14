@@ -3815,6 +3815,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -4297,6 +4303,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -4589,6 +4601,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -4783,6 +4801,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -5429,6 +5453,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -5997,6 +6027,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -6961,6 +6997,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         type:
           type: string
           minLength: 1
@@ -7060,6 +7103,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         type:
           allOf:
           - $ref: '#/components/schemas/TypeBf9Enum'
@@ -7161,6 +7211,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         type:
           allOf:
           - $ref: '#/components/schemas/TypeBf9Enum'
@@ -7272,6 +7329,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         spec:
           type: integer
           description: 스펙
@@ -7362,6 +7426,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         complex_name:
           type: string
           minLength: 1
