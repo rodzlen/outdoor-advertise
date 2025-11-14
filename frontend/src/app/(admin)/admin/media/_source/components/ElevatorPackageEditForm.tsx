@@ -1,0 +1,358 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  TextField,
+  TextAreaField,
+  FormSection,
+  FormGroup,
+} from '../../../_components/form-fields'
+import { LoadingButton } from '../../../_components/loading'
+import { useNotification } from '../../../_components/notification'
+import { ArrowLeft, Save } from 'lucide-react'
+import { useV1AdminsElevatorPackagesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsElevatorPackage/AdminsElevatorPackage.query'
+import { useQueryClient } from '@tanstack/react-query'
+
+// 엘리베이터 패키지 수정 스키마
+const elevatorPackageEditSchema = z.object({
+  name: z.string().min(1, '매체명을 입력해주세요'),
+  title: z.string().min(1, '제목을 입력해주세요'),
+  description: z.string().optional(),
+  brand: z.string().min(1, '브랜드를 입력해주세요'),
+  region_description: z.string().optional(),
+  spec: z.number().min(0, '스펙을 입력해주세요'),
+  resolution_width: z.number().min(1, '해상도(가로)를 입력해주세요'),
+  resolution_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
+  start_at: z.string().optional(),
+  end_at: z.string().optional(),
+  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_type: z.enum(['개월', '주']),
+})
+
+type ElevatorPackageEditFormData = z.infer<typeof elevatorPackageEditSchema>
+
+interface ElevatorPackageEditFormProps {
+  mediaId: string
+  initialData: any
+}
+
+export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackageEditFormProps) {
+  const router = useRouter()
+  const { addNotification } = useNotification()
+  const [loading, setLoading] = useState(false)
+  const queryClient = useQueryClient()
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+    watch,
+    reset,
+  } = useForm<ElevatorPackageEditFormData>({
+    resolver: zodResolver(elevatorPackageEditSchema),
+  })
+
+  const updateMutation = useV1AdminsElevatorPackagesUpdatePartialUpdateMutation({
+    options: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
+        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATOR_PACKAGES_RETRIEVE'] })
+        addNotification({
+          type: 'success',
+          title: '엘리베이터 패키지가 수정되었습니다.',
+          message: `"${watch('name')}" 엘리베이터 패키지가 성공적으로 수정되었습니다.`,
+        })
+        router.push(`/admin/media/${mediaId}/view?category=elevator_pkg`)
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '수정 실패',
+          message: '엘리베이터 패키지 수정에 실패했습니다.',
+        })
+      },
+    },
+  })
+
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        name: initialData.name || '',
+        title: initialData.title || '',
+        description: initialData.description || '',
+        brand: initialData.brand || '',
+        region_description: initialData.region_description || '',
+        spec: initialData.spec || 0,
+        resolution_width: initialData.resolution_width || 0,
+        resolution_height: initialData.resolution_height || 0,
+        start_at: initialData.start_at || '',
+        end_at: initialData.end_at || '',
+        period_value: initialData.period_value || 1,
+        period_type: initialData.period_type || '개월',
+      })
+    }
+  }, [initialData, reset])
+
+  const onSubmit = async (data: ElevatorPackageEditFormData) => {
+    try {
+      setLoading(true)
+      updateMutation.mutate({
+        mediaId: parseInt(mediaId),
+        data: {
+          name: data.name,
+          title: data.title,
+          description: data.description,
+          brand: data.brand,
+          region_description: data.region_description,
+          spec: data.spec,
+          resolution_width: data.resolution_width,
+          resolution_height: data.resolution_height,
+          start_at: data.start_at,
+          end_at: data.end_at,
+          period_value: data.period_value,
+          period_type: data.period_type,
+        },
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <div className="mb-6">
+        <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          뒤로 가기
+        </Button>
+        <h1 className="text-2xl font-bold">엘리베이터 패키지 수정</h1>
+        <p className="mt-1 text-gray-500">엘리베이터 패키지 정보를 수정할 수 있습니다.</p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {/* 기본 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="기본 정보"
+            description="엘리베이터 패키지의 기본 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <TextField
+                label="패키지명"
+                name="name"
+                required
+                placeholder="엘리베이터 패키지 이름을 입력하세요"
+                value={watch('name')}
+                onChange={(value) => setValue('name', value)}
+                error={errors.name?.message}
+              />
+
+              <TextField
+                label="제목"
+                name="title"
+                required
+                placeholder="SEO 메타 제목을 입력하세요"
+                value={watch('title')}
+                onChange={(value) => setValue('title', value)}
+                error={errors.title?.message}
+              />
+
+              <TextAreaField
+                label="설명"
+                name="description"
+                placeholder="엘리베이터 패키지에 대한 상세한 설명을 입력하세요"
+                value={watch('description')}
+                onChange={(value) => setValue('description', value)}
+                rows={3}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 패키지 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="패키지 정보"
+            description="엘리베이터 패키지의 특성을 입력해주세요."
+          >
+            <FormGroup>
+              <TextField
+                label="브랜드"
+                name="brand"
+                required
+                placeholder="예: 현대건설, 삼성물산"
+                value={watch('brand')}
+                onChange={(value) => setValue('brand', value)}
+                error={errors.brand?.message}
+              />
+
+              <TextAreaField
+                label="지역 설명"
+                name="region_description"
+                placeholder="패키지가 커버하는 지역에 대한 설명을 입력하세요"
+                value={watch('region_description')}
+                onChange={(value) => setValue('region_description', value)}
+                rows={2}
+              />
+
+              <TextField
+                label="스펙"
+                name="spec"
+                type="number"
+                required
+                placeholder="예: 55"
+                value={watch('spec')?.toString()}
+                onChange={(value) => setValue('spec', Number(value))}
+                error={errors.spec?.message}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 기술 사양 */}
+        <Card className="p-6">
+          <FormSection
+            title="기술 사양"
+            description="패키지 모니터의 기술적 사양을 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="해상도 (가로 픽셀)"
+                  name="resolution_width"
+                  type="number"
+                  required
+                  placeholder="예: 1920"
+                  value={watch('resolution_width')?.toString()}
+                  onChange={(value) => setValue('resolution_width', Number(value))}
+                  error={errors.resolution_width?.message}
+                />
+
+                <TextField
+                  label="해상도 (세로 픽셀)"
+                  name="resolution_height"
+                  type="number"
+                  required
+                  placeholder="예: 1080"
+                  value={watch('resolution_height')?.toString()}
+                  onChange={(value) => setValue('resolution_height', Number(value))}
+                  error={errors.resolution_height?.message}
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 운영 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="운영 정보"
+            description="엘리베이터 패키지의 운영 시간과 계약 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="운영 시작 시간"
+                  name="start_at"
+                  placeholder="예: 06:00:00"
+                  value={watch('start_at')}
+                  onChange={(value) => setValue('start_at', value)}
+                />
+
+                <TextField
+                  label="운영 종료 시간"
+                  name="end_at"
+                  placeholder="예: 22:00:00"
+                  value={watch('end_at')}
+                  onChange={(value) => setValue('end_at', value)}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="계약 기간"
+                  name="period_value"
+                  type="number"
+                  required
+                  placeholder="예: 1"
+                  value={watch('period_value')?.toString()}
+                  onChange={(value) => setValue('period_value', Number(value))}
+                  error={errors.period_value?.message}
+                />
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    계약 단위 <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                    value={watch('period_type')}
+                    onChange={(e) => setValue('period_type', e.target.value as '개월' | '주')}
+                  >
+                    <option value="개월">개월</option>
+                    <option value="주">주</option>
+                  </select>
+                  {errors.period_type && (
+                    <p className="mt-1 text-sm text-red-600">{errors.period_type.message}</p>
+                  )}
+                </div>
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 패키지 구성 정보 안내 */}
+        <Card className="p-6">
+          <div className="rounded-md bg-blue-50 p-4">
+            <div className="flex">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-blue-800">
+                  패키지 구성 관리
+                </h3>
+                <div className="mt-2 text-sm text-blue-700">
+                  <p>
+                    • 패키지에 포함된 개별 엘리베이터는 별도 관리 페이지에서 설정할 수 있습니다.
+                  </p>
+                  <p>
+                    • 현재는 기본 정보만 수정 가능하며, 패키지 구성 변경은 추후 지원 예정입니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <div className="flex justify-end gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading}
+          >
+            취소
+          </Button>
+          {loading ? (
+            <LoadingButton>수정 중...</LoadingButton>
+          ) : (
+            <Button type="submit" className="bg-purple-600 hover:bg-purple-700">
+              <Save className="mr-2 h-4 w-4" />
+              엘리베이터 패키지 수정
+            </Button>
+          )}
+        </div>
+      </form>
+    </div>
+  )
+}

@@ -1,0 +1,399 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  TextField,
+  TextAreaField,
+  FormSection,
+  FormGroup,
+} from '../../../_components/form-fields'
+import { LoadingButton } from '../../../_components/loading'
+import { useNotification } from '../../../_components/notification'
+import { ArrowLeft, Save } from 'lucide-react'
+import { useV1AdminsBusSinglesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBusSingle/AdminsBusSingle.query'
+import { useQueryClient } from '@tanstack/react-query'
+
+// 버스 단일 수정 스키마
+const busEditSchema = z.object({
+  name: z.string().min(1, '매체명을 입력해주세요'),
+  title: z.string().min(1, '제목을 입력해주세요'),
+  description: z.string().optional(),
+  type: z.enum(['스마트쉘터', '디지털쉘터']),
+  address_description: z.string().optional(),
+  device: z.number().min(1, '기기 수를 입력해주세요'),
+  surface: z.number().min(1, '면 수를 입력해주세요'),
+  total_structure_count: z.number().min(1, '총 구조물 수를 입력해주세요'),
+  spec: z.string().optional(),
+  resolution: z.string().optional(),
+  start_at: z.string().optional(),
+  end_at: z.string().optional(),
+  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_type: z.enum(['개월', '주']),
+})
+
+type BusEditFormData = z.infer<typeof busEditSchema>
+
+interface BusEditFormProps {
+  mediaId: string
+  initialData: any
+}
+
+export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
+  const router = useRouter()
+  const { addNotification } = useNotification()
+  const [loading, setLoading] = useState(false)
+  const queryClient = useQueryClient()
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+    watch,
+    reset,
+  } = useForm<BusEditFormData>({
+    resolver: zodResolver(busEditSchema),
+  })
+
+  const updateMutation = useV1AdminsBusSinglesUpdatePartialUpdateMutation({
+    options: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
+        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BUS_SINGLES_RETRIEVE'] })
+        addNotification({
+          type: 'success',
+          title: '버스 단일 광고가 수정되었습니다.',
+          message: `"${watch('name')}" 버스 단일 광고가 성공적으로 수정되었습니다.`,
+        })
+        router.push(`/admin/media/${mediaId}/view?category=bus`)
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '수정 실패',
+          message: '버스 단일 광고 수정에 실패했습니다.',
+        })
+      },
+    },
+  })
+
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        name: initialData.name || '',
+        title: initialData.title || '',
+        description: initialData.description || '',
+        type: initialData.type || '스마트쉘터',
+        address_description: initialData.address_description || '',
+        device: initialData.device || 1,
+        surface: initialData.surface || 1,
+        total_structure_count: initialData.total_structure_count || 1,
+        spec: initialData.spec || '',
+        resolution: initialData.resolution || '',
+        start_at: initialData.start_at || '',
+        end_at: initialData.end_at || '',
+        period_value: initialData.period_value || 1,
+        period_type: initialData.period_type || '개월',
+      })
+    }
+  }, [initialData, reset])
+
+  const onSubmit = async (data: BusEditFormData) => {
+    try {
+      setLoading(true)
+      updateMutation.mutate({
+        mediaId: parseInt(mediaId),
+        data: {
+          name: data.name,
+          title: data.title,
+          description: data.description,
+          type: data.type,
+          address_description: data.address_description,
+          device: data.device,
+          surface: data.surface,
+          total_structure_count: data.total_structure_count,
+          spec: data.spec,
+          resolution: data.resolution,
+          start_at: data.start_at,
+          end_at: data.end_at,
+          period_value: data.period_value,
+          period_type: data.period_type,
+        },
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <div className="mb-6">
+        <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          뒤로 가기
+        </Button>
+        <h1 className="text-2xl font-bold">버스 단일 광고 수정</h1>
+        <p className="mt-1 text-gray-500">버스 단일 광고 정보를 수정할 수 있습니다.</p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {/* 기본 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="기본 정보"
+            description="버스 단일 광고의 기본 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <TextField
+                label="매체명"
+                name="name"
+                required
+                placeholder="버스 단일 광고 이름을 입력하세요"
+                value={watch('name')}
+                onChange={(value) => setValue('name', value)}
+                error={errors.name?.message}
+              />
+
+              <TextField
+                label="제목"
+                name="title"
+                required
+                placeholder="SEO 메타 제목을 입력하세요"
+                value={watch('title')}
+                onChange={(value) => setValue('title', value)}
+                error={errors.title?.message}
+              />
+
+              <TextAreaField
+                label="설명"
+                name="description"
+                placeholder="버스 단일 광고에 대한 상세한 설명을 입력하세요"
+                value={watch('description')}
+                onChange={(value) => setValue('description', value)}
+                rows={3}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 쉘터 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="쉘터 정보"
+            description="버스 쉘터의 기본 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  쉘터 타입 <span className="text-red-500">*</span>
+                </label>
+                <select
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  value={watch('type')}
+                  onChange={(e) => setValue('type', e.target.value as '스마트쉘터' | '디지털쉘터')}
+                >
+                  <option value="스마트쉘터">스마트쉘터</option>
+                  <option value="디지털쉘터">디지털쉘터</option>
+                </select>
+                {errors.type && (
+                  <p className="mt-1 text-sm text-red-600">{errors.type.message}</p>
+                )}
+              </div>
+
+              <TextAreaField
+                label="주소 설명"
+                name="address_description"
+                placeholder="쉘터 위치에 대한 상세한 설명을 입력하세요"
+                value={watch('address_description')}
+                onChange={(value) => setValue('address_description', value)}
+                rows={2}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 설치 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="설치 정보"
+            description="버스 쉘터의 설치 현황을 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-3 gap-4">
+                <TextField
+                  label="기기 수"
+                  name="device"
+                  type="number"
+                  required
+                  placeholder="예: 2"
+                  value={watch('device')?.toString()}
+                  onChange={(value) => setValue('device', Number(value))}
+                  error={errors.device?.message}
+                />
+
+                <TextField
+                  label="면 수"
+                  name="surface"
+                  type="number"
+                  required
+                  placeholder="예: 2"
+                  value={watch('surface')?.toString()}
+                  onChange={(value) => setValue('surface', Number(value))}
+                  error={errors.surface?.message}
+                />
+
+                <TextField
+                  label="총 구조물 수"
+                  name="total_structure_count"
+                  type="number"
+                  required
+                  placeholder="예: 1"
+                  value={watch('total_structure_count')?.toString()}
+                  onChange={(value) => setValue('total_structure_count', Number(value))}
+                  error={errors.total_structure_count?.message}
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 기술 사양 */}
+        <Card className="p-6">
+          <FormSection
+            title="기술 사양"
+            description="디스플레이의 기술적 사양을 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="스펙"
+                  name="spec"
+                  placeholder="예: 55인치 4K LED"
+                  value={watch('spec')}
+                  onChange={(value) => setValue('spec', value)}
+                />
+
+                <TextField
+                  label="해상도"
+                  name="resolution"
+                  placeholder="예: 1920x1080"
+                  value={watch('resolution')}
+                  onChange={(value) => setValue('resolution', value)}
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 운영 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="운영 정보"
+            description="버스 단일 광고의 운영 시간과 계약 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="운영 시작 시간"
+                  name="start_at"
+                  placeholder="예: 06:00:00"
+                  value={watch('start_at')}
+                  onChange={(value) => setValue('start_at', value)}
+                />
+
+                <TextField
+                  label="운영 종료 시간"
+                  name="end_at"
+                  placeholder="예: 22:00:00"
+                  value={watch('end_at')}
+                  onChange={(value) => setValue('end_at', value)}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="계약 기간"
+                  name="period_value"
+                  type="number"
+                  required
+                  placeholder="예: 1"
+                  value={watch('period_value')?.toString()}
+                  onChange={(value) => setValue('period_value', Number(value))}
+                  error={errors.period_value?.message}
+                />
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    계약 단위 <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                    value={watch('period_type')}
+                    onChange={(e) => setValue('period_type', e.target.value as '개월' | '주')}
+                  >
+                    <option value="개월">개월</option>
+                    <option value="주">주</option>
+                  </select>
+                  {errors.period_type && (
+                    <p className="mt-1 text-sm text-red-600">{errors.period_type.message}</p>
+                  )}
+                </div>
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 정류소 관리 안내 */}
+        <Card className="p-6">
+          <div className="rounded-md bg-blue-50 p-4">
+            <div className="flex">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-blue-800">
+                  정류소 및 옵션 관리
+                </h3>
+                <div className="mt-2 text-sm text-blue-700">
+                  <p>
+                    • 버스 정류소별 광고 옵션은 별도 관리 페이지에서 설정할 수 있습니다.
+                  </p>
+                  <p>
+                    • 현재는 기본 정보만 수정 가능하며, 정류소별 옵션 설정은 추후 지원 예정입니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <div className="flex justify-end gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading}
+          >
+            취소
+          </Button>
+          {loading ? (
+            <LoadingButton>수정 중...</LoadingButton>
+          ) : (
+            <Button type="submit" className="bg-purple-600 hover:bg-purple-700">
+              <Save className="mr-2 h-4 w-4" />
+              버스 단일 광고 수정
+            </Button>
+          )}
+        </div>
+      </form>
+    </div>
+  )
+}

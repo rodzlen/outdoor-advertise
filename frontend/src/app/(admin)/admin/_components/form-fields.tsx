@@ -37,7 +37,7 @@ export function TextField({
   name,
   type = 'text',
   placeholder,
-  value,
+  value = '',
   onChange,
   required,
   error,

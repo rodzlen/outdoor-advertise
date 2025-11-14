@@ -1,0 +1,444 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  TextField,
+  TextAreaField,
+  FormSection,
+  FormGroup,
+} from '../../../_components/form-fields'
+import { LoadingButton } from '../../../_components/loading'
+import { useNotification } from '../../../_components/notification'
+import { ArrowLeft, Save } from 'lucide-react'
+import { useV1AdminsElevatorsUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsElevator/AdminsElevator.query'
+import { useQueryClient } from '@tanstack/react-query'
+
+// 엘리베이터 수정 스키마
+const elevatorEditSchema = z.object({
+  name: z.string().min(1, '매체명을 입력해주세요'),
+  title: z.string().min(1, '제목을 입력해주세요'),
+  description: z.string().optional(),
+  complex_name: z.string().min(1, '단지명을 입력해주세요'),
+  brand: z.string().min(1, '브랜드를 입력해주세요'),
+  building_type: z.string().min(1, '건물 유형을 입력해주세요'),
+  occupancy_year: z.number().min(1900, '입주년도를 올바르게 입력해주세요'),
+  households: z.number().min(1, '세대수를 입력해주세요'),
+  ev_internal_monitor: z.number().min(0, '엘리베이터 내부 모니터 수를 입력해주세요').optional(),
+  waiting_area_monitor: z.number().min(0, '대기공간 모니터 수를 입력해주세요').optional(),
+  total_structure: z.number().min(1, '총 동수를 입력해주세요'),
+  unit_price: z.number().min(0, '단가를 입력해주세요'),
+  spec: z.number().min(0, '스펙을 입력해주세요'),
+  resolution_width: z.number().min(1, '해상도(가로)를 입력해주세요'),
+  resolution_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
+  start_at: z.string().optional(),
+  end_at: z.string().optional(),
+  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_type: z.enum(['개월', '주']),
+})
+
+type ElevatorEditFormData = z.infer<typeof elevatorEditSchema>
+
+interface ElevatorEditFormProps {
+  mediaId: string
+  initialData: any
+}
+
+export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps) {
+  const router = useRouter()
+  const { addNotification } = useNotification()
+  const [loading, setLoading] = useState(false)
+  const queryClient = useQueryClient()
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+    watch,
+    reset,
+  } = useForm<ElevatorEditFormData>({
+    resolver: zodResolver(elevatorEditSchema),
+  })
+
+  const updateMutation = useV1AdminsElevatorsUpdatePartialUpdateMutation({
+    options: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
+        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATORS_RETRIEVE'] })
+        addNotification({
+          type: 'success',
+          title: '엘리베이터가 수정되었습니다.',
+          message: `"${watch('name')}" 엘리베이터가 성공적으로 수정되었습니다.`,
+        })
+        router.push(`/admin/media/${mediaId}/view?category=elevator`)
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '수정 실패',
+          message: '엘리베이터 수정에 실패했습니다.',
+        })
+      },
+    },
+  })
+
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        name: initialData.name || '',
+        title: initialData.title || '',
+        description: initialData.description || '',
+        complex_name: initialData.complex_name || '',
+        brand: initialData.brand || '',
+        building_type: initialData.building_type || '',
+        occupancy_year: initialData.occupancy_year || new Date().getFullYear(),
+        households: initialData.households || 0,
+        ev_internal_monitor: initialData.ev_internal_monitor || 0,
+        waiting_area_monitor: initialData.waiting_area_monitor || 0,
+        total_structure: initialData.total_structure || 0,
+        unit_price: initialData.unit_price || 0,
+        spec: initialData.spec || 0,
+        resolution_width: initialData.resolution_width || 0,
+        resolution_height: initialData.resolution_height || 0,
+        start_at: initialData.start_at || '',
+        end_at: initialData.end_at || '',
+        period_value: initialData.period_value || 1,
+        period_type: initialData.period_type || '개월',
+      })
+    }
+  }, [initialData, reset])
+
+  const onSubmit = async (data: ElevatorEditFormData) => {
+    try {
+      setLoading(true)
+      updateMutation.mutate({
+        mediaId: parseInt(mediaId),
+        data: {
+          name: data.name,
+          title: data.title,
+          description: data.description,
+          complex_name: data.complex_name,
+          brand: data.brand,
+          building_type: data.building_type,
+          occupancy_year: data.occupancy_year,
+          households: data.households,
+          ev_internal_monitor: data.ev_internal_monitor,
+          waiting_area_monitor: data.waiting_area_monitor,
+          total_structure: data.total_structure,
+          unit_price: data.unit_price,
+          spec: data.spec,
+          resolution_width: data.resolution_width,
+          resolution_height: data.resolution_height,
+          start_at: data.start_at,
+          end_at: data.end_at,
+          period_value: data.period_value,
+          period_type: data.period_type,
+        },
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <div className="mb-6">
+        <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          뒤로 가기
+        </Button>
+        <h1 className="text-2xl font-bold">엘리베이터 단일 수정</h1>
+        <p className="mt-1 text-gray-500">엘리베이터 정보를 수정할 수 있습니다.</p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {/* 기본 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="기본 정보"
+            description="엘리베이터의 기본 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <TextField
+                label="매체명"
+                name="name"
+                required
+                placeholder="엘리베이터 이름을 입력하세요"
+                value={watch('name')}
+                onChange={(value) => setValue('name', value)}
+                error={errors.name?.message}
+              />
+
+              <TextField
+                label="제목"
+                name="title"
+                required
+                placeholder="SEO 메타 제목을 입력하세요"
+                value={watch('title')}
+                onChange={(value) => setValue('title', value)}
+                error={errors.title?.message}
+              />
+
+              <TextAreaField
+                label="설명"
+                name="description"
+                placeholder="엘리베이터에 대한 상세한 설명을 입력하세요"
+                value={watch('description')}
+                onChange={(value) => setValue('description', value)}
+                rows={3}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 단지 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="단지 정보"
+            description="엘리베이터가 설치된 단지의 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <TextField
+                label="단지명"
+                name="complex_name"
+                required
+                placeholder="예: 힐스테이트 아파트"
+                value={watch('complex_name')}
+                onChange={(value) => setValue('complex_name', value)}
+                error={errors.complex_name?.message}
+              />
+
+              <TextField
+                label="브랜드"
+                name="brand"
+                required
+                placeholder="예: 현대건설"
+                value={watch('brand')}
+                onChange={(value) => setValue('brand', value)}
+                error={errors.brand?.message}
+              />
+
+              <TextField
+                label="건물 유형"
+                name="building_type"
+                required
+                placeholder="예: 아파트, 오피스텔"
+                value={watch('building_type')}
+                onChange={(value) => setValue('building_type', value)}
+                error={errors.building_type?.message}
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="입주년도"
+                  name="occupancy_year"
+                  type="number"
+                  required
+                  placeholder="예: 2020"
+                  value={watch('occupancy_year')?.toString()}
+                  onChange={(value) => setValue('occupancy_year', Number(value))}
+                  error={errors.occupancy_year?.message}
+                />
+
+                <TextField
+                  label="세대수"
+                  name="households"
+                  type="number"
+                  required
+                  placeholder="예: 500"
+                  value={watch('households')?.toString()}
+                  onChange={(value) => setValue('households', Number(value))}
+                  error={errors.households?.message}
+                />
+              </div>
+
+              <TextField
+                label="총 동수"
+                name="total_structure"
+                type="number"
+                required
+                placeholder="예: 5"
+                value={watch('total_structure')?.toString()}
+                onChange={(value) => setValue('total_structure', Number(value))}
+                error={errors.total_structure?.message}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 모니터 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="모니터 정보"
+            description="엘리베이터 모니터 설치 현황을 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="엘리베이터 내부 모니터 수"
+                  name="ev_internal_monitor"
+                  type="number"
+                  placeholder="예: 2"
+                  value={watch('ev_internal_monitor')?.toString()}
+                  onChange={(value) => setValue('ev_internal_monitor', Number(value))}
+                  error={errors.ev_internal_monitor?.message}
+                />
+
+                <TextField
+                  label="대기공간 모니터 수"
+                  name="waiting_area_monitor"
+                  type="number"
+                  placeholder="예: 1"
+                  value={watch('waiting_area_monitor')?.toString()}
+                  onChange={(value) => setValue('waiting_area_monitor', Number(value))}
+                  error={errors.waiting_area_monitor?.message}
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 기술 사양 */}
+        <Card className="p-6">
+          <FormSection
+            title="기술 사양"
+            description="모니터의 기술적 사양을 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="해상도 (가로 픽셀)"
+                  name="resolution_width"
+                  type="number"
+                  required
+                  placeholder="예: 1920"
+                  value={watch('resolution_width')?.toString()}
+                  onChange={(value) => setValue('resolution_width', Number(value))}
+                  error={errors.resolution_width?.message}
+                />
+
+                <TextField
+                  label="해상도 (세로 픽셀)"
+                  name="resolution_height"
+                  type="number"
+                  required
+                  placeholder="예: 1080"
+                  value={watch('resolution_height')?.toString()}
+                  onChange={(value) => setValue('resolution_height', Number(value))}
+                  error={errors.resolution_height?.message}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="스펙"
+                  name="spec"
+                  type="number"
+                  required
+                  placeholder="예: 55"
+                  value={watch('spec')?.toString()}
+                  onChange={(value) => setValue('spec', Number(value))}
+                  error={errors.spec?.message}
+                />
+
+                <TextField
+                  label="단가 (원)"
+                  name="unit_price"
+                  type="number"
+                  required
+                  placeholder="예: 50000"
+                  value={watch('unit_price')?.toString()}
+                  onChange={(value) => setValue('unit_price', Number(value))}
+                  error={errors.unit_price?.message}
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 운영 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="운영 정보"
+            description="엘리베이터의 운영 시간과 계약 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="운영 시작 시간"
+                  name="start_at"
+                  placeholder="예: 06:00:00"
+                  value={watch('start_at')}
+                  onChange={(value) => setValue('start_at', value)}
+                />
+
+                <TextField
+                  label="운영 종료 시간"
+                  name="end_at"
+                  placeholder="예: 22:00:00"
+                  value={watch('end_at')}
+                  onChange={(value) => setValue('end_at', value)}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="계약 기간"
+                  name="period_value"
+                  type="number"
+                  required
+                  placeholder="예: 1"
+                  value={watch('period_value')?.toString()}
+                  onChange={(value) => setValue('period_value', Number(value))}
+                  error={errors.period_value?.message}
+                />
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    계약 단위 <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                    value={watch('period_type')}
+                    onChange={(e) => setValue('period_type', e.target.value as '개월' | '주')}
+                  >
+                    <option value="개월">개월</option>
+                    <option value="주">주</option>
+                  </select>
+                  {errors.period_type && (
+                    <p className="mt-1 text-sm text-red-600">{errors.period_type.message}</p>
+                  )}
+                </div>
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        <div className="flex justify-end gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading}
+          >
+            취소
+          </Button>
+          {loading ? (
+            <LoadingButton>수정 중...</LoadingButton>
+          ) : (
+            <Button type="submit" className="bg-purple-600 hover:bg-purple-700">
+              <Save className="mr-2 h-4 w-4" />
+              엘리베이터 수정
+            </Button>
+          )}
+        </div>
+      </form>
+    </div>
+  )
+}

@@ -140,7 +140,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
           </div>
 
           <div className="flex gap-2">
-            <Button onClick={() => router.push(`/admin/media/${id}/edit`)} variant="outline">
+            <Button onClick={() => router.push(`/admin/media/${id}/edit?category=${mediaCategory}`)} variant="outline">
               <Edit className="mr-2 h-4 w-4" />
               수정
             </Button>
