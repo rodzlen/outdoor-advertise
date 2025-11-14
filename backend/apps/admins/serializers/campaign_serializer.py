@@ -1,3 +1,5 @@
+import json
+
 from django.db import transaction
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -117,6 +119,24 @@ class AdminCampaignMediaAddSerializer(serializers.Serializer):
     period_value = serializers.IntegerField(min_value=1)
     period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")])
 
+    def validate_options(self, value):
+        if isinstance(value, str):
+            try:
+                data = json.loads(value)
+            except json.JSONDecodeError:
+                raise serializers.ValidationError("올바른 JSON 형식이 아닙니다.")
+        else:
+            data = value
+
+        if not isinstance(data, list):
+            raise serializers.ValidationError("options는 배열이어야 합니다.")
+
+        for item in data:
+            if not isinstance(item, int):
+                raise serializers.ValidationError("모든 option은 정수여야 합니다.")
+
+        return data
+
     def validate(self, data):
         media_id = data["media_id"]
         option_ids = data["options"]
@@ -193,6 +213,24 @@ class MediaUpdateItemSerializer(serializers.Serializer):
     media_id = serializers.IntegerField()
     options = serializers.ListField(child=serializers.IntegerField(), min_length=1, help_text="Option ID 리스트")
     period_value = serializers.IntegerField(min_value=1, required=False, help_text="기간 값")
+
+    def validate_options(self, value):
+        if isinstance(value, str):
+            try:
+                data = json.loads(value)
+            except json.JSONDecodeError:
+                raise serializers.ValidationError("올바른 JSON 형식이 아닙니다.")
+        else:
+            data = value
+
+        if not isinstance(data, list):
+            raise serializers.ValidationError("options는 배열이어야 합니다.")
+
+        for item in data:
+            if not isinstance(item, int):
+                raise serializers.ValidationError("모든 option은 정수여야 합니다.")
+
+        return data
 
 
 class AdminCampaignMediaBulkUpdateSerializer(serializers.Serializer):
@@ -321,6 +359,24 @@ class AdminCampaignMediaBulkDeleteSerializer(serializers.Serializer):
     media_ids = serializers.ListField(
         child=serializers.IntegerField(), min_length=1, help_text="삭제할 Media ID 리스트"
     )
+
+    def validate_media_ids(self, value):
+        if isinstance(value, str):
+            try:
+                data = json.loads(value)
+            except json.JSONDecodeError:
+                raise serializers.ValidationError("올바른 JSON 형식이 아닙니다.")
+        else:
+            data = value
+
+        if not isinstance(data, list):
+            raise serializers.ValidationError("media_ids는 배열이어야 합니다.")
+
+        for item in data:
+            if not isinstance(item, int):
+                raise serializers.ValidationError("모든 media_id는 정수여야 합니다.")
+
+        return data
 
     def validate(self, data):
         campaign_id = self.context.get("campaign_id")

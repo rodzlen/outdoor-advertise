@@ -1,15 +1,16 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
-from apps.admins.serializers.media_crud_serializer import (
+from apps.admins.serializers.bus_serializers import BusPackageSerializer
+from apps.admins.serializers.request_serializers import (
     BusPackageCreateRequestSerializer,
-    BusPackageSerializer,
     BusPackageUpdateRequestSerializer,
 )
 from apps.common.permissions import IsAdmin
-from apps.medias.models import Media
+from apps.medias.models import BusAd, Media
 
 
 @extend_schema(
@@ -22,6 +23,7 @@ from apps.medias.models import Media
 class BusPackageCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
     serializer_class = BusPackageSerializer
+    parser_classes = (MultiPartParser, FormParser)
 
 
 @extend_schema(
@@ -45,8 +47,8 @@ class BusPackageDetailView(generics.RetrieveAPIView):
     lookup_field = "media_id"
 
     def get_queryset(self):
-        return Media.objects.filter(media_category="bus", is_package=True).prefetch_related(
-            "media_locations__location", "media_coordinates__coordinate", "options__option"
+        return BusAd.objects.filter(media_category="bus", is_package=True).prefetch_related(
+            "media_locations__location", "options__option", "ad_items__bus_stop"
         )
 
 
@@ -77,11 +79,12 @@ class BusPackageUpdateView(generics.GenericAPIView):
     http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = BusPackageSerializer
+    parser_classes = (MultiPartParser, FormParser)
     lookup_field = "media_id"
 
     def get_queryset(self):
-        return Media.objects.filter(media_category="bus", is_package=True).prefetch_related(
-            "media_locations__location", "media_coordinates__coordinate", "options__option"
+        return BusAd.objects.filter(media_category="bus", is_package=True).prefetch_related(
+            "media_locations__location", "options__option", "ad_items__bus_stop"
         )
 
     def patch(self, request, *args, **kwargs):

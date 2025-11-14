@@ -1,9 +1,14 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
-from apps.admins.serializers.media_crud_serializer import BillboardSerializer
+from apps.admins.serializers.billboard_serializers import BillboardSerializer
+from apps.admins.serializers.request_serializers import (
+    BillboardCreateRequestSerializer,
+    BillboardUpdateRequestSerializer,
+)
 from apps.common.permissions import IsAdmin
 from apps.medias.models import BillboardAD
 
@@ -12,12 +17,13 @@ from apps.medias.models import BillboardAD
     tags=["[Admins] Billboard"],
     summary="전광판 생성",
     description="새로운 전광판 매체를 생성합니다. 좌표와 옵션도 함께 생성됩니다.",
-    request=BillboardSerializer,
+    request=BillboardCreateRequestSerializer,
     responses={201: BillboardSerializer},
 )
 class BillboardCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
     serializer_class = BillboardSerializer
+    parser_classes = (MultiPartParser, FormParser)
 
 
 @extend_schema(
@@ -41,7 +47,9 @@ class BillboardDetailView(generics.RetrieveAPIView):
     lookup_field = "media_id"
 
     def get_queryset(self):
-        return BillboardAD.objects.prefetch_related("media_coordinates__coordinate", "options__option")
+        return BillboardAD.objects.prefetch_related(
+            "media_locations__location", "media_coordinates__coordinate", "options__option"
+        )
 
 
 @extend_schema(
@@ -64,17 +72,20 @@ class BillboardDetailView(generics.RetrieveAPIView):
             description="전광판 ID",
         )
     ],
-    request=BillboardSerializer,
+    request=BillboardUpdateRequestSerializer,
     responses={200: BillboardSerializer},
 )
 class BillboardUpdateView(generics.GenericAPIView):
     http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = BillboardSerializer
+    parser_classes = (MultiPartParser, FormParser)
     lookup_field = "media_id"
 
     def get_queryset(self):
-        return BillboardAD.objects.prefetch_related("media_coordinates__coordinate", "options__option")
+        return BillboardAD.objects.prefetch_related(
+            "media_locations__location", "media_coordinates__coordinate", "options__option"
+        )
 
     def patch(self, request, *args, **kwargs):
         instance = self.get_object()

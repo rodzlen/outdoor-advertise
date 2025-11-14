@@ -1,0 +1,587 @@
+"""
+엘리베이터(Elevator) 관련 Serializer들
+"""
+
+import json
+
+from django.db import transaction
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.admins.serializers.base_serializer import MediaBaseSerializer
+from apps.admins.serializers.input_serializers import (
+    CoordinateInputSerializer,
+    LocationInputSerializer,
+    OptionInputSerializer,
+)
+from apps.admins.serializers.medias_serializer import MediaListSerializer
+from apps.medias.models import (
+    ElevatorAD,
+    ElevatorPKG,
+    ElevatorPKGItem,
+    MediaCoordinate,
+    MediaOption,
+)
+from apps.medias.serializers.common_serializer import (
+    LocationSerializer,
+    OptionDetailSerializer,
+)
+
+
+class ElevatorSerializer(MediaBaseSerializer):
+    """엘리베이터 개별 CRUD Serializer"""
+
+    # JSON 필드들 (multipart form과 JSON 모두 지원)
+    locations = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="위치 코드 목록 - JSON 형식: [{'location_code': 'LOC001'}, {'location_code': 'LOC002'}]",
+    )
+    coordinates = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="좌표 정보 목록 - JSON 형식: [{'lat': 37.5665, 'lon': 126.9780, 'address': '서울특별시 중구 을지로'}]",
+    )
+    options = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="옵션 정보 목록 - JSON 형식: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000, 'description': '설명'}]",
+    )
+    option_ids = serializers.JSONField(
+        write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # 생성 시에는 option_ids 필드 제거
+        if not self.instance:
+            self.fields.pop("option_ids", None)
+
+    # 출력용 필드
+    addresses = serializers.SerializerMethodField(read_only=True)
+    media_locations = serializers.SerializerMethodField(read_only=True)
+    media_options = serializers.SerializerMethodField(read_only=True)
+
+    # 엘리베이터 고유 필드
+    complex_name = serializers.CharField(max_length=30)
+    brand = serializers.CharField(max_length=20)
+    building_type = serializers.CharField(max_length=20)
+    occupancy_year = serializers.IntegerField()
+    households = serializers.IntegerField()
+    ev_internal_monitor = serializers.IntegerField(required=False, allow_null=True)
+    waiting_area_monitor = serializers.IntegerField(required=False, allow_null=True)
+    total_structure = serializers.IntegerField()
+    unit_price = serializers.IntegerField()
+    spec = serializers.IntegerField()
+    resolution_width = serializers.IntegerField()
+    resolution_height = serializers.IntegerField()
+
+    class Meta(MediaBaseSerializer.Meta):
+        model = ElevatorAD
+        fields = MediaBaseSerializer.Meta.fields + [
+            "complex_name",
+            "brand",
+            "building_type",
+            "occupancy_year",
+            "households",
+            "ev_internal_monitor",
+            "waiting_area_monitor",
+            "total_structure",
+            "unit_price",
+            "spec",
+            "resolution_width",
+            "resolution_height",
+            "locations",
+            "coordinates",
+            "options",
+            "option_ids",
+            "addresses",
+            "media_locations",
+            "media_options",
+        ]
+
+    def validate_locations(self, value):
+        """locations 검증 - 생성 시 필수"""
+        if not self.instance and not value:
+            raise serializers.ValidationError("이 필드는 필수 항목입니다.")
+
+        if not value:
+            return []
+
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
+
+        # object 형태 [{"location_code": "code"}] 또는 문자열 배열 처리
+        location_codes = []
+        for item in value:
+            if isinstance(item, dict) and "location_code" in item:
+                location_codes.append(item["location_code"])
+            elif isinstance(item, str):
+                location_codes.append(item)
+            else:
+                raise serializers.ValidationError("올바른 위치 코드 형태가 아닙니다.")
+
+        # location_code 존재 여부 검증
+        from apps.medias.models import Location
+
+        existing_locations = Location.objects.filter(location_code__in=location_codes)
+        existing_codes = set(existing_locations.values_list("location_code", flat=True))
+        requested_codes = set(location_codes)
+
+        missing_codes = requested_codes - existing_codes
+        if missing_codes:
+            raise serializers.ValidationError(f"존재하지 않는 위치 코드: {sorted(missing_codes)}")
+
+        return location_codes
+
+    def validate_coordinates(self, value):
+        """coordinates 검증"""
+        if not value:
+            return []
+
+        coordinate_serializer = CoordinateInputSerializer(data=value, many=True)
+        coordinate_serializer.is_valid(raise_exception=True)
+        return coordinate_serializer.validated_data
+
+    def validate_options(self, value):
+        """options 검증"""
+        if not value:
+            return []
+
+        option_serializer = OptionInputSerializer(data=value, many=True)
+        option_serializer.is_valid(raise_exception=True)
+        return option_serializer.validated_data
+
+    def validate_option_ids(self, value):
+        """option_ids 검증"""
+        if not value:
+            return []
+
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
+
+        # object 형태 [{id: 1}, {id: 2}]에서 id 값들 추출
+        option_ids = []
+        for item in value:
+            if isinstance(item, dict) and "id" in item:
+                option_ids.append(item["id"])
+            elif isinstance(item, int):
+                option_ids.append(item)
+            else:
+                raise serializers.ValidationError("올바른 옵션 ID 형태가 아닙니다.")
+
+        if not all(isinstance(x, int) for x in option_ids):
+            raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
+
+        # 옵션 존재 여부 및 media 연결 확인
+        if self.instance and option_ids:
+            # 수정 시에는 해당 media와 연결된 옵션인지 확인
+            from apps.medias.models import MediaOption
+
+            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
+                "option_id", flat=True
+            )
+
+            invalid_option_ids = set(option_ids) - set(media_option_ids)
+            if invalid_option_ids:
+                raise serializers.ValidationError(
+                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
+                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
+                )
+
+        return option_ids
+
+    def get_addresses(self, obj):
+        """좌표의 주소 정보 반환"""
+        coordinates = getattr(obj, "media_coordinates", None)
+        if coordinates:
+            return [coord.coordinate.address for coord in coordinates.all() if coord.coordinate.address]
+        return []
+
+    @extend_schema_field(LocationSerializer(many=True))
+    def get_media_locations(self, obj):
+        """위치 정보 반환"""
+        locations = getattr(obj, "media_locations", None)
+        if locations:
+            return [LocationSerializer(loc.location).data for loc in locations.all()]
+        return []
+
+    @extend_schema_field(OptionDetailSerializer(many=True))
+    def get_media_options(self, obj):
+        """옵션 정보 반환"""
+        options = getattr(obj, "options", None)
+        if options:
+            return [OptionDetailSerializer(opt.option).data for opt in options.all()]
+        return []
+
+    @transaction.atomic
+    def create(self, validated_data):
+        location_codes = validated_data.pop("locations", [])
+        options_data = validated_data.pop("options", [])
+        coordinates_data = validated_data.pop("coordinates", [])
+        images = validated_data.pop("images", [])
+
+        # Media 공통 필드 분리
+        media_fields = {
+            "name": validated_data.pop("name"),
+            "title": validated_data.pop("title"),
+            "description": validated_data.pop("description"),
+            "uri": validated_data.pop("uri"),
+            "image_alt": validated_data.pop("image_alt", None),
+            "start_at": validated_data.pop("start_at"),
+            "end_at": validated_data.pop("end_at"),
+            "period_value": validated_data.pop("period_value"),
+            "period_type": validated_data.pop("period_type"),
+            "is_visible": validated_data.pop("is_visible", True),
+            "is_package": False,
+            "media_category": "elevator",
+        }
+
+        # ElevatorAD 생성
+        elevator = ElevatorAD.objects.create(**media_fields, **validated_data)
+
+        # 이미지 업로드
+        if images:
+            image_urls = self.upload_images_to_s3(elevator.media_id, "elevator", images)
+            elevator.image_url = image_urls
+            elevator.save()
+
+        # 위치, 옵션, 좌표 생성
+        self.create_locations_by_codes(elevator, location_codes)
+        self.create_options(elevator, options_data)
+        self.create_coordinates(elevator, coordinates_data)
+
+        self.logger.info(f"엘리베이터 개별 생성 완료 - ID: {elevator.media_id}, 이름: {elevator.name}")
+        return elevator
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        location_codes = validated_data.pop("locations", None)
+        option_ids = validated_data.pop("option_ids", None)
+        coordinates_data = validated_data.pop("coordinates", None)
+        images = validated_data.pop("images", None)
+
+        # 이미지 처리 (PUT 방식 - 기존 이미지 삭제 후 새로 업로드)
+        if images is not None:
+            # 기존 S3 이미지 삭제
+            self.delete_existing_s3_images(instance.media_id, "elevator")
+            if images:  # 새 이미지가 있는 경우
+                image_urls = self.upload_images_to_s3(instance.media_id, "elevator", images)
+                validated_data["image_url"] = image_urls
+            else:  # 이미지를 모두 삭제하는 경우
+                validated_data["image_url"] = []
+
+        # 기존 위치 삭제 후 재생성
+        if location_codes is not None:
+            instance.media_locations.all().delete()
+            self.create_locations_by_codes(instance, location_codes)
+
+        # 좌표 처리
+        if coordinates_data is not None:
+            # 기존 좌표 삭제
+            MediaCoordinate.objects.filter(media=instance).delete()
+            self.create_coordinates(instance, coordinates_data)
+
+        # 옵션 ID로 매체-옵션 연결 업데이트
+        if option_ids is not None:
+            instance.options.all().delete()
+            for option_id in option_ids:
+                MediaOption.objects.create(media=instance, option_id=option_id)
+
+        # 나머지 필드 업데이트
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        self.logger.info(f"엘리베이터 개별 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
+        return instance
+
+
+class ElevatorPackageSerializer(MediaBaseSerializer):
+    """엘리베이터 패키지 CRUD Serializer"""
+
+    # JSON 필드들 (multipart form과 JSON 모두 지원)
+    elevator_ids = serializers.JSONField(
+        write_only=True, required=False, help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [1, 2, 3]"
+    )
+    locations = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="위치 코드 목록 - JSON 형식: [{'location_code': 'LOC001'}, {'location_code': 'LOC002'}]",
+    )
+    options = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="옵션 정보 목록 - JSON 형식: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000, 'description': '설명'}]",
+    )
+    option_ids = serializers.JSONField(
+        write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # 생성 시에는 option_ids 필드 제거
+        if not self.instance:
+            self.fields.pop("option_ids", None)
+
+    def validate_locations(self, value):
+        """locations 검증 - 생성 시 필수"""
+        if not self.instance and not value:
+            raise serializers.ValidationError("이 필드는 필수 항목입니다.")
+
+        if not value:
+            return []
+
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
+
+        # object 형태 [{"location_code": "code"}] 또는 문자열 배열 처리
+        location_codes = []
+        for item in value:
+            if isinstance(item, dict) and "location_code" in item:
+                location_codes.append(item["location_code"])
+            elif isinstance(item, str):
+                location_codes.append(item)
+            else:
+                raise serializers.ValidationError("올바른 위치 코드 형태가 아닙니다.")
+
+        # location_code 존재 여부 검증
+        from apps.medias.models import Location
+
+        existing_locations = Location.objects.filter(location_code__in=location_codes)
+        existing_codes = set(existing_locations.values_list("location_code", flat=True))
+        requested_codes = set(location_codes)
+
+        missing_codes = requested_codes - existing_codes
+        if missing_codes:
+            raise serializers.ValidationError(f"존재하지 않는 위치 코드: {sorted(missing_codes)}")
+
+        return location_codes
+
+    def validate_options(self, value):
+        """options 검증"""
+        if not value:
+            return []
+
+        option_serializer = OptionInputSerializer(data=value, many=True)
+        option_serializer.is_valid(raise_exception=True)
+        return option_serializer.validated_data
+
+    def validate_option_ids(self, value):
+        """option_ids 검증"""
+        if not value:
+            return []
+
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
+
+        # object 형태 [{id: 1}, {id: 2}]에서 id 값들 추출
+        option_ids = []
+        for item in value:
+            if isinstance(item, dict) and "id" in item:
+                option_ids.append(item["id"])
+            elif isinstance(item, int):
+                option_ids.append(item)
+            else:
+                raise serializers.ValidationError("올바른 옵션 ID 형태가 아닙니다.")
+
+        if not all(isinstance(x, int) for x in option_ids):
+            raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
+
+        # 옵션 존재 여부 및 media 연결 확인
+        if self.instance and option_ids:
+            # 수정 시에는 해당 media와 연결된 옵션인지 확인
+            from apps.medias.models import MediaOption
+
+            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
+                "option_id", flat=True
+            )
+
+            invalid_option_ids = set(option_ids) - set(media_option_ids)
+            if invalid_option_ids:
+                raise serializers.ValidationError(
+                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
+                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
+                )
+
+        return option_ids
+
+    def validate_elevator_ids(self, value):
+        """elevator_ids 검증"""
+        # 생성 시 필수
+        if not self.instance and not value:
+            raise serializers.ValidationError("이 필드는 필수 항목입니다.")
+
+        if not value:
+            return []
+
+        # 타입 검증
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
+
+        if not all(isinstance(x, int) for x in value):
+            raise serializers.ValidationError("모든 값은 정수여야 합니다.")
+
+        if not value:
+            raise serializers.ValidationError("최소 1개 이상의 엘리베이터 ID가 필요합니다.")
+
+        # 존재하는 엘리베이터 확인
+        existing_elevators = ElevatorAD.objects.filter(media_id__in=value)
+        existing_ids = set(existing_elevators.values_list("media_id", flat=True))
+        requested_ids = set(value)
+
+        missing_ids = requested_ids - existing_ids
+        if missing_ids:
+            raise serializers.ValidationError(f"존재하지 않는 엘리베이터 ID: {sorted(missing_ids)}")
+
+        # 브랜드 일치 확인
+        brands = existing_elevators.values_list("brand", flat=True).distinct()
+        if len(brands) > 1:
+            raise serializers.ValidationError("패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다.")
+
+        return value
+
+    # 출력용 필드
+    package_items = serializers.SerializerMethodField(read_only=True)
+    media_locations = serializers.SerializerMethodField(read_only=True)
+    media_options = serializers.SerializerMethodField(read_only=True)
+
+    # 엘리베이터 패키지 고유 필드
+    spec = serializers.IntegerField()
+    region_description = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    brand = serializers.CharField(max_length=20)
+    resolution_width = serializers.IntegerField()
+    resolution_height = serializers.IntegerField()
+
+    class Meta(MediaBaseSerializer.Meta):
+        model = ElevatorPKG
+        fields = MediaBaseSerializer.Meta.fields + [
+            "elevator_ids",
+            "locations",
+            "options",
+            "package_items",
+            "media_locations",
+            "option_ids",
+            "media_options",
+            "spec",
+            "region_description",
+            "brand",
+            "resolution_width",
+            "resolution_height",
+        ]
+
+    @extend_schema_field(MediaListSerializer(many=True))
+    def get_package_items(self, obj):
+        """패키지 아이템 정보 반환"""
+        items = getattr(obj, "package_items", None)
+        if items:
+            return [MediaListSerializer(item.elevator_ad).data for item in items.all()]
+        return []
+
+    @extend_schema_field(LocationSerializer(many=True))
+    def get_media_locations(self, obj):
+        """위치 정보 반환"""
+        locations = getattr(obj, "media_locations", None)
+        if locations:
+            return [LocationSerializer(loc.location).data for loc in locations.all()]
+        return []
+
+    @extend_schema_field(OptionDetailSerializer(many=True))
+    def get_media_options(self, obj):
+        """옵션 정보 반환"""
+        options = getattr(obj, "options", None)
+        if options:
+            return [OptionDetailSerializer(opt.option).data for opt in options.all()]
+        return []
+
+    @transaction.atomic
+    def create(self, validated_data):
+        elevator_ids = validated_data.pop("elevator_ids", None)
+        if elevator_ids is None:
+            raise serializers.ValidationError({"elevator_ids": "이 필드는 필수 항목입니다."})
+        location_codes = validated_data.pop("locations", [])
+        options_data = validated_data.pop("options", [])
+        images = validated_data.pop("images", [])
+
+        # Media 공통 필드 분리
+        media_fields = {
+            "name": validated_data.pop("name"),
+            "title": validated_data.pop("title"),
+            "description": validated_data.pop("description"),
+            "uri": validated_data.pop("uri"),
+            "image_alt": validated_data.pop("image_alt", None),
+            "start_at": validated_data.pop("start_at"),
+            "end_at": validated_data.pop("end_at"),
+            "period_value": validated_data.pop("period_value"),
+            "period_type": validated_data.pop("period_type"),
+            "is_visible": validated_data.pop("is_visible", True),
+            "is_package": True,
+            "media_category": "elevator_pkg",
+        }
+
+        # ElevatorPKG 생성
+        elevator_pkg = ElevatorPKG.objects.create(**media_fields, **validated_data)
+
+        # 이미지 업로드
+        if images:
+            image_urls = self.upload_images_to_s3(elevator_pkg.media_id, "elevator_pkg", images)
+            elevator_pkg.image_url = image_urls
+            elevator_pkg.save()
+
+        # 패키지 아이템 생성
+        package_items = [
+            ElevatorPKGItem(elevator_pkg=elevator_pkg, elevator_ad_id=elevator_id) for elevator_id in elevator_ids
+        ]
+        ElevatorPKGItem.objects.bulk_create(package_items)
+
+        # 위치 및 옵션 생성
+        self.create_locations_by_codes(elevator_pkg, location_codes)
+        self.create_options(elevator_pkg, options_data)
+
+        self.logger.info(
+            f"엘리베이터 패키지 생성 완료 - ID: {elevator_pkg.media_id}, 이름: {elevator_pkg.name}, 포함 엘리베이터 {len(elevator_ids)}개"
+        )
+        return elevator_pkg
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        elevator_ids = validated_data.pop("elevator_ids", None)
+        location_codes = validated_data.pop("locations", None)
+        option_ids = validated_data.pop("option_ids", None)
+        images = validated_data.pop("images", None)
+
+        # 이미지 처리 (PUT 방식 - 기존 이미지 삭제 후 새로 업로드)
+        if images is not None:
+            # 기존 S3 이미지 삭제
+            self.delete_existing_s3_images(instance.media_id, "elevator_pkg")
+            if images:  # 새 이미지가 있는 경우
+                image_urls = self.upload_images_to_s3(instance.media_id, "elevator_pkg", images)
+                validated_data["image_url"] = image_urls
+            else:  # 이미지를 모두 삭제하는 경우
+                validated_data["image_url"] = []
+
+        # 패키지 아이템 업데이트
+        if elevator_ids is not None:
+            instance.package_items.all().delete()
+            package_items = [
+                ElevatorPKGItem(elevator_pkg=instance, elevator_ad_id=elevator_id) for elevator_id in elevator_ids
+            ]
+            ElevatorPKGItem.objects.bulk_create(package_items)
+
+        # 위치 및 옵션 업데이트
+        if location_codes is not None:
+            instance.media_locations.all().delete()
+            self.create_locations_by_codes(instance, location_codes)
+
+        if option_ids is not None:
+            instance.options.all().delete()
+            for option_id in option_ids:
+                MediaOption.objects.create(media=instance, option_id=option_id)
+
+        # 나머지 필드 업데이트
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        self.logger.info(f"엘리베이터 패키지 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
+        return instance

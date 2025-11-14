@@ -1,11 +1,18 @@
+import logging
+
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
-from apps.admins.serializers.media_crud_serializer import (
+from apps.admins.serializers.bus_serializers import (
     BusSingleCreateSerializer,
     BusSingleUpdateSerializer,
+)
+from apps.admins.serializers.request_serializers import (
+    BusSingleCreateRequestSerializer,
+    BusSingleUpdateRequestSerializer,
 )
 from apps.common.permissions import IsAdmin
 from apps.medias.models import BusAd
@@ -15,12 +22,13 @@ from apps.medias.models import BusAd
     tags=["[Admins] Bus Single"],
     summary="버스 단일 광고 생성",
     description="새로운 버스 단일 광고를 생성합니다. 버스 정류소별 옵션을 함께 생성할 수 있습니다.",
-    request=BusSingleCreateSerializer,
+    request=BusSingleCreateRequestSerializer,
     responses={201: BusSingleCreateSerializer},
 )
 class BusSingleCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
     serializer_class = BusSingleCreateSerializer
+    parser_classes = (MultiPartParser, FormParser)
 
 
 @extend_schema(
@@ -45,7 +53,7 @@ class BusSingleDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return BusAd.objects.filter(is_package=False).prefetch_related(
-            "ad_items__bus_stop__location", "options__option"
+            "ad_items__bus_stop", "ad_items__bus_stop__location", "options__option"
         )
 
 
@@ -70,18 +78,19 @@ class BusSingleDetailView(generics.RetrieveAPIView):
             description="버스 광고 ID",
         )
     ],
-    request=BusSingleUpdateSerializer,
+    request=BusSingleUpdateRequestSerializer,
     responses={200: BusSingleUpdateSerializer},
 )
 class BusSingleUpdateView(generics.GenericAPIView):
     http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = BusSingleUpdateSerializer
+    parser_classes = (MultiPartParser, FormParser)
     lookup_field = "media_id"
 
     def get_queryset(self):
         return BusAd.objects.filter(is_package=False).prefetch_related(
-            "ad_items__bus_stop__location", "options__option"
+            "ad_items__bus_stop", "ad_items__bus_stop__location", "options__option"
         )
 
     def patch(self, request, *args, **kwargs):

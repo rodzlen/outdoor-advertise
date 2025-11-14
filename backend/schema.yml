@@ -13,15 +13,12 @@ paths:
       - '[Admins] Billboard'
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/BillboardRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/BillboardRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/BillboardRequest'
+              $ref: '#/components/schemas/BillboardCreateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BillboardCreateRequestRequest'
         required: true
       security:
       - jwtAuth: []
@@ -87,15 +84,12 @@ paths:
       - '[Admins] Billboard'
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedBillboardRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedBillboardRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedBillboardRequest'
+              $ref: '#/components/schemas/PatchedBillboardUpdateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBillboardUpdateRequestRequest'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -118,13 +112,10 @@ paths:
       - '[Admins] Bus Package'
       requestBody:
         content:
-          application/json:
+          multipart/form-data:
             schema:
               $ref: '#/components/schemas/BusPackageCreateRequestRequest'
           application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/BusPackageCreateRequestRequest'
-          multipart/form-data:
             schema:
               $ref: '#/components/schemas/BusPackageCreateRequestRequest'
         required: true
@@ -192,13 +183,10 @@ paths:
       - '[Admins] Bus Package'
       requestBody:
         content:
-          application/json:
+          multipart/form-data:
             schema:
               $ref: '#/components/schemas/PatchedBusPackageUpdateRequestRequest'
           application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedBusPackageUpdateRequestRequest'
-          multipart/form-data:
             schema:
               $ref: '#/components/schemas/PatchedBusPackageUpdateRequestRequest'
       security:
@@ -223,15 +211,12 @@ paths:
       - '[Admins] Bus Single'
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/BusSingleCreateRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/BusSingleCreateRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/BusSingleCreateRequest'
+              $ref: '#/components/schemas/BusSingleCreateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BusSingleCreateRequestRequest'
         required: true
       security:
       - jwtAuth: []
@@ -298,15 +283,12 @@ paths:
       - '[Admins] Bus Single'
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedBusSingleUpdateRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedBusSingleUpdateRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedBusSingleUpdateRequest'
+              $ref: '#/components/schemas/PatchedBusSingleUpdateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBusSingleUpdateRequestRequest'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -787,15 +769,12 @@ paths:
       - '[Admins] Elevator Package'
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ElevatorPackageRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ElevatorPackageRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ElevatorPackageRequest'
+              $ref: '#/components/schemas/ElevatorPackageCreateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ElevatorPackageCreateRequestRequest'
         required: true
       security:
       - jwtAuth: []
@@ -861,15 +840,12 @@ paths:
       - '[Admins] Elevator Package'
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedElevatorPackageRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedElevatorPackageRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedElevatorPackageRequest'
+              $ref: '#/components/schemas/PatchedElevatorPackageUpdateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedElevatorPackageUpdateRequestRequest'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -892,15 +868,12 @@ paths:
       - '[Admins] Elevator'
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ElevatorRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ElevatorRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ElevatorRequest'
+              $ref: '#/components/schemas/ElevatorCreateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ElevatorCreateRequestRequest'
         required: true
       security:
       - jwtAuth: []
@@ -966,15 +939,12 @@ paths:
       - '[Admins] Elevator'
       requestBody:
         content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedElevatorRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedElevatorRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedElevatorRequest'
+              $ref: '#/components/schemas/PatchedElevatorUpdateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedElevatorUpdateRequestRequest'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -1238,7 +1208,8 @@ paths:
   /api/v1/admins/medias/delete/:
     post:
       operationId: v1_admins_medias_delete_create
-      description: 여러 개의 매체를 한 번에 삭제합니다. 연결된 모든 데이터(옵션, 좌표, 패키지 아이템 등)도 함께 삭제됩니다.
+      description: 여러 개의 매체를 한 번에 삭제합니다. 연결된 모든 데이터(옵션, 좌표, 패키지 아이템 등)와 S3 이미지도 함께
+        삭제됩니다.
       summary: 매체 벌크 삭제
       tags:
       - '[Admins] Media'
@@ -3825,6 +3796,9 @@ components:
       type: object
       description: 전광판 CRUD Serializer
       properties:
+        media_id:
+          type: integer
+          readOnly: true
         name:
           type: string
           description: 광고(매체) 이름
@@ -3840,14 +3814,6 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
         image_alt:
           type: string
           nullable: true
@@ -3896,6 +3862,9 @@ components:
         pixel_height:
           type: integer
           nullable: true
+        addresses:
+          type: string
+          readOnly: true
         media_locations:
           type: array
           items:
@@ -3907,10 +3876,12 @@ components:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
       required:
+      - addresses
       - description
       - device_amount
       - end_at
       - height
+      - media_id
       - media_locations
       - media_options
       - name
@@ -3922,102 +3893,106 @@ components:
       - type
       - uri
       - width
-    BillboardRequest:
+    BillboardCreateRequestRequest:
       type: object
-      description: 전광판 CRUD Serializer
+      description: 전광판 생성 Request Serializer (Swagger 표시용)
       properties:
         name:
           type: string
           minLength: 1
-          description: 광고(매체) 이름
-          maxLength: 255
+          description: 매체명
+          maxLength: 100
         title:
           type: string
           minLength: 1
-          description: SEO 메타 타이틀
-          maxLength: 255
+          description: 제목
+          maxLength: 100
         description:
           type: string
           minLength: 1
-          description: 매체 설명
+          description: 설명
+          maxLength: 255
         uri:
           type: string
+          format: uri
           minLength: 1
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          description: URI
         image_alt:
           type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
+          description: 이미지 alt 텍스트
+          maxLength: 100
         start_at:
           type: string
           format: time
-          description: 가동 시작 시간
+          description: 시작 시간
         end_at:
           type: string
           format: time
-          description: 가동 종료 시간
+          description: 종료 시간
         period_value:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
+          description: 기간 값
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
-            계약 단위 타입
+            기간 유형
 
             * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
+          default: true
           description: 노출 여부
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
         type:
           type: string
           minLength: 1
+          description: 전광판 타입
           maxLength: 20
         width:
           type: number
           format: double
+          description: 가로
         height:
           type: number
           format: double
+          description: 세로
         device_amount:
           type: integer
+          description: 기기 수
         surface_amount:
           type: integer
+          description: 면 수
         pixel_weight:
           type: integer
           nullable: true
+          description: 픽셀 가로
         pixel_height:
           type: integer
           nullable: true
+          description: 픽셀 세로
         locations:
           type: array
           items:
-            $ref: '#/components/schemas/LocationInputRequest'
-          writeOnly: true
+            $ref: '#/components/schemas/LocationCodeInputRequest'
+          description: 위치 코드 목록 (필수)
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoordinateInputRequest'
+          description: 좌표 정보 목록
         options:
           type: array
           items:
             $ref: '#/components/schemas/OptionInputRequest'
-          writeOnly: true
-        option_ids:
-          type: array
-          items:
-            type: integer
-          writeOnly: true
-          description: 수정 시 연결할 기존 옵션 ID 목록
+          description: 옵션 정보 목록
       required:
       - description
       - device_amount
@@ -4303,6 +4278,9 @@ components:
       type: object
       description: 버스 패키지 통합 Serializer (하위 호환용)
       properties:
+        media_id:
+          type: integer
+          readOnly: true
         name:
           type: string
           description: 광고(매체) 이름
@@ -4318,14 +4296,6 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
         image_alt:
           type: string
           nullable: true
@@ -4355,6 +4325,23 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        type:
+          $ref: '#/components/schemas/TypeBf9Enum'
+        address_description:
+          type: string
+          maxLength: 100
+        device:
+          type: integer
+        surface:
+          type: integer
+        total_structure_count:
+          type: integer
+        spec:
+          type: string
+          maxLength: 50
+        resolution:
+          type: string
+          maxLength: 50
         media_locations:
           type: array
           items:
@@ -4367,77 +4354,136 @@ components:
           readOnly: true
       required:
       - description
+      - device
       - end_at
+      - media_id
       - media_locations
       - media_options
       - name
       - period_type
       - period_value
       - start_at
+      - surface
       - title
+      - total_structure_count
+      - type
       - uri
     BusPackageCreateRequestRequest:
       type: object
-      description: 버스 패키지 생성 요청용 Serializer
+      description: 버스 패키지 생성 Request Serializer (Swagger 표시용)
       properties:
         name:
           type: string
           minLength: 1
+          description: 매체명
           maxLength: 100
         title:
           type: string
           minLength: 1
+          description: 제목
           maxLength: 100
         description:
           type: string
           minLength: 1
+          description: 설명
           maxLength: 255
         uri:
           type: string
           format: uri
           minLength: 1
-        image_url:
-          type: array
-          items:
-            type: string
-            format: uri
-            minLength: 1
+          description: URI
         image_alt:
           type: string
+          description: 이미지 alt 텍스트
           maxLength: 100
         start_at:
           type: string
           format: time
+          description: 시작 시간
         end_at:
           type: string
           format: time
+          description: 종료 시간
         period_value:
           type: integer
+          description: 기간 값
         period_type:
-          $ref: '#/components/schemas/PeriodTypeEnum'
-        bus_ad_ids:
+          allOf:
+          - $ref: '#/components/schemas/PeriodTypeEnum'
+          description: |-
+            기간 유형
+
+            * `개월` - 개월
+            * `주` - 주
+        is_visible:
+          type: boolean
+          default: true
+          description: 노출 여부
+        images:
           type: array
           items:
-            type: integer
-          description: 패키지에 포함할 버스 광고 ID 목록
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeBf9Enum'
+          description: |-
+            버스 쉘터 타입
+
+            * `스마트쉘터` - 스마트쉘터
+            * `디지털쉘터` - 디지털쉘터
+        address_description:
+          type: string
+          description: 주소 설명
+          maxLength: 100
+        device:
+          type: integer
+          description: 기기 수
+        surface:
+          type: integer
+          description: 면 수
+        total_structure_count:
+          type: integer
+          description: 총 구조물 수
+        spec:
+          type: string
+          description: 스펙
+          maxLength: 50
+        resolution:
+          type: string
+          description: 해상도
+          maxLength: 50
+        bus_stop_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusStopCodeInputRequest'
+          description: 버스 정류소 코드 목록 (필수)
         locations:
           type: array
           items:
-            $ref: '#/components/schemas/LocationInputRequest'
+            $ref: '#/components/schemas/LocationCodeInputRequest'
+          description: 위치 코드 목록 (필수)
         options:
           type: array
           items:
             $ref: '#/components/schemas/OptionInputRequest'
+          description: 옵션 정보 목록
       required:
-      - bus_ad_ids
+      - bus_stop_items
       - description
+      - device
       - end_at
       - locations
       - name
       - period_type
       - period_value
       - start_at
+      - surface
       - title
+      - total_structure_count
+      - type
       - uri
     BusPackageDetail:
       type: object
@@ -4524,6 +4570,9 @@ components:
       type: object
       description: 버스 단일 생성 Serializer
       properties:
+        media_id:
+          type: integer
+          readOnly: true
         name:
           type: string
           description: 광고(매체) 이름
@@ -4539,14 +4588,6 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
         image_alt:
           type: string
           nullable: true
@@ -4603,6 +4644,7 @@ components:
       - description
       - device
       - end_at
+      - media_id
       - name
       - period_type
       - period_value
@@ -4612,88 +4654,98 @@ components:
       - total_structure_count
       - type
       - uri
-    BusSingleCreateRequest:
+    BusSingleCreateRequestRequest:
       type: object
-      description: 버스 단일 생성 Serializer
+      description: 버스 단일 생성 Request Serializer (Swagger 표시용)
       properties:
         name:
           type: string
           minLength: 1
-          description: 광고(매체) 이름
-          maxLength: 255
+          description: 매체명
+          maxLength: 100
         title:
           type: string
           minLength: 1
-          description: SEO 메타 타이틀
-          maxLength: 255
+          description: 제목
+          maxLength: 100
         description:
           type: string
           minLength: 1
-          description: 매체 설명
+          description: 설명
+          maxLength: 255
         uri:
           type: string
+          format: uri
           minLength: 1
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          description: URI
         image_alt:
           type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
+          description: 이미지 alt 텍스트
+          maxLength: 100
         start_at:
           type: string
           format: time
-          description: 가동 시작 시간
+          description: 시작 시간
         end_at:
           type: string
           format: time
-          description: 가동 종료 시간
+          description: 종료 시간
         period_value:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
+          description: 기간 값
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
-            계약 단위 타입
+            기간 유형
 
             * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
+          default: true
           description: 노출 여부
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
         type:
-          $ref: '#/components/schemas/TypeBf9Enum'
+          allOf:
+          - $ref: '#/components/schemas/TypeBf9Enum'
+          description: |-
+            버스 쉘터 타입
+
+            * `스마트쉘터` - 스마트쉘터
+            * `디지털쉘터` - 디지털쉘터
         address_description:
           type: string
+          description: 주소 설명
           maxLength: 100
         device:
           type: integer
+          description: 기기 수
         surface:
           type: integer
+          description: 면 수
         total_structure_count:
           type: integer
+          description: 총 구조물 수
         spec:
           type: string
+          description: 스펙
           maxLength: 50
         resolution:
           type: string
+          description: 해상도
           maxLength: 50
         bus_stop_options:
           type: array
           items:
             $ref: '#/components/schemas/BusStopOptionRequest'
-          writeOnly: true
+          description: 버스 정류소별 옵션 목록 (필수)
       required:
       - bus_stop_options
       - description
@@ -4712,6 +4764,9 @@ components:
       type: object
       description: 버스 단일 수정 Serializer
       properties:
+        media_id:
+          type: integer
+          readOnly: true
         name:
           type: string
           description: 광고(매체) 이름
@@ -4727,14 +4782,6 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
         image_alt:
           type: string
           nullable: true
@@ -4791,6 +4838,7 @@ components:
       - description
       - device
       - end_at
+      - media_id
       - name
       - period_type
       - period_value
@@ -4837,6 +4885,15 @@ components:
       required:
       - code
       - name
+    BusStopCodeInputRequest:
+      type: object
+      description: 버스 정류소 코드 입력용 Serializer
+      properties:
+        code:
+          type: integer
+          description: 버스 정류소 코드
+      required:
+      - code
     BusStopLocation:
       type: object
       description: get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
@@ -4853,51 +4910,56 @@ components:
       - town
     BusStopOption:
       type: object
-      description: 버스 정류소별 옵션 입력용 Serializer
+      description: 정류소별 옵션 정보 Serializer
       properties:
-        bus_stop_id:
-          type: integer
-        option:
-          $ref: '#/components/schemas/OptionInput'
+        bus_stop_code:
+          type: string
+        bus_stop_name:
+          type: string
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionDetail'
       required:
-      - bus_stop_id
-      - option
+      - bus_stop_code
+      - bus_stop_name
+      - lat
+      - lon
+      - options
     BusStopOptionRequest:
       type: object
       description: 버스 정류소별 옵션 입력용 Serializer
       properties:
-        bus_stop_id:
+        bus_stop_code:
           type: integer
+          description: 버스 정류소 코드
         option:
           $ref: '#/components/schemas/OptionInputRequest'
       required:
-      - bus_stop_id
+      - bus_stop_code
       - option
-    BusStopOptionUpdate:
-      type: object
-      description: 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)
-      properties:
-        bus_stop_id:
-          type: integer
-        option_ids:
-          type: array
-          items:
-            type: integer
-      required:
-      - bus_stop_id
-      - option_ids
     BusStopOptionUpdateRequest:
       type: object
       description: 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)
       properties:
-        bus_stop_id:
+        bus_stop_code:
           type: integer
+          description: 버스 정류소 코드
         option_ids:
           type: array
           items:
             type: integer
+          description: 옵션 ID 목록
       required:
-      - bus_stop_id
+      - bus_stop_code
       - option_ids
     BusStopSearch:
       type: object
@@ -5316,6 +5378,24 @@ components:
       required:
       - lat
       - lon
+    CoordinateInputRequest:
+      type: object
+      description: 좌표 입력용 Serializer
+      properties:
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        address:
+          type: string
+          maxLength: 255
+      required:
+      - lat
+      - lon
     DeletedMediaItem:
       type: object
       properties:
@@ -5330,6 +5410,9 @@ components:
       type: object
       description: 엘리베이터 개별 CRUD Serializer
       properties:
+        media_id:
+          type: integer
+          readOnly: true
         name:
           type: string
           description: 광고(매체) 이름
@@ -5345,14 +5428,6 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
         image_alt:
           type: string
           nullable: true
@@ -5411,6 +5486,9 @@ components:
           type: integer
         resolution_height:
           type: integer
+        addresses:
+          type: string
+          readOnly: true
         media_locations:
           type: array
           items:
@@ -5422,12 +5500,14 @@ components:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
       required:
+      - addresses
       - brand
       - building_type
       - complex_name
       - description
       - end_at
       - households
+      - media_id
       - media_locations
       - media_options
       - name
@@ -5579,6 +5659,143 @@ components:
       - total_structure
       - unit_price
       - waiting_area_monitor
+    ElevatorCreateRequestRequest:
+      type: object
+      description: 엘리베이터 생성 Request Serializer (Swagger 표시용)
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: 매체명
+          maxLength: 100
+        title:
+          type: string
+          minLength: 1
+          description: 제목
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          description: 설명
+          maxLength: 255
+        uri:
+          type: string
+          format: uri
+          minLength: 1
+          description: URI
+        image_alt:
+          type: string
+          description: 이미지 alt 텍스트
+          maxLength: 100
+        start_at:
+          type: string
+          format: time
+          description: 시작 시간
+        end_at:
+          type: string
+          format: time
+          description: 종료 시간
+        period_value:
+          type: integer
+          description: 기간 값
+        period_type:
+          allOf:
+          - $ref: '#/components/schemas/PeriodTypeEnum'
+          description: |-
+            기간 유형
+
+            * `개월` - 개월
+            * `주` - 주
+        is_visible:
+          type: boolean
+          default: true
+          description: 노출 여부
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
+        complex_name:
+          type: string
+          minLength: 1
+          description: 단지명
+          maxLength: 30
+        brand:
+          type: string
+          minLength: 1
+          description: 브랜드
+          maxLength: 20
+        building_type:
+          type: string
+          minLength: 1
+          description: 건물 유형
+          maxLength: 20
+        occupancy_year:
+          type: integer
+          description: 입주년도
+        households:
+          type: integer
+          description: 세대수
+        ev_internal_monitor:
+          type: integer
+          nullable: true
+          description: 엘리베이터 내부 모니터 수
+        waiting_area_monitor:
+          type: integer
+          nullable: true
+          description: 대기공간 모니터 수
+        total_structure:
+          type: integer
+          description: 총 동수
+        unit_price:
+          type: integer
+          description: 단가
+        spec:
+          type: integer
+          description: 스펙
+        resolution_width:
+          type: integer
+          description: 해상도 가로
+        resolution_height:
+          type: integer
+          description: 해상도 세로
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationCodeInputRequest'
+          description: 위치 코드 목록 (필수)
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoordinateInputRequest'
+          description: 좌표 정보 목록
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionInputRequest'
+          description: 옵션 정보 목록
+      required:
+      - brand
+      - building_type
+      - complex_name
+      - description
+      - end_at
+      - households
+      - locations
+      - name
+      - occupancy_year
+      - period_type
+      - period_value
+      - resolution_height
+      - resolution_width
+      - spec
+      - start_at
+      - title
+      - total_structure
+      - unit_price
+      - uri
     ElevatorList:
       type: object
       description: 엘리베이터 광고 목록 Serializer (단일/패키지 공용)
@@ -5761,6 +5978,9 @@ components:
       type: object
       description: 엘리베이터 패키지 CRUD Serializer
       properties:
+        media_id:
+          type: integer
+          readOnly: true
         name:
           type: string
           description: 광고(매체) 이름
@@ -5776,14 +5996,6 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
         image_alt:
           type: string
           nullable: true
@@ -5844,6 +6056,7 @@ components:
       - brand
       - description
       - end_at
+      - media_id
       - media_locations
       - media_options
       - name
@@ -5856,101 +6069,97 @@ components:
       - start_at
       - title
       - uri
-    ElevatorPackageRequest:
+    ElevatorPackageCreateRequestRequest:
       type: object
-      description: 엘리베이터 패키지 CRUD Serializer
+      description: 엘리베이터 패키지 생성 Request Serializer (Swagger 표시용)
       properties:
         name:
           type: string
           minLength: 1
-          description: 광고(매체) 이름
-          maxLength: 255
+          description: 매체명
+          maxLength: 100
         title:
           type: string
           minLength: 1
-          description: SEO 메타 타이틀
-          maxLength: 255
+          description: 제목
+          maxLength: 100
         description:
           type: string
           minLength: 1
-          description: 매체 설명
+          description: 설명
+          maxLength: 255
         uri:
           type: string
+          format: uri
           minLength: 1
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          description: URI
         image_alt:
           type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
+          description: 이미지 alt 텍스트
+          maxLength: 100
         start_at:
           type: string
           format: time
-          description: 가동 시작 시간
+          description: 시작 시간
         end_at:
           type: string
           format: time
-          description: 가동 종료 시간
+          description: 종료 시간
         period_value:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
+          description: 기간 값
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
-            계약 단위 타입
+            기간 유형
 
             * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
+          default: true
           description: 노출 여부
-        elevator_ids:
+        images:
           type: array
           items:
-            type: integer
-          writeOnly: true
-          description: 패키지에 포함할 엘리베이터 ID 목록
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationInputRequest'
-          writeOnly: true
-        options:
-          type: array
-          items:
-            $ref: '#/components/schemas/OptionInputRequest'
-          writeOnly: true
-        option_ids:
-          type: array
-          items:
-            type: integer
-          writeOnly: true
-          description: 수정 시 연결할 기존 옵션 ID 목록
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
         spec:
           type: integer
+          description: 스펙
         region_description:
           type: string
+          description: 지역 설명
           maxLength: 100
         brand:
           type: string
           minLength: 1
+          description: 브랜드
           maxLength: 20
         resolution_width:
           type: integer
+          description: 해상도 가로
         resolution_height:
           type: integer
+          description: 해상도 세로
+        elevator_ids:
+          type: array
+          items:
+            type: integer
+          description: 패키지에 포함할 엘리베이터 ID 목록 (필수)
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationCodeInputRequest'
+          description: 위치 코드 목록 (필수)
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionInputRequest'
+          description: 옵션 정보 목록
       required:
       - brand
       - description
@@ -5965,134 +6174,6 @@ components:
       - spec
       - start_at
       - title
-      - uri
-    ElevatorRequest:
-      type: object
-      description: 엘리베이터 개별 CRUD Serializer
-      properties:
-        name:
-          type: string
-          minLength: 1
-          description: 광고(매체) 이름
-          maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: SEO 메타 타이틀
-          maxLength: 255
-        description:
-          type: string
-          minLength: 1
-          description: 매체 설명
-        uri:
-          type: string
-          minLength: 1
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
-        image_alt:
-          type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
-        start_at:
-          type: string
-          format: time
-          description: 가동 시작 시간
-        end_at:
-          type: string
-          format: time
-          description: 가동 종료 시간
-        period_value:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
-        period_type:
-          allOf:
-          - $ref: '#/components/schemas/PeriodTypeEnum'
-          description: |-
-            계약 단위 타입
-
-            * `개월` - 개월
-            * `주` - 주
-        is_visible:
-          type: boolean
-          description: 노출 여부
-        complex_name:
-          type: string
-          minLength: 1
-          maxLength: 30
-        brand:
-          type: string
-          minLength: 1
-          maxLength: 20
-        building_type:
-          type: string
-          minLength: 1
-          maxLength: 20
-        occupancy_year:
-          type: integer
-        households:
-          type: integer
-        ev_internal_monitor:
-          type: integer
-          nullable: true
-        waiting_area_monitor:
-          type: integer
-          nullable: true
-        total_structure:
-          type: integer
-        unit_price:
-          type: integer
-        spec:
-          type: integer
-        resolution_width:
-          type: integer
-        resolution_height:
-          type: integer
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationInputRequest'
-          writeOnly: true
-        options:
-          type: array
-          items:
-            $ref: '#/components/schemas/OptionInputRequest'
-          writeOnly: true
-        option_ids:
-          type: array
-          items:
-            type: integer
-          writeOnly: true
-          description: 수정 시 연결할 기존 옵션 ID 목록
-      required:
-      - brand
-      - building_type
-      - complex_name
-      - description
-      - end_at
-      - households
-      - locations
-      - name
-      - occupancy_year
-      - period_type
-      - period_value
-      - resolution_height
-      - resolution_width
-      - spec
-      - start_at
-      - title
-      - total_structure
-      - unit_price
       - uri
     ErrorResponse400:
       type: object
@@ -6127,49 +6208,17 @@ components:
           nullable: true
           description: 읍/면/동
           maxLength: 10
-    LocationInput:
+    LocationCodeInputRequest:
       type: object
-      description: 위치 입력용 Serializer
+      description: 위치 코드 입력용 Serializer
       properties:
-        city:
+        location_code:
           type: string
-          maxLength: 20
-        district:
-          type: string
-          maxLength: 20
-        town:
-          type: string
-          maxLength: 20
-        n:
-          type: string
+          minLength: 1
+          description: 위치 코드
           maxLength: 20
       required:
-      - city
-      - district
-      - town
-    LocationInputRequest:
-      type: object
-      description: 위치 입력용 Serializer
-      properties:
-        city:
-          type: string
-          minLength: 1
-          maxLength: 20
-        district:
-          type: string
-          minLength: 1
-          maxLength: 20
-        town:
-          type: string
-          minLength: 1
-          maxLength: 20
-        n:
-          type: string
-          maxLength: 20
-      required:
-      - city
-      - district
-      - town
+      - location_code
     MediaBulkDeleteRequest:
       type: object
       description: 매체 벌크 삭제용 Serializer
@@ -6444,23 +6493,15 @@ components:
       - price
       - transmission_per_day
       - transmission_second
-    OptionInput:
+    OptionIdInputRequest:
       type: object
-      description: 옵션 입력용 Serializer
+      description: 옵션 ID 입력용 Serializer
       properties:
-        transmission_second:
+        id:
           type: integer
-        transmission_per_day:
-          type: integer
-        price:
-          type: integer
-        description:
-          type: string
-          maxLength: 50
+          description: 옵션 ID
       required:
-      - price
-      - transmission_per_day
-      - transmission_second
+      - id
     OptionInputRequest:
       type: object
       description: 옵션 입력용 Serializer
@@ -6473,6 +6514,7 @@ components:
           type: integer
         description:
           type: string
+          nullable: true
           maxLength: 50
       required:
       - price
@@ -6858,237 +6900,297 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MediaUpdateItemRequest'
-    PatchedBillboardRequest:
+    PatchedBillboardUpdateRequestRequest:
       type: object
-      description: 전광판 CRUD Serializer
+      description: 전광판 수정 Request Serializer (Swagger 표시용)
       properties:
         name:
           type: string
           minLength: 1
-          description: 광고(매체) 이름
-          maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: SEO 메타 타이틀
-          maxLength: 255
-        description:
-          type: string
-          minLength: 1
-          description: 매체 설명
-        uri:
-          type: string
-          minLength: 1
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
-        image_alt:
-          type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
-        start_at:
-          type: string
-          format: time
-          description: 가동 시작 시간
-        end_at:
-          type: string
-          format: time
-          description: 가동 종료 시간
-        period_value:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
-        period_type:
-          allOf:
-          - $ref: '#/components/schemas/PeriodTypeEnum'
-          description: |-
-            계약 단위 타입
-
-            * `개월` - 개월
-            * `주` - 주
-        is_visible:
-          type: boolean
-          description: 노출 여부
-        type:
-          type: string
-          minLength: 1
-          maxLength: 20
-        width:
-          type: number
-          format: double
-        height:
-          type: number
-          format: double
-        device_amount:
-          type: integer
-        surface_amount:
-          type: integer
-        pixel_weight:
-          type: integer
-          nullable: true
-        pixel_height:
-          type: integer
-          nullable: true
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationInputRequest'
-          writeOnly: true
-        options:
-          type: array
-          items:
-            $ref: '#/components/schemas/OptionInputRequest'
-          writeOnly: true
-        option_ids:
-          type: array
-          items:
-            type: integer
-          writeOnly: true
-          description: 수정 시 연결할 기존 옵션 ID 목록
-    PatchedBusPackageUpdateRequestRequest:
-      type: object
-      description: 버스 패키지 수정 요청용 Serializer
-      properties:
-        name:
-          type: string
-          minLength: 1
+          description: 매체명
           maxLength: 100
         title:
           type: string
           minLength: 1
+          description: 제목
           maxLength: 100
         description:
           type: string
           minLength: 1
+          description: 설명
           maxLength: 255
         uri:
           type: string
           format: uri
           minLength: 1
-        image_url:
-          type: array
-          items:
-            type: string
-            format: uri
-            minLength: 1
+          description: URI
         image_alt:
           type: string
+          description: 이미지 alt 텍스트
           maxLength: 100
         start_at:
           type: string
           format: time
+          description: 시작 시간
         end_at:
           type: string
           format: time
+          description: 종료 시간
         period_value:
           type: integer
-        period_type:
-          $ref: '#/components/schemas/PeriodTypeEnum'
-        bus_ad_ids:
-          type: array
-          items:
-            type: integer
-          description: 패키지에 포함할 버스 광고 ID 목록
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationInputRequest'
-        option_ids:
-          type: array
-          items:
-            type: integer
-          description: 연결할 기존 옵션 ID 목록
-    PatchedBusSingleUpdateRequest:
-      type: object
-      description: 버스 단일 수정 Serializer
-      properties:
-        name:
-          type: string
-          minLength: 1
-          description: 광고(매체) 이름
-          maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: SEO 메타 타이틀
-          maxLength: 255
-        description:
-          type: string
-          minLength: 1
-          description: 매체 설명
-        uri:
-          type: string
-          minLength: 1
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
-        image_alt:
-          type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
-        start_at:
-          type: string
-          format: time
-          description: 가동 시작 시간
-        end_at:
-          type: string
-          format: time
-          description: 가동 종료 시간
-        period_value:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
+          description: 기간 값
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
-            계약 단위 타입
+            기간 유형
 
             * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
           description: 노출 여부
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
         type:
-          $ref: '#/components/schemas/TypeBf9Enum'
+          type: string
+          minLength: 1
+          description: 전광판 타입
+          maxLength: 20
+        width:
+          type: number
+          format: double
+          description: 가로
+        height:
+          type: number
+          format: double
+          description: 세로
+        device_amount:
+          type: integer
+          description: 기기 수
+        surface_amount:
+          type: integer
+          description: 면 수
+        pixel_weight:
+          type: integer
+          nullable: true
+          description: 픽셀 가로
+        pixel_height:
+          type: integer
+          nullable: true
+          description: 픽셀 세로
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationCodeInputRequest'
+          description: 위치 코드 목록
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoordinateInputRequest'
+          description: 좌표 정보 목록
+        option_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionIdInputRequest'
+          description: 연결할 기존 옵션 ID 목록
+    PatchedBusPackageUpdateRequestRequest:
+      type: object
+      description: 버스 패키지 수정 Request Serializer (Swagger 표시용)
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: 매체명
+          maxLength: 100
+        title:
+          type: string
+          minLength: 1
+          description: 제목
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          description: 설명
+          maxLength: 255
+        uri:
+          type: string
+          format: uri
+          minLength: 1
+          description: URI
+        image_alt:
+          type: string
+          description: 이미지 alt 텍스트
+          maxLength: 100
+        start_at:
+          type: string
+          format: time
+          description: 시작 시간
+        end_at:
+          type: string
+          format: time
+          description: 종료 시간
+        period_value:
+          type: integer
+          description: 기간 값
+        period_type:
+          allOf:
+          - $ref: '#/components/schemas/PeriodTypeEnum'
+          description: |-
+            기간 유형
+
+            * `개월` - 개월
+            * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeBf9Enum'
+          description: |-
+            버스 쉘터 타입
+
+            * `스마트쉘터` - 스마트쉘터
+            * `디지털쉘터` - 디지털쉘터
         address_description:
           type: string
+          description: 주소 설명
           maxLength: 100
         device:
           type: integer
+          description: 기기 수
         surface:
           type: integer
+          description: 면 수
         total_structure_count:
           type: integer
+          description: 총 구조물 수
         spec:
           type: string
+          description: 스펙
           maxLength: 50
         resolution:
           type: string
+          description: 해상도
+          maxLength: 50
+        bus_stop_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusStopCodeInputRequest'
+          description: 버스 정류소 코드 목록
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationCodeInputRequest'
+          description: 위치 코드 목록
+        option_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionIdInputRequest'
+          description: 연결할 기존 옵션 ID 목록
+    PatchedBusSingleUpdateRequestRequest:
+      type: object
+      description: 버스 단일 수정 Request Serializer (Swagger 표시용)
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: 매체명
+          maxLength: 100
+        title:
+          type: string
+          minLength: 1
+          description: 제목
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          description: 설명
+          maxLength: 255
+        uri:
+          type: string
+          format: uri
+          minLength: 1
+          description: URI
+        image_alt:
+          type: string
+          description: 이미지 alt 텍스트
+          maxLength: 100
+        start_at:
+          type: string
+          format: time
+          description: 시작 시간
+        end_at:
+          type: string
+          format: time
+          description: 종료 시간
+        period_value:
+          type: integer
+          description: 기간 값
+        period_type:
+          allOf:
+          - $ref: '#/components/schemas/PeriodTypeEnum'
+          description: |-
+            기간 유형
+
+            * `개월` - 개월
+            * `주` - 주
+        is_visible:
+          type: boolean
+          description: 노출 여부
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeBf9Enum'
+          description: |-
+            버스 쉘터 타입
+
+            * `스마트쉘터` - 스마트쉘터
+            * `디지털쉘터` - 디지털쉘터
+        address_description:
+          type: string
+          description: 주소 설명
+          maxLength: 100
+        device:
+          type: integer
+          description: 기기 수
+        surface:
+          type: integer
+          description: 면 수
+        total_structure_count:
+          type: integer
+          description: 총 구조물 수
+        spec:
+          type: string
+          description: 스펙
+          maxLength: 50
+        resolution:
+          type: string
+          description: 해상도
           maxLength: 50
         bus_stop_option_updates:
           type: array
           items:
             $ref: '#/components/schemas/BusStopOptionUpdateRequest'
-          writeOnly: true
+          description: 버스 정류소별 옵션 업데이트 목록
     PatchedCampaignMediaUpdateRequest:
       type: object
       properties:
@@ -7109,209 +7211,212 @@ components:
           type: string
           minLength: 1
           maxLength: 30
-    PatchedElevatorPackageRequest:
+    PatchedElevatorPackageUpdateRequestRequest:
       type: object
-      description: 엘리베이터 패키지 CRUD Serializer
+      description: 엘리베이터 패키지 수정 Request Serializer (Swagger 표시용)
       properties:
         name:
           type: string
           minLength: 1
-          description: 광고(매체) 이름
-          maxLength: 255
+          description: 매체명
+          maxLength: 100
         title:
           type: string
           minLength: 1
-          description: SEO 메타 타이틀
-          maxLength: 255
+          description: 제목
+          maxLength: 100
         description:
           type: string
           minLength: 1
-          description: 매체 설명
+          description: 설명
+          maxLength: 255
         uri:
           type: string
+          format: uri
           minLength: 1
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          description: URI
         image_alt:
           type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
+          description: 이미지 alt 텍스트
+          maxLength: 100
         start_at:
           type: string
           format: time
-          description: 가동 시작 시간
+          description: 시작 시간
         end_at:
           type: string
           format: time
-          description: 가동 종료 시간
+          description: 종료 시간
         period_value:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
+          description: 기간 값
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
-            계약 단위 타입
+            기간 유형
 
             * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
           description: 노출 여부
-        elevator_ids:
+        images:
           type: array
           items:
-            type: integer
-          writeOnly: true
-          description: 패키지에 포함할 엘리베이터 ID 목록
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationInputRequest'
-          writeOnly: true
-        options:
-          type: array
-          items:
-            $ref: '#/components/schemas/OptionInputRequest'
-          writeOnly: true
-        option_ids:
-          type: array
-          items:
-            type: integer
-          writeOnly: true
-          description: 수정 시 연결할 기존 옵션 ID 목록
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
         spec:
           type: integer
+          description: 스펙
         region_description:
           type: string
+          description: 지역 설명
           maxLength: 100
         brand:
           type: string
           minLength: 1
+          description: 브랜드
           maxLength: 20
         resolution_width:
           type: integer
+          description: 해상도 가로
         resolution_height:
           type: integer
-    PatchedElevatorRequest:
+          description: 해상도 세로
+        elevator_ids:
+          type: array
+          items:
+            type: integer
+          description: 패키지에 포함할 엘리베이터 ID 목록
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationCodeInputRequest'
+          description: 위치 코드 목록
+        option_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionIdInputRequest'
+          description: 연결할 기존 옵션 ID 목록
+    PatchedElevatorUpdateRequestRequest:
       type: object
-      description: 엘리베이터 개별 CRUD Serializer
+      description: 엘리베이터 수정 Request Serializer (Swagger 표시용)
       properties:
         name:
           type: string
           minLength: 1
-          description: 광고(매체) 이름
-          maxLength: 255
+          description: 매체명
+          maxLength: 100
         title:
           type: string
           minLength: 1
-          description: SEO 메타 타이틀
-          maxLength: 255
+          description: 제목
+          maxLength: 100
         description:
           type: string
           minLength: 1
-          description: 매체 설명
+          description: 설명
+          maxLength: 255
         uri:
           type: string
+          format: uri
           minLength: 1
-          description: SEO 메타 uri
-          maxLength: 255
-        image_url:
-          type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          description: URI
         image_alt:
           type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
+          description: 이미지 alt 텍스트
+          maxLength: 100
         start_at:
           type: string
           format: time
-          description: 가동 시작 시간
+          description: 시작 시간
         end_at:
           type: string
           format: time
-          description: 가동 종료 시간
+          description: 종료 시간
         period_value:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
+          description: 기간 값
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
           description: |-
-            계약 단위 타입
+            기간 유형
 
             * `개월` - 개월
             * `주` - 주
         is_visible:
           type: boolean
           description: 노출 여부
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: 이미지 파일들 (최대 8개)
+          maxItems: 8
         complex_name:
           type: string
           minLength: 1
+          description: 단지명
           maxLength: 30
         brand:
           type: string
           minLength: 1
+          description: 브랜드
           maxLength: 20
         building_type:
           type: string
           minLength: 1
+          description: 건물 유형
           maxLength: 20
         occupancy_year:
           type: integer
+          description: 입주년도
         households:
           type: integer
+          description: 세대수
         ev_internal_monitor:
           type: integer
           nullable: true
+          description: 엘리베이터 내부 모니터 수
         waiting_area_monitor:
           type: integer
           nullable: true
+          description: 대기공간 모니터 수
         total_structure:
           type: integer
+          description: 총 동수
         unit_price:
           type: integer
+          description: 단가
         spec:
           type: integer
+          description: 스펙
         resolution_width:
           type: integer
+          description: 해상도 가로
         resolution_height:
           type: integer
+          description: 해상도 세로
         locations:
           type: array
           items:
-            $ref: '#/components/schemas/LocationInputRequest'
-          writeOnly: true
-        options:
+            $ref: '#/components/schemas/LocationCodeInputRequest'
+          description: 위치 코드 목록
+        coordinates:
           type: array
           items:
-            $ref: '#/components/schemas/OptionInputRequest'
-          writeOnly: true
+            $ref: '#/components/schemas/CoordinateInputRequest'
+          description: 좌표 정보 목록
         option_ids:
           type: array
           items:
-            type: integer
-          writeOnly: true
-          description: 수정 시 연결할 기존 옵션 ID 목록
+            $ref: '#/components/schemas/OptionIdInputRequest'
+          description: 연결할 기존 옵션 ID 목록
     PatchedMediaOptionUpdateRequest:
       type: object
       description: 매체 옵션 수정용 Serializer
