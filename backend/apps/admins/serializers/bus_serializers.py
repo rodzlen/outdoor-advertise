@@ -649,10 +649,7 @@ class BusPackageSerializer(MediaBaseSerializer):
         # 이미지 처리 (selective update)
         if images is not None or existing_image_urls is not None:
             final_image_urls = self.update_images_selectively(
-                instance, 
-                existing_image_urls or [], 
-                images or [], 
-                "bus_pkg"
+                instance, existing_image_urls or [], images or [], "bus_pkg"
             )
             validated_data["image_url"] = final_image_urls
 
