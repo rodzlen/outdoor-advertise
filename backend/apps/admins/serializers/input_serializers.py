@@ -21,7 +21,7 @@ class OptionInputSerializer(serializers.Serializer):
     transmission_second = serializers.IntegerField()
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
-    description = serializers.CharField(max_length=50, required=False, allow_blank=True)
+    description = serializers.CharField(max_length=50, required=False, allow_blank=True, allow_null=True)
 
 
 class LocationInputSerializer(serializers.Serializer):
@@ -54,14 +54,14 @@ class BusStopCodeInputSerializer(serializers.Serializer):
 class BusStopOptionSerializer(serializers.Serializer):
     """버스 정류소별 옵션 입력용 Serializer"""
 
-    bus_stop_id = serializers.IntegerField()
+    bus_stop_code = serializers.IntegerField(help_text="버스 정류소 코드")
     option = OptionInputSerializer()
 
 
 class BusStopOptionUpdateSerializer(serializers.Serializer):
     """버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)"""
 
-    bus_stop_id = serializers.IntegerField()
+    bus_stop_code = serializers.IntegerField(help_text="버스 정류소 코드")
     option_ids = serializers.ListField(child=serializers.IntegerField(), help_text="옵션 ID 목록")
 
     def to_internal_value(self, data):

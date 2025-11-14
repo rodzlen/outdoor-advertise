@@ -38,7 +38,7 @@ class OptionSerializer(serializers.Serializer):
     transmission_second = serializers.IntegerField()
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
-    description = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True)
+    description = serializers.CharField(max_length=50, required=False, allow_blank=True, allow_null=True)
 
 
 class BaseMediaCreateSerializer(serializers.ModelSerializer):

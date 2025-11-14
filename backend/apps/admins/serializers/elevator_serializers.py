@@ -173,6 +173,22 @@ class ElevatorSerializer(MediaBaseSerializer):
         if not all(isinstance(x, int) for x in option_ids):
             raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
 
+        # 옵션 존재 여부 및 media 연결 확인
+        if self.instance and option_ids:
+            # 수정 시에는 해당 media와 연결된 옵션인지 확인
+            from apps.medias.models import MediaOption
+            media_option_ids = MediaOption.objects.filter(
+                media=self.instance, 
+                option_id__in=option_ids
+            ).values_list('option_id', flat=True)
+            
+            invalid_option_ids = set(option_ids) - set(media_option_ids)
+            if invalid_option_ids:
+                raise serializers.ValidationError(
+                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
+                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
+                )
+
         return option_ids
 
     def get_addresses(self, obj):
@@ -371,6 +387,22 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
         if not all(isinstance(x, int) for x in option_ids):
             raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
+
+        # 옵션 존재 여부 및 media 연결 확인
+        if self.instance and option_ids:
+            # 수정 시에는 해당 media와 연결된 옵션인지 확인
+            from apps.medias.models import MediaOption
+            media_option_ids = MediaOption.objects.filter(
+                media=self.instance, 
+                option_id__in=option_ids
+            ).values_list('option_id', flat=True)
+            
+            invalid_option_ids = set(option_ids) - set(media_option_ids)
+            if invalid_option_ids:
+                raise serializers.ValidationError(
+                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
+                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
+                )
 
         return option_ids
 

@@ -48,7 +48,7 @@ class BusPackageDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return BusAd.objects.filter(media_category="bus", is_package=True).prefetch_related(
-            "media_locations__location", "media_coordinates__coordinate", "options__option", "ad_items__bus_stop"
+            "media_locations__location", "options__option", "ad_items__bus_stop"
         )
 
 
@@ -84,7 +84,7 @@ class BusPackageUpdateView(generics.GenericAPIView):
 
     def get_queryset(self):
         return BusAd.objects.filter(media_category="bus", is_package=True).prefetch_related(
-            "media_locations__location", "media_coordinates__coordinate", "options__option", "ad_items__bus_stop"
+            "media_locations__location", "options__option", "ad_items__bus_stop"
         )
 
     def patch(self, request, *args, **kwargs):

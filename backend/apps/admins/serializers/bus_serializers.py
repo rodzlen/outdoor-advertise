@@ -30,7 +30,7 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
     bus_stop_options = serializers.JSONField(
         write_only=True,
         required=False,
-        help_text="버스 정류소별 옵션 목록 - JSON 형식: [{'bus_stop_id': 123, 'option': {'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}}]",
+        help_text="버스 정류소별 옵션 목록 - JSON 형식: [{'bus_stop_code': 12345, 'option': {'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}}]",
     )
 
     # 출력용 필드
@@ -75,7 +75,20 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
 
         bus_stop_option_serializer = BusStopOptionSerializer(data=value, many=True)
         bus_stop_option_serializer.is_valid(raise_exception=True)
-        return bus_stop_option_serializer.validated_data
+        validated_data = bus_stop_option_serializer.validated_data
+        
+        # 버스 정류장 존재 여부 검증
+        from apps.medias.models import BusStop
+        bus_stop_codes = [item['bus_stop_code'] for item in validated_data]
+        existing_stops = BusStop.objects.filter(code__in=bus_stop_codes)
+        existing_codes = set(existing_stops.values_list('code', flat=True))
+        requested_codes = set(bus_stop_codes)
+        
+        missing_codes = requested_codes - existing_codes
+        if missing_codes:
+            raise serializers.ValidationError(f"존재하지 않는 버스 정류장 코드: {sorted(missing_codes)}")
+        
+        return validated_data
 
     @extend_schema_field(BusStationInfoSerializer(many=True))
     def get_bus_stop_items(self, obj):
@@ -120,14 +133,17 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
             bus_ad.save()
 
         # 버스 정류소 아이템 및 옵션 생성
+        from apps.medias.models import BusStop
         for item_data in bus_stop_options:
             option_data = item_data["option"]
+            # BusStop 조회 (bus_stop_code로)
+            bus_stop = BusStop.objects.get(code=item_data["bus_stop_code"])
             # Option 생성 시 bus_stop 정보 포함
-            option = Option.objects.create(bus_stop_id=item_data["bus_stop_id"], **option_data)
+            option = Option.objects.create(bus_stop=bus_stop, **option_data)
             # MediaOption으로 매체와 옵션 연결
             MediaOption.objects.create(media=bus_ad, option=option)
             # BusStopItem 생성
-            BusStopItem.objects.create(bus_ad=bus_ad, bus_stop_id=item_data["bus_stop_id"])
+            BusStopItem.objects.create(bus_ad=bus_ad, bus_stop=bus_stop)
 
         self.logger.info(
             f"버스 단일 생성 완료 - ID: {bus_ad.media_id}, 이름: {bus_ad.name}, 옵션 {len(bus_stop_options)}개"
@@ -142,7 +158,7 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
     bus_stop_option_updates = serializers.JSONField(
         write_only=True,
         required=False,
-        help_text="버스 정류소별 옵션 업데이트 목록 - JSON 형식: [{'bus_stop_id': 123, 'option_ids': [1, 2, 3]}]",
+        help_text="버스 정류소별 옵션 업데이트 목록 - JSON 형식: [{'bus_stop_code': 12345, 'option_ids': [1, 2, 3]}]",
     )
 
     # 출력용 필드
@@ -197,28 +213,44 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
 
         from apps.medias.models import BusStop
 
-        bus_stop_ids = [item["bus_stop_id"] for item in validated_value]
+        bus_stop_codes = [item["bus_stop_code"] for item in validated_value]
         option_ids = []
         for item in validated_value:
             option_ids.extend(item["option_ids"])
 
         # 존재하는 버스 정류소 확인
-        existing_stops = BusStop.objects.filter(bus_stop_id__in=bus_stop_ids)
-        existing_stop_ids = set(existing_stops.values_list("bus_stop_id", flat=True))
-        requested_stop_ids = set(bus_stop_ids)
+        existing_stops = BusStop.objects.filter(code__in=bus_stop_codes)
+        existing_stop_codes = set(existing_stops.values_list("code", flat=True))
+        requested_stop_codes = set(bus_stop_codes)
 
-        missing_stop_ids = requested_stop_ids - existing_stop_ids
-        if missing_stop_ids:
-            raise serializers.ValidationError(f"존재하지 않는 버스 정류소 ID: {sorted(missing_stop_ids)}")
+        missing_stop_codes = requested_stop_codes - existing_stop_codes
+        if missing_stop_codes:
+            raise serializers.ValidationError(f"존재하지 않는 버스 정류소 코드: {sorted(missing_stop_codes)}")
 
-        # 존재하는 옵션 확인
-        existing_options = Option.objects.filter(option_id__in=option_ids)
-        existing_option_ids = set(existing_options.values_list("option_id", flat=True))
-        requested_option_ids = set(option_ids)
+        # 존재하는 옵션 확인 및 해당 매체와 연결된 옵션인지 확인
+        if self.instance and option_ids:
+            # 수정 시에는 해당 media와 연결된 옵션인지 확인
+            from apps.medias.models import MediaOption
+            media_option_ids = MediaOption.objects.filter(
+                media=self.instance, 
+                option_id__in=option_ids
+            ).values_list('option_id', flat=True)
+            
+            invalid_option_ids = set(option_ids) - set(media_option_ids)
+            if invalid_option_ids:
+                raise serializers.ValidationError(
+                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
+                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
+                )
+        else:
+            # 생성 시에는 존재 여부만 확인
+            existing_options = Option.objects.filter(option_id__in=option_ids)
+            existing_option_ids = set(existing_options.values_list("option_id", flat=True))
+            requested_option_ids = set(option_ids)
 
-        missing_option_ids = requested_option_ids - existing_option_ids
-        if missing_option_ids:
-            raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(missing_option_ids)}")
+            missing_option_ids = requested_option_ids - existing_option_ids
+            if missing_option_ids:
+                raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(missing_option_ids)}")
 
         return validated_value
 
@@ -233,12 +265,15 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
             instance.ad_items.all().delete()
 
             # 정류소별로 옵션 연결 및 BusStopItem 생성
+            from apps.medias.models import BusStop
             for update_data in bus_stop_option_updates:
-                bus_stop_id = update_data["bus_stop_id"]
+                bus_stop_code = update_data["bus_stop_code"]
                 option_ids = update_data["option_ids"]
 
+                # BusStop 조회
+                bus_stop = BusStop.objects.get(code=bus_stop_code)
                 # BusStopItem 생성
-                BusStopItem.objects.create(bus_ad=instance, bus_stop_id=bus_stop_id)
+                BusStopItem.objects.create(bus_ad=instance, bus_stop=bus_stop)
 
                 # 각 옵션과 매체 연결
                 for option_id in option_ids:
@@ -264,7 +299,7 @@ class BusSingleSerializer(BusSingleCreateSerializer):
     bus_stop_option_updates = serializers.JSONField(
         write_only=True,
         required=False,
-        help_text="버스 정류소별 옵션 업데이트 목록 - JSON 형식: [{'bus_stop_id': 123, 'option_ids': [1, 2, 3]}]",
+        help_text="버스 정류소별 옵션 업데이트 목록 - JSON 형식: [{'bus_stop_code': 12345, 'option_ids': [1, 2, 3]}]",
     )
 
     class Meta(BusSingleCreateSerializer.Meta):
@@ -277,28 +312,44 @@ class BusSingleSerializer(BusSingleCreateSerializer):
 
         from apps.medias.models import BusStop
 
-        bus_stop_ids = [item["bus_stop_id"] for item in value]
+        bus_stop_codes = [item["bus_stop_code"] for item in value]
         option_ids = []
         for item in value:
             option_ids.extend(item["option_ids"])
 
         # 존재하는 버스 정류소 확인
-        existing_stops = BusStop.objects.filter(bus_stop_id__in=bus_stop_ids)
-        existing_stop_ids = set(existing_stops.values_list("bus_stop_id", flat=True))
-        requested_stop_ids = set(bus_stop_ids)
+        existing_stops = BusStop.objects.filter(code__in=bus_stop_codes)
+        existing_stop_codes = set(existing_stops.values_list("code", flat=True))
+        requested_stop_codes = set(bus_stop_codes)
 
-        missing_stop_ids = requested_stop_ids - existing_stop_ids
-        if missing_stop_ids:
-            raise serializers.ValidationError(f"존재하지 않는 버스 정류소 ID: {sorted(missing_stop_ids)}")
+        missing_stop_codes = requested_stop_codes - existing_stop_codes
+        if missing_stop_codes:
+            raise serializers.ValidationError(f"존재하지 않는 버스 정류소 코드: {sorted(missing_stop_codes)}")
 
-        # 존재하는 옵션 확인
-        existing_options = Option.objects.filter(option_id__in=option_ids)
-        existing_option_ids = set(existing_options.values_list("option_id", flat=True))
-        requested_option_ids = set(option_ids)
+        # 존재하는 옵션 확인 및 해당 매체와 연결된 옵션인지 확인
+        if self.instance and option_ids:
+            # 수정 시에는 해당 media와 연결된 옵션인지 확인
+            from apps.medias.models import MediaOption
+            media_option_ids = MediaOption.objects.filter(
+                media=self.instance, 
+                option_id__in=option_ids
+            ).values_list('option_id', flat=True)
+            
+            invalid_option_ids = set(option_ids) - set(media_option_ids)
+            if invalid_option_ids:
+                raise serializers.ValidationError(
+                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
+                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
+                )
+        else:
+            # 생성 시에는 존재 여부만 확인
+            existing_options = Option.objects.filter(option_id__in=option_ids)
+            existing_option_ids = set(existing_options.values_list("option_id", flat=True))
+            requested_option_ids = set(option_ids)
 
-        missing_option_ids = requested_option_ids - existing_option_ids
-        if missing_option_ids:
-            raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(missing_option_ids)}")
+            missing_option_ids = requested_option_ids - existing_option_ids
+            if missing_option_ids:
+                raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(missing_option_ids)}")
 
         return value
 
@@ -313,12 +364,15 @@ class BusSingleSerializer(BusSingleCreateSerializer):
             instance.ad_items.all().delete()
 
             # 정류소별로 옵션 연결 및 BusStopItem 생성
+            from apps.medias.models import BusStop
             for update_data in bus_stop_option_updates:
-                bus_stop_id = update_data["bus_stop_id"]
+                bus_stop_code = update_data["bus_stop_code"]
                 option_ids = update_data["option_ids"]
 
+                # BusStop 조회
+                bus_stop = BusStop.objects.get(code=bus_stop_code)
                 # BusStopItem 생성
-                BusStopItem.objects.create(bus_ad=instance, bus_stop_id=bus_stop_id)
+                BusStopItem.objects.create(bus_ad=instance, bus_stop=bus_stop)
 
                 # 각 옵션과 매체 연결
                 for option_id in option_ids:
@@ -342,7 +396,7 @@ class BusPackageSerializer(MediaBaseSerializer):
 
     # JSON 필드들 (multipart form과 JSON 모두 지원)
     bus_stop_items = serializers.JSONField(
-        write_only=True, required=False, help_text="버스 정류소 목록 - JSON 형식: [{'bus_stop_id': 1, 'option': {...}}]"
+        write_only=True, required=False, help_text="버스 정류소 코드 목록 - JSON 형식: [{'code': 12345}] 또는 [12345, 67890]"
     )
     locations = serializers.JSONField(
         write_only=True,
@@ -493,6 +547,22 @@ class BusPackageSerializer(MediaBaseSerializer):
         if not all(isinstance(x, int) for x in option_ids):
             raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
 
+        # 옵션 존재 여부 및 media 연결 확인
+        if self.instance and option_ids:
+            # 수정 시에는 해당 media와 연결된 옵션인지 확인
+            from apps.medias.models import MediaOption
+            media_option_ids = MediaOption.objects.filter(
+                media=self.instance, 
+                option_id__in=option_ids
+            ).values_list('option_id', flat=True)
+            
+            invalid_option_ids = set(option_ids) - set(media_option_ids)
+            if invalid_option_ids:
+                raise serializers.ValidationError(
+                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
+                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
+                )
+
         return option_ids
 
     @extend_schema_field(LocationSerializer(many=True))
@@ -513,7 +583,9 @@ class BusPackageSerializer(MediaBaseSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
-        bus_stop_items = validated_data.pop("bus_stop_items")
+        bus_stop_items = validated_data.pop("bus_stop_items", None)
+        if bus_stop_items is None:
+            raise serializers.ValidationError({"bus_stop_items": "이 필드는 필수 항목입니다."})
         location_codes = validated_data.pop("locations", [])
         options_data = validated_data.pop("options", [])
         images = validated_data.pop("images", [])
@@ -547,7 +619,7 @@ class BusPackageSerializer(MediaBaseSerializer):
         self.create_locations_by_codes(bus_package, location_codes)
         self.create_options(bus_package, options_data)
 
-        # 버스 정류소 아이템 벼크 생성
+        # 버스 정류소 아이템 벌크 생성
         if bus_stop_items:
             from apps.medias.models import BusStop, BusStopItem
 
@@ -592,6 +664,7 @@ class BusPackageSerializer(MediaBaseSerializer):
                 bus_stop_items_to_create = [BusStopItem(bus_ad=instance, bus_stop=bus_stop) for bus_stop in bus_stops]
                 BusStopItem.objects.bulk_create(bus_stop_items_to_create)
 
+        # 옵션 업데이트 (존재 여부 및 연결 확인 완료)
         if option_ids is not None:
             instance.options.all().delete()
             for option_id in option_ids:

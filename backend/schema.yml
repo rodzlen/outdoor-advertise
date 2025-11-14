@@ -4938,26 +4938,28 @@ components:
       type: object
       description: 버스 정류소별 옵션 입력용 Serializer
       properties:
-        bus_stop_id:
+        bus_stop_code:
           type: integer
+          description: 버스 정류소 코드
         option:
           $ref: '#/components/schemas/OptionInputRequest'
       required:
-      - bus_stop_id
+      - bus_stop_code
       - option
     BusStopOptionUpdateRequest:
       type: object
       description: 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)
       properties:
-        bus_stop_id:
+        bus_stop_code:
           type: integer
+          description: 버스 정류소 코드
         option_ids:
           type: array
           items:
             type: integer
           description: 옵션 ID 목록
       required:
-      - bus_stop_id
+      - bus_stop_code
       - option_ids
     BusStopSearch:
       type: object
