@@ -609,7 +609,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "period_type": validated_data.pop("period_type"),
             "is_visible": validated_data.pop("is_visible", True),
             "is_package": True,
-            "media_category": "bus",
+            "media_category": "bus_pkg",
         }
 
         # 버스 패키지 BusAd 생성 (버스 고유 필드 포함)

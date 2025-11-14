@@ -126,6 +126,10 @@ def migrate_bus_ad():
                 # 타입과 패키지 여부 파싱 (캐시 사용 여부와 관계없이 필요)
                 ad_type, media_name = parse_type_and_name(name_h1)
                 is_package = "패키지" in media_name
+                if is_package:
+                    media_category = "bus_pkg"
+                else:
+                    media_category = "bus"
 
                 # Name(H1)이 같으면 같은 BusAd 사용
                 if name_h1 in ad_cache:
@@ -139,7 +143,7 @@ def migrate_bus_ad():
                     uri = f"{base_uri}-bus"
 
                     busad_obj = BusAd.objects.create(
-                        media_category="bus",
+                        media_category=media_category,
                         name=media_name,
                         title=row.get("title") or "",
                         description=row.get("description(H2)") or "",
