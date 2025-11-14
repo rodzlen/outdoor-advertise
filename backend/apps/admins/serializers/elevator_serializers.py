@@ -177,11 +177,11 @@ class ElevatorSerializer(MediaBaseSerializer):
         if self.instance and option_ids:
             # 수정 시에는 해당 media와 연결된 옵션인지 확인
             from apps.medias.models import MediaOption
-            media_option_ids = MediaOption.objects.filter(
-                media=self.instance, 
-                option_id__in=option_ids
-            ).values_list('option_id', flat=True)
-            
+
+            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
+                "option_id", flat=True
+            )
+
             invalid_option_ids = set(option_ids) - set(media_option_ids)
             if invalid_option_ids:
                 raise serializers.ValidationError(
@@ -392,11 +392,11 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         if self.instance and option_ids:
             # 수정 시에는 해당 media와 연결된 옵션인지 확인
             from apps.medias.models import MediaOption
-            media_option_ids = MediaOption.objects.filter(
-                media=self.instance, 
-                option_id__in=option_ids
-            ).values_list('option_id', flat=True)
-            
+
+            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
+                "option_id", flat=True
+            )
+
             invalid_option_ids = set(option_ids) - set(media_option_ids)
             if invalid_option_ids:
                 raise serializers.ValidationError(

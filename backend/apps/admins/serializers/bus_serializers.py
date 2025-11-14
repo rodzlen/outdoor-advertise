@@ -76,18 +76,19 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
         bus_stop_option_serializer = BusStopOptionSerializer(data=value, many=True)
         bus_stop_option_serializer.is_valid(raise_exception=True)
         validated_data = bus_stop_option_serializer.validated_data
-        
+
         # 버스 정류장 존재 여부 검증
         from apps.medias.models import BusStop
-        bus_stop_codes = [item['bus_stop_code'] for item in validated_data]
+
+        bus_stop_codes = [item["bus_stop_code"] for item in validated_data]
         existing_stops = BusStop.objects.filter(code__in=bus_stop_codes)
-        existing_codes = set(existing_stops.values_list('code', flat=True))
+        existing_codes = set(existing_stops.values_list("code", flat=True))
         requested_codes = set(bus_stop_codes)
-        
+
         missing_codes = requested_codes - existing_codes
         if missing_codes:
             raise serializers.ValidationError(f"존재하지 않는 버스 정류장 코드: {sorted(missing_codes)}")
-        
+
         return validated_data
 
     @extend_schema_field(BusStationInfoSerializer(many=True))
@@ -134,6 +135,7 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
 
         # 버스 정류소 아이템 및 옵션 생성
         from apps.medias.models import BusStop
+
         for item_data in bus_stop_options:
             option_data = item_data["option"]
             # BusStop 조회 (bus_stop_code로)
@@ -231,11 +233,11 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
         if self.instance and option_ids:
             # 수정 시에는 해당 media와 연결된 옵션인지 확인
             from apps.medias.models import MediaOption
-            media_option_ids = MediaOption.objects.filter(
-                media=self.instance, 
-                option_id__in=option_ids
-            ).values_list('option_id', flat=True)
-            
+
+            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
+                "option_id", flat=True
+            )
+
             invalid_option_ids = set(option_ids) - set(media_option_ids)
             if invalid_option_ids:
                 raise serializers.ValidationError(
@@ -266,6 +268,7 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
 
             # 정류소별로 옵션 연결 및 BusStopItem 생성
             from apps.medias.models import BusStop
+
             for update_data in bus_stop_option_updates:
                 bus_stop_code = update_data["bus_stop_code"]
                 option_ids = update_data["option_ids"]
@@ -330,11 +333,11 @@ class BusSingleSerializer(BusSingleCreateSerializer):
         if self.instance and option_ids:
             # 수정 시에는 해당 media와 연결된 옵션인지 확인
             from apps.medias.models import MediaOption
-            media_option_ids = MediaOption.objects.filter(
-                media=self.instance, 
-                option_id__in=option_ids
-            ).values_list('option_id', flat=True)
-            
+
+            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
+                "option_id", flat=True
+            )
+
             invalid_option_ids = set(option_ids) - set(media_option_ids)
             if invalid_option_ids:
                 raise serializers.ValidationError(
@@ -365,6 +368,7 @@ class BusSingleSerializer(BusSingleCreateSerializer):
 
             # 정류소별로 옵션 연결 및 BusStopItem 생성
             from apps.medias.models import BusStop
+
             for update_data in bus_stop_option_updates:
                 bus_stop_code = update_data["bus_stop_code"]
                 option_ids = update_data["option_ids"]
@@ -396,7 +400,9 @@ class BusPackageSerializer(MediaBaseSerializer):
 
     # JSON 필드들 (multipart form과 JSON 모두 지원)
     bus_stop_items = serializers.JSONField(
-        write_only=True, required=False, help_text="버스 정류소 코드 목록 - JSON 형식: [{'code': 12345}] 또는 [12345, 67890]"
+        write_only=True,
+        required=False,
+        help_text="버스 정류소 코드 목록 - JSON 형식: [{'code': 12345}] 또는 [12345, 67890]",
     )
     locations = serializers.JSONField(
         write_only=True,
@@ -551,11 +557,11 @@ class BusPackageSerializer(MediaBaseSerializer):
         if self.instance and option_ids:
             # 수정 시에는 해당 media와 연결된 옵션인지 확인
             from apps.medias.models import MediaOption
-            media_option_ids = MediaOption.objects.filter(
-                media=self.instance, 
-                option_id__in=option_ids
-            ).values_list('option_id', flat=True)
-            
+
+            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
+                "option_id", flat=True
+            )
+
             invalid_option_ids = set(option_ids) - set(media_option_ids)
             if invalid_option_ids:
                 raise serializers.ValidationError(
