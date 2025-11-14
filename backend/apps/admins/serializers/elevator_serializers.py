@@ -496,7 +496,9 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
-        elevator_ids = validated_data.pop("elevator_ids")
+        elevator_ids = validated_data.pop("elevator_ids", None)
+        if elevator_ids is None:
+            raise serializers.ValidationError({"elevator_ids": "이 필드는 필수 항목입니다."})
         location_codes = validated_data.pop("locations", [])
         options_data = validated_data.pop("options", [])
         images = validated_data.pop("images", [])
