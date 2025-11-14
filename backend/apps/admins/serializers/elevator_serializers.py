@@ -473,7 +473,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
     @extend_schema_field(MediaListSerializer(many=True))
     def get_package_items(self, obj):
         """패키지 아이템 정보 반환"""
-        items = getattr(obj, "package_items", None)
+        items = getattr(obj, "elevatorpkgitem_set", None)
         if items:
             return [MediaListSerializer(item.elevator_ad).data for item in items.all()]
         return []
@@ -562,7 +562,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
         # 패키지 아이템 업데이트
         if elevator_ids is not None:
-            instance.package_items.all().delete()
+            instance.elevatorpkgitem_set.all().delete()
             package_items = [
                 ElevatorPKGItem(elevator_pkg=instance, elevator_ad_id=elevator_id) for elevator_id in elevator_ids
             ]
