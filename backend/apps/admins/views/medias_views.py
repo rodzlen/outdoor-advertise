@@ -1,5 +1,7 @@
 import logging
 
+import boto3
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Min, Q
 from drf_spectacular.types import OpenApiTypes
@@ -124,13 +126,60 @@ class AdminMediaOptionView(ListAPIView):
 @extend_schema(
     tags=["[Admins] Media"],
     summary="매체 벌크 삭제",
-    description="여러 개의 매체를 한 번에 삭제합니다. 연결된 모든 데이터(옵션, 좌표, 패키지 아이템 등)도 함께 삭제됩니다.",
+    description="여러 개의 매체를 한 번에 삭제합니다. 연결된 모든 데이터(옵션, 좌표, 패키지 아이템 등)와 S3 이미지도 함께 삭제됩니다.",
     request=MediaBulkDeleteSerializer,
     responses={204: None, 400: {"description": "잘못된 요청 (존재하지 않는 매체 ID 등)"}},
 )
 class MediaBulkDeleteView(generics.GenericAPIView):
     permission_classes = [IsAdmin]
     serializer_class = MediaBulkDeleteSerializer
+
+    def delete_s3_images_bulk(self, medias_to_delete):
+        """삭제할 매체들의 S3 이미지를 벌크로 삭제"""
+        try:
+            s3_client = boto3.client(
+                "s3",
+                aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+                region_name=settings.AWS_S3_REGION_NAME,
+            )
+            bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+            
+            # 삭제할 S3 객체 키 목록 수집
+            delete_keys = []
+            
+            for media in medias_to_delete:
+                # 각 매체의 이미지 폴더 경로
+                prefix = f"media/{media.media_category}/{media.media_id}/"
+                
+                try:
+                    # 해당 경로의 모든 객체 조회
+                    response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
+                    
+                    if "Contents" in response:
+                        for obj in response["Contents"]:
+                            delete_keys.append({"Key": obj["Key"]})
+                            
+                except Exception as e:
+                    logger.warning(f"매체 ID {media.media_id} S3 객체 조회 실패: {e}")
+                    continue
+            
+            # S3 객체 벌크 삭제 (최대 1000개씩)
+            if delete_keys:
+                # 1000개씩 나누어서 삭제
+                for i in range(0, len(delete_keys), 1000):
+                    batch = delete_keys[i:i + 1000]
+                    try:
+                        s3_client.delete_objects(
+                            Bucket=bucket_name,
+                            Delete={"Objects": batch}
+                        )
+                        logger.info(f"S3 이미지 벌크 삭제 완료: {len(batch)}개 파일")
+                    except Exception as e:
+                        logger.error(f"S3 이미지 벌크 삭제 실패: {e}")
+                        
+        except Exception as e:
+            logger.error(f"S3 클라이언트 생성 또는 벌크 삭제 실패: {e}")
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -140,9 +189,17 @@ class MediaBulkDeleteView(generics.GenericAPIView):
 
         # 트랜잭션으로 삭제 처리
         with transaction.atomic():
-            # 삭제할 매체의 실제 개수를 미리 계산
-            media_count = Media.objects.filter(media_id__in=media_ids).count()
+            # 삭제할 매체 정보를 미리 조회 (S3 삭제용)
+            medias_to_delete = list(Media.objects.filter(media_id__in=media_ids).select_related())
+            media_count = len(medias_to_delete)
+            
+            # S3 이미지 삭제 (DB 삭제 전에 실행)
+            if medias_to_delete:
+                self.delete_s3_images_bulk(medias_to_delete)
+            
+            # DB에서 매체 삭제 (연결된 모든 데이터 cascade 삭제)
             deleted_count, _ = Media.objects.filter(media_id__in=media_ids).delete()
+            
             logger.info(f"매체 벌크 삭제 완료 - 삭제된 매체: {media_count}개, 요청 ID: {media_ids}")
 
         return Response({"message": f"{media_count}개의 매체가 삭제되었습니다."}, status=status.HTTP_204_NO_CONTENT)

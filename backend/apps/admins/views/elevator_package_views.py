@@ -1,9 +1,14 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
-from apps.admins.serializers.media_crud_serializer import ElevatorPackageSerializer
+from apps.admins.serializers.elevator_serializers import ElevatorPackageSerializer
+from apps.admins.serializers.request_serializers import (
+    ElevatorPackageCreateRequestSerializer,
+    ElevatorPackageUpdateRequestSerializer,
+)
 from apps.common.permissions import IsAdmin
 from apps.medias.models import ElevatorPKG
 
@@ -12,12 +17,13 @@ from apps.medias.models import ElevatorPKG
     tags=["[Admins] Elevator Package"],
     summary="엘리베이터 패키지 생성",
     description="새로운 엘리베이터 패키지 상품을 생성합니다. 여러 개의 엘리베이터를 하나의 패키지로 묶고 옵션을 추가할 수 있습니다.",
-    request=ElevatorPackageSerializer,
+    request=ElevatorPackageCreateRequestSerializer,
     responses={201: ElevatorPackageSerializer},
 )
 class ElevatorPackageCreateView(generics.CreateAPIView):
     permission_classes = [IsAdmin]
     serializer_class = ElevatorPackageSerializer
+    parser_classes = (MultiPartParser, FormParser)
 
 
 @extend_schema(
@@ -41,7 +47,9 @@ class ElevatorPackageDetailView(generics.RetrieveAPIView):
     lookup_field = "media_id"
 
     def get_queryset(self):
-        return ElevatorPKG.objects.prefetch_related("package_items__elevator_ad", "options__option")
+        return ElevatorPKG.objects.prefetch_related(
+            "media_locations__location", "package_items__elevator_ad", "options__option"
+        )
 
 
 @extend_schema(
@@ -64,17 +72,20 @@ class ElevatorPackageDetailView(generics.RetrieveAPIView):
             description="엘리베이터 패키지 ID",
         )
     ],
-    request=ElevatorPackageSerializer,
+    request=ElevatorPackageUpdateRequestSerializer,
     responses={200: ElevatorPackageSerializer},
 )
 class ElevatorPackageUpdateView(generics.GenericAPIView):
     http_method_names = ["patch"]
     permission_classes = [IsAdmin]
     serializer_class = ElevatorPackageSerializer
+    parser_classes = (MultiPartParser, FormParser)
     lookup_field = "media_id"
 
     def get_queryset(self):
-        return ElevatorPKG.objects.prefetch_related("package_items__elevator_ad", "options__option")
+        return ElevatorPKG.objects.prefetch_related(
+            "media_locations__location", "package_items__elevator_ad", "options__option"
+        )
 
     def patch(self, request, *args, **kwargs):
         instance = self.get_object()

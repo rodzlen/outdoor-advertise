@@ -1,0 +1,210 @@
+"""
+매체 공통 Base Serializer
+"""
+import logging
+import os
+from typing import List
+
+import boto3
+from django.conf import settings
+from django.core.files.uploadedfile import InMemoryUploadedFile
+from rest_framework import serializers
+
+from apps.medias.models import (
+    Coordinate,
+    Location,
+    Media,
+    MediaCoordinate,
+    MediaLocation,
+    MediaOption,
+    Option,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class MediaBaseSerializer(serializers.ModelSerializer):
+    """매체 공통 필드 Serializer"""
+
+    # 읽기 전용 필드
+    media_id = serializers.IntegerField(read_only=True)
+    
+    # 이미지 업로드용 필드
+    images = serializers.ListField(
+        child=serializers.ImageField(), max_length=8, required=False, write_only=True, help_text="최대 8개, 각 10MB 이하"
+    )
+
+    class Meta:
+        model = Media
+        fields = [
+            "media_id",
+            "name",
+            "title", 
+            "description",
+            "uri",
+            "image_alt",
+            "start_at",
+            "end_at",
+            "period_value",
+            "period_type",
+            "is_visible",
+            "images",
+        ]
+
+    @property
+    def logger(self):
+        """로거 프로퍼티"""
+        return logger
+
+    def create_options(self, media_instance, options_data):
+        """옵션 생성 및 연결"""
+        if not options_data:
+            return
+
+        option_instances = []
+        for option_data in options_data:
+            option = Option.objects.create(**option_data)
+            option_instances.append(option)
+
+        media_options = [MediaOption(media=media_instance, option=option) for option in option_instances]
+        MediaOption.objects.bulk_create(media_options)
+        logger.info(f"매체 ID {media_instance.media_id}: {len(options_data)}개 옵션 생성 완료")
+
+    def create_locations(self, media_instance, locations_data):
+        """위치 생성 및 연결"""
+        if not locations_data:
+            return
+
+        missing_locations = []
+        successful_count = 0
+
+        for location_data in locations_data:
+            # Location 조회 (city, district, town, n으로 매칭)
+            location_filter = {
+                "city": location_data["city"],
+                "district": location_data["district"],
+                "town": location_data["town"],
+            }
+            if location_data.get("n"):
+                location_filter["n"] = location_data["n"]
+            else:
+                location_filter["n__isnull"] = True
+
+            try:
+                location = Location.objects.get(**location_filter)
+                MediaLocation.objects.create(media=media_instance, location=location)
+                successful_count += 1
+            except Location.DoesNotExist:
+                missing_locations.append(location_data)
+
+        # 매핑 실패한 위치가 있으면 예외 발생
+        if missing_locations:
+            raise serializers.ValidationError(f"다음 위치를 찾을 수 없습니다: {missing_locations}")
+
+        logger.info(f"매체 ID {media_instance.media_id}: {successful_count}개 위치 연결 완료")
+
+    def create_locations_by_codes(self, media_instance, location_codes):
+        """위치 코드로 위치 연결"""
+        if not location_codes:
+            return
+
+        from apps.medias.models import Location, MediaLocation
+
+        # location_code로 Location 조회
+        locations = Location.objects.filter(location_code__in=location_codes)
+        
+        # MediaLocation 생성
+        media_locations = [MediaLocation(media=media_instance, location=location) for location in locations]
+        MediaLocation.objects.bulk_create(media_locations)
+        
+        logger.info(f"매체 ID {media_instance.media_id}: {len(location_codes)}개 위치 코드로 연결 완료")
+
+    def validate_images(self, value: List[InMemoryUploadedFile]):
+        """이미지 유효성 검증"""
+        allowed_extensions = [".jpg", ".jpeg", ".png", ".webp"]
+        max_size = 10 * 1024 * 1024  # 10MB
+
+        for idx, image in enumerate(value):
+            # 확장자 검증
+            ext = os.path.splitext(image.name)[1].lower()
+            if ext not in allowed_extensions:
+                raise serializers.ValidationError(f"이미지 {idx + 1}: 지원하지 않는 형식입니다. (jpg, jpeg, png, webp만 가능)")
+
+            # 크기 검증
+            if image.size > max_size:
+                raise serializers.ValidationError(f"이미지 {idx + 1}: 파일 크기가 10MB를 초과합니다.")
+
+        return value
+
+    def upload_images_to_s3(self, media_id: int, media_category: str, images: List[InMemoryUploadedFile]) -> List[str]:
+        """S3에 이미지 업로드 후 URL 반환"""
+        s3_client = boto3.client(
+            "s3",
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME,
+        )
+
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        image_urls = []
+
+        for idx, image in enumerate(images):
+            # 파일명에 sequence prefix 추가
+            original_name = image.name
+            ext = os.path.splitext(original_name)[1]
+            base_name = os.path.splitext(original_name)[0]
+            new_name = f"{idx + 1}_{base_name}{ext}"
+
+            # S3 경로 생성
+            s3_key = f"media/{media_category}/{media_id}/{new_name}"
+
+            # S3에 업로드
+            s3_client.upload_fileobj(
+                image,
+                bucket_name,
+                s3_key,
+                ExtraArgs={
+                    "ContentType": image.content_type,
+                },
+            )
+
+            # CloudFront URL 생성
+            cloudfront_domain = settings.AWS_S3_CUSTOM_DOMAIN
+            image_url = f"https://{cloudfront_domain}/{s3_key}"
+            image_urls.append(image_url)
+
+        return image_urls
+
+    def delete_existing_s3_images(self, media_id: int, media_category: str):
+        """기존 S3 이미지 삭제"""
+        s3_client = boto3.client(
+            "s3",
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME,
+        )
+
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        prefix = f"media/{media_category}/{media_id}/"
+
+        # 해당 경로의 모든 객체 조회
+        response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
+
+        if "Contents" in response:
+            # 삭제할 객체 목록 생성
+            delete_objects = {"Objects": [{"Key": obj["Key"]} for obj in response["Contents"]]}
+            # 일괄 삭제
+            s3_client.delete_objects(Bucket=bucket_name, Delete=delete_objects)
+
+    def create_coordinates(self, media_instance, coordinates_data):
+        """좌표 생성 및 연결"""
+        if not coordinates_data:
+            return
+
+        for coord_data in coordinates_data:
+            coordinate = Coordinate.objects.create(
+                lat=coord_data["lat"], lon=coord_data["lon"], address=coord_data.get("address", "")
+            )
+            MediaCoordinate.objects.create(media=media_instance, coordinate=coordinate)
+
+        logger.info(f"매체 ID {media_instance.media_id}: {len(coordinates_data)}개 좌표 생성 완료")

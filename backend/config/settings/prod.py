@@ -286,7 +286,6 @@ if not AWS_S3_CUSTOM_DOMAIN:
 AWS_S3_OBJECT_PARAMETERS = {
     "CacheControl": "max-age=86400",
 }
-AWS_DEFAULT_ACL = os.getenv("AWS_DEFAULT_ACL", "public-read")
 AWS_S3_USE_SSL = True
 AWS_S3_VERIFY = True
 AWS_QUERYSTRING_AUTH = False  # URL에 인증 파라미터 포함 안함
