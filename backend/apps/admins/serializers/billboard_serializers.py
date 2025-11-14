@@ -1,10 +1,12 @@
 """
 전광판(Billboard) 관련 Serializer들
 """
+
 import json
+
 from django.db import transaction
-from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
 
 from apps.admins.serializers.base_serializer import MediaBaseSerializer
 from apps.admins.serializers.input_serializers import (
@@ -24,24 +26,22 @@ class BillboardSerializer(MediaBaseSerializer):
 
     # JSON 필드들 (multipart form과 JSON 모두 지원)
     locations = serializers.JSONField(
-        write_only=True, 
+        write_only=True,
         required=False,
-        help_text="위치 코드 목록 - JSON 형식: [{'location_code': 'LOC001'}, {'location_code': 'LOC002'}]"
+        help_text="위치 코드 목록 - JSON 형식: [{'location_code': 'LOC001'}, {'location_code': 'LOC002'}]",
     )
     coordinates = serializers.JSONField(
         write_only=True,
         required=False,
-        help_text="좌표 정보 목록 - JSON 형식: [{'lat': 37.5665, 'lon': 126.9780, 'address': '서울특별시 중구 을지로'}]"
+        help_text="좌표 정보 목록 - JSON 형식: [{'lat': 37.5665, 'lon': 126.9780, 'address': '서울특별시 중구 을지로'}]",
     )
     options = serializers.JSONField(
-        write_only=True, 
+        write_only=True,
         required=False,
-        help_text="옵션 정보 목록 - JSON 형식: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000, 'description': '설명'}]"
+        help_text="옵션 정보 목록 - JSON 형식: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000, 'description': '설명'}]",
     )
     option_ids = serializers.JSONField(
-        write_only=True, 
-        required=False,
-        help_text="수정 시 연결할 기존 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
+        write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
     )
 
     # 출력용 필드
@@ -62,7 +62,7 @@ class BillboardSerializer(MediaBaseSerializer):
         super().__init__(*args, **kwargs)
         # 생성 시에는 option_ids 필드 제거
         if not self.instance:
-            self.fields.pop('option_ids', None)
+            self.fields.pop("option_ids", None)
 
     class Meta(MediaBaseSerializer.Meta):
         model = BillboardAD
@@ -87,74 +87,75 @@ class BillboardSerializer(MediaBaseSerializer):
         """locations 검증 - 생성 시 필수"""
         if not self.instance and not value:
             raise serializers.ValidationError("이 필드는 필수 항목입니다.")
-        
+
         if not value:
             return []
-        
+
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
-        
+
         # object 형태 [{"location_code": "code"}] 또는 문자열 배열 처리
         location_codes = []
         for item in value:
-            if isinstance(item, dict) and 'location_code' in item:
-                location_codes.append(item['location_code'])
+            if isinstance(item, dict) and "location_code" in item:
+                location_codes.append(item["location_code"])
             elif isinstance(item, str):
                 location_codes.append(item)
             else:
                 raise serializers.ValidationError("올바른 위치 코드 형태가 아닙니다.")
-        
+
         # location_code 존재 여부 검증
         from apps.medias.models import Location
+
         existing_locations = Location.objects.filter(location_code__in=location_codes)
         existing_codes = set(existing_locations.values_list("location_code", flat=True))
         requested_codes = set(location_codes)
-        
+
         missing_codes = requested_codes - existing_codes
         if missing_codes:
             raise serializers.ValidationError(f"존재하지 않는 위치 코드: {sorted(missing_codes)}")
-        
+
         return location_codes
-    
+
     def validate_coordinates(self, value):
         """coordinates 검증"""
         if not value:
             return []
-        
+
         coordinate_serializer = CoordinateInputSerializer(data=value, many=True)
         coordinate_serializer.is_valid(raise_exception=True)
         return coordinate_serializer.validated_data
-    
+
     def validate_options(self, value):
         """options 검증"""
         if not value:
             return []
-        
+
         option_serializer = OptionInputSerializer(data=value, many=True)
         option_serializer.is_valid(raise_exception=True)
         return option_serializer.validated_data
-    
+
     def validate_option_ids(self, value):
         """option_ids 검증"""
         if not value:
             return []
-        
+
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
-        
+
         # object 형태 [{id: 1}, {id: 2}]에서 id 값들 추출
         option_ids = []
         for item in value:
-            if isinstance(item, dict) and 'id' in item:
-                option_ids.append(item['id'])
+            if isinstance(item, dict) and "id" in item:
+                option_ids.append(item["id"])
             elif isinstance(item, int):
                 option_ids.append(item)
             else:
                 raise serializers.ValidationError("올바른 옵션 ID 형태가 아닙니다.")
-        
+
         if not all(isinstance(x, int) for x in option_ids):
             raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
-        
+
         return option_ids
 
     def get_addresses(self, obj):

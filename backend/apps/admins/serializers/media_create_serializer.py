@@ -79,7 +79,9 @@ class BaseMediaCreateSerializer(serializers.ModelSerializer):
             # 확장자 검증
             ext = os.path.splitext(image.name)[1].lower()
             if ext not in allowed_extensions:
-                raise serializers.ValidationError(f"이미지 {idx + 1}: 지원하지 않는 형식입니다. (jpg, jpeg, png, webp만 가능)")
+                raise serializers.ValidationError(
+                    f"이미지 {idx + 1}: 지원하지 않는 형식입니다. (jpg, jpeg, png, webp만 가능)"
+                )
 
             # 크기 검증
             if image.size > max_size:

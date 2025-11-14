@@ -1,6 +1,7 @@
 """
 매체 공통 Base Serializer
 """
+
 import logging
 import os
 from typing import List
@@ -28,10 +29,14 @@ class MediaBaseSerializer(serializers.ModelSerializer):
 
     # 읽기 전용 필드
     media_id = serializers.IntegerField(read_only=True)
-    
+
     # 이미지 업로드용 필드
     images = serializers.ListField(
-        child=serializers.ImageField(), max_length=8, required=False, write_only=True, help_text="최대 8개, 각 10MB 이하"
+        child=serializers.ImageField(),
+        max_length=8,
+        required=False,
+        write_only=True,
+        help_text="최대 8개, 각 10MB 이하",
     )
 
     class Meta:
@@ -39,7 +44,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
         fields = [
             "media_id",
             "name",
-            "title", 
+            "title",
             "description",
             "uri",
             "image_alt",
@@ -112,11 +117,11 @@ class MediaBaseSerializer(serializers.ModelSerializer):
 
         # location_code로 Location 조회
         locations = Location.objects.filter(location_code__in=location_codes)
-        
+
         # MediaLocation 생성
         media_locations = [MediaLocation(media=media_instance, location=location) for location in locations]
         MediaLocation.objects.bulk_create(media_locations)
-        
+
         logger.info(f"매체 ID {media_instance.media_id}: {len(location_codes)}개 위치 코드로 연결 완료")
 
     def validate_images(self, value: List[InMemoryUploadedFile]):
@@ -128,7 +133,9 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             # 확장자 검증
             ext = os.path.splitext(image.name)[1].lower()
             if ext not in allowed_extensions:
-                raise serializers.ValidationError(f"이미지 {idx + 1}: 지원하지 않는 형식입니다. (jpg, jpeg, png, webp만 가능)")
+                raise serializers.ValidationError(
+                    f"이미지 {idx + 1}: 지원하지 않는 형식입니다. (jpg, jpeg, png, webp만 가능)"
+                )
 
             # 크기 검증
             if image.size > max_size:

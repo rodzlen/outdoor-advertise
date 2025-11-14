@@ -127,14 +127,14 @@ class AdminCampaignMediaAddSerializer(serializers.Serializer):
                 raise serializers.ValidationError("올바른 JSON 형식이 아닙니다.")
         else:
             data = value
-        
+
         if not isinstance(data, list):
             raise serializers.ValidationError("options는 배열이어야 합니다.")
-        
+
         for item in data:
             if not isinstance(item, int):
                 raise serializers.ValidationError("모든 option은 정수여야 합니다.")
-        
+
         return data
 
     def validate(self, data):
@@ -222,14 +222,14 @@ class MediaUpdateItemSerializer(serializers.Serializer):
                 raise serializers.ValidationError("올바른 JSON 형식이 아닙니다.")
         else:
             data = value
-        
+
         if not isinstance(data, list):
             raise serializers.ValidationError("options는 배열이어야 합니다.")
-        
+
         for item in data:
             if not isinstance(item, int):
                 raise serializers.ValidationError("모든 option은 정수여야 합니다.")
-        
+
         return data
 
 
@@ -368,14 +368,14 @@ class AdminCampaignMediaBulkDeleteSerializer(serializers.Serializer):
                 raise serializers.ValidationError("올바른 JSON 형식이 아닙니다.")
         else:
             data = value
-        
+
         if not isinstance(data, list):
             raise serializers.ValidationError("media_ids는 배열이어야 합니다.")
-        
+
         for item in data:
             if not isinstance(item, int):
                 raise serializers.ValidationError("모든 media_id는 정수여야 합니다.")
-        
+
         return data
 
     def validate(self, data):

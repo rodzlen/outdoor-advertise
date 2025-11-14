@@ -3,6 +3,7 @@
 - 각 매체에서 사용하는 공통 입력 serializer 정의
 - JSON 문자열 파싱 로직은 각 매체 serializer의 to_internal_value에서 처리
 """
+
 from rest_framework import serializers
 
 
@@ -34,19 +35,19 @@ class LocationInputSerializer(serializers.Serializer):
 
 class LocationCodeInputSerializer(serializers.Serializer):
     """위치 코드 입력용 Serializer"""
-    
+
     location_code = serializers.CharField(max_length=20, help_text="위치 코드")
 
 
 class OptionIdInputSerializer(serializers.Serializer):
     """옵션 ID 입력용 Serializer"""
-    
+
     id = serializers.IntegerField(help_text="옵션 ID")
 
 
 class BusStopCodeInputSerializer(serializers.Serializer):
     """버스 정류소 코드 입력용 Serializer"""
-    
+
     code = serializers.IntegerField(help_text="버스 정류소 코드")
 
 
@@ -66,17 +67,18 @@ class BusStopOptionUpdateSerializer(serializers.Serializer):
     def to_internal_value(self, data):
         """multipart로 들어온 문자열 데이터를 JSON으로 파싱"""
         import json
+
         # option_ids 처리
-        if 'option_ids' in data and isinstance(data['option_ids'], str):
+        if "option_ids" in data and isinstance(data["option_ids"], str):
             try:
-                option_ids_data = json.loads(data['option_ids'])
+                option_ids_data = json.loads(data["option_ids"])
                 if not isinstance(option_ids_data, list):
                     raise serializers.ValidationError({"option_ids": "배열이어야 합니다."})
                 if not all(isinstance(x, int) for x in option_ids_data):
                     raise serializers.ValidationError({"option_ids": "모든 값은 정수여야 합니다."})
                 data = data.copy()
-                data['option_ids'] = option_ids_data
+                data["option_ids"] = option_ids_data
             except json.JSONDecodeError:
                 raise serializers.ValidationError({"option_ids": "올바른 JSON 형식이 아닙니다."})
-        
+
         return super().to_internal_value(data)

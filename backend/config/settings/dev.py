@@ -293,7 +293,6 @@ if ALLOWED_ORIGINS_ENV:
     CSRF_TRUSTED_ORIGINS = CSRF_TRUSTED_ORIGINS + ALLOWED_ORIGINS  # type: ignore[has-type]
 
 
-
 # AWS S3 설정 (프로덕션에서는 항상 S3 사용)
 USE_S3 = True
 

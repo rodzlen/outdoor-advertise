@@ -3,24 +3,26 @@
 - Swagger 문서에 정확한 JSON 구조를 표시하기 위한 serializer들
 - 실제 데이터 처리는 각 매체 serializer의 to_internal_value에서 담당
 """
+
 from rest_framework import serializers
+
 from apps.admins.serializers.input_serializers import (
-    CoordinateInputSerializer,
-    LocationInputSerializer,
-    LocationCodeInputSerializer,
-    OptionInputSerializer,
-    OptionIdInputSerializer,
+    BusStopCodeInputSerializer,
     BusStopOptionSerializer,
     BusStopOptionUpdateSerializer,
-    BusStopCodeInputSerializer,
+    CoordinateInputSerializer,
+    LocationCodeInputSerializer,
+    LocationInputSerializer,
+    OptionIdInputSerializer,
+    OptionInputSerializer,
 )
-
 
 # ============= Billboard Request Serializers =============
 
+
 class BillboardCreateRequestSerializer(serializers.Serializer):
     """전광판 생성 Request Serializer (Swagger 표시용)"""
-    
+
     # Media 공통 필드
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
@@ -35,7 +37,7 @@ class BillboardCreateRequestSerializer(serializers.Serializer):
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
-    
+
     # 전광판 고유 필드
     type = serializers.CharField(max_length=20, help_text="전광판 타입")
     width = serializers.FloatField(help_text="가로")
@@ -44,7 +46,7 @@ class BillboardCreateRequestSerializer(serializers.Serializer):
     surface_amount = serializers.IntegerField(help_text="면 수")
     pixel_weight = serializers.IntegerField(required=False, allow_null=True, help_text="픽셀 가로")
     pixel_height = serializers.IntegerField(required=False, allow_null=True, help_text="픽셀 세로")
-    
+
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, help_text="위치 코드 목록 (필수)")
     coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
@@ -53,7 +55,7 @@ class BillboardCreateRequestSerializer(serializers.Serializer):
 
 class BillboardUpdateRequestSerializer(serializers.Serializer):
     """전광판 수정 Request Serializer (Swagger 표시용)"""
-    
+
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
     title = serializers.CharField(max_length=100, required=False, help_text="제목")
@@ -63,12 +65,14 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
-    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형")
+    period_type = serializers.ChoiceField(
+        choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형"
+    )
     is_visible = serializers.BooleanField(required=False, help_text="노출 여부")
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
-    
+
     # 전광판 고유 필드
     type = serializers.CharField(max_length=20, required=False, help_text="전광판 타입")
     width = serializers.FloatField(required=False, help_text="가로")
@@ -77,7 +81,7 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
     surface_amount = serializers.IntegerField(required=False, help_text="면 수")
     pixel_weight = serializers.IntegerField(required=False, allow_null=True, help_text="픽셀 가로")
     pixel_height = serializers.IntegerField(required=False, allow_null=True, help_text="픽셀 세로")
-    
+
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
     coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
@@ -86,9 +90,10 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
 
 # ============= Elevator Request Serializers =============
 
+
 class ElevatorCreateRequestSerializer(serializers.Serializer):
     """엘리베이터 생성 Request Serializer (Swagger 표시용)"""
-    
+
     # Media 공통 필드
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
@@ -103,21 +108,23 @@ class ElevatorCreateRequestSerializer(serializers.Serializer):
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
-    
+
     # 엘리베이터 고유 필드
     complex_name = serializers.CharField(max_length=30, help_text="단지명")
     brand = serializers.CharField(max_length=20, help_text="브랜드")
     building_type = serializers.CharField(max_length=20, help_text="건물 유형")
     occupancy_year = serializers.IntegerField(help_text="입주년도")
     households = serializers.IntegerField(help_text="세대수")
-    ev_internal_monitor = serializers.IntegerField(required=False, allow_null=True, help_text="엘리베이터 내부 모니터 수")
+    ev_internal_monitor = serializers.IntegerField(
+        required=False, allow_null=True, help_text="엘리베이터 내부 모니터 수"
+    )
     waiting_area_monitor = serializers.IntegerField(required=False, allow_null=True, help_text="대기공간 모니터 수")
     total_structure = serializers.IntegerField(help_text="총 동수")
     unit_price = serializers.IntegerField(help_text="단가")
     spec = serializers.IntegerField(help_text="스펙")
     resolution_width = serializers.IntegerField(help_text="해상도 가로")
     resolution_height = serializers.IntegerField(help_text="해상도 세로")
-    
+
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, help_text="위치 코드 목록 (필수)")
     coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
@@ -126,36 +133,40 @@ class ElevatorCreateRequestSerializer(serializers.Serializer):
 
 class ElevatorUpdateRequestSerializer(serializers.Serializer):
     """엘리베이터 수정 Request Serializer (Swagger 표시용)"""
-    
+
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=100, required=False, help_text="제목") 
+    title = serializers.CharField(max_length=100, required=False, help_text="제목")
     description = serializers.CharField(max_length=255, required=False, help_text="설명")
     uri = serializers.URLField(required=False, help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
-    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형")
+    period_type = serializers.ChoiceField(
+        choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형"
+    )
     is_visible = serializers.BooleanField(required=False, help_text="노출 여부")
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
-    
+
     # 엘리베이터 고유 필드
     complex_name = serializers.CharField(max_length=30, required=False, help_text="단지명")
     brand = serializers.CharField(max_length=20, required=False, help_text="브랜드")
     building_type = serializers.CharField(max_length=20, required=False, help_text="건물 유형")
     occupancy_year = serializers.IntegerField(required=False, help_text="입주년도")
     households = serializers.IntegerField(required=False, help_text="세대수")
-    ev_internal_monitor = serializers.IntegerField(required=False, allow_null=True, help_text="엘리베이터 내부 모니터 수")
+    ev_internal_monitor = serializers.IntegerField(
+        required=False, allow_null=True, help_text="엘리베이터 내부 모니터 수"
+    )
     waiting_area_monitor = serializers.IntegerField(required=False, allow_null=True, help_text="대기공간 모니터 수")
     total_structure = serializers.IntegerField(required=False, help_text="총 동수")
     unit_price = serializers.IntegerField(required=False, help_text="단가")
     spec = serializers.IntegerField(required=False, help_text="스펙")
     resolution_width = serializers.IntegerField(required=False, help_text="해상도 가로")
     resolution_height = serializers.IntegerField(required=False, help_text="해상도 세로")
-    
+
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
     coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
@@ -164,9 +175,10 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
 
 # ============= Bus Request Serializers =============
 
+
 class BusSingleCreateRequestSerializer(serializers.Serializer):
     """버스 단일 생성 Request Serializer (Swagger 표시용)"""
-    
+
     # Media 공통 필드
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
@@ -181,23 +193,25 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
-    
+
     # 버스 고유 필드
-    type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입")
+    type = serializers.ChoiceField(
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+    )
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(help_text="기기 수")
     surface = serializers.IntegerField(help_text="면 수")
     total_structure_count = serializers.IntegerField(help_text="총 구조물 수")
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="스펙")
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
-    
+
     # JSON 구조 표시용 필드
     bus_stop_options = BusStopOptionSerializer(many=True, help_text="버스 정류소별 옵션 목록 (필수)")
 
 
 class BusSingleUpdateRequestSerializer(serializers.Serializer):
     """버스 단일 수정 Request Serializer (Swagger 표시용)"""
-    
+
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
     title = serializers.CharField(max_length=100, required=False, help_text="제목")
@@ -207,30 +221,37 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
-    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형")
+    period_type = serializers.ChoiceField(
+        choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형"
+    )
     is_visible = serializers.BooleanField(required=False, help_text="노출 여부")
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
-    
+
     # 버스 고유 필드
-    type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입")
+    type = serializers.ChoiceField(
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
+    )
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(required=False, help_text="기기 수")
     surface = serializers.IntegerField(required=False, help_text="면 수")
     total_structure_count = serializers.IntegerField(required=False, help_text="총 구조물 수")
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="스펙")
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
-    
+
     # JSON 구조 표시용 필드
-    bus_stop_option_updates = BusStopOptionUpdateSerializer(many=True, required=False, help_text="버스 정류소별 옵션 업데이트 목록")
+    bus_stop_option_updates = BusStopOptionUpdateSerializer(
+        many=True, required=False, help_text="버스 정류소별 옵션 업데이트 목록"
+    )
 
 
 # ============= ElevatorPackage Request Serializers =============
 
+
 class ElevatorPackageCreateRequestSerializer(serializers.Serializer):
     """엘리베이터 패키지 생성 Request Serializer (Swagger 표시용)"""
-    
+
     # Media 공통 필드
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
@@ -245,23 +266,25 @@ class ElevatorPackageCreateRequestSerializer(serializers.Serializer):
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
-    
+
     # 엘리베이터 패키지 고유 필드
     spec = serializers.IntegerField(help_text="스펙")
     region_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="지역 설명")
     brand = serializers.CharField(max_length=20, help_text="브랜드")
     resolution_width = serializers.IntegerField(help_text="해상도 가로")
     resolution_height = serializers.IntegerField(help_text="해상도 세로")
-    
+
     # JSON 구조 표시용 필드
-    elevator_ids = serializers.ListField(child=serializers.IntegerField(), help_text="패키지에 포함할 엘리베이터 ID 목록 (필수)")
+    elevator_ids = serializers.ListField(
+        child=serializers.IntegerField(), help_text="패키지에 포함할 엘리베이터 ID 목록 (필수)"
+    )
     locations = LocationCodeInputSerializer(many=True, help_text="위치 코드 목록 (필수)")
     options = OptionInputSerializer(many=True, required=False, help_text="옵션 정보 목록")
 
 
 class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
     """엘리베이터 패키지 수정 Request Serializer (Swagger 표시용)"""
-    
+
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
     title = serializers.CharField(max_length=100, required=False, help_text="제목")
@@ -271,26 +294,31 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
-    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형")
+    period_type = serializers.ChoiceField(
+        choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형"
+    )
     is_visible = serializers.BooleanField(required=False, help_text="노출 여부")
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
-    
+
     # 엘리베이터 패키지 고유 필드
     spec = serializers.IntegerField(required=False, help_text="스펙")
     region_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="지역 설명")
     brand = serializers.CharField(max_length=20, required=False, help_text="브랜드")
     resolution_width = serializers.IntegerField(required=False, help_text="해상도 가로")
     resolution_height = serializers.IntegerField(required=False, help_text="해상도 세로")
-    
+
     # JSON 구조 표시용 필드
-    elevator_ids = serializers.ListField(child=serializers.IntegerField(), required=False, help_text="패키지에 포함할 엘리베이터 ID 목록")
+    elevator_ids = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="패키지에 포함할 엘리베이터 ID 목록"
+    )
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
     option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
 
 
 # ============= BusPackage Request Serializers =============
+
 
 class BusPackageCreateRequestSerializer(serializers.Serializer):
     """버스 패키지 생성 Request Serializer (Swagger 표시용)"""
@@ -311,14 +339,16 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입")
+    type = serializers.ChoiceField(
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+    )
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(help_text="기기 수")
     surface = serializers.IntegerField(help_text="면 수")
     total_structure_count = serializers.IntegerField(help_text="총 구조물 수")
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="스펙")
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
-    
+
     # JSON 구조 표시용 필드
     bus_stop_items = BusStopCodeInputSerializer(many=True, help_text="버스 정류소 코드 목록 (필수)")
     locations = LocationCodeInputSerializer(many=True, help_text="위치 코드 목록 (필수)")
@@ -337,21 +367,25 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
-    period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형")
+    period_type = serializers.ChoiceField(
+        choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형"
+    )
     is_visible = serializers.BooleanField(required=False, help_text="노출 여부")
     images = serializers.ListField(
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입")
+    type = serializers.ChoiceField(
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
+    )
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(required=False, help_text="기기 수")
     surface = serializers.IntegerField(required=False, help_text="면 수")
     total_structure_count = serializers.IntegerField(required=False, help_text="총 구조물 수")
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="스펙")
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
-    
+
     # JSON 구조 표시용 필드
     bus_stop_items = BusStopCodeInputSerializer(many=True, required=False, help_text="버스 정류소 코드 목록")
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")

@@ -31,8 +31,6 @@ class BusSingleCreateView(generics.CreateAPIView):
     parser_classes = (MultiPartParser, FormParser)
 
 
-
-
 @extend_schema(
     tags=["[Admins] Bus Single"],
     summary="버스 단일 광고 상세 조회",
