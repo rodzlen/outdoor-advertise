@@ -23,6 +23,14 @@ from apps.medias.serializers.common_serializer import (
 )
 
 
+class BusStopInfoSerializer(serializers.Serializer):
+    """버스 정류소 정보 Serializer"""
+
+    bus_stop_id = serializers.IntegerField()
+    code = serializers.IntegerField()
+    name = serializers.CharField()
+
+
 class BusSingleCreateSerializer(MediaBaseSerializer):
     """버스 단일 생성 Serializer"""
 
@@ -427,6 +435,7 @@ class BusPackageSerializer(MediaBaseSerializer):
     # 출력용 필드
     media_locations = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
+    bus_stop_items = serializers.SerializerMethodField(read_only=True)
 
     # 버스 고유 필드
     type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
@@ -587,6 +596,14 @@ class BusPackageSerializer(MediaBaseSerializer):
             return [OptionDetailSerializer(opt.option).data for opt in options.all()]
         return []
 
+    @extend_schema_field(BusStopInfoSerializer(many=True))
+    def get_bus_stop_items(self, obj):
+        """버스 정류소 목록 반환"""
+        items = getattr(obj, "ad_items", None)
+        if items:
+            return BusStopInfoSerializer([item.bus_stop for item in items.all()], many=True).data
+        return []
+
     @transaction.atomic
     def create(self, validated_data):
         bus_stop_items = validated_data.pop("bus_stop_items", None)
@@ -644,16 +661,14 @@ class BusPackageSerializer(MediaBaseSerializer):
         location_codes = validated_data.pop("locations", None)
         option_ids = validated_data.pop("option_ids", None)
         images = validated_data.pop("images", None)
+        existing_image_urls = validated_data.pop("image_url", None)
 
-        # 이미지 처리 (PUT 방식 - 기존 이미지 삭제 후 새로 업로드)
-        if images is not None:
-            # 기존 S3 이미지 삭제
-            self.delete_existing_s3_images(instance.media_id, "bus")
-            if images:  # 새 이미지가 있는 경우
-                image_urls = self.upload_images_to_s3(instance.media_id, "bus", images)
-                validated_data["image_url"] = image_urls
-            else:  # 이미지를 모두 삭제하는 경우
-                validated_data["image_url"] = []
+        # 이미지 처리 (selective update)
+        if images is not None or existing_image_urls is not None:
+            final_image_urls = self.update_images_selectively(
+                instance, existing_image_urls or [], images or [], "bus_pkg"
+            )
+            validated_data["image_url"] = final_image_urls
 
         # 위치 업데이트
         if location_codes is not None:

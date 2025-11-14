@@ -260,16 +260,14 @@ class ElevatorSerializer(MediaBaseSerializer):
         option_ids = validated_data.pop("option_ids", None)
         coordinates_data = validated_data.pop("coordinates", None)
         images = validated_data.pop("images", None)
+        existing_image_urls = validated_data.pop("image_url", None)
 
-        # 이미지 처리 (PUT 방식 - 기존 이미지 삭제 후 새로 업로드)
-        if images is not None:
-            # 기존 S3 이미지 삭제
-            self.delete_existing_s3_images(instance.media_id, "elevator")
-            if images:  # 새 이미지가 있는 경우
-                image_urls = self.upload_images_to_s3(instance.media_id, "elevator", images)
-                validated_data["image_url"] = image_urls
-            else:  # 이미지를 모두 삭제하는 경우
-                validated_data["image_url"] = []
+        # 이미지 처리 (selective update)
+        if images is not None or existing_image_urls is not None:
+            final_image_urls = self.update_images_selectively(
+                instance, existing_image_urls or [], images or [], "elevator"
+            )
+            validated_data["image_url"] = final_image_urls
 
         # 기존 위치 삭제 후 재생성
         if location_codes is not None:
@@ -549,16 +547,14 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         location_codes = validated_data.pop("locations", None)
         option_ids = validated_data.pop("option_ids", None)
         images = validated_data.pop("images", None)
+        existing_image_urls = validated_data.pop("image_url", None)
 
-        # 이미지 처리 (PUT 방식 - 기존 이미지 삭제 후 새로 업로드)
-        if images is not None:
-            # 기존 S3 이미지 삭제
-            self.delete_existing_s3_images(instance.media_id, "elevator_pkg")
-            if images:  # 새 이미지가 있는 경우
-                image_urls = self.upload_images_to_s3(instance.media_id, "elevator_pkg", images)
-                validated_data["image_url"] = image_urls
-            else:  # 이미지를 모두 삭제하는 경우
-                validated_data["image_url"] = []
+        # 이미지 처리 (selective update)
+        if images is not None or existing_image_urls is not None:
+            final_image_urls = self.update_images_selectively(
+                instance, existing_image_urls or [], images or [], "elevator_pkg"
+            )
+            validated_data["image_url"] = final_image_urls
 
         # 패키지 아이템 업데이트
         if elevator_ids is not None:
