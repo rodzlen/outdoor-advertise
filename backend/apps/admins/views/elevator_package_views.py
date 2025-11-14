@@ -48,7 +48,7 @@ class ElevatorPackageDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return ElevatorPKG.objects.prefetch_related(
-            "media_locations__location", "package_items__elevator_ad", "options__option"
+            "media_locations__location", "elevatorpkgitem_set__elevator_ad", "options__option"
         )
 
 
@@ -84,7 +84,7 @@ class ElevatorPackageUpdateView(generics.GenericAPIView):
 
     def get_queryset(self):
         return ElevatorPKG.objects.prefetch_related(
-            "media_locations__location", "package_items__elevator_ad", "options__option"
+            "media_locations__location", "elevatorpkgitem_set__elevator_ad", "options__option"
         )
 
     def patch(self, request, *args, **kwargs):

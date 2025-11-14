@@ -1,6 +1,7 @@
 import csv
 import os
 import re
+import uuid
 from datetime import datetime
 from decimal import Decimal
 
@@ -111,10 +112,14 @@ def migrate_elevator():
                 # period
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
+                # brand
+                brand = row.get("brand")
+
                 # URL에서 마지막 부분만 추출하여 uri로 사용
-                url = row.get("url", "")
-                base_uri = url.split("/")[-1] if url and "/" in url else url
-                uri = f"{base_uri}-elevator" if base_uri else "elevator"
+                # url = row.get("url", "")
+                # base_uri = url.split("/")[-1] if url and "/" in url else url
+                # uri = f"{base_uri}-{brand}-elevator" if base_uri else "elevator"
+                uri = str(uuid.uuid4())
 
                 # ElevatorAD 생성
                 try:
