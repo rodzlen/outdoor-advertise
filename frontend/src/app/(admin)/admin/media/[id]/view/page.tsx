@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useState, useEffect, use } from 'react'
-import { useRouter } from 'next/navigation'
+import React, { useState, use } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -19,104 +19,59 @@ import {
 import { LoadingPage } from '../../../_components/loading'
 import { ErrorPage } from '../../../_components/error'
 import { useNotification } from '../../../_components/notification'
-
-interface Media {
-  id: string
-  name: string
-  category: 'billboard' | 'subway' | 'busStop' | 'apartment'
-  location: {
-    lat?: number
-    lng?: number
-    address: string
-    district?: string
-    city?: string
-  }
-  price: number
-  priceUnit: 'day' | 'week' | 'month'
-  availability: 'available' | 'booked' | 'maintenance'
-  status: 'active' | 'inactive'
-  imageUrl?: string
-  specifications?: {
-    width?: number
-    height?: number
-    resolution?: string
-    format?: string
-  }
-  exposureInfo?: string
-  rating?: number
-  tags?: string[]
-  description?: string
-  detailInfo?: string
-  images?: string[]
-  createdAt: string
-  updatedAt?: string
-}
+import { useAdminMediaData } from '../../_source/hooks/use-admin-media-data'
+import { useV1AdminsMediasDeleteCreateMutation } from '@/generated/swagger/AdminsMedia/AdminsMedia.query'
 
 export default function MediaDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { addNotification } = useNotification()
-  const [media, setMedia] = useState<Media | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [selectedImage, setSelectedImage] = useState(0)
 
-  useEffect(() => {
-    fetchMediaDetail()
-  }, [id])
+  // URL에서 매체 카테고리 가져오기
+  const mediaCategory = searchParams.get('category') as 'billboard' | 'bus' | 'bus_pkg' | 'elevator' | 'elevator_pkg' | null
 
-  const fetchMediaDetail = async () => {
-    try {
-      setLoading(true)
-      const response = await fetch(`/api/admin/media/${id}`)
+  // Admin API 호출
+  const { data: media, isLoading, error, refetch } = useAdminMediaData({
+    mediaId: id,
+    mediaCategory: mediaCategory || undefined,
+  })
 
-      if (!response.ok) {
-        if (response.status === 404) {
-          throw new Error('매체를 찾을 수 없습니다.')
-        }
-        throw new Error('매체 정보를 불러오는데 실패했습니다.')
-      }
-
-      const data = await response.json()
-      setMedia(data)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '오류가 발생했습니다.')
-    } finally {
-      setLoading(false)
-    }
-  }
+  // 삭제 mutation
+  const deleteMutation = useV1AdminsMediasDeleteCreateMutation({
+    options: {
+      onSuccess: () => {
+        addNotification({
+          type: 'success',
+          title: '매체가 삭제되었습니다.',
+          message: `"${media?.name}" 매체가 성공적으로 삭제되었습니다.`,
+        })
+        router.push('/admin/media')
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '삭제 실패',
+          message: '매체 삭제에 실패했습니다.',
+        })
+      },
+    },
+  })
 
   const handleDelete = async () => {
     if (!media || !confirm(`"${media.name}" 매체를 삭제하시겠습니까?`)) {
       return
     }
 
-    try {
-      const response = await fetch(`/api/admin/media/${id}`, {
-        method: 'DELETE',
-      })
-
-      if (!response.ok) {
-        throw new Error('매체 삭제에 실패했습니다.')
-      }
-
-      addNotification({
-        type: 'success',
-        title: '매체가 삭제되었습니다.',
-        message: `"${media.name}" 매체가 성공적으로 삭제되었습니다.`,
-      })
-
-      router.push('/admin/media')
-    } catch (err) {
-      addNotification({
-        type: 'error',
-        title: '삭제 실패',
-        message: err instanceof Error ? err.message : '매체 삭제에 실패했습니다.',
-      })
-    }
+    deleteMutation.mutate({
+      data: {
+        media_ids: [parseInt(id)],
+      },
+    })
   }
 
-  if (loading) {
+  if (isLoading) {
     return <LoadingPage message="매체 정보를 불러오는 중입니다..." />
   }
 
@@ -124,7 +79,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
     return (
       <ErrorPage
         statusCode={404}
-        title={error || '매체를 찾을 수 없습니다'}
+        title={error?.message || '매체를 찾을 수 없습니다'}
         message="요청하신 매체 정보를 찾을 수 없습니다."
         onGoBack={() => router.back()}
         onGoHome={() => router.push('/admin/media')}
@@ -132,36 +87,17 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
     )
   }
 
-  const typeLabels: Record<string, string> = {
-    digital: '디지털',
-    outdoor: '옥외',
-    transit: '대중교통',
-    indoor: '실내',
+  // 카테고리 라벨
+  const getCategoryLabel = (category: string | null) => {
+    switch (category) {
+      case 'billboard': return '전광판'
+      case 'bus': return '버스 단일'
+      case 'bus_pkg': return '버스 패키지'
+      case 'elevator': return '엘리베이터 단일'
+      case 'elevator_pkg': return '엘리베이터 패키지'
+      default: return '알 수 없음'
+    }
   }
-
-  const unitLabels: Record<string, string> = {
-    day: '일',
-    week: '주',
-    month: '월',
-  }
-
-  const statusColors: Record<string, string> = {
-    available: 'success',
-    booked: 'secondary',
-    maintenance: 'destructive',
-  }
-
-  const statusLabels: Record<string, string> = {
-    available: '이용가능',
-    booked: '예약됨',
-    maintenance: '점검중',
-  }
-
-  const allImages = media.images && media.images.length > 0
-    ? media.images
-    : media.imageUrl
-    ? [media.imageUrl]
-    : []
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -178,6 +114,11 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-3xl font-bold">{media.name}</h1>
+            <div className="mt-2 flex items-center gap-3">
+              <Badge variant="outline">{getCategoryLabel(mediaCategory)}</Badge>
+              <Badge variant="default">활성</Badge>
+            </div>
+            <p className="mt-2 text-gray-600">매체 ID: {id}</p>
           </div>
 
           <div className="flex gap-2">
@@ -204,18 +145,18 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
         <div className="lg:col-span-2">
           <Card className="p-6">
             <h2 className="text-lg font-semibold mb-4">매체 이미지</h2>
-            {allImages.length > 0 ? (
+            {(media as any).image_url && (media as any).image_url.length > 0 ? (
               <div className="space-y-4">
                 <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden">
                   <img
-                    src={allImages[selectedImage]}
+                    src={(media as any).image_url[selectedImage]}
                     alt={`${media.name} - ${selectedImage + 1}`}
                     className="w-full h-full object-cover"
                   />
                 </div>
-                {allImages.length > 1 && (
+                {(media as any).image_url.length > 1 && (
                   <div className="grid grid-cols-4 gap-2">
-                    {allImages.map((img, idx) => (
+                    {(media as any).image_url.map((img: string, idx: number) => (
                       <button
                         key={idx}
                         onClick={() => setSelectedImage(idx)}
@@ -236,71 +177,162 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
             ) : (
               <div className="aspect-video bg-gray-100 rounded-lg flex items-center justify-center">
                 <ImageIcon className="w-12 h-12 text-gray-400" />
+                <div className="ml-4">
+                  <p className="text-gray-600">이미지 없음</p>
+                  <p className="text-sm text-gray-500">등록된 이미지가 없습니다.</p>
+                </div>
               </div>
             )}
           </Card>
 
           <Card className="p-6 mt-6">
             <h2 className="text-lg font-semibold mb-4">상세 정보</h2>
-            <div className="space-y-4">
-              {media.description && (
-                <div>
-                  <h3 className="font-medium text-gray-700 mb-2">설명</h3>
-                  <p className="text-gray-600">{media.description}</p>
-                </div>
-              )}
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">📋 매체명</h3>
+                <p className="text-gray-600">{media.name}</p>
+              </div>
+              
+              <div>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">🏷️ 카테고리</h3>
+                <p className="text-gray-600">{getCategoryLabel(mediaCategory)}</p>
+              </div>
 
-              {media.detailInfo && (
-                <div>
-                  <h3 className="font-medium text-gray-700 mb-2">추가 정보</h3>
-                  <p className="text-gray-600">{media.detailInfo}</p>
-                </div>
-              )}
+              <div>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">📝 설명</h3>
+                <p className="text-gray-600">{(media as any).description || '설명 정보가 없습니다.'}</p>
+              </div>
+              
+              <div>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">📌 제목</h3>
+                <p className="text-gray-600">{(media as any).title || '제목 정보가 없습니다.'}</p>
+              </div>
 
-              {media.specifications && (
-                <div>
-                  <h3 className="font-medium text-gray-700 mb-2">사양</h3>
-                  <dl className="grid grid-cols-2 gap-4">
-                    {media.specifications.width && (
-                      <div>
-                        <dt className="text-sm text-gray-500">가로</dt>
-                        <dd className="font-medium">{media.specifications.width}mm</dd>
-                      </div>
-                    )}
-                    {media.specifications.height && (
-                      <div>
-                        <dt className="text-sm text-gray-500">세로</dt>
-                        <dd className="font-medium">{media.specifications.height}mm</dd>
-                      </div>
-                    )}
-                    {media.specifications.resolution && (
-                      <div>
-                        <dt className="text-sm text-gray-500">해상도</dt>
-                        <dd className="font-medium">{media.specifications.resolution}</dd>
-                      </div>
-                    )}
-                    {media.specifications.format && (
-                      <div>
-                        <dt className="text-sm text-gray-500">지원 형식</dt>
-                        <dd className="font-medium">{media.specifications.format}</dd>
-                      </div>
-                    )}
-                  </dl>
-                </div>
-              )}
+              <div>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">⏰ 운영 시간</h3>
+                <p className="text-gray-600">
+                  {(media as any).start_at && (media as any).end_at 
+                    ? `${(media as any).start_at} ~ ${(media as any).end_at}`
+                    : '운영 시간 정보가 없습니다.'
+                  }
+                </p>
+              </div>
 
-              {media.tags && media.tags.length > 0 && (
+              <div>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">⚙️ 사양 정보</h3>
+                <div className="text-gray-600 space-y-1">
+                  {/* 전광판 사양 정보 */}
+                  {(media as any).width && (media as any).height && (
+                    <p>크기: {(media as any).width}m × {(media as any).height}m</p>
+                  )}
+                  {(media as any).pixel_weight && (media as any).pixel_height && (
+                    <p>해상도: {(media as any).pixel_weight} × {(media as any).pixel_height}</p>
+                  )}
+                  {(media as any).device_amount && (
+                    <p>기기 수: {(media as any).device_amount}개</p>
+                  )}
+                  {(media as any).surface_amount && (
+                    <p>면 수: {(media as any).surface_amount}개</p>
+                  )}
+
+                  {/* 버스 사양 정보 */}
+                  {(media as any).type && (
+                    <p>타입: {(media as any).type}</p>
+                  )}
+                  {(media as any).spec && (
+                    <p>스펙: {(media as any).spec}</p>
+                  )}
+                  {(media as any).resolution && (
+                    <p>해상도: {(media as any).resolution}</p>
+                  )}
+                  {(media as any).device && (
+                    <p>기기 수: {(media as any).device}개</p>
+                  )}
+                  {(media as any).surface && (
+                    <p>면 수: {(media as any).surface}개</p>
+                  )}
+                  {(media as any).total_structure_count && (
+                    <p>총 구조물 수: {(media as any).total_structure_count}개</p>
+                  )}
+                </div>
+              </div>
+
+              {/* 버스 단일 - 정류장 정보 */}
+              {(media as any).bus_stop_items && (media as any).bus_stop_items.length > 0 && (
                 <div>
-                  <h3 className="font-medium text-gray-700 mb-2">태그</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {media.tags.map((tag, idx) => (
-                      <Badge key={idx} variant="secondary">
-                        {tag}
-                      </Badge>
+                  <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">🚌 정류장 정보</h3>
+                  <div className="text-gray-600 space-y-2">
+                    {(media as any).bus_stop_items.map((stop: any, idx: number) => (
+                      <div key={idx} className="p-3 bg-gray-50 rounded-lg">
+                        <p className="font-medium">{stop.bus_stop_name}</p>
+                        <p className="text-sm">정류장 코드: {stop.bus_stop_code}</p>
+                        <p className="text-sm">좌표: {stop.lat}, {stop.lon}</p>
+                      </div>
                     ))}
                   </div>
                 </div>
               )}
+
+              {/* 버스 패키지 - 패키지 정보 */}
+              {(media as any).media_options && (media as any).media_options.length > 0 && !((media as any).bus_stop_items) && mediaCategory === 'bus_pkg' && (
+                <div>
+                  <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">📦 패키지 구성</h3>
+                  <div className="text-gray-600 space-y-3">
+                    <div className="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                      <p className="font-medium text-blue-800">📦 패키지 상품</p>
+                      <p className="text-sm text-blue-600">여러 정류장을 묶은 통합 광고 상품입니다</p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <p className="font-medium">포함 지역:</p>
+                      <p className="text-sm bg-gray-50 p-2 rounded">
+                        {(media as any).name?.includes('홍대') && (media as any).name?.includes('합정') 
+                          ? '🎯 홍대입구역 + 합정역 (MZ세대 핫플레이스)'
+                          : '복수 지역 통합 광고'
+                        }
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="font-medium">광고 옵션:</p>
+                      {(media as any).media_options.map((option: any, idx: number) => (
+                        <div key={idx} className="p-3 bg-gray-50 rounded-lg">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <p className="font-medium">{option.transmission_second}초 노출</p>
+                              <p className="text-sm">하루 {option.transmission_per_day}회 송출</p>
+                              {option.description && (
+                                <p className="text-sm text-gray-500 mt-1">{option.description}</p>
+                              )}
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold text-purple-600">
+                                {option.price?.toLocaleString()}원
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 운영 정보 */}
+              <div>
+                <h3 className="text-lg font-bold text-gray-800 mb-3 border-b border-gray-200 pb-1">🎛️ 운영 정보</h3>
+                <div className="text-gray-600 space-y-1">
+                  {(media as any).period_value && (media as any).period_type && (
+                    <p>계약 기간: {(media as any).period_value} {(media as any).period_type}</p>
+                  )}
+                  {(media as any).is_visible !== undefined && (
+                    <p>노출 상태: {(media as any).is_visible ? '노출 중' : '숨김'}</p>
+                  )}
+                  {(media as any).address_description && (
+                    <p>주소 설명: {(media as any).address_description}</p>
+                  )}
+                </div>
+              </div>
             </div>
           </Card>
         </div>
@@ -311,54 +343,73 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
             <h2 className="text-lg font-semibold mb-4">기본 정보</h2>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
+                <Info className="w-5 h-5 text-gray-400 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-medium">{media.location.district || media.location.city}</p>
-                  <p className="text-sm text-gray-500">{media.location.address}</p>
+                  <p className="font-medium">매체 ID: {id}</p>
+                  <p className="text-sm text-gray-500">매체 식별자</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <DollarSign className="w-5 h-5 text-gray-400" />
+                <Info className="w-5 h-5 text-gray-400" />
                 <div className="flex-1">
-                  <p className="font-medium">
-                    {media.price.toLocaleString()}원/{unitLabels[media.priceUnit]}
-                  </p>
-                  <p className="text-sm text-gray-500">가격</p>
+                  <p className="font-medium">카테고리: {getCategoryLabel(mediaCategory)}</p>
+                  <p className="text-sm text-gray-500">매체 유형</p>
                 </div>
               </div>
 
-              {media.exposureInfo && (
-                <div className="flex items-center gap-3">
-                  <Info className="w-5 h-5 text-gray-400" />
+              {(media as any).media_locations && (media as any).media_locations.length > 0 && (
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-medium">{media.exposureInfo}</p>
-                    <p className="text-sm text-gray-500">노출 정보</p>
+                    <p className="font-medium">위치 정보</p>
+                    <div className="text-sm text-gray-500">
+                      {(media as any).media_locations.map((location: any, idx: number) => (
+                        <p key={idx}>
+                          {location.city} {location.district} {location.town}
+                        </p>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center gap-3">
-                <Calendar className="w-5 h-5 text-gray-400" />
-                <div className="flex-1">
-                  <p className="font-medium">
-                    {new Date(media.createdAt).toLocaleDateString()}
-                  </p>
-                  <p className="text-sm text-gray-500">등록일</p>
-                </div>
-              </div>
-
-              {media.updatedAt && (
-                <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5 text-gray-400" />
+              {(media as any).media_options && (media as any).media_options.length > 0 && (
+                <div className="flex items-start gap-3">
+                  <DollarSign className="w-5 h-5 text-gray-400 mt-0.5" />
                   <div className="flex-1">
                     <p className="font-medium">
-                      {new Date(media.updatedAt).toLocaleDateString()}
+                      {(media as any).bus_stop_items ? '가격 옵션' : '패키지 요금'}
                     </p>
-                    <p className="text-sm text-gray-500">수정일</p>
+                    <div className="text-sm text-gray-500 space-y-2">
+                      {(media as any).media_options.slice(0, 2).map((option: any, idx: number) => (
+                        <div key={idx} className={`p-2 rounded ${!(media as any).bus_stop_items ? 'bg-purple-50 border border-purple-200' : ''}`}>
+                          <p className="font-medium">
+                            {option.transmission_second}초 × {option.transmission_per_day}회/일
+                          </p>
+                          <p className={`font-bold ${!(media as any).bus_stop_items ? 'text-purple-700' : ''}`}>
+                            {option.price?.toLocaleString()}원
+                          </p>
+                          {option.bus_stop?.name && (
+                            <p className="text-xs">정류장: {option.bus_stop.name}</p>
+                          )}
+                        </div>
+                      ))}
+                      {(media as any).media_options.length > 2 && (
+                        <p>외 {(media as any).media_options.length - 2}개 옵션</p>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
+
+              <div className="flex items-center gap-3">
+                <Info className="w-5 h-5 text-gray-400" />
+                <div className="flex-1">
+                  <p className="font-medium">API 연동 상태</p>
+                  <p className="text-sm text-green-600">성공적으로 연결됨</p>
+                </div>
+              </div>
             </div>
           </Card>
         </div>
