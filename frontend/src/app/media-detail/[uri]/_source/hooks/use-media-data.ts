@@ -98,15 +98,23 @@ export function useMediaData(
   const busError = productType === 'package' ? busPackageError : busSingleError
 
   // 로딩 및 에러 상태 통합
-  const isLoading = 
-    category === 'billboard' ? billboardLoading : 
-    category === 'apartment' ? elevatorLoading :
-    category === 'busStop' ? busLoading : false
-  
-  const error = 
-    category === 'billboard' ? billboardError : 
-    category === 'apartment' ? elevatorError :
-    category === 'busStop' ? busError : null
+  const isLoading =
+    category === 'billboard'
+      ? billboardLoading
+      : category === 'apartment'
+        ? elevatorLoading
+        : category === 'busStop'
+          ? busLoading
+          : false
+
+  const error =
+    category === 'billboard'
+      ? billboardError
+      : category === 'apartment'
+        ? elevatorError
+        : category === 'busStop'
+          ? busError
+          : null
 
   // 전광판 데이터 변환
   if (category === 'billboard' && billboardData) {
@@ -156,7 +164,8 @@ export function useMediaData(
       name: elevatorDetail.name,
       category: 'apartment' as const,
       location: {
-        address: elevatorDetail.coordinates?.[0]?.address || 
+        address:
+          elevatorDetail.coordinates?.[0]?.address ||
           (elevatorDetail.location
             ? `${elevatorDetail.location.city || ''} ${elevatorDetail.location.district || ''} ${elevatorDetail.location.town || ''}`.trim()
             : ''),
@@ -178,7 +187,9 @@ export function useMediaData(
             ? `${elevatorDetail.resolution_width} x ${elevatorDetail.resolution_height}`
             : undefined,
         // 아파트 관련 상세 정보들
-        ...((elevatorDetail.complex_name || elevatorDetail.brand || elevatorDetail.building_type) && {
+        ...((elevatorDetail.complex_name ||
+          elevatorDetail.brand ||
+          elevatorDetail.building_type) && {
           format: [
             elevatorDetail.complex_name && `단지: ${elevatorDetail.complex_name}`,
             elevatorDetail.brand && `브랜드: ${elevatorDetail.brand}`,
@@ -188,7 +199,9 @@ export function useMediaData(
             elevatorDetail.ev_internal_monitor && `모니터: ${elevatorDetail.ev_internal_monitor}대`,
             elevatorDetail.total_structure && `전체기수: ${elevatorDetail.total_structure}기`,
             elevatorDetail.spec && `사양: ${elevatorDetail.spec}인치`,
-          ].filter(Boolean).join(', ')
+          ]
+            .filter(Boolean)
+            .join(', '),
         }),
       },
       images:
@@ -202,19 +215,20 @@ export function useMediaData(
         price: opt.price,
         priceUnit: 'month' as const,
       })),
-      mediaOptions: productType === 'package' && elevatorDetail.linked_unit_ads
-        ? elevatorDetail.linked_unit_ads.map((unit: any) => ({
-            id: String(unit.media_id),
-            name: unit.name || '건물',
-            location: {
-              address: unit.coordinates?.[0]?.address || '',
-              lat: unit.coordinates?.[0]?.lat || 0,
-              lng: unit.coordinates?.[0]?.lon || 0,
-            },
-            price: 0, // 패키지는 개별 가격 없음
-            priceUnit: 'month' as const,
-          }))
-        : undefined,
+      mediaOptions:
+        productType === 'package' && elevatorDetail.linked_unit_ads
+          ? elevatorDetail.linked_unit_ads.map((unit: any) => ({
+              id: String(unit.media_id),
+              name: unit.name || '건물',
+              location: {
+                address: unit.coordinates?.[0]?.address || '',
+                lat: unit.coordinates?.[0]?.lat || 0,
+                lng: unit.coordinates?.[0]?.lon || 0,
+              },
+              price: 0, // 패키지는 개별 가격 없음
+              priceUnit: 'month' as const,
+            }))
+          : undefined,
       isBookmarked: elevatorDetail.is_bookmarked || false,
     }
 
@@ -230,8 +244,9 @@ export function useMediaData(
       name: busDetail.name,
       category: 'busStop' as const,
       location: {
-        address: busDetail.address_description || 
-          (busDetail.bus_stop_location 
+        address:
+          busDetail.address_description ||
+          (busDetail.bus_stop_location
             ? `${busDetail.bus_stop_location.city || ''} ${busDetail.bus_stop_location.district || ''} ${busDetail.bus_stop_location.town || ''}`.trim()
             : ''),
         // 버스 단일: options[0].lat/lon, 패키지: bus_station_info[0].lat/lon
@@ -252,34 +267,38 @@ export function useMediaData(
         resolution: busDetail.resolution || undefined,
         device: busDetail.device ? `${busDetail.device}개` : undefined,
         surface: busDetail.surface ? `${busDetail.surface}면` : undefined,
-        totalCount: busDetail.total_structure_count ? `전체 ${busDetail.total_structure_count}개` : undefined,
+        totalCount: busDetail.total_structure_count
+          ? `전체 ${busDetail.total_structure_count}개`
+          : undefined,
         spec: busDetail.spec || undefined,
       },
       images:
-        busDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') ||
-        [],
+        busDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') || [],
       description: busDetail.description || busDetail.title || '',
       // 단일: options[0].options 배열, 패키지: options 배열
-      deliveryOptions: (busDetail.options?.[0]?.options || busDetail.options || []).map((opt: any) => ({
-        id: String(opt.option_id || Math.random()),
-        name: `${opt.transmission_second}초`,
-        description: `1일 ${opt.transmission_per_day}회`,
-        price: opt.price,
-        priceUnit: 'month' as const,
-      })),
-      mediaOptions: productType === 'package' && busDetail.bus_station_info 
-        ? busDetail.bus_station_info.map((station: any) => ({
-            id: String(station.bus_stop_code || Math.random()),
-            name: station.bus_stop_name || '정류장',
-            location: {
-              address: '',
-              lat: station.lat || 0,
-              lng: station.lon || 0,
-            },
-            price: 0, // 패키지는 개별 가격 없음
-            priceUnit: 'month' as const,
-          }))
-        : undefined,
+      deliveryOptions: (busDetail.options?.[0]?.options || busDetail.options || []).map(
+        (opt: any) => ({
+          id: String(opt.option_id || Math.random()),
+          name: `${opt.transmission_second}초`,
+          description: `1일 ${opt.transmission_per_day}회`,
+          price: opt.price,
+          priceUnit: 'month' as const,
+        })
+      ),
+      mediaOptions:
+        productType === 'package' && busDetail.bus_station_info
+          ? busDetail.bus_station_info.map((station: any) => ({
+              id: String(station.bus_stop_code || Math.random()),
+              name: station.bus_stop_name || '정류장',
+              location: {
+                address: '',
+                lat: station.lat || 0,
+                lng: station.lon || 0,
+              },
+              price: 0, // 패키지는 개별 가격 없음
+              priceUnit: 'month' as const,
+            }))
+          : undefined,
       isBookmarked: busDetail.is_bookmarked || false,
       // 원본 options 데이터 추가 (버스정류장별 옵션 표시용)
       options: busDetail.options || [],

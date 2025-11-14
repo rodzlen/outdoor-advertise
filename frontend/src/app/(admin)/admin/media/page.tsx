@@ -9,7 +9,10 @@ import { Plus, Edit, Trash2, Eye } from 'lucide-react'
 import { LoadingTable } from '../_components/loading'
 import { ErrorMessage } from '../_components/error'
 import { useNotification } from '../_components/notification'
-import { useV1AdminsMediasListQuery, useV1AdminsMediasDeleteCreateMutation } from '@/generated/swagger/AdminsMedia/AdminsMedia.query'
+import {
+  useV1AdminsMediasListQuery,
+  useV1AdminsMediasDeleteCreateMutation,
+} from '@/generated/swagger/AdminsMedia/AdminsMedia.query'
 import type { MediaListType } from '@/generated/swagger/@types/data-contracts'
 import { MediaFilters } from './_source/components/MediaFilters'
 
@@ -46,11 +49,15 @@ export default function MediaListPage() {
   const { addNotification } = useNotification()
   const [selectedMedia, setSelectedMedia] = useState<Set<string>>(new Set())
   const [currentPage, setCurrentPage] = useState(1)
-  
+
   // 필터 상태
   const [isPackageFilter, setIsPackageFilter] = useState<'all' | 'true' | 'false'>('all')
-  const [categoryFilter, setCategoryFilter] = useState<'all' | 'billboard' | 'bus' | 'elevator'>('all')
-  const [orderBy, setOrderBy] = useState<'name' | '-name' | 'created_at' | '-created_at'>('-created_at')
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'billboard' | 'bus' | 'elevator'>(
+    'all'
+  )
+  const [orderBy, setOrderBy] = useState<'name' | '-name' | 'created_at' | '-created_at'>(
+    '-created_at'
+  )
 
   // 실제 API 호출 - 페이지네이션 및 필터 포함
   const { data, isLoading, error, refetch } = useV1AdminsMediasListQuery({
@@ -60,8 +67,8 @@ export default function MediaListPage() {
         ...(isPackageFilter !== 'all' && { is_package: isPackageFilter === 'true' }),
         ...(categoryFilter !== 'all' && { media_category: categoryFilter as any }),
         order_by: orderBy as any,
-      }
-    }
+      },
+    },
   })
 
   // 벌크 삭제 mutation
@@ -81,42 +88,52 @@ export default function MediaListPage() {
           title: '삭제 실패',
           message: error.message || '매체 삭제에 실패했습니다.',
         })
-      }
-    }
+      },
+    },
   })
 
   // API 응답을 기존 컴포넌트에서 사용할 수 있는 형태로 변환
-  const mediaList: Media[] = data?.results?.map((item: MediaListType) => ({
-    id: String(item.media_id),
-    name: item.name,
-    category: mapApiCategoryToLocal(item.media_category),
-    location: {
-      city: item.location?.city || undefined,
-      district: item.location?.district || undefined,
-      address: `${item.location?.city || ''} ${item.location?.district || ''} ${item.location?.town || ''}`.trim(),
-    },
-    price: item.min_price,
-    priceUnit: mapApiPeriodToLocal(item.period_type),
-    availability: 'available' as const, // 임시값
-    status: item.is_visible ? 'active' as const : 'inactive' as const,
-  })) || []
+  const mediaList: (Media & { apiCategory: string })[] =
+    data?.results?.map((item: MediaListType) => ({
+      id: String(item.media_id),
+      name: item.name,
+      category: mapApiCategoryToLocal(item.media_category),
+      apiCategory: item.media_category, // 원본 API 카테고리 보존
+      location: {
+        city: item.location?.city || undefined,
+        district: item.location?.district || undefined,
+        address:
+          `${item.location?.city || ''} ${item.location?.district || ''} ${item.location?.town || ''}`.trim(),
+      },
+      price: item.min_price,
+      priceUnit: mapApiPeriodToLocal(item.period_type),
+      availability: 'available' as const, // 임시값
+      status: item.is_visible ? ('active' as const) : ('inactive' as const),
+    })) || []
 
   // 카테고리 매핑 함수들
   function mapApiCategoryToLocal(apiCategory: string): Media['category'] {
     switch (apiCategory) {
-      case 'billboard': return 'billboard'
-      case 'bus': return 'busStop'
+      case 'billboard':
+        return 'billboard'
+      case 'bus':
+        return 'busStop'
       case 'elevator':
-      case 'elevator_pkg': return 'apartment'
-      default: return 'billboard'
+      case 'elevator_pkg':
+        return 'apartment'
+      default:
+        return 'billboard'
     }
   }
 
   function mapApiPeriodToLocal(periodType: string): Media['priceUnit'] {
     switch (periodType) {
-      case '월': return 'month'
-      case '주': return 'week'
-      default: return 'month'
+      case '월':
+        return 'month'
+      case '주':
+        return 'week'
+      default:
+        return 'month'
     }
   }
 
@@ -129,8 +146,8 @@ export default function MediaListPage() {
     // 벌크 삭제 API 사용 (단일 삭제도 배열로 처리)
     deleteMediaMutation.mutate({
       data: {
-        media_ids: [Number(mediaItem.id)]
-      }
+        media_ids: [Number(mediaItem.id)],
+      },
     })
   }
 
@@ -148,8 +165,8 @@ export default function MediaListPage() {
     // 벌크 삭제 API 호출
     deleteMediaMutation.mutate({
       data: {
-        media_ids: mediaIds
-      }
+        media_ids: mediaIds,
+      },
     })
   }
 
@@ -235,13 +252,19 @@ export default function MediaListPage() {
   const actions = [
     {
       label: '보기',
-      onClick: (row: Record<string, unknown>) => router.push(`/admin/media/${row.id}/view`),
+      onClick: (row: Record<string, unknown>) => {
+        const media = row as unknown as (Media & { apiCategory: string })
+        router.push(`/admin/media/${row.id}/view?category=${media.apiCategory}`)
+      },
       icon: <Eye className="h-4 w-4" />,
       variant: 'ghost' as const,
     },
     {
       label: '수정',
-      onClick: (row: Record<string, unknown>) => router.push(`/admin/media/${row.id}/edit`),
+      onClick: (row: Record<string, unknown>) => {
+        const media = row as unknown as (Media & { apiCategory: string })
+        router.push(`/admin/media/${row.id}/edit?category=${media.apiCategory}`)
+      },
       icon: <Edit className="h-4 w-4" />,
       variant: 'ghost' as const,
     },
@@ -267,7 +290,13 @@ export default function MediaListPage() {
   }
 
   if (error) {
-    return <ErrorMessage title="오류 발생" message="매체 목록을 불러오는데 실패했습니다." onRetry={() => refetch()} />
+    return (
+      <ErrorMessage
+        title="오류 발생"
+        message="매체 목록을 불러오는데 실패했습니다."
+        onRetry={() => refetch()}
+      />
+    )
   }
 
   return (
@@ -305,7 +334,10 @@ export default function MediaListPage() {
         searchKey="name"
         actions={actions}
         bulkActions={bulkActions}
-        onRowClick={(row) => router.push(`/admin/media/${row.id}/view`)}
+        onRowClick={(row) => {
+          const media = row as unknown as (Media & { apiCategory: string })
+          router.push(`/admin/media/${row.id}/view?category=${media.apiCategory}`)
+        }}
         exportable
         customizable
         pageSize={10}
