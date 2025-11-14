@@ -164,6 +164,7 @@ export interface BillBoardType {
    * * `elevator_pkg` - elevator_pkg
    * * `billboard` - billboard
    * * `bus` - bus
+   * * `bus_pkg` - bus_pkg
    */
   media_category: MediaCategoryEnumType
   /**
@@ -1975,8 +1976,9 @@ export interface MediaBulkDeleteRequestType {
  * `elevator_pkg` - elevator_pkg
  * `billboard` - billboard
  * `bus` - bus
+ * `bus_pkg` - bus_pkg
  */
-export type MediaCategoryEnumType = 'elevator' | 'elevator_pkg' | 'billboard' | 'bus' // X-enumName Values Missing
+export type MediaCategoryEnumType = 'elevator' | 'elevator_pkg' | 'billboard' | 'bus' | 'bus_pkg' // X-enumName Values Missing
 
 export interface MediaInfoType {
   media_id: number
@@ -1998,6 +2000,7 @@ export interface MediaListType {
    * * `elevator_pkg` - elevator_pkg
    * * `billboard` - billboard
    * * `bus` - bus
+   * * `bus_pkg` - bus_pkg
    */
   media_category: MediaCategoryEnumType
   readonly location: LocationType
@@ -2039,7 +2042,7 @@ export interface MediaOptionCreateRequestType {
   /** @maxLength 50 */
   description?: string
   /** 버스 단일 광고인 경우 필수 */
-  bus_stop_id?: number
+  bus_stop_code?: number
 }
 
 /**
@@ -2914,7 +2917,7 @@ export interface PatchedMediaOptionUpdateRequestType {
   price?: number
   /** @maxLength 50 */
   description?: string
-  bus_stop_id?: number
+  bus_stop_code?: number
 }
 
 export interface PatchedMemoRequestType {
