@@ -484,7 +484,7 @@ class BusPackageSerializer(MediaBaseSerializer):
     # 출력용 필드
     media_locations = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
-    bus_stop_items = serializers.SerializerMethodField(read_only=True)
+    bus_stop_items_info = serializers.SerializerMethodField(read_only=True)
 
     # 버스 고유 필드
     type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
@@ -511,6 +511,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "option_ids",
             "media_locations",
             "media_options",
+            "bus_stop_items_info",
         ]
 
     def validate_bus_stop_items(self, value):
@@ -520,6 +521,13 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         if not value:
             return []
+
+        # multipart form에서 문자열로 전달된 경우 JSON 파싱
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except (json.JSONDecodeError, TypeError):
+                raise serializers.ValidationError("올바른 JSON 형식이 아닙니다.")
 
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
@@ -648,6 +656,14 @@ class BusPackageSerializer(MediaBaseSerializer):
     @extend_schema_field(BusStopInfoSerializer(many=True))
     def get_bus_stop_items(self, obj):
         """버스 정류소 목록 반환"""
+        items = getattr(obj, "ad_items", None)
+        if items:
+            return BusStopInfoSerializer([item.bus_stop for item in items.all()], many=True).data
+        return []
+
+    @extend_schema_field(BusStopInfoSerializer(many=True))
+    def get_bus_stop_items_info(self, obj):
+        """버스 정류소 정보 반환 (read-only 용도)"""
         items = getattr(obj, "ad_items", None)
         if items:
             return BusStopInfoSerializer([item.bus_stop for item in items.all()], many=True).data

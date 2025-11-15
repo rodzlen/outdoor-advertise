@@ -4381,11 +4381,6 @@ components:
         resolution:
           type: string
           maxLength: 50
-        bus_stop_items:
-          type: array
-          items:
-            $ref: '#/components/schemas/BusStopInfo'
-          readOnly: true
         media_locations:
           type: array
           items:
@@ -4396,8 +4391,13 @@ components:
           items:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
+        bus_stop_items_info:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusStopInfo'
+          readOnly: true
       required:
-      - bus_stop_items
+      - bus_stop_items_info
       - description
       - device
       - end_at
