@@ -3513,6 +3513,26 @@ components:
       - message
       - status
       - updated_media_count
+    AdminOption:
+      type: object
+      description: 관리자용 옵션 정보 Serializer
+      properties:
+        option_id:
+          type: integer
+        transmission_second:
+          type: integer
+        transmission_per_day:
+          type: integer
+        price:
+          type: integer
+        description:
+          type: string
+      required:
+      - description
+      - option_id
+      - price
+      - transmission_per_day
+      - transmission_second
     AdminUser:
       type: object
       properties:
@@ -3820,6 +3840,8 @@ components:
           items:
             type: string
             format: uri
+            nullable: true
+          nullable: true
           description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
@@ -4308,6 +4330,8 @@ components:
           items:
             type: string
             format: uri
+            nullable: true
+          nullable: true
           description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
@@ -4612,6 +4636,8 @@ components:
           items:
             type: string
             format: uri
+            nullable: true
+          nullable: true
           description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
@@ -4662,7 +4688,7 @@ components:
         bus_stop_items:
           type: array
           items:
-            $ref: '#/components/schemas/BusStationInfo'
+            $ref: '#/components/schemas/BusStationWithOptions'
           readOnly: true
       required:
       - bus_stop_items
@@ -4812,6 +4838,8 @@ components:
           items:
             type: string
             format: uri
+            nullable: true
+          nullable: true
           description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
@@ -4862,7 +4890,7 @@ components:
         bus_stop_items:
           type: array
           items:
-            $ref: '#/components/schemas/BusStationInfo'
+            $ref: '#/components/schemas/BusStationWithOptions'
           readOnly: true
       required:
       - bus_stop_items
@@ -4906,6 +4934,23 @@ components:
       - bus_stop_name
       - lat
       - lon
+    BusStationWithOptions:
+      type: object
+      description: 관리자용 - 정류소 정보와 옵션을 포함한 Serializer
+      properties:
+        bus_stop_code:
+          type: string
+        bus_stop_name:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminOption'
+          readOnly: true
+      required:
+      - bus_stop_code
+      - bus_stop_name
+      - options
     BusStop:
       type: object
       properties:
@@ -5478,6 +5523,8 @@ components:
           items:
             type: string
             format: uri
+            nullable: true
+          nullable: true
           description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
@@ -6052,6 +6099,8 @@ components:
           items:
             type: string
             format: uri
+            nullable: true
+          nullable: true
           description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
