@@ -18,6 +18,7 @@ import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
 import { useV1AdminsBusSinglesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBusSingle/AdminsBusSingle.query'
+import { useV1AdminsMediasOptionsListQuery, useV1AdminsMediasOptionsCreateCreateMutation } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 import { useQueryClient } from '@tanstack/react-query'
 
 // 버스 단일 수정 스키마
@@ -53,6 +54,14 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
   const queryClient = useQueryClient()
   const [images, setImages] = useState<File[]>([])
   const [existingImages, setExistingImages] = useState<string[]>([])
+  const [busStopOptions, setBusStopOptions] = useState<{ [busStopCode: string]: number[] }>({})
+  const [showNewOptionForm, setShowNewOptionForm] = useState<{ [busStopCode: string]: boolean }>({})
+  const [newOptionForm, setNewOptionForm] = useState({
+    transmission_second: 10,
+    transmission_per_day: 100,
+    price: 50000,
+    description: ''
+  })
 
   const {
     register,
@@ -63,6 +72,18 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     reset,
   } = useForm<BusEditFormData>({
     resolver: zodResolver(busEditSchema),
+  })
+
+  // 매체 옵션 조회
+  const { 
+    data: mediaOptionsResponse, 
+    isLoading: optionsLoading,
+    refetch: refetchOptions 
+  } = useV1AdminsMediasOptionsListQuery({
+    variables: { mediaId: parseInt(mediaId) },
+    options: {
+      enabled: !!mediaId,
+    }
   })
 
   const updateMutation = useV1AdminsBusSinglesUpdatePartialUpdateMutation({
@@ -82,6 +103,27 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
           type: 'error',
           title: '수정 실패',
           message: '버스 단일 광고 수정에 실패했습니다.',
+        })
+      },
+    },
+  })
+
+  // 새 옵션 생성
+  const createOptionMutation = useV1AdminsMediasOptionsCreateCreateMutation({
+    options: {
+      onSuccess: () => {
+        refetchOptions()
+        addNotification({
+          type: 'success',
+          title: '새 옵션이 생성되었습니다.',
+          message: '정류소에 새로운 광고 옵션이 추가되었습니다.',
+        })
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '옵션 생성 실패',
+          message: '새 옵션 생성에 실패했습니다.',
         })
       },
     },
@@ -121,8 +163,59 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         console.log('기존 이미지 URL이 없거나 비어있음')
         setExistingImages([])
       }
+      
+      // 정류소별 기본 설정 (빈 배열로 초기화)
+      if (initialData.bus_stop_items) {
+        const optionsMap: { [busStopCode: string]: number[] } = {}
+        initialData.bus_stop_items.forEach((busStop: any) => {
+          const busStopCode = busStop.bus_stop_code.toString()
+          optionsMap[busStopCode] = []
+        })
+        setBusStopOptions(optionsMap)
+      }
     }
   }, [initialData, reset])
+
+  // 옵션 데이터 로딩 시 정류소별 옵션 매핑
+  useEffect(() => {
+    if (mediaOptionsResponse?.results && initialData?.bus_stop_items) {
+      console.log('=== 옵션 데이터 로딩 ===')
+      console.log('옵션 API 응답:', mediaOptionsResponse.results)
+      
+      const optionsMap: { [busStopCode: string]: number[] } = {}
+      
+      // 각 정류소별로 연결된 옵션들 찾기
+      initialData.bus_stop_items.forEach((busStop: any) => {
+        const busStopCode = busStop.bus_stop_code.toString()
+        
+        // 이 정류소와 연결된 옵션들 필터링 (타입 변환 후 비교)
+        const relatedOptions = mediaOptionsResponse.results.filter((option: any) => 
+          Number(option.bus_stop_info?.code) === Number(busStop.bus_stop_code)
+        )
+        
+        optionsMap[busStopCode] = relatedOptions.map((option: any) => option.option_id)
+      })
+      
+      console.log('정류소별 옵션 맵:', optionsMap)
+      setBusStopOptions(optionsMap)
+    }
+  }, [mediaOptionsResponse, initialData?.bus_stop_items])
+
+  // 새 옵션 생성 함수
+  const handleCreateOption = async (busStopCode: number, optionData: {
+    transmission_second: number
+    transmission_per_day: number
+    price: number
+    description?: string
+  }) => {
+    createOptionMutation.mutate({
+      mediaId: parseInt(mediaId),
+      data: {
+        ...optionData,
+        bus_stop_code: busStopCode
+      }
+    })
+  }
 
   const onSubmit = async (data: BusEditFormData) => {
     try {
@@ -164,6 +257,17 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       images.forEach((file) => {
         formData.append('images', file)
       })
+      
+      // 정류소별 옵션 업데이트
+      const busStopOptionUpdates = Object.entries(busStopOptions).map(([busStopCode, optionIds]) => ({
+        bus_stop_code: parseInt(busStopCode),
+        option_ids: optionIds
+      }))
+      
+      if (busStopOptionUpdates.length > 0) {
+        console.log('정류소별 옵션 업데이트:', busStopOptionUpdates)
+        formData.append('bus_stop_option_updates', JSON.stringify(busStopOptionUpdates))
+      }
       
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -447,6 +551,212 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   </span>
                 </label>
               </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 정류소별 옵션 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="정류소별 옵션 관리"
+            description="각 정류소에 연결할 광고 옵션을 선택할 수 있습니다."
+          >
+            <FormGroup>
+              {optionsLoading ? (
+                <div className="text-center py-4">
+                  <p className="text-gray-500">옵션 정보를 불러오는 중...</p>
+                </div>
+              ) : initialData?.bus_stop_items && initialData.bus_stop_items.length > 0 ? (
+                <div className="space-y-6">
+                  {initialData.bus_stop_items.map((busStop: any) => {
+                    const busStopCode = busStop.bus_stop_code.toString()
+                    const selectedOptions = busStopOptions[busStopCode] || []
+                    
+                    // 이 정류소와 관련된 옵션들만 필터링 (타입 변환 후 비교)
+                    const availableOptions = (mediaOptionsResponse?.results || []).filter((option: any) => 
+                      Number(option.bus_stop_info?.code) === Number(busStop.bus_stop_code)
+                    )
+                    
+                    return (
+                      <div key={busStopCode} className="border rounded-lg p-4 bg-gray-50">
+                        <div className="flex items-center gap-2 mb-4">
+                          <span className="text-lg">🚌</span>
+                          <h4 className="font-semibold text-gray-800">
+                            {busStop.bus_stop_name}
+                          </h4>
+                          <span className="text-sm text-gray-500">
+                            (코드: {busStop.bus_stop_code})
+                          </span>
+                        </div>
+                        
+                        <div className="space-y-2">
+                          {availableOptions.length > 0 ? (
+                            availableOptions.map((option: any) => {
+                              const isSelected = selectedOptions.includes(option.option_id)
+                              
+                              return (
+                                <label
+                                  key={option.option_id}
+                                  className="flex items-center gap-3 p-3 rounded border bg-white hover:bg-gray-50 cursor-pointer"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={isSelected}
+                                    onChange={(e) => {
+                                      const updatedOptions = e.target.checked
+                                        ? [...selectedOptions, option.option_id]
+                                        : selectedOptions.filter(id => id !== option.option_id)
+                                      
+                                      setBusStopOptions(prev => ({
+                                        ...prev,
+                                        [busStopCode]: updatedOptions
+                                      }))
+                                    }}
+                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                                  />
+                                  <div className="flex-1">
+                                    <span className="font-medium">
+                                      {option.transmission_second}초 × {option.transmission_per_day}회/일
+                                    </span>
+                                    <span className="ml-2 text-blue-600 font-semibold">
+                                      {option.price?.toLocaleString()}원
+                                    </span>
+                                    {option.description && (
+                                      <p className="text-sm text-gray-500 mt-1">
+                                        {option.description}
+                                      </p>
+                                    )}
+                                  </div>
+                                </label>
+                              )
+                            })
+                          ) : (
+                            <p className="text-gray-500 text-sm italic">
+                              연결된 옵션이 없습니다.
+                            </p>
+                          )}
+                        </div>
+                        
+                        {/* 새 옵션 추가 폼 */}
+                        {showNewOptionForm[busStopCode] && (
+                          <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <h5 className="font-medium text-blue-800 mb-3">새 옵션 추가</h5>
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                  송출 시간 (초)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  value={newOptionForm.transmission_second}
+                                  onChange={(e) => setNewOptionForm(prev => ({
+                                    ...prev,
+                                    transmission_second: parseInt(e.target.value) || 1
+                                  }))}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                  일일 송출 횟수
+                                </label>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  value={newOptionForm.transmission_per_day}
+                                  onChange={(e) => setNewOptionForm(prev => ({
+                                    ...prev,
+                                    transmission_per_day: parseInt(e.target.value) || 1
+                                  }))}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                  가격 (원)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  value={newOptionForm.price}
+                                  onChange={(e) => setNewOptionForm(prev => ({
+                                    ...prev,
+                                    price: parseInt(e.target.value) || 0
+                                  }))}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                  설명 (선택)
+                                </label>
+                                <input
+                                  type="text"
+                                  maxLength={50}
+                                  value={newOptionForm.description}
+                                  onChange={(e) => setNewOptionForm(prev => ({
+                                    ...prev,
+                                    description: e.target.value
+                                  }))}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  placeholder="옵션 설명 (선택사항)"
+                                />
+                              </div>
+                            </div>
+                            <div className="flex gap-2 mt-4">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleCreateOption(busStop.bus_stop_code, newOptionForm)
+                                  setShowNewOptionForm(prev => ({ ...prev, [busStopCode]: false }))
+                                  setNewOptionForm({
+                                    transmission_second: 10,
+                                    transmission_per_day: 100,
+                                    price: 50000,
+                                    description: ''
+                                  })
+                                }}
+                                disabled={createOptionMutation.isPending}
+                                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                              >
+                                {createOptionMutation.isPending ? '생성 중...' : '옵션 생성'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setShowNewOptionForm(prev => ({ ...prev, [busStopCode]: false }))}
+                                className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                              >
+                                취소
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {/* 새 옵션 추가 버튼 */}
+                        <div className="mt-4 flex items-center justify-between">
+                          <div className="text-sm text-gray-600">
+                            선택된 옵션: {selectedOptions.length}개
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setShowNewOptionForm(prev => ({ ...prev, [busStopCode]: true }))}
+                            disabled={showNewOptionForm[busStopCode]}
+                            className="px-3 py-1 text-sm bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50"
+                          >
+                            + 새 옵션 추가
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <p>연결된 정류소가 없습니다.</p>
+                  <p className="text-sm mt-1">정류소는 매체 생성 시에만 설정할 수 있습니다.</p>
+                </div>
+              )}
             </FormGroup>
           </FormSection>
         </Card>
