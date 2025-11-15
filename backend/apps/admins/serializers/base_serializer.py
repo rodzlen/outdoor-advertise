@@ -46,12 +46,13 @@ class MediaBaseSerializer(serializers.ModelSerializer):
         help_text="유지할 기존 이미지 URL 목록",
         allow_null=True,
         allow_empty=True,
+        max_length=8,  # 업로드 가능한 이미지 수와 동일하게 제한
     )
 
     def validate_image_url(self, value):
         """빈 문자열 값 제거"""
         if not value:
-            return value
+            return []
 
         # 빈 문자열, None, 공백만 있는 문자열 제거
         filtered_urls = []
@@ -59,7 +60,8 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             if url and isinstance(url, str) and url.strip():
                 filtered_urls.append(url.strip())
 
-        return filtered_urls
+        # 중복 제거(순서 보존)
+        return list(dict.fromkeys(filtered_urls))
 
     class Meta:
         model = Media

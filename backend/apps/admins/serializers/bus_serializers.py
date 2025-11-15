@@ -38,7 +38,7 @@ class AdminOptionSerializer(serializers.Serializer):
     transmission_second = serializers.IntegerField()
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
-    description = serializers.CharField()
+    description = serializers.CharField(allow_blank=True)
 
 
 class BusStationWithOptionsSerializer(serializers.Serializer):

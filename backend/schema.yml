@@ -3843,6 +3843,7 @@ components:
             nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
+          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -4333,6 +4334,7 @@ components:
             nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
+          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -4639,6 +4641,7 @@ components:
             nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
+          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -4841,6 +4844,7 @@ components:
             nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
+          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -5526,6 +5530,7 @@ components:
             nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
+          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -6102,6 +6107,7 @@ components:
             nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
+          maxItems: 8
         image_alt:
           type: string
           nullable: true
