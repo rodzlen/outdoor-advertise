@@ -41,20 +41,24 @@ class MediaBaseSerializer(serializers.ModelSerializer):
 
     # 수정 시 유지할 기존 이미지 URL 목록
     image_url = serializers.ListField(
-        child=serializers.URLField(allow_null=True, allow_blank=True), required=False, help_text="유지할 기존 이미지 URL 목록", allow_null=True, allow_empty=True
+        child=serializers.URLField(allow_null=True, allow_blank=True),
+        required=False,
+        help_text="유지할 기존 이미지 URL 목록",
+        allow_null=True,
+        allow_empty=True,
     )
 
     def validate_image_url(self, value):
         """빈 문자열 값 제거"""
         if not value:
             return value
-        
+
         # 빈 문자열, None, 공백만 있는 문자열 제거
         filtered_urls = []
         for url in value:
             if url and isinstance(url, str) and url.strip():
                 filtered_urls.append(url.strip())
-        
+
         return filtered_urls
 
     class Meta:
@@ -190,7 +194,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
                 "CacheControl": "max-age=86400",  # 캐시 설정
                 # ACL 제거 - Object Ownership이 "Bucket owner enforced"일 때
             }
-            
+
             s3_client.upload_fileobj(
                 image,
                 bucket_name,

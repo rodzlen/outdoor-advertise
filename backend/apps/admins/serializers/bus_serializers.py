@@ -33,7 +33,7 @@ class BusStopInfoSerializer(serializers.Serializer):
 
 class AdminOptionSerializer(serializers.Serializer):
     """관리자용 옵션 정보 Serializer"""
-    
+
     option_id = serializers.IntegerField()
     transmission_second = serializers.IntegerField()
     transmission_per_day = serializers.IntegerField()
@@ -53,23 +53,25 @@ class BusStationWithOptionsSerializer(serializers.Serializer):
     @extend_schema_field(AdminOptionSerializer(many=True))
     def get_options(self, obj):
         """해당 정류소와 연결된 옵션 반환"""
-        if not hasattr(obj, 'bus_ad') or not obj.bus_ad:
+        if not hasattr(obj, "bus_ad") or not obj.bus_ad:
             return []
-        
+
         # 해당 버스 정류소와 연결된 옵션들 조회
         media_options = obj.bus_ad.options.filter(option__bus_stop=obj.bus_stop)
-        
+
         result = []
         for media_option in media_options:
             option = media_option.option
-            result.append({
-                "option_id": option.option_id,
-                "transmission_second": option.transmission_second,
-                "transmission_per_day": option.transmission_per_day,
-                "price": option.price,
-                "description": option.description or "",
-            })
-        
+            result.append(
+                {
+                    "option_id": option.option_id,
+                    "transmission_second": option.transmission_second,
+                    "transmission_per_day": option.transmission_per_day,
+                    "price": option.price,
+                    "description": option.description or "",
+                }
+            )
+
         return result
 
 
@@ -312,9 +314,7 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
 
         # 이미지 처리 (selective update)
         if images is not None or existing_image_urls is not None:
-            final_image_urls = self.update_images_selectively(
-                instance, existing_image_urls or [], images or [], "bus"
-            )
+            final_image_urls = self.update_images_selectively(instance, existing_image_urls or [], images or [], "bus")
             validated_data["image_url"] = final_image_urls
 
         # 정류소별 옵션 업데이트 방식
