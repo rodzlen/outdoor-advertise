@@ -589,10 +589,17 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         existing_image_urls = validated_data.pop("image_url", None)
 
         # 수정 시 브랜드와 엘리베이터 브랜드 일치 확인 (효율적인 검증)
-        update_brand = validated_data.get("brand")
-        if update_brand and elevator_ids:
+        # - elevator_items, brand 둘 중 하나만 수정해도 항상 일관성을 유지하도록 검증
+        update_brand = validated_data.get("brand") or instance.brand
+
+        target_elevator_ids = elevator_ids
+        if target_elevator_ids is None:
+            # elevator_items를 보내지 않은 경우 기존 패키지 아이템 기준으로 검증
+            target_elevator_ids = list(instance.elevatorpkgitem_set.values_list("elevator_ad_id", flat=True))
+
+        if update_brand and target_elevator_ids:
             # 한 번의 쿼리로 브랜드와 존재 여부를 모두 확인
-            elevator_data = ElevatorAD.objects.filter(media_id__in=elevator_ids, is_package=False).values_list(
+            elevator_data = ElevatorAD.objects.filter(media_id__in=target_elevator_ids, is_package=False).values_list(
                 "media_id", "brand"
             )
 
@@ -600,7 +607,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             brands = {data[1] for data in elevator_data}
 
             # 존재하지 않는 엘리베이터 확인
-            missing_ids = set(elevator_ids) - found_ids
+            missing_ids = set(target_elevator_ids) - found_ids
             if missing_ids:
                 raise serializers.ValidationError(f"존재하지 않는 엘리베이터 ID: {sorted(missing_ids)}")
 
