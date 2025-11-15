@@ -3815,6 +3815,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -4297,6 +4303,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -4343,6 +4355,11 @@ components:
         resolution:
           type: string
           maxLength: 50
+        bus_stop_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusStopInfo'
+          readOnly: true
         media_locations:
           type: array
           items:
@@ -4354,6 +4371,7 @@ components:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
       required:
+      - bus_stop_items
       - description
       - device
       - end_at
@@ -4589,6 +4607,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -4783,6 +4807,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -4895,6 +4925,20 @@ components:
           description: 버스 정류소 코드
       required:
       - code
+    BusStopInfo:
+      type: object
+      description: 버스 정류소 정보 Serializer
+      properties:
+        bus_stop_id:
+          type: integer
+        code:
+          type: integer
+        name:
+          type: string
+      required:
+      - bus_stop_id
+      - code
+      - name
     BusStopLocation:
       type: object
       description: get_bus_stop_locations가 반환하는 딕셔너리의 구조를 명시
@@ -5429,6 +5473,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -5997,6 +6047,12 @@ components:
           type: string
           description: SEO 메타 uri
           maxLength: 255
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 유지할 기존 이미지 URL 목록
         image_alt:
           type: string
           nullable: true
@@ -6961,6 +7017,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         type:
           type: string
           minLength: 1
@@ -7060,6 +7123,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         type:
           allOf:
           - $ref: '#/components/schemas/TypeBf9Enum'
@@ -7161,6 +7231,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         type:
           allOf:
           - $ref: '#/components/schemas/TypeBf9Enum'
@@ -7272,6 +7349,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         spec:
           type: integer
           description: 스펙
@@ -7362,6 +7446,13 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
+        image_url:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+          description: 유지할 기존 이미지 URL 목록
         complex_name:
           type: string
           minLength: 1
