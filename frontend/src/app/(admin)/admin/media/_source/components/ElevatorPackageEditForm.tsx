@@ -18,6 +18,7 @@ import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
 import { useV1AdminsElevatorPackagesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsElevatorPackage/AdminsElevatorPackage.query'
+import { useV1AdminsMediasOptionsListQuery, useV1AdminsMediasOptionsCreateCreateMutation } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 import { useQueryClient } from '@tanstack/react-query'
 
 // 엘리베이터 패키지 수정 스키마
@@ -51,6 +52,14 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   const queryClient = useQueryClient()
   const [images, setImages] = useState<File[]>([])
   const [existingImages, setExistingImages] = useState<string[]>([])
+  const [selectedOptions, setSelectedOptions] = useState<number[]>([])
+  const [showNewOptionForm, setShowNewOptionForm] = useState(false)
+  const [newOptionForm, setNewOptionForm] = useState({
+    transmission_second: 10,
+    transmission_per_day: 100,
+    price: 50000,
+    description: ''
+  })
 
   const {
     register,
@@ -61,6 +70,46 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
     reset,
   } = useForm<ElevatorPackageEditFormData>({
     resolver: zodResolver(elevatorPackageEditSchema),
+  })
+
+  // 매체 옵션 조회
+  const { 
+    data: mediaOptionsResponse, 
+    isLoading: optionsLoading,
+    refetch: refetchOptions 
+  } = useV1AdminsMediasOptionsListQuery({
+    variables: { mediaId: parseInt(mediaId) },
+    options: {
+      enabled: !!mediaId,
+    }
+  })
+
+  // 새 옵션 생성
+  const createOptionMutation = useV1AdminsMediasOptionsCreateCreateMutation({
+    options: {
+      onSuccess: () => {
+        refetchOptions()
+        setShowNewOptionForm(false)
+        setNewOptionForm({
+          transmission_second: 10,
+          transmission_per_day: 100,
+          price: 50000,
+          description: ''
+        })
+        addNotification({
+          type: 'success',
+          title: '옵션이 생성되었습니다.',
+          message: '새로운 옵션이 성공적으로 생성되었습니다.',
+        })
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '옵션 생성 실패',
+          message: '옵션 생성 중 오류가 발생했습니다.',
+        })
+      },
+    },
   })
 
   const updateMutation = useV1AdminsElevatorPackagesUpdatePartialUpdateMutation({
@@ -109,6 +158,36 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
     }
   }, [initialData, reset])
 
+  // 기존 옵션 설정
+  useEffect(() => {
+    if (mediaOptionsResponse?.results) {
+      const existingOptionIds = mediaOptionsResponse.results.map((option: any) => option.id)
+      setSelectedOptions(existingOptionIds)
+    }
+  }, [mediaOptionsResponse])
+
+  const handleCreateNewOption = async () => {
+    if (createOptionMutation.isPending) return
+    
+    createOptionMutation.mutate({
+      mediaId: parseInt(mediaId),
+      data: {
+        transmission_second: newOptionForm.transmission_second,
+        transmission_per_day: newOptionForm.transmission_per_day,
+        price: newOptionForm.price,
+        description: newOptionForm.description,
+      },
+    })
+  }
+
+  const handleOptionToggle = (optionId: number) => {
+    setSelectedOptions(prev => 
+      prev.includes(optionId) 
+        ? prev.filter(id => id !== optionId)
+        : [...prev, optionId]
+    )
+  }
+
   const onSubmit = async (data: ElevatorPackageEditFormData) => {
     try {
       setLoading(true)
@@ -132,6 +211,11 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         existingImages.forEach((url) => formData.append('existing_images', url))
       }
       images.forEach((file) => formData.append('images', file))
+
+      // 선택된 옵션 ID 추가
+      selectedOptions.forEach((optionId) => {
+        formData.append('option_ids', optionId.toString())
+      })
       
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -349,6 +433,180 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
               </div>
             </div>
           </div>
+        </Card>
+
+        {/* 패키지 옵션 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="패키지 옵션 관리"
+            description="엘리베이터 패키지에 적용할 옵션을 관리할 수 있습니다."
+          >
+            <FormGroup>
+              {optionsLoading ? (
+                <div className="text-center py-4">
+                  <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-purple-600"></div>
+                  <p className="mt-2 text-sm text-gray-500">옵션을 불러오는 중...</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* 기존 옵션 목록 */}
+                  {mediaOptionsResponse?.results && mediaOptionsResponse.results.length > 0 && (
+                    <div>
+                      <p className="text-sm font-medium text-gray-700 mb-3">
+                        기존 옵션 ({mediaOptionsResponse.results.length}개)
+                      </p>
+                      <div className="grid gap-3">
+                        {mediaOptionsResponse.results.map((option: any) => (
+                          <div
+                            key={option.id}
+                            className="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
+                          >
+                            <div className="flex items-center space-x-3">
+                              <input
+                                type="checkbox"
+                                checked={selectedOptions.includes(option.id)}
+                                onChange={() => handleOptionToggle(option.id)}
+                                className="h-4 w-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                              />
+                              <div>
+                                <p className="text-sm font-medium text-gray-900">
+                                  {option.transmission_second}초 / {option.transmission_per_day}회/일
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                  {new Intl.NumberFormat('ko-KR').format(option.price)}원
+                                </p>
+                                {option.description && (
+                                  <p className="text-sm text-gray-600 mt-1">{option.description}</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 새 옵션 추가 버튼 */}
+                  <div className="pt-4 border-t border-gray-200">
+                    {!showNewOptionForm ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowNewOptionForm(true)}
+                        className="w-full bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+                      >
+                        + 새 옵션 추가
+                      </Button>
+                    ) : (
+                      <div className="space-y-4 p-4 border border-green-200 rounded-lg bg-green-50">
+                        <h4 className="font-medium text-green-800">새 옵션 추가</h4>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              송출 시간 (초)
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={newOptionForm.transmission_second}
+                              onChange={(e) => setNewOptionForm(prev => ({
+                                ...prev,
+                                transmission_second: Number(e.target.value)
+                              }))}
+                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              일일 송출 횟수
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={newOptionForm.transmission_per_day}
+                              onChange={(e) => setNewOptionForm(prev => ({
+                                ...prev,
+                                transmission_per_day: Number(e.target.value)
+                              }))}
+                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            가격 (원)
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={newOptionForm.price}
+                            onChange={(e) => setNewOptionForm(prev => ({
+                              ...prev,
+                              price: Number(e.target.value)
+                            }))}
+                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            설명 (선택사항)
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={newOptionForm.description}
+                            onChange={(e) => setNewOptionForm(prev => ({
+                              ...prev,
+                              description: e.target.value
+                            }))}
+                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                            placeholder="옵션에 대한 추가 설명을 입력하세요"
+                          />
+                        </div>
+
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                              setShowNewOptionForm(false)
+                              setNewOptionForm({
+                                transmission_second: 10,
+                                transmission_per_day: 100,
+                                price: 50000,
+                                description: ''
+                              })
+                            }}
+                          >
+                            취소
+                          </Button>
+                          <Button
+                            type="button"
+                            onClick={handleCreateNewOption}
+                            disabled={createOptionMutation.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            {createOptionMutation.isPending ? '생성 중...' : '옵션 생성'}
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                    <p><strong>선택된 옵션:</strong> {selectedOptions.length}개</p>
+                    <p className="mt-1 text-xs">
+                      • 패키지 전체에 적용될 옵션들을 선택하세요
+                      • 기존 옵션은 자동으로 선택되며, 체크를 해제하면 연결이 해제됩니다
+                    </p>
+                  </div>
+                </div>
+              )}
+            </FormGroup>
+          </FormSection>
         </Card>
 
         {/* 노출 설정 */}

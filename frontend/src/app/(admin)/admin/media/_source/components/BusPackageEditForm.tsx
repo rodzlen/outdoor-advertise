@@ -12,6 +12,8 @@ import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
 import { useV1AdminsBusPackagesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBusPackage/AdminsBusPackage.query'
+import { useV1AdminsMediasOptionsListQuery, useV1AdminsMediasOptionsCreateCreateMutation } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
+import { useV1AdminsBusStopsSearchListQuery } from '@/generated/swagger/AdminsBusStop/AdminsBusStop.query'
 import { useQueryClient } from '@tanstack/react-query'
 
 // 버스 패키지 수정 스키마
@@ -41,6 +43,19 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   const queryClient = useQueryClient()
   const [images, setImages] = useState<File[]>([])
   const [existingImages, setExistingImages] = useState<string[]>([])
+  const [selectedOptions, setSelectedOptions] = useState<number[]>([])
+  const [showNewOptionForm, setShowNewOptionForm] = useState(false)
+  const [newOptionForm, setNewOptionForm] = useState({
+    transmission_second: 10,
+    transmission_per_day: 100,
+    price: 50000,
+    description: ''
+  })
+  const [selectedBusStops, setSelectedBusStops] = useState<{bus_stop_id: number, code: number, name: string}[]>([])
+  const [busStopSearchForm, setBusStopSearchForm] = useState({
+    search: ''
+  })
+  const [showBusStopSearch, setShowBusStopSearch] = useState(false)
 
   const {
     register,
@@ -51,6 +66,63 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
     reset,
   } = useForm<BusPackageEditFormData>({
     resolver: zodResolver(busPackageEditSchema),
+  })
+
+  // 매체 옵션 조회
+  const { 
+    data: mediaOptionsResponse, 
+    isLoading: optionsLoading,
+    refetch: refetchOptions 
+  } = useV1AdminsMediasOptionsListQuery({
+    variables: { mediaId: parseInt(mediaId) },
+    options: {
+      enabled: !!mediaId,
+    }
+  })
+
+  // 새 옵션 생성
+  const createOptionMutation = useV1AdminsMediasOptionsCreateCreateMutation({
+    options: {
+      onSuccess: () => {
+        refetchOptions()
+        setShowNewOptionForm(false)
+        setNewOptionForm({
+          transmission_second: 10,
+          transmission_per_day: 100,
+          price: 50000,
+          description: ''
+        })
+        addNotification({
+          type: 'success',
+          title: '옵션이 생성되었습니다.',
+          message: '새로운 옵션이 성공적으로 생성되었습니다.',
+        })
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '옵션 생성 실패',
+          message: '옵션 생성 중 오류가 발생했습니다.',
+        })
+      },
+    },
+  })
+
+  // 버스 정류소 검색
+  const { 
+    data: busStopsSearchResponse, 
+    isLoading: busStopsLoading,
+    refetch: refetchBusStops 
+  } = useV1AdminsBusStopsSearchListQuery({
+    variables: { 
+      query: {
+        search: busStopSearchForm.search || undefined,
+        size: 50
+      }
+    },
+    options: {
+      enabled: showBusStopSearch && !!busStopSearchForm.search,
+    }
   })
 
   const updateMutation = useV1AdminsBusPackagesUpdatePartialUpdateMutation({
@@ -93,8 +165,61 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       if (initialData.image_url && initialData.image_url.length > 0) {
         setExistingImages(initialData.image_url.filter((url: string | null) => url !== null) as string[])
       }
+
+      // 기존 버스 정류소 설정
+      if (initialData.bus_stop_items && initialData.bus_stop_items.length > 0) {
+        setSelectedBusStops(initialData.bus_stop_items.map((item: any) => ({
+          bus_stop_id: item.bus_stop_id,
+          code: item.code,
+          name: item.name
+        })))
+      }
     }
   }, [initialData, reset])
+
+  // 기존 옵션 설정
+  useEffect(() => {
+    if (mediaOptionsResponse?.results) {
+      const existingOptionIds = mediaOptionsResponse.results.map((option: any) => option.id)
+      setSelectedOptions(existingOptionIds)
+    }
+  }, [mediaOptionsResponse])
+
+  const handleCreateNewOption = async () => {
+    if (createOptionMutation.isPending) return
+    
+    createOptionMutation.mutate({
+      mediaId: parseInt(mediaId),
+      data: {
+        transmission_second: newOptionForm.transmission_second,
+        transmission_per_day: newOptionForm.transmission_per_day,
+        price: newOptionForm.price,
+        description: newOptionForm.description,
+      },
+    })
+  }
+
+  const handleOptionToggle = (optionId: number) => {
+    setSelectedOptions(prev => 
+      prev.includes(optionId) 
+        ? prev.filter(id => id !== optionId)
+        : [...prev, optionId]
+    )
+  }
+
+  const handleBusStopAdd = (busStop: {bus_stop_id: number, code: number, name: string}) => {
+    if (!selectedBusStops.find(stop => stop.bus_stop_id === busStop.bus_stop_id)) {
+      setSelectedBusStops(prev => [...prev, busStop])
+    }
+  }
+
+  const handleBusStopRemove = (busStopId: number) => {
+    setSelectedBusStops(prev => prev.filter(stop => stop.bus_stop_id !== busStopId))
+  }
+
+  const handleBusStopSearch = () => {
+    refetchBusStops()
+  }
 
   const onSubmit = async (data: BusPackageEditFormData) => {
     try {
@@ -123,6 +248,24 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       images.forEach((file) => {
         formData.append('images', file)
       })
+
+      // 선택된 옵션 ID 추가 (OptionIdInputRequestType[] 형식)
+      const optionIds = selectedOptions
+        .filter(id => id != null)
+        .map(optionId => ({ id: optionId }))
+
+      // 선택된 버스 정류소 추가 (BusStopCodeInputRequestType[] 형식)  
+      const busStopItems = selectedBusStops
+        .filter(busStop => busStop && busStop.code != null)
+        .map(busStop => ({ code: busStop.code }))
+
+      // 옵션과 버스 정류소를 FormData에 추가
+      if (optionIds.length > 0) {
+        formData.append('option_ids', JSON.stringify(optionIds))
+      }
+      if (busStopItems.length > 0) {
+        formData.append('bus_stop_items', JSON.stringify(busStopItems))
+      }
       
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -283,6 +426,323 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
               </div>
             </div>
           </div>
+        </Card>
+
+        {/* 정류소 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="정류소 관리"
+            description="패키지에 포함될 버스 정류소를 관리할 수 있습니다."
+          >
+            <FormGroup>
+              {/* 현재 선택된 정류소 목록 */}
+              <div className="mb-6">
+                <p className="text-sm font-medium text-gray-700 mb-3">
+                  선택된 정류소 ({selectedBusStops.length}개)
+                </p>
+                {selectedBusStops.length > 0 ? (
+                  <div className="grid gap-2">
+                    {selectedBusStops.map((busStop) => (
+                      <div
+                        key={busStop.bus_stop_id}
+                        className="flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-gray-50"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">{busStop.name}</p>
+                          <p className="text-xs text-gray-500">정류소 코드: {busStop.code}</p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleBusStopRemove(busStop.bus_stop_id)}
+                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 border-2 border-dashed border-gray-300 rounded-lg">
+                    <p className="text-sm text-gray-500">선택된 정류소가 없습니다</p>
+                    <p className="text-xs text-gray-400 mt-1">아래 검색을 통해 정류소를 추가해주세요</p>
+                  </div>
+                )}
+              </div>
+
+              {/* 정류소 검색 섹션 */}
+              <div className="border-t border-gray-200 pt-6">
+                {!showBusStopSearch ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowBusStopSearch(true)}
+                    className="w-full bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
+                  >
+                    + 정류소 추가
+                  </Button>
+                ) : (
+                  <div className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium text-blue-800">정류소 검색</h4>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowBusStopSearch(false)}
+                        className="text-blue-600"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    
+                    {/* 검색 폼 */}
+                    <div className="space-y-3">
+                      <input
+                        type="text"
+                        placeholder="정류소명으로 검색하세요 (예: 송도병원앞)"
+                        value={busStopSearchForm.search}
+                        onChange={(e) => setBusStopSearchForm(prev => ({ ...prev, search: e.target.value }))}
+                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                        onKeyDown={(e) => e.key === 'Enter' && handleBusStopSearch()}
+                      />
+                    </div>
+                    
+                    <Button
+                      type="button"
+                      onClick={handleBusStopSearch}
+                      disabled={busStopsLoading}
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                    >
+                      {busStopsLoading ? '검색 중...' : '검색'}
+                    </Button>
+
+                    {/* 검색 결과 */}
+                    {busStopsSearchResponse && (
+                      <div className="mt-4">
+                        <p className="text-sm font-medium text-gray-700 mb-3">
+                          검색 결과 ({busStopsSearchResponse.results?.length || 0}개)
+                        </p>
+                        {busStopsSearchResponse.results && busStopsSearchResponse.results.length > 0 ? (
+                          <div className="max-h-60 overflow-y-auto space-y-2">
+                            {busStopsSearchResponse.results.map((busStop: any) => {
+                              const isSelected = selectedBusStops.find(stop => stop.bus_stop_id === busStop.bus_stop_id)
+                              return (
+                                <div
+                                  key={busStop.bus_stop_id}
+                                  className={`flex items-center justify-between p-3 border rounded-lg ${
+                                    isSelected ? 'bg-green-50 border-green-200' : 'bg-white border-gray-200'
+                                  }`}
+                                >
+                                  <div>
+                                    <p className="text-sm font-medium text-gray-900">{busStop.bus_stop_name}</p>
+                                    <p className="text-xs text-gray-500">
+                                      코드: {busStop.bus_stop_code} | ID: {busStop.bus_stop_id}
+                                    </p>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleBusStopAdd({
+                                      bus_stop_id: busStop.bus_stop_id,
+                                      code: parseInt(busStop.bus_stop_code),
+                                      name: busStop.bus_stop_name
+                                    })}
+                                    disabled={!!isSelected}
+                                    className={isSelected ? 'text-green-600 border-green-200' : ''}
+                                  >
+                                    {isSelected ? '추가됨' : '추가'}
+                                  </Button>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-gray-500 text-center py-4">검색 결과가 없습니다</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 패키지 옵션 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="패키지 옵션 관리"
+            description="버스 패키지에 적용할 옵션을 관리할 수 있습니다."
+          >
+            <FormGroup>
+              {optionsLoading ? (
+                <div className="text-center py-4">
+                  <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-purple-600"></div>
+                  <p className="mt-2 text-sm text-gray-500">옵션을 불러오는 중...</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* 기존 옵션 목록 */}
+                  {mediaOptionsResponse?.results && mediaOptionsResponse.results.length > 0 && (
+                    <div>
+                      <p className="text-sm font-medium text-gray-700 mb-3">
+                        기존 옵션 ({mediaOptionsResponse.results.length}개)
+                      </p>
+                      <div className="grid gap-3">
+                        {mediaOptionsResponse.results.map((option: any) => (
+                          <div
+                            key={option.id}
+                            className="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
+                          >
+                            <div className="flex items-center space-x-3">
+                              <input
+                                type="checkbox"
+                                checked={selectedOptions.includes(option.id)}
+                                onChange={() => handleOptionToggle(option.id)}
+                                className="h-4 w-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                              />
+                              <div>
+                                <p className="text-sm font-medium text-gray-900">
+                                  {option.transmission_second}초 / {option.transmission_per_day}회/일
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                  {new Intl.NumberFormat('ko-KR').format(option.price)}원
+                                </p>
+                                {option.description && (
+                                  <p className="text-sm text-gray-600 mt-1">{option.description}</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 새 옵션 추가 버튼 */}
+                  <div className="pt-4 border-t border-gray-200">
+                    {!showNewOptionForm ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowNewOptionForm(true)}
+                        className="w-full bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+                      >
+                        + 새 옵션 추가
+                      </Button>
+                    ) : (
+                      <div className="space-y-4 p-4 border border-green-200 rounded-lg bg-green-50">
+                        <h4 className="font-medium text-green-800">새 옵션 추가</h4>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              송출 시간 (초)
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={newOptionForm.transmission_second}
+                              onChange={(e) => setNewOptionForm(prev => ({
+                                ...prev,
+                                transmission_second: Number(e.target.value)
+                              }))}
+                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              일일 송출 횟수
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={newOptionForm.transmission_per_day}
+                              onChange={(e) => setNewOptionForm(prev => ({
+                                ...prev,
+                                transmission_per_day: Number(e.target.value)
+                              }))}
+                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            가격 (원)
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={newOptionForm.price}
+                            onChange={(e) => setNewOptionForm(prev => ({
+                              ...prev,
+                              price: Number(e.target.value)
+                            }))}
+                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            설명 (선택사항)
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={newOptionForm.description}
+                            onChange={(e) => setNewOptionForm(prev => ({
+                              ...prev,
+                              description: e.target.value
+                            }))}
+                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                            placeholder="옵션에 대한 추가 설명을 입력하세요"
+                          />
+                        </div>
+
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                              setShowNewOptionForm(false)
+                              setNewOptionForm({
+                                transmission_second: 10,
+                                transmission_per_day: 100,
+                                price: 50000,
+                                description: ''
+                              })
+                            }}
+                          >
+                            취소
+                          </Button>
+                          <Button
+                            type="button"
+                            onClick={handleCreateNewOption}
+                            disabled={createOptionMutation.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            {createOptionMutation.isPending ? '생성 중...' : '옵션 생성'}
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                    <p><strong>선택된 옵션:</strong> {selectedOptions.length}개</p>
+                    <p className="mt-1 text-xs">
+                      • 패키지 전체에 적용될 옵션들을 선택하세요
+                      • 기존 옵션은 자동으로 선택되며, 체크를 해제하면 연결이 해제됩니다
+                    </p>
+                  </div>
+                </div>
+              )}
+            </FormGroup>
+          </FormSection>
         </Card>
 
         {/* 노출 설정 */}
