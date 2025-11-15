@@ -31,6 +31,50 @@ class BusStopInfoSerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
+class AdminOptionSerializer(serializers.Serializer):
+    """관리자용 옵션 정보 Serializer"""
+
+    option_id = serializers.IntegerField()
+    transmission_second = serializers.IntegerField()
+    transmission_per_day = serializers.IntegerField()
+    price = serializers.IntegerField()
+    description = serializers.CharField(allow_blank=True)
+
+
+class BusStationWithOptionsSerializer(serializers.Serializer):
+    """
+    관리자용 - 정류소 정보와 옵션을 포함한 Serializer
+    """
+
+    bus_stop_code = serializers.CharField(source="bus_stop.code")
+    bus_stop_name = serializers.CharField(source="bus_stop.name")
+    options = serializers.SerializerMethodField()
+
+    @extend_schema_field(AdminOptionSerializer(many=True))
+    def get_options(self, obj):
+        """해당 정류소와 연결된 옵션 반환"""
+        if not hasattr(obj, "bus_ad") or not obj.bus_ad:
+            return []
+
+        # 해당 버스 정류소와 연결된 옵션들 조회
+        media_options = obj.bus_ad.options.filter(option__bus_stop=obj.bus_stop)
+
+        result = []
+        for media_option in media_options:
+            option = media_option.option
+            result.append(
+                {
+                    "option_id": option.option_id,
+                    "transmission_second": option.transmission_second,
+                    "transmission_per_day": option.transmission_per_day,
+                    "price": option.price,
+                    "description": option.description or "",
+                }
+            )
+
+        return result
+
+
 class BusSingleCreateSerializer(MediaBaseSerializer):
     """버스 단일 생성 Serializer"""
 
@@ -99,14 +143,12 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
 
         return validated_data
 
-    @extend_schema_field(BusStationInfoSerializer(many=True))
+    @extend_schema_field(BusStationWithOptionsSerializer(many=True))
     def get_bus_stop_items(self, obj):
         """버스 정류소 아이템 정보 반환"""
-        from apps.medias.serializers.bus_serializer import BusStationInfoSerializer
-
         items = getattr(obj, "ad_items", None)
         if items:
-            return BusStationInfoSerializer(items.all(), many=True).data
+            return BusStationWithOptionsSerializer(items.all(), many=True).data
         return []
 
     @transaction.atomic
@@ -203,12 +245,12 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
             "bus_stop_items",
         ]
 
-    @extend_schema_field(BusStationInfoSerializer(many=True))
+    @extend_schema_field(BusStationWithOptionsSerializer(many=True))
     def get_bus_stop_items(self, obj):
         """버스 정류소 아이템 정보 반환"""
         items = getattr(obj, "ad_items", None)
         if items:
-            return BusStationInfoSerializer(items.all(), many=True).data
+            return BusStationWithOptionsSerializer(items.all(), many=True).data
         return []
 
     def validate_bus_stop_option_updates(self, value):
@@ -267,6 +309,13 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         bus_stop_option_updates = validated_data.pop("bus_stop_option_updates", None)
+        images = validated_data.pop("images", None)
+        existing_image_urls = validated_data.pop("image_url", None)
+
+        # 이미지 처리 (selective update)
+        if images is not None or existing_image_urls is not None:
+            final_image_urls = self.update_images_selectively(instance, existing_image_urls or [], images or [], "bus")
+            validated_data["image_url"] = final_image_urls
 
         # 정류소별 옵션 업데이트 방식
         if bus_stop_option_updates is not None:
@@ -435,7 +484,7 @@ class BusPackageSerializer(MediaBaseSerializer):
     # 출력용 필드
     media_locations = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
-    bus_stop_items = serializers.SerializerMethodField(read_only=True)
+    bus_stop_items_info = serializers.SerializerMethodField(read_only=True)
 
     # 버스 고유 필드
     type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
@@ -462,6 +511,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "option_ids",
             "media_locations",
             "media_options",
+            "bus_stop_items_info",
         ]
 
     def validate_bus_stop_items(self, value):
@@ -471,6 +521,13 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         if not value:
             return []
+
+        # multipart form에서 문자열로 전달된 경우 JSON 파싱
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except (json.JSONDecodeError, TypeError):
+                raise serializers.ValidationError("올바른 JSON 형식이 아닙니다.")
 
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
@@ -599,6 +656,14 @@ class BusPackageSerializer(MediaBaseSerializer):
     @extend_schema_field(BusStopInfoSerializer(many=True))
     def get_bus_stop_items(self, obj):
         """버스 정류소 목록 반환"""
+        items = getattr(obj, "ad_items", None)
+        if items:
+            return BusStopInfoSerializer([item.bus_stop for item in items.all()], many=True).data
+        return []
+
+    @extend_schema_field(BusStopInfoSerializer(many=True))
+    def get_bus_stop_items_info(self, obj):
+        """버스 정류소 정보 반환 (read-only 용도)"""
         items = getattr(obj, "ad_items", None)
         if items:
             return BusStopInfoSerializer([item.bus_stop for item in items.all()], many=True).data

@@ -122,6 +122,17 @@ export interface AdminCampaignRegisterResponseType {
   updated_media_count: number
 }
 
+/**
+ * 관리자용 옵션 정보 Serializer
+ */
+export interface AdminOptionType {
+  option_id: number
+  transmission_second: number
+  transmission_per_day: number
+  price: number
+  description: string
+}
+
 export interface AdminUserType {
   /** @format uuid */
   readonly id: string
@@ -334,8 +345,11 @@ export interface BillboardType {
    * @maxLength 255
    */
   uri: string
-  /** 유지할 기존 이미지 URL 목록 */
-  image_url?: string[]
+  /**
+   * 유지할 기존 이미지 URL 목록
+   * @maxItems 8
+   */
+  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -646,8 +660,11 @@ export interface BusPackageType {
    * @maxLength 255
    */
   uri: string
-  /** 유지할 기존 이미지 URL 목록 */
-  image_url?: string[]
+  /**
+   * 유지할 기존 이미지 URL 목록
+   * @maxItems 8
+   */
+  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -692,9 +709,9 @@ export interface BusPackageType {
   spec?: string
   /** @maxLength 50 */
   resolution?: string
-  readonly bus_stop_items: BusStopInfoType[]
   readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
+  readonly bus_stop_items_info: BusStopInfoType[]
 }
 
 /**
@@ -849,8 +866,11 @@ export interface BusSingleCreateType {
    * @maxLength 255
    */
   uri: string
-  /** 유지할 기존 이미지 URL 목록 */
-  image_url?: string[]
+  /**
+   * 유지할 기존 이미지 URL 목록
+   * @maxItems 8
+   */
+  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -895,7 +915,7 @@ export interface BusSingleCreateType {
   spec?: string
   /** @maxLength 50 */
   resolution?: string
-  readonly bus_stop_items: BusStationInfoType[]
+  readonly bus_stop_items: BusStationWithOptionsType[]
 }
 
 /**
@@ -1014,8 +1034,11 @@ export interface BusSingleUpdateType {
    * @maxLength 255
    */
   uri: string
-  /** 유지할 기존 이미지 URL 목록 */
-  image_url?: string[]
+  /**
+   * 유지할 기존 이미지 URL 목록
+   * @maxItems 8
+   */
+  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1060,7 +1083,7 @@ export interface BusSingleUpdateType {
   spec?: string
   /** @maxLength 50 */
   resolution?: string
-  readonly bus_stop_items: BusStationInfoType[]
+  readonly bus_stop_items: BusStationWithOptionsType[]
 }
 
 /**
@@ -1085,6 +1108,15 @@ export interface BusStationInfoType {
    * @exclusiveMax true
    */
   lon: number
+}
+
+/**
+ * 관리자용 - 정류소 정보와 옵션을 포함한 Serializer
+ */
+export interface BusStationWithOptionsType {
+  bus_stop_code: string
+  bus_stop_name: string
+  readonly options: AdminOptionType[]
 }
 
 export interface BusStopType {
@@ -1462,8 +1494,11 @@ export interface ElevatorType {
    * @maxLength 255
    */
   uri: string
-  /** 유지할 기존 이미지 URL 목록 */
-  image_url?: string[]
+  /**
+   * 유지할 기존 이미지 URL 목록
+   * @maxItems 8
+   */
+  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1813,8 +1848,11 @@ export interface ElevatorPackageType {
    * @maxLength 255
    */
   uri: string
-  /** 유지할 기존 이미지 URL 목록 */
-  image_url?: string[]
+  /**
+   * 유지할 기존 이미지 URL 목록
+   * @maxItems 8
+   */
+  image_url?: (string | null)[]
   /**
    * 이미지 설명
    * @maxLength 255

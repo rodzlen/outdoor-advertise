@@ -41,8 +41,27 @@ class MediaBaseSerializer(serializers.ModelSerializer):
 
     # 수정 시 유지할 기존 이미지 URL 목록
     image_url = serializers.ListField(
-        child=serializers.URLField(), required=False, help_text="유지할 기존 이미지 URL 목록"
+        child=serializers.URLField(allow_null=True, allow_blank=True),
+        required=False,
+        help_text="유지할 기존 이미지 URL 목록",
+        allow_null=True,
+        allow_empty=True,
+        max_length=8,  # 업로드 가능한 이미지 수와 동일하게 제한
     )
+
+    def validate_image_url(self, value):
+        """빈 문자열 값 제거"""
+        if not value:
+            return []
+
+        # 빈 문자열, None, 공백만 있는 문자열 제거
+        filtered_urls = []
+        for url in value:
+            if url and isinstance(url, str) and url.strip():
+                filtered_urls.append(url.strip())
+
+        # 중복 제거(순서 보존)
+        return list(dict.fromkeys(filtered_urls))
 
     class Meta:
         model = Media
@@ -172,13 +191,17 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             s3_key = f"media/{media_category}/{media_id}/{new_name}"
 
             # S3에 업로드
+            extra_args = {
+                "ContentType": image.content_type,
+                "CacheControl": "max-age=86400",  # 캐시 설정
+                # ACL 제거 - Object Ownership이 "Bucket owner enforced"일 때
+            }
+
             s3_client.upload_fileobj(
                 image,
                 bucket_name,
                 s3_key,
-                ExtraArgs={
-                    "ContentType": image.content_type,
-                },
+                ExtraArgs=extra_args,
             )
 
             # CloudFront URL 생성
