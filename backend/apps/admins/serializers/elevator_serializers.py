@@ -300,7 +300,9 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
     # JSON 필드들 (multipart form과 JSON 모두 지원)
     elevator_items = serializers.JSONField(
-        write_only=True, required=False, help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [{'id': 1}, {'id': 2}]"
+        write_only=True,
+        required=False,
+        help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [{'id': 1}, {'id': 2}]",
     )
     locations = serializers.JSONField(
         write_only=True,
@@ -432,8 +434,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
         # 존재하는 엘리베이터 확인 (패키지 제외, 단일 엘리베이터만)
         existing_elevators = ElevatorAD.objects.filter(
-            media_id__in=elevator_ids,
-            is_package=False  # 패키지가 아닌 단일 엘리베이터만
+            media_id__in=elevator_ids, is_package=False  # 패키지가 아닌 단일 엘리베이터만
         )
         existing_ids = set(existing_elevators.values_list("media_id", flat=True))
         requested_ids = set(elevator_ids)
@@ -441,11 +442,10 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         missing_ids = requested_ids - existing_ids
         if missing_ids:
             # 패키지인지 확인
-            package_ids = ElevatorAD.objects.filter(
-                media_id__in=missing_ids,
-                is_package=True
-            ).values_list("media_id", flat=True)
-            
+            package_ids = ElevatorAD.objects.filter(media_id__in=missing_ids, is_package=True).values_list(
+                "media_id", flat=True
+            )
+
             if package_ids:
                 raise serializers.ValidationError(
                     f"패키지는 다른 패키지에 포함될 수 없습니다. 패키지 ID: {sorted(package_ids)}"
@@ -459,7 +459,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             raise serializers.ValidationError(
                 f"패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다. 발견된 브랜드: {list(brands)}"
             )
-        
+
         # 수정 시에는 브랜드 검증을 validate에서 하지 않음 (update 메서드에서 처리)
 
         return elevator_ids
@@ -529,11 +529,12 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         # 생성 시 패키지 브랜드와 엘리베이터 브랜드 일치 확인
         package_brand = validated_data.get("brand")
         if package_brand and elevator_ids:
-            elevator_brands = ElevatorAD.objects.filter(
-                media_id__in=elevator_ids, 
-                is_package=False
-            ).values_list("brand", flat=True).distinct()
-            
+            elevator_brands = (
+                ElevatorAD.objects.filter(media_id__in=elevator_ids, is_package=False)
+                .values_list("brand", flat=True)
+                .distinct()
+            )
+
             if elevator_brands and elevator_brands[0] != package_brand:
                 raise serializers.ValidationError(
                     f"패키지 브랜드({package_brand})와 엘리베이터 브랜드({elevator_brands[0]})가 일치하지 않습니다."
@@ -591,25 +592,24 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         update_brand = validated_data.get("brand")
         if update_brand and elevator_ids:
             # 한 번의 쿼리로 브랜드와 존재 여부를 모두 확인
-            elevator_data = ElevatorAD.objects.filter(
-                media_id__in=elevator_ids, 
-                is_package=False
-            ).values_list("media_id", "brand")
-            
+            elevator_data = ElevatorAD.objects.filter(media_id__in=elevator_ids, is_package=False).values_list(
+                "media_id", "brand"
+            )
+
             found_ids = {data[0] for data in elevator_data}
             brands = {data[1] for data in elevator_data}
-            
+
             # 존재하지 않는 엘리베이터 확인
             missing_ids = set(elevator_ids) - found_ids
             if missing_ids:
                 raise serializers.ValidationError(f"존재하지 않는 엘리베이터 ID: {sorted(missing_ids)}")
-            
+
             # 브랜드 일치 확인
             if brands and len(brands) > 1:
                 raise serializers.ValidationError(
                     f"패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다. 발견된 브랜드: {list(brands)}"
                 )
-            
+
             if brands and list(brands)[0] != update_brand:
                 raise serializers.ValidationError(
                     f"수정할 패키지 브랜드({update_brand})와 엘리베이터 브랜드({list(brands)[0]})가 일치하지 않습니다."

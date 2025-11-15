@@ -99,7 +99,7 @@ class MediaListView(ListAPIView):
         if brand := query_params.get("brand"):
             queryset = queryset.filter(
                 Q(media_category__in=["elevator", "elevator_pkg"]),
-                Q(elevatorad__brand__icontains=brand) | Q(elevatorpkg__brand__icontains=brand)
+                Q(elevatorad__brand__icontains=brand) | Q(elevatorpkg__brand__icontains=brand),
             )
 
         # 패키지 여부 필터링

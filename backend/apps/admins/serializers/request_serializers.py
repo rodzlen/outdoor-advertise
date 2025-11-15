@@ -321,7 +321,9 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
     resolution_height = serializers.IntegerField(required=False, help_text="해상도 세로")
 
     # JSON 구조 표시용 필드
-    elevator_items = ElevatorIdInputSerializer(many=True, required=False, help_text="패키지에 포함할 엘리베이터 ID 목록")
+    elevator_items = ElevatorIdInputSerializer(
+        many=True, required=False, help_text="패키지에 포함할 엘리베이터 ID 목록"
+    )
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
     option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
 
