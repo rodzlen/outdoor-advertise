@@ -965,6 +965,11 @@ paths:
       summary: 매체 리스트 조회
       parameters:
       - in: query
+        name: brand
+        schema:
+          type: string
+        description: 엘리베이터 브랜드로 검색 (부분 일치, elevator 카테고리에서만 유효)
+      - in: query
         name: is_package
         schema:
           type: boolean
@@ -5899,6 +5904,15 @@ components:
       - total_structure
       - unit_price
       - uri
+    ElevatorIdInputRequest:
+      type: object
+      description: 엘리베이터 ID 입력용 Serializer
+      properties:
+        id:
+          type: integer
+          description: 엘리베이터 ID
+      required:
+      - id
     ElevatorList:
       type: object
       description: 엘리베이터 광고 목록 Serializer (단일/패키지 공용)
@@ -6257,10 +6271,10 @@ components:
         resolution_height:
           type: integer
           description: 해상도 세로
-        elevator_ids:
+        elevator_items:
           type: array
           items:
-            type: integer
+            $ref: '#/components/schemas/ElevatorIdInputRequest'
           description: 패키지에 포함할 엘리베이터 ID 목록 (필수)
         locations:
           type: array
@@ -6275,7 +6289,7 @@ components:
       required:
       - brand
       - description
-      - elevator_ids
+      - elevator_items
       - end_at
       - locations
       - name
@@ -7429,10 +7443,10 @@ components:
         resolution_height:
           type: integer
           description: 해상도 세로
-        elevator_ids:
+        elevator_items:
           type: array
           items:
-            type: integer
+            $ref: '#/components/schemas/ElevatorIdInputRequest'
           description: 패키지에 포함할 엘리베이터 ID 목록
         locations:
           type: array
