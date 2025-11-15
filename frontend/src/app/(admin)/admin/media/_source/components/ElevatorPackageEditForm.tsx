@@ -17,6 +17,7 @@ import {
 import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
+import { PackageItemsManager } from './PackageItemsManager'
 import { useV1AdminsElevatorPackagesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsElevatorPackage/AdminsElevatorPackage.query'
 import { useV1AdminsMediasOptionsListQuery, useV1AdminsMediasOptionsCreateCreateMutation } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 import { useQueryClient } from '@tanstack/react-query'
@@ -60,6 +61,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
     price: 50000,
     description: ''
   })
+  const [packageItems, setPackageItems] = useState<any[]>([])
 
   const {
     register,
@@ -155,6 +157,11 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
       if (initialData.image_url && initialData.image_url.length > 0) {
         setExistingImages(initialData.image_url.filter((url: string | null) => url !== null) as string[])
       }
+      
+      // 패키지 아이템 설정
+      if (initialData.package_items) {
+        setPackageItems(initialData.package_items)
+      }
     }
   }, [initialData, reset])
 
@@ -212,10 +219,19 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
       }
       images.forEach((file) => formData.append('images', file))
 
-      // 선택된 옵션 ID 추가
-      selectedOptions.forEach((optionId) => {
-        formData.append('option_ids', optionId.toString())
-      })
+      // 선택된 옵션 ID 추가 (object 형태로)
+      const optionIdsData = selectedOptions
+        .filter(optionId => optionId != null)
+        .map(optionId => ({ id: optionId }))
+      
+      formData.append('option_ids', JSON.stringify(optionIdsData))
+
+      // 패키지에 포함할 엘리베이터 ID 목록 추가
+      const elevatorIds = packageItems
+        .filter(item => item?.media_id != null)
+        .map(item => item.media_id)
+      
+      formData.append('elevator_ids', JSON.stringify(elevatorIds))
       
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -409,31 +425,11 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
           </FormSection>
         </Card>
 
-        {/* 패키지 구성 정보 안내 */}
-        <Card className="p-6">
-          <div className="rounded-md bg-blue-50 p-4">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="text-sm font-medium text-blue-800">
-                  패키지 구성 관리
-                </h3>
-                <div className="mt-2 text-sm text-blue-700">
-                  <p>
-                    • 패키지에 포함된 개별 엘리베이터는 별도 관리 페이지에서 설정할 수 있습니다.
-                  </p>
-                  <p>
-                    • 현재는 기본 정보만 수정 가능하며, 패키지 구성 변경은 추후 지원 예정입니다.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
+        {/* 패키지 아이템 관리 */}
+        <PackageItemsManager
+          packageItems={packageItems}
+          onItemsUpdate={setPackageItems}
+        />
 
         {/* 패키지 옵션 관리 */}
         <Card className="p-6">
