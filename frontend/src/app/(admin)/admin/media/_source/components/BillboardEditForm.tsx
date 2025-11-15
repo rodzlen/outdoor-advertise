@@ -1,0 +1,516 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { useQueryClient } from '@tanstack/react-query'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  TextField,
+  TextAreaField,
+  FileUploadField,
+  FormSection,
+  FormGroup,
+} from '../../../_components/form-fields'
+import { LoadingButton } from '../../../_components/loading'
+import { useNotification } from '../../../_components/notification'
+import { ArrowLeft, Save, X } from 'lucide-react'
+import { useV1AdminsBillboardsUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBillboard/AdminsBillboard.query'
+
+// 전광판 수정 스키마
+const billboardEditSchema = z.object({
+  name: z.string().min(1, '매체명을 입력해주세요'),
+  type: z.string().min(1, '타입을 입력해주세요'),
+  width: z.number().min(0, '가로 크기를 입력해주세요'),
+  height: z.number().min(0, '세로 크기를 입력해주세요'),
+  pixel_weight: z.number().min(1, '해상도(가로)를 입력해주세요'),
+  pixel_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
+  device_amount: z.number().min(1, '기기 수를 입력해주세요'),
+  surface_amount: z.number().min(1, '면 수를 입력해주세요'),
+  description: z.string().optional(),
+  start_at: z.string().optional(),
+  end_at: z.string().optional(),
+  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_type: z.enum(['개월', '주']),
+  is_visible: z.boolean(),
+})
+
+type BillboardEditFormData = z.infer<typeof billboardEditSchema>
+
+interface BillboardEditFormProps {
+  mediaId: string
+  initialData: any
+}
+
+export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormProps) {
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const { addNotification } = useNotification()
+  const [loading, setLoading] = useState(false)
+  const [images, setImages] = useState<File[]>([])
+  const [existingImages, setExistingImages] = useState<string[]>([])
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+    watch,
+    reset,
+  } = useForm<BillboardEditFormData>({
+    resolver: zodResolver(billboardEditSchema),
+  })
+
+  const updateMutation = useV1AdminsBillboardsUpdatePartialUpdateMutation({
+    options: {
+      onSuccess: () => {
+        // 관련 쿼리 캐시 무효화
+        queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
+        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BILLBOARDS_RETRIEVE'] })
+        
+        addNotification({
+          type: 'success',
+          title: '전광판이 수정되었습니다.',
+          message: `"${watch('name')}" 전광판이 성공적으로 수정되었습니다.`,
+        })
+        router.push(`/admin/media/${mediaId}/view?category=billboard`)
+      },
+      onError: (error) => {
+        addNotification({
+          type: 'error',
+          title: '수정 실패',
+          message: '전광판 수정에 실패했습니다.',
+        })
+      },
+    },
+  })
+
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        name: initialData.name || '',
+        type: initialData.type || '',
+        width: initialData.width || 0,
+        height: initialData.height || 0,
+        pixel_weight: initialData.pixel_weight || 0,
+        pixel_height: initialData.pixel_height || 0,
+        device_amount: initialData.device_amount || 0,
+        surface_amount: initialData.surface_amount || 0,
+        description: initialData.description || '',
+        start_at: initialData.start_at || '',
+        end_at: initialData.end_at || '',
+        period_value: initialData.period_value || 1,
+        period_type: initialData.period_type || '개월',
+        is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
+      })
+      
+      // 기존 이미지 설정
+      if (initialData.image_url && initialData.image_url.length > 0) {
+        setExistingImages(initialData.image_url.filter((url: string | null) => url !== null) as string[])
+      }
+    }
+  }, [initialData, reset])
+
+  const onSubmit = async (data: BillboardEditFormData) => {
+    try {
+      setLoading(true)
+      
+      // FormData 생성 (multipart/form-data 지원)
+      const formData = new FormData()
+      formData.append('name', data.name)
+      formData.append('type', data.type)
+      formData.append('width', data.width.toString())
+      formData.append('height', data.height.toString())
+      formData.append('pixel_weight', data.pixel_weight.toString())
+      formData.append('pixel_height', data.pixel_height.toString())
+      formData.append('device_amount', data.device_amount.toString())
+      formData.append('surface_amount', data.surface_amount.toString())
+      formData.append('description', data.description || '')
+      formData.append('start_at', data.start_at || '')
+      formData.append('end_at', data.end_at || '')
+      formData.append('period_value', data.period_value.toString())
+      formData.append('period_type', data.period_type)
+      formData.append('is_visible', data.is_visible.toString())
+      
+      // 기존 이미지 URL 유지 (삭제되지 않은 것들)
+      if (existingImages.length > 0) {
+        existingImages.forEach((url) => {
+          formData.append('existing_images', url)
+        })
+      }
+      
+      // 새로운 이미지 추가
+      images.forEach((file) => {
+        formData.append('images', file)
+      })
+      
+      updateMutation.mutate({
+        mediaId: parseInt(mediaId),
+        data: formData as any, // FormData를 any로 캐스팅
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <div className="mb-6">
+        <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          뒤로 가기
+        </Button>
+        <h1 className="text-2xl font-bold">전광판 수정</h1>
+        <p className="mt-1 text-gray-500">전광판 정보를 수정할 수 있습니다.</p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {/* 기본 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="기본 정보"
+            description="전광판의 기본 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <TextField
+                label="매체명"
+                name="name"
+                required
+                placeholder="전광판 이름을 입력하세요"
+                value={watch('name')}
+                onChange={(value) => setValue('name', value)}
+                error={errors.name?.message}
+              />
+
+              <TextField
+                label="타입"
+                name="type"
+                required
+                placeholder="예: 세로형, 가로형"
+                value={watch('type')}
+                onChange={(value) => setValue('type', value)}
+                error={errors.type?.message}
+              />
+
+              <TextAreaField
+                label="설명"
+                name="description"
+                placeholder="전광판에 대한 상세한 설명을 입력하세요"
+                value={watch('description')}
+                onChange={(value) => setValue('description', value)}
+                rows={3}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 사양 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="사양 정보"
+            description="전광판의 크기와 해상도 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="가로 크기 (m)"
+                  name="width"
+                  type="number"
+                  required
+                  placeholder="예: 13.0"
+                  value={watch('width')?.toString()}
+                  onChange={(value) => setValue('width', Number(value))}
+                  error={errors.width?.message}
+                />
+
+                <TextField
+                  label="세로 크기 (m)"
+                  name="height"
+                  type="number"
+                  required
+                  placeholder="예: 17.3"
+                  value={watch('height')?.toString()}
+                  onChange={(value) => setValue('height', Number(value))}
+                  error={errors.height?.message}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="해상도 (가로 픽셀)"
+                  name="pixel_weight"
+                  type="number"
+                  required
+                  placeholder="예: 1280"
+                  value={watch('pixel_weight')?.toString()}
+                  onChange={(value) => setValue('pixel_weight', Number(value))}
+                  error={errors.pixel_weight?.message}
+                />
+
+                <TextField
+                  label="해상도 (세로 픽셀)"
+                  name="pixel_height"
+                  type="number"
+                  required
+                  placeholder="예: 1696"
+                  value={watch('pixel_height')?.toString()}
+                  onChange={(value) => setValue('pixel_height', Number(value))}
+                  error={errors.pixel_height?.message}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="기기 수"
+                  name="device_amount"
+                  type="number"
+                  required
+                  placeholder="예: 1"
+                  value={watch('device_amount')?.toString()}
+                  onChange={(value) => setValue('device_amount', Number(value))}
+                  error={errors.device_amount?.message}
+                />
+
+                <TextField
+                  label="면 수"
+                  name="surface_amount"
+                  type="number"
+                  required
+                  placeholder="예: 1"
+                  value={watch('surface_amount')?.toString()}
+                  onChange={(value) => setValue('surface_amount', Number(value))}
+                  error={errors.surface_amount?.message}
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 운영 정보 */}
+        <Card className="p-6">
+          <FormSection
+            title="운영 정보"
+            description="전광판의 운영 시간과 계약 정보를 입력해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="운영 시작 시간"
+                  name="start_at"
+                  placeholder="예: 06:00:00"
+                  value={watch('start_at')}
+                  onChange={(value) => setValue('start_at', value)}
+                />
+
+                <TextField
+                  label="운영 종료 시간"
+                  name="end_at"
+                  placeholder="예: 22:00:00"
+                  value={watch('end_at')}
+                  onChange={(value) => setValue('end_at', value)}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="계약 기간"
+                  name="period_value"
+                  type="number"
+                  required
+                  placeholder="예: 1"
+                  value={watch('period_value')?.toString()}
+                  onChange={(value) => setValue('period_value', Number(value))}
+                  error={errors.period_value?.message}
+                />
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    계약 단위 <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                    value={watch('period_type')}
+                    onChange={(e) => setValue('period_type', e.target.value as '개월' | '주')}
+                  >
+                    <option value="개월">개월</option>
+                    <option value="주">주</option>
+                  </select>
+                  {errors.period_type && (
+                    <p className="mt-1 text-sm text-red-600">{errors.period_type.message}</p>
+                  )}
+                </div>
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 노출 설정 */}
+        <Card className="p-6">
+          <FormSection
+            title="노출 설정"
+            description="매체의 노출 상태를 설정할 수 있습니다."
+          >
+            <FormGroup>
+              <div className="flex items-center justify-between">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    노출 상태
+                  </label>
+                  <p className="text-sm text-gray-500">
+                    활성화하면 사용자에게 노출되고, 비활성화하면 숨겨집니다.
+                  </p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="sr-only peer"
+                    checked={watch('is_visible')}
+                    onChange={(e) => setValue('is_visible', e.target.checked)}
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                  <span className="ml-3 text-sm font-medium text-gray-900">
+                    {watch('is_visible') ? '활성' : '비활성'}
+                  </span>
+                </label>
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 이미지 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="이미지 관리"
+            description="전광판 이미지를 추가하거나 수정할 수 있습니다."
+          >
+            <FormGroup>
+              {/* 기존 이미지 목록 */}
+              {existingImages.length > 0 && (
+                <div className="mb-6">
+                  <p className="text-sm font-medium text-gray-700 mb-3">
+                    기존 이미지 ({existingImages.length}개)
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {existingImages.map((imageUrl, index) => (
+                      <div
+                        key={index}
+                        className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden border group"
+                      >
+                        <img
+                          src={imageUrl}
+                          alt={`기존 이미지 ${index + 1}`}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement
+                            target.style.display = 'none'
+                          }}
+                        />
+                        
+                        {/* 삭제 버튼 */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newExistingImages = existingImages.filter((_, i) => i !== index)
+                            setExistingImages(newExistingImages)
+                          }}
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          title="이미지 삭제"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                        
+                        {/* 이미지 오버레이 정보 */}
+                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
+                          <span className="text-white text-xs font-medium">
+                            이미지 {index + 1}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 새로 선택한 이미지 미리보기 */}
+              {images.length > 0 && (
+                <div className="mb-6">
+                  <p className="text-sm font-medium text-gray-700 mb-3">
+                    새로 추가할 이미지 ({images.length}개)
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {images.map((file, index) => (
+                      <div
+                        key={index}
+                        className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden border group"
+                      >
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`새 이미지 ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        
+                        {/* 삭제 버튼 */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newImages = images.filter((_, i) => i !== index)
+                            setImages(newImages)
+                          }}
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          title="이미지 제거"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                        
+                        {/* 이미지 오버레이 정보 */}
+                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
+                          <span className="text-white text-xs font-medium">
+                            {file.name}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {/* 새 이미지 업로드 */}
+              <FileUploadField
+                label="새 이미지 추가"
+                name="images"
+                accept="image/*"
+                multiple={true}
+                maxSize={10} // 10MB
+                value={images}
+                onChange={setImages}
+                hint={`추가로 업로드할 이미지를 선택하세요. 현재: 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개`}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        <div className="flex justify-end gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading}
+          >
+            취소
+          </Button>
+          {loading ? (
+            <LoadingButton>수정 중...</LoadingButton>
+          ) : (
+            <Button type="submit" className="bg-purple-600 hover:bg-purple-700">
+              <Save className="mr-2 h-4 w-4" />
+              전광판 수정
+            </Button>
+          )}
+        </div>
+      </form>
+    </div>
+  )
+}
