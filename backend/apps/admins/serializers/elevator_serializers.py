@@ -299,8 +299,8 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
     """엘리베이터 패키지 CRUD Serializer"""
 
     # JSON 필드들 (multipart form과 JSON 모두 지원)
-    elevator_ids = serializers.JSONField(
-        write_only=True, required=False, help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [1, 2, 3]"
+    elevator_items = serializers.JSONField(
+        write_only=True, required=False, help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [{'id': 1}, {'id': 2}]"
     )
     locations = serializers.JSONField(
         write_only=True,
@@ -404,8 +404,8 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
         return option_ids
 
-    def validate_elevator_ids(self, value):
-        """elevator_ids 검증"""
+    def validate_elevator_items(self, value):
+        """elevator_items 검증"""
         # 생성 시 필수
         if not self.instance and not value:
             raise serializers.ValidationError("이 필드는 필수 항목입니다.")
@@ -417,27 +417,52 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
 
-        if not all(isinstance(x, int) for x in value):
-            raise serializers.ValidationError("모든 값은 정수여야 합니다.")
+        # ElevatorIdInputSerializer로 검증 및 ID 추출
+        elevator_ids = []
+        for item in value:
+            if isinstance(item, dict) and "id" in item:
+                elevator_ids.append(item["id"])
+            elif isinstance(item, int):
+                elevator_ids.append(item)
+            else:
+                raise serializers.ValidationError("올바른 엘리베이터 ID 형태가 아닙니다.")
 
-        if not value:
+        if not elevator_ids:
             raise serializers.ValidationError("최소 1개 이상의 엘리베이터 ID가 필요합니다.")
 
-        # 존재하는 엘리베이터 확인
-        existing_elevators = ElevatorAD.objects.filter(media_id__in=value)
+        # 존재하는 엘리베이터 확인 (패키지 제외, 단일 엘리베이터만)
+        existing_elevators = ElevatorAD.objects.filter(
+            media_id__in=elevator_ids,
+            is_package=False  # 패키지가 아닌 단일 엘리베이터만
+        )
         existing_ids = set(existing_elevators.values_list("media_id", flat=True))
-        requested_ids = set(value)
+        requested_ids = set(elevator_ids)
 
         missing_ids = requested_ids - existing_ids
         if missing_ids:
-            raise serializers.ValidationError(f"존재하지 않는 엘리베이터 ID: {sorted(missing_ids)}")
+            # 패키지인지 확인
+            package_ids = ElevatorAD.objects.filter(
+                media_id__in=missing_ids,
+                is_package=True
+            ).values_list("media_id", flat=True)
+            
+            if package_ids:
+                raise serializers.ValidationError(
+                    f"패키지는 다른 패키지에 포함될 수 없습니다. 패키지 ID: {sorted(package_ids)}"
+                )
+            else:
+                raise serializers.ValidationError(f"존재하지 않는 엘리베이터 ID: {sorted(missing_ids)}")
 
         # 브랜드 일치 확인
         brands = existing_elevators.values_list("brand", flat=True).distinct()
         if len(brands) > 1:
-            raise serializers.ValidationError("패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다.")
+            raise serializers.ValidationError(
+                f"패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다. 발견된 브랜드: {list(brands)}"
+            )
+        
+        # 수정 시에는 브랜드 검증을 validate에서 하지 않음 (update 메서드에서 처리)
 
-        return value
+        return elevator_ids
 
     # 출력용 필드
     package_items = serializers.SerializerMethodField(read_only=True)
@@ -454,7 +479,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
     class Meta(MediaBaseSerializer.Meta):
         model = ElevatorPKG
         fields = MediaBaseSerializer.Meta.fields + [
-            "elevator_ids",
+            "elevator_items",
             "locations",
             "options",
             "package_items",
@@ -494,12 +519,25 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
-        elevator_ids = validated_data.pop("elevator_ids", None)
+        elevator_ids = validated_data.pop("elevator_items", None)
         if elevator_ids is None:
-            raise serializers.ValidationError({"elevator_ids": "이 필드는 필수 항목입니다."})
+            raise serializers.ValidationError({"elevator_items": "이 필드는 필수 항목입니다."})
         location_codes = validated_data.pop("locations", [])
         options_data = validated_data.pop("options", [])
         images = validated_data.pop("images", [])
+
+        # 생성 시 패키지 브랜드와 엘리베이터 브랜드 일치 확인
+        package_brand = validated_data.get("brand")
+        if package_brand and elevator_ids:
+            elevator_brands = ElevatorAD.objects.filter(
+                media_id__in=elevator_ids, 
+                is_package=False
+            ).values_list("brand", flat=True).distinct()
+            
+            if elevator_brands and elevator_brands[0] != package_brand:
+                raise serializers.ValidationError(
+                    f"패키지 브랜드({package_brand})와 엘리베이터 브랜드({elevator_brands[0]})가 일치하지 않습니다."
+                )
 
         # Media 공통 필드 분리
         media_fields = {
@@ -543,11 +581,39 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
-        elevator_ids = validated_data.pop("elevator_ids", None)
+        elevator_ids = validated_data.pop("elevator_items", None)
         location_codes = validated_data.pop("locations", None)
         option_ids = validated_data.pop("option_ids", None)
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
+
+        # 수정 시 브랜드와 엘리베이터 브랜드 일치 확인 (효율적인 검증)
+        update_brand = validated_data.get("brand")
+        if update_brand and elevator_ids:
+            # 한 번의 쿼리로 브랜드와 존재 여부를 모두 확인
+            elevator_data = ElevatorAD.objects.filter(
+                media_id__in=elevator_ids, 
+                is_package=False
+            ).values_list("media_id", "brand")
+            
+            found_ids = {data[0] for data in elevator_data}
+            brands = {data[1] for data in elevator_data}
+            
+            # 존재하지 않는 엘리베이터 확인
+            missing_ids = set(elevator_ids) - found_ids
+            if missing_ids:
+                raise serializers.ValidationError(f"존재하지 않는 엘리베이터 ID: {sorted(missing_ids)}")
+            
+            # 브랜드 일치 확인
+            if brands and len(brands) > 1:
+                raise serializers.ValidationError(
+                    f"패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다. 발견된 브랜드: {list(brands)}"
+                )
+            
+            if brands and list(brands)[0] != update_brand:
+                raise serializers.ValidationError(
+                    f"수정할 패키지 브랜드({update_brand})와 엘리베이터 브랜드({list(brands)[0]})가 일치하지 않습니다."
+                )
 
         # 이미지 처리 (selective update)
         if images is not None or existing_image_urls is not None:

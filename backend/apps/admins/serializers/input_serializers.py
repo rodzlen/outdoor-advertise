@@ -51,6 +51,12 @@ class BusStopCodeInputSerializer(serializers.Serializer):
     code = serializers.IntegerField(help_text="버스 정류소 코드")
 
 
+class ElevatorIdInputSerializer(serializers.Serializer):
+    """엘리베이터 ID 입력용 Serializer"""
+
+    id = serializers.IntegerField(help_text="엘리베이터 ID")
+
+
 class BusStopOptionSerializer(serializers.Serializer):
     """버스 정류소별 옵션 입력용 Serializer"""
 

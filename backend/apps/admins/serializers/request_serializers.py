@@ -11,6 +11,7 @@ from apps.admins.serializers.input_serializers import (
     BusStopOptionSerializer,
     BusStopOptionUpdateSerializer,
     CoordinateInputSerializer,
+    ElevatorIdInputSerializer,
     LocationCodeInputSerializer,
     LocationInputSerializer,
     OptionIdInputSerializer,
@@ -284,9 +285,7 @@ class ElevatorPackageCreateRequestSerializer(serializers.Serializer):
     resolution_height = serializers.IntegerField(help_text="해상도 세로")
 
     # JSON 구조 표시용 필드
-    elevator_ids = serializers.ListField(
-        child=serializers.IntegerField(), help_text="패키지에 포함할 엘리베이터 ID 목록 (필수)"
-    )
+    elevator_items = ElevatorIdInputSerializer(many=True, help_text="패키지에 포함할 엘리베이터 ID 목록 (필수)")
     locations = LocationCodeInputSerializer(many=True, help_text="위치 코드 목록 (필수)")
     options = OptionInputSerializer(many=True, required=False, help_text="옵션 정보 목록")
 
@@ -322,9 +321,7 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
     resolution_height = serializers.IntegerField(required=False, help_text="해상도 세로")
 
     # JSON 구조 표시용 필드
-    elevator_ids = serializers.ListField(
-        child=serializers.IntegerField(), required=False, help_text="패키지에 포함할 엘리베이터 ID 목록"
-    )
+    elevator_items = ElevatorIdInputSerializer(many=True, required=False, help_text="패키지에 포함할 엘리베이터 ID 목록")
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
     option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
 

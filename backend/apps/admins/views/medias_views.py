@@ -49,6 +49,13 @@ logger = logging.getLogger(__name__)
             description="패키지 상품 여부 필터",
         ),
         OpenApiParameter(
+            name="brand",
+            type=OpenApiTypes.STR,
+            location=OpenApiParameter.QUERY,
+            required=False,
+            description="엘리베이터 브랜드로 검색 (부분 일치, elevator 카테고리에서만 유효)",
+        ),
+        OpenApiParameter(
             name="order_by",
             type=OpenApiTypes.STR,
             location=OpenApiParameter.QUERY,
@@ -87,6 +94,13 @@ class MediaListView(ListAPIView):
                 queryset = queryset.filter(Q(media_category="bus") | Q(media_category="bus_pkg"))
             else:
                 queryset = queryset.filter(media_category=media_category)
+
+        # 엘리베이터 브랜드 필터링
+        if brand := query_params.get("brand"):
+            queryset = queryset.filter(
+                Q(media_category__in=["elevator", "elevator_pkg"]),
+                Q(elevatorad__brand__icontains=brand) | Q(elevatorpkg__brand__icontains=brand)
+            )
 
         # 패키지 여부 필터링
         if is_package := query_params.get("is_package"):
