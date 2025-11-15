@@ -334,6 +334,8 @@ export interface BillboardType {
    * @maxLength 255
    */
   uri: string
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -644,6 +646,8 @@ export interface BusPackageType {
    * @maxLength 255
    */
   uri: string
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -688,6 +692,7 @@ export interface BusPackageType {
   spec?: string
   /** @maxLength 50 */
   resolution?: string
+  readonly bus_stop_items: BusStopInfoType[]
   readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
 }
@@ -844,6 +849,8 @@ export interface BusSingleCreateType {
    * @maxLength 255
    */
   uri: string
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1007,6 +1014,8 @@ export interface BusSingleUpdateType {
    * @maxLength 255
    */
   uri: string
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1089,6 +1098,15 @@ export interface BusStopType {
 export interface BusStopCodeInputRequestType {
   /** 버스 정류소 코드 */
   code: number
+}
+
+/**
+ * 버스 정류소 정보 Serializer
+ */
+export interface BusStopInfoType {
+  bus_stop_id: number
+  code: number
+  name: string
 }
 
 /**
@@ -1444,6 +1462,8 @@ export interface ElevatorType {
    * @maxLength 255
    */
   uri: string
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1793,6 +1813,8 @@ export interface ElevatorPackageType {
    * @maxLength 255
    */
   uri: string
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -2487,6 +2509,8 @@ export interface PatchedBillboardUpdateRequestRequestType {
    * @maxItems 8
    */
   images?: File[]
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 전광판 타입
    * @minLength 1
@@ -2578,6 +2602,8 @@ export interface PatchedBusPackageUpdateRequestRequestType {
    * @maxItems 8
    */
   images?: File[]
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 버스 쉘터 타입
    *
@@ -2673,6 +2699,8 @@ export interface PatchedBusSingleUpdateRequestRequestType {
    * @maxItems 8
    */
   images?: File[]
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 버스 쉘터 타입
    *
@@ -2780,6 +2808,8 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
    * @maxItems 8
    */
   images?: File[]
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /** 스펙 */
   spec?: number
   /**
@@ -2864,6 +2894,8 @@ export interface PatchedElevatorUpdateRequestRequestType {
    * @maxItems 8
    */
   images?: File[]
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: string[]
   /**
    * 단지명
    * @minLength 1
