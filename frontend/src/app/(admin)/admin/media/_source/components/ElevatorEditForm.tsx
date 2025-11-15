@@ -41,6 +41,7 @@ const elevatorEditSchema = z.object({
   end_at: z.string().optional(),
   period_value: z.number().min(1, '계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
+  is_visible: z.boolean(),
 })
 
 type ElevatorEditFormData = z.infer<typeof elevatorEditSchema>
@@ -113,6 +114,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         end_at: initialData.end_at || '',
         period_value: initialData.period_value || 1,
         period_type: initialData.period_type || '개월',
+        is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
       })
       
       // 기존 이미지 설정
@@ -147,6 +149,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       formData.append('end_at', data.end_at || '')
       formData.append('period_value', data.period_value.toString())
       formData.append('period_type', data.period_type)
+      formData.append('is_visible', data.is_visible.toString())
       
       // 이미지 처리
       if (existingImages.length > 0) {
@@ -432,6 +435,39 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                     <p className="mt-1 text-sm text-red-600">{errors.period_type.message}</p>
                   )}
                 </div>
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 노출 설정 */}
+        <Card className="p-6">
+          <FormSection
+            title="노출 설정"
+            description="매체의 노출 상태를 설정할 수 있습니다."
+          >
+            <FormGroup>
+              <div className="flex items-center justify-between">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    노출 상태
+                  </label>
+                  <p className="text-sm text-gray-500">
+                    활성화하면 사용자에게 노출되고, 비활성화하면 숨겨집니다.
+                  </p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="sr-only peer"
+                    checked={watch('is_visible')}
+                    onChange={(e) => setValue('is_visible', e.target.checked)}
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                  <span className="ml-3 text-sm font-medium text-gray-900">
+                    {watch('is_visible') ? '활성' : '비활성'}
+                  </span>
+                </label>
               </div>
             </FormGroup>
           </FormSection>

@@ -134,7 +134,12 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
             <h1 className="text-3xl font-bold">{media.name}</h1>
             <div className="mt-2 flex items-center gap-3">
               <Badge variant="outline">{getCategoryLabel(mediaCategory)}</Badge>
-              <Badge variant="default">활성</Badge>
+              <Badge 
+                variant={(media as any).is_visible ? "default" : "destructive"}
+                className={(media as any).is_visible ? "" : "text-white"}
+              >
+                {(media as any).is_visible ? "활성" : "비활성"}
+              </Badge>
             </div>
             <p className="mt-2 text-gray-600">매체 ID: {id}</p>
           </div>
