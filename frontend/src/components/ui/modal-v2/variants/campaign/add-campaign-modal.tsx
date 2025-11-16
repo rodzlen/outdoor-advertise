@@ -51,7 +51,11 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
     error: queryError,
     refetch: refetchCampaigns 
   } = useV1CampaignsListQuery({
-    variables: undefined,
+    variables: {
+      query: {
+        size: 100, // 캠페인 목록을 충분히 많이 가져오기
+      }
+    },
     options: {
       enabled: open,
     }
@@ -62,7 +66,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
     options: {
       onSuccess: (data, variables) => {
         setNewCampaignId(variables.campaignId.toString())
-        setIsNewCampaign(false)
+        // isNewCampaign은 이미 createCampaignMutation에서 설정되므로 여기서는 변경하지 않음
         setShowSuccessModal(true)
         onClose()
       },
@@ -80,10 +84,14 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
   const createCampaignMutation = useV1CampaignsCreateCreateMutation({
     options: {
       onSuccess: (data) => {
-        setNewCampaignId(data.campaign_id.toString())
+        const newCampaignId = data.campaign_id.toString()
+        setNewCampaignId(newCampaignId)
         setIsNewCampaign(true)
         setShowCreateModal(false)
-        setShowSuccessModal(true)
+        
+        // 새 캠페인에 매체 자동 추가
+        handleAddToCampaign(newCampaignId, true)
+        
         onClose()
         // 캠페인 목록 새로고침
         refetchCampaigns()
@@ -106,8 +114,13 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
 
   const error = queryError?.message || null
 
-  const handleAddToCampaign = async (campaignId: string) => {
+  const handleAddToCampaign = async (campaignId: string, isFromNewCampaign = false) => {
     setAddingToCampaign(campaignId)
+    
+    // 기존 캠페인에 추가하는 경우에만 isNewCampaign을 false로 설정
+    if (!isFromNewCampaign) {
+      setIsNewCampaign(false)
+    }
     
     // API 요청 데이터 구성
     const requestData = {
@@ -156,7 +169,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
       >
         <Modal.Header>캠페인 추가</Modal.Header>
 
-        <Modal.Body className="px-6 py-6">
+        <Modal.Body className="px-6 py-6 max-h-[70vh] overflow-y-auto">
           {loading ? (
             <div className="flex h-96 items-center justify-center">
               <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-gray-900"></div>
@@ -170,7 +183,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
             </div>
           ) : (
             <>
-              <div className="max-h-[500px] overflow-y-auto">
+              <div>
                 {campaigns.length === 0 ? (
                   <div className="py-8 text-center text-gray-500">
                     <p>아직 생성된 캠페인이 없습니다.</p>

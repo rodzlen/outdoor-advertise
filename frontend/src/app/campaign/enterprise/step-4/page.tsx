@@ -136,8 +136,32 @@ export default function Step4Page() {
     }
 
     // RequestRequestType 형식으로 데이터 구성
+    const locationSelection = currentCampaign.locationSelection
+    
+    // 간편 선택을 위한 지역명 → 법정동 코드 매핑
+    const REGION_TO_LEGAL_CODE = {
+      '대한민국 전 지역': '0000000000',
+      '서울특별시': '1100000000', 
+      '부산광역시': '2600000000'
+    } as const
+    
+    const location_code = (() => {
+      // 먼저 locationDetails에서 legalCode 확인 (검색 선택의 경우)
+      if (locationSelection?.locationDetails?.[0]?.legalCode) {
+        return locationSelection.locationDetails[0].legalCode
+      }
+      
+      // selectedAreas에서 지역명 확인 후 법정동 코드로 변환 (간편 선택의 경우)
+      const selectedArea = locationSelection?.selectedAreas?.[0]
+      if (selectedArea && selectedArea in REGION_TO_LEGAL_CODE) {
+        return REGION_TO_LEGAL_CODE[selectedArea as keyof typeof REGION_TO_LEGAL_CODE]
+      }
+      
+      return ''
+    })()
+    
     const requestData = {
-      location_code: currentCampaign.locationSelection?.locationDetails?.[0]?.legalCode || '',
+      location_code,
       month: currentCampaign.duration?.months || 1,
       budget: budget || 1000000,
       purpose: watchedAiPrompt,
