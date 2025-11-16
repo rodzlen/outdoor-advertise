@@ -101,7 +101,11 @@ export function LocationSelector({
   // Update searchQuery when selectedLocation changes in single selection mode
   useEffect(() => {
     if (!allowMultiple && selectedLocation) {
-      setSearchQuery(selectedLocation)
+      // Don't auto-fill search input for quick select options
+      const isQuickSelectOption = ['대한민국 전 지역', '서울특별시', '부산광역시'].includes(selectedLocation)
+      if (!isQuickSelectOption) {
+        setSearchQuery(selectedLocation)
+      }
     }
   }, [allowMultiple, selectedLocation, setSearchQuery])
 
@@ -127,7 +131,7 @@ export function LocationSelector({
   // Handle quick select
   const handleQuickSelect = (value: string) => {
     if (onLocationSelect) {
-      onLocationSelect(value)
+      onLocationSelect(value) // Send region name for UI display
     }
     setSelectedQuickOption(value)
     setSearchQuery('')
