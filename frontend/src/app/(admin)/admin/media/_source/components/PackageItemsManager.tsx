@@ -25,10 +25,11 @@ interface PackageItem {
 
 interface PackageItemsManagerProps {
   packageItems: PackageItem[]
+  packageBrand: string
   onItemsUpdate: (updatedItems: PackageItem[]) => void
 }
 
-export function PackageItemsManager({ packageItems, onItemsUpdate }: PackageItemsManagerProps) {
+export function PackageItemsManager({ packageItems, packageBrand, onItemsUpdate }: PackageItemsManagerProps) {
   const [showRemoveModal, setShowRemoveModal] = useState(false)
   const [showAddModal, setShowAddModal] = useState(false)
 
@@ -155,6 +156,7 @@ export function PackageItemsManager({ packageItems, onItemsUpdate }: PackageItem
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         existingItemIds={packageItems.map(item => item.media_id)}
+        packageBrand={packageBrand}
         onAddItems={handleAddItems}
       />
     </>
