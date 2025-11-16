@@ -165,7 +165,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
       >
         <Modal.Header>캠페인 추가</Modal.Header>
 
-        <Modal.Body className="px-6 py-6">
+        <Modal.Body className="px-6 py-6 max-h-[70vh] overflow-y-auto">
           {loading ? (
             <div className="flex h-96 items-center justify-center">
               <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-gray-900"></div>
@@ -179,7 +179,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
             </div>
           ) : (
             <>
-              <div className="max-h-[500px] overflow-y-auto">
+              <div>
                 {campaigns.length === 0 ? (
                   <div className="py-8 text-center text-gray-500">
                     <p>아직 생성된 캠페인이 없습니다.</p>
