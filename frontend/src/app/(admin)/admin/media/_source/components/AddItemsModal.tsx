@@ -91,10 +91,21 @@ export function AddItemsModal({ isOpen, onClose, existingItemIds, packageBrand, 
     const alreadyAdded: MediaSearchItem[] = []
     
     items.forEach(item => {
+      // MediaListType을 MediaSearchItem 타입으로 변환
+      const searchItem: MediaSearchItem = {
+        ...item,
+        location: {
+          city: item.location?.city || null,
+          district: item.location?.district || null,
+          town: item.location?.town || null,
+        },
+        is_visible: item.is_visible ?? true, // undefined일 경우 true로 기본값 설정
+      }
+      
       if (existingIdSet.has(item.media_id)) {
-        alreadyAdded.push(item)
+        alreadyAdded.push(searchItem)
       } else {
-        available.push(item)
+        available.push(searchItem)
       }
     })
     
@@ -128,7 +139,11 @@ export function AddItemsModal({ isOpen, onClose, existingItemIds, packageBrand, 
         media_id: item.media_id,
         name: item.name,
         media_category: item.media_category,
-        location: item.location,
+        location: {
+          city: item.location.city || '',
+          district: item.location.district || '',
+          town: item.location.town || '',
+        },
         period_type: item.period_type,
         period_value: item.period_value,
         created_at: item.created_at,
