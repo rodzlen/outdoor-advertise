@@ -26,6 +26,8 @@ export class AdminsMediaApi<SecurityDataType = unknown> extends HttpClient<Secur
    */
   v1AdminsMediasList = (variables?: {
     query?: {
+      /** 엘리베이터 브랜드로 검색 (부분 일치, elevator 카테고리에서만 유효) */
+      brand?: string
       /** 패키지 상품 여부 필터 */
       is_package?: boolean
       /** 매체 카테고리 필터 (elevator는 단일/패키지 모두 포함) */

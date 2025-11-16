@@ -1725,6 +1725,14 @@ export interface ElevatorCreateRequestRequestType {
 }
 
 /**
+ * 엘리베이터 ID 입력용 Serializer
+ */
+export interface ElevatorIdInputRequestType {
+  /** 엘리베이터 ID */
+  id: number
+}
+
+/**
  * 엘리베이터 광고 목록 Serializer (단일/패키지 공용)
  */
 export interface ElevatorListType {
@@ -1975,7 +1983,7 @@ export interface ElevatorPackageCreateRequestRequestType {
   /** 해상도 세로 */
   resolution_height: number
   /** 패키지에 포함할 엘리베이터 ID 목록 (필수) */
-  elevator_ids: number[]
+  elevator_items: ElevatorIdInputRequestType[]
   /** 위치 코드 목록 (필수) */
   locations: LocationCodeInputRequestType[]
   /** 옵션 정보 목록 */
@@ -2866,7 +2874,7 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
   /** 해상도 세로 */
   resolution_height?: number
   /** 패키지에 포함할 엘리베이터 ID 목록 */
-  elevator_ids?: number[]
+  elevator_items?: ElevatorIdInputRequestType[]
   /** 위치 코드 목록 */
   locations?: LocationCodeInputRequestType[]
   /** 연결할 기존 옵션 ID 목록 */
