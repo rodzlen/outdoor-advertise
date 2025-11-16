@@ -51,7 +51,11 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
     error: queryError,
     refetch: refetchCampaigns 
   } = useV1CampaignsListQuery({
-    variables: undefined,
+    variables: {
+      query: {
+        size: 100, // 캠페인 목록을 충분히 많이 가져오기
+      }
+    },
     options: {
       enabled: open,
     }
