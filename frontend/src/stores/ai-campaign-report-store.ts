@@ -143,13 +143,6 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
   },
 
   deleteMedia: (mediaId) => {
-    const state = get()
-    // 최소 1개 제약 조건 확인
-    if (state.getActiveMediaCount() <= 1) {
-      console.warn('Cannot delete media: at least one media must remain active')
-      return
-    }
-
     set((state) => ({
       deletedMediaIds: new Set(state.deletedMediaIds).add(mediaId),
     }))
@@ -200,8 +193,7 @@ export const useAICampaignReportStore = create<AICampaignReportStore>((set, get)
 
   // Edit mode 헬퍼 함수
   canDeleteMedia: () => {
-    const state = get()
-    return state.getActiveMediaCount() > 1
+    return true // 모든 매체 삭제 허용
   },
 
   getActiveMediaCount: () => {
