@@ -25,9 +25,9 @@ interface MediaSearchItem {
   name: string
   media_category: 'elevator' | 'elevator_pkg' | 'billboard' | 'bus' | 'bus_pkg'
   location: {
-    city: string
-    district: string
-    town: string
+    city: string | null | undefined
+    district: string | null | undefined
+    town: string | null | undefined
   }
   period_type: '개월' | '주'
   period_value: number
@@ -39,10 +39,11 @@ interface AddItemsModalProps {
   isOpen: boolean
   onClose: () => void
   existingItemIds: number[]
+  packageBrand: string
   onAddItems: (newItems: PackageItem[]) => void
 }
 
-export function AddItemsModal({ isOpen, onClose, existingItemIds, onAddItems }: AddItemsModalProps) {
+export function AddItemsModal({ isOpen, onClose, existingItemIds, packageBrand, onAddItems }: AddItemsModalProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set())
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
@@ -69,6 +70,7 @@ export function AddItemsModal({ isOpen, onClose, existingItemIds, onAddItems }: 
       query: {
         media_category: 'elevator', // 엘리베이터 매체만 검색
         is_package: false, // 개별 매체만 (패키지 제외)
+        brand: packageBrand, // 같은 브랜드만 검색
         name: debouncedSearchQuery.trim() || undefined,
         page: currentPage,
         size: 20,
@@ -165,7 +167,7 @@ export function AddItemsModal({ isOpen, onClose, existingItemIds, onAddItems }: 
           <div>
             <h2 className="text-lg font-semibold text-gray-900">매체 추가</h2>
             <p className="text-sm text-gray-500 mt-1">
-              패키지에 추가할 엘리베이터 매체를 검색하고 선택해주세요
+              패키지에 추가할 <span className="font-medium text-blue-600">{packageBrand}</span> 브랜드 엘리베이터 매체를 검색하고 선택해주세요
             </p>
           </div>
           <button
@@ -184,7 +186,7 @@ export function AddItemsModal({ isOpen, onClose, existingItemIds, onAddItems }: 
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
-                placeholder="매체명으로 검색... (예: 강남, 롯데, 타운보드)"
+                placeholder={`${packageBrand} 브랜드 매체명으로 검색... (예: 강남, 롯데)`}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
@@ -273,7 +275,7 @@ export function AddItemsModal({ isOpen, onClose, existingItemIds, onAddItems }: 
                               </p>
                               <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
                                 <MapPin className="h-3 w-3" />
-                                <span>{item.location.district} {item.location.town}</span>
+                                <span>{item.location.district || ''} {item.location.town || ''}</span>
                                 <Clock className="h-3 w-3 ml-2" />
                                 <span>{item.period_value}{item.period_type}</span>
                               </div>
@@ -313,7 +315,7 @@ export function AddItemsModal({ isOpen, onClose, existingItemIds, onAddItems }: 
                               </p>
                               <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
                                 <MapPin className="h-3 w-3" />
-                                <span>{item.location.district} {item.location.town}</span>
+                                <span>{item.location.district || ''} {item.location.town || ''}</span>
                                 <Clock className="h-3 w-3 ml-2" />
                                 <span>{item.period_value}{item.period_type}</span>
                               </div>

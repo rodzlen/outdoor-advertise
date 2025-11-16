@@ -428,6 +428,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         {/* 패키지 아이템 관리 */}
         <PackageItemsManager
           packageItems={packageItems}
+          packageBrand={initialData.brand || ''}
           onItemsUpdate={setPackageItems}
         />
 
