@@ -2020,16 +2020,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBillBoardListList'
           description: ''
-  /api/v1/medias/billboard/{uri}/:
+  /api/v1/medias/billboard/{media_id}/:
     get:
       operationId: v1_medias_billboard_retrieve
       description: 전광판 광고 상세 항목을 조회합니다.
       summary: 전광판 광고 상세
       parameters:
       - in: path
-        name: uri
+        name: media_id
         schema:
-          type: string
+          type: integer
         required: true
       tags:
       - '[Media] BillboardAd'
@@ -2179,7 +2179,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBusPKGListList'
           description: ''
-  /api/v1/medias/bus/package/{uri}/:
+  /api/v1/medias/bus/package/{media_id}/:
     get:
       operationId: v1_medias_bus_package_retrieve
       description: |-
@@ -2188,9 +2188,9 @@ paths:
       summary: 버스 광고 패키지 상세조회
       parameters:
       - in: path
-        name: uri
+        name: media_id
         schema:
-          type: string
+          type: integer
         required: true
       tags:
       - '[Media] Bus Package'
@@ -2264,7 +2264,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBusADListList'
           description: ''
-  /api/v1/medias/bus/single/{uri}/:
+  /api/v1/medias/bus/single/{media_id}/:
     get:
       operationId: v1_medias_bus_single_retrieve
       description: |-
@@ -2273,9 +2273,9 @@ paths:
       summary: 버스 광고(단일) 상세조회
       parameters:
       - in: path
-        name: uri
+        name: media_id
         schema:
-          type: string
+          type: integer
         required: true
       tags:
       - '[Media] Bus AD'
@@ -2349,7 +2349,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedElevatorListList'
           description: ''
-  /api/v1/medias/elevator/packacge/{uri}/:
+  /api/v1/medias/elevator/packacge/{media_id}/:
     get:
       operationId: v1_medias_elevator_packacge_retrieve
       description: |-
@@ -2358,9 +2358,9 @@ paths:
       summary: 엘리베이터 광고 (패키지) 상세조회
       parameters:
       - in: path
-        name: uri
+        name: media_id
         schema:
-          type: string
+          type: integer
         required: true
       tags:
       - '[Media] Elevator Package'
@@ -2434,7 +2434,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedElevatorListList'
           description: ''
-  /api/v1/medias/elevator/single/{uri}/:
+  /api/v1/medias/elevator/single/{media_id}/:
     get:
       operationId: v1_medias_elevator_single_retrieve
       description: |-
@@ -2443,9 +2443,9 @@ paths:
       summary: 엘리베이터 광고 (단일) 상세조회
       parameters:
       - in: path
-        name: uri
+        name: media_id
         schema:
-          type: string
+          type: integer
         required: true
       tags:
       - '[Media] Elevator AD'
