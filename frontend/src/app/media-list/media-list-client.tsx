@@ -69,8 +69,6 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     switch (mediaType) {
       case 'billboard':
         return '전광판'
-      case 'subway':
-        return '지하철'
       case 'busStop':
         return '버스 정류장'
       case 'apartment':
@@ -82,7 +80,6 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   const mediaCategories = [
     { key: 'billboard', label: '전광판 광고' },
-    { key: 'subway', label: '지하철 광고' },
     { key: 'busStop', label: '버스정류장 광고' },
     { key: 'apartment', label: '아파트 엘리베이터 광고' },
   ]

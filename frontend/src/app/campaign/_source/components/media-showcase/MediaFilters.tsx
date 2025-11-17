@@ -17,7 +17,6 @@ export interface MediaFiltersProps {
 const defaultCategories: Array<{ value: MediaCategory | 'all'; label: string }> = [
   { value: 'all', label: '전체' },
   { value: 'billboard', label: '전광판 광고' },
-  { value: 'subway', label: '지하철 광고' },
   { value: 'busStop', label: '버스정류장 광고' },
   { value: 'apartment', label: '아파트 엘리베이터 광고' },
 ]

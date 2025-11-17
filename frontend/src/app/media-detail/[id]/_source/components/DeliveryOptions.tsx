@@ -9,13 +9,6 @@ interface DeliveryOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
-interface SubwayMediaOption {
-  id: string
-  name: string // "B1", "B2", "B3" 등
-  location: string // "대합실", "승강장", "환승통로" 등
-  price: number
-  priceUnit: 'day' | 'week' | 'month'
-}
 
 interface BusStopOption {
   option_id: number
@@ -34,15 +27,12 @@ interface BusStopGroup {
 }
 
 interface DeliveryOptionsProps {
-  optionType: 'delivery' | 'subway' | 'busStop'
+  optionType: 'delivery' | 'busStop'
   deliveryOptions: DeliveryOption[]
-  subwayOptions: SubwayMediaOption[]
   busStopGroups?: BusStopGroup[]
   selectedOption: DeliveryOption | null
-  selectedSubwayOptions: SubwayMediaOption[]
   selectedBusStopOptions?: Record<number, number>
   onSelectOption: (option: DeliveryOption) => void
-  onToggleSubwayOption: (option: SubwayMediaOption) => void
   onSelectBusStopOption?: (
     optionId: number,
     option: BusStopOption,
@@ -54,13 +44,10 @@ interface DeliveryOptionsProps {
 export function DeliveryOptions({
   optionType,
   deliveryOptions,
-  subwayOptions,
   busStopGroups = [],
   selectedOption,
-  selectedSubwayOptions,
   selectedBusStopOptions = {},
   onSelectOption,
-  onToggleSubwayOption,
   onSelectBusStopOption,
   periodType = '개월',
 }: DeliveryOptionsProps) {
@@ -80,8 +67,6 @@ export function DeliveryOptions({
 
   const getTitle = () => {
     switch (optionType) {
-      case 'subway':
-        return '매체 선택 (다중 선택 가능)'
       case 'busStop':
         return '정류장별 송출 옵션'
       default:
@@ -93,32 +78,7 @@ export function DeliveryOptions({
     <div className="mb-8 border-t-1 border-neutral-200 pt-7 sm:mb-10">
       <h3 className="mb-3 text-sm text-neutral-800 sm:mb-4 sm:text-base">{getTitle()}</h3>
       <div className="space-y-3">
-        {optionType === 'subway' ? (
-          // 지하철 다중 선택
-          subwayOptions.map((option: SubwayMediaOption) => {
-            const isSelected = selectedSubwayOptions.some((o) => o.id === option.id)
-            return (
-              <button
-                key={option.id}
-                onClick={() => onToggleSubwayOption(option)}
-                className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
-                  isSelected
-                    ? 'border border-neutral-800 bg-white'
-                    : 'border border-neutral-200 bg-white hover:bg-neutral-50'
-                }`}
-              >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="flex-1 text-left text-xs text-neutral-800 sm:text-sm">
-                    {option.name} - {option.location}
-                  </span>
-                  <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
-                    {formatPrice(option.price)}원/{getPriceUnitLabel(option.priceUnit)}
-                  </span>
-                </div>
-              </button>
-            )
-          })
-        ) : optionType === 'busStop' ? (
+        {optionType === 'busStop' ? (
           // 버스정류장 옵션 (정류장별 그룹)
           <div className="space-y-6">
             {busStopGroups.map((group) => (

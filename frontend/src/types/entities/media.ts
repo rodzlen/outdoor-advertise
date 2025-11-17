@@ -1,4 +1,4 @@
-export type MediaCategory = 'all' | 'billboard' | 'subway' | 'busStop' | 'apartment'
+export type MediaCategory = 'all' | 'billboard' | 'busStop' | 'apartment'
 
 export interface DeliveryOption {
   id: string
@@ -8,13 +8,6 @@ export interface DeliveryOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
-export interface SubwayMediaOption {
-  id: string
-  name: string  // "B1", "B2", "B3" 등
-  location: string  // "대합실", "승강장", "환승통로" 등
-  price: number
-  priceUnit: 'day' | 'week' | 'month'
-}
 
 export interface PackageMediaOption {
   id: string
@@ -65,7 +58,7 @@ export interface Media {
   detailInfo?: string  // 상세 정보
   images?: string[]  // 이미지 갤러리
   deliveryOptions?: DeliveryOption[]  // 일반 매체용 송출 옵션
-  mediaOptions?: SubwayMediaOption[] | PackageMediaOption[]  // 지하철/패키지용 매체 옵션
+  mediaOptions?: PackageMediaOption[]  // 패키지용 매체 옵션
   createdAt?: string  // 생성일
   updatedAt?: string  // 수정일
   isBookmarked?: boolean  // 북마크 여부

@@ -92,14 +92,6 @@ export const normalizeElevatorData = (item: any) => {
   }
 }
 
-/**
- * 지하철 데이터 정규화 함수 (TODO: 실제 타입으로 구현)
- */
-export const normalizeSubwayData = (item: any) => {
-  console.warn('지하철 데이터 정규화 미구현')
-  // 임시로 전광판과 동일한 구조로 처리
-  return normalizeBillboardData(item)
-}
 
 /**
  * 버스정류장 데이터 정규화 함수 (단일 상품 & 패키지 상품)
@@ -181,7 +173,6 @@ export const normalizeBusStopData = (item: any) => {
 export const normalizers: Record<MediaCategory, (data: any) => any> = {
   billboard: normalizeBillboardData,
   apartment: normalizeElevatorData,
-  subway: normalizeSubwayData,
   busStop: normalizeBusStopData,
   all: normalizeBillboardData, // 기본값
 }

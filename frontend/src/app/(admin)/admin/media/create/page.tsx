@@ -21,7 +21,7 @@ import { ArrowLeft, Save } from 'lucide-react'
 
 const mediaSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
-  category: z.enum(['billboard', 'subway', 'busStop', 'apartment']),
+  category: z.enum(['billboard', 'busStop', 'apartment']),
   location: z.object({
     address: z.string().min(1, '주소를 입력해주세요'),
     district: z.string().optional(),
@@ -152,12 +152,11 @@ export default function MediaCreatePage() {
                 required
                 options={[
                   { value: 'billboard', label: '전광판' },
-                  { value: 'subway', label: '지하철' },
                   { value: 'busStop', label: '버스정류장' },
                   { value: 'apartment', label: '아파트' },
                 ]}
                 value={watch('category')}
-                onChange={(value) => setValue('category', value as 'billboard' | 'subway' | 'busStop' | 'apartment')}
+                onChange={(value) => setValue('category', value as 'billboard' | 'busStop' | 'apartment')}
                 error={errors.category?.message}
               />
             </FormGroup>

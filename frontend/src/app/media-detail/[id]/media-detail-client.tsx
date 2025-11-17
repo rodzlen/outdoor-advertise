@@ -37,13 +37,6 @@ interface DeliveryOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
-interface SubwayMediaOption {
-  id: string
-  name: string // "B1", "B2", "B3" 등
-  location: string // "대합실", "승강장", "환승통로" 등
-  price: number
-  priceUnit: 'day' | 'week' | 'month'
-}
 
 export default function MediaDetailClient({ mediaId, category, productType = 'single' }: MediaDetailClientProps) {
   // ⚠️ 모든 Hook은 조건문 이전에 선언해야 함
@@ -54,7 +47,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const { media, isLoading, error } = useMediaData(mediaId, category, productType)
 
   // 옵션 선택 관리
-  const { selectedOption, selectedSubwayOptions, setSelectedOption, toggleSubwayOption } =
+  const { selectedOption, setSelectedOption } =
     useOptionSelection(media?.deliveryOptions)
 
   // 모달 상태 관리
@@ -234,14 +227,10 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
   // API에서 받은 데이터 사용
   const deliveryOptions = media.deliveryOptions ?? []
-  const subwayOptions: SubwayMediaOption[] = [] // 전광판은 지하철 옵션이 없음
-
-  // 매체 타입에 따른 옵션 선택
-  const isSubway = false // 전광판은 항상 false
   
   // 옵션 타입 결정 (버스정류장 단일 매체인지 확인)
   const isBusStopSingle = category === 'busStop' && productType === 'single'
-  const optionType = isBusStopSingle ? 'busStop' : isSubway ? 'subway' : 'delivery'
+  const optionType = isBusStopSingle ? 'busStop' : 'delivery'
   
   // 버스정류장 데이터 변환 (API 응답의 options 배열을 BusStopGroup 형태로 변환)
   const busStopGroups = isBusStopSingle && media?.options ? media.options : []
@@ -257,12 +246,10 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     mediaData: media
   })
 
-  // 총 가격 계산 - 지하철/버스정류장은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
-  const totalPrice = isSubway
-    ? selectedSubwayOptions.reduce((sum, opt) => sum + opt.price, 0) * duration
-    : (category === 'busStop' && productType === 'single')
-      ? selectedBusStopOptionsList.reduce((sum, opt) => sum + opt.price, 0) * duration
-      : (currentOption?.price ?? 0) * duration
+  // 총 가격 계산 - 버스정류장은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
+  const totalPrice = (category === 'busStop' && productType === 'single')
+    ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => sum + opt.price, 0) * duration
+    : (currentOption?.price ?? 0) * duration
 
   // 매체의 기간 설정값들
   const periodStep = media?.periodType ? getPeriodStep(media.periodType as PeriodType) : 1
@@ -332,12 +319,6 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   }
 
   const handleAddToCampaign = () => {
-    // 지하철 매체 체크
-    if (isSubway && selectedSubwayOptions.length === 0) {
-      alert('최소 하나 이상의 매체를 선택해주세요.')
-      return
-    }
-
     // 버스정류장 매체 체크
     if (category === 'busStop' && productType === 'single' && Object.keys(selectedBusStopOptions).length === 0) {
       alert('최소 하나 이상의 정류장 옵션을 선택해주세요.')
@@ -358,7 +339,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
       {/* Main Content */}
       <main className="mx-auto max-w-full py-4 sm:py-6 lg:py-8">
         {/* 지도 확장 시 GNB 아래부터 화면 하단까지 */}
-        {isMapExpanded && !isSubway && mediaDetailData ? (
+        {isMapExpanded && mediaDetailData ? (
           <div className="fixed top-20 right-0 bottom-0 left-0 z-[9999] bg-white p-4">
             <MediaDetailMap
               media={mediaDetailData}
@@ -381,21 +362,8 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 mediaName={media?.name ?? ''}
               />
 
-              {/* Map Section or Subway Floor Plan */}
-              {isSubway ? (
-                // Subway Floor Plan for subway media
-                <div className="relative flex h-[280px] w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100 sm:h-[350px] sm:rounded-xl lg:h-[400px] lg:rounded-[24px] xl:h-[450px]">
-                  <Image
-                    src="/image/지하철-평면도-1.png"
-                    alt={`${media?.name ?? ''} 지하철 평면도`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
-                    className="object-contain"
-                    priority
-                  />
-                </div>
-              ) : mediaDetailData ? (
-                // Map for other media types
+              {/* Map Section */}
+              {mediaDetailData ? (
                 <div className="h-[280px] w-full sm:h-[350px] lg:h-[400px] xl:h-[450px]">
                   <MediaDetailMap
                     media={mediaDetailData}
@@ -426,13 +394,10 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
               <DeliveryOptions
                 optionType={optionType}
                 deliveryOptions={deliveryOptions}
-                subwayOptions={subwayOptions}
                 busStopGroups={busStopGroups}
                 selectedOption={selectedOption}
-                selectedSubwayOptions={selectedSubwayOptions}
                 selectedBusStopOptions={selectedBusStopOptions}
                 onSelectOption={setSelectedOption}
-                onToggleSubwayOption={toggleSubwayOption}
                 onSelectBusStopOption={handleSelectBusStopOption}
                 periodType={media?.periodType}
               />
@@ -486,20 +451,16 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
         mediaData={{
           mediaId: media?.id ?? '',
           mediaName: media?.name ?? '',
-          optionIds: isSubway
-            ? selectedSubwayOptions.map((o) => o.id)
-            : (category === 'busStop' && productType === 'single')
-              ? selectedBusStopOptionsList.map((o) => o.id)
-              : currentOption
-                ? [currentOption.id]
-                : [],
-          options: isSubway 
-            ? selectedSubwayOptions 
-            : (category === 'busStop' && productType === 'single')
-              ? selectedBusStopOptionsList
-              : currentOption 
-                ? [currentOption] 
-                : [],
+          optionIds: (category === 'busStop' && productType === 'single')
+            ? selectedBusStopOptionsList.map((o) => o.id)
+            : currentOption
+              ? [currentOption.id]
+              : [],
+          options: (category === 'busStop' && productType === 'single')
+            ? selectedBusStopOptionsList
+            : currentOption 
+              ? [currentOption] 
+              : [],
           duration,
           totalPrice,
           periodType: media?.periodType,
