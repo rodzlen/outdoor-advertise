@@ -70,9 +70,6 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
     useV1UsersMeRegisterPartialUpdateMutation({
       options: {
         onSuccess: async () => {
-          // 성공 시 localStorage에 완료 상태 저장
-          localStorage.setItem('profileCompleted', 'true')
-
           // useAuth의 refetch 직접 호출로 최신 사용자 데이터 가져오기
           console.log('사용자 프로필 데이터 재조회 시작')
           await refetch()

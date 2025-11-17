@@ -82,29 +82,13 @@ export const LinkCallback = () => {
         // 임시 저장된 provider 정보 제거
         localStorage.removeItem('socialLoginProvider')
 
-        // 신규 가입자 확인 (필수 정보가 비어있으면 신규 가입자로 판단)
-        const isNewUser = response?.user && (
-          !response.user.company_name || 
-          !response.user.phone || 
-          response.user.company_name.trim() === '' || 
-          response.user.phone.trim() === ''
-        )
-
         console.log('사용자 정보:', response?.user)
-        console.log('신규 가입자 여부:', isNewUser)
 
         setIsLoading(false)
-
-        if (isNewUser) {
-          // 신규 가입자면 추가 정보 입력 모달 표시
-          console.log('신규 가입자입니다. 추가 정보 모달을 표시합니다.')
-          localStorage.setItem('showAdditionalInfoModal', 'true')
-          router.push('/')
-        } else {
-          // 기존 사용자면 바로 메인 페이지로 이동
-          console.log('기존 사용자입니다. 메인 페이지로 이동합니다.')
-          router.push('/')
-        }
+        
+        // 메인 페이지로 이동 (추가 정보 모달은 홈페이지에서 사용자 데이터 기반으로 표시)
+        console.log('메인 페이지로 이동합니다.')
+        router.push('/')
 
       } catch (error: any) {
         console.error('콜백 처리 오류:', error)
@@ -121,9 +105,8 @@ export const LinkCallback = () => {
           
           setIsLoading(false)
           
-          // 에러 케이스에서는 신규 가입자로 가정하고 모달 표시
-          console.log('에러 케이스이지만 토큰이 있으므로 신규 가입자로 처리')
-          localStorage.setItem('showAdditionalInfoModal', 'true')
+          // 메인 페이지로 이동 (추가 정보 모달은 홈페이지에서 사용자 데이터 기반으로 표시)
+          console.log('에러 케이스이지만 토큰이 있으므로 메인 페이지로 이동')
           router.push('/')
           return
         }
