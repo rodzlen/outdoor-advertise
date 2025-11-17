@@ -97,9 +97,8 @@ export const LinkCallback = () => {
         const accessToken = document.cookie.split(';').find(c => c.trim().startsWith('access_token='))
         if (accessToken) {
           console.log('쿠키에서 토큰 발견됨, 로그인 성공으로 처리')
-          const socialType = localStorage.getItem('socialLoginProvider')
           localStorage.setItem('isAuthenticated', 'true')
-          localStorage.setItem('socialLoginType', socialType || 'unknown')
+          localStorage.setItem('socialLoginType', socialType) // 위에서 확인한 동일한 socialType 사용
           localStorage.setItem('userName', '소셜 로그인 사용자')
           localStorage.removeItem('socialLoginProvider')
           

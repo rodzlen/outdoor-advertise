@@ -127,6 +127,9 @@ export default function ProfilePage() {
     password: '***********'
   }
 
+  // 소셜 로그인 타입 가져오기
+  const socialLoginType = typeof window !== 'undefined' ? localStorage.getItem('socialLoginType') : null
+
   // 수정 모드 토글
   const handleEditToggle = () => {
     if (isEditing) {
@@ -336,31 +339,33 @@ export default function ProfilePage() {
                 />
               </div>
 
-              {/* 비밀번호 필드 */}
-              <div className="space-y-2 md:col-span-2">
-                <Label className="text-base font-semibold text-neutral-800">
-                  비밀번호
-                </Label>
-                <div className="flex gap-3 items-center">
-                  <Input
-                    type="password"
-                    value={userData.password}
-                    className="h-12 md:h-14 bg-neutral-50 border-neutral-200 text-base text-neutral-800 max-w-[324px] focus:border-success focus:ring-[#111111]/20"
-                    readOnly
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-12 md:h-14 px-6 border-neutral-200 text-base text-neutral-600 hover:bg-neutral-50 hover:border-neutral-800 hover:text-neutral-800 transition-colors"
-                    onClick={() => {
-                      setShowPasswordDialog(true)
-                      resetPassword()
-                    }}
-                  >
-                    재설정
-                  </Button>
+              {/* 비밀번호 필드 - 소셜로그인 사용자에게는 숨김 */}
+              {!socialLoginType && (
+                <div className="space-y-2 md:col-span-2">
+                  <Label className="text-base font-semibold text-neutral-800">
+                    비밀번호
+                  </Label>
+                  <div className="flex gap-3 items-center">
+                    <Input
+                      type="password"
+                      value={userData.password}
+                      className="h-12 md:h-14 bg-neutral-50 border-neutral-200 text-base text-neutral-800 max-w-[324px] focus:border-success focus:ring-[#111111]/20"
+                      readOnly
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-12 md:h-14 px-6 border-neutral-200 text-base text-neutral-600 hover:bg-neutral-50 hover:border-neutral-800 hover:text-neutral-800 transition-colors"
+                      onClick={() => {
+                        setShowPasswordDialog(true)
+                        resetPassword()
+                      }}
+                    >
+                      재설정
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
             </form>
           </section>
 
