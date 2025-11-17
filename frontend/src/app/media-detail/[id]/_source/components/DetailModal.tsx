@@ -9,19 +9,19 @@ export function DetailModal({ isOpen, onClose }: DetailModalProps) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl sm:rounded-[24px] w-full max-w-[760px] max-h-[80vh] overflow-hidden">
-        <div className="h-16 bg-white flex items-center justify-center relative border-b border-gray-200">
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4">
+      <div className="max-h-[80vh] w-full max-w-[760px] overflow-hidden rounded-xl bg-white sm:rounded-[24px]">
+        <div className="relative flex h-16 items-center justify-center border-b border-gray-200 bg-white">
           <h2 className="text-xl text-neutral-800">광고 상세 정보</h2>
-          <button onClick={onClose} className="absolute right-6 top-5" aria-label="닫기">
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="absolute top-5 right-6" aria-label="닫기">
+            <X className="h-6 w-6" />
           </button>
         </div>
-        <div className="p-4 sm:p-6 lg:p-8 overflow-y-auto max-h-[calc(80vh-64px)]">
+        <div className="max-h-[calc(80vh-64px)] overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold text-neutral-700 mb-3">매체 사양</h3>
-              <p className="text-sm text-neutral-500 leading-relaxed">
+              <h3 className="mb-3 text-lg font-semibold text-neutral-700">매체 사양</h3>
+              <p className="text-sm leading-relaxed text-neutral-500">
                 화면 크기: 100m² (가로 20m × 세로 5m)
                 <br />
                 해상도: 4K UHD (3840 × 2160)
@@ -32,8 +32,8 @@ export function DetailModal({ isOpen, onClose }: DetailModalProps) {
               </p>
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-neutral-700 mb-3">운영 정보</h3>
-              <p className="text-sm text-neutral-500 leading-relaxed">
+              <h3 className="mb-3 text-lg font-semibold text-neutral-700">운영 정보</h3>
+              <p className="text-sm leading-relaxed text-neutral-500">
                 운영 시간: 06:00 - 24:00 (18시간)
                 <br />
                 송출 횟수: 시간당 4-6회
@@ -44,8 +44,8 @@ export function DetailModal({ isOpen, onClose }: DetailModalProps) {
               </p>
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-neutral-700 mb-3">가격 정책</h3>
-              <p className="text-sm text-neutral-500 leading-relaxed">
+              <h3 className="mb-3 text-lg font-semibold text-neutral-700">가격 정책</h3>
+              <p className="text-sm leading-relaxed text-neutral-500">
                 기본 요금: 월 1억 8천만원 (30초 기준)
                 <br />
                 장기 계약 할인: 6개월 이상 10%, 12개월 이상 15%
@@ -56,8 +56,8 @@ export function DetailModal({ isOpen, onClose }: DetailModalProps) {
               </p>
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-neutral-700 mb-3">기술 사양</h3>
-              <p className="text-sm text-neutral-500 leading-relaxed">
+              <h3 className="mb-3 text-lg font-semibold text-neutral-700">기술 사양</h3>
+              <p className="text-sm leading-relaxed text-neutral-500">
                 파일 포맷: MP4, AVI, MOV
                 <br />
                 최대 파일 크기: 2GB
