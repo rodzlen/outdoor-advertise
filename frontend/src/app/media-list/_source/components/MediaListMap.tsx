@@ -16,6 +16,11 @@ interface Media {
   images?: Array<{ image_url: string }>
   isPackage?: boolean
   period_type?: string
+  min_option?: {
+    transmission_second: number
+    transmission_per_day: number
+    price: number
+  }
 }
 
 interface MediaListMapProps {
@@ -85,15 +90,17 @@ export function MediaListMap({
         return `/media-detail/${media.media_id}?${params.toString()}`
       }
 
-      return {
+      const marker = {
         id: String(item.media_id),
         lat: item.latitude,
         lng: item.longitude,
         title: item.name,
         category: item.media_types?.[0]?.name,
-        // exposureInfo 제거: 백엔드에서 실제 노출 데이터를 제공하지 않음
-        price: item.price ? 
-          `${(item.price / 10000).toLocaleString()}만원/${item.period_type === '주' ? '주' : '월'}` : undefined,
+        exposureInfo: item.min_option ? 
+          `${item.min_option.transmission_second}초 (1일 ${item.min_option.transmission_per_day}회)` : undefined,
+        price: item.min_option ? 
+          `${(item.min_option.price / 10000).toLocaleString()}만원/${item.period_type === '주' ? '주' : '월'}` : 
+          item.price ? `${(item.price / 10000).toLocaleString()}만원/${item.period_type === '주' ? '주' : '월'}` : undefined,
         imageUrl: item.images?.[0]?.image_url,
         detailUrl: getDetailUrl(item),
         metadata: {
@@ -102,6 +109,16 @@ export function MediaListMap({
           isPackage: item.isPackage,
         },
       }
+      
+      // 디버그 로그 추가
+      console.log('마커 데이터 변환:', {
+        name: item.name,
+        min_option: item.min_option,
+        exposureInfo: marker.exposureInfo,
+        price: marker.price
+      })
+      
+      return marker
     }
   }, [])
 
