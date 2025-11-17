@@ -556,9 +556,6 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               quantity,
                               periodType: media.periodType, // 기간 타입 추가
                               periodValue: media.periodValue, // 최소 기간값 추가
-                              specifications: media.specifications || {},
-                              availability: media.availability || 'available',
-                              isPackage: media.isPackage,
                             }}
                             isEditMode={isEditMode}
                             canDelete={isEditMode && canDeleteMedia()}
