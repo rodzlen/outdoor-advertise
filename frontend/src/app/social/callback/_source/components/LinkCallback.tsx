@@ -110,15 +110,19 @@ export const LinkCallback = () => {
         const accessToken = document.cookie.split(';').find(c => c.trim().startsWith('access_token='))
         if (accessToken) {
           console.log('쿠키에서 토큰 발견됨, 로그인 성공으로 처리')
+          
+          // catch 블록에서 socialType 다시 가져오기
+          const errorCaseSocialType = localStorage.getItem('socialLoginProvider') as 'kakao' | 'naver' | 'google'
+          
           localStorage.setItem('isAuthenticated', 'true')
-          localStorage.setItem('socialLoginType', socialType) // 위에서 확인한 동일한 socialType 사용
+          localStorage.setItem('socialLoginType', errorCaseSocialType || 'unknown')
           localStorage.setItem('userName', '소셜 로그인 사용자')
           localStorage.removeItem('socialLoginProvider')
           
           // 소셜 로그인 성공 알림 (에러 케이스지만 토큰이 있으므로 성공)
-          const socialTypeKorean = socialType === 'kakao' ? '카카오' : 
-                                  socialType === 'naver' ? '네이버' : 
-                                  socialType === 'google' ? '구글' : '소셜'
+          const socialTypeKorean = errorCaseSocialType === 'kakao' ? '카카오' : 
+                                  errorCaseSocialType === 'naver' ? '네이버' : 
+                                  errorCaseSocialType === 'google' ? '구글' : '소셜'
           
           addNotification({
             type: 'success',
