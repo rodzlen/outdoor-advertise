@@ -10,6 +10,8 @@ from apps.medias.serializers.bookmark_serializer import (
     BookmarkMediaListSerializer,
     BookmarkResponseSerializer,
 )
+from apps.medias.serializers.bus_serializer import get_common_bus_images
+from apps.medias.serializers.elevator_serializer import get_common_elevator_images
 
 
 @extend_schema(
@@ -87,7 +89,12 @@ class BookmarkListView(generics.ListAPIView):
                 media_id__in=bookmarked_media_ids, is_visible=True  # 유저는 is_visible=True인 매체만 조회
             )
             .annotate(min_price=Min("options__option__price"))
-            .prefetch_related("media_locations__location", "busad__ad_items__bus_stop__location")
+            .prefetch_related(
+                "media_locations__location", 
+                "busad__ad_items__bus_stop__location",
+                "elevatorad",
+                "elevatorpkg"
+            )
         )
 
         # 카테고리 필터링
@@ -149,13 +156,40 @@ class BookmarkListView(generics.ListAPIView):
                         "n": location.n,
                     }
 
+            # 공통 이미지 + 개별 이미지 처리
+            all_images = []
+            if media.media_category in ["elevator", "elevator_pkg"]:
+                # 엘리베이터인 경우 브랜드에 따른 공통 이미지 추가
+                brand = None
+                if hasattr(media, "elevatorad"):
+                    brand = media.elevatorad.brand
+                elif hasattr(media, "elevatorpkg"):
+                    brand = media.elevatorpkg.brand
+                
+                if brand:
+                    common_images = get_common_elevator_images(brand)
+                    all_images.extend(common_images)
+                    
+            elif media.media_category in ["bus", "bus_pkg"]:
+                # 버스에서 디지털쉘터인 경우 공통 이미지 추가
+                if hasattr(media, "busad") and media.busad.type == "디지털쉘터":
+                    common_images = get_common_bus_images()
+                    all_images.extend(common_images)
+            
+            # 기존 개별 이미지 추가
+            if media.image_url:
+                all_images.extend(media.image_url)
+            
+            # 첫 번째 이미지를 대표 이미지로 사용
+            first_image = all_images[0] if all_images else None
+
             data.append(
                 {
                     "media_id": media.media_id,
                     "name": media.name,
                     "location": location_data,
                     "uri": media.uri,
-                    "image_url": media.image_url[0] if media.image_url and len(media.image_url) > 0 else None,
+                    "image_url": first_image,
                     "image_alt": media.image_alt,
                     "min_price": getattr(media, "min_price", None),
                     "period_value": media.period_value,
