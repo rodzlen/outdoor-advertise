@@ -1,5 +1,5 @@
-from decimal import Decimal
 import logging
+from decimal import Decimal
 
 import boto3
 from django.conf import settings
@@ -9,7 +9,7 @@ from rest_framework import serializers
 from apps.medias.models import ElevatorAD, ElevatorPKG, ElevatorPKGItem, Media
 from apps.medias.serializers.common_serializer import (
     CoordinateSerializer,
-    LocationSerializer,  
+    LocationSerializer,
     OptionDetailSerializer,
 )
 
@@ -22,7 +22,7 @@ def get_common_elevator_images(brand: str) -> list:
     """
     if not brand:
         return []
-    
+
     try:
         s3_client = boto3.client(
             "s3",
@@ -32,19 +32,19 @@ def get_common_elevator_images(brand: str) -> list:
         )
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
         prefix = f"common/elevator/{brand}/"
-        
+
         response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
-        
+
         image_urls = []
         cloudfront_domain = settings.AWS_S3_CUSTOM_DOMAIN
-        
+
         if "Contents" in response:
             for obj in response["Contents"]:
                 # 폴더는 제외하고 실제 파일만 포함
                 if not obj["Key"].endswith("/"):
                     image_url = f"https://{cloudfront_domain}/{obj['Key']}"
                     image_urls.append(image_url)
-        
+
         return image_urls
     except Exception as e:
         logger.warning(f"엘리베이터 공통 이미지 조회 실패 - brand: {brand}, error: {e}")
@@ -87,21 +87,21 @@ class ElevatorListSerializer(serializers.ModelSerializer):
         """
         # 브랜드 가져오기
         brand = None
-        if hasattr(obj, 'elevatorad'):
+        if hasattr(obj, "elevatorad"):
             brand = obj.elevatorad.brand
-        elif hasattr(obj, 'elevatorpkg'):
+        elif hasattr(obj, "elevatorpkg"):
             brand = obj.elevatorpkg.brand
-        
+
         # 공통 이미지 가져오기
         all_images = []
         if brand:
             common_images = get_common_elevator_images(brand)
             all_images.extend(common_images)
-        
+
         # 기존 이미지 추가
         if obj.image_url:
             all_images.extend(obj.image_url)
-        
+
         # 첫 번째 이미지 반환
         return all_images[0] if all_images else None
 
@@ -211,18 +211,18 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
             if media_coord.coordinate:
                 coords.append(CoordinateSerializer(media_coord.coordinate).data)
         return coords
-    
+
     def get_image_url(self, obj: Media) -> list:
         """공통 이미지 + 개별 이미지 반환"""
         # 브랜드 가져오기
-        brand = getattr(obj.elevatorad, 'brand', None) if hasattr(obj, 'elevatorad') else None
-        
+        brand = getattr(obj.elevatorad, "brand", None) if hasattr(obj, "elevatorad") else None
+
         # 공통 이미지 가져오기
         common_images = get_common_elevator_images(brand) if brand else []
-        
+
         # 기존 이미지
         existing_images = obj.image_url if obj.image_url else []
-        
+
         # 공통 이미지를 앞에 추가
         return common_images + existing_images
 
@@ -328,17 +328,17 @@ class ElevatorPKGDetailSerializer(serializers.ModelSerializer):
         items = pkg_instance.elevatorpkgitem_set.all()
         serializer = UnitAdInPackageSerializer(items, many=True, context=self.context)
         return serializer.data
-    
+
     def get_image_url(self, obj: Media) -> list:
         """공통 이미지 + 개별 이미지 반환"""
         # 브랜드 가져오기
-        brand = getattr(obj.elevatorpkg, 'brand', None) if hasattr(obj, 'elevatorpkg') else None
-        
+        brand = getattr(obj.elevatorpkg, "brand", None) if hasattr(obj, "elevatorpkg") else None
+
         # 공통 이미지 가져오기
         common_images = get_common_elevator_images(brand) if brand else []
-        
+
         # 기존 이미지
         existing_images = obj.image_url if obj.image_url else []
-        
+
         # 공통 이미지를 앞에 추가
         return common_images + existing_images

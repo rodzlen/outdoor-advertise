@@ -1,5 +1,5 @@
-from decimal import Decimal
 import logging
+from decimal import Decimal
 
 import boto3
 from django.conf import settings
@@ -28,19 +28,19 @@ def get_common_bus_images() -> list:
         )
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
         prefix = "common/bus/"
-        
+
         response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
-        
+
         image_urls = []
         cloudfront_domain = settings.AWS_S3_CUSTOM_DOMAIN
-        
+
         if "Contents" in response:
             for obj in response["Contents"]:
                 # 폴더는 제외하고 실제 파일만 포함
                 if not obj["Key"].endswith("/"):
                     image_url = f"https://{cloudfront_domain}/{obj['Key']}"
                     image_urls.append(image_url)
-        
+
         return image_urls
     except Exception as e:
         logger.warning(f"버스 공통 이미지 조회 실패: {e}")
@@ -113,15 +113,15 @@ class BusADListSerializer(serializers.ModelSerializer):
         # 버스 타입이 디지털쉘터인 경우 공통 이미지 포함
         busad_instance = getattr(obj, "busad", None)
         all_images = []
-        
+
         if busad_instance and busad_instance.type == "디지털쉘터":
             common_images = get_common_bus_images()
             all_images.extend(common_images)
-        
+
         # 기존 이미지 추가
         if obj.image_url:
             all_images.extend(obj.image_url)
-        
+
         # 첫 번째 이미지 반환
         return all_images[0] if all_images else None
 
@@ -310,19 +310,19 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             )
 
         return result
-    
+
     def get_image_url(self, obj: Media) -> list:
         """공통 이미지 + 개별 이미지 반환"""
         # 버스 타입이 디지털쉘터인 경우 공통 이미지 포함
         busad_instance = getattr(obj, "busad", None)
         common_images = []
-        
+
         if busad_instance and busad_instance.type == "디지털쉘터":
             common_images = get_common_bus_images()
-        
+
         # 기존 이미지
         existing_images = obj.image_url if obj.image_url else []
-        
+
         # 공통 이미지를 앞에 추가
         return common_images + existing_images
 
