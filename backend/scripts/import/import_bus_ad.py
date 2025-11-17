@@ -43,7 +43,7 @@ def get_or_upload_bus_images(name: str, media_id: int) -> tuple[list, bool, int]
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
         cloudfront_domain = settings.AWS_S3_CUSTOM_DOMAIN
         s3_prefix = f"media/bus/{media_id}/"
-        
+
         # 1. S3에서 기존 이미지 확인 (파일명이 현재 광고 name과 일치하는 것만)
         try:
             response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=s3_prefix)
@@ -57,66 +57,61 @@ def get_or_upload_bus_images(name: str, media_id: int) -> tuple[list, bool, int]
                         if filename.startswith(f"{name} - "):
                             image_url = f"https://{cloudfront_domain}/{obj['Key']}"
                             matching_images.append(image_url)
-                
+
                 if matching_images:
                     return sorted(matching_images), True, len(matching_images)  # (이미지 URLs, 발견여부, 개수)
         except Exception as e:
             logger.warning(f"S3 이미지 확인 실패 - {name}: {e}")
-        
+
         # 2. 로컬에서 이미지 업로드
         local_images_dir = Path(__file__).parent / "images" / "bus"
         if not local_images_dir.exists():
             logger.warning(f"로컬 이미지 폴더 없음: {local_images_dir}")
             return [], False, 0
-        
+
         uploaded_images = []
-        
+
         # {name} - 00, {name} - 01 패턴으로 검색 (최대 8개)
         for image_index in range(0, 8):
             filename_pattern = f"{name} - {image_index:02d}"
             found_file = None
-            
+
             # 다양한 확장자로 검색
-            for ext in ['.jpg', '.jpeg', '.png', '.gif', '.webp']:
+            for ext in [".jpg", ".jpeg", ".png", ".gif", ".webp"]:
                 potential_file = local_images_dir / f"{filename_pattern}{ext}"
                 if potential_file.exists():
                     found_file = potential_file
                     break
-            
+
             if not found_file:
                 continue  # 해당 인덱스 파일이 없으면 다음으로
-            
+
             # S3에 업로드
             try:
                 file_extension = found_file.suffix.lower()
                 content_type_map = {
-                    '.jpg': 'image/jpeg',
-                    '.jpeg': 'image/jpeg', 
-                    '.png': 'image/png',
-                    '.gif': 'image/gif',
-                    '.webp': 'image/webp'
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".png": "image/png",
+                    ".gif": "image/gif",
+                    ".webp": "image/webp",
                 }
-                content_type = content_type_map.get(file_extension, 'image/jpeg')
-                
+                content_type = content_type_map.get(file_extension, "image/jpeg")
+
                 s3_key = f"{s3_prefix}{found_file.name}"
-                
-                with open(found_file, 'rb') as file_data:
-                    s3_client.upload_fileobj(
-                        file_data,
-                        bucket_name,
-                        s3_key,
-                        ExtraArgs={'ContentType': content_type}
-                    )
-                
+
+                with open(found_file, "rb") as file_data:
+                    s3_client.upload_fileobj(file_data, bucket_name, s3_key, ExtraArgs={"ContentType": content_type})
+
                 image_url = f"https://{cloudfront_domain}/{s3_key}"
                 uploaded_images.append(image_url)
                 logger.info(f"이미지 업로드 완료 - {found_file.name} -> {s3_key}")
-                
+
             except Exception as e:
                 logger.error(f"이미지 업로드 실패 - {found_file.name}: {e}")
-        
+
         return uploaded_images, False, len(uploaded_images)  # (이미지 URLs, 발견여부=False(업로드함), 개수)
-        
+
     except Exception as e:
         logger.error(f"이미지 처리 실패 - {name}: {e}")
         return [], False, 0
@@ -275,13 +270,13 @@ def migrate_bus_ad():
                     # S3 이미지 관리 - 기존 이미지 확인 후 로컬 업로드
                     if media_name:
                         # 이미지 파일명 검색을 위해 첫 줄만 사용 (줄바꿈 제거)
-                        clean_name = media_name.split('\n')[0].strip()
+                        clean_name = media_name.split("\n")[0].strip()
                         # 파일명 정규화: "상/하행" -> "상하행"
                         clean_name = clean_name.replace("상/하행", "상하행")
                         s3_images, found_existing, img_count = get_or_upload_bus_images(clean_name, busad_obj.media_id)
                         if s3_images:
                             busad_obj.image_url = s3_images
-                            busad_obj.save(update_fields=['image_url'])
+                            busad_obj.save(update_fields=["image_url"])
                             if found_existing:
                                 stats["images_found"] += img_count
                             else:
@@ -324,18 +319,18 @@ def migrate_bus_ad():
                                 stats["created_media_options"] += 1
 
     # 최종 통계 출력
-    print("\n" + "="*50)
+    print("\n" + "=" * 50)
     print("Bus 광고 마이그레이션 완료")
-    print("="*50)
+    print("=" * 50)
     print(f"총 처리: {stats['total']}개")
     print(f"BusAd 생성: {stats['created_ads']}개")
     print(f"MediaOption 생성: {stats['created_media_options']}개")
     print(f"BusStopItem 생성: {stats['created_stopitems']}개")
     print(f"스킵: {stats['skipped']}개")
-    print("-"*50)
+    print("-" * 50)
     print(f"기존 이미지 사용: {stats['images_found']}개")
     print(f"새로 업로드: {stats['images_uploaded']}개")
-    print("="*50)
+    print("=" * 50)
 
 
 if __name__ == "__main__":
