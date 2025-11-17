@@ -12,6 +12,7 @@ interface MediaDetail {
   longitude: number
   media_types: Array<{ name: string }>
   price?: number
+  period_type?: string
   images?: Array<{ image_url: string }>
 }
 
@@ -67,7 +68,7 @@ export function MediaDetailMap({
       content: media.address,
       // exposureInfo 제거: 실제 노출 데이터를 제공하지 않음
       price: media.price
-        ? `월 ${(media.price / 10000).toLocaleString()}만원`
+        ? `${(media.price / 10000).toLocaleString()}만 원/${media.period_type === '주' ? '주' : '월'}`
         : undefined,
       imageUrl: media.images?.[0]?.image_url,
       category: 'main', // 메인 마커 구분

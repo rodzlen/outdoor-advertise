@@ -25,6 +25,10 @@ interface CampaignMedia {
   }
   images?: string[]
   detailUrl?: string
+  // 캠페인 전용 필드 추가
+  transmission_second?: number
+  transmission_per_day?: number
+  monthlyPrice?: number
 }
 
 interface CampaignReport {
@@ -71,10 +75,17 @@ export function CampaignMap({
       title: item.name,
       content: item.location.address,
       category: item.category,
-      // exposureInfo 제거: 실제 노출 데이터를 제공하지 않음
-      price: item.pricing?.monthly
-        ? `월 ${(item.pricing.monthly / 10000).toLocaleString()}만원`
-        : undefined,
+      // 캠페인 상세에서 제공하는 노출 정보 활용
+      exposureInfo: item.transmission_second && item.transmission_per_day 
+        ? `${item.transmission_second}초 (1일 ${item.transmission_per_day}회)`
+        : item.impressions 
+          ? `1일 ${item.impressions.daily}회`
+          : undefined,
+      price: item.monthlyPrice 
+        ? `${(item.monthlyPrice / 10000).toLocaleString()}만 원/월`
+        : item.pricing?.monthly
+          ? `${(item.pricing.monthly / 10000).toLocaleString()}만 원/월`
+          : undefined,
       imageUrl: item.images?.[0],
       detailUrl: item.detailUrl,
       metadata: {

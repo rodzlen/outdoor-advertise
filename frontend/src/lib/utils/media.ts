@@ -17,6 +17,7 @@ export interface MediaDetailData {
   media_types: Array<{ name: string }>
   daily_impressions?: number
   price?: number
+  period_type?: string
   images?: Array<{ image_url: string }>
 }
 
@@ -40,6 +41,7 @@ export function transformMediaToDetailData(media: Media): MediaDetailData {
       ? parseInt(media.exposureInfo.match(/\d+/)?.[0] || '0') * 100
       : undefined,
     price: media.price,
+    period_type: media.periodType,
     images: media.imageUrl ? [{ image_url: media.imageUrl }] : [],
   }
 }

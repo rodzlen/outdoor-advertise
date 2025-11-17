@@ -203,44 +203,59 @@ export function NaverMap({
             }
 
             <div style="padding: 16px;">
-              ${
-                markerData.title
-                  ? `
-                <h3 style="
-                  margin: 0 0 0 0;
-                  font-size: 16px;
-                  font-weight: 600;
-                  color: #111111;
-                  line-height: 1.4;
-                ">${markerData.title}</h3>
-              `
-                  : ''
-              }
+              <div style="
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+              ">
+                ${
+                  markerData.title
+                    ? `
+                  <div style="
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: #111111;
+                    line-height: 1.5;
+                    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+                  ">${markerData.title}</div>
+                `
+                    : ''
+                }
 
-              ${
-                markerData.exposureInfo
-                  ? `
-                <div style="
-                  font-size: 14px;
-                  color: #666666;
-                  line-height: 1.5;
-                ">${markerData.exposureInfo}</div>
-              `
-                  : ''
-              }
+                ${
+                  markerData.exposureInfo
+                    ? `
+                  <div style="
+                    font-size: 14px;
+                    font-weight: 400;
+                    color: #666666;
+                    line-height: 1.25;
+                    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+                  ">${markerData.exposureInfo}</div>
+                `
+                    : ''
+                }
 
-              ${
-                markerData.price
-                  ? `
-                <div style="
-                  font-size: 15px;
-                  font-weight: 500;
-                  color: #111111;
-                  line-height: 1.5;
-                ">${markerData.price}</div>
-              `
-                  : ''
-              }
+                ${
+                  markerData.price
+                    ? `
+                  <div style="
+                    display: flex;
+                    align-items: center;
+                    gap: 2px;
+                  ">
+                    <span style="
+                      font-size: 14px;
+                      font-weight: 400;
+                      color: #666666;
+                      line-height: 1.25;
+                      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+                    ">${markerData.price}</span>
+                  </div>
+                `
+                    : ''
+                }
+              </div>
             </div>
 
             <!-- 말풍선 꼬리 -->

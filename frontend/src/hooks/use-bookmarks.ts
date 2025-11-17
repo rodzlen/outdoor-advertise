@@ -4,11 +4,13 @@ import { useCallback } from 'react'
 import type { Media } from '@/types/entities'
 import { useV1MediasBookmarkCreateMutation } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
 import { useQueryClient } from '@tanstack/react-query'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 import { QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import { QUERY_KEY_MEDIA_ELEVATOR_AD_API } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
 import { QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API } from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
 import { QUERY_KEY_MEDIA_BUS_AD_API } from '@/generated/swagger/MediaBusAd/MediaBusAd.query'
 import { QUERY_KEY_MEDIA_BUS_PACKAGE_API } from '@/generated/swagger/MediaBusPackage/MediaBusPackage.query'
+import { QUERY_KEY_MEDIA_BOOKMARK_API } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
 import type {
   PaginatedBillBoardListListType,
   PaginatedElevatorListListType,
@@ -29,6 +31,7 @@ interface BookmarkContext {
 
 export function useBookmarks() {
   const queryClient = useQueryClient()
+  const { addNotification } = useNotification()
 
   const bookmarkMutation = useV1MediasBookmarkCreateMutation({
     options: {
@@ -395,7 +398,26 @@ export function useBookmarks() {
           mediaId: variables.mediaId,
           isBookmarked: data.is_bookmarked,
         })
-        // 캐시 무효화 제거 - 이미 낙관적으로 업데이트됨
+        
+        // 북마크 페이지 캐시 무효화 (북마크 해제 시 UI 업데이트 보장)
+        queryClient.invalidateQueries({
+          queryKey: QUERY_KEY_MEDIA_BOOKMARK_API.V_1_MEDIAS_BOOKMARK_MEDIA_LIST_LIST(),
+        })
+
+        // 성공 알림 표시
+        if (data.is_bookmarked) {
+          addNotification({
+            type: 'success',
+            title: '관심 매체에 추가되었습니다',
+            duration: 3000,
+          })
+        } else {
+          addNotification({
+            type: 'success',
+            title: '관심 매체에서 제거되었습니다',
+            duration: 3000,
+          })
+        }
       },
 
       onError: (error, variables, onMutateResult) => {
@@ -409,6 +431,14 @@ export function useBookmarks() {
           })
           console.log('🔄 롤백 완료', { restoredPages: context.previousDataList.length })
         }
+
+        // 에러 알림 표시
+        addNotification({
+          type: 'error',
+          title: '북마크 처리 중 오류가 발생했습니다',
+          message: '잠시 후 다시 시도해 주세요.',
+          duration: 5000,
+        })
       },
     },
   })
