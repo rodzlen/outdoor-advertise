@@ -529,7 +529,8 @@ export interface BusADDetailType {
   description: string
   readonly is_bookmarked: boolean
   readonly options: BusStopOptionType[]
-  image_url?: (string | null)[]
+  /** 공통 이미지 + 개별 이미지 반환 */
+  readonly image_url: any[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -828,7 +829,8 @@ export interface BusPackageDetailType {
   description: string
   readonly is_bookmarked: boolean
   readonly options: BusStopOptionType[]
-  image_url?: (string | null)[]
+  /** 공통 이미지 + 개별 이미지 반환 */
+  readonly image_url: any[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1568,7 +1570,8 @@ export interface ElevatorADDetailType {
   title: string
   /** 매체 설명 */
   description: string
-  image_url?: (string | null)[]
+  /** 공통 이미지 + 개별 이미지 반환 */
+  readonly image_url: any[]
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1790,7 +1793,8 @@ export interface ElevatorPKGDetailType {
   title: string
   /** 매체 설명 */
   description: string
-  image_url?: (string | null)[]
+  /** 공통 이미지 + 개별 이미지 반환 */
+  readonly image_url: any[]
   /**
    * 이미지 설명
    * @maxLength 255
