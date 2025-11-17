@@ -172,6 +172,11 @@ def migrate_elevator_pkg():
                 url = row.get("URL", "")
                 base_uri = url.split("/")[-1] if url and "/" in url else url
                 uri = f"{base_uri}-elevator-pkg" if base_uri else "elevator-pkg"
+                brand = row.get("brand")
+                if brand == "타운보드":
+                    brand = "타운보드S"
+                elif brand == "포커스":
+                    brand = "포커스미디어"
 
                 try:
                     # 1. ElevatorPKG (Media) 객체 생성
@@ -190,7 +195,7 @@ def migrate_elevator_pkg():
                         end_at=end_at,
                         period_value=period_value,
                         period_type=period_type,
-                        brand=row.get("brand"),
+                        brand=brand,
                         spec=to_int(row.get("규격")),
                         resolution_width=resolution_width,
                         resolution_height=resolution_height,

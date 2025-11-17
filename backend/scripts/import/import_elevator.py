@@ -114,6 +114,10 @@ def migrate_elevator():
 
                 # brand
                 brand = row.get("brand")
+                if brand == "타운보드":
+                    brand = "타운보드S"
+                elif brand == "포커스":
+                    brand = "포커스미디어"
 
                 # URL에서 마지막 부분만 추출하여 uri로 사용
                 # url = row.get("url", "")
@@ -136,7 +140,7 @@ def migrate_elevator():
                         period_value=period_value,
                         period_type=period_type,
                         complex_name=row.get("단지명"),
-                        brand=row.get("brand"),
+                        brand=brand,
                         building_type=row.get("type"),
                         occupancy_year=to_int(row.get("occupancy year(입주년도)")),
                         households=to_int(row.get("households(세대 수)")),
