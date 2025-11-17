@@ -179,7 +179,7 @@ class BookmarkListView(generics.ListAPIView):
 
             # 첫 번째 이미지를 대표 이미지로 사용
             first_image = all_images[0] if all_images else None
-            
+
             # 최저가 옵션 객체 추출
             min_option = None
             if hasattr(media, "options") and media.options.exists():

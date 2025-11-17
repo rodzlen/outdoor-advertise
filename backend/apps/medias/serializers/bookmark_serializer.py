@@ -1,6 +1,9 @@
 from rest_framework import serializers
 
-from apps.medias.serializers.common_serializer import LocationSerializer, MinOptionSerializer
+from apps.medias.serializers.common_serializer import (
+    LocationSerializer,
+    MinOptionSerializer,
+)
 
 
 class BookmarkResponseSerializer(serializers.Serializer):
