@@ -9,10 +9,46 @@ import type {
 
 /**
  * 이미지 URL 추출 유틸리티
+ * 한글 문자가 포함된 URL 경로를 올바르게 인코딩합니다.
  */
 const extractImageUrl = (imageString: string | null): string | undefined => {
   if (!imageString) return undefined
-  // URL 패턴 매칭 (http:// 또는 https://로 시작하는 URL)
+  
+  // 이미 완전한 URL인 경우 (http:// 또는 https://로 시작)
+  if (imageString.startsWith('http://') || imageString.startsWith('https://')) {
+    try {
+      // URL을 파싱하여 각 부분을 올바르게 인코딩
+      const url = new URL(imageString)
+      
+      // 경로의 각 세그먼트를 개별적으로 인코딩 (빈 세그먼트 제외)
+      const pathSegments = url.pathname.split('/').map(segment => {
+        if (!segment) return segment // 빈 문자열은 그대로 유지
+        
+        // 이미 인코딩된 부분이 있는지 확인
+        if (segment.includes('%')) {
+          try {
+            // 디코딩 후 재인코딩하여 중복 인코딩 방지
+            const decoded = decodeURIComponent(segment)
+            return encodeURIComponent(decoded)
+          } catch {
+            // 디코딩 실패시 그대로 인코딩
+            return encodeURIComponent(segment)
+          }
+        } else {
+          // 인코딩되지 않은 경우 바로 인코딩
+          return encodeURIComponent(segment)
+        }
+      })
+      
+      url.pathname = pathSegments.join('/')
+      return url.toString()
+    } catch {
+      // URL 파싱 실패시 원본 반환
+      return imageString
+    }
+  }
+  
+  // URL이 아닌 경우 URL 패턴 매칭으로 추출
   const urlMatch = imageString.match(/https?:\/\/[^\s)]+/)
   return urlMatch ? urlMatch[0] : undefined
 }
