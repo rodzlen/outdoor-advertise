@@ -91,7 +91,6 @@ export const mediaHandlers = [
     const categories = [
       { id: 'all', name: '전체', count: MOCK_MEDIA_LIST.length },
       { id: 'billboard', name: '옥외광고', count: MOCK_MEDIA_LIST.filter(m => m.category === 'billboard').length },
-      { id: 'subway', name: '지하철', count: MOCK_MEDIA_LIST.filter(m => m.category === 'subway').length },
       { id: 'busStop', name: '버스', count: MOCK_MEDIA_LIST.filter(m => m.category === 'busStop').length },
       { id: 'apartment', name: '아파트', count: MOCK_MEDIA_LIST.filter(m => m.category === 'apartment').length },
     ]

@@ -19,7 +19,7 @@ import { MediaFilters } from './_source/components/MediaFilters'
 interface Media {
   id: string
   name: string
-  category: 'billboard' | 'subway' | 'busStop' | 'apartment'
+  category: 'billboard' | 'busStop' | 'apartment'
   location: {
     lat?: number
     lng?: number
@@ -201,7 +201,6 @@ export default function MediaListPage() {
       render: (value: unknown) => {
         const categoryLabels: Record<string, string> = {
           billboard: '전광판',
-          subway: '지하철',
           busStop: '버스정류장',
           apartment: '아파트',
         }

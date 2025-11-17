@@ -87,7 +87,6 @@ export default function CampaignCreatePage() {
   const availableMedia = [
     { id: '1', name: '강남역 메인 전광판', category: 'billboard', price: 10000000 },
     { id: '2', name: '삼성역 코엑스 전광판', category: 'billboard', price: 15000000 },
-    { id: '3', name: '신논현역 지하철 광고', category: 'subway', price: 5000000 },
     { id: '4', name: '역삼역 버스정류장', category: 'busStop', price: 8000000 },
     { id: '5', name: '선릉역 오피스 빌딩', category: 'billboard', price: 12000000 },
     { id: '6', name: '논현역 상업지구', category: 'billboard', price: 7000000 },
@@ -257,7 +256,6 @@ export default function CampaignCreatePage() {
                       <p className="font-medium">{media.name}</p>
                       <p className="text-sm text-muted-foreground">
                         {media.category === 'billboard' ? '전광판' :
-                         media.category === 'subway' ? '지하철' :
                          media.category === 'busStop' ? '버스정류장' : '아파트'}
                       </p>
                     </div>

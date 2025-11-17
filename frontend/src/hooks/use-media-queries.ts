@@ -26,7 +26,7 @@ import {
  * 미디어 타입별로 리스트 쿼리를 관리하는 중앙 훅
  * 새로운 미디어 타입 API가 추가되면 이 파일에서 case를 추가하면 됩니다.
  *
- * @param type - 미디어 타입 ('billboard', 'apartment', 'subway', 'busStop')
+ * @param type - 미디어 타입 ('billboard', 'apartment', 'busStop')
  * @param params - API 쿼리 파라미터 (busStop의 경우 productType: 'single' | 'package' 포함)
  * @returns 타입에 맞는 쿼리 훅 결과
  *
@@ -45,11 +45,6 @@ export const useMediaListQuery = (type: MediaCategory, params: any) => {
       }
       return useV1MediasElevatorSingleListQuery({ variables: params })
 
-    case 'subway':
-      // TODO: 지하철 API 추가 시 아래 주석 해제하고 임시 코드 제거
-      // return useV1MediasSubwayListQuery({ variables: params })
-      console.warn('🚧 지하철 API 미구현 - 임시로 전광판 데이터 사용')
-      return useV1MediasElevatorSingleListQuery({ variables: params })
 
     case 'busStop':
       // 단일 상품 / 패키지 상품 분기
@@ -97,17 +92,6 @@ export const useMediaDetailQuery = (type: MediaCategory, id: string, isPackage?:
         options: { enabled: !!id },
       })
 
-    case 'subway':
-      // TODO: 지하철 API 추가 시 아래 주석 해제하고 임시 코드 제거
-      // return useV1MediasSubwayRetrieveQuery({
-      //   variables: { uri: id },
-      //   options: { enabled: !!id }
-      // })
-      console.warn('🚧 지하철 상세 API 미구현 - 임시로 전광판 데이터 사용')
-      return useV1MediasElevatorSingleRetrieveQuery({
-        variables: { mediaId: Number(id) },
-        options: { enabled: !!id },
-      })
 
     case 'busStop':
       // 단일 상품 / 패키지 상품 분기
