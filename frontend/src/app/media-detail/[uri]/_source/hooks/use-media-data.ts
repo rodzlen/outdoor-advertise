@@ -211,7 +211,7 @@ export function useMediaData(
       deliveryOptions: (elevatorDetail.option || []).map((opt: any) => ({
         id: String(opt.option_id),
         name: `${opt.transmission_second}초`,
-        description: `1일 ${opt.transmission_per_day}회, ${opt.description}`,
+        description: `1일 ${opt.transmission_per_day}회${opt.description ? `, ${opt.description}` : ''}`,
         price: opt.price,
         priceUnit: 'month' as const,
       })),
