@@ -99,8 +99,8 @@ export function MediaListMap({
         exposureInfo: item.min_option ? 
           `${item.min_option.transmission_second}초 (1일 ${item.min_option.transmission_per_day}회)` : undefined,
         price: item.min_option ? 
-          `${(item.min_option.price / 10000).toLocaleString()}만원/${item.period_type === '주' ? '주' : '월'}` : 
-          item.price ? `${(item.price / 10000).toLocaleString()}만원/${item.period_type === '주' ? '주' : '월'}` : undefined,
+          `${(item.min_option.price / 10000).toLocaleString()}만 원/${item.period_type === '주' ? '주' : '월'}` : 
+          item.price ? `${(item.price / 10000).toLocaleString()}만 원/${item.period_type === '주' ? '주' : '월'}` : undefined,
         imageUrl: item.images?.[0]?.image_url,
         detailUrl: getDetailUrl(item),
         metadata: {

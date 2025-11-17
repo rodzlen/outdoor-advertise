@@ -244,26 +244,35 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         if (selectedCategory === 'all') return true
         return media.category === selectedCategory
       })
-      .map((media) => ({
-        id: media.id,
-        name: media.name,
-        location: {
-          latitude: media.location.lat,
-          longitude: media.location.lng,
-          address: media.location.address || '',
-        },
-        category: media.category,
-        impressions: {
-          daily: parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0,
-          monthly: (parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0) * 30,
-        },
-        pricing: {
-          monthly: media.price,
-        },
-        images: media.imageUrl ? [media.imageUrl] : undefined,
-        isPackage: media.isPackage, // 패키지 상품 정보 추가
-        detailUrl: generateMediaDetailUrl(media), // 완전한 URL 추가
-      }))
+      .map((media) => {
+        // 원본 캠페인 데이터에서 transmission 정보 찾기
+        const originalMedia = campaign.medias.find((m) => m.id === media.id)
+        
+        return {
+          id: media.id,
+          name: media.name,
+          location: {
+            latitude: media.location.lat,
+            longitude: media.location.lng,
+            address: media.location.address || '',
+          },
+          category: media.category,
+          impressions: {
+            daily: parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0,
+            monthly: (parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0) * 30,
+          },
+          pricing: {
+            monthly: media.price,
+          },
+          images: media.imageUrl ? [media.imageUrl] : undefined,
+          isPackage: media.isPackage, // 패키지 상품 정보 추가
+          detailUrl: generateMediaDetailUrl(media), // 완전한 URL 추가
+          // 캠페인 전용 필드 추가
+          transmission_second: originalMedia?.options?.[0]?.transmission_second,
+          transmission_per_day: originalMedia?.options?.[0]?.transmission_per_day,
+          monthlyPrice: originalMedia?.options?.[0]?.price,
+        }
+      })
 
     return {
       id: campaign.id,

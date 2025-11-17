@@ -49,10 +49,9 @@ export default function MediaBookmarkClient() {
       district: media.location?.district || '',
       address: `${media.location?.city || ''} ${media.location?.district || ''} ${media.location?.town || ''}`.trim()
     },
-    price: media.min_price,
-    priceUnit: media.period_type,
+    price: (media as any).min_option?.price || (media as any).min_price || 0,
+    priceUnit: media.period_type === '주' ? 'week' : 'month',
     category: media.media_category,
-    // TODO: 백엔드에서 image_url 필드 추가 예정
     imageUrl: (media as any).image_url || undefined,
   })) || []
 
