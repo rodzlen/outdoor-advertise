@@ -16,6 +16,7 @@ import type { CampaignFeatures, MediaCategory } from '@/types/campaign'
 import type { Media, AICampaignReport } from '@/types/entities'
 import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 import { parseKoreanPrice } from '@/lib/utils/price'
+import { getPriceUnit, type PeriodType } from '@/utils/period'
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
 import { QUERY_KEY_CAMPAIGNS_DETAIL_API } from '@/generated/swagger/CampaignsDetail/CampaignsDetail.query'
 import { useQueryClient } from '@tanstack/react-query'
@@ -37,6 +38,7 @@ interface CampaignWithMedias {
     imageUrl?: string
     exposureInfo: string
     monthlyPrice: string
+    periodType: string
     quantity: number
     lat?: number
     lng?: number
@@ -196,7 +198,10 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         city: '서울',
       },
       price: parseKoreanPrice(m.monthlyPrice),
-      priceUnit: 'month' as const,
+      priceUnit: getPriceUnit(m.periodType as PeriodType),
+      periodType: m.periodType as PeriodType,
+      periodValue: m.quantity, // period_value 값 (최소 기간)
+      quantity: m.quantity, // MediaCard가 기간 표시용으로 사용
       availability: 'available' as const,
       imageUrl: m.imageUrl,
       specifications: {},
@@ -549,6 +554,11 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               location: media.location,
                               category: media.category,
                               quantity,
+                              periodType: media.periodType, // 기간 타입 추가
+                              periodValue: media.periodValue, // 최소 기간값 추가
+                              specifications: media.specifications || {},
+                              availability: media.availability || 'available',
+                              isPackage: media.isPackage,
                             }}
                             isEditMode={isEditMode}
                             canDelete={isEditMode && canDeleteMedia()}
