@@ -63,3 +63,13 @@ class BusCoordinateSerializer(serializers.Serializer):
 
     lat = serializers.DecimalField(max_digits=10, decimal_places=7)
     lon = serializers.DecimalField(max_digits=10, decimal_places=7)
+
+
+class MinOptionSerializer(serializers.Serializer):
+    """
+    최저가 옵션 정보를 보여주는 공통 Serializer
+    """
+
+    transmission_second = serializers.IntegerField()
+    transmission_per_day = serializers.IntegerField()
+    price = serializers.IntegerField()

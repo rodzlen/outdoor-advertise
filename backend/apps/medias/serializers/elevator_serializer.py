@@ -10,6 +10,7 @@ from apps.medias.models import ElevatorAD, ElevatorPKG, ElevatorPKGItem, Media
 from apps.medias.serializers.common_serializer import (
     CoordinateSerializer,
     LocationSerializer,
+    MinOptionSerializer,
     OptionDetailSerializer,
 )
 
@@ -59,7 +60,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
     엘리베이터 광고 목록 Serializer (단일/패키지 공용)
     """
 
-    min_price = serializers.IntegerField(read_only=True)
+    min_option = serializers.SerializerMethodField()
     image = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
     is_bookmarked = serializers.BooleanField(default=False, read_only=True)
@@ -71,7 +72,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
             "media_id",
             "uri",
             "name",
-            "min_price",
+            "min_option",
             "image",
             "location",
             "period_value",
@@ -80,6 +81,23 @@ class ElevatorListSerializer(serializers.ModelSerializer):
             "is_package",
             "coordinates",
         ]
+
+    @extend_schema_field(MinOptionSerializer)
+    def get_min_option(self, obj: Media):
+        """최저가 옵션 객체 반환"""
+        if hasattr(obj, "options") and obj.options.exists():
+            cheapest_media_option = obj.options.select_related("option").order_by("option__price").first()
+            if cheapest_media_option and cheapest_media_option.option:
+                option = cheapest_media_option.option
+                data = {
+                    "transmission_second": option.transmission_second,
+                    "transmission_per_day": option.transmission_per_day,
+                    "price": option.price,
+                }
+                serializer = MinOptionSerializer(data=data)
+                serializer.is_valid()
+                return serializer.validated_data
+        return None
 
     def get_image(self, obj: Media) -> str | None:
         """

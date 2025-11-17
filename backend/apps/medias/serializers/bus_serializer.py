@@ -9,6 +9,7 @@ from rest_framework import serializers
 from apps.medias.models import Media, MediaOption, Option
 from apps.medias.serializers.common_serializer import (
     BusCoordinateSerializer,
+    MinOptionSerializer,
     OptionDetailSerializer,
 )
 
@@ -83,7 +84,7 @@ class BusStopOptionSerializer(serializers.Serializer):
 
 class BusADListSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField(source="image_url")
-    min_price = serializers.IntegerField(read_only=True)
+    min_option = serializers.SerializerMethodField()
 
     bus_stop_locations = serializers.SerializerMethodField()
     is_bookmarked = serializers.BooleanField(read_only=True)
@@ -100,7 +101,7 @@ class BusADListSerializer(serializers.ModelSerializer):
             "image_alt",
             "period_value",
             "period_type",
-            "min_price",
+            "min_option",
             "bus_stop_locations",
             "is_bookmarked",
             "coordinates",
@@ -124,6 +125,23 @@ class BusADListSerializer(serializers.ModelSerializer):
 
         # 첫 번째 이미지 반환
         return all_images[0] if all_images else None
+
+    @extend_schema_field(MinOptionSerializer)
+    def get_min_option(self, obj: Media):
+        """최저가 옵션 객체 반환"""
+        if hasattr(obj, "options") and obj.options.exists():
+            cheapest_media_option = obj.options.select_related("option").order_by("option__price").first()
+            if cheapest_media_option and cheapest_media_option.option:
+                option = cheapest_media_option.option
+                data = {
+                    "transmission_second": option.transmission_second,
+                    "transmission_per_day": option.transmission_per_day,
+                    "price": option.price,
+                }
+                serializer = MinOptionSerializer(data=data)
+                serializer.is_valid()
+                return serializer.validated_data
+        return None
 
     @extend_schema_field(BusStopLocationSerializer(many=True))
     def get_bus_stop_locations(self, obj: Media) -> list:
@@ -175,7 +193,7 @@ class BusPKGListSerializer(BusADListSerializer):
             "image_alt",
             "period_value",
             "period_type",
-            "min_price",
+            "min_option",
             "bus_stop_locations",
             "is_bookmarked",
         ]

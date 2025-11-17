@@ -179,6 +179,18 @@ class BookmarkListView(generics.ListAPIView):
 
             # 첫 번째 이미지를 대표 이미지로 사용
             first_image = all_images[0] if all_images else None
+            
+            # 최저가 옵션 객체 추출
+            min_option = None
+            if hasattr(media, "options") and media.options.exists():
+                cheapest_media_option = media.options.select_related("option").order_by("option__price").first()
+                if cheapest_media_option and cheapest_media_option.option:
+                    option = cheapest_media_option.option
+                    min_option = {
+                        "transmission_second": option.transmission_second,
+                        "transmission_per_day": option.transmission_per_day,
+                        "price": option.price,
+                    }
 
             data.append(
                 {
@@ -188,7 +200,7 @@ class BookmarkListView(generics.ListAPIView):
                     "uri": media.uri,
                     "image_url": first_image,
                     "image_alt": media.image_alt,
-                    "min_price": getattr(media, "min_price", None),
+                    "min_option": min_option,
                     "period_value": media.period_value,
                     "period_type": media.period_type,
                     "media_category": media.media_category,

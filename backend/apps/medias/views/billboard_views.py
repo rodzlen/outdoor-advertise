@@ -47,7 +47,6 @@ class BillboardListView(generics.ListAPIView):
         base_qs = (
             Media.objects.filter(billboardad__isnull=False, is_visible=True, **filter_kwargs)
             .filter(location_q)
-            .annotate(min_price=Min("options__option__price"))
             .select_related("billboardad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
@@ -80,7 +79,6 @@ class BillboardDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        uri = self.kwargs.get(self.lookup_field)
 
         # 북마크 여부를 Exists 서브쿼리로 미리 계산 → is_bookmarked 필드처럼 annotate됨
         base_qs = (
