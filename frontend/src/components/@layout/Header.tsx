@@ -14,6 +14,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
 import { AuthService } from '@/services/auth.service'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 interface HeaderProps {
   isAuthenticated?: boolean
@@ -23,10 +24,37 @@ interface HeaderProps {
 export default function Header({ isAuthenticated = false, userName }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { openLoginModal, openSignupModal } = useAuthModal()
+  const { addNotification } = useNotification()
   const pathname = usePathname()
   
   // Admin 여부 체크
   const isAdmin = typeof window !== 'undefined' && localStorage.getItem('isAdmin') === 'true'
+
+  // 로그아웃 처리
+  const handleLogout = async () => {
+    try {
+      await AuthService.logout()
+      
+      // 로그아웃 성공 알림
+      addNotification({
+        type: 'success',
+        title: '로그아웃 완료',
+        message: '로그아웃이 완료되었습니다.'
+      })
+      
+      // 약간의 딜레이 후 리다이렉트 (알림 표시 시간)
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 1000)
+    } catch (error) {
+      console.error('Logout error:', error)
+      addNotification({
+        type: 'error',
+        title: '로그아웃 실패',
+        message: '로그아웃 중 오류가 발생했습니다.'
+      })
+    }
+  }
 
   // 매체 찾기 관련 페이지인지 확인
   const isMediaPage =
@@ -132,14 +160,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="text-error cursor-pointer rounded-lg px-3 py-2 text-sm font-normal hover:bg-gray-100"
-                    onClick={async () => {
-                      try {
-                        await AuthService.logout()
-                        window.location.href = '/'
-                      } catch (error) {
-                        console.error('Logout error:', error)
-                      }
-                    }}
+                    onClick={handleLogout}
                   >
                     <LogOut className="mr-2 h-4 w-4" />
                     로그아웃
@@ -241,13 +262,9 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                     <Button
                       variant="ghost"
                       className="text-error hover:text-error w-full justify-start hover:bg-red-50"
-                      onClick={async () => {
-                        try {
-                          await AuthService.logout()
-                          window.location.href = '/'
-                        } catch (error) {
-                          console.error('Logout error:', error)
-                        }
+                      onClick={() => {
+                        setIsMobileMenuOpen(false)
+                        handleLogout()
                       }}
                     >
                       <LogOut className="mr-2 h-4 w-4" />

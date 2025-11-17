@@ -122,7 +122,26 @@ export function useAuth() {
       return { success: true, message: '비밀번호가 성공적으로 변경되었습니다.' }
     } catch (err: any) {
       console.error('Failed to change password:', err)
-      const errorMessage = err?.response?.data?.error || '비밀번호 변경에 실패했습니다.'
+      
+      let errorMessage = '비밀번호 변경에 실패했습니다.'
+      
+      if (err?.response?.data) {
+        const errorData = err.response.data
+        
+        // Django REST framework 스타일 에러 처리
+        if (errorData.current_password && Array.isArray(errorData.current_password)) {
+          errorMessage = errorData.current_password[0]
+        } else if (errorData.new_password && Array.isArray(errorData.new_password)) {
+          errorMessage = errorData.new_password[0]
+        } else if (errorData.non_field_errors && Array.isArray(errorData.non_field_errors)) {
+          errorMessage = errorData.non_field_errors[0]
+        } else if (errorData.error) {
+          errorMessage = errorData.error
+        } else if (errorData.detail) {
+          errorMessage = errorData.detail
+        }
+      }
+      
       return { success: false, error: errorMessage }
     }
   }

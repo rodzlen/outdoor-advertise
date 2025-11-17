@@ -12,6 +12,7 @@ import { useV1CampaignsDeleteDestroyMutation } from '@/generated/swagger/Campaig
 import { QUERY_KEY_CAMPAIGNS_LIST_API } from '@/generated/swagger/CampaignsList/CampaignsList.query'
 import { QUERY_KEY_CAMPAIGNS_DETAIL_API } from '@/generated/swagger/CampaignsDetail/CampaignsDetail.query'
 import type { CampaignMediaUpdateFormRequestType } from '@/generated/swagger/@types/data-contracts'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 interface MediaEditControlsProps {
   campaignMedias?: Array<{
@@ -24,6 +25,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
   const router = useRouter()
   const params = useParams()
   const queryClient = useQueryClient()
+  const { addNotification } = useNotification()
   const campaignId = params?.id ? parseInt(params.id as string) : null
   
   const {
@@ -391,11 +393,19 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                   navigator.clipboard
                     .writeText(currentUrl)
                     .then(() => {
-                      alert('링크가 복사되었습니다!')
+                      addNotification({
+                        type: 'success',
+                        title: '링크 복사 완료',
+                        message: '링크가 복사되었습니다!'
+                      })
                       shareModal.close()
                     })
                     .catch(() => {
-                      alert('링크 복사에 실패했습니다.')
+                      addNotification({
+                        type: 'error',
+                        title: '링크 복사 실패',
+                        message: '링크 복사에 실패했습니다.'
+                      })
                     })
                 }}
                 className="flex flex-col items-center gap-3 rounded-lg p-4 transition-colors hover:bg-[#F7F7FB]"

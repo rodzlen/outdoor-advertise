@@ -15,6 +15,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { AuthService } from '@/services/auth.service'
 import { useV1UsersMeDeleteDestroyMutation } from '@/generated/swagger/UserUser/UserUser.query'
 import { formatPhoneNumber, extractPhoneNumbers } from '@/utils/phone-format'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 // Zod 스키마 정의
 const profileSchema = z.object({
@@ -49,6 +50,7 @@ type PasswordChangeFormData = z.infer<typeof passwordChangeSchema>
 export default function ProfilePage() {
   const router = useRouter()
   const { user, isLoading, isAuthenticated, updateUser, changePassword } = useAuth()
+  const { addNotification } = useNotification()
   const [showPasswordDialog, setShowPasswordDialog] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
@@ -156,13 +158,27 @@ export default function ProfilePage() {
       const result = await updateUser(updateData)
       if (result?.success) {
         setIsEditing(false)
-        // 성공 메시지 표시 가능
+        // 성공 알림
+        addNotification({
+          type: 'success',
+          title: '프로필 수정 완료',
+          message: '프로필 정보가 성공적으로 수정되었습니다.'
+        })
       } else {
         // 에러 처리
-        console.error('Update failed:', result?.error)
+        addNotification({
+          type: 'error',
+          title: '프로필 수정 실패',
+          message: result?.error || '프로필 수정에 실패했습니다.'
+        })
       }
     } catch (error) {
       console.error('Save error:', error)
+      addNotification({
+        type: 'error',
+        title: '오류 발생',
+        message: '프로필 수정 중 오류가 발생했습니다.'
+      })
     }
   }
 
@@ -179,25 +195,54 @@ export default function ProfilePage() {
           // 성공 시 다이얼로그 닫기 및 폼 초기화
           setShowPasswordDialog(false)
           resetPassword()
-          // 성공 메시지를 표시하고 싶다면 여기에 추가
-          alert('비밀번호가 성공적으로 변경되었습니다.')
+          // 성공 알림
+          addNotification({
+            type: 'success',
+            title: '비밀번호 변경 완료',
+            message: '비밀번호가 성공적으로 변경되었습니다.'
+          })
         } else {
-          // 에러 처리 - 실제로는 toast나 다른 에러 표시 방법 사용
-          alert(result?.error || '비밀번호 변경에 실패했습니다.')
+          // 에러 처리 - useAuth에서 이미 파싱된 에러 메시지 사용
+          addNotification({
+            type: 'error',
+            title: '비밀번호 변경 실패',
+            message: result?.error || '비밀번호 변경에 실패했습니다.'
+          })
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Password change error:', error)
-      alert('비밀번호 변경 중 오류가 발생했습니다.')
+      
+      addNotification({
+        type: 'error',
+        title: '비밀번호 변경 실패',
+        message: '비밀번호 변경 중 오류가 발생했습니다.'
+      })
     }
   }
 
   const handleLogout = async () => {
     try {
       await AuthService.logout()
-      window.location.href = '/'
+      
+      // 로그아웃 성공 알림
+      addNotification({
+        type: 'success',
+        title: '로그아웃 완료',
+        message: '로그아웃이 완료되었습니다.'
+      })
+      
+      // 약간의 딜레이 후 리다이렉트 (알림 표시 시간)
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 1000)
     } catch (error) {
       console.error('Logout error:', error)
+      addNotification({
+        type: 'error',
+        title: '로그아웃 실패',
+        message: '로그아웃 중 오류가 발생했습니다.'
+      })
     }
   }
 
@@ -212,13 +257,25 @@ export default function ProfilePage() {
       // 모달 닫기
       setShowDeleteDialog(false)
 
-      // 홈으로 리다이렉트
-      alert('회원 탈퇴가 완료되었습니다.')
-      window.location.href = '/'
+      // 성공 알림
+      addNotification({
+        type: 'success',
+        title: '회원 탈퇴 완료',
+        message: '회원 탈퇴가 완료되었습니다.'
+      })
+
+      // 홈으로 리다이렉트 (약간의 딜레이 후)
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 1500)
     } catch (error: any) {
       console.error('Delete account error:', error)
       const errorMessage = error?.response?.data?.message || '회원 탈퇴에 실패했습니다.'
-      alert(errorMessage)
+      addNotification({
+        type: 'error',
+        title: '회원 탈퇴 실패',
+        message: errorMessage
+      })
       setShowDeleteDialog(false)
     }
   }

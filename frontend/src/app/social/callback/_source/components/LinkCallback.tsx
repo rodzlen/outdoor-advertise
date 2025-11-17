@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { userSocialLoginApi } from '@/generated/swagger/UserSocialLogin/UserSocialLogin.query'
 import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 export const LinkCallback = () => {
   const router = useRouter()
@@ -11,6 +12,7 @@ export const LinkCallback = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { openAdditionalInfoModal } = useAuthModal()
+  const { addNotification } = useNotification()
 
   useEffect(() => {
     const handleCallback = async () => {
@@ -84,6 +86,17 @@ export const LinkCallback = () => {
 
         console.log('사용자 정보:', response?.user)
 
+        // 소셜 로그인 성공 알림
+        const socialTypeKorean = socialType === 'kakao' ? '카카오' : 
+                                socialType === 'naver' ? '네이버' : 
+                                socialType === 'google' ? '구글' : '소셜'
+        
+        addNotification({
+          type: 'success',
+          title: '로그인 성공',
+          message: `${socialTypeKorean} 로그인이 완료되었습니다!`
+        })
+
         setIsLoading(false)
         
         // 메인 페이지로 이동 (추가 정보 모달은 홈페이지에서 사용자 데이터 기반으로 표시)
@@ -101,6 +114,17 @@ export const LinkCallback = () => {
           localStorage.setItem('socialLoginType', socialType) // 위에서 확인한 동일한 socialType 사용
           localStorage.setItem('userName', '소셜 로그인 사용자')
           localStorage.removeItem('socialLoginProvider')
+          
+          // 소셜 로그인 성공 알림 (에러 케이스지만 토큰이 있으므로 성공)
+          const socialTypeKorean = socialType === 'kakao' ? '카카오' : 
+                                  socialType === 'naver' ? '네이버' : 
+                                  socialType === 'google' ? '구글' : '소셜'
+          
+          addNotification({
+            type: 'success',
+            title: '로그인 성공',
+            message: `${socialTypeKorean} 로그인이 완료되었습니다!`
+          })
           
           setIsLoading(false)
           
