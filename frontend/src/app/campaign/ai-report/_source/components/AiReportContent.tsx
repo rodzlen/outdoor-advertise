@@ -81,31 +81,13 @@ export function AIReportContent() {
   const createMockReport = async () => {
     try {
       setLoading(true)
-
-      // 테스트용 Mock 데이터로 리포트 생성
-      const response = await fetch('/api/ai-campaign-reports/generate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          campaignName: '여름 프로모션 캠페인',
-          prompt: '20-30대 여성을 타겟으로 한 여름 시즌 패션 브랜드 홍보',
-          region: ['강남구', '서초구', '마포구'],
-          startDate: '2024-07-01',
-          endDate: '2024-08-31',
-          budget: 30000000,
-        }),
-      })
-
-      if (!response.ok) {
-        throw new Error('Failed to generate report')
-      }
-
-      const result = await response.json()
-      setReport(result.data)
+      
+      // TODO: 실제 백엔드 API로 교체 필요
+      // 현재는 목업 API 엔드포인트가 존재하지 않으므로 임시로 에러 표시
+      setError('AI 캠페인 리포트 기능이 준비 중입니다. 백엔드 API 연결이 필요합니다.')
+      
     } catch (err) {
-      setError('Mock 리포트 생성에 실패했습니다.')
+      setError('AI 리포트를 불러올 수 없습니다.')
       console.error(err)
     } finally {
       setLoading(false)
