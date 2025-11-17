@@ -11,6 +11,7 @@ import { useV1CampaignsListQuery } from '@/generated/swagger/CampaignsList/Campa
 import { useV1CampaignsMediaCreateMutation } from '@/generated/swagger/CampaignsCreateCampaignMedia/CampaignsCreateCampaignMedia.query'
 import { useV1CampaignsCreateCreateMutation } from '@/generated/swagger/CampaignsCreate/CampaignsCreate.query'
 import Image from 'next/image'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 interface Campaign {
   id: string
@@ -39,6 +40,7 @@ interface AddCampaignModalProps {
 export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalProps) {
   const router = useRouter()
   const queryClient = useQueryClient()
+  const { addNotification } = useNotification()
   const [addingToCampaign, setAddingToCampaign] = useState<string | null>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showSuccessModal, setShowSuccessModal] = useState(false)
@@ -73,7 +75,11 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
       },
       onError: (error) => {
         console.error('Failed to add media to campaign:', error)
-        alert('매체 추가에 실패했습니다. 다시 시도해주세요.')
+        addNotification({
+          type: 'error',
+          title: '매체 추가 실패',
+          message: '매체 추가에 실패했습니다. 다시 시도해주세요.'
+        })
       },
       onSettled: () => {
         setAddingToCampaign(null)
@@ -99,7 +105,11 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
       },
       onError: (error) => {
         console.error('Failed to create campaign:', error)
-        alert('캠페인 생성에 실패했습니다. 다시 시도해주세요.')
+        addNotification({
+          type: 'error',
+          title: '캠페인 생성 실패',
+          message: '캠페인 생성에 실패했습니다. 다시 시도해주세요.'
+        })
       }
     }
   })

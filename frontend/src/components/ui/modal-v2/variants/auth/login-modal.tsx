@@ -14,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Eye, EyeOff } from 'lucide-react'
 import { AuthService } from '@/services/auth.service'
 import { userSocialLoginApi } from '@/generated/swagger/UserSocialLogin/UserSocialLogin.query'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 // Zod 스키마 정의
 const loginSchema = z.object({
@@ -38,6 +39,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
+  const { addNotification } = useNotification()
 
   const {
     register,
@@ -99,6 +101,13 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
 
     try {
       const result = await AuthService.login({ email: data.email, password: data.password })
+
+      // 로그인 성공 알림
+      addNotification({
+        type: 'success',
+        title: '로그인 성공',
+        message: `환영합니다, ${result?.user?.name || '사용자'}님!`
+      })
 
       // 모달 닫기
       onClose()

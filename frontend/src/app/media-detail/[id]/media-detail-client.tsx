@@ -6,6 +6,7 @@ import { Plus, Minus } from 'lucide-react'
 import type { Media, Location, MediaCategory } from '@/types/entities'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 import { MediaDetailMap } from './_source/components/MediaDetailMap'
 import { ImageGallery } from './_source/components/ImageGallery'
 import { MediaInfo } from './_source/components/MediaInfo'
@@ -42,6 +43,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   // ⚠️ 모든 Hook은 조건문 이전에 선언해야 함
   const { toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
+  const { addNotification } = useNotification()
 
   // API 데이터 가져오기 및 변환 (카테고리별로 적절한 API 호출)
   const { media, isLoading, error } = useMediaData(mediaId, category, productType)
@@ -321,7 +323,11 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const handleAddToCampaign = () => {
     // 버스정류장 매체 체크
     if (category === 'busStop' && productType === 'single' && Object.keys(selectedBusStopOptions).length === 0) {
-      alert('최소 하나 이상의 정류장 옵션을 선택해주세요.')
+      addNotification({
+        type: 'warning',
+        title: '옵션 선택 필요',
+        message: '최소 하나 이상의 정류장 옵션을 선택해주세요.'
+      })
       return
     }
 

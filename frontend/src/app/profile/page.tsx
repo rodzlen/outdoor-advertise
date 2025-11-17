@@ -14,15 +14,20 @@ import { ConfirmModal } from '@/components/ui/modal-v2/variants/confirm-modal'
 import { useAuth } from '@/hooks/use-auth'
 import { AuthService } from '@/services/auth.service'
 import { useV1UsersMeDeleteDestroyMutation } from '@/generated/swagger/UserUser/UserUser.query'
+import { formatPhoneNumber, extractPhoneNumbers } from '@/utils/phone-format'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 // Zod 스키마 정의
 const profileSchema = z.object({
   company: z.string().min(1, '회사명을 입력해주세요').max(100, '회사명은 100자 이내로 입력해주세요'),
   name: z.string().min(1, '이름을 입력해주세요').max(50, '이름은 50자 이내로 입력해주세요'),
   phone: z.string()
-    .regex(/^010-\d{4}-\d{4}$/, '올바른 전화번호 형식이 아닙니다 (010-0000-0000)')
-    .optional()
-    .or(z.literal('')),
+    .refine((phone) => {
+      if (!phone) return true // 빈 값 허용
+      const numbers = extractPhoneNumbers(phone)
+      return /^01[0-9]{8,9}$/.test(numbers)
+    }, '올바른 전화번호 형식이 아닙니다 (010-0000-0000)')
+    .optional(),
   email: z.string().email('올바른 이메일 형식이 아닙니다')
 })
 
@@ -45,6 +50,7 @@ type PasswordChangeFormData = z.infer<typeof passwordChangeSchema>
 export default function ProfilePage() {
   const router = useRouter()
   const { user, isLoading, isAuthenticated, updateUser, changePassword } = useAuth()
+  const { addNotification } = useNotification()
   const [showPasswordDialog, setShowPasswordDialog] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
@@ -86,7 +92,7 @@ export default function ProfilePage() {
       resetProfile({
         company: user.company || '',
         name: user.name || '',
-        phone: user.phone || '',
+        phone: user.phone ? formatPhoneNumber(user.phone) : '', // 기존 전화번호도 포매팅
         email: user.email || ''
       })
     }
@@ -123,6 +129,9 @@ export default function ProfilePage() {
     password: '***********'
   }
 
+  // 소셜 로그인 타입 가져오기
+  const socialLoginType = typeof window !== 'undefined' ? localStorage.getItem('socialLoginType') : null
+
   // 수정 모드 토글
   const handleEditToggle = () => {
     if (isEditing) {
@@ -130,7 +139,7 @@ export default function ProfilePage() {
       resetProfile({
         company: user.company || '',
         name: user.name || '',
-        phone: user.phone || '',
+        phone: user.phone ? formatPhoneNumber(user.phone) : '',
         email: user.email || ''
       })
     }
@@ -140,16 +149,36 @@ export default function ProfilePage() {
   // 프로필 저장 처리
   const onSubmitProfile = async (data: ProfileFormData) => {
     try {
-      const result = await updateUser(data)
+      // 전화번호는 숫자만 전송
+      const updateData = {
+        ...data,
+        phone: data.phone ? extractPhoneNumbers(data.phone) : ''
+      }
+      
+      const result = await updateUser(updateData)
       if (result?.success) {
         setIsEditing(false)
-        // 성공 메시지 표시 가능
+        // 성공 알림
+        addNotification({
+          type: 'success',
+          title: '프로필 수정 완료',
+          message: '프로필 정보가 성공적으로 수정되었습니다.'
+        })
       } else {
         // 에러 처리
-        console.error('Update failed:', result?.error)
+        addNotification({
+          type: 'error',
+          title: '프로필 수정 실패',
+          message: result?.error || '프로필 수정에 실패했습니다.'
+        })
       }
     } catch (error) {
       console.error('Save error:', error)
+      addNotification({
+        type: 'error',
+        title: '오류 발생',
+        message: '프로필 수정 중 오류가 발생했습니다.'
+      })
     }
   }
 
@@ -166,25 +195,54 @@ export default function ProfilePage() {
           // 성공 시 다이얼로그 닫기 및 폼 초기화
           setShowPasswordDialog(false)
           resetPassword()
-          // 성공 메시지를 표시하고 싶다면 여기에 추가
-          alert('비밀번호가 성공적으로 변경되었습니다.')
+          // 성공 알림
+          addNotification({
+            type: 'success',
+            title: '비밀번호 변경 완료',
+            message: '비밀번호가 성공적으로 변경되었습니다.'
+          })
         } else {
-          // 에러 처리 - 실제로는 toast나 다른 에러 표시 방법 사용
-          alert(result?.error || '비밀번호 변경에 실패했습니다.')
+          // 에러 처리 - useAuth에서 이미 파싱된 에러 메시지 사용
+          addNotification({
+            type: 'error',
+            title: '비밀번호 변경 실패',
+            message: result?.error || '비밀번호 변경에 실패했습니다.'
+          })
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Password change error:', error)
-      alert('비밀번호 변경 중 오류가 발생했습니다.')
+      
+      addNotification({
+        type: 'error',
+        title: '비밀번호 변경 실패',
+        message: '비밀번호 변경 중 오류가 발생했습니다.'
+      })
     }
   }
 
   const handleLogout = async () => {
     try {
       await AuthService.logout()
-      window.location.href = '/'
+      
+      // 로그아웃 성공 알림
+      addNotification({
+        type: 'success',
+        title: '로그아웃 완료',
+        message: '로그아웃이 완료되었습니다.'
+      })
+      
+      // 약간의 딜레이 후 리다이렉트 (알림 표시 시간)
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 1000)
     } catch (error) {
       console.error('Logout error:', error)
+      addNotification({
+        type: 'error',
+        title: '로그아웃 실패',
+        message: '로그아웃 중 오류가 발생했습니다.'
+      })
     }
   }
 
@@ -199,13 +257,25 @@ export default function ProfilePage() {
       // 모달 닫기
       setShowDeleteDialog(false)
 
-      // 홈으로 리다이렉트
-      alert('회원 탈퇴가 완료되었습니다.')
-      window.location.href = '/'
+      // 성공 알림
+      addNotification({
+        type: 'success',
+        title: '회원 탈퇴 완료',
+        message: '회원 탈퇴가 완료되었습니다.'
+      })
+
+      // 홈으로 리다이렉트 (약간의 딜레이 후)
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 1500)
     } catch (error: any) {
       console.error('Delete account error:', error)
       const errorMessage = error?.response?.data?.message || '회원 탈퇴에 실패했습니다.'
-      alert(errorMessage)
+      addNotification({
+        type: 'error',
+        title: '회원 탈퇴 실패',
+        message: errorMessage
+      })
       setShowDeleteDialog(false)
     }
   }
@@ -293,6 +363,14 @@ export default function ProfilePage() {
                 <Input
                   type="tel"
                   {...registerProfile('phone')}
+                  onChange={(e) => {
+                    if (isEditing) {
+                      const formatted = formatPhoneNumber(e.target.value)
+                      e.target.value = formatted
+                      registerProfile('phone').onChange(e)
+                    }
+                  }}
+                  maxLength={13}
                   className={`h-12 md:h-14 text-base text-neutral-800 focus:border-success focus:ring-[#111111]/20 ${
                     isEditing ? 'bg-white border-neutral-800' : 'bg-neutral-50 border-neutral-200'
                   } ${profileErrors.phone ? 'border-red-500' : ''}`}
@@ -318,31 +396,33 @@ export default function ProfilePage() {
                 />
               </div>
 
-              {/* 비밀번호 필드 */}
-              <div className="space-y-2 md:col-span-2">
-                <Label className="text-base font-semibold text-neutral-800">
-                  비밀번호
-                </Label>
-                <div className="flex gap-3 items-center">
-                  <Input
-                    type="password"
-                    value={userData.password}
-                    className="h-12 md:h-14 bg-neutral-50 border-neutral-200 text-base text-neutral-800 max-w-[324px] focus:border-success focus:ring-[#111111]/20"
-                    readOnly
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-12 md:h-14 px-6 border-neutral-200 text-base text-neutral-600 hover:bg-neutral-50 hover:border-neutral-800 hover:text-neutral-800 transition-colors"
-                    onClick={() => {
-                      setShowPasswordDialog(true)
-                      resetPassword()
-                    }}
-                  >
-                    재설정
-                  </Button>
+              {/* 비밀번호 필드 - 소셜로그인 사용자에게는 숨김 */}
+              {!socialLoginType && (
+                <div className="space-y-2 md:col-span-2">
+                  <Label className="text-base font-semibold text-neutral-800">
+                    비밀번호
+                  </Label>
+                  <div className="flex gap-3 items-center">
+                    <Input
+                      type="password"
+                      value={userData.password}
+                      className="h-12 md:h-14 bg-neutral-50 border-neutral-200 text-base text-neutral-800 max-w-[324px] focus:border-success focus:ring-[#111111]/20"
+                      readOnly
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-12 md:h-14 px-6 border-neutral-200 text-base text-neutral-600 hover:bg-neutral-50 hover:border-neutral-800 hover:text-neutral-800 transition-colors"
+                      onClick={() => {
+                        setShowPasswordDialog(true)
+                        resetPassword()
+                      }}
+                    >
+                      재설정
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
             </form>
           </section>
 

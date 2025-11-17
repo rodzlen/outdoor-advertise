@@ -15,6 +15,7 @@ import {
 } from '@/generated/swagger/UserUser/UserUser.query'
 import { useModalStore } from '../../store/modal-store'
 import { useAuth } from '@/hooks/use-auth'
+import { formatPhoneNumber, extractPhoneNumbers } from '@/utils/phone-format'
 
 // Zod 스키마 정의 - 추가 정보만 필요
 const additionalInfoSchema = z.object({
@@ -31,10 +32,10 @@ const additionalInfoSchema = z.object({
   phone: z
     .string()
     .min(1, '전화번호를 입력해 주세요.')
-    .regex(
-      /^01([0|1|6|7|8|9])-?([0-9]{3,4})-?([0-9]{4})$/,
-      '올바른 전화번호 형식을 입력해 주세요.'
-    ),
+    .refine((phone) => {
+      const numbers = extractPhoneNumbers(phone)
+      return /^01[0-9]{8,9}$/.test(numbers)
+    }, '올바른 전화번호 형식을 입력해 주세요.'),
 })
 
 type AdditionalInfoFormData = z.infer<typeof additionalInfoSchema>
@@ -69,9 +70,6 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
     useV1UsersMeRegisterPartialUpdateMutation({
       options: {
         onSuccess: async () => {
-          // 성공 시 localStorage에 완료 상태 저장
-          localStorage.setItem('profileCompleted', 'true')
-
           // useAuth의 refetch 직접 호출로 최신 사용자 데이터 가져오기
           console.log('사용자 프로필 데이터 재조회 시작')
           await refetch()
@@ -99,7 +97,7 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
         data: {
           company_name: data.company,
           name: data.name,
-          phone: data.phone,
+          phone: extractPhoneNumbers(data.phone), // 숫자만 전송
         },
       })
     } catch (error) {
@@ -108,10 +106,8 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
   }
 
   const handleClose = () => {
-    if (isSubmitting) return
-    reset()
-    setServerError(null)
-    closeAuthModals()
+    // 추가 정보 입력은 필수이므로 임의로 닫을 수 없도록 함
+    return
   }
 
   return (
@@ -119,10 +115,10 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
       open={globalModals.additionalInfo}
       onClose={handleClose}
       size="md"
-      closeOnOverlayClick={!isSubmitting}
-      closeOnEsc={!isSubmitting}
+      closeOnOverlayClick={false}
+      closeOnEsc={false}
     >
-      <Modal.Header>추가 정보 입력</Modal.Header>
+      <Modal.Header showCloseButton={false}>추가 정보 입력</Modal.Header>
 
       <Modal.Body>
         <div className="mb-6 text-center text-neutral-500">
@@ -189,6 +185,12 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
                 type="tel"
                 placeholder="010-0000-0000"
                 {...register('phone')}
+                onChange={(e) => {
+                  const formatted = formatPhoneNumber(e.target.value)
+                  e.target.value = formatted
+                  register('phone').onChange(e)
+                }}
+                maxLength={13}
                 className={`h-14 rounded-lg px-4 text-base placeholder:text-neutral-400 ${
                   errors.phone
                     ? 'border-error focus:border-error focus:ring-[#dc0000]'
@@ -207,28 +209,17 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
             </div>
           )}
 
-          <div className="space-y-3">
-            <Button
-              onClick={handleSubmit(onSubmit)}
-              disabled={!isValid || isSubmitting}
-              className={`h-12 w-full rounded-lg text-[16px] font-semibold transition-colors ${
-                isValid && !isSubmitting
-                  ? 'bg-brand-primary hover:bg-brand-primary-dark active:bg-brand-primary-dark text-white'
-                  : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
-              }`}
-            >
-              {isSubmitting ? '저장 중...' : '완료'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClose}
-              className="h-12 w-full rounded-lg text-[16px] font-semibold text-neutral-800 transition-colors hover:bg-[#F1F1F5]"
-              disabled={isSubmitting}
-            >
-              나중에 하기
-            </Button>
-          </div>
+          <Button
+            onClick={handleSubmit(onSubmit)}
+            disabled={!isValid || isSubmitting}
+            className={`h-12 w-full rounded-lg text-[16px] font-semibold transition-colors ${
+              isValid && !isSubmitting
+                ? 'bg-brand-primary hover:bg-brand-primary-dark active:bg-brand-primary-dark text-white'
+                : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
+            }`}
+          >
+            {isSubmitting ? '저장 중...' : '완료'}
+          </Button>
         </form>
       </Modal.Body>
     </Modal>

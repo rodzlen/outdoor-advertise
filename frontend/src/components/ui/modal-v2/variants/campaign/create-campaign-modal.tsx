@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { Modal } from '../../core/modal'
 import { Button } from '@/components/ui/button'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 interface CreateCampaignModalProps {
   open: boolean
@@ -12,10 +13,15 @@ interface CreateCampaignModalProps {
 
 export function CreateCampaignModal({ open, onClose, onConfirm }: CreateCampaignModalProps) {
   const [campaignName, setCampaignName] = useState('')
+  const { addNotification } = useNotification()
 
   const handleSubmit = () => {
     if (!campaignName.trim()) {
-      alert('캠페인명을 입력해주세요.')
+      addNotification({
+        type: 'warning',
+        title: '입력 필요',
+        message: '캠페인명을 입력해주세요.'
+      })
       return
     }
     onConfirm(campaignName)
