@@ -92,7 +92,7 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
 
     permission_classes = [AllowAny]
     serializer_class = ElevatorADDetailSerializer
-    lookup_field = "uri"
+    lookup_field = "media_id"
 
     def get_queryset(self):
         user = self.request.user
@@ -180,7 +180,7 @@ class ElevatorPKGDetailView(generics.RetrieveAPIView):
 
     permission_classes = [AllowAny]
     serializer_class = ElevatorPKGDetailSerializer
-    lookup_field = "uri"
+    lookup_field = "media_id"
 
     def get_queryset(self):
         user = self.request.user

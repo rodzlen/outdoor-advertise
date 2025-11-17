@@ -122,7 +122,7 @@ class BusPGKListView(generics.ListAPIView):
 class BusAdDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     serializer_class = BusADDetailSerializer
-    lookup_field = "uri"
+    lookup_field = "media_id"
 
     def get_queryset(self):
         user = self.request.user
@@ -149,8 +149,8 @@ class BusAdDetailView(generics.RetrieveAPIView):
 
     def get_object(self):
         queryset = self.get_queryset()
-        uri = self.kwargs[self.lookup_field]
-        obj = generics.get_object_or_404(queryset, **{self.lookup_field: uri})
+        media_id = self.kwargs[self.lookup_field]
+        obj = generics.get_object_or_404(queryset, **{self.lookup_field: media_id})
         return obj
 
 
@@ -163,7 +163,7 @@ class BusAdDetailView(generics.RetrieveAPIView):
 class BusPKGDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     serializer_class = BusPackageDetailSerializer
-    lookup_field = "uri"
+    lookup_field = "media_id"
 
     def get_queryset(self):
         user = self.request.user
@@ -191,7 +191,7 @@ class BusPKGDetailView(generics.RetrieveAPIView):
 
     def get_object(self):
         queryset = self.get_queryset()
-        uri = self.kwargs[self.lookup_field]
+        media_id = self.kwargs[self.lookup_field]
 
-        obj = generics.get_object_or_404(queryset, **{self.lookup_field: uri})
+        obj = generics.get_object_or_404(queryset, **{self.lookup_field: media_id})
         return obj
