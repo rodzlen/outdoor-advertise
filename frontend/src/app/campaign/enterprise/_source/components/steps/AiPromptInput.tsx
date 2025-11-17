@@ -31,7 +31,7 @@ export function AiPromptInput({ value = '', onChange, error, className }: AiProm
         />
         {/* Character count display */}
         <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 lg:bottom-4 lg:right-4 text-xs sm:text-sm text-gray-500">
-          {value.length}/500
+          {value.length}/100
         </div>
       </div>
       {/* Error message */}
