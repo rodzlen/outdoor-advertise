@@ -1,4 +1,4 @@
-from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Value
+from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Q, Value
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
@@ -31,17 +31,28 @@ class BusAdListView(generics.ListAPIView):
 
         # 💡 필터링 조건 딕셔너리 생성
         filter_kwargs = {}
+        location_q = Q()
+
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
+
+        # 지역 필터링 - 전국이 포함된 광고는 항상 반환
         if city := query_params.get("city"):
-            filter_kwargs["busad__ad_items__bus_stop__location__city__iexact"] = city
+            location_q &= Q(busad__ad_items__bus_stop__location__city__iexact=city) | Q(
+                busad__ad_items__bus_stop__location__city="전국"
+            )
         if district := query_params.get("district"):
-            filter_kwargs["busad__ad_items__bus_stop__location__district__iexact"] = district
+            location_q &= Q(busad__ad_items__bus_stop__location__district__iexact=district) | Q(
+                busad__ad_items__bus_stop__location__city="전국"
+            )
         if town := query_params.get("town"):
-            filter_kwargs["busad__ad_items__bus_stop__location__town__iexact"] = town
+            location_q &= Q(busad__ad_items__bus_stop__location__town__iexact=town) | Q(
+                busad__ad_items__bus_stop__location__city="전국"
+            )
 
         base_qs = (
             Media.objects.filter(busad__isnull=False, is_package=False, is_visible=True, **filter_kwargs)
+            .filter(location_q)
             .distinct()
             .annotate(min_price=Min("options__option__price"))
             .select_related("busad")
@@ -78,20 +89,27 @@ class BusPGKListView(generics.ListAPIView):
 
         # 💡 필터링 조건 딕셔너리 생성
         filter_kwargs = {}
+        location_q = Q()
+
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
+
+        # 지역 필터링 - 전국이 포함된 광고는 항상 반환
         if city := query_params.get("city"):
-            filter_kwargs["media_locations__location__city__iexact"] = city
+            location_q &= Q(media_locations__location__city__iexact=city) | Q(media_locations__location__city="전국")
         if district := query_params.get("district"):
-            filter_kwargs["media_locations__location__district__iexact"] = district
+            location_q &= Q(media_locations__location__district__iexact=district) | Q(
+                media_locations__location__city="전국"
+            )
         if town := query_params.get("town"):
-            filter_kwargs["media_locations__location__town__iexact"] = town
+            location_q &= Q(media_locations__location__town__iexact=town) | Q(media_locations__location__city="전국")
 
         # 패키지 광고 조회
         bus_stop_qs = BusStopItem.objects.filter(bus_ad__is_package=True, bus_ad__is_visible=True)
 
         base_qs = (
             Media.objects.filter(busad__isnull=False, is_package=True, is_visible=True, **filter_kwargs)
+            .filter(location_q)
             .distinct()  # ✅ 필터링 적용 및 distinct() 추가
             .annotate(min_price=Min("options__option__price"))
             .select_related("busad")
