@@ -34,7 +34,7 @@ export function useMediaData(
     isLoading: billboardLoading,
     error: billboardError,
   } = useV1MediasBillboardRetrieveQuery({
-    variables: { uri: mediaId },
+    variables: { mediaId: Number(mediaId) },
     options: {
       enabled: !!mediaId && category === 'billboard',
     },
@@ -46,7 +46,7 @@ export function useMediaData(
     isLoading: elevatorSingleLoading,
     error: elevatorSingleError,
   } = useV1MediasElevatorSingleRetrieveQuery({
-    variables: { uri: mediaId },
+    variables: { mediaId: Number(mediaId) },
     options: {
       enabled: !!mediaId && category === 'apartment' && productType !== 'package',
     },
@@ -58,7 +58,7 @@ export function useMediaData(
     isLoading: elevatorPackageLoading,
     error: elevatorPackageError,
   } = useV1MediasElevatorPackacgeRetrieveQuery({
-    variables: { uri: mediaId },
+    variables: { mediaId: Number(mediaId) },
     options: {
       enabled: !!mediaId && category === 'apartment' && productType === 'package',
     },
@@ -70,7 +70,7 @@ export function useMediaData(
     isLoading: busSingleLoading,
     error: busSingleError,
   } = useV1MediasBusSingleRetrieveQuery({
-    variables: { uri: mediaId },
+    variables: { mediaId: Number(mediaId) },
     options: {
       enabled: !!mediaId && category === 'busStop' && productType !== 'package',
     },
@@ -82,7 +82,7 @@ export function useMediaData(
     isLoading: busPackageLoading,
     error: busPackageError,
   } = useV1MediasBusPackageRetrieveQuery({
-    variables: { uri: mediaId },
+    variables: { mediaId: Number(mediaId) },
     options: {
       enabled: !!mediaId && category === 'busStop' && productType === 'package',
     },

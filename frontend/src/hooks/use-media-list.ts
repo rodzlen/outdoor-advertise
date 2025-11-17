@@ -27,13 +27,17 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
 
   // 맵 데이터 형식으로 변환
   const mapData = useMemo(() => {
-    return normalizedData.map((media) => ({
+    if (!queryResult.data?.results) return []
+    
+    return normalizedData.map((media, index) => ({
       ...normalizeToMapFormat(media),
       price: media.price,
       images: media.imageUrl ? [{ image_url: media.imageUrl }] : [],
       isPackage: media.isPackage,
+      // 원본 API 응답에서 period_type 정보 추가
+      period_type: queryResult.data.results[index]?.period_type,
     }))
-  }, [normalizedData])
+  }, [normalizedData, queryResult.data])
 
   return {
     ...queryResult,

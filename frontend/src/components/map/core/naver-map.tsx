@@ -47,6 +47,7 @@ export function NaverMap({
     return loaded
   })
   const markersRef = useRef<naver.maps.Marker[]>([])
+  const overlayRef = useRef<naver.maps.InfoWindow | null>(null)
 
   // 스크립트 로드 완료 시
   const handleScriptLoad = () => {
@@ -97,10 +98,15 @@ export function NaverMap({
     }
 
     return () => {
-      console.log('[NaverMap] Cleanup - removing markers')
+      console.log('[NaverMap] Cleanup - removing markers and overlays')
       // 기존 마커 정리
       markersRef.current.forEach((marker) => marker.setMap(null))
       markersRef.current = []
+      // InfoWindow 정리
+      if (overlayRef.current) {
+        overlayRef.current.close()
+        overlayRef.current = null
+      }
       setContextMapInstance(null)
     }
   }, [isScriptLoaded])
@@ -144,6 +150,12 @@ export function NaverMap({
     // 기존 마커 제거
     markersRef.current.forEach((marker) => marker.setMap(null))
     markersRef.current = []
+
+    // 기존 InfoWindow 정리 (탭 전환 시 팝업 제거)
+    if (overlayRef.current) {
+      overlayRef.current.close()
+      overlayRef.current = null
+    }
 
     // 새 마커 추가
     markers.forEach((markerData) => {
@@ -246,8 +258,6 @@ export function NaverMap({
           </div>
         `
 
-        let customOverlay: naver.maps.InfoWindow | null = null
-
         // 마커 클릭 시 CustomOverlay 표시
         naver.maps.Event.addListener(marker, 'click', () => {
           // 디버그: 클릭한 마커의 좌표 확인
@@ -281,12 +291,12 @@ export function NaverMap({
           }, 500)
 
           // 이미 열려있으면 닫기
-          if (customOverlay && customOverlay.getMap()) {
-            customOverlay.setMap(null)
-            customOverlay = null
+          if (overlayRef.current && overlayRef.current.getMap()) {
+            overlayRef.current.close()
+            overlayRef.current = null
           } else {
             // 새로운 CustomOverlay 생성
-            customOverlay = new naver.maps.InfoWindow({
+            overlayRef.current = new naver.maps.InfoWindow({
               content: overlayContent,
               borderWidth: 0,
               disableAnchor: true,
@@ -297,13 +307,13 @@ export function NaverMap({
             })
 
             // InfoWindow 즉시 열기
-            customOverlay.open(localMapInstance, marker)
+            overlayRef.current.open(localMapInstance, marker)
 
             // 오버레이 외부 클릭 시 닫기
             naver.maps.Event.addListener(localMapInstance, 'click', () => {
-              if (customOverlay) {
-                customOverlay.close()
-                customOverlay = null
+              if (overlayRef.current) {
+                overlayRef.current.close()
+                overlayRef.current = null
               }
             })
           }

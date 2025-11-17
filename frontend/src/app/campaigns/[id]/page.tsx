@@ -36,6 +36,7 @@ const mapMediaCategory = (category: string): MediaCategory => {
     case 'billboard':
       return 'billboard'
     case 'bus':
+    case 'bus_pkg':
       return 'busStop'
     case 'elevator':
     case 'elevator_pkg':
@@ -118,6 +119,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
           }
         })(),
         monthlyPrice: `${media.price.toLocaleString()}원`,
+        periodType: media.period_type, // 기간 타입 정보 추가
         quantity: media.period_value || 1,
         lat: coords?.lat,
         lng: coords?.lon,
