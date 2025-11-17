@@ -14,15 +14,19 @@ import { ConfirmModal } from '@/components/ui/modal-v2/variants/confirm-modal'
 import { useAuth } from '@/hooks/use-auth'
 import { AuthService } from '@/services/auth.service'
 import { useV1UsersMeDeleteDestroyMutation } from '@/generated/swagger/UserUser/UserUser.query'
+import { formatPhoneNumber, extractPhoneNumbers } from '@/utils/phone-format'
 
 // Zod 스키마 정의
 const profileSchema = z.object({
   company: z.string().min(1, '회사명을 입력해주세요').max(100, '회사명은 100자 이내로 입력해주세요'),
   name: z.string().min(1, '이름을 입력해주세요').max(50, '이름은 50자 이내로 입력해주세요'),
   phone: z.string()
-    .regex(/^010-\d{4}-\d{4}$/, '올바른 전화번호 형식이 아닙니다 (010-0000-0000)')
-    .optional()
-    .or(z.literal('')),
+    .refine((phone) => {
+      if (!phone) return true // 빈 값 허용
+      const numbers = extractPhoneNumbers(phone)
+      return /^01[0-9]{8,9}$/.test(numbers)
+    }, '올바른 전화번호 형식이 아닙니다 (010-0000-0000)')
+    .optional(),
   email: z.string().email('올바른 이메일 형식이 아닙니다')
 })
 
@@ -86,7 +90,7 @@ export default function ProfilePage() {
       resetProfile({
         company: user.company || '',
         name: user.name || '',
-        phone: user.phone || '',
+        phone: user.phone ? formatPhoneNumber(user.phone) : '', // 기존 전화번호도 포매팅
         email: user.email || ''
       })
     }
@@ -130,7 +134,7 @@ export default function ProfilePage() {
       resetProfile({
         company: user.company || '',
         name: user.name || '',
-        phone: user.phone || '',
+        phone: user.phone ? formatPhoneNumber(user.phone) : '',
         email: user.email || ''
       })
     }
@@ -140,7 +144,13 @@ export default function ProfilePage() {
   // 프로필 저장 처리
   const onSubmitProfile = async (data: ProfileFormData) => {
     try {
-      const result = await updateUser(data)
+      // 전화번호는 숫자만 전송
+      const updateData = {
+        ...data,
+        phone: data.phone ? extractPhoneNumbers(data.phone) : ''
+      }
+      
+      const result = await updateUser(updateData)
       if (result?.success) {
         setIsEditing(false)
         // 성공 메시지 표시 가능
@@ -293,6 +303,14 @@ export default function ProfilePage() {
                 <Input
                   type="tel"
                   {...registerProfile('phone')}
+                  onChange={(e) => {
+                    if (isEditing) {
+                      const formatted = formatPhoneNumber(e.target.value)
+                      e.target.value = formatted
+                      registerProfile('phone').onChange(e)
+                    }
+                  }}
+                  maxLength={13}
                   className={`h-12 md:h-14 text-base text-neutral-800 focus:border-success focus:ring-[#111111]/20 ${
                     isEditing ? 'bg-white border-neutral-800' : 'bg-neutral-50 border-neutral-200'
                   } ${profileErrors.phone ? 'border-red-500' : ''}`}
