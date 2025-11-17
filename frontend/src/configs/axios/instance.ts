@@ -3,7 +3,7 @@ import axios from 'axios'
 // axios 인스턴스 생성
 const instance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
-  timeout: 30000,
+  timeout: 60000, // AI 캠페인 생성을 위해 60초로 증가
   headers: {
     'Content-Type': 'application/json',
   },
