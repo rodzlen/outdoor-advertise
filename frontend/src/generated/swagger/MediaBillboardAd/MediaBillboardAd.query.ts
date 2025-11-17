@@ -63,7 +63,7 @@ export const useV1MediasBillboardListQuery = <
  * @tags [Media] BillboardAd
  * @name V1MediasBillboardRetrieve
  * @summary 전광판 광고 상세
- * @request GET:/api/v1/medias/billboard/{uri}/
+ * @request GET:/api/v1/medias/billboard/{media_id}/
  * @secure    */
 
 export const useV1MediasBillboardRetrieveQuery = <

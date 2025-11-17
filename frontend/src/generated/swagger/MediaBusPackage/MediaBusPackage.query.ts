@@ -63,7 +63,7 @@ export const useV1MediasBusPackageListQuery = <
  * @tags [Media] Bus Package
  * @name V1MediasBusPackageRetrieve
  * @summary 버스 광고 패키지 상세조회
- * @request GET:/api/v1/medias/bus/package/{uri}/
+ * @request GET:/api/v1/medias/bus/package/{media_id}/
  * @secure    */
 
 export const useV1MediasBusPackageRetrieveQuery = <

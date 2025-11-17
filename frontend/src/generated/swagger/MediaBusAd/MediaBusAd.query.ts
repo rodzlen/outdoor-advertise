@@ -60,7 +60,7 @@ export const useV1MediasBusSingleListQuery = <
  * @tags [Media] Bus AD
  * @name V1MediasBusSingleRetrieve
  * @summary 버스 광고(단일) 상세조회
- * @request GET:/api/v1/medias/bus/single/{uri}/
+ * @request GET:/api/v1/medias/bus/single/{media_id}/
  * @secure    */
 
 export const useV1MediasBusSingleRetrieveQuery = <

@@ -50,12 +50,12 @@ export class MediaElevatorAdApi<SecurityDataType = unknown> extends HttpClient<S
    * @tags [Media] Elevator AD
    * @name V1MediasElevatorSingleRetrieve
    * @summary 엘리베이터 광고 (단일) 상세조회
-   * @request GET:/api/v1/medias/elevator/single/{uri}/
+   * @request GET:/api/v1/medias/elevator/single/{media_id}/
    * @secure
    */
-  v1MediasElevatorSingleRetrieve = (variables: { uri: string; params?: RequestParams }) =>
+  v1MediasElevatorSingleRetrieve = (variables: { mediaId: number; params?: RequestParams }) =>
     this.request<ElevatorADDetailType, any>({
-      path: `/api/v1/medias/elevator/single/${variables.uri}/`,
+      path: `/api/v1/medias/elevator/single/${variables.mediaId}/`,
       method: 'GET',
       secure: true,
       format: 'json',

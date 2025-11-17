@@ -69,7 +69,7 @@ export const useV1MediasElevatorPackacgeListQuery = <
  * @tags [Media] Elevator Package
  * @name V1MediasElevatorPackacgeRetrieve
  * @summary 엘리베이터 광고 (패키지) 상세조회
- * @request GET:/api/v1/medias/elevator/packacge/{uri}/
+ * @request GET:/api/v1/medias/elevator/packacge/{media_id}/
  * @secure    */
 
 export const useV1MediasElevatorPackacgeRetrieveQuery = <
