@@ -293,7 +293,7 @@ export interface BillBoardListType {
    * @maxLength 255
    */
   name: string
-  readonly min_price: number
+  readonly min_option: MinOptionType
   /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
   readonly image: string | null
   readonly location: LocationType
@@ -501,7 +501,7 @@ export interface BookmarkMediaListType {
   location?: LocationType | null
   image_url?: string | null
   image_alt?: string | null
-  min_price: number
+  min_option?: MinOptionType | null
   period_value: number
   period_type: string
   media_category: string
@@ -558,7 +558,7 @@ export interface BusADListType {
   name: string
   /** 패키지 상품 여부 */
   is_package?: boolean
-  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  /** 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환 */
   readonly image: string | null
   /**
    * 이미지 설명
@@ -578,7 +578,7 @@ export interface BusADListType {
    * * `주` - 주
    */
   period_type: PeriodTypeEnumType
-  readonly min_price: number
+  readonly min_option: MinOptionType
   readonly bus_stop_locations: BusStopLocationType[]
   readonly is_bookmarked: boolean
   readonly coordinates: BusCoordinateType[]
@@ -614,7 +614,7 @@ export interface BusPKGListType {
   name: string
   /** 패키지 상품 여부 */
   is_package?: boolean
-  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
+  /** 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환 */
   readonly image: string | null
   /**
    * 이미지 설명
@@ -634,7 +634,7 @@ export interface BusPKGListType {
    * * `주` - 주
    */
   period_type: PeriodTypeEnumType
-  readonly min_price: number
+  readonly min_option: MinOptionType
   readonly bus_stop_locations: BusStopLocationType[]
   readonly is_bookmarked: boolean
 }
@@ -1750,8 +1750,8 @@ export interface ElevatorListType {
    * @maxLength 255
    */
   name: string
-  readonly min_price: number
-  /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환 */
+  readonly min_option: MinOptionType
+  /** 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환 */
   readonly image: string | null
   readonly location: LocationType[]
   /**
@@ -2179,6 +2179,15 @@ export interface MediaUpdateItemRequestType {
 export interface MemoType {
   readonly memo_id: number
   memo?: string | null
+}
+
+/**
+ * 최저가 옵션 정보를 보여주는 공통 Serializer
+ */
+export interface MinOptionType {
+  transmission_second: number
+  transmission_per_day: number
+  price: number
 }
 
 export type NullEnumType = null
