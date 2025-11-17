@@ -15,6 +15,7 @@ interface Media {
   price?: number
   images?: Array<{ image_url: string }>
   isPackage?: boolean
+  period_type?: string
 }
 
 interface MediaListMapProps {
@@ -91,7 +92,8 @@ export function MediaListMap({
         title: item.name,
         category: item.media_types?.[0]?.name,
         // exposureInfo 제거: 백엔드에서 실제 노출 데이터를 제공하지 않음
-        price: item.price ? `월 ${(item.price / 10000).toLocaleString()}만원` : undefined,
+        price: item.price ? 
+          `${(item.price / 10000).toLocaleString()}만원/${item.period_type === '주' ? '주' : '월'}` : undefined,
         imageUrl: item.images?.[0]?.image_url,
         detailUrl: getDetailUrl(item),
         metadata: {
