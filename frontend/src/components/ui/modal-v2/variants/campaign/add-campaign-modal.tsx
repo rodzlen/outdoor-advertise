@@ -27,6 +27,7 @@ interface MediaData {
   options: Array<{ id: string; name: string; price?: number }>
   duration: number
   totalPrice: number
+  periodType?: '개월' | '주'
 }
 
 interface AddCampaignModalProps {
@@ -128,7 +129,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
       options: mediaData.optionIds.map(id => parseInt(id)),
       campaign_id: parseInt(campaignId),
       period_value: mediaData.duration,
-      period_type: '개월' as const,
+      period_type: mediaData.periodType || '개월',
       price: mediaData.totalPrice
     }
 

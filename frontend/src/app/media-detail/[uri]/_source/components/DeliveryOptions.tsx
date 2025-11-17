@@ -1,4 +1,5 @@
 import { formatPrice } from '@/lib/utils/price'
+import { getPriceUnitLabel as getPeriodUnitLabel, type PeriodType } from '@/utils/period'
 
 interface DeliveryOption {
   id: string
@@ -47,6 +48,7 @@ interface DeliveryOptionsProps {
     option: BusStopOption,
     groupInfo: { code: number; name: string }
   ) => void
+  periodType?: '개월' | '주'  // 가격 단위 표시를 위한 기간 타입 추가
 }
 
 export function DeliveryOptions({
@@ -60,7 +62,11 @@ export function DeliveryOptions({
   onSelectOption,
   onToggleSubwayOption,
   onSelectBusStopOption,
+  periodType = '개월',
 }: DeliveryOptionsProps) {
+  // 가격 단위 레이블
+  const priceUnitLabel = getPeriodUnitLabel(periodType as PeriodType)
+
   const getPriceUnitLabel = (priceUnit: 'day' | 'week' | 'month') => {
     switch (priceUnit) {
       case 'month':
@@ -146,7 +152,7 @@ export function DeliveryOptions({
                           {option.description ? `, ${option.description}` : ''}
                         </span>
                         <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
-                          {formatPrice(option.price)}원/월
+                          {formatPrice(option.price)}원/{priceUnitLabel}
                         </span>
                       </div>
                     </button>
