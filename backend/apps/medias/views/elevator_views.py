@@ -69,7 +69,6 @@ class ElevatorADListView(generics.ListAPIView):
         base_qs = (
             Media.objects.filter(elevatorad__isnull=False, is_package=False, is_visible=True, **filter_kwargs)
             .filter(location_q)
-            .annotate(min_price=Min("options__option__price"))
             .select_related("elevatorad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
@@ -165,7 +164,6 @@ class ElevatorPKGListView(generics.ListAPIView):
         base_qs = (
             Media.objects.filter(elevatorpkg__isnull=False, is_package=True, is_visible=True, **filter_kwargs)
             .filter(location_q)
-            .annotate(min_price=Min("options__option__price"))
             .select_related("elevatorpkg")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),

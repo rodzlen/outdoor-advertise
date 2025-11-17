@@ -1,6 +1,9 @@
 from rest_framework import serializers
 
-from apps.medias.serializers.common_serializer import LocationSerializer
+from apps.medias.serializers.common_serializer import (
+    LocationSerializer,
+    MinOptionSerializer,
+)
 
 
 class BookmarkResponseSerializer(serializers.Serializer):
@@ -17,7 +20,7 @@ class BookmarkMediaListSerializer(serializers.Serializer):
     location = LocationSerializer(allow_null=True, required=False)
     image_url = serializers.CharField(allow_null=True, required=False)
     image_alt = serializers.CharField(allow_null=True, required=False)
-    min_price = serializers.IntegerField()
+    min_option = MinOptionSerializer(allow_null=True, required=False)
     period_value = serializers.IntegerField()
     period_type = serializers.CharField()
     media_category = serializers.CharField()

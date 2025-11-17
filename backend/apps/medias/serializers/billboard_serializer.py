@@ -7,6 +7,7 @@ from apps.medias.models import BillboardAD, Media
 from apps.medias.serializers.common_serializer import (
     CoordinateSerializer,
     LocationSerializer,
+    MinOptionSerializer,
     OptionDetailSerializer,
 )
 
@@ -16,8 +17,8 @@ class BillBoardListSerializer(serializers.ModelSerializer):
     전광판 광고 목록 Serializer
     """
 
-    # 1. 최소 가격 필드: N:M 관계(MediaOption)의 최소 price를 가져옴
-    min_price = serializers.IntegerField(read_only=True)
+    # 1. 최저가 옵션 객체: N:M 관계(MediaOption)의 최저가 옵션 객체를 가져옴
+    min_option = serializers.SerializerMethodField()
 
     # 2. 대표 이미지 필드: ArrayField의 첫 번째 요소만 가져옴
     image = serializers.SerializerMethodField()
@@ -33,7 +34,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
             "media_id",
             "uri",
             "name",
-            "min_price",
+            "min_option",
             "image",
             "location",
             "period_value",
@@ -48,6 +49,23 @@ class BillBoardListSerializer(serializers.ModelSerializer):
         """
         if obj.image_url and isinstance(obj.image_url, list) and len(obj.image_url) > 0:
             return obj.image_url[0]
+        return None
+
+    @extend_schema_field(MinOptionSerializer)
+    def get_min_option(self, obj: Media):
+        """최저가 옵션 객체 반환"""
+        if hasattr(obj, "options") and obj.options.exists():
+            cheapest_media_option = obj.options.select_related("option").order_by("option__price").first()
+            if cheapest_media_option and cheapest_media_option.option:
+                option = cheapest_media_option.option
+                data = {
+                    "transmission_second": option.transmission_second,
+                    "transmission_per_day": option.transmission_per_day,
+                    "price": option.price,
+                }
+                serializer = MinOptionSerializer(data=data)
+                serializer.is_valid()
+                return serializer.validated_data
         return None
 
     @extend_schema_field(LocationSerializer)

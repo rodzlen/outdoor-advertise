@@ -54,7 +54,6 @@ class BusAdListView(generics.ListAPIView):
             Media.objects.filter(busad__isnull=False, is_package=False, is_visible=True, **filter_kwargs)
             .filter(location_q)
             .distinct()
-            .annotate(min_price=Min("options__option__price"))
             .select_related("busad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
@@ -111,7 +110,6 @@ class BusPGKListView(generics.ListAPIView):
             Media.objects.filter(busad__isnull=False, is_package=True, is_visible=True, **filter_kwargs)
             .filter(location_q)
             .distinct()  # ✅ 필터링 적용 및 distinct() 추가
-            .annotate(min_price=Min("options__option__price"))
             .select_related("busad")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),

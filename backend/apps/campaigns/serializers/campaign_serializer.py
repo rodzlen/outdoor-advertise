@@ -6,7 +6,9 @@ from rest_framework import serializers
 
 from apps.campaigns.models import Campaign, CampaignMedia, CampaignOption
 from apps.medias.models import BusStopItem, Media, Option
+from apps.medias.serializers.bus_serializer import get_common_bus_images
 from apps.medias.serializers.common_serializer import OptionDetailSerializer
+from apps.medias.serializers.elevator_serializer import get_common_elevator_images
 
 
 class CampaignListSerializer(serializers.ModelSerializer):
@@ -63,10 +65,36 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
         ]
 
     def get_image(self, obj: CampaignMedia):
-        image_urls = getattr(obj.media, "image_url", [])
-        if image_urls and isinstance(image_urls, list):
-            return image_urls[0]
-        return None
+        """
+        공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환
+        """
+        media = obj.media
+        all_images = []
+
+        # 엘리베이터 공통 이미지 처리
+        if media.media_category in ["elevator", "elevator_pkg"]:
+            brand = None
+            if hasattr(media, "elevatorad"):
+                brand = media.elevatorad.brand
+            elif hasattr(media, "elevatorpkg"):
+                brand = media.elevatorpkg.brand
+
+            if brand:
+                common_images = get_common_elevator_images(brand)
+                all_images.extend(common_images)
+
+        # 버스 공통 이미지 처리 (디지털쉘터만)
+        elif media.media_category in ["bus", "bus_pkg"]:
+            if hasattr(media, "busad") and media.busad.type == "디지털쉘터":
+                common_images = get_common_bus_images()
+                all_images.extend(common_images)
+
+        # 기존 개별 이미지 추가
+        if media.image_url and isinstance(media.image_url, list):
+            all_images.extend(media.image_url)
+
+        # 첫 번째 이미지 반환
+        return all_images[0] if all_images else None
 
     def get_transmission_second(self, obj: CampaignMedia):
         options_list = getattr(obj, "_prefetched_options_list", [])
