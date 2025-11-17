@@ -1,4 +1,5 @@
 import { formatPrice } from '@/lib/utils/price'
+import { getPriceUnitLabel as getPeriodUnitLabel, type PeriodType } from '@/utils/period'
 
 interface DeliveryOption {
   id: string
@@ -42,7 +43,12 @@ interface DeliveryOptionsProps {
   selectedBusStopOptions?: Record<number, number>
   onSelectOption: (option: DeliveryOption) => void
   onToggleSubwayOption: (option: SubwayMediaOption) => void
-  onSelectBusStopOption?: (optionId: number, option: BusStopOption, groupInfo: { code: number, name: string }) => void
+  onSelectBusStopOption?: (
+    optionId: number,
+    option: BusStopOption,
+    groupInfo: { code: number; name: string }
+  ) => void
+  periodType?: '개월' | '주'  // 가격 단위 표시를 위한 기간 타입 추가
 }
 
 export function DeliveryOptions({
@@ -56,7 +62,11 @@ export function DeliveryOptions({
   onSelectOption,
   onToggleSubwayOption,
   onSelectBusStopOption,
+  periodType = '개월',
 }: DeliveryOptionsProps) {
+  // 가격 단위 레이블
+  const priceUnitLabel = getPeriodUnitLabel(periodType as PeriodType)
+
   const getPriceUnitLabel = (priceUnit: 'day' | 'week' | 'month') => {
     switch (priceUnit) {
       case 'month':
@@ -80,10 +90,8 @@ export function DeliveryOptions({
   }
 
   return (
-    <div className="mb-8 sm:mb-10 border-t-1 pt-7 border-neutral-200">
-      <h3 className="text-sm sm:text-base text-neutral-800 mb-3 sm:mb-4">
-        {getTitle()}
-      </h3>
+    <div className="mb-8 border-t-1 border-neutral-200 pt-7 sm:mb-10">
+      <h3 className="mb-3 text-sm text-neutral-800 sm:mb-4 sm:text-base">{getTitle()}</h3>
       <div className="space-y-3">
         {optionType === 'subway' ? (
           // 지하철 다중 선택
@@ -93,17 +101,17 @@ export function DeliveryOptions({
               <button
                 key={option.id}
                 onClick={() => onToggleSubwayOption(option)}
-                className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
+                className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
                   isSelected
-                    ? 'bg-white border border-neutral-800'
-                    : 'bg-white border border-neutral-200 hover:bg-neutral-50'
+                    ? 'border border-neutral-800 bg-white'
+                    : 'border border-neutral-200 bg-white hover:bg-neutral-50'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 w-full">
-                  <span className="text-xs sm:text-sm text-neutral-800 text-left flex-1">
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="flex-1 text-left text-xs text-neutral-800 sm:text-sm">
                     {option.name} - {option.location}
                   </span>
-                  <span className="text-xs sm:text-sm text-neutral-800 text-right whitespace-nowrap flex-shrink-0">
+                  <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
                     {formatPrice(option.price)}원/{getPriceUnitLabel(option.priceUnit)}
                   </span>
                 </div>
@@ -119,28 +127,32 @@ export function DeliveryOptions({
                 <h4 className="text-sm font-medium text-neutral-700">
                   {group.bus_stop_name} ({group.bus_stop_code})
                 </h4>
-                
+
                 {/* 해당 정류장의 옵션들 */}
-                <div className="space-y-2 ml-4">
+                <div className="ml-4 space-y-2">
                   {group.options.map((option) => (
                     <button
                       key={option.option_id}
-                      onClick={() => onSelectBusStopOption?.(option.option_id, option, { 
-                        code: group.bus_stop_code, 
-                        name: group.bus_stop_name 
-                      })}
-                      className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
+                      onClick={() =>
+                        onSelectBusStopOption?.(option.option_id, option, {
+                          code: group.bus_stop_code,
+                          name: group.bus_stop_name,
+                        })
+                      }
+                      className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
                         selectedBusStopOptions[group.bus_stop_code] === option.option_id
-                          ? 'bg-white border border-neutral-800 hover:bg-neutral-50'
-                          : 'bg-white border border-neutral-200 hover:bg-neutral-50'
+                          ? 'border border-neutral-800 bg-white hover:bg-neutral-50'
+                          : 'border border-neutral-200 bg-white hover:bg-neutral-50'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 w-full">
-                        <span className="text-xs sm:text-sm text-neutral-800 text-left flex-1">
-                          {option.transmission_second}초, 1일 {option.transmission_per_day.toLocaleString()}회, {option.description}
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="flex-1 text-left text-xs text-neutral-800 sm:text-sm">
+                          {option.transmission_second}초, 1일{' '}
+                          {option.transmission_per_day.toLocaleString()}회
+                          {option.description ? `, ${option.description}` : ''}
                         </span>
-                        <span className="text-xs sm:text-sm text-neutral-800 text-right whitespace-nowrap flex-shrink-0">
-                          {formatPrice(option.price)}원/월
+                        <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
+                          {formatPrice(option.price)}원/{priceUnitLabel}
                         </span>
                       </div>
                     </button>
@@ -155,17 +167,17 @@ export function DeliveryOptions({
             <button
               key={option.id}
               onClick={() => onSelectOption(option)}
-              className={`w-full min-h-[56px] h-auto rounded-full px-6 py-3 transition-all ${
+              className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
                 selectedOption?.id === option.id
-                  ? 'bg-white border border-neutral-800'
-                  : 'bg-white border border-neutral-200 hover:bg-neutral-50'
+                  ? 'border border-neutral-800 bg-white'
+                  : 'border border-neutral-200 bg-white hover:bg-neutral-50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <span className="text-xs sm:text-sm text-neutral-800 text-left flex-1">
+              <div className="flex w-full items-center justify-between gap-2">
+                <span className="flex-1 text-left text-xs text-neutral-800 sm:text-sm">
                   {option.name}, {option.description}
                 </span>
-                <span className="text-xs sm:text-sm text-neutral-800 text-right whitespace-nowrap flex-shrink-0">
+                <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
                   {formatPrice(option.price)}원/{getPriceUnitLabel(option.priceUnit)}
                 </span>
               </div>

@@ -127,14 +127,8 @@ export default function Step4Page() {
     setStepCompleted(4, isValid)
   }, [isValid, setStepCompleted])
 
-  const handleSubmit = async () => {
-    // 로그인 상태 체크
-    if (!isAuthenticated) {
-      // 로그인 모달 표시
-      setIsLoginModalOpen(true)
-      return
-    }
-
+  // 실제 API 호출 로직 (인증 체크 없음)
+  const submitCampaign = async () => {
     // RequestRequestType 형식으로 데이터 구성
     const locationSelection = currentCampaign.locationSelection
     
@@ -174,30 +168,34 @@ export default function Step4Page() {
     createCampaignMutation.mutate({ data: requestData })
   }
 
+  const handleSubmit = async () => {
+    // 로그인 상태 체크
+    if (!isAuthenticated) {
+      // 로그인 모달 표시
+      setIsLoginModalOpen(true)
+      return
+    }
+
+    // 로그인된 경우 바로 캠페인 제출
+    await submitCampaign()
+  }
+
   // 로그인 성공 시 호출되는 함수
   const handleLoginSuccess = () => {
     setIsAuthenticated(true)
     setIsLoginModalOpen(false)
-
-    // 상태 업데이트 후 직접 AI 리포트 페이지로 이동
-    console.log('Enterprise Campaign Data:', {
-      ...currentCampaign,
-      aiPrompt: watchedAiPrompt
-    })
-    window.location.href = '/campaign/ai-report'
+    
+    // 로그인 성공 후 바로 캠페인 제출 (인증 체크 건너뛰기)
+    setTimeout(() => {
+      submitCampaign()
+    }, 100) // 상태 업데이트를 위한 짧은 지연
   }
 
   // 회원가입 성공 시 호출되는 함수
   const handleSignupSuccess = () => {
     setIsAuthenticated(true)
     setIsSignupModalOpen(false)
-
-    // 상태 업데이트 후 직접 AI 리포트 페이지로 이동
-    console.log('Enterprise Campaign Data:', {
-      ...currentCampaign,
-      aiPrompt: watchedAiPrompt
-    })
-    window.location.href = '/campaign/ai-report'
+    // 회원가입 성공 후에는 다시 로그인 모달로 이동하므로 별도 제출 로직 없음
   }
 
   // 로그인 모달에서 회원가입으로 전환

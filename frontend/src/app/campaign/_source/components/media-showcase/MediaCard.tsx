@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import Image from 'next/image'
 import { formatKoreanValue } from '@/lib/utils/price'
+import { formatPeriod } from '@/utils/period'
 import type { MediaItem, CampaignFeatures } from '@/types/campaign'
 
 export interface MediaCardProps {
@@ -145,7 +146,7 @@ export function MediaCard({
         {showPrice && (
           <div className="mb-3 flex items-baseline gap-1">
             <span className="text-[20px] font-bold text-neutral-800">{formatKoreanValue(media.price)}원</span>
-            <span className="text-[12px] text-neutral-500">/ 4주</span>
+            <span className="text-[12px] text-neutral-500">/ {formatPeriod(media.periodValue || 1, media.periodType || '개월')}</span>
           </div>
         )}
 

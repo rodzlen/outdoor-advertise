@@ -21,6 +21,7 @@ import { useOptionSelection } from './_source/hooks/use-option-selection'
 import { useModalState } from './_source/hooks/use-modal-state'
 import { validateImageUrl } from '@/lib/utils/image'
 import { transformMediaToDetailData, extractAdditionalLocations } from '@/lib/utils/media'
+import { getPeriodLabel, getPeriodStep, getAdjustedMaxPeriodValue, getMinPeriodValue, type PeriodType } from '@/utils/period'
 
 interface MediaDetailClientProps {
   mediaId: string
@@ -60,7 +61,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const { modalStates, openModal, closeModal } = useModalState()
 
   // State 선언 (모든 Hook을 먼저 선언)
-  const [duration, setDuration] = useState(1)
+  const [duration, setDuration] = useState(media?.periodValue || 1)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
   // 버스정류장별 선택된 옵션 관리 (정류장 코드별로 독립적 선택)
@@ -72,6 +73,13 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
       setIsBookmarked(media.isBookmarked)
     }
   }, [media?.isBookmarked])
+
+  // media 데이터 로드 시 duration 초기화
+  useEffect(() => {
+    if (media?.periodValue) {
+      setDuration(media.periodValue)
+    }
+  }, [media?.periodValue])
 
   // 이미지 갤러리 관리 - displayImages 길이를 직접 계산해서 Hook 안정성 확보
   const imageCount =
@@ -256,15 +264,25 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
       ? selectedBusStopOptionsList.reduce((sum, opt) => sum + opt.price, 0) * duration
       : (currentOption?.price ?? 0) * duration
 
+  // 매체의 기간 설정값들
+  const periodStep = media?.periodType ? getPeriodStep(media.periodType as PeriodType) : 1
+  const maxDuration = media?.periodType 
+    ? getAdjustedMaxPeriodValue(media.periodType as PeriodType) 
+    : 12
+  const periodLabel = media?.periodType ? getPeriodLabel(media.periodType as PeriodType) : '개월'
+  const minDuration = media?.periodValue ? getMinPeriodValue(media.periodValue) : 1
+
   const handleIncreaseDuration = () => {
-    if (duration < 12) {
-      setDuration(duration + 1)
+    const nextValue = duration + periodStep
+    if (nextValue <= maxDuration) {
+      setDuration(nextValue)
     }
   }
 
   const handleDecreaseDuration = () => {
-    if (duration > 1) {
-      setDuration(duration - 1)
+    const nextValue = duration - periodStep
+    if (nextValue >= minDuration) {
+      setDuration(nextValue)
     }
   }
 
@@ -416,6 +434,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 onSelectOption={setSelectedOption}
                 onToggleSubwayOption={toggleSubwayOption}
                 onSelectBusStopOption={handleSelectBusStopOption}
+                periodType={media?.periodType}
               />
 
               {/* Duration Selection */}
@@ -424,15 +443,15 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 <div className="flex items-center gap-4">
                   <button
                     onClick={handleDecreaseDuration}
-                    disabled={duration <= 1}
+                    disabled={duration <= minDuration}
                     className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
-                  <span className="text-sm text-neutral-800">{duration}개월</span>
+                  <span className="text-sm text-neutral-800">{duration}{periodLabel}</span>
                   <button
                     onClick={handleIncreaseDuration}
-                    disabled={duration >= 12}
+                    disabled={duration >= maxDuration}
                     className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Plus className="h-4 w-4" />
@@ -483,6 +502,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 : [],
           duration,
           totalPrice,
+          periodType: media?.periodType,
         }}
       />
 
