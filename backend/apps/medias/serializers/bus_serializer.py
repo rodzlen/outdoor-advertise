@@ -1,5 +1,8 @@
+import logging
 from decimal import Decimal
 
+import boto3
+from django.conf import settings
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -8,6 +11,40 @@ from apps.medias.serializers.common_serializer import (
     BusCoordinateSerializer,
     OptionDetailSerializer,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def get_common_bus_images() -> list:
+    """
+    S3에서 버스(디지털쉘터) 공통 이미지를 가져옴
+    """
+    try:
+        s3_client = boto3.client(
+            "s3",
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME,
+        )
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        prefix = "common/bus/"
+
+        response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
+
+        image_urls = []
+        cloudfront_domain = settings.AWS_S3_CUSTOM_DOMAIN
+
+        if "Contents" in response:
+            for obj in response["Contents"]:
+                # 폴더는 제외하고 실제 파일만 포함
+                if not obj["Key"].endswith("/"):
+                    image_url = f"https://{cloudfront_domain}/{obj['Key']}"
+                    image_urls.append(image_url)
+
+        return image_urls
+    except Exception as e:
+        logger.warning(f"버스 공통 이미지 조회 실패: {e}")
+        return []
 
 
 class BusOptionDetailSerializer(serializers.ModelSerializer):
@@ -71,11 +108,22 @@ class BusADListSerializer(serializers.ModelSerializer):
 
     def get_image(self, obj: Media) -> str | None:
         """
-        image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다.
+        공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환
         """
-        if obj.image_url and isinstance(obj.image_url, list) and len(obj.image_url) > 0:
-            return obj.image_url[0]
-        return None
+        # 버스 타입이 디지털쉘터인 경우 공통 이미지 포함
+        busad_instance = getattr(obj, "busad", None)
+        all_images = []
+
+        if busad_instance and busad_instance.type == "디지털쉘터":
+            common_images = get_common_bus_images()
+            all_images.extend(common_images)
+
+        # 기존 이미지 추가
+        if obj.image_url:
+            all_images.extend(obj.image_url)
+
+        # 첫 번째 이미지 반환
+        return all_images[0] if all_images else None
 
     @extend_schema_field(BusStopLocationSerializer(many=True))
     def get_bus_stop_locations(self, obj: Media) -> list:
@@ -153,6 +201,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
     is_bookmarked = serializers.BooleanField(read_only=True)
     bus_stop_location = serializers.SerializerMethodField()
     options = serializers.SerializerMethodField()
+    image_url = serializers.SerializerMethodField()
 
     # BusAd 정보
     address_description = serializers.CharField(source="busad.address_description", read_only=True)
@@ -261,6 +310,21 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             )
 
         return result
+
+    def get_image_url(self, obj: Media) -> list:
+        """공통 이미지 + 개별 이미지 반환"""
+        # 버스 타입이 디지털쉘터인 경우 공통 이미지 포함
+        busad_instance = getattr(obj, "busad", None)
+        common_images = []
+
+        if busad_instance and busad_instance.type == "디지털쉘터":
+            common_images = get_common_bus_images()
+
+        # 기존 이미지
+        existing_images = obj.image_url if obj.image_url else []
+
+        # 공통 이미지를 앞에 추가
+        return common_images + existing_images
 
 
 class BusStationInfoSerializer(serializers.Serializer):

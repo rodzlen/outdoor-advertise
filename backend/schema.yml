@@ -4122,12 +4122,9 @@ components:
           readOnly: true
         image_url:
           type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          items: {}
+          description: 공통 이미지 + 개별 이미지 반환
+          readOnly: true
         image_alt:
           type: string
           nullable: true
@@ -4157,6 +4154,7 @@ components:
       - bus_stop_location
       - description
       - device
+      - image_url
       - is_bookmarked
       - media_id
       - name
@@ -4562,12 +4560,9 @@ components:
           readOnly: true
         image_url:
           type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          items: {}
+          description: 공통 이미지 + 개별 이미지 반환
+          readOnly: true
         image_alt:
           type: string
           nullable: true
@@ -4606,6 +4601,7 @@ components:
       - bus_station_info
       - description
       - device
+      - image_url
       - is_bookmarked
       - location
       - media_id
@@ -5653,12 +5649,9 @@ components:
           description: 매체 설명
         image_url:
           type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          items: {}
+          description: 공통 이미지 + 개별 이미지 반환
+          readOnly: true
         image_alt:
           type: string
           nullable: true
@@ -5751,6 +5744,7 @@ components:
       - end_at
       - ev_internal_monitor
       - households
+      - image_url
       - is_bookmarked
       - location
       - media_id
@@ -6000,12 +5994,9 @@ components:
           description: 매체 설명
         image_url:
           type: array
-          items:
-            type: string
-            nullable: true
-            description: 이미지 url
-            maxLength: 255
-          nullable: true
+          items: {}
+          description: 공통 이미지 + 개별 이미지 반환
+          readOnly: true
         image_alt:
           type: string
           nullable: true
@@ -6076,6 +6067,7 @@ components:
       - brand
       - description
       - end_at
+      - image_url
       - is_bookmarked
       - linked_unit_ads
       - location
