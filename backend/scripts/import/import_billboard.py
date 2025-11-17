@@ -1,15 +1,21 @@
 import csv
+import logging
 import os
 import uuid
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 
+import boto3
 import django
+from django.conf import settings
 from django.db import transaction
 
 # --- Django 환경 설정 ---
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
 django.setup()
+
+logger = logging.getLogger(__name__)
 
 from apps.medias.models import (
     BillboardAD,
@@ -24,12 +30,110 @@ from apps.medias.models import (
 CSV_PATH = os.path.join(os.path.dirname(__file__), "../../csvs/billboard.csv")
 
 
+def get_or_upload_billboard_images(name: str, media_id: int) -> tuple[list, bool, int]:
+    """
+    S3에서 기존 이미지를 확인하고, 없으면 로컬에서 업로드
+    """
+    try:
+        s3_client = boto3.client(
+            "s3",
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            region_name=settings.AWS_S3_REGION_NAME,
+        )
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        cloudfront_domain = settings.AWS_S3_CUSTOM_DOMAIN
+        s3_prefix = f"media/billboard/{media_id}/"
+
+        # 1. S3에서 기존 이미지 확인 (파일명이 현재 광고 name과 일치하는 것만)
+        try:
+            response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=s3_prefix)
+            if "Contents" in response:
+                matching_images = []
+                for obj in response["Contents"]:
+                    if not obj["Key"].endswith("/"):  # 폴더 제외
+                        # 파일명 추출 (경로에서 마지막 부분)
+                        filename = obj["Key"].split("/")[-1]
+                        # 파일명이 "{name} - " 패턴으로 시작하는지 확인
+                        if filename.startswith(f"{name} - "):
+                            image_url = f"https://{cloudfront_domain}/{obj['Key']}"
+                            matching_images.append(image_url)
+
+                if matching_images:
+                    return sorted(matching_images), True, len(matching_images)  # (이미지 URLs, 발견여부, 개수)
+        except Exception as e:
+            logger.warning(f"S3 이미지 확인 실패 - {name}: {e}")
+
+        # 2. 로컬에서 이미지 업로드
+        local_images_dir = Path(__file__).parent / "images" / "billboard"
+        if not local_images_dir.exists():
+            logger.warning(f"로컬 이미지 폴더 없음: {local_images_dir}")
+            return [], False, 0
+
+        uploaded_images = []
+
+        # {name} - 00, {name} - 01 패턴으로 검색 (최대 8개)
+        for image_index in range(0, 8):
+            filename_pattern = f"{name} - {image_index:02d}"
+            found_file = None
+
+            # 다양한 확장자로 검색
+            for ext in [".jpg", ".jpeg", ".png", ".gif", ".webp"]:
+                potential_file = local_images_dir / f"{filename_pattern}{ext}"
+                if potential_file.exists():
+                    found_file = potential_file
+                    break
+
+            if not found_file:
+                continue  # 해당 인덱스 파일이 없으면 다음으로
+
+            # S3에 업로드
+            try:
+                file_extension = found_file.suffix.lower()
+                content_type_map = {
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".png": "image/png",
+                    ".gif": "image/gif",
+                    ".webp": "image/webp",
+                }
+                content_type = content_type_map.get(file_extension, "image/jpeg")
+
+                s3_key = f"{s3_prefix}{found_file.name}"
+
+                with open(found_file, "rb") as file_data:
+                    s3_client.upload_fileobj(file_data, bucket_name, s3_key, ExtraArgs={"ContentType": content_type})
+
+                image_url = f"https://{cloudfront_domain}/{s3_key}"
+                uploaded_images.append(image_url)
+                logger.info(f"이미지 업로드 완료 - {found_file.name} -> {s3_key}")
+
+            except Exception as e:
+                logger.error(f"이미지 업로드 실패 - {found_file.name}: {e}")
+
+        return uploaded_images, False, len(uploaded_images)  # (이미지 URLs, 발견여부=False(업로드함), 개수)
+
+    except Exception as e:
+        logger.error(f"이미지 처리 실패 - {name}: {e}")
+        return [], False, 0
+
+
 def migrate_billboard():
     with open(CSV_PATH, newline="", encoding="utf-8-sig") as f:  # BOM 제거용 utf-8-sig
         reader = csv.DictReader(f)
 
         # 헤더 키 정규화: 공백 제거, 소문자 변환
         reader.fieldnames = [name.strip() for name in reader.fieldnames]
+
+        # 통계 변수
+        stats = {
+            "total": 0,
+            "success": 0,
+            "skipped": 0,
+            "errors": 0,
+            "images_uploaded": 0,
+            "images_found": 0,
+        }
 
         with transaction.atomic():
             # 테스트용 데이터 생성
@@ -93,8 +197,10 @@ def migrate_billboard():
             )
             MediaCoordinate.objects.create(media=test_media, coordinate=test_coordinate)
 
-            print(f"테스트 빌보드 생성 완료: {test_media.name}")
+            # 테스트 데이터는 통계에서 제외 (CSV 데이터가 아니므로)
+
             for row_index, row in enumerate(reader, start=2):  # start=2는 헤더 다음 행부터 시작
+                stats["total"] += 1
                 # row 키도 정규화
                 row = {k.strip(): v for k, v in row.items()}
 
@@ -102,7 +208,7 @@ def migrate_billboard():
                 location_code = row.get("법정동코드")
                 location = Location.objects.filter(location_code=location_code).first()
                 if not location:
-                    print(f"[WARN] location_code {location_code} 없음. 스킵")
+                    stats["skipped"] += 1
                     continue
 
                 # start_at, end_at 처리
@@ -119,9 +225,9 @@ def migrate_billboard():
                         # 운영시간이 비어있거나 유효하지 않은 경우 기본값 설정
                         start_at = datetime.strptime("06:00", "%H:%M").time()
                         end_at = datetime.strptime("18:00", "%H:%M").time()
-                        print(f"[INFO] 빈 운영시간 발견, 기본값 설정 (06:00-18:00) (행: {row_index})")
+                        pass  # 조용히 처리
                 except Exception as e:
-                    print(f"[WARN] 잘못된 운영시간 '{op_hours}': {e}, 기본값 설정 (06:00-18:00) (행: {row_index})")
+                    pass  # 조용히 처리
                     start_at = datetime.strptime("06:00", "%H:%M").time()
                     end_at = datetime.strptime("18:00", "%H:%M").time()
 
@@ -156,7 +262,7 @@ def migrate_billboard():
                                 }
                             )
                         except Exception as e:
-                            print(f"[WARN] option parsing 실패 row: {row}, error: {e}")
+                            pass  # 조용히 처리
 
                 # period_value/type
                 period_value = int(row.get("PeriodValue", 1))
@@ -169,7 +275,7 @@ def migrate_billboard():
                 # URI가 비어있거나 유효하지 않은 경우 랜덤 문자열 생성
                 if not base_uri or base_uri.strip() == "":
                     base_uri = str(uuid.uuid4()).replace("-", "")[:12]
-                    print(f"[INFO] 빈 URI 발견, 랜덤 URI 생성: {base_uri} (행: {row_index})")
+                    pass  # 조용히 처리
 
                 uri = f"{base_uri}-billboard"
 
@@ -181,7 +287,7 @@ def migrate_billboard():
                         title=row.get("title"),
                         description=row.get("desc"),
                         uri=uri,
-                        image_url=[row.get("Img")] if row.get("Img") else [],
+                        image_url=[],
                         image_alt=row.get("img alt"),
                         start_at=start_at,
                         end_at=end_at,
@@ -195,20 +301,33 @@ def migrate_billboard():
                         pixel_weight=pixel_weight,
                         pixel_height=pixel_height,
                     )
+
+                    # S3 이미지 관리 - 기존 이미지 확인 후 로컬 업로드
+                    name_for_image = row.get("Name(H1)", "").strip()
+                    if name_for_image:
+                        s3_images, found_existing, img_count = get_or_upload_billboard_images(
+                            name_for_image, media.media_id
+                        )
+                        if s3_images:
+                            media.image_url = s3_images
+                            media.save(update_fields=["image_url"])
+                            if found_existing:
+                                stats["images_found"] += img_count
+                            else:
+                                stats["images_uploaded"] += img_count
+                    stats["success"] += 1
                 except Exception as e:
                     if "UNIQUE constraint failed" in str(e) or "duplicate key" in str(e).lower():
-                        print(f"[ERROR] URI 중복 에러 발생 - 행: {row_index}, URI: {uri}, 이름: {row.get('Name(H1)')}")
-                        print(f"[ERROR] 상세: {e}")
                         # 새로운 랜덤 URI로 재시도
                         new_uri = str(uuid.uuid4()).replace("-", "")[:12] + "-billboard"
-                        print(f"[RETRY] 새로운 URI로 재시도: {new_uri}")
+                        pass  # 조용히 재시도
                         media = BillboardAD.objects.create(
                             media_category="billboard",
                             name=row.get("Name(H1)"),
                             title=row.get("title"),
                             description=row.get("desc"),
                             uri=new_uri,
-                            image_url=[row.get("Img")] if row.get("Img") else [],
+                            image_url=[],
                             image_alt=row.get("img alt"),
                             start_at=start_at,
                             end_at=end_at,
@@ -222,9 +341,23 @@ def migrate_billboard():
                             pixel_weight=pixel_weight,
                             pixel_height=pixel_height,
                         )
+
+                        # S3 이미지 관리 (재시도 케이스)
+                        name_for_image = row.get("Name(H1)", "").strip()
+                        if name_for_image:
+                            s3_images, found_existing, img_count = get_or_upload_billboard_images(
+                                name_for_image, media.media_id
+                            )
+                            if s3_images:
+                                media.image_url = s3_images
+                                media.save(update_fields=["image_url"])
+                                if found_existing:
+                                    stats["images_found"] += img_count
+                                else:
+                                    stats["images_uploaded"] += img_count
+                        stats["success"] += 1
                     else:
-                        print(f"[ERROR] BillboardAD 생성 실패 - 행: {row_index}, 이름: {row.get('Name(H1)')}")
-                        print(f"[ERROR] 상세: {e}")
+                        stats["errors"] += 1
                         raise
 
                 # MediaLocation 중계 테이블에 location 연결
@@ -247,7 +380,7 @@ def migrate_billboard():
                         coordinate = Coordinate.objects.create(lon=lon_val, lat=lat_val, address=addr)
                         MediaCoordinate.objects.create(media=media, coordinate=coordinate)
                     except (ValueError, InvalidOperation) as e:
-                        print(f"[WARN] 좌표 파싱 실패 x={x_coords[i]}, y={y_coords[i]}: {e}")
+                        pass  # 조용히 처리
 
                 # 옵션 중계 테이블 생성
                 for opt in options_data:
@@ -258,7 +391,19 @@ def migrate_billboard():
                     )
                     MediaOption.objects.create(media=media, option=option_obj)
 
+        # 최종 통계 출력
+        print("\n" + "=" * 50)
+        print("Billboard 마이그레이션 완료")
+        print("=" * 50)
+        print(f"총 처리: {stats['total']}개")
+        print(f"성공: {stats['success']}개")
+        print(f"스킵: {stats['skipped']}개")
+        print(f"에러: {stats['errors']}개")
+        print("-" * 50)
+        print(f"기존 이미지 사용: {stats['images_found']}개")
+        print(f"새로 업로드: {stats['images_uploaded']}개")
+        print("=" * 50)
+
 
 if __name__ == "__main__":
     migrate_billboard()
-    print("Billboard 마이그레이션 완료")
