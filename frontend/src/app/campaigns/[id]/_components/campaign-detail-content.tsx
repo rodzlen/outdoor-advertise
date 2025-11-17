@@ -226,7 +226,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       params.set('productType', isPackage ? 'package' : 'single')
     }
     
-    return `/media-detail/${media.uri}?${params.toString()}`
+    return `/media-detail/${media.id}?${params.toString()}`
   }
 
   // CampaignMap에 전달할 데이터 변환 (Hook이므로 조건문 전에 위치)
@@ -572,7 +572,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                                   const isPackage = media.isPackage || false
                                   params.set('productType', isPackage ? 'package' : 'single')
                                 }
-                                window.open(`/media-detail/${uri}?${params.toString()}`, '_blank')
+                                window.open(`/media-detail/${media.id}?${params.toString()}`, '_blank')
                               }
                             }}
                           />

@@ -275,9 +275,9 @@ export function AIReportContent() {
                               maxQuantity={12}
                               quantityDisabled={report.status !== 'planning'}
                               onQuantityChange={updateMediaQuantity}
-                              onImageClick={(uri) => {
+                              onImageClick={(mediaId) => {
                                 if (!isEditMode)
-                                  window.location.href = `/media-detail/${uri}?type=${media.category}`
+                                  window.location.href = `/media-detail/${mediaId}?type=${media.category}`
                               }}
                             />
                           )

@@ -36,6 +36,7 @@ const mapMediaCategory = (category: string): MediaCategory => {
     case 'billboard':
       return 'billboard'
     case 'bus':
+    case 'bus_pkg':
       return 'busStop'
     case 'elevator':
     case 'elevator_pkg':

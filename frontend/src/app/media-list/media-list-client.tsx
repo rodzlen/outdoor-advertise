@@ -422,7 +422,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                         if (mediaType === 'busStop' || mediaType === 'apartment') {
                           params.set('productType', productType)
                         }
-                        window.open(`/media-detail/${item.uri}?${params.toString()}`, '_blank')
+                        window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
                       }}
                       onImageClick={() => {
                         const params = new URLSearchParams()
@@ -430,7 +430,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                         if (mediaType === 'busStop' || mediaType === 'apartment') {
                           params.set('productType', productType)
                         }
-                        window.open(`/media-detail/${item.uri}?${params.toString()}`, '_blank')
+                        window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
                       }}
                       overlay={
                         <button

@@ -81,7 +81,7 @@ export function MediaListMap({
             params.set('type', 'billboard')
         }
         
-        return `/media-detail/${media.uri}?${params.toString()}`
+        return `/media-detail/${media.media_id}?${params.toString()}`
       }
 
       return {
