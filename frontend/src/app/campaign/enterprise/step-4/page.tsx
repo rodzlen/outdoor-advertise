@@ -155,7 +155,7 @@ export default function Step4Page() {
     })()
     
     const requestData = {
-      location_code,
+      location_codes: [location_code],
       month: currentCampaign.duration?.months || 1,
       budget: budget || 1000000,
       purpose: watchedAiPrompt,

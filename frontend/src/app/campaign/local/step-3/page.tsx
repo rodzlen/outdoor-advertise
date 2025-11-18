@@ -122,7 +122,7 @@ export default function LocalCampaignStep3Page() {
   const submitCampaign = async () => {
     // RequestRequestType 형식으로 데이터 구성 (로컬 캠페인)
     const requestData = {
-      location_code: step1.locationDetail?.legalCode || '',
+      location_codes: [step1.locationDetail?.legalCode || ''],
       month: 1, // 로컬은 일반적으로 1개월
       budget: step2.monthlyBudget || 1000000,
       purpose: watchedAiPrompt,
