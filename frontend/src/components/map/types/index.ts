@@ -14,6 +14,7 @@ export interface MapMarker {
   price?: string
   imageUrl?: string
   detailUrl?: string
+  address?: string
   metadata?: Record<string, any>
 }
 

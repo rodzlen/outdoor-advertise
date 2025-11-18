@@ -42,6 +42,7 @@ export function NaverMap({
   const mapRef = useRef<HTMLDivElement>(null)
   const [localMapInstance, setLocalMapInstance] = useState<naver.maps.Map | null>(null)
   const [currentZoom, setCurrentZoom] = useState(zoom)
+  const [isZooming, setIsZooming] = useState(false)
   const [viewportBounds, setViewportBounds] = useState<{
     north: number
     south: number
@@ -56,6 +57,7 @@ export function NaverMap({
     return loaded
   })
   const markersRef = useRef<naver.maps.Marker[]>([])
+  const clusterInfoWindowRef = useRef<naver.maps.InfoWindow | null>(null)
   const overlayRef = useRef<naver.maps.InfoWindow | null>(null)
 
   // 뷰포트 경계 업데이트 함수
@@ -63,7 +65,7 @@ export function NaverMap({
     if (!localMapInstance) return
 
     const bounds = localMapInstance.getBounds()
-    if (bounds) {
+    if (bounds && bounds instanceof naver.maps.LatLngBounds) {
       const northeast = bounds.getNE()
       const southwest = bounds.getSW()
       
@@ -78,6 +80,27 @@ export function NaverMap({
 
   // 디바운스된 뷰포트 업데이트 (300ms 지연)
   const debouncedUpdateViewport = useDebounce(updateViewportBounds, 300)
+
+  // 줌 변경 처리를 위한 디바운스된 함수
+  const handleZoomChange = useCallback((newZoom: number) => {
+    console.log('🔄 줌 변경 처리:', newZoom)
+    setCurrentZoom(newZoom)
+    setIsZooming(false) // 줌 완료
+    // 줌 변경 후 뷰포트도 업데이트
+    debouncedUpdateViewport()
+  }, [debouncedUpdateViewport])
+
+  const debouncedZoomChange = useDebounce(handleZoomChange, 150)
+
+
+  // 클러스터 InfoWindow 닫기
+  const handleCloseClusterOverlay = useCallback(() => {
+    if (clusterInfoWindowRef.current) {
+      clusterInfoWindowRef.current.close()
+      clusterInfoWindowRef.current = null
+    }
+  }, [])
+
 
   // 스크립트 로드 완료 시
   const handleScriptLoad = () => {
@@ -125,14 +148,39 @@ export function NaverMap({
     // 줌 변경 감지 이벤트 추가
     naver.maps.Event.addListener(map, 'zoom_changed', () => {
       const newZoom = map.getZoom()
-      setCurrentZoom(newZoom)
-      // 줌 변경 시에도 뷰포트 업데이트
+      console.log('⚡ 줌 변경 감지:', { 이전: currentZoom, 새로운: newZoom })
+      
+      // 줌 변경 시작 - 즉시 마커 숨김
+      setIsZooming(true)
+      
+      // 디바운스된 줌 변경 처리
+      debouncedZoomChange(newZoom)
+    })
+
+    // 지도 이동/드래그 이벤트 추가 (InfoWindow 상태 보존을 위해 조건부)
+    naver.maps.Event.addListener(map, 'dragend', () => {
+      // InfoWindow가 열려있으면 뷰포트 업데이트 건너뛰기
+      if ((clusterInfoWindowRef.current && clusterInfoWindowRef.current.getMap()) ||
+          (overlayRef.current && overlayRef.current.getMap())) {
+        console.log('🔒 InfoWindow 열림 - 뷰포트 업데이트 건너뛰기')
+        return
+      }
+      debouncedUpdateViewport()
+    })
+    
+    naver.maps.Event.addListener(map, 'bounds_changed', () => {
+      // InfoWindow가 열려있으면 뷰포트 업데이트 건너뛰기
+      if ((clusterInfoWindowRef.current && clusterInfoWindowRef.current.getMap()) ||
+          (overlayRef.current && overlayRef.current.getMap())) {
+        return
+      }
       debouncedUpdateViewport()
     })
 
-    // 지도 이동/드래그 이벤트 추가
-    naver.maps.Event.addListener(map, 'dragend', debouncedUpdateViewport)
-    naver.maps.Event.addListener(map, 'bounds_changed', debouncedUpdateViewport)
+    // 지도 클릭 시 모든 오버레이 닫기
+    naver.maps.Event.addListener(map, 'click', () => {
+      handleCloseClusterOverlay()
+    })
 
     // 초기 뷰포트 설정
     updateViewportBounds()
@@ -188,9 +236,15 @@ export function NaverMap({
     }
   }, [localMapInstance])
 
-  // 마커 업데이트 - 뷰포트 필터링 + 클러스터링 적용
+  // 마커 업데이트 - 줌 완료 후에만 렌더링
   useEffect(() => {
     if (!localMapInstance) return
+    
+    // 줌 변경 중이면 렌더링하지 않음
+    if (isZooming) {
+      console.log('⏳ 줌 변경 중 - 마커 렌더링 대기')
+      return
+    }
 
     const startTime = performance.now()
 
@@ -198,7 +252,7 @@ export function NaverMap({
     markersRef.current.forEach((marker) => marker.setMap(null))
     markersRef.current = []
 
-    // 기존 InfoWindow 정리 (탭 전환 시 팝업 제거)
+    // 기존 InfoWindow 정리 (탭 전환 시에만)
     if (overlayRef.current) {
       overlayRef.current.close()
       overlayRef.current = null
@@ -222,7 +276,8 @@ export function NaverMap({
       원본마커수: markers.length,
       뷰포트필터링후: filteredMarkers.length,
       줌레벨: currentZoom,
-      클러스터링적용: shouldCluster
+      클러스터링적용: shouldCluster,
+      줌변경중: isZooming
     })
 
     const processedMarkers = shouldCluster 
@@ -413,7 +468,7 @@ export function NaverMap({
             // InfoWindow 즉시 열기
             overlayRef.current.open(localMapInstance, marker)
 
-            // 오버레이 외부 클릭 시 닫기
+            // 오버레이 외부 클릭 시 닫기 이벤트를 지도 레벨에서 추가
             naver.maps.Event.addListener(localMapInstance, 'click', () => {
               if (overlayRef.current) {
                 overlayRef.current.close()
@@ -424,22 +479,183 @@ export function NaverMap({
         })
       }
 
-      // 클러스터 마커는 별도 클릭 이벤트 (오버레이와 독립적)
+      // 클러스터 마커는 별도 클릭 이벤트 (InfoWindow 표시)
       if (isCluster) {
         naver.maps.Event.addListener(marker, 'click', () => {
           const clusterData = markerData as ClusterMarker
-          console.log('🔍 클러스터 클릭 - 줌인:', {
+          console.log('🔍 클러스터 클릭 - InfoWindow 표시:', {
             클러스터ID: clusterData.id,
             포함마커수: clusterData.count,
             현재줌: localMapInstance.getZoom()
           })
 
-          const currentZoom = localMapInstance.getZoom()
-          const newZoom = Math.min(currentZoom + 2, 18)
-          
-          // 클러스터 위치로 줌인
-          localMapInstance.setZoom(newZoom)
-          localMapInstance.panTo(new naver.maps.LatLng(clusterData.lat, clusterData.lng))
+          // 기존 일반 마커 오버레이 닫기
+          if (overlayRef.current) {
+            overlayRef.current.close()
+            overlayRef.current = null
+          }
+
+          // 기존 클러스터 InfoWindow가 열려있으면 닫기
+          if (clusterInfoWindowRef.current && clusterInfoWindowRef.current.getMap()) {
+            clusterInfoWindowRef.current.close()
+            clusterInfoWindowRef.current = null
+            return // 토글 효과
+          }
+
+          // 클러스터 InfoWindow HTML 생성
+          const clusterContent = `
+            <div style="
+              background: white;
+              border-radius: 12px;
+              padding: 0;
+              overflow: hidden;
+              width: 320px;
+              max-height: 400px;
+              font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            ">
+              <!-- 헤더 -->
+              <div style="padding: 16px; border-bottom: 1px solid #f0f0f0; background: #fafafa;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div style="
+                    width: 32px; 
+                    height: 32px; 
+                    background: #2563eb; 
+                    border-radius: 50%; 
+                    display: flex; 
+                    align-items: center; 
+                    justify-content: center;
+                  ">
+                    <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
+                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #111;">
+                      매체 ${clusterData.count}개
+                    </h3>
+                    <p style="margin: 0; font-size: 14px; color: #666;">
+                      이 지역의 매체 목록
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 매체 리스트 -->
+              <div style="max-height: 280px; overflow-y: auto;">
+                ${clusterData.markers.map((marker, index) => `
+                  <div style="
+                    padding: 12px;
+                    border-bottom: 1px solid #f5f5f5;
+                    cursor: pointer;
+                    transition: background 0.2s;
+                  " onclick="window.selectClusterMarker && window.selectClusterMarker('${marker.id}')">
+                    <div style="display: flex; gap: 12px;">
+                      ${marker.imageUrl 
+                        ? `<img src="${marker.imageUrl}" alt="${marker.title || '매체'}" style="
+                            width: 48px; 
+                            height: 48px; 
+                            border-radius: 6px; 
+                            object-fit: cover; 
+                            flex-shrink: 0;
+                          " />`
+                        : `<div style="
+                            width: 48px; 
+                            height: 48px; 
+                            background: #f0f0f0; 
+                            border-radius: 6px; 
+                            display: flex; 
+                            align-items: center; 
+                            justify-content: center;
+                            flex-shrink: 0;
+                          ">
+                            <svg width="20" height="20" fill="#999" viewBox="0 0 24 24">
+                              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                            </svg>
+                          </div>`
+                      }
+                      <div style="flex: 1; min-width: 0;">
+                        <h4 style="
+                          margin: 0 0 4px 0; 
+                          font-size: 14px; 
+                          font-weight: 500; 
+                          color: #111; 
+                          line-height: 1.4;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                          white-space: nowrap;
+                        ">
+                          ${marker.title || '매체명 없음'}
+                        </h4>
+                        ${marker.exposureInfo 
+                          ? `<p style="
+                              margin: 0 0 4px 0; 
+                              font-size: 12px; 
+                              color: #666; 
+                              line-height: 1.3;
+                            ">
+                              ${marker.exposureInfo}
+                            </p>`
+                          : ''
+                        }
+                        ${marker.price 
+                          ? `<p style="
+                              margin: 0 0 4px 0; 
+                              font-size: 12px; 
+                              font-weight: 500; 
+                              color: #2563eb;
+                            ">
+                              ${marker.price}
+                            </p>`
+                          : ''
+                        }
+                        ${marker.address || marker.content
+                          ? `<p style="
+                              margin: 0; 
+                              font-size: 11px; 
+                              color: #999; 
+                              line-height: 1.3;
+                              overflow: hidden;
+                              text-overflow: ellipsis;
+                              white-space: nowrap;
+                            ">
+                              ${marker.address || marker.content}
+                            </p>`
+                          : ''
+                        }
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+
+          // 개별 마커 선택 함수를 window에 임시 등록
+          ;(window as any).selectClusterMarker = (markerId: string) => {
+            const selectedMarker = clusterData.markers.find(m => m.id === markerId)
+            if (selectedMarker && onMarkerClick) {
+              onMarkerClick(selectedMarker)
+            }
+            if (clusterInfoWindowRef.current) {
+              clusterInfoWindowRef.current.close()
+              clusterInfoWindowRef.current = null
+            }
+          }
+
+          // 새로운 클러스터 InfoWindow 생성
+          clusterInfoWindowRef.current = new naver.maps.InfoWindow({
+            content: clusterContent,
+            borderWidth: 0,
+            disableAnchor: true,
+            backgroundColor: 'transparent',
+            pixelOffset: new naver.maps.Point(0, -10),
+            maxWidth: 340,
+            disableAutoPan: false,
+          })
+
+          // InfoWindow 열기
+          clusterInfoWindowRef.current.open(localMapInstance, marker)
         })
       } else if (!((markerData as MapMarker).imageUrl || markerData.title) && onMarkerClick) {
         // 오버레이가 없는 일반 마커 클릭 이벤트
@@ -450,7 +666,7 @@ export function NaverMap({
 
       markersRef.current.push(marker)
     })
-  }, [markers, localMapInstance, currentZoom, viewportBounds, onMarkerClick])
+  }, [markers, localMapInstance, currentZoom, isZooming, viewportBounds, onMarkerClick])
 
   return (
     <>
@@ -467,6 +683,18 @@ export function NaverMap({
             </div>
           )}
         </div>
+        
+        {/* 줌 변경 중 로딩 오버레이 */}
+        {isZooming && isScriptLoaded && (
+          <div className="absolute inset-0 bg-white/20 flex items-center justify-center pointer-events-none">
+            <div className="bg-white rounded-lg shadow-md px-3 py-2 flex items-center gap-2">
+              <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+              <span className="text-sm text-gray-700">지도 최적화 중...</span>
+            </div>
+          </div>
+        )}
+        
+        
         {/* Map Controls - NaverMap에서는 비활성화 (MapContainer에서 처리) */}
         {showControls && localMapInstance && (
           <div className="absolute top-4 right-4 flex flex-col gap-2">
