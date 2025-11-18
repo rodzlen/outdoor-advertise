@@ -1,6 +1,10 @@
 from typing import Any, Dict, List
 
-from apps.ai.nodes.utils import PACKAGE_LIMIT, calculate_individual_limit, deduplicate_media_results
+from apps.ai.nodes.utils import (
+    PACKAGE_LIMIT,
+    calculate_individual_limit,
+    deduplicate_media_results,
+)
 from apps.ai.state import CampaignRecommendAgentState
 
 from .base import BaseNode
@@ -44,7 +48,9 @@ class RetrieverNode(BaseNode):
         all_individual_results = []
 
         for idx, location in enumerate(current_locations, 1):
-            location_str = f"{location.get('city', '')} {location.get('district', '')} {location.get('town', '')}".strip()
+            location_str = (
+                f"{location.get('city', '')} {location.get('district', '')} {location.get('town', '')}".strip()
+            )
             self.logger.info(f"\n{'=' * 60}")
             self.logger.info(f"🗺️  지역 {idx}/{num_locations}: {location_str}")
             self.logger.info(f"{'=' * 60}")
@@ -92,9 +98,7 @@ class RetrieverNode(BaseNode):
         self.logger.info(f"🏢 개별: {len(all_individual_results)}개")
 
         # 중복 제거 (utils 함수 사용)
-        filtered_packages, filtered_individuals = deduplicate_media_results(
-            all_package_results, all_individual_results
-        )
+        filtered_packages, filtered_individuals = deduplicate_media_results(all_package_results, all_individual_results)
 
         # 결과 합치기
         all_results = filtered_packages + filtered_individuals

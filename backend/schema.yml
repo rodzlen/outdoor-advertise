@@ -7698,10 +7698,14 @@ components:
       type: object
       description: AI 로직에 넘겨줄 Serializer
       properties:
-        location_code:
-          type: string
-          minLength: 1
-          description: 지역 코드
+        location_codes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: 지역 코드 리스트 (최대 5개)
+          maxItems: 5
+          minItems: 1
         month:
           type: integer
         budget:
@@ -7714,7 +7718,7 @@ components:
       required:
       - advertiser_type
       - budget
-      - location_code
+      - location_codes
       - month
       - purpose
     RoleEnum:

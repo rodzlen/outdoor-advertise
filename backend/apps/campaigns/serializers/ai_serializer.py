@@ -21,27 +21,36 @@ class RequestSerializer(serializers.Serializer):
         ("local", "local"),
         ("company", "company"),
     )
-    location_code = serializers.CharField(help_text="지역 코드")
+    location_codes = serializers.ListField(
+        child=serializers.CharField(), help_text="지역 코드 리스트 (최대 5개)", min_length=1, max_length=5
+    )
     month = serializers.IntegerField()
     budget = serializers.IntegerField()
     purpose = serializers.CharField()
     advertiser_type = serializers.ChoiceField(choices=TYPE)
 
     def validate(self, data):
-        """location_code 검증 및 location 정보 추가"""
-        location_code = data.get("location_code")
-        try:
-            location = Location.objects.get(location_code=location_code)
-            # validated_data에 location 정보 추가
-            data["location"] = {
-                "city": location.city,
-                "district": location.district,
-                "town": location.town,
-                "n": location.n,
-            }
-            return data
-        except Location.DoesNotExist:
-            raise serializers.ValidationError(f"Location with code '{location_code}' not found.")
+        """location_codes 검증 및 locations 정보 추가"""
+        location_codes = data.get("location_codes")
+        locations = []
+
+        for location_code in location_codes:
+            try:
+                location = Location.objects.get(location_code=location_code)
+                locations.append(
+                    {
+                        "city": location.city,
+                        "district": location.district,
+                        "town": location.town,
+                        "n": location.n,
+                    }
+                )
+            except Location.DoesNotExist:
+                raise serializers.ValidationError(f"Location with code '{location_code}' not found.")
+
+        # validated_data에 locations 정보 추가
+        data["locations"] = locations
+        return data
 
 
 class AICreateSerializer(serializers.ModelSerializer):
