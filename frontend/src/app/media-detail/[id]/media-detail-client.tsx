@@ -46,7 +46,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const { addNotification } = useNotification()
 
   // API 데이터 가져오기 및 변환 (카테고리별로 적절한 API 호출)
-  const { media, isLoading, error } = useMediaData(mediaId, category, productType)
+  const { media, rawMediaData, isLoading, error } = useMediaData(mediaId, category, productType)
 
   // 옵션 선택 관리
   const { selectedOption, setSelectedOption } =
@@ -436,7 +436,12 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
       <FloatingCTA totalPrice={totalPrice} onAddToCampaign={handleAddToCampaign} />
 
-      <DetailModal isOpen={modalStates.detail} onClose={() => closeModal('detail')} />
+      <DetailModal 
+        isOpen={modalStates.detail} 
+        onClose={() => closeModal('detail')} 
+        media={rawMediaData}
+        category={category}
+      />
 
       {/* Share Modal */}
       <AlertModal

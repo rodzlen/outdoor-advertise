@@ -1,0 +1,135 @@
+import type { MediaCategory } from '@/types/entities'
+
+export interface DetailModalData {
+  sections: Array<{
+    title: string
+    items: Array<{
+      label: string
+      value: string
+    }>
+  }>
+}
+
+// 운영시간 계산 함수
+function calculateOperatingHours(startTime: string, endTime: string): string {
+  if (!startTime || !endTime) return '정보 없음'
+  
+  const parseTime = (time: string) => {
+    const [hours, minutes] = time.split(':').map(Number)
+    return hours * 60 + minutes
+  }
+  
+  const startMinutes = parseTime(startTime)
+  const endMinutes = parseTime(endTime)
+  
+  // 자정을 넘어가는 경우 처리 (예: 06:00 - 00:00)
+  const totalMinutes = endMinutes === 0 && startMinutes > 0 
+    ? (24 * 60 - startMinutes) // 자정까지
+    : endMinutes - startMinutes
+  
+  const hours = Math.floor(totalMinutes / 60)
+  return `${startTime} - ${endTime} (총 ${hours}시간)`
+}
+
+// 전광판 상세 정보
+export function getBillboardDetails(media: any): DetailModalData {
+  const billboard = media.billboardad || media
+  
+  return {
+    sections: [
+      {
+        title: '매체 사양',
+        items: [
+          { label: '타입', value: billboard.type || '디지털' },
+          { label: '규격', value: `${billboard.width || 0} x ${billboard.height || 0} m` },
+          { 
+            label: '해상도', 
+            value: `${billboard.pixel_weight || 0} x ${billboard.pixel_height || 0} px` 
+          },
+          { 
+            label: '광고 면수', 
+            value: `${billboard.device_amount || 1}기 ${billboard.surface_amount || 1}면` 
+          },
+          { 
+            label: '운영시간', 
+            value: calculateOperatingHours(billboard.start_at, billboard.end_at) 
+          }
+        ]
+      }
+    ]
+  }
+}
+
+// 버스정류장 상세 정보
+export function getBusStopDetails(media: any): DetailModalData {
+  return {
+    sections: [
+      {
+        title: '매체 사양',
+        items: [
+          { label: '타입', value: '디지털' },
+          { label: '규격', value: media.spec || '정보 없음' },
+          { label: '해상도', value: media.resolution || '정보 없음' },
+          { 
+            label: '광고 면수', 
+            value: `${media.device || 1}기 ${media.surface || 1}면` 
+          },
+          { label: '운영시간', value: '06:00 - 24:00 (총 18시간)' } // 기본값
+        ]
+      }
+    ]
+  }
+}
+
+// 엘리베이터 상세 정보
+export function getElevatorDetails(media: any): DetailModalData {
+  const operatingHours = calculateOperatingHours(media.start_at, media.end_at)
+  const monitorCount = media.ev_internal_monitor || 0
+  
+  return {
+    sections: [
+      {
+        title: '매체 사양',
+        items: [
+          { label: '브랜드', value: media.brand || '정보 없음' },
+          { label: '건물타입', value: media.building_type || '아파트' },
+          { label: '타입', value: '디지털' },
+          { label: '모니터 수', value: `${monitorCount}개` },
+          { label: '규격', value: `${media.spec || 0}인치` },
+          { 
+            label: '해상도', 
+            value: `${media.resolution_width || 0} x ${media.resolution_height || 0} px` 
+          },
+          { 
+            label: '광고 면수', 
+            value: `${monitorCount}기 ${monitorCount}면` 
+          },
+          { label: '운영시간', value: operatingHours }
+        ]
+      }
+    ]
+  }
+}
+
+// 매체 타입별 상세 정보 반환
+export function getMediaDetails(media: any, category: MediaCategory): DetailModalData {
+  switch (category) {
+    case 'billboard':
+      return getBillboardDetails(media)
+    case 'busStop':
+      return getBusStopDetails(media)
+    case 'apartment':
+      return getElevatorDetails(media)
+    default:
+      return {
+        sections: [
+          {
+            title: '매체 정보',
+            items: [
+              { label: '정보', value: '상세 정보를 불러올 수 없습니다.' }
+            ]
+          }
+        ]
+      }
+  }
+}
