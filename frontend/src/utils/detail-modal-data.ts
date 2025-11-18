@@ -22,13 +22,24 @@ function calculateOperatingHours(startTime: string, endTime: string): string {
   const startMinutes = parseTime(startTime)
   const endMinutes = parseTime(endTime)
   
-  // 자정을 넘어가는 경우 처리 (예: 06:00 - 00:00)
-  const totalMinutes = endMinutes === 0 && startMinutes > 0 
-    ? (24 * 60 - startMinutes) // 자정까지
-    : endMinutes - startMinutes
+  // 자정을 넘어가는 경우 처리
+  let totalMinutes
+  if (endMinutes <= startMinutes) {
+    // 종료시간이 시작시간보다 작거나 같으면 다음날까지 운영
+    totalMinutes = (24 * 60) - startMinutes + endMinutes
+  } else {
+    // 같은 날 운영
+    totalMinutes = endMinutes - startMinutes
+  }
   
   const hours = Math.floor(totalMinutes / 60)
-  return `${startTime} - ${endTime} (총 ${hours}시간)`
+  const minutes = totalMinutes % 60
+
+  if (minutes > 0) {
+    return `${startTime} - ${endTime} (총 ${hours}시간 ${minutes}분)`
+  } else {
+    return `${startTime} - ${endTime} (총 ${hours}시간)`
+  }
 }
 
 // 전광판 상세 정보
@@ -74,7 +85,10 @@ export function getBusStopDetails(media: any): DetailModalData {
             label: '광고 면수', 
             value: `${media.device || 1}기 ${media.surface || 1}면` 
           },
-          { label: '운영시간', value: '06:00 - 24:00 (총 18시간)' } // 기본값
+          { 
+            label: '운영시간', 
+            value: calculateOperatingHours(media.start_at, media.end_at) 
+          }
         ]
       }
     ]
