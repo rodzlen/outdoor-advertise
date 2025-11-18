@@ -11,22 +11,56 @@ interface DetailModalProps {
   isPackage?: boolean
 }
 
-// 가상화 스크롤 컴포넌트
-function VirtualizedList({ items }: { items: Array<{ id: string; name: string; address?: string }> }) {
+// 가상화 스크롤 컴포넌트 - 원본 데이터 직접 처리
+function VirtualizedList({ 
+  rawData, 
+  category 
+}: { 
+  rawData: any[]
+  category: MediaCategory 
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [scrollTop, setScrollTop] = useState(0)
   const [containerHeight, setContainerHeight] = useState(384) // max-h-96 = 384px
   
+  // 필요할 때만 변환하는 함수 (10개 정도만)
+  const transformItem = (item: any): { id: string; name: string; address?: string } => {
+    if (category === 'apartment') {
+      return {
+        id: String(item.media_id || Math.random()),
+        name: item.name || '건물명 없음',
+        address: item.coordinates?.[0]?.address || '주소 정보 없음'
+      }
+    }
+    
+    if (category === 'busStop') {
+      return {
+        id: String(item.bus_stop_code || Math.random()),
+        name: item.bus_stop_name || '정류장명 없음',
+        address: `정류장 코드: ${item.bus_stop_code || '정보 없음'}`
+      }
+    }
+    
+    // 기본값
+    return {
+      id: String(Math.random()),
+      name: '정보 없음',
+      address: '주소 정보 없음'
+    }
+  }
+
   const itemHeight = 80 // 각 아이템 높이 (p-4 + borders)
   const visibleCount = Math.ceil(containerHeight / itemHeight) + 2 // 버퍼 추가
   const startIndex = Math.floor(scrollTop / itemHeight)
-  const endIndex = Math.min(startIndex + visibleCount, items.length)
+  const endIndex = Math.min(startIndex + visibleCount, rawData.length)
   
-  const visibleItems = items.slice(startIndex, endIndex)
+  // 보이는 부분만 변환! (10개 정도만)
+  const visibleRawData = rawData.slice(startIndex, endIndex)
+  const visibleItems = visibleRawData.map(transformItem)
   
   // 디버깅 정보 출력
   console.log('🔄 가상화 정보:', {
-    전체아이템수: items.length,
+    전체아이템수: rawData.length,
     렌더링된아이템수: visibleItems.length,
     시작인덱스: startIndex,
     종료인덱스: endIndex,
@@ -55,8 +89,8 @@ function VirtualizedList({ items }: { items: Array<{ id: string; name: string; a
     <div className="space-y-2">
       {/* 가상화 상태 표시 */}
       <div className="text-xs text-blue-600 bg-blue-50 p-2 rounded border">
-        📊 가상화 적용됨: {visibleItems.length}개/{items.length}개 렌더링 중
-        {items.length > 100 && ' (성능 최적화 활성화)'}
+        🚀 실시간 변환: {visibleItems.length}개/{rawData.length}개 처리 중
+        {rawData.length > 100 && ' (초고속 최적화 활성화)'}
       </div>
       
       <div 
@@ -65,11 +99,11 @@ function VirtualizedList({ items }: { items: Array<{ id: string; name: string; a
         onScroll={handleScroll}
       >
       {/* 전체 높이 유지를 위한 spacer */}
-      <div style={{ height: items.length * itemHeight, position: 'relative' }}>
+      <div style={{ height: rawData.length * itemHeight, position: 'relative' }}>
         {/* 실제 렌더링되는 아이템들 */}
         {visibleItems.map((item, index) => {
           const actualIndex = startIndex + index
-          const isLast = actualIndex === items.length - 1
+          const isLast = actualIndex === rawData.length - 1
           
           return (
             <div
@@ -157,9 +191,9 @@ export function DetailModal({ isOpen, onClose, media, category, isPackage = fals
                   </div>
                 )}
                 
-                {/* 패키지 매체 리스트 - 가상화 적용 */}
-                {section.packageItems && section.packageItems.length > 0 && (
-                  <VirtualizedList items={section.packageItems} />
+                {/* 패키지 매체 리스트 - 실시간 변환 가상화 */}
+                {section.rawData && section.rawData.length > 0 && (
+                  <VirtualizedList rawData={section.rawData} category={category!} />
                 )}
               </div>
             ))}

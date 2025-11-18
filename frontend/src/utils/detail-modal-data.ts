@@ -12,6 +12,7 @@ export interface DetailModalData {
       name: string
       address?: string
     }>
+    rawData?: any[] // 원본 데이터 추가
   }>
 }
 
@@ -130,31 +131,35 @@ export function getElevatorDetails(media: any): DetailModalData {
   }
 }
 
-// 패키지 상품 전용 함수
+// 패키지 상품 전용 함수 - 변환 없이 원본 데이터만 전달
 export function getPackageDetails(media: any, category: MediaCategory): DetailModalData {
-  let packageItems: Array<any> = []
+  let rawData: any[] = []
+  let totalCount = 0
   
+  // 원본 데이터만 저장, 변환은 VirtualizedList에서 처리
   if (category === 'apartment' && media.linked_unit_ads) {
-    packageItems = media.linked_unit_ads.map((unit: any) => ({
-      id: String(unit.media_id),
-      name: unit.name || '건물명 없음',
-      address: unit.coordinates?.[0]?.address || '주소 정보 없음'
-    }))
+    rawData = media.linked_unit_ads
+    totalCount = rawData.length
   }
   
   if (category === 'busStop' && media.bus_station_info) {
-    packageItems = media.bus_station_info.map((station: any) => ({
-      id: String(station.bus_stop_code),
-      name: station.bus_stop_name || '정류장명 없음',
-      address: `정류장 코드: ${station.bus_stop_code}`
-    }))
+    rawData = media.bus_station_info
+    totalCount = rawData.length
   }
+
+  console.log('🚀 패키지 데이터 준비 완료:', {
+    category,
+    totalCount,
+    변환작업: '생략됨 (실시간 처리)',
+    성능: '최적화됨'
+  })
 
   return {
     sections: [
       {
-        title: `포함 매체 (${packageItems.length}개)`,
-        packageItems
+        title: `포함 매체 (${totalCount}개)`,
+        rawData, // 원본 데이터만 전달
+        packageItems: undefined // 더 이상 사용하지 않음
       }
     ]
   }
