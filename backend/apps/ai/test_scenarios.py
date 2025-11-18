@@ -19,7 +19,7 @@ import django
 # Django 설정 (backend 디렉토리를 sys.path에 추가)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, BASE_DIR)
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
 django.setup()
 
 from apps.ai.dto import CampaignRequestDTO, LocationDTO
@@ -263,6 +263,72 @@ TEST_SCENARIOS = [
         "campaign_location": {"city": "서울", "district": "강남구", "town": "삼성동"},
         "campaign_purpose": "삼성동 로컬 비즈니스 - 폴백 로직 검증",
     },
+    # ========== 🆕 다중 지역 테스트 시나리오 ==========
+    # 21. 다중 지역 (2곳) - 서울 강남구 + 서초구
+    {
+        "name": "🌍 [다중 지역] 2곳 - 서울 강남구 + 서초구",
+        "advertiser_type": "company",
+        "budget": 10000000,  # 1000만원
+        "campaign_duration": 3,  # 3개월
+        "campaign_location": [
+            {"city": "서울", "district": "강남구"},
+            {"city": "서울", "district": "서초구"},
+        ],
+        "campaign_purpose": "강남·서초 오피스 상권 타겟 점심 도시락 배달 서비스 홍보",
+    },
+    # 22. 다중 지역 (3곳) - 서울 여러 구
+    {
+        "name": "🌍 [다중 지역] 3곳 - 서울 강남/서초/송파",
+        "advertiser_type": "company",
+        "budget": 20000000,  # 2000만원
+        "campaign_duration": 3,  # 3개월
+        "campaign_location": [
+            {"city": "서울", "district": "강남구"},
+            {"city": "서울", "district": "서초구"},
+            {"city": "서울", "district": "송파구"},
+        ],
+        "campaign_purpose": "강남권 종합 피트니스 센터 체인 홍보 - 20-40대 직장인",
+    },
+    # 23. 다중 지역 (5곳 최대) - 서울 주요 오피스 상권
+    {
+        "name": "🌍 [다중 지역] 5곳 최대 - 서울 주요 오피스 상권",
+        "advertiser_type": "company",
+        "budget": 50000000,  # 5000만원
+        "campaign_duration": 3,  # 3개월
+        "campaign_location": [
+            {"city": "서울", "district": "강남구"},
+            {"city": "서울", "district": "서초구"},
+            {"city": "서울", "district": "송파구"},
+            {"city": "서울", "district": "영등포구"},
+            {"city": "서울", "district": "마포구"},
+        ],
+        "campaign_purpose": "서울 주요 오피스 상권 B2B SaaS 서비스 홍보 - 30-50대 관리자급",
+    },
+    # 24. 다중 지역 + 동 단위 혼합 - 폴백 테스트
+    {
+        "name": "🌍 [다중 지역] 동 단위 혼합 - 폴백 검증",
+        "advertiser_type": "local",
+        "budget": 5000000,  # 500만원
+        "campaign_duration": 2,  # 2개월
+        "campaign_location": [
+            {"city": "서울", "district": "강남구", "town": "역삼동"},
+            {"city": "서울", "district": "서초구", "town": "서초동"},
+            {"city": "서울", "district": "송파구"},  # 동 없음
+        ],
+        "campaign_purpose": "학원가 타겟 교육 서비스 홍보 - 10-20대 학생 및 학부모",
+    },
+    # 25. 다중 지역 - 저예산 (중복 제거 및 limit 검증)
+    {
+        "name": "🌍 [다중 지역] 저예산 - 중복 제거 검증",
+        "advertiser_type": "local",
+        "budget": 3000000,  # 300만원
+        "campaign_duration": 1,  # 1개월
+        "campaign_location": [
+            {"city": "서울", "district": "강남구"},
+            {"city": "서울", "district": "서초구"},
+        ],
+        "campaign_purpose": "로컬 카페 체인 홍보 - 20-30대 직장인",
+    },
 ]
 
 
@@ -291,15 +357,26 @@ def run_test_scenario(scenario: Dict) -> Dict:
     print_info("위치", scenario["campaign_location"])
     print_info("광고 목적", scenario["campaign_purpose"])
 
-    # Request DTO 생성
-    location = scenario["campaign_location"]
+    # Request DTO 생성 (다중 지역 지원)
+    # campaign_location이 dict면 단일 지역, list면 다중 지역
+    campaign_location = scenario["campaign_location"]
+    if isinstance(campaign_location, dict):
+        # 기존 단일 지역 시나리오 호환성
+        locations = [campaign_location]
+    else:
+        # 다중 지역 시나리오
+        locations = campaign_location
+
     request = CampaignRequestDTO(
-        location=LocationDTO(
-            city=location.get("city"),
-            district=location.get("district"),
-            town=location.get("town"),
-            n=location.get("n"),
-        ),
+        locations=[
+            LocationDTO(
+                city=loc.get("city"),
+                district=loc.get("district"),
+                town=loc.get("town"),
+                n=loc.get("n"),
+            )
+            for loc in locations
+        ],
         month=scenario["campaign_duration"],
         budget=scenario["budget"],
         purpose=scenario["campaign_purpose"],

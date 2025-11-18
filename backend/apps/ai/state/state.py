@@ -15,7 +15,7 @@ class UserData(TypedDict):
 
     budget: int  # 사용자 예산 (원)
     campaign_duration: int  # 광고 기간 (개월) - month
-    campaign_location: Location  # 광고 지역 - location
+    campaign_locations: List[Location]  # 광고 지역들 - locations (다중 지역 지원)
     campaign_purpose: str  # 광고 목적 - purpose
     advertiser_type: str  # 광고주 타입 (local, company)
 
@@ -50,7 +50,7 @@ class CampaignRecommendAgentState(TypedDict):
     # --- Retriever 폴백 관련 ---
     retrieval_attempts: List[dict]  # 시도 기록 [{"type": "package", "budget": 500000, "location": {...}, "count": 0}]
     budget_multiplier: float  # 예산 완화 배수 (1.0 → 1.1 → 1.2 → 1.5)
-    current_location: Location  # 현재 검색 중인 지역 범위 (지역 확대용)
+    current_locations: List[Location]  # 현재 검색 중인 지역들 (지역 확대용, 다중 지역 지원)
 
     # --- 최종 결과 (Backend로 반환) ---
     campaign_name: str  # 캠페인 이름

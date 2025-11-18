@@ -4,7 +4,7 @@ from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
-from apps.ai.state import CampaignRecommendAgentState, Location
+from apps.ai.state import CampaignRecommendAgentState
 
 from ..prompts.prompt_provider import get_prompt_provider
 from .base import BaseNode
@@ -25,7 +25,7 @@ class PlannerNode(BaseNode):
 
     def __init__(self, model_name: str = "gpt-4o-mini", temperature: float = 0):
         super().__init__(name="planner")
-        self.llm = ChatOpenAI(model=model_name, temperature=temperature)
+        self.llm = ChatOpenAI(model=model_name, temperature=temperature, timeout=60)
         self.llm_with_structure = self.llm.with_structured_output(SearchPlan)
         self.prompt_provider = get_prompt_provider()
 
@@ -60,7 +60,5 @@ class PlannerNode(BaseNode):
         # 초기화
         return {
             "search_plan": search_plan.model_dump(),
-            "budget_multiplier": 1.0,  # 초기 예산 배수
-            "current_location": user_data["campaign_location"].copy(),  # 초기 지역 (복사본)
             "retrieval_attempts": [],  # 시도 기록 초기화
         }

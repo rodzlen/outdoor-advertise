@@ -18,9 +18,17 @@ class QueryProvider:
         self.individual_query = IndividualQuery()
 
     def search_packages(
-        self, location: Location, monthly_budget: float, included_categories: List[str], excluded_categories: List[str]
+        self,
+        location: Location,
+        monthly_budget: float,
+        included_categories: List[str],
+        excluded_categories: List[str],
+        limit: int = 10,
     ) -> tuple[List[Dict], List[str]]:
         """패키지 매체 전체 검색 (전광판은 패키지 없음)
+
+        Args:
+            limit: 각 카테고리당 최대 결과 개수 (기본값: 10)
 
         Returns:
             (results, details) - 결과 리스트와 상세 정보 리스트
@@ -33,12 +41,12 @@ class QueryProvider:
                 continue
 
             if cat_key == "bus_stop_ad":
-                bus_packages = self.package_query.search_bus_packages(location, monthly_budget)
+                bus_packages = self.package_query.search_bus_packages(location, monthly_budget, limit)
                 results.extend(bus_packages)
                 details.append(f"버스 패키지: {len(bus_packages)}개")
 
             elif cat_key == "elevator_ad":
-                elevator_packages = self.package_query.search_elevator_packages(location, monthly_budget)
+                elevator_packages = self.package_query.search_elevator_packages(location, monthly_budget, limit)
                 results.extend(elevator_packages)
                 details.append(f"엘리베이터 패키지: {len(elevator_packages)}개")
 

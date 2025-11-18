@@ -4,8 +4,8 @@ from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
+from apps.ai.nodes.utils import format_price_korean
 from apps.ai.state import CampaignRecommendAgentState
-from apps.ai.utils.price_formatter import format_price_korean
 from apps.medias.models import Option
 
 from ..prompts.prompt_provider import get_prompt_provider
@@ -20,11 +20,7 @@ class CampaignRecommendation(BaseModel):
     media_descriptions: list[str] = Field(
         description="각 매체 설명 (리스트). 각 항목은 '첫 번째로, ...', '두 번째로, ...' 형식으로 시작, 단 단일 항목의 경우에는 첫 번째로 삭제하고 바로 매체 설명"
     )
-    # cost_summary는 Python에서 생성하므로 제거
-    modification_notice: str = Field(
-        description="캠페인 수정 안내 문구 (1문장, '생성된 캠페인은 대시보드에서 직접 수정하실 수 있습니다.' 고정)"
-    )
-    closing: str = Field(description="마무리 인사 (1문장, '추가 문의는 예약 문의하기를 통해 문의해주세요.' 고정)")
+    # cost_summary, modification_notice, closing은 Python에서 하드코딩으로 생성
 
 
 class RecommenderNode(BaseNode):
@@ -36,7 +32,8 @@ class RecommenderNode(BaseNode):
     def __init__(self, model_name: str = "gpt-4o-mini", temperature: float = 0.7):
         super().__init__(name="recommender")
         # temperature를 0.7로 설정하여 자연스럽고 다양한 표현 사용
-        self.llm = ChatOpenAI(model=model_name, temperature=temperature)
+        # timeout 60초 설정 (OpenAI API 응답 대기 시간 제한)
+        self.llm = ChatOpenAI(model=model_name, temperature=temperature, timeout=60)
         self.llm_with_structure = self.llm.with_structured_output(CampaignRecommendation)
         self.prompt_provider = get_prompt_provider()
 
@@ -81,8 +78,9 @@ class RecommenderNode(BaseNode):
         # 추천이 없으면 에러 메시지 반환
         if not recommendations:
             self.logger.warning("추천 매체가 없습니다.")
-            location = user_data["campaign_location"]
-            default_name = f"{location.get('district', location.get('city', ''))} 광고 캠페인"
+            locations = user_data["campaign_locations"]
+            first_location = locations[0] if locations else {}
+            default_name = f"{first_location.get('district', '') or first_location.get('city', '')} 광고 캠페인"
             return {
                 "campaign_name": default_name,
                 "ai_report": (
@@ -147,12 +145,16 @@ class RecommenderNode(BaseNode):
         # cost_summary를 Python에서 생성 (LLM이 금액을 잘못 변환하는 문제 방지)
         cost_summary = self._generate_cost_summary(enriched_recommendations, total_estimated_price)
 
+        # modification_notice와 closing을 하드코딩
+        modification_notice = "생성된 캠페인은 대시보드에서 직접 수정하실 수 있습니다."
+        closing = "추가 문의는 예약 문의하기를 통해 문의해주세요."
+
         # 구조화된 필드를 줄바꿈으로 연결하여 최종 리포트 생성
         report_parts = [result.opening]
         report_parts.extend(result.media_descriptions)
         report_parts.append(cost_summary)
-        report_parts.append(result.modification_notice)
-        report_parts.append(result.closing)
+        report_parts.append(modification_notice)
+        report_parts.append(closing)
 
         ai_report = "\n\n".join(report_parts)  # 각 섹션 사이에 빈 줄
         self.logger.info(f"추천 문구 생성 완료 (길이: {len(ai_report)}자)")

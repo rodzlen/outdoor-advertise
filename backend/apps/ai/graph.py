@@ -64,15 +64,15 @@ def create_campaign_recommend_graph():
     compiled = builder.compile()
 
     # 그래프 시각화 (개발 환경에서만 저장)
-    try:
-        from pathlib import Path
+    # try:
+    #     from pathlib import Path
 
-        # apps/ai/ 디렉토리에 PNG 저장
-        output_path = Path(__file__).parent / "workflow_graph.png"
-        png_bytes = compiled.get_graph().draw_mermaid_png()
-        output_path.write_bytes(png_bytes)
-    except Exception:
-        pass  # 시각화 실패해도 무시
+    #     # apps/ai/ 디렉토리에 PNG 저장
+    #     output_path = Path(__file__).parent / "workflow_graph.png"
+    #     png_bytes = compiled.get_graph().draw_mermaid_png()
+    #     output_path.write_bytes(png_bytes)
+    # except Exception:
+    #     pass  # 시각화 실패해도 무시
 
     return compiled
 
@@ -102,12 +102,15 @@ def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
         "user_data": {
             "budget": request.budget,
             "campaign_duration": request.month,
-            "campaign_location": {
-                "city": request.location.city,
-                "district": request.location.district,
-                "town": request.location.town,
-                "n": request.location.n,
-            },
+            "campaign_locations": [
+                {
+                    "city": loc.city,
+                    "district": loc.district,
+                    "town": loc.town,
+                    "n": loc.n,
+                }
+                for loc in request.locations
+            ],
             "campaign_purpose": request.purpose,
             "advertiser_type": request.advertiser_type,
         },
@@ -116,12 +119,15 @@ def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
         "media_results": [],
         "retrieval_attempts": [],
         "budget_multiplier": 1.0,
-        "current_location": {
-            "city": request.location.city,
-            "district": request.location.district,
-            "town": request.location.town,
-            "n": request.location.n,
-        },
+        "current_locations": [
+            {
+                "city": loc.city,
+                "district": loc.district,
+                "town": loc.town,
+                "n": loc.n,
+            }
+            for loc in request.locations
+        ],
         # recommendations는 Selector에서 생성 (초기화 X)
         "campaign_name": "",
         "ai_report": "",
@@ -133,8 +139,9 @@ def execute_graph(request: CampaignRequestDTO) -> CampaignResponseDTO:
         final_state = campaign_graph.invoke(initial_state)
     except GraphRecursionError:
         # 매체를 찾지 못해 재시도 한계에 도달한 경우
-        location = request.location
-        default_name = f"{location.district or location.city or ''} 광고 캠페인"
+        locations = request.locations
+        first_location = locations[0] if locations else {}
+        default_name = f"{first_location.get('district', '') or first_location.get('city', '')} 광고 캠페인"
         return CampaignResponseDTO(
             campaign_name=default_name,
             ai_report="설정하신 위치와 총 예산으로는 캠페인을 생성할 수 없습니다. 예산을 늘리거나 위치를 확장하여 다시 시도해 주세요.",

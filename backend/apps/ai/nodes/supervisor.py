@@ -1,6 +1,6 @@
 from typing import Any, Dict
 
-from apps.ai.state import CampaignRecommendAgentState, Location
+from apps.ai.state import CampaignRecommendAgentState
 
 from .base import BaseNode
 
@@ -30,8 +30,9 @@ class SupervisorNode(BaseNode):
             else:
                 # 최대 재시도 도달 → 에러 메시지와 함께 바로 FINISH
                 self.logger.warning("⚠️ 최대 재시도 횟수 도달. 매체를 찾지 못해 종료합니다.")
-                location = state["user_data"]["campaign_location"]
-                default_name = f"{location.get('district', location.get('city', ''))} 광고 캠페인"
+                locations = state["user_data"]["campaign_locations"]
+                first_location = locations[0] if locations else {}
+                default_name = f"{first_location.get('district', '') or first_location.get('city', '')} 광고 캠페인"
                 return {
                     "recommendations": [],
                     "campaign_name": default_name,
@@ -100,45 +101,54 @@ class SupervisorNode(BaseNode):
         return None, {}
 
     def _try_expand_location(self, state: CampaignRecommendAgentState) -> tuple[str | None, Dict]:
-        """지역 확대 시도
+        """다중 지역 확대 시도 (모든 지역 동시 확대)
 
+        모든 지역을 동시에 한 단계씩 확대:
         {city, district, town} → {city, district} → {city}
         """
-        current_location = state.get("current_location", state["user_data"]["campaign_location"])
+        current_locations = state.get("current_locations", state["user_data"]["campaign_locations"])
 
-        # 현재 지역 범위 확인
-        has_town = current_location.get("town")
-        has_district = current_location.get("district")
+        # 모든 지역에 대해 확대 가능 여부 확인
+        # 하나라도 town이 있으면 → 모든 지역의 town 제거
+        # 하나라도 district가 있으면 → 모든 지역의 district 제거
+        any_has_town = any(loc.get("town") for loc in current_locations)
+        any_has_district = any(loc.get("district") for loc in current_locations)
 
-        if has_town:
-            # 동 제거 → 구 단위로
-            new_location: Location = {
-                "city": current_location["city"],
-                "district": current_location["district"],
-                "town": None,
-                "n": None,
-            }
-            self.logger.info(f"🌍 지역 확대: 동 제거 → {new_location}")
+        if any_has_town:
+            # 모든 지역의 동 제거 → 구 단위로
+            new_locations = [
+                {
+                    "city": loc["city"],
+                    "district": loc.get("district"),
+                    "town": None,
+                    "n": None,
+                }
+                for loc in current_locations
+            ]
+            self.logger.info(f"🌍 지역 확대: 모든 지역의 동 제거 (총 {len(new_locations)}개 지역)")
             return "retriever", {
-                "current_location": new_location,
+                "current_locations": new_locations,
                 "budget_multiplier": 1.0,  # 예산 배수 초기화
             }
 
-        elif has_district:
-            # 구 제거 → 시 단위로
-            new_location: Location = {
-                "city": current_location["city"],
-                "district": None,
-                "town": None,
-                "n": None,
-            }
-            self.logger.info(f"🌍 지역 확대: 구 제거 → {new_location}")
+        elif any_has_district:
+            # 모든 지역의 구 제거 → 시 단위로
+            new_locations = [
+                {
+                    "city": loc["city"],
+                    "district": None,
+                    "town": None,
+                    "n": None,
+                }
+                for loc in current_locations
+            ]
+            self.logger.info(f"🌍 지역 확대: 모든 지역의 구 제거 (총 {len(new_locations)}개 지역)")
             return "retriever", {
-                "current_location": new_location,
+                "current_locations": new_locations,
                 "budget_multiplier": 1.0,  # 예산 배수 초기화
             }
 
         else:
-            # 더 이상 확대 불가
-            self.logger.warning("⚠️ 더 이상 지역 확대 불가 (이미 시 단위)")
+            # 더 이상 확대 불가 (모든 지역이 이미 시 단위)
+            self.logger.warning("⚠️ 더 이상 지역 확대 불가 (모든 지역이 이미 시 단위)")
             return None, {}

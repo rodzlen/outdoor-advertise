@@ -15,7 +15,7 @@ class IndividualQuery:
         location: Location,
         monthly_budget: float,
         media_category: str,
-        limit: int = 50,
+        limit: int = 20,
         excluded_ids: set = None,
     ) -> List[Dict]:
         """Media 테이블 중심 개별 매체 검색
@@ -24,7 +24,7 @@ class IndividualQuery:
             location: 검색 지역
             monthly_budget: 월 예산
             media_category: 매체 카테고리 ("bus", "elevator", "billboard")
-            limit: 최대 결과 개수 (기본값: 50)
+            limit: 최대 결과 개수 (기본값: 20, 다중 지역 대응)
             excluded_ids: 패키지에 포함된 또는 영향받는 매체 ID 제외
         """
         city = location.get("city")
@@ -92,8 +92,8 @@ class IndividualQuery:
         # 예산 내 옵션이 있는 매체만 포함
         queryset = queryset.filter(options__option__price__lte=monthly_budget)
 
-        # 가격순 정렬 + limit 적용
-        queryset = queryset.distinct().order_by("options__option__price")[:limit]
+        # 랜덤 정렬 + limit 적용 (다양한 가격대 매체를 LLM에게 전달)
+        queryset = queryset.distinct().order_by("?")[:limit]
 
         return self._convert_to_dict(queryset)
 

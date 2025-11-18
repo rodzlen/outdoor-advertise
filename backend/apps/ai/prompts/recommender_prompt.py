@@ -1,6 +1,6 @@
 from typing import Dict, List
 
-from apps.ai.utils.price_formatter import format_price_korean
+from apps.ai.nodes.utils import format_price_korean
 
 from .base_prompt import BasePrompt
 from .prompt_input import PromptInput
@@ -67,17 +67,30 @@ class RecommenderPrompt(BasePrompt):
         return self.TEMPLATE
 
     def _format_location(self) -> str:
-        """지역 정보 포맷팅
+        """지역 정보 포맷팅 (다중 지역 지원)
 
         Returns:
-            "서울 강남구", "경기 성남시", "대한민국 전체" 등
+            "서울 강남구", "경기 성남시, 서울 송파구", "대한민국 전체" 등
         """
-        location = self.input.user_data["campaign_location"]
-        if not any(location.values()):
+        locations = self.input.user_data["campaign_locations"]
+
+        if not locations:
             return "대한민국 전체"
 
-        parts = [v for v in location.values() if v]
-        return " ".join(parts)
+        # 각 지역을 문자열로 변환
+        location_strs = []
+        for location in locations:
+            if not any(location.values()):
+                location_strs.append("전국")
+            else:
+                parts = [v for v in location.values() if v]
+                location_strs.append(" ".join(parts))
+
+        # 여러 지역을 쉼표로 연결
+        if len(location_strs) == 1:
+            return location_strs[0]
+        else:
+            return ", ".join(location_strs)
 
     def _format_media_list(self, medias: List[Dict], duration: int) -> str:
         """매체 리스트를 간단한 문자열로 포맷팅

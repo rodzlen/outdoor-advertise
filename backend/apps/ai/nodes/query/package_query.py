@@ -17,15 +17,17 @@ class PackageQuery:
     def __init__(self) -> None:
         self.logger = get_logger("ai.nodes.query.package")
 
-    def search_bus_packages(self, location: Location, monthly_budget: float) -> List[Dict]:
-        """Bus 패키지 검색 (하위 호환성 유지)"""
-        return self.search_packages(location, monthly_budget, "bus")
+    def search_bus_packages(self, location: Location, monthly_budget: float, limit: int = 10) -> List[Dict]:
+        """Bus 패키지 검색"""
+        return self.search_packages(location, monthly_budget, "bus", limit)
 
-    def search_elevator_packages(self, location: Location, monthly_budget: float) -> List[Dict]:
-        """Elevator 패키지 검색 (하위 호환성 유지)"""
-        return self.search_packages(location, monthly_budget, "elevator_pkg")
+    def search_elevator_packages(self, location: Location, monthly_budget: float, limit: int = 10) -> List[Dict]:
+        """Elevator 패키지 검색"""
+        return self.search_packages(location, monthly_budget, "elevator_pkg", limit)
 
-    def search_packages(self, location: Location, monthly_budget: float, media_category: str) -> List[Dict]:
+    def search_packages(
+        self, location: Location, monthly_budget: float, media_category: str, limit: int = 10
+    ) -> List[Dict]:
         """패키지 검색 (버스, 엘리베이터 통합)
 
         media_location 테이블을 통해 패키지의 지역 정보를 확인하여 필터링
@@ -78,10 +80,10 @@ class PackageQuery:
         # 3. 예산 필터링
         queryset = queryset.prefetch_related("options__option").filter(options__option__price__lte=monthly_budget)
 
-        # 4. 가격순 정렬
-        queryset = queryset.distinct().order_by("options__option__price")
+        # 4. 랜덤 정렬 + limit 적용 (다양한 가격대 매체를 LLM에게 전달)
+        queryset = queryset.distinct().order_by("?")[:limit]
 
-        self.logger.info(f"{media_category} 패키지 조회 완료: {queryset.count()}개 패키지 발견")
+        self.logger.info(f"{media_category} 패키지 조회 완료: {queryset.count()}개 패키지 발견 (limit: {limit}, 랜덤)")
 
         return self._convert_to_dict(queryset, media_category)
 

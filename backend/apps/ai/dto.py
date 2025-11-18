@@ -16,7 +16,7 @@ class LocationDTO(BaseModel):
 class CampaignRequestDTO(BaseModel):
     """Backend에서 AI로 전달하는 캠페인 생성 요청 DTO"""
 
-    location: LocationDTO = Field(..., description="광고 범위")
+    locations: List[LocationDTO] = Field(..., description="광고 범위 (다중 지역 지원)")
     month: int = Field(..., gt=0, description="광고 집행 기간(개월)")
     budget: int = Field(..., gt=0, description="총 광고 예산")
     purpose: str = Field(..., min_length=1, description="광고 목적")

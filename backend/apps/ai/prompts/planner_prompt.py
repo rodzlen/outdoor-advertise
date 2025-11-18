@@ -10,7 +10,7 @@ class PlannerPrompt(BasePrompt):
 
 ## 고객 정보
 - 광고주 유형: {advertiser_type}
-- 예산: {budget}만원
+- 예산: {budget}원
 - 광고 기간: {campaign_duration}개월
 - 광고 지역: {location}
 - 광고 목적: {campaign_purpose}
@@ -45,13 +45,26 @@ class PlannerPrompt(BasePrompt):
         return self.TEMPLATE
 
     def _format_location(self) -> str:
-        """지역 정보 포맷팅"""
-        location = self.input.user_data["campaign_location"]
-        if not any(location.values()):
+        """지역 정보 포맷팅 (다중 지역 지원)"""
+        locations = self.input.user_data["campaign_locations"]
+
+        if not locations:
             return "대한민국 전체"
 
-        parts = [v for v in location.values() if v]
-        return " ".join(parts)
+        # 각 지역을 문자열로 변환
+        location_strs = []
+        for location in locations:
+            if not any(location.values()):
+                location_strs.append("전국")
+            else:
+                parts = [v for v in location.values() if v]
+                location_strs.append(" ".join(parts))
+
+        # 여러 지역을 쉼표로 연결
+        if len(location_strs) == 1:
+            return location_strs[0]
+        else:
+            return ", ".join(location_strs)
 
     def _get_variables(self) -> dict:
         """템플릿 변수 반환"""
