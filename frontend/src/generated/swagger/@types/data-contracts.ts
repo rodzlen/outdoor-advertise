@@ -542,6 +542,16 @@ export interface BusADDetailType {
   readonly total_structure_count: number
   readonly spec: string
   readonly resolution: string
+  /**
+   * 가동 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 가동 종료 시간
+   * @format time
+   */
+  end_at: string
 }
 
 export interface BusADListType {
@@ -842,6 +852,16 @@ export interface BusPackageDetailType {
   readonly total_structure_count: number
   readonly spec: string
   readonly resolution: string
+  /**
+   * 가동 시작 시간
+   * @format time
+   */
+  start_at: string
+  /**
+   * 가동 종료 시간
+   * @format time
+   */
+  end_at: string
   readonly bus_station_info: BusStationInfoType[]
   readonly location: BusStopLocationType[]
 }
@@ -3090,10 +3110,11 @@ export type PredicateEnumType = '변경' | '추가' | '삭제' // X-enumName Val
  */
 export interface RequestRequestType {
   /**
-   * 지역 코드
-   * @minLength 1
+   * 지역 코드 리스트 (최대 5개)
+   * @maxItems 5
+   * @minItems 1
    */
-  location_code: string
+  location_codes: string[]
   month: number
   budget: number
   /** @minLength 1 */
