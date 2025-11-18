@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { NaverMapScript } from './naver-map-script'
 import { useMapContext } from '@/components/map/context/map-context'
 import { DEFAULT_LOCATIONS, MAP_DEFAULTS } from '@/lib/constants/location'
 import type { MapMarker, MapCenter } from '@/components/map/types'
-import { clusterMarkers, getGridSizeByZoom, type ClusterMarker } from '@/utils/map-clustering'
+import { clusterMarkers, getGridSizeByZoom, filterMarkersInViewport, type ClusterMarker } from '@/utils/map-clustering'
+import { useDebounce } from '@/hooks/use-debounce'
 
 interface NaverMapProps {
   width?: string
@@ -41,6 +42,12 @@ export function NaverMap({
   const mapRef = useRef<HTMLDivElement>(null)
   const [localMapInstance, setLocalMapInstance] = useState<naver.maps.Map | null>(null)
   const [currentZoom, setCurrentZoom] = useState(zoom)
+  const [viewportBounds, setViewportBounds] = useState<{
+    north: number
+    south: number
+    east: number
+    west: number
+  } | null>(null)
   const { setMapInstance: setContextMapInstance } = useMapContext()
   // 이미 스크립트가 로드되어 있는지 확인
   const [isScriptLoaded, setIsScriptLoaded] = useState(() => {
@@ -50,6 +57,27 @@ export function NaverMap({
   })
   const markersRef = useRef<naver.maps.Marker[]>([])
   const overlayRef = useRef<naver.maps.InfoWindow | null>(null)
+
+  // 뷰포트 경계 업데이트 함수
+  const updateViewportBounds = useCallback(() => {
+    if (!localMapInstance) return
+
+    const bounds = localMapInstance.getBounds()
+    if (bounds) {
+      const northeast = bounds.getNE()
+      const southwest = bounds.getSW()
+      
+      setViewportBounds({
+        north: northeast.lat(),
+        east: northeast.lng(),
+        south: southwest.lat(),
+        west: southwest.lng()
+      })
+    }
+  }, [localMapInstance])
+
+  // 디바운스된 뷰포트 업데이트 (300ms 지연)
+  const debouncedUpdateViewport = useDebounce(updateViewportBounds, 300)
 
   // 스크립트 로드 완료 시
   const handleScriptLoad = () => {
@@ -98,7 +126,16 @@ export function NaverMap({
     naver.maps.Event.addListener(map, 'zoom_changed', () => {
       const newZoom = map.getZoom()
       setCurrentZoom(newZoom)
+      // 줌 변경 시에도 뷰포트 업데이트
+      debouncedUpdateViewport()
     })
+
+    // 지도 이동/드래그 이벤트 추가
+    naver.maps.Event.addListener(map, 'dragend', debouncedUpdateViewport)
+    naver.maps.Event.addListener(map, 'bounds_changed', debouncedUpdateViewport)
+
+    // 초기 뷰포트 설정
+    updateViewportBounds()
 
     // 지도 준비 완료 콜백 호출
     if (onMapReady) {
@@ -151,9 +188,11 @@ export function NaverMap({
     }
   }, [localMapInstance])
 
-  // 마커 업데이트 - 클러스터링 적용
+  // 마커 업데이트 - 뷰포트 필터링 + 클러스터링 적용
   useEffect(() => {
     if (!localMapInstance) return
+
+    const startTime = performance.now()
 
     // 기존 마커 제거
     markersRef.current.forEach((marker) => marker.setMap(null))
@@ -165,26 +204,43 @@ export function NaverMap({
       overlayRef.current = null
     }
 
-    // 클러스터링 적용 (패키지 매체에만 적용)
-    const shouldCluster = markers.length > 100 // 100개 이상일 때만 클러스터링
+    // 1단계: 뷰포트 필터링 (뷰포트 데이터가 있을 때만)
+    let filteredMarkers = markers
+    if (viewportBounds && markers.length > 500) { // 500개 이상일 때만 뷰포트 필터링 적용
+      filteredMarkers = filterMarkersInViewport(markers, viewportBounds, 0.2)
+      console.log('📍 뷰포트 필터링:', {
+        원본마커수: markers.length,
+        뷰포트내마커: filteredMarkers.length,
+        필터링비율: `${Math.round((1 - filteredMarkers.length / markers.length) * 100)}% 제외`
+      })
+    }
+
+    // 2단계: 클러스터링 적용 (필터링된 마커에 대해)
+    const shouldCluster = filteredMarkers.length > 100 // 100개 이상일 때만 클러스터링
     
     console.log('🗺️ 마커 렌더링 시작:', {
       원본마커수: markers.length,
+      뷰포트필터링후: filteredMarkers.length,
       줌레벨: currentZoom,
       클러스터링적용: shouldCluster
     })
 
     const processedMarkers = shouldCluster 
-      ? clusterMarkers(markers, currentZoom, {
+      ? clusterMarkers(filteredMarkers, currentZoom, {
           gridSize: getGridSizeByZoom(currentZoom),
           maxZoom: 15,
           minimumClusterSize: 3
         })
-      : markers
+      : filteredMarkers
 
-    console.log('📊 처리된 마커:', {
+    const processingTime = performance.now() - startTime
+
+    console.log('📊 처리 완료:', {
       최종마커수: processedMarkers.length,
-      성능개선: shouldCluster ? `${Math.round((1 - processedMarkers.length / markers.length) * 100)}% 감소` : '클러스터링 미적용'
+      전체성능개선: `${Math.round((1 - processedMarkers.length / markers.length) * 100)}% 감소`,
+      처리시간: `${processingTime.toFixed(1)}ms`,
+      뷰포트필터링: viewportBounds && markers.length > 500 ? '적용' : '미적용',
+      클러스터링: shouldCluster ? '적용' : '미적용'
     })
 
     // 처리된 마커들 렌더링
@@ -394,7 +450,7 @@ export function NaverMap({
 
       markersRef.current.push(marker)
     })
-  }, [markers, localMapInstance, currentZoom, onMarkerClick])
+  }, [markers, localMapInstance, currentZoom, viewportBounds, onMarkerClick])
 
   return (
     <>

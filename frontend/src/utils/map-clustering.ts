@@ -97,9 +97,10 @@ export function clusterMarkers(
 }
 
 /**
- * 뷰포트 내의 마커만 필터링합니다
+ * 뷰포트 내의 마커만 필터링합니다 (여백 포함)
  * @param markers 마커 배열
  * @param bounds 지도 경계
+ * @param marginPercent 여백 비율 (기본 20%)
  * @returns 뷰포트 내의 마커들
  */
 export function filterMarkersInViewport(
@@ -109,13 +110,25 @@ export function filterMarkersInViewport(
     south: number
     east: number
     west: number
-  }
+  },
+  marginPercent: number = 0.2
 ): MapMarker[] {
+  // 뷰포트에 여백 추가 (부드러운 전환을 위해)
+  const latMargin = (bounds.north - bounds.south) * marginPercent
+  const lngMargin = (bounds.east - bounds.west) * marginPercent
+
+  const expandedBounds = {
+    north: bounds.north + latMargin,
+    south: bounds.south - latMargin,
+    east: bounds.east + lngMargin,
+    west: bounds.west - lngMargin
+  }
+
   return markers.filter(marker => 
-    marker.lat >= bounds.south &&
-    marker.lat <= bounds.north &&
-    marker.lng >= bounds.west &&
-    marker.lng <= bounds.east
+    marker.lat >= expandedBounds.south &&
+    marker.lat <= expandedBounds.north &&
+    marker.lng >= expandedBounds.west &&
+    marker.lng <= expandedBounds.east
   )
 }
 
