@@ -11,19 +11,52 @@ export interface ClusterMarker {
 }
 
 export interface ClusteringOptions {
-  gridSize: number // 클러스터 그리드 크기 (픽셀)
-  maxZoom: number   // 클러스터링을 중단할 최대 줌 레벨
+  clusterRadius: number // 클러스터 반경 (픽셀)
   minimumClusterSize: number // 클러스터로 묶을 최소 마커 수
 }
 
 export const DEFAULT_CLUSTERING_OPTIONS: ClusteringOptions = {
-  gridSize: 60,
-  maxZoom: 15,
+  clusterRadius: 60,
   minimumClusterSize: 2
 }
 
 /**
- * 지도 마커들을 클러스터링합니다
+ * 두 좌표 간의 거리를 계산합니다 (Haversine formula)
+ * @param lat1 첫 번째 위도
+ * @param lng1 첫 번째 경도
+ * @param lat2 두 번째 위도
+ * @param lng2 두 번째 경도
+ * @returns 거리 (미터)
+ */
+function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371e3 // 지구 반지름 (미터)
+  const φ1 = lat1 * Math.PI / 180
+  const φ2 = lat2 * Math.PI / 180
+  const Δφ = (lat2 - lat1) * Math.PI / 180
+  const Δλ = (lng2 - lng1) * Math.PI / 180
+
+  const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+            Math.cos(φ1) * Math.cos(φ2) *
+            Math.sin(Δλ/2) * Math.sin(Δλ/2)
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))
+
+  return R * c // 미터 단위 거리
+}
+
+/**
+ * 줌 레벨에 따라 픽셀을 실제 거리로 변환합니다
+ * @param pixels 픽셀 수
+ * @param zoom 줌 레벨
+ * @returns 실제 거리 (미터)
+ */
+function pixelsToMeters(pixels: number, zoom: number): number {
+  // 줌 레벨에 따른 미터/픽셀 비율 (대략적인 값)
+  const metersPerPixel = 156543.03392 * Math.cos(37.5665 * Math.PI / 180) / Math.pow(2, zoom)
+  return pixels * metersPerPixel
+}
+
+/**
+ * 지도 마커들을 거리 기반으로 클러스터링합니다
  * @param markers 원본 마커 배열
  * @param zoom 현재 줌 레벨
  * @param options 클러스터링 옵션
@@ -34,63 +67,67 @@ export function clusterMarkers(
   zoom: number, 
   options: ClusteringOptions = DEFAULT_CLUSTERING_OPTIONS
 ): (MapMarker | ClusterMarker)[] {
-  // 고줌 레벨에서는 클러스터링 비활성화
-  if (zoom >= options.maxZoom) {
-    return markers
-  }
-
   // 마커가 적으면 클러스터링하지 않음
   if (markers.length <= options.minimumClusterSize) {
     return markers
   }
 
-  const clusters: Map<string, MapMarker[]> = new Map()
-  const gridSize = options.gridSize
-
-  // 각 마커를 그리드에 할당
-  markers.forEach(marker => {
-    // 위경도를 그리드 좌표로 변환
-    const gridX = Math.floor(marker.lat * 1000 / gridSize)
-    const gridY = Math.floor(marker.lng * 1000 / gridSize)
-    const gridKey = `${gridX},${gridY}`
-
-    if (!clusters.has(gridKey)) {
-      clusters.set(gridKey, [])
-    }
-    clusters.get(gridKey)!.push(marker)
-  })
-
+  const clusterRadius = pixelsToMeters(options.clusterRadius, zoom)
+  const processedMarkers = new Set<number>()
   const result: (MapMarker | ClusterMarker)[] = []
 
-  // 각 그리드 셀을 처리
-  clusters.forEach((markersInGrid, gridKey) => {
-    if (markersInGrid.length >= options.minimumClusterSize) {
+  for (let i = 0; i < markers.length; i++) {
+    if (processedMarkers.has(i)) continue
+
+    const currentMarker = markers[i]
+    const nearbyMarkers: MapMarker[] = [currentMarker]
+    processedMarkers.add(i)
+
+    // 현재 마커 주변의 다른 마커들 찾기
+    for (let j = i + 1; j < markers.length; j++) {
+      if (processedMarkers.has(j)) continue
+
+      const otherMarker = markers[j]
+      const distance = calculateDistance(
+        currentMarker.lat, currentMarker.lng,
+        otherMarker.lat, otherMarker.lng
+      )
+
+      if (distance <= clusterRadius) {
+        nearbyMarkers.push(otherMarker)
+        processedMarkers.add(j)
+      }
+    }
+
+    // 클러스터 생성 여부 결정
+    if (nearbyMarkers.length >= options.minimumClusterSize) {
       // 클러스터 생성
-      const avgLat = markersInGrid.reduce((sum, m) => sum + m.lat, 0) / markersInGrid.length
-      const avgLng = markersInGrid.reduce((sum, m) => sum + m.lng, 0) / markersInGrid.length
+      const avgLat = nearbyMarkers.reduce((sum, m) => sum + m.lat, 0) / nearbyMarkers.length
+      const avgLng = nearbyMarkers.reduce((sum, m) => sum + m.lng, 0) / nearbyMarkers.length
 
       const clusterMarker: ClusterMarker = {
-        id: `cluster-${gridKey}`,
+        id: `cluster-${i}-${nearbyMarkers.length}`,
         lat: avgLat,
         lng: avgLng,
-        count: markersInGrid.length,
-        markers: markersInGrid,
-        title: `${markersInGrid.length}개 매체`,
+        count: nearbyMarkers.length,
+        markers: nearbyMarkers,
+        title: `${nearbyMarkers.length}개 매체`,
         isCluster: true
       }
       
       result.push(clusterMarker)
     } else {
-      // 단일 마커들 추가
-      result.push(...markersInGrid)
+      // 단일 마커 추가
+      result.push(...nearbyMarkers)
     }
-  })
+  }
 
-  console.log('🔄 클러스터링 결과:', {
+  console.log('🔄 거리기반 클러스터링 결과:', {
     원본마커수: markers.length,
     결과마커수: result.length,
     줄어든비율: `${Math.round((1 - result.length / markers.length) * 100)}%`,
-    줌레벨: zoom
+    줌레벨: zoom,
+    클러스터반경: `${Math.round(clusterRadius)}m`
   })
 
   return result
@@ -133,12 +170,12 @@ export function filterMarkersInViewport(
 }
 
 /**
- * 줌 레벨에 따른 동적 그리드 크기 계산
+ * 줌 레벨에 따른 동적 클러스터 반경 계산
  */
-export function getGridSizeByZoom(zoom: number): number {
-  // 줌이 높을수록 작은 그리드 (더 세밀한 클러스터링)
-  if (zoom <= 10) return 120  // 멀리서: 큰 클러스터
-  if (zoom <= 13) return 80   // 중간: 보통 클러스터  
-  if (zoom <= 15) return 40   // 가까이: 작은 클러스터
-  return 20                   // 매우 가까이: 최소 클러스터
+export function getClusterRadiusByZoom(zoom: number): number {
+  // 줌이 높을수록 작은 반경 (더 세밀한 클러스터링)
+  if (zoom <= 10) return 100  // 멀리서: 큰 클러스터 (100픽셀)
+  if (zoom <= 13) return 80   // 중간: 보통 클러스터 (80픽셀) 
+  if (zoom <= 15) return 60   // 가까이: 작은 클러스터 (60픽셀)
+  return 40                   // 매우 가까이: 최소 클러스터 (40픽셀)
 }
