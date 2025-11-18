@@ -8,6 +8,10 @@ from .views.auth_views import (
     NaverCallbackView,
     NaverLoginStartView,
 )
+from .views.email_views import (
+    EmailVerificationView,
+    VerifyCodeView,
+)
 from .views.term_views import (
     UserAgreedTermsView,
     UserTermDetailView,
@@ -28,6 +32,9 @@ from .views.user_views import (
 app_name = "users"
 
 urlpatterns = [
+    # Email Verification
+    path("auth/email/send-code/", EmailVerificationView.as_view(), name="email-send-code"),
+    path("auth/email/verify/", VerifyCodeView.as_view(), name="email-verify"),
     # User Authentication
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
     path("auth/login/", UserLoginView.as_view(), name="login"),
