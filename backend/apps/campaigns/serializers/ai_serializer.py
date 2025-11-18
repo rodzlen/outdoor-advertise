@@ -22,10 +22,7 @@ class RequestSerializer(serializers.Serializer):
         ("company", "company"),
     )
     location_codes = serializers.ListField(
-        child=serializers.CharField(), 
-        help_text="지역 코드 리스트 (최대 5개)",
-        min_length=1,
-        max_length=5
+        child=serializers.CharField(), help_text="지역 코드 리스트 (최대 5개)", min_length=1, max_length=5
     )
     month = serializers.IntegerField()
     budget = serializers.IntegerField()
@@ -36,19 +33,21 @@ class RequestSerializer(serializers.Serializer):
         """location_codes 검증 및 locations 정보 추가"""
         location_codes = data.get("location_codes")
         locations = []
-        
+
         for location_code in location_codes:
             try:
                 location = Location.objects.get(location_code=location_code)
-                locations.append({
-                    "city": location.city,
-                    "district": location.district,
-                    "town": location.town,
-                    "n": location.n,
-                })
+                locations.append(
+                    {
+                        "city": location.city,
+                        "district": location.district,
+                        "town": location.town,
+                        "n": location.n,
+                    }
+                )
             except Location.DoesNotExist:
                 raise serializers.ValidationError(f"Location with code '{location_code}' not found.")
-        
+
         # validated_data에 locations 정보 추가
         data["locations"] = locations
         return data

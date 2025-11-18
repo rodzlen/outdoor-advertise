@@ -256,14 +256,15 @@ class SelectorNode(BaseNode):
             total_score += candidate["score"]
 
             self.logger.debug(
-                f"  ✅ 선택: {candidate['name']} (점수: {candidate['score']}, "
-                f"비용: {candidate['total_cost']:,}원)"
+                f"  ✅ 선택: {candidate['name']} (점수: {candidate['score']}, " f"비용: {candidate['total_cost']:,}원)"
             )
 
         # 최대 10개 제한: 가격 높은 순으로 정렬 후 상위 10개만 선택
         MAX_ITEMS = 10
         if len(recommendations) > MAX_ITEMS:
-            self.logger.info(f"선택된 매체 {len(recommendations)}개가 최대 제한 {MAX_ITEMS}개를 초과하여 가격 기준 필터링 수행")
+            self.logger.info(
+                f"선택된 매체 {len(recommendations)}개가 최대 제한 {MAX_ITEMS}개를 초과하여 가격 기준 필터링 수행"
+            )
 
             # 가격 높은 순으로 정렬
             recommendations.sort(key=lambda x: x["total_cost"], reverse=True)
