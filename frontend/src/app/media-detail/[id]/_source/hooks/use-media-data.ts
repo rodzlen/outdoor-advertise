@@ -10,6 +10,7 @@ import { getPriceUnit, type PeriodType } from '@/utils/period'
 
 interface UseMediaDataResult {
   media: Media | null
+  rawMediaData: any
   isLoading: boolean
   error: Error | null
 }
@@ -156,7 +157,7 @@ export function useMediaData(
       isBookmarked: billboardData.is_bookmarked,
     }
 
-    return { media, isLoading, error: error as Error | null }
+    return { media, rawMediaData: billboardData, isLoading, error: error as Error | null }
   }
 
   // 엘리베이터 데이터 변환
@@ -239,7 +240,7 @@ export function useMediaData(
       isBookmarked: elevatorDetail.is_bookmarked || false,
     }
 
-    return { media, isLoading, error: error as Error | null }
+    return { media, rawMediaData: elevatorData, isLoading, error: error as Error | null }
   }
 
   // 버스 데이터 변환
@@ -314,12 +315,13 @@ export function useMediaData(
       options: busDetail.options || [],
     }
 
-    return { media, isLoading, error: error as Error | null }
+    return { media, rawMediaData: busData, isLoading, error: error as Error | null }
   }
 
   // 데이터가 없는 경우
   return {
     media: null,
+    rawMediaData: null,
     isLoading,
     error: error as Error | null,
   }
