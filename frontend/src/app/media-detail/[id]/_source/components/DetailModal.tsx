@@ -58,16 +58,6 @@ function VirtualizedList({
   const visibleRawData = rawData.slice(startIndex, endIndex)
   const visibleItems = visibleRawData.map(transformItem)
   
-  // 디버깅 정보 출력
-  console.log('🔄 가상화 정보:', {
-    전체아이템수: rawData.length,
-    렌더링된아이템수: visibleItems.length,
-    시작인덱스: startIndex,
-    종료인덱스: endIndex,
-    스크롤위치: scrollTop,
-    컨테이너높이: containerHeight
-  })
-  
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
@@ -87,12 +77,6 @@ function VirtualizedList({
   
   return (
     <div className="space-y-2">
-      {/* 가상화 상태 표시 */}
-      <div className="text-xs text-blue-600 bg-blue-50 p-2 rounded border">
-        🚀 실시간 변환: {visibleItems.length}개/{rawData.length}개 처리 중
-        {rawData.length > 100 && ' (초고속 최적화 활성화)'}
-      </div>
-      
       <div 
         ref={containerRef}
         className="max-h-96 overflow-y-auto border border-gray-200 rounded-lg bg-gray-50"
