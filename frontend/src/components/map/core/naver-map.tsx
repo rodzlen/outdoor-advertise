@@ -5,6 +5,7 @@ import { NaverMapScript } from './naver-map-script'
 import { useMapContext } from '@/components/map/context/map-context'
 import { DEFAULT_LOCATIONS, MAP_DEFAULTS } from '@/lib/constants/location'
 import type { MapMarker, MapCenter } from '@/components/map/types'
+import { clusterMarkers, getGridSizeByZoom, type ClusterMarker } from '@/utils/map-clustering'
 
 interface NaverMapProps {
   width?: string
@@ -39,6 +40,7 @@ export function NaverMap({
 }: NaverMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
   const [localMapInstance, setLocalMapInstance] = useState<naver.maps.Map | null>(null)
+  const [currentZoom, setCurrentZoom] = useState(zoom)
   const { setMapInstance: setContextMapInstance } = useMapContext()
   // 이미 스크립트가 로드되어 있는지 확인
   const [isScriptLoaded, setIsScriptLoaded] = useState(() => {
@@ -92,6 +94,12 @@ export function NaverMap({
     setLocalMapInstance(map)
     setContextMapInstance(map)
 
+    // 줌 변경 감지 이벤트 추가
+    naver.maps.Event.addListener(map, 'zoom_changed', () => {
+      const newZoom = map.getZoom()
+      setCurrentZoom(newZoom)
+    })
+
     // 지도 준비 완료 콜백 호출
     if (onMapReady) {
       onMapReady(map)
@@ -143,7 +151,7 @@ export function NaverMap({
     }
   }, [localMapInstance])
 
-  // 마커 업데이트
+  // 마커 업데이트 - 클러스터링 적용
   useEffect(() => {
     if (!localMapInstance) return
 
@@ -157,23 +165,69 @@ export function NaverMap({
       overlayRef.current = null
     }
 
-    // 새 마커 추가
-    markers.forEach((markerData) => {
-      // 기본 마커 생성
+    // 클러스터링 적용 (패키지 매체에만 적용)
+    const shouldCluster = markers.length > 100 // 100개 이상일 때만 클러스터링
+    
+    console.log('🗺️ 마커 렌더링 시작:', {
+      원본마커수: markers.length,
+      줌레벨: currentZoom,
+      클러스터링적용: shouldCluster
+    })
+
+    const processedMarkers = shouldCluster 
+      ? clusterMarkers(markers, currentZoom, {
+          gridSize: getGridSizeByZoom(currentZoom),
+          maxZoom: 15,
+          minimumClusterSize: 3
+        })
+      : markers
+
+    console.log('📊 처리된 마커:', {
+      최종마커수: processedMarkers.length,
+      성능개선: shouldCluster ? `${Math.round((1 - processedMarkers.length / markers.length) * 100)}% 감소` : '클러스터링 미적용'
+    })
+
+    // 처리된 마커들 렌더링
+    processedMarkers.forEach((markerData) => {
+      const isCluster = 'isCluster' in markerData && markerData.isCluster
+      // 마커 생성 (클러스터 또는 일반)
       const marker = new naver.maps.Marker({
         position: new naver.maps.LatLng(markerData.lat, markerData.lng),
         map: localMapInstance,
         title: markerData.title || '',
-        // 기본 마커 사용 (icon 없음)
+        // 클러스터 마커의 경우 커스텀 아이콘 사용
+        icon: isCluster ? {
+          content: `
+            <div style="
+              background: #2563eb;
+              color: white;
+              border-radius: 50%;
+              width: 40px;
+              height: 40px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: bold;
+              font-size: 14px;
+              border: 3px solid white;
+              box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+              font-family: 'Pretendard', sans-serif;
+            ">
+              ${(markerData as ClusterMarker).count}
+            </div>
+          `,
+          anchor: new naver.maps.Point(20, 20)
+        } : undefined
       })
 
       // 라벨 제거 - 클릭 시 팝업만 사용
 
-      // 커스텀 오버레이로 정보창 구현
-      if (markerData.imageUrl || markerData.title) {
+      // 커스텀 오버레이로 정보창 구현 (일반 마커만)
+      if (!isCluster && ((markerData as MapMarker).imageUrl || markerData.title)) {
+        const regularMarker = markerData as MapMarker
         // CustomOverlay를 위한 HTML 컨텐츠 생성
         const overlayContent = `
-          <div id="overlay-${markerData.id}" style="
+          <div id="overlay-${regularMarker.id}" style="
             position: relative;
             background: white;
             border-radius: 12px;
@@ -182,9 +236,9 @@ export function NaverMap({
             width: 280px;
             cursor: pointer;
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-          "${markerData.detailUrl ? `onclick="window.open('${markerData.detailUrl}', '_blank')"` : 'style="cursor: default;"'}">
+          "${regularMarker.detailUrl ? `onclick="window.open('${regularMarker.detailUrl}', '_blank')"` : 'style="cursor: default;"'}">
             ${
-              markerData.imageUrl
+              regularMarker.imageUrl
                 ? `
               <div style="
                 width: 100%;
@@ -192,7 +246,7 @@ export function NaverMap({
                 overflow: hidden;
                 position: relative;
               ">
-                <img src="${markerData.imageUrl}" alt="${markerData.title}" style="
+                <img src="${regularMarker.imageUrl}" alt="${regularMarker.title}" style="
                   width: 100%;
                   height: 100%;
                   object-fit: cover;
@@ -209,7 +263,7 @@ export function NaverMap({
                 gap: 2px;
               ">
                 ${
-                  markerData.title
+                  regularMarker.title
                     ? `
                   <div style="
                     font-size: 16px;
@@ -217,13 +271,13 @@ export function NaverMap({
                     color: #111111;
                     line-height: 1.5;
                     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-                  ">${markerData.title}</div>
+                  ">${regularMarker.title}</div>
                 `
                     : ''
                 }
 
                 ${
-                  markerData.exposureInfo
+                  regularMarker.exposureInfo
                     ? `
                   <div style="
                     font-size: 14px;
@@ -231,13 +285,13 @@ export function NaverMap({
                     color: #666666;
                     line-height: 1.25;
                     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-                  ">${markerData.exposureInfo}</div>
+                  ">${regularMarker.exposureInfo}</div>
                 `
                     : ''
                 }
 
                 ${
-                  markerData.price
+                  regularMarker.price
                     ? `
                   <div style="
                     display: flex;
@@ -250,7 +304,7 @@ export function NaverMap({
                       color: #666666;
                       line-height: 1.25;
                       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-                    ">${markerData.price}</span>
+                    ">${regularMarker.price}</span>
                   </div>
                 `
                     : ''
@@ -273,37 +327,16 @@ export function NaverMap({
           </div>
         `
 
-        // 마커 클릭 시 CustomOverlay 표시
+        // 오버레이가 있는 일반 마커의 클릭 이벤트
         naver.maps.Event.addListener(marker, 'click', () => {
-          // 디버그: 클릭한 마커의 좌표 확인
-          console.log('클릭한 마커:', {
-            name: markerData.title,
-            lat: markerData.lat,
-            lng: markerData.lng,
-            markerData,
-          })
-
           // onMarkerClick 콜백 실행 (있는 경우)
           if (onMarkerClick) {
-            onMarkerClick(markerData)
+            onMarkerClick(regularMarker)
           }
 
           // 마커 위치로 부드럽게 이동
-          const markerPosition = new naver.maps.LatLng(markerData.lat, markerData.lng)
-          console.log('이동할 좌표:', markerPosition.toString())
-
-          // 현재 지도 중심 좌표 확인
-          const currentCenter = localMapInstance.getCenter()
-          console.log('현재 지도 중심:', currentCenter.toString())
-
-          // panTo 메서드 호출 (옵션을 단순화)
+          const markerPosition = new naver.maps.LatLng(regularMarker.lat, regularMarker.lng)
           localMapInstance.panTo(markerPosition)
-
-          // 이동 후 지도 중심 확인 (약간의 딜레이 후)
-          setTimeout(() => {
-            const newCenter = localMapInstance.getCenter()
-            console.log('이동 후 지도 중심:', newCenter.toString())
-          }, 500)
 
           // 이미 열려있으면 닫기
           if (overlayRef.current && overlayRef.current.getMap()) {
@@ -318,7 +351,7 @@ export function NaverMap({
               backgroundColor: 'transparent',
               pixelOffset: new naver.maps.Point(0, -10),
               maxWidth: 300,
-              disableAutoPan: true, // 자동 지도 이동 비활성화
+              disableAutoPan: true,
             })
 
             // InfoWindow 즉시 열기
@@ -333,16 +366,35 @@ export function NaverMap({
             })
           }
         })
-      } else if (onMarkerClick) {
-        // 오버레이가 없는 경우에만 onMarkerClick 이벤트 등록
+      }
+
+      // 클러스터 마커는 별도 클릭 이벤트 (오버레이와 독립적)
+      if (isCluster) {
         naver.maps.Event.addListener(marker, 'click', () => {
-          onMarkerClick(markerData)
+          const clusterData = markerData as ClusterMarker
+          console.log('🔍 클러스터 클릭 - 줌인:', {
+            클러스터ID: clusterData.id,
+            포함마커수: clusterData.count,
+            현재줌: localMapInstance.getZoom()
+          })
+
+          const currentZoom = localMapInstance.getZoom()
+          const newZoom = Math.min(currentZoom + 2, 18)
+          
+          // 클러스터 위치로 줌인
+          localMapInstance.setZoom(newZoom)
+          localMapInstance.panTo(new naver.maps.LatLng(clusterData.lat, clusterData.lng))
+        })
+      } else if (!((markerData as MapMarker).imageUrl || markerData.title) && onMarkerClick) {
+        // 오버레이가 없는 일반 마커 클릭 이벤트
+        naver.maps.Event.addListener(marker, 'click', () => {
+          onMarkerClick(markerData as MapMarker)
         })
       }
 
       markersRef.current.push(marker)
     })
-  }, [markers, localMapInstance, onMarkerClick])
+  }, [markers, localMapInstance, currentZoom, onMarkerClick])
 
   return (
     <>

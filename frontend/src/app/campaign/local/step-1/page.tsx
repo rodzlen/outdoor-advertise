@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
 import { LocationSelector } from '@/components/LocationSelector'
 import { WizardHeader } from '@/app/campaign/local/_source/components/WizardHeader'
@@ -8,40 +8,83 @@ import { WizardNavigation } from '@/app/campaign/local/_source/components/Wizard
 import type { LocationDetail } from '@/services/location/naver-search.service'
 
 export default function LocalCampaignStep1Page() {
-  const { step1, updateStep1, setCurrentStep, resetCampaign } = useLocalCampaignStore()
-  const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
+  const { step1, updateStep1, setCurrentStep, resetCampaign, setStepCompleted } = useLocalCampaignStore()
 
   useEffect(() => {
     resetCampaign() // 스토어 데이터 초기화
     setCurrentStep(1)
-    setSelectedLocation(null) // 로컬 상태도 초기화
   }, [setCurrentStep, resetCampaign])
 
+  // 단계 완료 여부 체크
+  useEffect(() => {
+    setStepCompleted(1, (step1.selectedLocations?.length || 0) > 0)
+  }, [step1.selectedLocations, setStepCompleted])
+
   const handleLocationSelect = (location: string) => {
-    setSelectedLocation(location)
-    updateStep1({
-      searchAddress: location,
-      selectedLocation: location
-    })
+    const currentLocations = step1.selectedLocations || []
+    const currentDetails = step1.locationDetails || []
+    
+    // 이미 선택된 지역이면 제거, 아니면 추가 (최대 5개)
+    if (currentLocations.includes(location)) {
+      const newLocations = currentLocations.filter(loc => loc !== location)
+      const newDetails = currentDetails.filter(detail => detail.displayName !== location)
+      
+      updateStep1({
+        selectedLocations: newLocations,
+        locationDetails: newDetails,
+        searchAddress: newLocations.join(', '),
+        selectedLocation: newLocations.length > 0 ? newLocations[0] : null
+      })
+    } else if (currentLocations.length < 5) {
+      const newLocations = [...currentLocations, location]
+      
+      updateStep1({
+        selectedLocations: newLocations,
+        locationDetails: currentDetails,
+        searchAddress: newLocations.join(', '),
+        selectedLocation: newLocations[0]
+      })
+    }
   }
 
   const handleLocationDetailSelect = (detail: LocationDetail) => {
     console.log('🏪 [Local Campaign Store] Saving full location detail:', detail)
-    setSelectedLocation(detail.displayName)
+    
+    const currentLocations = step1.selectedLocations || []
+    const currentDetails = step1.locationDetails || []
+    
+    // 기존 상세 정보 업데이트 또는 추가
+    const existingIndex = currentDetails.findIndex(d => d.displayName === detail.displayName)
+    let newDetails: LocationDetail[]
+    
+    if (existingIndex >= 0) {
+      newDetails = [...currentDetails]
+      newDetails[existingIndex] = detail
+    } else {
+      newDetails = [...currentDetails, detail]
+    }
+    
     updateStep1({
-      searchAddress: detail.displayName,
-      selectedLocation: detail.displayName,
-      locationDetail: detail
+      locationDetails: newDetails,
+      locationDetail: newDetails[0] // 하위 호환성
     })
+    
     console.log('✅ [Local Campaign Store] Location detail saved successfully')
   }
 
-  const handleLocationRemove = () => {
-    setSelectedLocation(null)
+  const handleLocationRemove = (locationToRemove: string) => {
+    const currentLocations = step1.selectedLocations || []
+    const currentDetails = step1.locationDetails || []
+    
+    const newLocations = currentLocations.filter(loc => loc !== locationToRemove)
+    const newDetails = currentDetails.filter(detail => detail.displayName !== locationToRemove)
+    
     updateStep1({
-      searchAddress: '',
-      selectedLocation: null,
-      locationDetail: null
+      selectedLocations: newLocations,
+      locationDetails: newDetails,
+      searchAddress: newLocations.join(', '),
+      selectedLocation: newLocations.length > 0 ? newLocations[0] : null,
+      locationDetail: newDetails.length > 0 ? newDetails[0] : null
     })
   }
 
@@ -64,16 +107,25 @@ export default function LocalCampaignStep1Page() {
           </p>
 
           {/* LocationSelector 컴포넌트 사용 */}
-          <LocationSelector
-            selectedLocation={selectedLocation}
-            onLocationSelect={handleLocationSelect}
-            onLocationDetailSelect={handleLocationDetailSelect}
-            onLocationRemove={handleLocationRemove}
-            allowMultiple={false}
-            showQuickSelect={false}
-            searchPlaceholder="원하는 지역을 직접 검색해 보세요."
-            maxResults={8}
-          />
+          <div>
+            <LocationSelector
+              selectedAreas={step1.selectedLocations || []}
+              onLocationSelect={handleLocationSelect}
+              onLocationDetailSelect={handleLocationDetailSelect}
+              onLocationRemove={handleLocationRemove}
+              allowMultiple={true}
+              showQuickSelect={false}
+              searchPlaceholder="원하는 지역을 직접 검색해 보세요."
+              maxResults={8}
+              selectedDisplayStyle="chips"
+            />
+            {/* 선택 개수 안내 */}
+            {(step1.selectedLocations?.length || 0) > 0 && (
+              <div className="mt-4 text-sm text-neutral-600">
+                {step1.selectedLocations?.length}/5개 지역 선택됨
+              </div>
+            )}
+          </div>
         </div>
       </main>
 

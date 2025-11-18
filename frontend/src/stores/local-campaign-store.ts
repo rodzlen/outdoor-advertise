@@ -4,6 +4,9 @@ import type { LocationDetail } from '@/services/location/naver-search.service'
 
 export interface LocalCampaignStep1Data {
   searchAddress: string
+  selectedLocations: string[]
+  locationDetails: LocationDetail[]
+  // 기존 필드는 하위 호환성을 위해 유지
   selectedLocation: string | null
   locationDetail: LocationDetail | null
 }
@@ -37,6 +40,9 @@ interface LocalCampaignStore extends LocalCampaignData {
 const initialState: LocalCampaignData = {
   step1: {
     searchAddress: '',
+    selectedLocations: [],
+    locationDetails: [],
+    // 기존 필드는 하위 호환성을 위해 유지
     selectedLocation: null,
     locationDetail: null,
   },

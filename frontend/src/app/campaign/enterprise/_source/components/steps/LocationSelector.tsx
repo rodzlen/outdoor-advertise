@@ -23,7 +23,7 @@ export function LocationSelector() {
   }, [selectedAreas.length, setStepCompleted])
 
   const handleLocationSelect = (location: string) => {
-    // 대한민국 전 지역 선택 시 특별한 법정동 코드 설정
+    // 대한민국 전 지역 선택 시 다른 모든 선택을 제거하고 전국만 선택
     if (location === '대한민국 전 지역') {
       const nationalDetail: LocationDetail = {
         displayName: '대한민국 전 지역',
@@ -43,28 +43,55 @@ export function LocationSelector() {
         locationDetails: [nationalDetail]
       })
     } else if (['서울특별시', '부산광역시'].includes(location)) {
-      updateLocationSelection({
-        selectedAreas: [location],
-        locationDetails: [] // 시도 단위는 상세정보 없음
-      })
-    } else {
-      // For search selections
-      // If current selection is a quick select option, replace it with the new search selection
-      // Otherwise, add to existing selections
-      const isCurrentlyQuickSelect = selectedAreas.length === 1 &&
-        ['대한민국 전 지역', '서울특별시', '부산광역시'].includes(selectedAreas[0])
-
-      if (isCurrentlyQuickSelect) {
-        // Replace quick select with new search selection
+      // 전국이 선택되어 있으면 제거하고 새로운 지역 추가
+      const filteredAreas = selectedAreas.filter(area => area !== '대한민국 전 지역')
+      const filteredDetails = locationDetails.filter(detail => detail.displayName !== '대한민국 전 지역')
+      
+      // 이미 선택된 지역이면 제거, 아니면 추가 (최대 5개)
+      if (filteredAreas.includes(location)) {
         updateLocationSelection({
-          selectedAreas: [location],
-          locationDetails: [] // Will be added by handleLocationDetailSelect
+          selectedAreas: filteredAreas.filter(area => area !== location),
+          locationDetails: filteredDetails.filter(detail => detail.displayName !== location)
         })
-      } else {
-        // 검색으로 선택한 지역은 기존 선택을 대체 (하나만 선택 가능)
+      } else if (filteredAreas.length < 5) {
+        // 간편 선택 지역 법정동 코드 매핑
+        const REGION_TO_LEGAL_CODE = {
+          '대한민국 전 지역': '0000000000',
+          '서울특별시': '1100000000', 
+          '부산광역시': '2600000000'
+        } as const
+        
+        const legalCode = REGION_TO_LEGAL_CODE[location as keyof typeof REGION_TO_LEGAL_CODE]
+        const quickDetail: LocationDetail = {
+          displayName: location,
+          displayAddress: location,
+          legalCode: legalCode,
+          adminCode: legalCode,
+          region: { sido: location, sigungu: '', dong: '' },
+          coordinates: { x: '0', y: '0' }
+        }
+        
         updateLocationSelection({
-          selectedAreas: [location],
-          locationDetails: [] // 새 지역 선택 시 상세정보 초기화
+          selectedAreas: [...filteredAreas, location],
+          locationDetails: [...filteredDetails, quickDetail]
+        })
+      }
+    } else {
+      // 검색을 통한 지역 선택
+      // 전국이 선택되어 있으면 제거
+      const filteredAreas = selectedAreas.filter(area => area !== '대한민국 전 지역')
+      const filteredDetails = locationDetails.filter(detail => detail.displayName !== '대한민국 전 지역')
+      
+      // 이미 선택된 지역이면 제거, 아니면 추가 (최대 5개)
+      if (filteredAreas.includes(location)) {
+        updateLocationSelection({
+          selectedAreas: filteredAreas.filter(area => area !== location),
+          locationDetails: filteredDetails.filter(detail => detail.displayName !== location)
+        })
+      } else if (filteredAreas.length < 5) {
+        updateLocationSelection({
+          selectedAreas: [...filteredAreas, location],
+          locationDetails: filteredDetails // 상세정보는 handleLocationDetailSelect에서 추가
         })
       }
     }
@@ -104,17 +131,28 @@ export function LocationSelector() {
   }
 
   return (
-    <SharedLocationSelector
-      selectedAreas={selectedAreas}
-      selectedLocation={selectedAreas.length > 0 ? selectedAreas[0] : null}
-      onLocationSelect={handleLocationSelect}
-      onLocationDetailSelect={handleLocationDetailSelect}
-      onLocationRemove={handleLocationRemove}
-      showQuickSelect={true}
-      allowMultiple={false}
-      searchPlaceholder="원하는 지역을 직접 검색해 보세요."
-      maxResults={5}
-      selectedDisplayStyle="chips"
-    />
+    <div>
+      <SharedLocationSelector
+        selectedAreas={selectedAreas}
+        onLocationSelect={handleLocationSelect}
+        onLocationDetailSelect={handleLocationDetailSelect}
+        onLocationRemove={handleLocationRemove}
+        showQuickSelect={true}
+        allowMultiple={true}
+        searchPlaceholder="원하는 지역을 직접 검색해 보세요."
+        maxResults={5}
+        selectedDisplayStyle="chips"
+      />
+      {/* 선택 개수 안내 */}
+      {selectedAreas.length > 0 && (
+        <div className="mt-4 text-sm text-neutral-600">
+          {selectedAreas.includes('대한민국 전 지역') ? (
+            '전국 선택됨'
+          ) : (
+            `${selectedAreas.length}/5개 지역 선택됨`
+          )}
+        </div>
+      )}
+    </div>
   )
 }

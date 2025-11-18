@@ -441,6 +441,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
         onClose={() => closeModal('detail')} 
         media={rawMediaData}
         category={category}
+        isPackage={productType === 'package'}
       />
 
       {/* Share Modal */}

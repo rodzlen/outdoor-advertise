@@ -139,23 +139,24 @@ export default function Step4Page() {
       '부산광역시': '2600000000'
     } as const
     
-    const location_code = (() => {
-      // 먼저 locationDetails에서 legalCode 확인 (검색 선택의 경우)
-      if (locationSelection?.locationDetails?.[0]?.legalCode) {
-        return locationSelection.locationDetails[0].legalCode
+    // 모든 선택된 지역의 법정동 코드 수집
+    const location_codes = (() => {
+      const codes: string[] = []
+      
+      // locationDetails에서 모든 legalCode 수집
+      if (locationSelection?.locationDetails) {
+        locationSelection.locationDetails.forEach(detail => {
+          if (detail.legalCode) {
+            codes.push(detail.legalCode)
+          }
+        })
       }
       
-      // selectedAreas에서 지역명 확인 후 법정동 코드로 변환 (간편 선택의 경우)
-      const selectedArea = locationSelection?.selectedAreas?.[0]
-      if (selectedArea && selectedArea in REGION_TO_LEGAL_CODE) {
-        return REGION_TO_LEGAL_CODE[selectedArea as keyof typeof REGION_TO_LEGAL_CODE]
-      }
-      
-      return ''
+      return codes
     })()
     
     const requestData = {
-      location_code,
+      location_codes: location_codes,
       month: currentCampaign.duration?.months || 1,
       budget: budget || 1000000,
       purpose: watchedAiPrompt,

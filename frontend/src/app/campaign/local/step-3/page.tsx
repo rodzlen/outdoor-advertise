@@ -120,9 +120,30 @@ export default function LocalCampaignStep3Page() {
 
   // 실제 API 호출 로직 (인증 체크 없음)
   const submitCampaign = async () => {
+    // 모든 선택된 지역의 법정동 코드 수집
+    const location_codes = (() => {
+      const codes: string[] = []
+      
+      // locationDetails에서 모든 legalCode 수집
+      if (step1.locationDetails) {
+        step1.locationDetails.forEach(detail => {
+          if (detail.legalCode) {
+            codes.push(detail.legalCode)
+          }
+        })
+      }
+      
+      // 하위 호환성: 기존 단일 locationDetail도 확인
+      if (codes.length === 0 && step1.locationDetail?.legalCode) {
+        codes.push(step1.locationDetail.legalCode)
+      }
+      
+      return codes
+    })()
+    
     // RequestRequestType 형식으로 데이터 구성 (로컬 캠페인)
     const requestData = {
-      location_code: step1.locationDetail?.legalCode || '',
+      location_codes: location_codes,
       month: 1, // 로컬은 일반적으로 1개월
       budget: step2.monthlyBudget || 1000000,
       purpose: watchedAiPrompt,
