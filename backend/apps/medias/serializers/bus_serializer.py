@@ -247,6 +247,8 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "total_structure_count",
             "spec",
             "resolution",
+            "start_at",
+            "end_at",
         ]
 
     @extend_schema_field(BusStopLocationSerializer())  # many=True 제거
@@ -387,6 +389,8 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
             "total_structure_count",
             "spec",
             "resolution",
+            "start_at",
+            "end_at",
             # 패키지용 필드
             "bus_station_info",
             "location",
