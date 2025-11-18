@@ -53,7 +53,6 @@ export function LocationSelector({
   selectedLocation,
   onSearchQueryChange,
 }: LocationSelectorProps) {
-  const [selectedQuickOption, setSelectedQuickOption] = useState<string | null>(null)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
 
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -81,13 +80,16 @@ export function LocationSelector({
     maxResults,
   })
 
-  // Filter already selected locations in multi-select mode
+  // Filter already selected locations in multi-select mode and check max limit
   const searchResults = useMemo(() => {
     if (allowMultiple) {
       return rawSearchResults.filter((result) => !selectedAreasSet.has(result.displayName))
     }
     return rawSearchResults
   }, [rawSearchResults, allowMultiple, selectedAreasSet])
+
+  // Check if max selection limit reached
+  const isMaxSelectionsReached = allowMultiple && selectedAreas.length >= 5
 
   // Control dropdown visibility based on hook state and selection state
   const isDropdownOpen = useMemo(() => {
@@ -130,10 +132,14 @@ export function LocationSelector({
 
   // Handle quick select
   const handleQuickSelect = (value: string) => {
+    // 다중 선택 모드에서 최대 제한 체크
+    if (allowMultiple && selectedAreas.length >= 5 && !selectedAreas.includes(value)) {
+      return
+    }
+    
     if (onLocationSelect) {
       onLocationSelect(value) // Send region name for UI display
     }
-    setSelectedQuickOption(value)
     setSearchQuery('')
     closeDropdown()
   }
@@ -141,6 +147,11 @@ export function LocationSelector({
   // Handle search result selection
   const handleSearchSelect = async (preview: LocationPreview) => {
     try {
+      // 다중 선택 모드에서 최대 제한 체크
+      if (allowMultiple && selectedAreas.length >= 5 && !selectedAreas.includes(preview.displayName)) {
+        return
+      }
+
       console.log('📍 [Location Selection] Selected preview:', preview)
 
       setIsDetailLoading(true)
@@ -179,7 +190,6 @@ export function LocationSelector({
         setSearchQuery('')
       }
 
-      setSelectedQuickOption(null)
       // Always close dropdown after selection
       closeDropdown()
       // Remove focus from input to prevent dropdown from reopening
@@ -197,10 +207,6 @@ export function LocationSelector({
   const handleRemoveLocation = (locationToRemove: string) => {
     if (onLocationRemove) {
       onLocationRemove(locationToRemove)
-    }
-
-    if (locationToRemove === selectedQuickOption) {
-      setSelectedQuickOption(null)
     }
   }
 
@@ -251,7 +257,7 @@ export function LocationSelector({
             <button
               onClick={() => handleQuickSelect('대한민국 전 지역')}
               className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
-                selectedQuickOption === '대한민국 전 지역'
+                selectedAreas.includes('대한민국 전 지역')
                   ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
                   : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
@@ -261,7 +267,7 @@ export function LocationSelector({
             <button
               onClick={() => handleQuickSelect('서울특별시')}
               className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
-                selectedQuickOption === '서울특별시'
+                selectedAreas.includes('서울특별시')
                   ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
                   : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
@@ -271,7 +277,7 @@ export function LocationSelector({
             <button
               onClick={() => handleQuickSelect('부산광역시')}
               className={`rounded-[100px] px-3 py-3 text-sm tracking-[-0.4px] transition-all sm:px-4 sm:py-4 sm:text-base md:px-5 ${
-                selectedQuickOption === '부산광역시'
+                selectedAreas.includes('부산광역시')
                   ? 'border-[1.5px] border-neutral-800 bg-white text-neutral-800'
                   : 'border border-neutral-200 bg-white text-neutral-600'
               }`}
@@ -300,9 +306,9 @@ export function LocationSelector({
               onCompositionStart={handleCompositionStart}
               onCompositionEnd={handleCompositionEnd}
               onFocus={hookHandleSearchFocus}
-              placeholder={searchPlaceholder}
+              placeholder={isMaxSelectionsReached ? "최대 5개 지역까지 선택 가능합니다" : searchPlaceholder}
               className="w-full rounded-[100px] border border-neutral-200 py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 focus:border-transparent focus:ring-2 focus:ring-[#111111] sm:py-4 sm:pr-12 sm:pl-12 sm:text-base"
-              disabled={isLoading || isDetailLoading}
+              disabled={isLoading || isDetailLoading || isMaxSelectionsReached}
             />
             {/* Loading Spinner */}
             {(isLoading || isDetailLoading) && (
@@ -346,39 +352,35 @@ export function LocationSelector({
       </div>
 
       {/* Selected Areas Display - Chips Style (다중 선택) */}
-      {allowMultiple &&
-        selectedAreas.length > 0 &&
-        selectedDisplayStyle === 'chips' &&
-        selectedAreas.some(
-          (area) => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area)
-        ) && (
-          <div className="flex flex-wrap gap-2">
-            {selectedAreas
-              .filter((area) => !['대한민국 전 지역', '서울특별시', '부산광역시'].includes(area))
-              .map((area, index) => (
-                <div
-                  key={index}
-                  className="inline-flex items-center gap-2 rounded-[100px] bg-neutral-50 px-5 py-3 text-[14px] tracking-[-0.35px] text-neutral-800"
-                >
-                  <span>{area}</span>
-                  <button
-                    onClick={() => handleRemoveLocation(area)}
-                    className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-gray-200 hover:text-neutral-800"
-                    aria-label={`${area} 제거`}
-                  >
-                    <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              ))}
-          </div>
-        )}
+      {allowMultiple && selectedAreas.length > 0 && selectedDisplayStyle === 'chips' && (
+        <div className="flex flex-wrap gap-2">
+          {selectedAreas.map((area, index) => (
+            <div
+              key={index}
+              className="inline-flex items-center gap-2 rounded-[100px] bg-neutral-50 px-5 py-3 text-[14px] tracking-[-0.35px] text-neutral-800"
+            >
+              <span>
+                {area === '서울특별시' ? '서울' : 
+                 area === '부산광역시' ? '부산' : area}
+              </span>
+              <button
+                onClick={() => handleRemoveLocation(area)}
+                className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-gray-200 hover:text-neutral-800"
+                aria-label={`${area} 제거`}
+              >
+                <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Selected Location Display - Single Selection (로컬 광고주) */}
       {!allowMultiple && selectedLocation && (
