@@ -44,7 +44,7 @@ class PasswordResetRequestSerializer(serializers.Serializer):
         try:
             user = User.objects.get(email=email, company_name=company_name, name=name)
         except User.DoesNotExist:
-            raise serializers.ValidationError("입력하신 정보와 일치하는 사용자를 찾을 수 없습니다.")
+            raise serializers.ValidationError("입력하신 정보를 확인해주세요.")
 
         data["user"] = user
         return data

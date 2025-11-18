@@ -293,7 +293,7 @@ class PasswordResetConfirmView(APIView):
             user.save()
         except User.DoesNotExist:
             return Response(
-                {"detail": "사용자를 찾을 수 없습니다."},
+                {"detail": "요청을 처리할 수 없습니다."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
