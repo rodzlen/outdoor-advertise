@@ -2532,6 +2532,86 @@ paths:
                   error:
                     type: string
           description: ''
+  /api/v1/users/auth/email/send-code/:
+    post:
+      operationId: v1_users_auth_email_send_code_create
+      description: |-
+        이메일 중복 여부를 확인하고 사용 가능한 경우 6자리 인증번호를 발송합니다.
+        인증번호는 5분간 유효합니다.
+      summary: 이메일 중복 확인 및 인증번호 발송
+      tags:
+      - '[Users] Email'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: 인증번호 발송 성공
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 이메일 중복 또는 유효하지 않은 이메일
+          description: ''
+  /api/v1/users/auth/email/verify/:
+    post:
+      operationId: v1_users_auth_email_verify_create
+      description: 발송된 6자리 인증번호를 확인합니다.
+      summary: 이메일 인증번호 확인
+      tags:
+      - '[Users] Email'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyCodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: 인증 성공
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 인증번호 또는 만료된 인증번호
+          description: ''
   /api/v1/users/auth/google/:
     get:
       operationId: v1_users_auth_google_retrieve
@@ -2752,6 +2832,125 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SocialLoginResponse'
+          description: ''
+  /api/v1/users/auth/password/confirm/:
+    post:
+      operationId: v1_users_auth_password_confirm_create
+      description: 인증 완료 후 새 비밀번호로 변경합니다.
+      summary: 비밀번호 재설정 완료
+      tags:
+      - '[Users] Password Reset'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: 비밀번호 변경 성공
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 인증되지 않은 요청 또는 비밀번호 불일치
+          description: ''
+  /api/v1/users/auth/password/reset/:
+    post:
+      operationId: v1_users_auth_password_reset_create
+      description: |-
+        이메일, 회사명, 이름을 확인하고 일치하는 사용자가 있을 경우 6자리 인증번호를 발송합니다.
+        인증번호는 3분간 유효합니다.
+      summary: 비밀번호 재설정 요청
+      tags:
+      - '[Users] Password Reset'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: 인증번호 발송 성공
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 사용자 정보 불일치
+          description: ''
+  /api/v1/users/auth/password/verify/:
+    post:
+      operationId: v1_users_auth_password_verify_create
+      description: 비밀번호 재설정용 6자리 인증번호를 확인합니다.
+      summary: 비밀번호 재설정 인증번호 확인
+      tags:
+      - '[Users] Password Reset'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyCodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: 인증 성공
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 인증번호 또는 만료된 인증번호
           description: ''
   /api/v1/users/auth/refresh/:
     post:
@@ -6318,6 +6517,16 @@ components:
       - start_at
       - title
       - uri
+    EmailVerificationRequest:
+      type: object
+      description: 이메일 중복 확인 및 인증번호 발송 요청 Serializer
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
     ErrorResponse400:
       type: object
       properties:
@@ -7041,6 +7250,48 @@ components:
       - current_password
       - new_password
       - new_password_confirm
+    PasswordResetConfirmRequest:
+      type: object
+      description: 비밀번호 재설정 완료 Serializer
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        state:
+          type: string
+          minLength: 1
+        new_password:
+          type: string
+          minLength: 8
+        confirm_password:
+          type: string
+          minLength: 8
+      required:
+      - confirm_password
+      - email
+      - new_password
+      - state
+    PasswordResetRequestRequest:
+      type: object
+      description: 비밀번호 초기화 요청 Serializer
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        company_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - company_name
+      - email
+      - name
     PatchedAdminCampaignInfoUpdateRequest:
       type: object
       properties:
@@ -8073,6 +8324,21 @@ components:
       - agreed_at
       - id
       - term
+    VerifyCodeRequest:
+      type: object
+      description: 인증 코드 확인 Serializer
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        code:
+          type: string
+          minLength: 6
+          maxLength: 6
+      required:
+      - code
+      - email
   securitySchemes:
     jwtAuth:
       type: http

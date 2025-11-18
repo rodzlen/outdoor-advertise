@@ -10,6 +10,9 @@ from .views.auth_views import (
 )
 from .views.email_views import (
     EmailVerificationView,
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
+    PasswordResetVerifyView,
     VerifyCodeView,
 )
 from .views.term_views import (
@@ -35,6 +38,10 @@ urlpatterns = [
     # Email Verification
     path("auth/email/send-code/", EmailVerificationView.as_view(), name="email-send-code"),
     path("auth/email/verify/", VerifyCodeView.as_view(), name="email-verify"),
+    # Password Reset
+    path("auth/password/reset/", PasswordResetRequestView.as_view(), name="password-reset-request"),
+    path("auth/password/verify/", PasswordResetVerifyView.as_view(), name="password-reset-verify"),
+    path("auth/password/confirm/", PasswordResetConfirmView.as_view(), name="password-reset-confirm"),
     # User Authentication
     path("auth/signup/", UserSignupView.as_view(), name="signup"),
     path("auth/login/", UserLoginView.as_view(), name="login"),
