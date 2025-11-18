@@ -4151,11 +4151,20 @@ components:
         resolution:
           type: string
           readOnly: true
+        start_at:
+          type: string
+          format: time
+          description: 가동 시작 시간
+        end_at:
+          type: string
+          format: time
+          description: 가동 종료 시간
       required:
       - address_description
       - bus_stop_location
       - description
       - device
+      - end_at
       - image_url
       - is_bookmarked
       - media_id
@@ -4163,6 +4172,7 @@ components:
       - options
       - resolution
       - spec
+      - start_at
       - surface
       - title
       - total_structure_count
@@ -4590,6 +4600,14 @@ components:
         resolution:
           type: string
           readOnly: true
+        start_at:
+          type: string
+          format: time
+          description: 가동 시작 시간
+        end_at:
+          type: string
+          format: time
+          description: 가동 종료 시간
         bus_station_info:
           type: array
           items:
@@ -4605,6 +4623,7 @@ components:
       - bus_station_info
       - description
       - device
+      - end_at
       - image_url
       - is_bookmarked
       - location
@@ -4613,6 +4632,7 @@ components:
       - options
       - resolution
       - spec
+      - start_at
       - surface
       - title
       - total_structure_count
