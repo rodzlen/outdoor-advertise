@@ -39,12 +39,15 @@ class CreateAICampaignView(APIView):
             validated_data = req_serializer.validated_data
 
             ai_request = CampaignRequestDTO(
-                location=LocationDTO(
-                    city=validated_data["location"]["city"],
-                    district=validated_data["location"]["district"],
-                    town=validated_data["location"]["town"],
-                    n=validated_data["location"]["n"],
-                ),
+                locations=[
+                    LocationDTO(
+                        city=location["city"],
+                        district=location["district"],
+                        town=location["town"],
+                        n=location["n"],
+                    )
+                    for location in validated_data["locations"]
+                ],
                 month=validated_data["month"],
                 budget=validated_data["budget"],
                 purpose=validated_data["purpose"],
