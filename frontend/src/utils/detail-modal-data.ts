@@ -180,6 +180,27 @@ export function getPackageDetails(media: any, category: MediaCategory): DetailMo
     })
   }
 
+  // 아파트 패키지인 경우 매체 사양 섹션 추가
+  if (category === 'apartment' && media) {
+    sections.push({
+      title: '매체 사양',
+      items: [
+        { label: '브랜드', value: media.brand || '정보 없음' },
+        { label: '건물타입', value: '아파트' },
+        { label: '타입', value: '디지털' },
+        { label: '규격', value: `${media.spec || 0}인치` },
+        { 
+          label: '해상도', 
+          value: `${media.resolution_width || 0} x ${media.resolution_height || 0} px` 
+        },
+        { 
+          label: '운영시간', 
+          value: calculateOperatingHours(media.start_at, media.end_at) 
+        }
+      ]
+    })
+  }
+
   // 포함 매체 리스트 섹션
   sections.push({
     title: `포함 매체 (${totalCount}개)`,
