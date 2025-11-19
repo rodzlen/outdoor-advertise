@@ -52,26 +52,30 @@ function calculateOperatingHours(startTime: string, endTime: string): string {
 export function getBillboardDetails(media: any): DetailModalData {
   const billboard = media.billboardad || media
   
+  const items = [
+    { label: '타입', value: billboard.type || '디지털' },
+    ...(billboard.orientation ? [{ label: '방향', value: billboard.orientation }] : []),
+    ...(billboard.placement ? [{ label: '설치위치', value: billboard.placement }] : []),
+    { label: '규격', value: `${billboard.width || 0} x ${billboard.height || 0} m` },
+    { 
+      label: '해상도', 
+      value: `${billboard.pixel_weight || 0} x ${billboard.pixel_height || 0} px` 
+    },
+    { 
+      label: '광고 면수', 
+      value: `${billboard.device_amount || 1}기 ${billboard.surface_amount || 1}면` 
+    },
+    { 
+      label: '운영시간', 
+      value: calculateOperatingHours(billboard.start_at, billboard.end_at) 
+    }
+  ]
+  
   return {
     sections: [
       {
         title: '매체 사양',
-        items: [
-          { label: '타입', value: billboard.type || '디지털' },
-          { label: '규격', value: `${billboard.width || 0} x ${billboard.height || 0} m` },
-          { 
-            label: '해상도', 
-            value: `${billboard.pixel_weight || 0} x ${billboard.pixel_height || 0} px` 
-          },
-          { 
-            label: '광고 면수', 
-            value: `${billboard.device_amount || 1}기 ${billboard.surface_amount || 1}면` 
-          },
-          { 
-            label: '운영시간', 
-            value: calculateOperatingHours(billboard.start_at, billboard.end_at) 
-          }
-        ]
+        items
       }
     ]
   }
@@ -79,23 +83,28 @@ export function getBillboardDetails(media: any): DetailModalData {
 
 // 버스정류장 상세 정보
 export function getBusStopDetails(media: any): DetailModalData {
+  const items = [
+    ...(media.shelter_type ? [{ label: '쉘터 타입', value: media.shelter_type }] : []),
+    { label: '타입', value: media.type || '디지털' },
+    ...(media.orientation ? [{ label: '방향', value: media.orientation }] : []),
+    ...(media.placement ? [{ label: '설치위치', value: media.placement }] : []),
+    ...(media.spec ? [{ label: '규격', value: media.spec }] : []),
+    ...(media.resolution ? [{ label: '해상도', value: media.resolution }] : []),
+    { 
+      label: '광고 면수', 
+      value: `${media.device || 1}기 ${media.surface || 1}면` 
+    },
+    { 
+      label: '운영시간', 
+      value: calculateOperatingHours(media.start_at, media.end_at) 
+    }
+  ]
+
   return {
     sections: [
       {
         title: '매체 사양',
-        items: [
-          { label: '타입', value: '디지털' },
-          { label: '규격', value: media.spec || '정보 없음' },
-          { label: '해상도', value: media.resolution || '정보 없음' },
-          { 
-            label: '광고 면수', 
-            value: `${media.device || 1}기 ${media.surface || 1}면` 
-          },
-          { 
-            label: '운영시간', 
-            value: calculateOperatingHours(media.start_at, media.end_at) 
-          }
-        ]
+        items
       }
     ]
   }
@@ -106,26 +115,30 @@ export function getElevatorDetails(media: any): DetailModalData {
   const operatingHours = calculateOperatingHours(media.start_at, media.end_at)
   const monitorCount = media.ev_internal_monitor || 0
   
+  const items = [
+    ...(media.brand ? [{ label: '브랜드', value: media.brand }] : []),
+    { label: '건물타입', value: media.building_type || '아파트' },
+    { label: '타입', value: media.type || '디지털' },
+    ...(media.orientation ? [{ label: '방향', value: media.orientation }] : []),
+    ...(media.placement ? [{ label: '설치위치', value: media.placement }] : []),
+    { label: '모니터 수', value: `${monitorCount}개` },
+    { label: '규격', value: `${media.spec || 0}인치` },
+    { 
+      label: '해상도', 
+      value: `${media.resolution_width || 0} x ${media.resolution_height || 0} px` 
+    },
+    { 
+      label: '광고 면수', 
+      value: `${monitorCount}기 ${monitorCount}면` 
+    },
+    { label: '운영시간', value: operatingHours }
+  ]
+  
   return {
     sections: [
       {
         title: '매체 사양',
-        items: [
-          { label: '브랜드', value: media.brand || '정보 없음' },
-          { label: '건물타입', value: media.building_type || '아파트' },
-          { label: '타입', value: '디지털' },
-          { label: '모니터 수', value: `${monitorCount}개` },
-          { label: '규격', value: `${media.spec || 0}인치` },
-          { 
-            label: '해상도', 
-            value: `${media.resolution_width || 0} x ${media.resolution_height || 0} px` 
-          },
-          { 
-            label: '광고 면수', 
-            value: `${monitorCount}기 ${monitorCount}면` 
-          },
-          { label: '운영시간', value: operatingHours }
-        ]
+        items
       }
     ]
   }
@@ -158,42 +171,51 @@ export function getPackageDetails(media: any, category: MediaCategory): DetailMo
 
   // 버스 패키지인 경우 매체 사양 섹션 추가
   if (category === 'busStop' && media) {
+    const items = [
+      ...(media.shelter_type ? [{ label: '쉘터 타입', value: media.shelter_type }] : []),
+      { label: '타입', value: media.type || '디지털' },
+      ...(media.orientation ? [{ label: '방향', value: media.orientation }] : []),
+      ...(media.placement ? [{ label: '설치위치', value: media.placement }] : []),
+      ...(media.spec ? [{ label: '규격', value: media.spec }] : []),
+      ...(media.resolution ? [{ label: '해상도', value: media.resolution }] : []),
+      { 
+        label: '광고 면수', 
+        value: `${media.device || 0}기 ${media.surface || 0}면` 
+      },
+      { 
+        label: '운영시간', 
+        value: calculateOperatingHours(media.start_at, media.end_at) 
+      }
+    ]
+
     sections.push({
       title: '매체 사양',
-      items: [
-        { label: '타입', value: '디지털' },
-        { label: '규격', value: media.spec || '정보 없음' },
-        { label: '해상도', value: media.resolution || '정보 없음' },
-        { 
-          label: '광고 면수', 
-          value: `${media.device || 0}기 ${media.surface || 0}면` 
-        },
-        { 
-          label: '운영시간', 
-          value: calculateOperatingHours(media.start_at, media.end_at) 
-        }
-      ]
+      items
     })
   }
 
   // 아파트 패키지인 경우 매체 사양 섹션 추가
   if (category === 'apartment' && media) {
+    const items = [
+      ...(media.brand ? [{ label: '브랜드', value: media.brand }] : []),
+      { label: '건물타입', value: '아파트' },
+      { label: '타입', value: media.type || '디지털' },
+      ...(media.orientation ? [{ label: '방향', value: media.orientation }] : []),
+      ...(media.placement ? [{ label: '설치위치', value: media.placement }] : []),
+      { label: '규격', value: `${media.spec || 0}인치` },
+      { 
+        label: '해상도', 
+        value: `${media.resolution_width || 0} x ${media.resolution_height || 0} px` 
+      },
+      { 
+        label: '운영시간', 
+        value: calculateOperatingHours(media.start_at, media.end_at) 
+      }
+    ]
+
     sections.push({
       title: '매체 사양',
-      items: [
-        { label: '브랜드', value: media.brand || '정보 없음' },
-        { label: '건물타입', value: '아파트' },
-        { label: '타입', value: '디지털' },
-        { label: '규격', value: `${media.spec || 0}인치` },
-        { 
-          label: '해상도', 
-          value: `${media.resolution_width || 0} x ${media.resolution_height || 0} px` 
-        },
-        { 
-          label: '운영시간', 
-          value: calculateOperatingHours(media.start_at, media.end_at) 
-        }
-      ]
+      items
     })
   }
 
