@@ -142,8 +142,8 @@ def migrate_elevator():
                         building_type=row.get("building_type"),
                         occupancy_year=to_int(row.get("occupancy_year")),
                         households=to_int(row.get("households")),
-                        ev_internal_monitor=to_int(row.get("monitors_in_ev")),
-                        waiting_area_monitor=to_int(row.get("monitors_in_hall")),
+                        ev_internal_monitor=to_int(row.get("moniters_in_ev")),
+                        waiting_area_monitor=to_int(row.get("moniters_in_hall")),
                         total_structure=to_int(row.get("총 구좌 수")),
                         unit_price=to_int(row.get("unit_price")),
                         spec=spec,
@@ -176,8 +176,8 @@ def migrate_elevator():
 
                     if transmission_second and transmission_per_day:
                         # 엘리베이터 모니터 개수 계산 (null이나 blank는 0으로 처리)
-                        ev_internal = to_int(row.get("EV 내부 모니터")) if row.get("EV 내부 모니터") else 0
-                        waiting_area = to_int(row.get("대기공간 모니터")) if row.get("대기공간 모니터") else 0
+                        ev_internal = to_int(row.get("moniters_in_ev")) if row.get("moniters_in_ev") else 0
+                        waiting_area = to_int(row.get("moniters_in_hall")) if row.get("moniters_in_hall") else 0
                         monitor_count = ev_internal + waiting_area
 
                         # 모니터 개수가 0인 경우 1로 설정 (최소 1개)
