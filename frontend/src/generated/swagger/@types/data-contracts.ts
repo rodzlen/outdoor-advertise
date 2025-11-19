@@ -190,11 +190,6 @@ export interface BillBoardType {
   title: string
   /** 매체 설명 */
   description: string
-  /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
   image_url?: (string | null)[]
   /**
    * 이미지 설명
@@ -229,13 +224,20 @@ export interface BillBoardType {
   /** 노출 여부 */
   is_visible?: boolean
   /**
-   * * `가로형` - 가로형
-   * * `세로형` - 세로형
-   * * `커브형` - 커브형
-   * * `와이드형` - 와이드형
-   * * `지주형` - 지주형
+   * 가로형, 세로형 등
+   * @maxLength 20
    */
-  type: BillBoardTypeEnumType
+  orientation: string
+  /**
+   * 디지털 등
+   * @maxLength 20
+   */
+  type: string
+  /**
+   * 실내, 실외 구분
+   * @maxLength 20
+   */
+  placement: string
   /**
    * 가로 규격
    * @format double
@@ -284,11 +286,6 @@ export interface BillBoardDetailType {
 export interface BillBoardListType {
   readonly media_id: number
   /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
-  /**
    * 광고(매체) 이름
    * @maxLength 255
    */
@@ -315,15 +312,6 @@ export interface BillBoardListType {
 }
 
 /**
- * * `가로형` - 가로형
- * `세로형` - 세로형
- * `커브형` - 커브형
- * `와이드형` - 와이드형
- * `지주형` - 지주형
- */
-export type BillBoardTypeEnumType = '가로형' | '세로형' | '커브형' | '와이드형' | '지주형' // X-enumName Values Missing
-
-/**
  * 전광판 CRUD Serializer
  */
 export interface BillboardType {
@@ -340,11 +328,6 @@ export interface BillboardType {
   title: string
   /** 매체 설명 */
   description: string
-  /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
   /**
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
@@ -382,6 +365,10 @@ export interface BillboardType {
   is_visible?: boolean
   /** @maxLength 20 */
   type: string
+  /** @maxLength 20 */
+  orientation: string
+  /** @maxLength 20 */
+  placement: string
   /** @format double */
   width: number
   /** @format double */
@@ -417,12 +404,6 @@ export interface BillboardCreateRequestRequestType {
    * @maxLength 255
    */
   description: string
-  /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri: string
   /**
    * 이미지 alt 텍스트
    * @maxLength 100
@@ -464,6 +445,16 @@ export interface BillboardCreateRequestRequestType {
    */
   type: string
   /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  orientation: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  placement: string
+  /**
    * 가로
    * @format double
    */
@@ -496,7 +487,6 @@ export type BlankEnumType = '' // X-enumName Values Missing
  */
 export interface BookmarkMediaListType {
   media_id: number
-  uri: string
   name: string
   location?: LocationType | null
   image_url?: string | null
@@ -539,6 +529,9 @@ export interface BusADDetailType {
   readonly bus_stop_location: BusStopLocationType
   readonly device: number
   readonly surface: number
+  readonly type: string
+  readonly orientation: string
+  readonly placement: string
   readonly total_structure_count: number
   readonly spec: string
   readonly resolution: string
@@ -556,11 +549,6 @@ export interface BusADDetailType {
 
 export interface BusADListType {
   readonly media_id: number
-  /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -613,11 +601,6 @@ export interface BusCoordinateType {
 export interface BusPKGListType {
   readonly media_id: number
   /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
-  /**
    * 광고(매체) 이름
    * @maxLength 255
    */
@@ -667,11 +650,6 @@ export interface BusPackageType {
   /** 매체 설명 */
   description: string
   /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
-  /**
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
@@ -706,11 +684,9 @@ export interface BusPackageType {
   period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
-  /**
-   * * `스마트쉘터` - 스마트쉘터
-   * * `디지털쉘터` - 디지털쉘터
-   */
-  type: TypeBf9EnumType
+  type: string
+  orientation: string
+  placement: string
   /** @maxLength 100 */
   address_description?: string
   device: number
@@ -720,6 +696,11 @@ export interface BusPackageType {
   spec?: string
   /** @maxLength 50 */
   resolution?: string
+  /**
+   * * `스마트쉘터` - 스마트쉘터
+   * * `디지털쉘터` - 디지털쉘터
+   */
+  shelter_type: ShelterTypeEnumType
   readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
   readonly bus_stop_items_info: BusStopInfoType[]
@@ -747,12 +728,6 @@ export interface BusPackageCreateRequestRequestType {
    * @maxLength 255
    */
   description: string
-  /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri: string
   /**
    * 이미지 alt 텍스트
    * @maxLength 100
@@ -793,7 +768,25 @@ export interface BusPackageCreateRequestRequestType {
    * * `스마트쉘터` - 스마트쉘터
    * * `디지털쉘터` - 디지털쉘터
    */
-  type: TypeBf9EnumType
+  shelter_type: ShelterTypeEnumType
+  /**
+   * 디지털 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  type: string
+  /**
+   * 세로형, 가로형 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  orientation: string
+  /**
+   * 실내, 실외 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  placement: string
   /**
    * 주소 설명
    * @maxLength 100
@@ -862,6 +855,9 @@ export interface BusPackageDetailType {
    * @format time
    */
   end_at: string
+  readonly type: string
+  readonly orientation: string
+  readonly placement: string
   readonly bus_station_info: BusStationInfoType[]
   readonly location: BusStopLocationType[]
 }
@@ -883,11 +879,6 @@ export interface BusSingleCreateType {
   title: string
   /** 매체 설명 */
   description: string
-  /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
   /**
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
@@ -927,7 +918,10 @@ export interface BusSingleCreateType {
    * * `스마트쉘터` - 스마트쉘터
    * * `디지털쉘터` - 디지털쉘터
    */
-  type: TypeBf9EnumType
+  shelter_type: ShelterTypeEnumType
+  orientation: string
+  placement: string
+  type: string
   /** @maxLength 100 */
   address_description?: string
   device: number
@@ -962,12 +956,6 @@ export interface BusSingleCreateRequestRequestType {
    * @maxLength 255
    */
   description: string
-  /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri: string
   /**
    * 이미지 alt 텍스트
    * @maxLength 100
@@ -1008,7 +996,25 @@ export interface BusSingleCreateRequestRequestType {
    * * `스마트쉘터` - 스마트쉘터
    * * `디지털쉘터` - 디지털쉘터
    */
-  type: TypeBf9EnumType
+  shelter_type: ShelterTypeEnumType
+  /**
+   * 디지털 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  type: string
+  /**
+   * 세로형, 가로형 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  orientation: string
+  /**
+   * 실내, 실외 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  placement: string
   /**
    * 주소 설명
    * @maxLength 100
@@ -1052,11 +1058,6 @@ export interface BusSingleUpdateType {
   /** 매체 설명 */
   description: string
   /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
-  /**
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
@@ -1095,7 +1096,10 @@ export interface BusSingleUpdateType {
    * * `스마트쉘터` - 스마트쉘터
    * * `디지털쉘터` - 디지털쉘터
    */
-  type: TypeBf9EnumType
+  shelter_type: ShelterTypeEnumType
+  type: string
+  placement: string
+  orientation: string
   /** @maxLength 100 */
   address_description?: string
   device: number
@@ -1403,7 +1407,6 @@ export interface CampaignMediaAddRequestType {
 export interface CampaignMediaDetailType {
   readonly campaign_item_id: number
   readonly media_id: number
-  readonly uri: string
   readonly media_category: string
   readonly media_name: string
   readonly is_package: boolean
@@ -1512,11 +1515,6 @@ export interface ElevatorType {
   /** 매체 설명 */
   description: string
   /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
-  /**
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
@@ -1566,6 +1564,9 @@ export interface ElevatorType {
   spec: number
   resolution_width: number
   resolution_height: number
+  type: string
+  orientation: string
+  placement: string
   readonly addresses: string
   readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
@@ -1664,12 +1665,6 @@ export interface ElevatorCreateRequestRequestType {
    */
   description: string
   /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri: string
-  /**
    * 이미지 alt 텍스트
    * @maxLength 100
    */
@@ -1735,6 +1730,21 @@ export interface ElevatorCreateRequestRequestType {
   unit_price: number
   /** 스펙 */
   spec: number
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  orientation: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  type: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  placement: string
   /** 해상도 가로 */
   resolution_width: number
   /** 해상도 세로 */
@@ -1760,11 +1770,6 @@ export interface ElevatorIdInputRequestType {
  */
 export interface ElevatorListType {
   readonly media_id: number
-  /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
   /**
    * 광고(매체) 이름
    * @maxLength 255
@@ -1876,11 +1881,6 @@ export interface ElevatorPackageType {
   /** 매체 설명 */
   description: string
   /**
-   * SEO 메타 uri
-   * @maxLength 255
-   */
-  uri: string
-  /**
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
@@ -1949,12 +1949,6 @@ export interface ElevatorPackageCreateRequestRequestType {
    * @maxLength 255
    */
   description: string
-  /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri: string
   /**
    * 이미지 alt 텍스트
    * @maxLength 100
@@ -2601,12 +2595,6 @@ export interface PatchedBillboardUpdateRequestRequestType {
    */
   description?: string
   /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri?: string
-  /**
    * 이미지 alt 텍스트
    * @maxLength 100
    */
@@ -2645,6 +2633,16 @@ export interface PatchedBillboardUpdateRequestRequestType {
    * @maxLength 20
    */
   type?: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  orientation?: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  placement?: string
   /**
    * 가로
    * @format double
@@ -2694,12 +2692,6 @@ export interface PatchedBusPackageUpdateRequestRequestType {
    */
   description?: string
   /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri?: string
-  /**
    * 이미지 alt 텍스트
    * @maxLength 100
    */
@@ -2738,7 +2730,25 @@ export interface PatchedBusPackageUpdateRequestRequestType {
    * * `스마트쉘터` - 스마트쉘터
    * * `디지털쉘터` - 디지털쉘터
    */
-  type?: TypeBf9EnumType
+  shelter_type?: ShelterTypeEnumType
+  /**
+   * 디지털 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  type?: string
+  /**
+   * 세로형, 가로형 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  orientation?: string
+  /**
+   * 실내, 실외 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  placement?: string
   /**
    * 주소 설명
    * @maxLength 100
@@ -2791,12 +2801,6 @@ export interface PatchedBusSingleUpdateRequestRequestType {
    */
   description?: string
   /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri?: string
-  /**
    * 이미지 alt 텍스트
    * @maxLength 100
    */
@@ -2835,7 +2839,25 @@ export interface PatchedBusSingleUpdateRequestRequestType {
    * * `스마트쉘터` - 스마트쉘터
    * * `디지털쉘터` - 디지털쉘터
    */
-  type?: TypeBf9EnumType
+  shelter_type?: ShelterTypeEnumType
+  /**
+   * 디지털 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  type?: string
+  /**
+   * 세로형, 가로형 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  orientation?: string
+  /**
+   * 실내, 실외 등
+   * @minLength 1
+   * @maxLength 20
+   */
+  placement?: string
   /**
    * 주소 설명
    * @maxLength 100
@@ -2899,12 +2921,6 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
    * @maxLength 255
    */
   description?: string
-  /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri?: string
   /**
    * 이미지 alt 텍스트
    * @maxLength 100
@@ -2986,12 +3002,6 @@ export interface PatchedElevatorUpdateRequestRequestType {
    */
   description?: string
   /**
-   * URI
-   * @format uri
-   * @minLength 1
-   */
-  uri?: string
-  /**
    * 이미지 alt 텍스트
    * @maxLength 100
    */
@@ -3056,6 +3066,21 @@ export interface PatchedElevatorUpdateRequestRequestType {
   unit_price?: number
   /** 스펙 */
   spec?: number
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  orientation?: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  type?: string
+  /**
+   * @minLength 1
+   * @maxLength 20
+   */
+  placement?: string
   /** 해상도 가로 */
   resolution_width?: number
   /** 해상도 세로 */
@@ -3182,6 +3207,12 @@ export interface RequestRequestType {
 export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
 
 /**
+ * * `스마트쉘터` - 스마트쉘터
+ * `디지털쉘터` - 디지털쉘터
+ */
+export type ShelterTypeEnumType = '스마트쉘터' | '디지털쉘터' // X-enumName Values Missing
+
+/**
  * 소셜 로그인 응답 시리얼라이저
  */
 export interface SocialLoginResponseType {
@@ -3256,12 +3287,6 @@ export interface TokensType {
  * `marketing` - 마케팅
  */
 export type Type63AEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
-
-/**
- * * `스마트쉘터` - 스마트쉘터
- * `디지털쉘터` - 디지털쉘터
- */
-export type TypeBf9EnumType = '스마트쉘터' | '디지털쉘터' // X-enumName Values Missing
 
 /**
  * 패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer
