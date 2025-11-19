@@ -24,6 +24,8 @@ import { useV1AdminsBillboardsUpdatePartialUpdateMutation } from '@/generated/sw
 const billboardEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
   type: z.string().min(1, '타입을 입력해주세요'),
+  orientation: z.string().optional(),
+  placement: z.string().optional(),
   width: z.number().min(0, '가로 크기를 입력해주세요'),
   height: z.number().min(0, '세로 크기를 입력해주세요'),
   pixel_weight: z.number().min(1, '해상도(가로)를 입력해주세요'),
@@ -93,6 +95,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       reset({
         name: initialData.name || '',
         type: initialData.type || '',
+        orientation: initialData.orientation || '',
+        placement: initialData.placement || '',
         width: initialData.width || 0,
         height: initialData.height || 0,
         pixel_weight: initialData.pixel_weight || 0,
@@ -122,6 +126,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       const formData = new FormData()
       formData.append('name', data.name)
       formData.append('type', data.type)
+      formData.append('orientation', data.orientation || '')
+      formData.append('placement', data.placement || '')
       formData.append('width', data.width.toString())
       formData.append('height', data.height.toString())
       formData.append('pixel_weight', data.pixel_weight.toString())
@@ -193,6 +199,24 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 value={watch('type')}
                 onChange={(value) => setValue('type', value)}
                 error={errors.type?.message}
+              />
+
+              <TextField
+                label="방향"
+                name="orientation"
+                placeholder="예: 북향, 남향, 동향, 서향"
+                value={watch('orientation')}
+                onChange={(value) => setValue('orientation', value)}
+                error={errors.orientation?.message}
+              />
+
+              <TextField
+                label="설치위치"
+                name="placement"
+                placeholder="예: 건물 외벽, 옥상, 지면"
+                value={watch('placement')}
+                onChange={(value) => setValue('placement', value)}
+                error={errors.placement?.message}
               />
 
               <TextAreaField

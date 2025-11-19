@@ -24,6 +24,9 @@ import { useQueryClient } from '@tanstack/react-query'
 const elevatorEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
   title: z.string().min(1, '제목을 입력해주세요'),
+  type: z.string().optional(),
+  orientation: z.string().optional(),
+  placement: z.string().optional(),
   description: z.string().optional(),
   complex_name: z.string().min(1, '단지명을 입력해주세요'),
   brand: z.string().min(1, '브랜드를 입력해주세요'),
@@ -97,6 +100,9 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       reset({
         name: initialData.name || '',
         title: initialData.title || '',
+        type: initialData.type || '',
+        orientation: initialData.orientation || '',
+        placement: initialData.placement || '',
         description: initialData.description || '',
         complex_name: initialData.complex_name || '',
         brand: initialData.brand || '',
@@ -132,6 +138,9 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       const formData = new FormData()
       formData.append('name', data.name)
       formData.append('title', data.title)
+      formData.append('type', data.type || '')
+      formData.append('orientation', data.orientation || '')
+      formData.append('placement', data.placement || '')
       formData.append('description', data.description || '')
       formData.append('complex_name', data.complex_name)
       formData.append('brand', data.brand)
@@ -203,6 +212,33 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                 value={watch('title')}
                 onChange={(value) => setValue('title', value)}
                 error={errors.title?.message}
+              />
+
+              <TextField
+                label="타입"
+                name="type"
+                placeholder="예: 디지털, 대기실 전용"
+                value={watch('type')}
+                onChange={(value) => setValue('type', value)}
+                error={errors.type?.message}
+              />
+
+              <TextField
+                label="방향"
+                name="orientation"
+                placeholder="예: 북향, 남향, 동향, 서향"
+                value={watch('orientation')}
+                onChange={(value) => setValue('orientation', value)}
+                error={errors.orientation?.message}
+              />
+
+              <TextField
+                label="설치위치"
+                name="placement"
+                placeholder="예: 엘리베이터 내부, 대기실"
+                value={watch('placement')}
+                onChange={(value) => setValue('placement', value)}
+                error={errors.placement?.message}
               />
 
               <TextAreaField
