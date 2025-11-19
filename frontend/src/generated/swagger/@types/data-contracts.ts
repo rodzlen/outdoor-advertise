@@ -530,6 +530,7 @@ export interface BusADDetailType {
   readonly device: number
   readonly surface: number
   readonly type: string
+  readonly shelter_type: string
   readonly orientation: string
   readonly placement: string
   readonly total_structure_count: number
@@ -856,6 +857,7 @@ export interface BusPackageDetailType {
    */
   end_at: string
   readonly type: string
+  readonly shelter_type: string
   readonly orientation: string
   readonly placement: string
   readonly bus_station_info: BusStationInfoType[]
