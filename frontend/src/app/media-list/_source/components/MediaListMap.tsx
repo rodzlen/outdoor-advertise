@@ -7,7 +7,6 @@ import type { MapMarker } from '@/components/map/types'
 
 interface Media {
   media_id: number
-  uri: string
   name: string
   latitude: number
   longitude: number
