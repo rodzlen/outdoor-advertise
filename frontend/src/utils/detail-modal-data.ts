@@ -169,10 +169,6 @@ export function getPackageDetails(media: any, category: MediaCategory): DetailMo
           value: `${media.device || 0}기 ${media.surface || 0}면` 
         },
         { 
-          label: '총 구조물 수', 
-          value: `${media.total_structure_count || 0}개` 
-        },
-        { 
           label: '운영시간', 
           value: calculateOperatingHours(media.start_at, media.end_at) 
         }

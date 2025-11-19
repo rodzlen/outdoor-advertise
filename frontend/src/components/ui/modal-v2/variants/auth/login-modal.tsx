@@ -10,7 +10,6 @@ import { Modal } from '../../core/modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Eye, EyeOff } from 'lucide-react'
 import { AuthService } from '@/services/auth.service'
 import { userSocialLoginApi } from '@/generated/swagger/UserSocialLogin/UserSocialLogin.query'
@@ -23,7 +22,6 @@ const loginSchema = z.object({
     .min(1, '아이디(이메일)를 입력해 주세요.')
     .email('올바른 형식의 이메일 주소를 입력해 주세요.'),
   password: z.string().min(1, '비밀번호를 입력해 주세요.').min(8, '8자 이상 입력해 주세요.'),
-  rememberMe: z.boolean(),
 })
 
 type LoginFormData = z.infer<typeof loginSchema>
@@ -47,14 +45,12 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSwitchToPasswo
     handleSubmit,
     formState: { errors, isValid },
     watch,
-    setValue,
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     mode: 'onChange',
     defaultValues: {
       email: '',
       password: '',
-      rememberMe: false,
     },
   })
 
@@ -205,20 +201,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSwitchToPasswo
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="remember"
-                  onCheckedChange={(checked) => setValue('rememberMe', checked as boolean)}
-                  className="h-5 w-5 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
-                />
-                <label
-                  htmlFor="remember"
-                  className="cursor-pointer text-sm font-normal text-neutral-600"
-                >
-                  자동로그인
-                </label>
-              </div>
+            <div className="flex items-center justify-end">
               <button
                 type="button"
                 onClick={onSwitchToPasswordReset}
