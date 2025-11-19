@@ -29,6 +29,9 @@ export const useAuthModal = () => {
     // 추가 정보 입력 모달 열기
     openAdditionalInfoModal: store.openAdditionalInfoModal,
 
+    // 비밀번호 재설정 모달 열기
+    openPasswordResetModal: store.openPasswordResetModal,
+
     // 모든 인증 모달 닫기
     closeAuthModals: store.closeAuthModals,
 
@@ -39,5 +42,6 @@ export const useAuthModal = () => {
     isLoginOpen: store.globalModals.login,
     isSignupOpen: store.globalModals.signup,
     isAdditionalInfoOpen: store.globalModals.additionalInfo,
+    isPasswordResetOpen: store.globalModals.passwordReset,
   }
 }

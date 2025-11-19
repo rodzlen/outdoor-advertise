@@ -281,7 +281,7 @@ export function NaverMap({
     }
 
     // 2단계: 클러스터링 적용 (필터링된 마커에 대해)
-    const shouldCluster = filteredMarkers.length > 100 // 100개 이상일 때만 클러스터링
+    const shouldCluster = filteredMarkers.length > 50 // 50개 이상일 때만 클러스터링
 
     console.log('🗺️ 마커 렌더링 시작:', {
       원본마커수: markers.length,

@@ -32,10 +32,11 @@ interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
   onSwitchToSignup?: () => void
+  onSwitchToPasswordReset?: () => void
   onSuccess?: () => void
 }
 
-export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: LoginModalProps) {
+export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSwitchToPasswordReset, onSuccess }: LoginModalProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -106,7 +107,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
       addNotification({
         type: 'success',
         title: '로그인 성공',
-        message: `환영합니다, ${result?.user?.name || '사용자'}님!`
+        message: `환영합니다, ${result?.user?.name || '사용자'}님!`,
       })
 
       // 모달 닫기
@@ -218,9 +219,13 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSuccess }: Log
                   자동로그인
                 </label>
               </div>
-              <Link href="#" className="text-sm text-neutral-600 underline underline-offset-2">
-                비밀번호 재설정
-              </Link>
+              <button
+                type="button"
+                onClick={onSwitchToPasswordReset}
+                className="text-sm text-neutral-600 underline underline-offset-2"
+              >
+                비밀번호를 잊어버리셨나요?
+              </button>
             </div>
           </div>
 

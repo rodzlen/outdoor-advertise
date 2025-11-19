@@ -154,14 +154,62 @@ export function getPackageDetails(media: any, category: MediaCategory): DetailMo
     성능: '최적화됨'
   })
 
+  const sections: DetailModalData['sections'] = []
+
+  // 버스 패키지인 경우 매체 사양 섹션 추가
+  if (category === 'busStop' && media) {
+    sections.push({
+      title: '매체 사양',
+      items: [
+        { label: '타입', value: '디지털' },
+        { label: '규격', value: media.spec || '정보 없음' },
+        { label: '해상도', value: media.resolution || '정보 없음' },
+        { 
+          label: '광고 면수', 
+          value: `${media.device || 0}기 ${media.surface || 0}면` 
+        },
+        { 
+          label: '총 구조물 수', 
+          value: `${media.total_structure_count || 0}개` 
+        },
+        { 
+          label: '운영시간', 
+          value: calculateOperatingHours(media.start_at, media.end_at) 
+        }
+      ]
+    })
+  }
+
+  // 아파트 패키지인 경우 매체 사양 섹션 추가
+  if (category === 'apartment' && media) {
+    sections.push({
+      title: '매체 사양',
+      items: [
+        { label: '브랜드', value: media.brand || '정보 없음' },
+        { label: '건물타입', value: '아파트' },
+        { label: '타입', value: '디지털' },
+        { label: '규격', value: `${media.spec || 0}인치` },
+        { 
+          label: '해상도', 
+          value: `${media.resolution_width || 0} x ${media.resolution_height || 0} px` 
+        },
+        { 
+          label: '운영시간', 
+          value: calculateOperatingHours(media.start_at, media.end_at) 
+        }
+      ]
+    })
+  }
+
+  // 포함 매체 리스트 섹션
+  sections.push({
+    title: `포함 매체 (${totalCount}개)`,
+    rawData, // 원본 데이터만 전달
+    packageItems: undefined // 더 이상 사용하지 않음
+  })
+
   return {
-    sections: [
-      {
-        title: `포함 매체 (${totalCount}개)`,
-        rawData, // 원본 데이터만 전달
-        packageItems: undefined // 더 이상 사용하지 않음
-      }
-    ]
+    sections
   }
 }
 
