@@ -51,6 +51,8 @@ class BillboardSerializer(MediaBaseSerializer):
 
     # 전광판 고유 필드
     type = serializers.CharField(max_length=20)
+    orientation = serializers.CharField(max_length=20)
+    placement = serializers.CharField(max_length=20)
     width = serializers.FloatField()
     height = serializers.FloatField()
     device_amount = serializers.IntegerField()
@@ -68,6 +70,8 @@ class BillboardSerializer(MediaBaseSerializer):
         model = BillboardAD
         fields = MediaBaseSerializer.Meta.fields + [
             "type",
+            "orientation",
+            "placement",
             "width",
             "height",
             "device_amount",
@@ -209,7 +213,6 @@ class BillboardSerializer(MediaBaseSerializer):
             "name": validated_data.pop("name"),
             "title": validated_data.pop("title"),
             "description": validated_data.pop("description"),
-            "uri": validated_data.pop("uri"),
             "image_alt": validated_data.pop("image_alt", None),
             "start_at": validated_data.pop("start_at"),
             "end_at": validated_data.pop("end_at"),

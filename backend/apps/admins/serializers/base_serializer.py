@@ -70,7 +70,6 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             "name",
             "title",
             "description",
-            "uri",
             "image_url",
             "image_alt",
             "start_at",
