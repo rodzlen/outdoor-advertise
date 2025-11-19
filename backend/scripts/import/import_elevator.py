@@ -103,7 +103,7 @@ def migrate_elevator():
                 resolution_width = resolution_height = None
                 if "x" in resolution:
                     try:
-                        w, h = resolution.lower().replace(" ", "").replace("px","").split("x")
+                        w, h = resolution.lower().replace(" ", "").replace("px", "").split("x")
                         resolution_width = int(w)
                         resolution_height = int(h)
                     except Exception:

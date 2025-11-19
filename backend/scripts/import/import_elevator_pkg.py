@@ -204,7 +204,7 @@ def migrate_elevator_pkg():
 
                 # 1.5. 패키지 location 매핑 처리 (법정동코드 기준)
                 location_codes_str = row.get("법정동코드", "").strip()
-                
+
                 if not location_codes_str:
                     # 비어있는 경우 전국 코드 사용
                     location = Location.objects.filter(location_code="0000000000").first()
@@ -215,7 +215,7 @@ def migrate_elevator_pkg():
                 else:
                     # 쉼표로 구분된 법정동코드들 파싱
                     location_codes = [code.strip() for code in location_codes_str.split(",") if code.strip()]
-                    
+
                     for location_code in location_codes:
                         # Location 테이블에서 해당 코드 검증
                         location = Location.objects.filter(location_code=location_code).first()
@@ -252,7 +252,7 @@ def migrate_elevator_pkg():
                 mapping_str = row.get("상품 맵핑")
                 if mapping_str:
                     item_names = parse_csv_list_string(mapping_str)
-                    
+
                     # [타운보드]로 시작하는 이름을 [타운보드S]로 변경
                     processed_names = []
                     for name in item_names:
