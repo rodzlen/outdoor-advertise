@@ -2014,6 +2014,17 @@ export interface ElevatorPackageCreateRequestRequestType {
   options?: OptionInputRequestType[]
 }
 
+/**
+ * 이메일 중복 확인 및 인증번호 발송 요청 Serializer
+ */
+export interface EmailVerificationRequestType {
+  /**
+   * @format email
+   * @minLength 1
+   */
+  email: string
+}
+
 export interface ErrorResponse400Type {
   error: string
 }
@@ -2509,6 +2520,44 @@ export interface PasswordChangeRequestType {
   new_password: string
   /** @minLength 1 */
   new_password_confirm: string
+}
+
+/**
+ * 비밀번호 재설정 완료 Serializer
+ */
+export interface PasswordResetConfirmRequestType {
+  /**
+   * @format email
+   * @minLength 1
+   */
+  email: string
+  /** @minLength 1 */
+  state: string
+  /** @minLength 8 */
+  new_password: string
+  /** @minLength 8 */
+  confirm_password: string
+}
+
+/**
+ * 비밀번호 초기화 요청 Serializer
+ */
+export interface PasswordResetRequestRequestType {
+  /**
+   * @format email
+   * @minLength 1
+   */
+  email: string
+  /**
+   * @minLength 1
+   * @maxLength 255
+   */
+  company_name: string
+  /**
+   * @minLength 1
+   * @maxLength 255
+   */
+  name: string
 }
 
 export interface PatchedAdminCampaignInfoUpdateRequestType {
@@ -3315,6 +3364,22 @@ export interface UserTermType {
   readonly term: TermUserType
   /** @format date-time */
   readonly agreed_at: string
+}
+
+/**
+ * 인증 코드 확인 Serializer
+ */
+export interface VerifyCodeRequestType {
+  /**
+   * @format email
+   * @minLength 1
+   */
+  email: string
+  /**
+   * @minLength 6
+   * @maxLength 6
+   */
+  code: string
 }
 
 /**
