@@ -42,7 +42,6 @@ class Media(TimeStampedModel):
     name = models.CharField(max_length=255, help_text="광고(매체) 이름", db_index=True)
     title = models.CharField(max_length=255, help_text="SEO 메타 타이틀")
     description = models.TextField(help_text="매체 설명")
-    uri = models.CharField(max_length=255, help_text="SEO 메타 uri", unique=True, db_index=True)
     image_url = ArrayField(
         models.CharField(max_length=255, blank=True, null=True, help_text="이미지 url"), blank=True, null=True
     )
@@ -74,14 +73,10 @@ class BillboardAD(Media):
     미디어와 1대1로 media_id를 pk/fk 상속
     """
 
-    TYPE_CHOICES = [
-        ("가로형", "가로형"),
-        ("세로형", "세로형"),
-        ("커브형", "커브형"),
-        ("와이드형", "와이드형"),
-        ("지주형", "지주형"),
-    ]
-    type = models.CharField(max_length=20, choices=TYPE_CHOICES)
+
+    orientation = models.CharField(max_length=20, help_text="가로형, 세로형 등")
+    type=models.CharField(max_length=20, help_text="디지털 등")
+    placement = models.CharField(max_length=20, help_text="실내, 실외 구분")
     width = models.FloatField(help_text="가로 규격")
     height = models.FloatField(help_text="세로 규격")
     device_amount = models.IntegerField(help_text="장비 개수")
