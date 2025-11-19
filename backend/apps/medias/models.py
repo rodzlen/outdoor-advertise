@@ -73,9 +73,8 @@ class BillboardAD(Media):
     미디어와 1대1로 media_id를 pk/fk 상속
     """
 
-
     orientation = models.CharField(max_length=20, help_text="가로형, 세로형 등")
-    type=models.CharField(max_length=20, help_text="디지털 등")
+    type = models.CharField(max_length=20, help_text="디지털 등")
     placement = models.CharField(max_length=20, help_text="실내, 실외 구분")
     width = models.FloatField(help_text="가로 규격")
     height = models.FloatField(help_text="세로 규격")
