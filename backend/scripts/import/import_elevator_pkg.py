@@ -11,7 +11,7 @@ from django.db import transaction
 from django.db.models import ObjectDoesNotExist
 
 # --- Django 환경 설정 ---
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.base")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.prod")
 django.setup()
 
 from apps.medias.models import (
@@ -168,10 +168,6 @@ def migrate_elevator_pkg():
                 # period
                 period_value, period_type = parse_period(row.get("sales unit", ""))
 
-                # URL에서 마지막 부분만 추출하여 uri로 사용
-                url = row.get("URL", "")
-                base_uri = url.split("/")[-1] if url and "/" in url else url
-                uri = f"{base_uri}-elevator-pkg" if base_uri else "elevator-pkg"
                 brand = row.get("brand")
                 if brand == "타운보드":
                     brand = "타운보드S"
@@ -188,7 +184,6 @@ def migrate_elevator_pkg():
                         # 필드명 'region_description' 사용
                         region_description=row.get("region"),
                         description=row.get("description(H2)"),
-                        uri=uri,
                         image_url=[],
                         image_alt=row.get("img alt"),
                         start_at=start_at,
@@ -207,97 +202,29 @@ def migrate_elevator_pkg():
                     )
                     raise  # 트랜잭션 롤백
 
-                # 1.5. 패키지 location 매핑 처리 (시/도, 시/군/구 컬럼 기준)
-                city_data = row.get("시도", "").strip()
-                district_data = row.get("시군구", "").strip()
-
-                # 전국인 경우 (빈 값) location_code=0000000000 사용
-                if not city_data and not district_data:
+                # 1.5. 패키지 location 매핑 처리 (법정동코드 기준)
+                location_codes_str = row.get("법정동코드", "").strip()
+                
+                if not location_codes_str:
+                    # 비어있는 경우 전국 코드 사용
                     location = Location.objects.filter(location_code="0000000000").first()
                     if location:
                         MediaLocation.objects.create(media=media, location=location)
                     else:
                         print(f"[WARN] 전국 location(0000000000)을 찾을 수 없습니다.")
                 else:
-                    # 시도가 여러 개인 경우 처리 (예: "서울,경기,인천")
-                    cities = [c.strip() for c in city_data.split(",") if c.strip()] if city_data else []
-                    districts = [d.strip() for d in district_data.split(",") if d.strip()] if district_data else []
-
-                    if cities and not districts:
-                        # 시도만 있는 경우 - 각 시도 전체를 커버
-                        for city in cities:
-                            locations = Location.objects.filter(
-                                city__iexact=city, district__isnull=True, town__isnull=True, n__isnull=True
-                            )
-                            if not locations.exists():
-                                # district가 null인 게 없으면 해당 시도의 모든 시군구를 가져옴
-                                locations = Location.objects.filter(city__iexact=city).values("district").distinct()
-                                for loc_data in locations:
-                                    if loc_data["district"]:
-                                        # 시군구 레벨에서 Location 조회
-                                        try:
-                                            location = Location.objects.get(
-                                                city=city,
-                                                district=loc_data["district"],
-                                                town__isnull=True,
-                                                n__isnull=True,
-                                            )
-                                        except Location.DoesNotExist:
-                                            print(f"[WARN] Location not found: {city}, {loc_data['district']}")
-                                            continue
-                                        MediaLocation.objects.create(media=media, location=location)
-                            else:
-                                for location in locations:
-                                    MediaLocation.objects.create(media=media, location=location)
-
-                    elif cities and districts:
-                        if len(cities) == 1:
-                            # 단일 시도에 복수 시군구가 있는 경우 - 모든 시군구 매핑
-                            city = cities[0]
-                            for district in districts:
-                                if not district:
-                                    continue
-                                try:
-                                    location = Location.objects.get(
-                                        city=city, district=district, town__isnull=True, n__isnull=True
-                                    )
-                                except Location.DoesNotExist:
-                                    print(f"[WARN] Location not found: {city}, {district}")
-                                    continue
+                    # 쉼표로 구분된 법정동코드들 파싱
+                    location_codes = [code.strip() for code in location_codes_str.split(",") if code.strip()]
+                    
+                    for location_code in location_codes:
+                        # Location 테이블에서 해당 코드 검증
+                        location = Location.objects.filter(location_code=location_code).first()
+                        if location:
+                            # MediaLocation 생성 (중복 체크)
+                            if not MediaLocation.objects.filter(media=media, location=location).exists():
                                 MediaLocation.objects.create(media=media, location=location)
                         else:
-                            # 시도와 시군구가 모두 있는 경우 - 1:1 매핑
-                            for i, city in enumerate(cities):
-                                district = districts[i] if i < len(districts) else None
-                                if district:
-                                    # 특정 시군구
-                                    try:
-                                        location = Location.objects.get(
-                                            city=city, district=district, town__isnull=True, n__isnull=True
-                                        )
-                                    except Location.DoesNotExist:
-                                        print(f"[WARN] Location not found: {city}, {district}")
-                                        continue
-                                    MediaLocation.objects.create(media=media, location=location)
-                                else:
-                                    # 시도 전체
-                                    locations = Location.objects.filter(city__iexact=city).values("district").distinct()
-                                    for loc_data in locations:
-                                        if loc_data["district"]:
-                                            try:
-                                                location = Location.objects.get(
-                                                    city=city,
-                                                    district=loc_data["district"],
-                                                    town__isnull=True,
-                                                    n__isnull=True,
-                                                )
-                                            except Location.DoesNotExist:
-                                                print(f"[WARN] Location not found: {city}, {loc_data['district']}")
-                                                continue
-                                            MediaLocation.objects.create(media=media, location=location)
-
-                    if not cities and not districts:
-                        print(f"[WARN] 패키지 '{media.name}'에 대한 location 정보가 없습니다.")
+                            print(f"[WARN] Location 미발견 - 법정동코드: {location_code}")
 
                 # 2. 옵션 처리 (option1, price1, option2, price2)
                 transmissions_str = row.get("transmissions", "")
@@ -325,9 +252,18 @@ def migrate_elevator_pkg():
                 mapping_str = row.get("상품 맵핑")
                 if mapping_str:
                     item_names = parse_csv_list_string(mapping_str)
+                    
+                    # [타운보드]로 시작하는 이름을 [타운보드S]로 변경
+                    processed_names = []
+                    for name in item_names:
+                        if name.startswith("[타운보드]"):
+                            processed_name = name.replace("[타운보드]", "[타운보드S]", 1)
+                            processed_names.append(processed_name)
+                        else:
+                            processed_names.append(name)
 
                     # 💡 최적화: 모든 AD를 한 번에 조회합니다.
-                    existing_ads = ElevatorAD.objects.filter(name__in=item_names)
+                    existing_ads = ElevatorAD.objects.filter(name__in=processed_names)
 
                     # 💡 최적화: 조회된 QuerySet을 {name: ElevatorAD 객체} 형태의 딕셔너리로 변환합니다.
                     # 이를 통해 이후 루프에서 O(N) DB 조회가 아닌 O(1) 메모리 조회가 가능합니다.
@@ -335,9 +271,11 @@ def migrate_elevator_pkg():
 
                     items_to_create = []
 
-                    for ad_name in item_names:
+                    for idx, ad_name in enumerate(item_names):
+                        # 변경된 이름으로 조회 (processed_names에서 해당하는 변경된 이름 사용)
+                        processed_name = processed_names[idx]
                         # 💡 최적화된 매핑: 메모리 내 딕셔너리에서 O(1) 조회
-                        elevator_ad = ad_map.get(ad_name)
+                        elevator_ad = ad_map.get(processed_name)
 
                         if elevator_ad:
                             items_to_create.append(

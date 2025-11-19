@@ -36,7 +36,6 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
     """
 
     media_id = serializers.IntegerField(source="media.media_id", read_only=True)
-    uri = serializers.CharField(source="media.uri", read_only=True)
     media_category = serializers.CharField(source="media.media_category", read_only=True)
     media_name = serializers.CharField(source="media.name", read_only=True)
     is_package = serializers.BooleanField(source="media.is_package", read_only=True)
@@ -51,7 +50,6 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
         fields = [
             "campaign_item_id",
             "media_id",
-            "uri",
             "media_category",
             "media_name",
             "is_package",

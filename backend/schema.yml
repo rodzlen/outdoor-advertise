@@ -3828,10 +3828,6 @@ components:
         description:
           type: string
           description: 매체 설명
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         image_url:
           type: array
           items:
@@ -3872,8 +3868,18 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        orientation:
+          type: string
+          description: 가로형, 세로형 등
+          maxLength: 20
         type:
-          $ref: '#/components/schemas/BillBoardTypeEnum'
+          type: string
+          description: 디지털 등
+          maxLength: 20
+        placement:
+          type: string
+          description: 실내, 실외 구분
+          maxLength: 20
         width:
           type: number
           format: double
@@ -3916,14 +3922,15 @@ components:
       - media_category
       - media_id
       - name
+      - orientation
       - period_type
       - period_value
+      - placement
       - start_at
       - surface_amount
       - title
       - type
       - updated_at
-      - uri
       - width
     BillBoardDetail:
       type: object
@@ -3951,10 +3958,6 @@ components:
         media_id:
           type: integer
           readOnly: true
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         name:
           type: string
           description: 광고(매체) 이름
@@ -4003,21 +4006,6 @@ components:
       - name
       - period_type
       - period_value
-      - uri
-    BillBoardTypeEnum:
-      enum:
-      - 가로형
-      - 세로형
-      - 커브형
-      - 와이드형
-      - 지주형
-      type: string
-      description: |-
-        * `가로형` - 가로형
-        * `세로형` - 세로형
-        * `커브형` - 커브형
-        * `와이드형` - 와이드형
-        * `지주형` - 지주형
     Billboard:
       type: object
       description: 전광판 CRUD Serializer
@@ -4036,10 +4024,6 @@ components:
         description:
           type: string
           description: 매체 설명
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         image_url:
           type: array
           items:
@@ -4081,6 +4065,12 @@ components:
         type:
           type: string
           maxLength: 20
+        orientation:
+          type: string
+          maxLength: 20
+        placement:
+          type: string
+          maxLength: 20
         width:
           type: number
           format: double
@@ -4120,13 +4110,14 @@ components:
       - media_locations
       - media_options
       - name
+      - orientation
       - period_type
       - period_value
+      - placement
       - start_at
       - surface_amount
       - title
       - type
-      - uri
       - width
     BillboardCreateRequestRequest:
       type: object
@@ -4147,11 +4138,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -4190,6 +4176,14 @@ components:
           type: string
           minLength: 1
           description: 전광판 타입
+          maxLength: 20
+        orientation:
+          type: string
+          minLength: 1
+          maxLength: 20
+        placement:
+          type: string
+          minLength: 1
           maxLength: 20
         width:
           type: number
@@ -4235,13 +4229,14 @@ components:
       - height
       - locations
       - name
+      - orientation
       - period_type
       - period_value
+      - placement
       - start_at
       - surface_amount
       - title
       - type
-      - uri
       - width
     BlankEnum:
       enum:
@@ -4252,8 +4247,6 @@ components:
       properties:
         media_id:
           type: integer
-        uri:
-          type: string
         name:
           type: string
         location:
@@ -4282,7 +4275,6 @@ components:
       - name
       - period_type
       - period_value
-      - uri
     BookmarkResponse:
       type: object
       properties:
@@ -4341,6 +4333,15 @@ components:
         surface:
           type: integer
           readOnly: true
+        type:
+          type: string
+          readOnly: true
+        orientation:
+          type: string
+          readOnly: true
+        placement:
+          type: string
+          readOnly: true
         total_structure_count:
           type: integer
           readOnly: true
@@ -4369,22 +4370,21 @@ components:
       - media_id
       - name
       - options
+      - orientation
+      - placement
       - resolution
       - spec
       - start_at
       - surface
       - title
       - total_structure_count
+      - type
     BusADList:
       type: object
       properties:
         media_id:
           type: integer
           readOnly: true
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         name:
           type: string
           description: 광고(매체) 이름
@@ -4442,7 +4442,6 @@ components:
       - name
       - period_type
       - period_value
-      - uri
     BusCoordinate:
       type: object
       description: 버스 정류소 좌표 Serializer
@@ -4464,10 +4463,6 @@ components:
         media_id:
           type: integer
           readOnly: true
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         name:
           type: string
           description: 광고(매체) 이름
@@ -4519,7 +4514,6 @@ components:
       - name
       - period_type
       - period_value
-      - uri
     BusPackage:
       type: object
       description: 버스 패키지 통합 Serializer (하위 호환용)
@@ -4538,10 +4532,6 @@ components:
         description:
           type: string
           description: 매체 설명
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         image_url:
           type: array
           items:
@@ -4581,7 +4571,11 @@ components:
           type: boolean
           description: 노출 여부
         type:
-          $ref: '#/components/schemas/TypeBf9Enum'
+          type: string
+        orientation:
+          type: string
+        placement:
+          type: string
         address_description:
           type: string
           maxLength: 100
@@ -4597,6 +4591,8 @@ components:
         resolution:
           type: string
           maxLength: 50
+        shelter_type:
+          $ref: '#/components/schemas/ShelterTypeEnum'
         media_locations:
           type: array
           items:
@@ -4621,14 +4617,16 @@ components:
       - media_locations
       - media_options
       - name
+      - orientation
       - period_type
       - period_value
+      - placement
+      - shelter_type
       - start_at
       - surface
       - title
       - total_structure_count
       - type
-      - uri
     BusPackageCreateRequestRequest:
       type: object
       description: 버스 패키지 생성 Request Serializer (Swagger 표시용)
@@ -4648,11 +4646,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -4687,14 +4680,29 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
-        type:
+        shelter_type:
           allOf:
-          - $ref: '#/components/schemas/TypeBf9Enum'
+          - $ref: '#/components/schemas/ShelterTypeEnum'
           description: |-
             버스 쉘터 타입
 
             * `스마트쉘터` - 스마트쉘터
             * `디지털쉘터` - 디지털쉘터
+        type:
+          type: string
+          minLength: 1
+          description: 디지털 등
+          maxLength: 20
+        orientation:
+          type: string
+          minLength: 1
+          description: 세로형, 가로형 등
+          maxLength: 20
+        placement:
+          type: string
+          minLength: 1
+          description: 실내, 실외 등
+          maxLength: 20
         address_description:
           type: string
           description: 주소 설명
@@ -4738,14 +4746,16 @@ components:
       - end_at
       - locations
       - name
+      - orientation
       - period_type
       - period_value
+      - placement
+      - shelter_type
       - start_at
       - surface
       - title
       - total_structure_count
       - type
-      - uri
     BusPackageDetail:
       type: object
       properties:
@@ -4807,6 +4817,15 @@ components:
           type: string
           format: time
           description: 가동 종료 시간
+        type:
+          type: string
+          readOnly: true
+        orientation:
+          type: string
+          readOnly: true
+        placement:
+          type: string
+          readOnly: true
         bus_station_info:
           type: array
           items:
@@ -4829,12 +4848,15 @@ components:
       - media_id
       - name
       - options
+      - orientation
+      - placement
       - resolution
       - spec
       - start_at
       - surface
       - title
       - total_structure_count
+      - type
     BusSingleCreate:
       type: object
       description: 버스 단일 생성 Serializer
@@ -4853,10 +4875,6 @@ components:
         description:
           type: string
           description: 매체 설명
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         image_url:
           type: array
           items:
@@ -4895,8 +4913,14 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        shelter_type:
+          $ref: '#/components/schemas/ShelterTypeEnum'
+        orientation:
+          type: string
+        placement:
+          type: string
         type:
-          $ref: '#/components/schemas/TypeBf9Enum'
+          type: string
         address_description:
           type: string
           maxLength: 100
@@ -4924,14 +4948,16 @@ components:
       - end_at
       - media_id
       - name
+      - orientation
       - period_type
       - period_value
+      - placement
+      - shelter_type
       - start_at
       - surface
       - title
       - total_structure_count
       - type
-      - uri
     BusSingleCreateRequestRequest:
       type: object
       description: 버스 단일 생성 Request Serializer (Swagger 표시용)
@@ -4951,11 +4977,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -4990,14 +5011,29 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
-        type:
+        shelter_type:
           allOf:
-          - $ref: '#/components/schemas/TypeBf9Enum'
+          - $ref: '#/components/schemas/ShelterTypeEnum'
           description: |-
             버스 쉘터 타입
 
             * `스마트쉘터` - 스마트쉘터
             * `디지털쉘터` - 디지털쉘터
+        type:
+          type: string
+          minLength: 1
+          description: 디지털 등
+          maxLength: 20
+        orientation:
+          type: string
+          minLength: 1
+          description: 세로형, 가로형 등
+          maxLength: 20
+        placement:
+          type: string
+          minLength: 1
+          description: 실내, 실외 등
+          maxLength: 20
         address_description:
           type: string
           description: 주소 설명
@@ -5030,14 +5066,16 @@ components:
       - device
       - end_at
       - name
+      - orientation
       - period_type
       - period_value
+      - placement
+      - shelter_type
       - start_at
       - surface
       - title
       - total_structure_count
       - type
-      - uri
     BusSingleUpdate:
       type: object
       description: 버스 단일 수정 Serializer
@@ -5056,10 +5094,6 @@ components:
         description:
           type: string
           description: 매체 설명
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         image_url:
           type: array
           items:
@@ -5098,8 +5132,14 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        shelter_type:
+          $ref: '#/components/schemas/ShelterTypeEnum'
         type:
-          $ref: '#/components/schemas/TypeBf9Enum'
+          type: string
+        placement:
+          type: string
+        orientation:
+          type: string
         address_description:
           type: string
           maxLength: 100
@@ -5127,14 +5167,16 @@ components:
       - end_at
       - media_id
       - name
+      - orientation
       - period_type
       - period_value
+      - placement
+      - shelter_type
       - start_at
       - surface
       - title
       - total_structure_count
       - type
-      - uri
     BusStationInfo:
       type: object
       description: BusStopItem을 인풋으로 받아 정류장의 이름과 좌표를 직렬화
@@ -5563,9 +5605,6 @@ components:
         media_id:
           type: integer
           readOnly: true
-        uri:
-          type: string
-          readOnly: true
         media_category:
           type: string
           readOnly: true
@@ -5618,7 +5657,6 @@ components:
       - price
       - transmission_per_day
       - transmission_second
-      - uri
     CampaignMediaUpdateFormRequest:
       type: object
       description: campaign media 수정 Serializer
@@ -5742,10 +5780,6 @@ components:
         description:
           type: string
           description: 매체 설명
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         image_url:
           type: array
           items:
@@ -5813,6 +5847,12 @@ components:
           type: integer
         resolution_height:
           type: integer
+        type:
+          type: string
+        orientation:
+          type: string
+        placement:
+          type: string
         addresses:
           type: string
           readOnly: true
@@ -5839,16 +5879,18 @@ components:
       - media_options
       - name
       - occupancy_year
+      - orientation
       - period_type
       - period_value
+      - placement
       - resolution_height
       - resolution_width
       - spec
       - start_at
       - title
       - total_structure
+      - type
       - unit_price
-      - uri
     ElevatorADDetail:
       type: object
       description: |-
@@ -6003,11 +6045,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -6080,6 +6117,18 @@ components:
         spec:
           type: integer
           description: 스펙
+        orientation:
+          type: string
+          minLength: 1
+          maxLength: 20
+        type:
+          type: string
+          minLength: 1
+          maxLength: 20
+        placement:
+          type: string
+          minLength: 1
+          maxLength: 20
         resolution_width:
           type: integer
           description: 해상도 가로
@@ -6111,16 +6160,18 @@ components:
       - locations
       - name
       - occupancy_year
+      - orientation
       - period_type
       - period_value
+      - placement
       - resolution_height
       - resolution_width
       - spec
       - start_at
       - title
       - total_structure
+      - type
       - unit_price
-      - uri
     ElevatorIdInputRequest:
       type: object
       description: 엘리베이터 ID 입력용 Serializer
@@ -6137,10 +6188,6 @@ components:
         media_id:
           type: integer
           readOnly: true
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         name:
           type: string
           description: 광고(매체) 이름
@@ -6194,7 +6241,6 @@ components:
       - name
       - period_type
       - period_value
-      - uri
     ElevatorPKGDetail:
       type: object
       description: |-
@@ -6325,10 +6371,6 @@ components:
         description:
           type: string
           description: 매체 설명
-        uri:
-          type: string
-          description: SEO 메타 uri
-          maxLength: 255
         image_url:
           type: array
           items:
@@ -6410,7 +6452,6 @@ components:
       - spec
       - start_at
       - title
-      - uri
     ElevatorPackageCreateRequestRequest:
       type: object
       description: 엘리베이터 패키지 생성 Request Serializer (Swagger 표시용)
@@ -6430,11 +6471,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -6516,7 +6552,6 @@ components:
       - spec
       - start_at
       - title
-      - uri
     EmailVerificationRequest:
       type: object
       description: 이메일 중복 확인 및 인증번호 발송 요청 Serializer
@@ -7330,11 +7365,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -7379,6 +7409,14 @@ components:
           type: string
           minLength: 1
           description: 전광판 타입
+          maxLength: 20
+        orientation:
+          type: string
+          minLength: 1
+          maxLength: 20
+        placement:
+          type: string
+          minLength: 1
           maxLength: 20
         width:
           type: number
@@ -7436,11 +7474,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -7481,14 +7514,29 @@ components:
             format: uri
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
-        type:
+        shelter_type:
           allOf:
-          - $ref: '#/components/schemas/TypeBf9Enum'
+          - $ref: '#/components/schemas/ShelterTypeEnum'
           description: |-
             버스 쉘터 타입
 
             * `스마트쉘터` - 스마트쉘터
             * `디지털쉘터` - 디지털쉘터
+        type:
+          type: string
+          minLength: 1
+          description: 디지털 등
+          maxLength: 20
+        orientation:
+          type: string
+          minLength: 1
+          description: 세로형, 가로형 등
+          maxLength: 20
+        placement:
+          type: string
+          minLength: 1
+          description: 실내, 실외 등
+          maxLength: 20
         address_description:
           type: string
           description: 주소 설명
@@ -7544,11 +7592,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -7589,14 +7632,29 @@ components:
             format: uri
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
-        type:
+        shelter_type:
           allOf:
-          - $ref: '#/components/schemas/TypeBf9Enum'
+          - $ref: '#/components/schemas/ShelterTypeEnum'
           description: |-
             버스 쉘터 타입
 
             * `스마트쉘터` - 스마트쉘터
             * `디지털쉘터` - 디지털쉘터
+        type:
+          type: string
+          minLength: 1
+          description: 디지털 등
+          maxLength: 20
+        orientation:
+          type: string
+          minLength: 1
+          description: 세로형, 가로형 등
+          maxLength: 20
+        placement:
+          type: string
+          minLength: 1
+          description: 실내, 실외 등
+          maxLength: 20
         address_description:
           type: string
           description: 주소 설명
@@ -7662,11 +7720,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -7759,11 +7812,6 @@ components:
           minLength: 1
           description: 설명
           maxLength: 255
-        uri:
-          type: string
-          format: uri
-          minLength: 1
-          description: URI
         image_alt:
           type: string
           description: 이미지 alt 텍스트
@@ -7842,6 +7890,18 @@ components:
         spec:
           type: integer
           description: 스펙
+        orientation:
+          type: string
+          minLength: 1
+          maxLength: 20
+        type:
+          type: string
+          minLength: 1
+          maxLength: 20
+        placement:
+          type: string
+          minLength: 1
+          maxLength: 20
         resolution_width:
           type: integer
           description: 해상도 가로
@@ -8000,6 +8060,14 @@ components:
       description: |-
         * `user` - User
         * `admin` - Admin
+    ShelterTypeEnum:
+      enum:
+      - 스마트쉘터
+      - 디지털쉘터
+      type: string
+      description: |-
+        * `스마트쉘터` - 스마트쉘터
+        * `디지털쉘터` - 디지털쉘터
     SocialLoginResponse:
       type: object
       description: 소셜 로그인 응답 시리얼라이저
@@ -8137,14 +8205,6 @@ components:
         * `tos` - 이용약관
         * `privacy` - 개인정보
         * `marketing` - 마케팅
-    TypeBf9Enum:
-      enum:
-      - 스마트쉘터
-      - 디지털쉘터
-      type: string
-      description: |-
-        * `스마트쉘터` - 스마트쉘터
-        * `디지털쉘터` - 디지털쉘터
     UnitAdInPackage:
       type: object
       description: 패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer

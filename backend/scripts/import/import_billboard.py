@@ -1,7 +1,6 @@
 import csv
 import logging
 import os
-import uuid
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -106,7 +105,6 @@ def get_or_upload_billboard_images(name: str, media_id: int) -> tuple[list, bool
 
                 image_url = f"https://{cloudfront_domain}/{s3_key}"
                 uploaded_images.append(image_url)
-                logger.info(f"이미지 업로드 완료 - {found_file.name} -> {s3_key}")
 
             except Exception as e:
                 logger.error(f"이미지 업로드 실패 - {found_file.name}: {e}")
@@ -136,69 +134,6 @@ def migrate_billboard():
         }
 
         with transaction.atomic():
-            # 테스트용 데이터 생성
-            from datetime import time
-
-            test_media = BillboardAD.objects.create(
-                name="홍준기홍준기홍준기",
-                title="강남역 대형 전광판",
-                description="강남역 사거리에 위치한 프리미엄 전광판입니다",
-                media_category="billboard",
-                uri="https://example.com/test-billboard",
-                image_url=[
-                    "https://imagescdn.gettyimagesbank.com/500/202305/a13083392.jpg",
-                    "https://i.namu.wiki/i/j2AxLP9AtrcJebh4DVfGxowfXwI3a95dG_YZb_Ktczc6Ca7ACyd_NJL3YHQMw8SABGTQiJDwSpySOSSBLZVEZw.webp",
-                    "https://img-cf.kurly.com/hdims/resize/%3E720x/quality/90/src/shop/data/goodsview/20230803/gv20000714335_1.jpg",
-                ],
-                image_alt="배고프다",
-                start_at=time(6, 0),  # 오전 6시
-                end_at=time(23, 0),  # 오후 11시
-                period_value=1,
-                period_type="개월",
-                width=15.5,
-                height=8.2,
-                device_amount=1,
-                surface_amount=2,
-                type="디지털",
-                pixel_weight=1920,
-                pixel_height=1080,
-            )
-
-            # 테스트용 옵션 추가
-            test_options = [
-                {"transmission_second": 10, "transmission_per_day": 180, "price": 500000, "description": "기본 패키지"},
-                {
-                    "transmission_second": 15,
-                    "transmission_per_day": 240,
-                    "price": 700000,
-                    "description": "프리미엄 패키지",
-                },
-                {"transmission_second": 30, "transmission_per_day": 480, "price": 1200000, "description": "VIP 패키지"},
-            ]
-
-            for opt_data in test_options:
-                option = Option.objects.create(
-                    transmission_second=opt_data["transmission_second"],
-                    transmission_per_day=opt_data["transmission_per_day"],
-                    price=opt_data["price"],
-                    description=opt_data["description"],
-                )
-                MediaOption.objects.create(media=test_media, option=option)
-
-            # 테스트용 위치 정보 추가
-            test_location = Location.objects.filter(district__contains="강남").first() or Location.objects.first()
-
-            if test_location:
-                MediaLocation.objects.create(media=test_media, location=test_location)
-
-            # 테스트용 좌표 추가
-            test_coordinate = Coordinate.objects.create(
-                lon=Decimal("127.0276"), lat=Decimal("37.4979"), address="서울특별시 강남구 테헤란로 123"
-            )
-            MediaCoordinate.objects.create(media=test_media, coordinate=test_coordinate)
-
-            # 테스트 데이터는 통계에서 제외 (CSV 데이터가 아니므로)
-
             for row_index, row in enumerate(reader, start=2):  # start=2는 헤더 다음 행부터 시작
                 stats["total"] += 1
                 # row 키도 정규화
@@ -212,30 +147,16 @@ def migrate_billboard():
                     continue
 
                 # start_at, end_at 처리
-                op_hours = row.get("Operating hours", "")
-                op_hours = op_hours.split("(")[0].strip() if "(" in op_hours else op_hours
-                try:
-                    if op_hours and "-" in op_hours:
-                        start_str, end_str = [x.strip() for x in op_hours.split("-")]
-                        if end_str == "24:00":
-                            end_str = "00:00"
-                        start_at = datetime.strptime(start_str, "%H:%M").time()
-                        end_at = datetime.strptime(end_str, "%H:%M").time()
-                    else:
-                        # 운영시간이 비어있거나 유효하지 않은 경우 기본값 설정
-                        start_at = datetime.strptime("06:00", "%H:%M").time()
-                        end_at = datetime.strptime("18:00", "%H:%M").time()
-                        pass  # 조용히 처리
-                except Exception as e:
-                    pass  # 조용히 처리
-                    start_at = datetime.strptime("06:00", "%H:%M").time()
-                    end_at = datetime.strptime("18:00", "%H:%M").time()
+                start_at = row.get("start_time")
+                end_at = row.get("end_time")
+                if end_at == "24:00":
+                    end_at = "00:00"
 
                 # pixel 처리
                 pixel = row.get("pixel")
                 pixel_weight = pixel_height = None
                 if pixel:
-                    pixel = pixel.replace(" ", "").replace("*", "x")
+                    pixel = pixel.replace(" ", "").replace("px", "").replace("*", "x")
                     if "x" in pixel:
                         try:
                             w, h = pixel.lower().split("x")
@@ -268,97 +189,43 @@ def migrate_billboard():
                 period_value = int(row.get("PeriodValue", 1))
                 period_type = row.get("PeriodType", "개월")
 
-                # URL에서 마지막 부분만 추출하여 uri로 사용
-                url = row.get("url", "")
-                base_uri = url.split("/")[-1] if url and "/" in url else url
+                # BillboardAD 생성 (uri 필드 제거)
+                media = BillboardAD.objects.create(
+                    media_category="billboard",
+                    name=row.get("Name(H1)"),
+                    title=row.get("title"),
+                    description=row.get("desc"),
+                    image_url=[],
+                    image_alt=row.get("img alt"),
+                    start_at=start_at,
+                    end_at=end_at,
+                    period_value=period_value,
+                    period_type="개월" if period_type == "개월" else period_type,
+                    width=float(row.get("width_m", 0)),
+                    height=float(row.get("height_m", 0)),
+                    device_amount=int(row.get("devices", 0)),
+                    surface_amount=int(row.get("surfaces", 0)),
+                    type=row.get("type"),
+                    orientation=row.get("orientation"),
+                    placement=row.get("placement"),
+                    pixel_weight=pixel_weight,
+                    pixel_height=pixel_height,
+                )
 
-                # URI가 비어있거나 유효하지 않은 경우 랜덤 문자열 생성
-                if not base_uri or base_uri.strip() == "":
-                    base_uri = str(uuid.uuid4()).replace("-", "")[:12]
-                    pass  # 조용히 처리
-
-                uri = f"{base_uri}-billboard"
-
-                # BillboardAD 생성 (location 필드 제거)
-                try:
-                    media = BillboardAD.objects.create(
-                        media_category="billboard",
-                        name=row.get("Name(H1)"),
-                        title=row.get("title"),
-                        description=row.get("desc"),
-                        uri=uri,
-                        image_url=[],
-                        image_alt=row.get("img alt"),
-                        start_at=start_at,
-                        end_at=end_at,
-                        period_value=period_value,
-                        period_type="개월" if period_type == "개월" else period_type,
-                        width=float(row.get("width", 0)),
-                        height=float(row.get("height", 0)),
-                        device_amount=int(row.get("devices", 0)),
-                        surface_amount=int(row.get("surfaces", 0)),
-                        type=row.get("type"),
-                        pixel_weight=pixel_weight,
-                        pixel_height=pixel_height,
+                # S3 이미지 관리 - 기존 이미지 확인 후 로컬 업로드
+                name_for_image = row.get("Name(H1)", "").strip()
+                if name_for_image:
+                    s3_images, found_existing, img_count = get_or_upload_billboard_images(
+                        name_for_image, media.media_id
                     )
-
-                    # S3 이미지 관리 - 기존 이미지 확인 후 로컬 업로드
-                    name_for_image = row.get("Name(H1)", "").strip()
-                    if name_for_image:
-                        s3_images, found_existing, img_count = get_or_upload_billboard_images(
-                            name_for_image, media.media_id
-                        )
-                        if s3_images:
-                            media.image_url = s3_images
-                            media.save(update_fields=["image_url"])
-                            if found_existing:
-                                stats["images_found"] += img_count
-                            else:
-                                stats["images_uploaded"] += img_count
-                    stats["success"] += 1
-                except Exception as e:
-                    if "UNIQUE constraint failed" in str(e) or "duplicate key" in str(e).lower():
-                        # 새로운 랜덤 URI로 재시도
-                        new_uri = str(uuid.uuid4()).replace("-", "")[:12] + "-billboard"
-                        pass  # 조용히 재시도
-                        media = BillboardAD.objects.create(
-                            media_category="billboard",
-                            name=row.get("Name(H1)"),
-                            title=row.get("title"),
-                            description=row.get("desc"),
-                            uri=new_uri,
-                            image_url=[],
-                            image_alt=row.get("img alt"),
-                            start_at=start_at,
-                            end_at=end_at,
-                            period_value=period_value,
-                            period_type=period_type,
-                            width=float(row.get("width", 0)),
-                            height=float(row.get("height", 0)),
-                            device_amount=int(row.get("devices", 0)),
-                            surface_amount=int(row.get("surfaces", 0)),
-                            type=row.get("type"),
-                            pixel_weight=pixel_weight,
-                            pixel_height=pixel_height,
-                        )
-
-                        # S3 이미지 관리 (재시도 케이스)
-                        name_for_image = row.get("Name(H1)", "").strip()
-                        if name_for_image:
-                            s3_images, found_existing, img_count = get_or_upload_billboard_images(
-                                name_for_image, media.media_id
-                            )
-                            if s3_images:
-                                media.image_url = s3_images
-                                media.save(update_fields=["image_url"])
-                                if found_existing:
-                                    stats["images_found"] += img_count
-                                else:
-                                    stats["images_uploaded"] += img_count
-                        stats["success"] += 1
-                    else:
-                        stats["errors"] += 1
-                        raise
+                    if s3_images:
+                        media.image_url = s3_images
+                        media.save(update_fields=["image_url"])
+                        if found_existing:
+                            stats["images_found"] += img_count
+                        else:
+                            stats["images_uploaded"] += img_count
+                stats["success"] += 1
 
                 # MediaLocation 중계 테이블에 location 연결
                 MediaLocation.objects.create(media=media, location=location)

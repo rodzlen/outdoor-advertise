@@ -70,7 +70,6 @@ class ElevatorListSerializer(serializers.ModelSerializer):
         model = Media
         fields = [
             "media_id",
-            "uri",
             "name",
             "min_option",
             "image",

@@ -28,7 +28,6 @@ class BillboardCreateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
     description = serializers.CharField(max_length=255, help_text="설명")
-    uri = serializers.URLField(help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
@@ -41,6 +40,8 @@ class BillboardCreateRequestSerializer(serializers.Serializer):
 
     # 전광판 고유 필드
     type = serializers.CharField(max_length=20, help_text="전광판 타입")
+    orientation = serializers.CharField(max_length=20)
+    placement = serializers.CharField(max_length=20)
     width = serializers.FloatField(help_text="가로")
     height = serializers.FloatField(help_text="세로")
     device_amount = serializers.IntegerField(help_text="기기 수")
@@ -61,7 +62,6 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
     title = serializers.CharField(max_length=100, required=False, help_text="제목")
     description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    uri = serializers.URLField(required=False, help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
@@ -79,6 +79,8 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
 
     # 전광판 고유 필드
     type = serializers.CharField(max_length=20, required=False, help_text="전광판 타입")
+    orientation = serializers.CharField(max_length=20)
+    placement = serializers.CharField(max_length=20)
     width = serializers.FloatField(required=False, help_text="가로")
     height = serializers.FloatField(required=False, help_text="세로")
     device_amount = serializers.IntegerField(required=False, help_text="기기 수")
@@ -102,7 +104,6 @@ class ElevatorCreateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
     description = serializers.CharField(max_length=255, help_text="설명")
-    uri = serializers.URLField(help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
@@ -126,6 +127,9 @@ class ElevatorCreateRequestSerializer(serializers.Serializer):
     total_structure = serializers.IntegerField(help_text="총 동수")
     unit_price = serializers.IntegerField(help_text="단가")
     spec = serializers.IntegerField(help_text="스펙")
+    orientation = serializers.CharField(max_length=20)
+    type = serializers.CharField(max_length=20)
+    placement = serializers.CharField(max_length=20)
     resolution_width = serializers.IntegerField(help_text="해상도 가로")
     resolution_height = serializers.IntegerField(help_text="해상도 세로")
 
@@ -142,7 +146,6 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
     title = serializers.CharField(max_length=100, required=False, help_text="제목")
     description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    uri = serializers.URLField(required=False, help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
@@ -171,6 +174,9 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
     total_structure = serializers.IntegerField(required=False, help_text="총 동수")
     unit_price = serializers.IntegerField(required=False, help_text="단가")
     spec = serializers.IntegerField(required=False, help_text="스펙")
+    orientation = serializers.CharField(max_length=20)
+    type = serializers.CharField(max_length=20)
+    placement = serializers.CharField(max_length=20)
     resolution_width = serializers.IntegerField(required=False, help_text="해상도 가로")
     resolution_height = serializers.IntegerField(required=False, help_text="해상도 세로")
 
@@ -190,7 +196,6 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
     description = serializers.CharField(max_length=255, help_text="설명")
-    uri = serializers.URLField(help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
@@ -202,9 +207,12 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(
+    shelter_type = serializers.ChoiceField(
         choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
     )
+    type = serializers.CharField(max_length=20, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(help_text="기기 수")
     surface = serializers.IntegerField(help_text="면 수")
@@ -223,7 +231,6 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
     title = serializers.CharField(max_length=100, required=False, help_text="제목")
     description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    uri = serializers.URLField(required=False, help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
@@ -240,9 +247,12 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
+    shelter_type = serializers.ChoiceField(
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
     )
+    type = serializers.CharField(max_length=20, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(required=False, help_text="기기 수")
     surface = serializers.IntegerField(required=False, help_text="면 수")
@@ -266,7 +276,6 @@ class ElevatorPackageCreateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
     description = serializers.CharField(max_length=255, help_text="설명")
-    uri = serializers.URLField(help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
@@ -297,7 +306,6 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
     title = serializers.CharField(max_length=100, required=False, help_text="제목")
     description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    uri = serializers.URLField(required=False, help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
@@ -338,7 +346,6 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, help_text="매체명")
     title = serializers.CharField(max_length=100, help_text="제목")
     description = serializers.CharField(max_length=255, help_text="설명")
-    uri = serializers.URLField(help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
@@ -350,9 +357,12 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(
+    shelter_type = serializers.ChoiceField(
         choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
     )
+    type = serializers.CharField(max_length=20, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(help_text="기기 수")
     surface = serializers.IntegerField(help_text="면 수")
@@ -373,7 +383,6 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100, required=False, help_text="매체명")
     title = serializers.CharField(max_length=100, required=False, help_text="제목")
     description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    uri = serializers.URLField(required=False, help_text="URI")
     image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
@@ -390,9 +399,12 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
+    shelter_type = serializers.ChoiceField(
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
     )
+    type = serializers.CharField(max_length=20, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(required=False, help_text="기기 수")
     surface = serializers.IntegerField(required=False, help_text="면 수")
