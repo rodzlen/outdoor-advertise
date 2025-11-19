@@ -221,6 +221,9 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 
     # BusAd 정보
     address_description = serializers.CharField(source="busad.address_description", read_only=True)
+    type = serializers.CharField(source="busad.type", read_only=True)
+    orientation = serializers.CharField(source="busad.orientation", read_only=True)
+    placement = serializers.CharField(source="busad.placement", read_only=True)
     device = serializers.IntegerField(source="busad.device", read_only=True)
     surface = serializers.IntegerField(source="busad.surface", read_only=True)
     total_structure_count = serializers.IntegerField(source="busad.total_structure_count", read_only=True)
@@ -242,6 +245,9 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "bus_stop_location",
             "device",
             "surface",
+            "type",
+            "orientation",
+            "placement",
             "total_structure_count",
             "spec",
             "resolution",
@@ -389,6 +395,9 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
             "resolution",
             "start_at",
             "end_at",
+            "type",
+            "orientation",
+            "placement",
             # 패키지용 필드
             "bus_station_info",
             "location",

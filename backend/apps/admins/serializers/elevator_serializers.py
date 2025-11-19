@@ -75,6 +75,9 @@ class ElevatorSerializer(MediaBaseSerializer):
     spec = serializers.IntegerField()
     resolution_width = serializers.IntegerField()
     resolution_height = serializers.IntegerField()
+    type = serializers.CharField()
+    placement = serializers.CharField()
+    orientation = serializers.CharField()
 
     class Meta(MediaBaseSerializer.Meta):
         model = ElevatorAD
@@ -91,6 +94,9 @@ class ElevatorSerializer(MediaBaseSerializer):
             "spec",
             "resolution_width",
             "resolution_height",
+            "type",
+            "orientation",
+            "placement",
             "locations",
             "coordinates",
             "options",
@@ -226,7 +232,6 @@ class ElevatorSerializer(MediaBaseSerializer):
             "name": validated_data.pop("name"),
             "title": validated_data.pop("title"),
             "description": validated_data.pop("description"),
-            "uri": validated_data.pop("uri"),
             "image_alt": validated_data.pop("image_alt", None),
             "start_at": validated_data.pop("start_at"),
             "end_at": validated_data.pop("end_at"),
@@ -545,7 +550,6 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             "name": validated_data.pop("name"),
             "title": validated_data.pop("title"),
             "description": validated_data.pop("description"),
-            "uri": validated_data.pop("uri"),
             "image_alt": validated_data.pop("image_alt", None),
             "start_at": validated_data.pop("start_at"),
             "end_at": validated_data.pop("end_at"),

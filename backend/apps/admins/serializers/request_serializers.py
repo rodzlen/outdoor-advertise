@@ -127,6 +127,9 @@ class ElevatorCreateRequestSerializer(serializers.Serializer):
     total_structure = serializers.IntegerField(help_text="총 동수")
     unit_price = serializers.IntegerField(help_text="단가")
     spec = serializers.IntegerField(help_text="스펙")
+    orientation = serializers.CharField(max_length=20)
+    type = serializers.CharField(max_length=20)
+    placement = serializers.CharField(max_length=20)
     resolution_width = serializers.IntegerField(help_text="해상도 가로")
     resolution_height = serializers.IntegerField(help_text="해상도 세로")
 
@@ -171,6 +174,9 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
     total_structure = serializers.IntegerField(required=False, help_text="총 동수")
     unit_price = serializers.IntegerField(required=False, help_text="단가")
     spec = serializers.IntegerField(required=False, help_text="스펙")
+    orientation = serializers.CharField(max_length=20)
+    type = serializers.CharField(max_length=20)
+    placement = serializers.CharField(max_length=20)
     resolution_width = serializers.IntegerField(required=False, help_text="해상도 가로")
     resolution_height = serializers.IntegerField(required=False, help_text="해상도 세로")
 

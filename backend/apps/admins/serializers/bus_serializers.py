@@ -523,6 +523,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "resolution",
             "bus_stop_items",
             "shelter_type",
+            "locations",
             "options",
             "option_ids",
             "media_locations",
