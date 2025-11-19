@@ -63,7 +63,6 @@ export const normalizeBillboardData = (item: any) => {
   
   return {
     id: String(item.media_id),
-    uri: item.uri,
     name: item.name,
     category: 'billboard' as const,
     imageUrl: extractImageUrl(item.image),
@@ -101,7 +100,6 @@ export const normalizeElevatorData = (item: any) => {
   
   return {
     id: String(item.media_id),
-    uri: item.uri,
     name: item.name,
     category: 'apartment' as const,
     imageUrl: extractImageUrl(item.image),
@@ -178,7 +176,6 @@ export const normalizeBusStopData = (item: any) => {
 
   return {
     id: String(item.media_id),
-    uri: item.uri,
     name: item.name,
     category: 'busStop' as const,
     imageUrl: extractImageUrl(item.image),
@@ -218,7 +215,6 @@ export const normalizers: Record<MediaCategory, (data: any) => any> = {
  */
 export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboardData>) => ({
   media_id: Number(media.id),
-  uri: media.uri,
   name: media.name,
   latitude:
     typeof media.location.lat === 'number' ? media.location.lat : Number(media.location.lat) || 0,

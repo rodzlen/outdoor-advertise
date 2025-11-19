@@ -31,7 +31,6 @@ interface CampaignWithMedias {
   ai_report?: string // AI 리포트 텍스트 (있으면 AI 생성 캠페인)
   medias: Array<{
     id: string
-    uri: string
     campaignItemId: number
     name: string
     type: MediaCategory
@@ -187,7 +186,6 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     // 매체 데이터 변환
     const mediaData: Media[] = campaign.medias.map((m) => ({
       id: m.id,
-      uri: m.uri,
       name: m.name,
       category: m.type as MediaCategory,
       location: {
@@ -554,7 +552,6 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             variant="campaign-detail"
                             media={{
                               id: media.id,
-                              uri: media.uri,
                               name: media.name,
                               imageUrl: media.imageUrl,
                               price: displayPrice,

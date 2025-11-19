@@ -42,7 +42,6 @@ export default function MediaBookmarkClient() {
   // API에서 받은 데이터 변환
   const bookmarkedMedia = data?.results?.map(media => ({
     id: media.media_id,
-    uri: media.uri,
     name: media.name,
     location: {
       city: media.location?.city || '',
