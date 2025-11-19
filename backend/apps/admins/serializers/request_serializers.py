@@ -201,9 +201,12 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(
+    shelter_type = serializers.ChoiceField(
         choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
     )
+    type = serializers.CharField(max_length=20, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(help_text="기기 수")
     surface = serializers.IntegerField(help_text="면 수")
@@ -238,9 +241,12 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
+    shelter_type = serializers.ChoiceField(
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
     )
+    type = serializers.CharField(max_length=20, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(required=False, help_text="기기 수")
     surface = serializers.IntegerField(required=False, help_text="면 수")
@@ -345,9 +351,12 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(
+    shelter_type = serializers.ChoiceField(
         choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
     )
+    type = serializers.CharField(max_length=20, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(help_text="기기 수")
     surface = serializers.IntegerField(help_text="면 수")
@@ -384,9 +393,12 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
+    shelter_type = serializers.ChoiceField(
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
     )
+    type = serializers.CharField(max_length=20, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(required=False, help_text="기기 수")
     surface = serializers.IntegerField(required=False, help_text="면 수")

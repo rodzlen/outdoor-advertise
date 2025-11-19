@@ -89,9 +89,12 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
     bus_stop_items = serializers.SerializerMethodField(read_only=True)
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
+    shelter_type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True)
     device = serializers.IntegerField()
+    placement = serializers.CharField()
+    orientation = serializers.CharField()
+    type = serializers.CharField()
     surface = serializers.IntegerField()
     total_structure_count = serializers.IntegerField()
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True)
@@ -106,6 +109,9 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
     class Meta(MediaBaseSerializer.Meta):
         model = BusAd
         fields = MediaBaseSerializer.Meta.fields + [
+            "shelter_type",
+            "orientation",
+            "placement",
             "type",
             "address_description",
             "device",
@@ -216,11 +222,14 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
     bus_stop_items = serializers.SerializerMethodField(read_only=True)
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
+    shelter_type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True)
     device = serializers.IntegerField()
     surface = serializers.IntegerField()
     total_structure_count = serializers.IntegerField()
+    type = serializers.CharField()
+    orientation = serializers.CharField()
+    placement = serializers.CharField()
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True)
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True)
 
@@ -233,7 +242,10 @@ class BusSingleUpdateSerializer(MediaBaseSerializer):
     class Meta(MediaBaseSerializer.Meta):
         model = BusAd
         fields = MediaBaseSerializer.Meta.fields + [
+            "shelter_type",
             "type",
+            "placement",
+            "orientation",
             "address_description",
             "device",
             "surface",
@@ -486,7 +498,10 @@ class BusPackageSerializer(MediaBaseSerializer):
     bus_stop_items_info = serializers.SerializerMethodField(read_only=True)
 
     # 버스 고유 필드
-    type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
+    shelter_type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
+    type = serializers.CharField()
+    placement = serializers.CharField()
+    orientation = serializers.CharField()
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True)
     device = serializers.IntegerField()
     surface = serializers.IntegerField()
@@ -498,6 +513,8 @@ class BusPackageSerializer(MediaBaseSerializer):
         model = BusAd
         fields = MediaBaseSerializer.Meta.fields + [
             "type",
+            "orientation",
+            "placement",
             "address_description",
             "device",
             "surface",
@@ -505,7 +522,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "spec",
             "resolution",
             "bus_stop_items",
-            "locations",
+            "shelter_type",
             "options",
             "option_ids",
             "media_locations",

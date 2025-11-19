@@ -106,6 +106,11 @@ class ElevatorAD(Media):
     spec = models.IntegerField(help_text="규격(인치)")
     resolution_width = models.IntegerField(help_text="해상도 가로")
     resolution_height = models.IntegerField(help_text="해상도 세로")
+    pixel_height = models.IntegerField(help_text="픽셀 세로", blank=True, null=True)
+    pixel_weight = models.IntegerField(help_text="픽셀 가로", blank=True, null=True)
+    type = models.CharField(max_length=20, help_text="디지털 등")
+    orientation = models.CharField(max_length=20, help_text="가로형, 세로형 등")
+    placement = models.CharField(max_length=20, help_text="실내, 실외 구분")
 
     class Meta:
         db_table = "elevator_ad"
@@ -138,7 +143,10 @@ class BusAd(Media):
     """
 
     TYPE_CHOICES = [("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "다지털쉘터")]
-    type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="쉘터 타입")
+    shelter_type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="쉘터 타입")
+    orientation = models.CharField(max_length=20, help_text="가로형, 세로형 등")
+    type = models.CharField(max_length=20, help_text="디지털 등")
+    placement = models.CharField(max_length=20, help_text="실내, 실외 구분")
     address_description = models.CharField(max_length=100, null=True, blank=True, help_text="주소에 대한 설명")
     device = models.IntegerField(help_text="쉘터 개수")
     surface = models.IntegerField(help_text="패널 개수")
