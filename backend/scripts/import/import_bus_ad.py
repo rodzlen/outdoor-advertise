@@ -296,7 +296,7 @@ def migrate_bus_ad():
                                     if not MediaLocation.objects.filter(media=busad_obj, location=location).exists():
                                         MediaLocation.objects.create(media=busad_obj, location=location)
                                         logger.info(
-                                            f"MediaLocation 생성 - {media_name}: {location.province} {location.city}"
+                                            f"MediaLocation 생성 - {media_name}: {location.location_code} {location.city}"
                                         )
                                 else:
                                     logger.warning(f"Location 미발견 - 법정동코드: {location_code}")

@@ -105,7 +105,6 @@ def get_or_upload_billboard_images(name: str, media_id: int) -> tuple[list, bool
 
                 image_url = f"https://{cloudfront_domain}/{s3_key}"
                 uploaded_images.append(image_url)
-                logger.info(f"이미지 업로드 완료 - {found_file.name} -> {s3_key}")
 
             except Exception as e:
                 logger.error(f"이미지 업로드 실패 - {found_file.name}: {e}")
@@ -150,6 +149,8 @@ def migrate_billboard():
                 # start_at, end_at 처리
                 start_at = row.get("start_time")
                 end_at = row.get("end_time")
+                if end_at == "24:00":
+                    end_at = "00:00"
 
                 # pixel 처리
                 pixel = row.get("pixel")

@@ -84,7 +84,7 @@ def migrate_elevator():
                 row = {k.strip(): v.strip() for k, v in row.items()}
 
                 # location 매핑
-                location_code = row.get("법정동코드")
+                location_code = row.get("region_code")
                 location = Location.objects.filter(location_code=location_code).first()
                 if not location:
                     print(f"[WARN] location_code {location_code} 없음. 스킵")
@@ -99,11 +99,11 @@ def migrate_elevator():
                     end_at = parse_time(end_str)
 
                 # 해상도
-                resolution = row.get("해상도", "")
+                resolution = row.get("pixel", "")
                 resolution_width = resolution_height = None
                 if "x" in resolution:
                     try:
-                        w, h = resolution.lower().replace(" ", "").split("x")
+                        w, h = resolution.lower().replace(" ", "").replace("px","").split("x")
                         resolution_width = int(w)
                         resolution_height = int(h)
                     except Exception:
@@ -119,36 +119,34 @@ def migrate_elevator():
                 elif brand == "포커스":
                     brand = "포커스미디어"
 
-                # URL에서 마지막 부분만 추출하여 uri로 사용
-                # url = row.get("url", "")
-                # base_uri = url.split("/")[-1] if url and "/" in url else url
-                # uri = f"{base_uri}-{brand}-elevator" if base_uri else "elevator"
-                uri = str(uuid.uuid4())
+                spec = to_int(row.get("inch").replace("인치", ""))
 
                 # ElevatorAD 생성
                 try:
                     media = ElevatorAD.objects.create(
                         media_category="elevator",
-                        name=row.get("name(H1)") or row.get("단지명"),
-                        title=row.get("title") or "",
+                        name=row.get("name(H1)"),
+                        title=row.get("meta_title") or "",
                         description=row.get("desc(H2)") or "",
-                        uri=uri,
                         image_url=[],
-                        image_alt=row.get("img alt"),
+                        image_alt=row.get("img_alt"),
                         start_at=start_at,
                         end_at=end_at,
+                        type=row.get("type"),
+                        orientation=row.get("orientation"),
+                        placement=row.get("placement"),
                         period_value=period_value,
                         period_type=period_type,
                         complex_name=row.get("단지명"),
                         brand=brand,
-                        building_type=row.get("type"),
-                        occupancy_year=to_int(row.get("occupancy year(입주년도)")),
-                        households=to_int(row.get("households(세대 수)")),
-                        ev_internal_monitor=to_int(row.get("EV 내부 모니터")),
-                        waiting_area_monitor=to_int(row.get("대기공간 모니터")),
+                        building_type=row.get("building_type"),
+                        occupancy_year=to_int(row.get("occupancy_year")),
+                        households=to_int(row.get("households")),
+                        ev_internal_monitor=to_int(row.get("monitors_in_ev")),
+                        waiting_area_monitor=to_int(row.get("monitors_in_hall")),
                         total_structure=to_int(row.get("총 구좌 수")),
                         unit_price=to_int(row.get("unit price")),
-                        spec=to_int(row.get("규격")),
+                        spec=spec,
                         resolution_width=resolution_width,
                         resolution_height=resolution_height,
                         is_package=False,
@@ -158,8 +156,8 @@ def migrate_elevator():
                     MediaLocation.objects.create(media=media, location=location)
 
                     # 좌표 처리
-                    lat = row.get("y-coordinate")
-                    lon = row.get("x-coordinate")
+                    lat = row.get("lat")
+                    lon = row.get("lng")
                     address = row.get("address")
 
                     if lat and lon and lat != "[1] y좌표" and lon != "":
