@@ -21,6 +21,8 @@ import { ArrowLeft, Save } from 'lucide-react'
 import { useV1AdminsBillboardsCreateMutation } from '@/generated/swagger/AdminsBillboard/AdminsBillboard.query'
 import { useV1AdminsBusSinglesCreateMutation } from '@/generated/swagger/AdminsBusSingle/AdminsBusSingle.query'
 import { useV1AdminsElevatorsCreateMutation } from '@/generated/swagger/AdminsElevator/AdminsElevator.query'
+import { LocationSelector } from '@/components/LocationSelector'
+import { getLocationCodeFromAddress, convertToLocationCodeInput, type LocationDetail } from '@/services/location/naver-search.service'
 
 const mediaSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
@@ -41,6 +43,27 @@ const mediaSchema = z.object({
     lat: z.number().optional(),
     lng: z.number().optional(),
   }),
+  
+  // 법정동코드 배열 (필수)
+  locations: z.array(z.object({
+    location_code: z.string().min(1, '위치 코드가 필요합니다')
+  })).min(1, '최소 1개의 위치 정보가 필요합니다'),
+  
+  // 좌표 배열 (선택)
+  coordinates: z.array(z.object({
+    lat: z.string(),
+    lon: z.string(),
+    address: z.string().optional()
+  })).optional(),
+  
+  // 옵션 배열 (선택)
+  options: z.array(z.object({
+    transmission_second: z.number().min(1, '송출 시간을 입력해주세요'),
+    transmission_per_day: z.number().min(1, '하루 송출 횟수를 입력해주세요'),
+    price: z.number().min(0, '가격을 입력해주세요'),
+    description: z.string().optional()
+  })).optional(),
+  
   price: z.number().min(0, '가격을 입력해주세요'),
   priceUnit: z.enum(['day', 'week', 'month']),
   specifications: z.object({
@@ -91,6 +114,7 @@ export default function MediaCreatePage() {
   const router = useRouter()
   const { addNotification } = useNotification()
   const [imageFiles, setImageFiles] = useState<File[]>([])
+  const [selectedLocations, setSelectedLocations] = useState<LocationDetail[]>([])
 
   // 각 매체별 생성 mutation
   const billboardCreateMutation = useV1AdminsBillboardsCreateMutation({
@@ -165,6 +189,9 @@ export default function MediaCreatePage() {
       category: 'billboard',
       priceUnit: 'month',
       location: {},
+      locations: [],
+      coordinates: [],
+      options: [],
       specifications: {},
     },
   })
@@ -172,6 +199,15 @@ export default function MediaCreatePage() {
 
   const onSubmit = async (data: MediaFormData) => {
     try {
+      // 위치 정보가 없으면 에러 처리
+      if (!data.locations || data.locations.length === 0) {
+        addNotification({
+          type: 'error',
+          title: '위치 정보 필요',
+          message: '최소 1개의 위치 정보가 필요합니다.',
+        })
+        return
+      }
 
       // FormData 생성 (multipart/form-data 지원)
       const formData = new FormData()
@@ -187,6 +223,34 @@ export default function MediaCreatePage() {
       if (data.type) formData.append('type', data.type)
       if (data.orientation) formData.append('orientation', data.orientation)
       if (data.placement) formData.append('placement', data.placement)
+      
+      // 위치 정보 추가 (법정동코드 배열)
+      data.locations.forEach((location, index) => {
+        formData.append(`locations[${index}][location_code]`, location.location_code)
+      })
+      
+      // 좌표 정보 추가
+      if (data.coordinates && data.coordinates.length > 0) {
+        data.coordinates.forEach((coordinate, index) => {
+          formData.append(`coordinates[${index}][lat]`, coordinate.lat)
+          formData.append(`coordinates[${index}][lon]`, coordinate.lon)
+          if (coordinate.address) {
+            formData.append(`coordinates[${index}][address]`, coordinate.address)
+          }
+        })
+      }
+      
+      // 옵션 정보 추가
+      if (data.options && data.options.length > 0) {
+        data.options.forEach((option, index) => {
+          formData.append(`options[${index}][transmission_second]`, option.transmission_second.toString())
+          formData.append(`options[${index}][transmission_per_day]`, option.transmission_per_day.toString())
+          formData.append(`options[${index}][price]`, option.price.toString())
+          if (option.description) {
+            formData.append(`options[${index}][description]`, option.description)
+          }
+        })
+      }
       
       // 이미지 파일 추가
       imageFiles.forEach((file) => {
@@ -383,14 +447,72 @@ export default function MediaCreatePage() {
             description="매체가 설치된 위치 정보를 입력해주세요."
           >
             <FormGroup>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  위치 선택 <span className="text-red-500">*</span>
+                </label>
+                <LocationSelector
+                  selectedAreas={selectedLocations.map(loc => loc.displayName)}
+                  onLocationDetailSelect={(detail) => {
+                    const updatedLocations = [...selectedLocations, detail]
+                    setSelectedLocations(updatedLocations)
+                    setValue('location.address', detail.displayAddress)
+                    setValue('location.district', detail.region.sigungu)
+                    setValue('location.city', detail.region.sido)
+                    // 법정동코드 배열 업데이트
+                    const newLocations = updatedLocations.map(loc => ({ location_code: loc.legalCode }))
+                    setValue('locations', newLocations)
+                    // 좌표 배열 업데이트
+                    const newCoordinates = updatedLocations.map(loc => ({
+                      lat: (Number(loc.coordinates.y) / 10000000).toString(),
+                      lon: (Number(loc.coordinates.x) / 10000000).toString(),
+                      address: loc.displayAddress
+                    }))
+                    setValue('coordinates', newCoordinates)
+                  }}
+                  onLocationRemove={(locationName) => {
+                    const updatedLocations = selectedLocations.filter(loc => loc.displayName !== locationName)
+                    setSelectedLocations(updatedLocations)
+                    // 첫 번째 위치로 폼 업데이트 (있는 경우)
+                    if (updatedLocations.length > 0) {
+                      const firstLocation = updatedLocations[0]
+                      setValue('location.address', firstLocation.displayAddress)
+                      setValue('location.district', firstLocation.region.sigungu)
+                      setValue('location.city', firstLocation.region.sido)
+                    } else {
+                      setValue('location.address', '')
+                      setValue('location.district', '')
+                      setValue('location.city', '')
+                    }
+                    // 법정동코드 배열 업데이트
+                    const newLocations = updatedLocations.map(loc => ({ location_code: loc.legalCode }))
+                    setValue('locations', newLocations)
+                    // 좌표 배열 업데이트
+                    const newCoordinates = updatedLocations.map(loc => ({
+                      lat: (Number(loc.coordinates.y) / 10000000).toString(),
+                      lon: (Number(loc.coordinates.x) / 10000000).toString(),
+                      address: loc.displayAddress
+                    }))
+                    setValue('coordinates', newCoordinates)
+                  }}
+                  allowMultiple={true}
+                  selectedDisplayStyle="chips"
+                  searchPlaceholder="매체가 설치될 위치를 검색하세요"
+                />
+                {errors.locations && (
+                  <p className="mt-1 text-sm text-red-600">{errors.locations.message}</p>
+                )}
+              </div>
+
               <TextField
                 label="주소"
                 name="location.address"
                 required
-                placeholder="전체 주소를 입력하세요"
+                placeholder="위치 선택 시 자동으로 입력됩니다"
                 value={watch('location.address')}
                 onChange={(value) => setValue('location.address', value)}
                 error={errors.location?.address?.message}
+                disabled={selectedLocations.length > 0}
               />
 
               <div className="grid grid-cols-2 gap-4">
@@ -400,6 +522,7 @@ export default function MediaCreatePage() {
                   placeholder="예: 강남구"
                   value={watch('location.district')}
                   onChange={(value) => setValue('location.district', value)}
+                  disabled={selectedLocations.length > 0}
                 />
 
                 <TextField
@@ -408,6 +531,7 @@ export default function MediaCreatePage() {
                   placeholder="예: 서울특별시"
                   value={watch('location.city')}
                   onChange={(value) => setValue('location.city', value)}
+                  disabled={selectedLocations.length > 0}
                 />
               </div>
             </FormGroup>
@@ -416,20 +540,68 @@ export default function MediaCreatePage() {
 
         <Card className="p-6">
           <FormSection
-            title="가격 정보"
-            description="매체의 가격 정보를 설정해주세요."
+            title="옵션 정보"
+            description="매체의 송출 및 가격 정보를 설정해주세요."
           >
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="가격"
-                  name="price"
+                  label="송출 시간 (초)"
+                  name="transmission_second"
+                  type="number"
+                  required
+                  placeholder="예: 20"
+                  value={watch('options')?.[0]?.transmission_second?.toString() || ''}
+                  onChange={(value) => {
+                    const currentOptions = watch('options') || []
+                    const updatedOptions = [...currentOptions]
+                    if (!updatedOptions[0]) {
+                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                    }
+                    updatedOptions[0].transmission_second = Number(value)
+                    setValue('options', updatedOptions)
+                  }}
+                  error={errors.options?.[0]?.transmission_second?.message}
+                />
+
+                <TextField
+                  label="하루 송출 횟수"
+                  name="transmission_per_day"
+                  type="number"
+                  required
+                  placeholder="예: 100"
+                  value={watch('options')?.[0]?.transmission_per_day?.toString() || ''}
+                  onChange={(value) => {
+                    const currentOptions = watch('options') || []
+                    const updatedOptions = [...currentOptions]
+                    if (!updatedOptions[0]) {
+                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                    }
+                    updatedOptions[0].transmission_per_day = Number(value)
+                    setValue('options', updatedOptions)
+                  }}
+                  error={errors.options?.[0]?.transmission_per_day?.message}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="옵션 가격"
+                  name="option_price"
                   type="number"
                   required
                   placeholder="0"
-                  value={watch('price')?.toString()}
-                  onChange={(value) => setValue('price', Number(value))}
-                  error={errors.price?.message}
+                  value={watch('options')?.[0]?.price?.toString() || ''}
+                  onChange={(value) => {
+                    const currentOptions = watch('options') || []
+                    const updatedOptions = [...currentOptions]
+                    if (!updatedOptions[0]) {
+                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                    }
+                    updatedOptions[0].price = Number(value)
+                    setValue('options', updatedOptions)
+                  }}
+                  error={errors.options?.[0]?.price?.message}
                 />
 
                 <SelectField
@@ -448,12 +620,20 @@ export default function MediaCreatePage() {
               </div>
 
               <TextField
-                label="노출 정보"
-                name="exposureInfo"
-                placeholder="예: 20초 (1일 100회)"
-                value={watch('exposureInfo')}
-                onChange={(value) => setValue('exposureInfo', value)}
-                hint="노출 시간 및 횟수 정보"
+                label="옵션 설명"
+                name="option_description"
+                placeholder="예: 프라임 타임 옵션"
+                value={watch('options')?.[0]?.description || ''}
+                onChange={(value) => {
+                  const currentOptions = watch('options') || []
+                  const updatedOptions = [...currentOptions]
+                  if (!updatedOptions[0]) {
+                    updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                  }
+                  updatedOptions[0].description = value
+                  setValue('options', updatedOptions)
+                }}
+                hint="옵션에 대한 추가 설명"
               />
             </FormGroup>
           </FormSection>

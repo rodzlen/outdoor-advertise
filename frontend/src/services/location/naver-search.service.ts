@@ -123,3 +123,34 @@ export async function getLocationDetail(preview: LocationPreview): Promise<Locat
     throw error
   }
 }
+
+/**
+ * 주소로부터 법정동코드를 직접 추출하는 간소화 함수
+ * 매체 생성 시 locations 필드용
+ */
+export async function getLocationCodeFromAddress(address: string): Promise<string | null> {
+  try {
+    // 1. 먼저 주소를 검색하여 좌표 얻기
+    const previews = await searchLocationPreview(address)
+    if (previews.length === 0) {
+      console.warn('주소 검색 결과 없음:', address)
+      return null
+    }
+
+    // 2. 첫 번째 결과의 상세 정보 가져오기
+    const detail = await getLocationDetail(previews[0])
+    return detail.legalCode
+  } catch (error) {
+    console.error('주소에서 법정동코드 추출 실패:', error)
+    return null
+  }
+}
+
+/**
+ * LocationDetail 객체에서 LocationCodeInputRequestType 형식으로 변환
+ */
+export function convertToLocationCodeInput(detail: LocationDetail): { location_code: string } {
+  return {
+    location_code: detail.legalCode
+  }
+}
