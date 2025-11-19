@@ -3,7 +3,6 @@ import csv
 import logging
 import os
 import re
-import uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -22,6 +21,8 @@ from apps.medias.models import (
     BusAd,
     BusStop,
     BusStopItem,
+    Location,
+    MediaLocation,
     MediaOption,
     Option,
 )
@@ -241,16 +242,11 @@ def migrate_bus_ad():
                     # 새로운 BusAd 생성
                     start_at, end_at = parse_time_str_part(row.get("operating hours") or "")
 
-                    # UUID로 12자리 랜덤 문자열 생성
-                    base_uri = str(uuid.uuid4()).replace("-", "")[:12]
-                    uri = f"{base_uri}-bus"
-
                     busad_obj = BusAd.objects.create(
                         media_category=media_category,
                         name=media_name,
                         title=row.get("title") or "",
                         description=row.get("description(H2)") or "",
-                        uri=uri,
                         image_url=[],
                         image_alt=row.get("img alt") or None,
                         start_at=start_at,
@@ -281,6 +277,24 @@ def migrate_bus_ad():
                                 stats["images_found"] += img_count
                             else:
                                 stats["images_uploaded"] += img_count
+
+                    # 패키지일 때만 법정동코드로 MediaLocation 생성
+                    if is_package:
+                        location_codes_str = row.get("법정동코드") or ""
+                        if location_codes_str:
+                            # 쉼표로 구분된 법정동코드들 파싱
+                            location_codes = [code.strip() for code in location_codes_str.split(",") if code.strip()]
+                            
+                            for location_code in location_codes:
+                                # Location 테이블에서 해당 코드 검증
+                                location = Location.objects.filter(location_code=location_code).first()
+                                if location:
+                                    # MediaLocation 생성 (중복 체크)
+                                    if not MediaLocation.objects.filter(media=busad_obj, location=location).exists():
+                                        MediaLocation.objects.create(media=busad_obj, location=location)
+                                        logger.info(f"MediaLocation 생성 - {media_name}: {location.province} {location.city}")
+                                else:
+                                    logger.warning(f"Location 미발견 - 법정동코드: {location_code}")
 
                     ad_cache[name_h1] = busad_obj
                     stats["created_ads"] += 1
