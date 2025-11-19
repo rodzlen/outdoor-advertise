@@ -284,7 +284,7 @@ def migrate_bus_ad():
                         if location_codes_str:
                             # 쉼표로 구분된 법정동코드들 파싱
                             location_codes = [code.strip() for code in location_codes_str.split(",") if code.strip()]
-                            
+
                             for location_code in location_codes:
                                 # Location 테이블에서 해당 코드 검증
                                 location = Location.objects.filter(location_code=location_code).first()
@@ -292,7 +292,9 @@ def migrate_bus_ad():
                                     # MediaLocation 생성 (중복 체크)
                                     if not MediaLocation.objects.filter(media=busad_obj, location=location).exists():
                                         MediaLocation.objects.create(media=busad_obj, location=location)
-                                        logger.info(f"MediaLocation 생성 - {media_name}: {location.province} {location.city}")
+                                        logger.info(
+                                            f"MediaLocation 생성 - {media_name}: {location.province} {location.city}"
+                                        )
                                 else:
                                     logger.warning(f"Location 미발견 - 법정동코드: {location_code}")
 
