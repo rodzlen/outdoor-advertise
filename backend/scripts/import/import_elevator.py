@@ -103,7 +103,7 @@ def migrate_elevator():
                 resolution_width = resolution_height = None
                 if "x" in resolution:
                     try:
-                        w, h = resolution.lower().replace(" ", "").replace("px","").split("x")
+                        w, h = resolution.lower().replace(" ", "").replace("px", "").split("x")
                         resolution_width = int(w)
                         resolution_height = int(h)
                     except Exception:
@@ -145,7 +145,7 @@ def migrate_elevator():
                         ev_internal_monitor=to_int(row.get("monitors_in_ev")),
                         waiting_area_monitor=to_int(row.get("monitors_in_hall")),
                         total_structure=to_int(row.get("총 구좌 수")),
-                        unit_price=to_int(row.get("unit price")),
+                        unit_price=to_int(row.get("unit_price")),
                         spec=spec,
                         resolution_width=resolution_width,
                         resolution_height=resolution_height,
@@ -172,7 +172,7 @@ def migrate_elevator():
                     # 옵션 처리
                     transmissions_str = row.get("transmissions", "")
                     transmission_second, transmission_per_day = parse_transmissions(transmissions_str)
-                    base_price = to_int(row.get("unit price"))
+                    base_price = to_int(row.get("unit_price"))
 
                     if transmission_second and transmission_per_day:
                         # 엘리베이터 모니터 개수 계산 (null이나 blank는 0으로 처리)

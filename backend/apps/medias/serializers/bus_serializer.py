@@ -222,6 +222,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
     # BusAd 정보
     address_description = serializers.CharField(source="busad.address_description", read_only=True)
     type = serializers.CharField(source="busad.type", read_only=True)
+    shelter_type = serializers.CharField(source="busad.shelter_type", read_only=True)
     orientation = serializers.CharField(source="busad.orientation", read_only=True)
     placement = serializers.CharField(source="busad.placement", read_only=True)
     device = serializers.IntegerField(source="busad.device", read_only=True)
@@ -246,6 +247,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "device",
             "surface",
             "type",
+            "shelter_type",
             "orientation",
             "placement",
             "total_structure_count",
@@ -277,7 +279,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             return []
 
         # 스마트쉘터는 통일된 구조로, 패키지는 기존 방식 유지
-        if busad_instance.type == "스마트쉘터":
+        if busad_instance.shelter_type == "스마트쉘터":
             # 첫 번째 정류소 정보 가져오기
             first_item = busad_instance.ad_items.first()
             if first_item and first_item.bus_stop and hasattr(obj, "options"):
@@ -341,7 +343,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
         busad_instance = getattr(obj, "busad", None)
         common_images = []
 
-        if busad_instance and busad_instance.type == "디지털쉘터":
+        if busad_instance and busad_instance.shelter_type == "디지털쉘터":
             common_images = get_common_bus_images()
 
         # 기존 이미지
@@ -396,6 +398,7 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
             "start_at",
             "end_at",
             "type",
+            "shelter_type",
             "orientation",
             "placement",
             # 패키지용 필드
