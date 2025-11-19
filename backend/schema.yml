@@ -4336,6 +4336,9 @@ components:
         type:
           type: string
           readOnly: true
+        shelter_type:
+          type: string
+          readOnly: true
         orientation:
           type: string
           readOnly: true
@@ -4373,6 +4376,7 @@ components:
       - orientation
       - placement
       - resolution
+      - shelter_type
       - spec
       - start_at
       - surface
@@ -4820,6 +4824,9 @@ components:
         type:
           type: string
           readOnly: true
+        shelter_type:
+          type: string
+          readOnly: true
         orientation:
           type: string
           readOnly: true
@@ -4851,6 +4858,7 @@ components:
       - orientation
       - placement
       - resolution
+      - shelter_type
       - spec
       - start_at
       - surface
