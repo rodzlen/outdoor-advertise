@@ -48,6 +48,7 @@ export interface ModalStore {
     login: boolean
     signup: boolean
     additionalInfo: boolean
+    passwordReset: boolean
     confirm: boolean
     alert: boolean
   }
@@ -61,6 +62,7 @@ export interface ModalStore {
   openLoginModal: () => void
   openSignupModal: () => void
   openAdditionalInfoModal: () => void
+  openPasswordResetModal: () => void
   closeAuthModals: () => void
   switchAuthModal: () => void
 }

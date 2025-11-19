@@ -11,6 +11,7 @@ export const useModalStore = create<ModalStore>()(
         login: false,
         signup: false,
         additionalInfo: false,
+        passwordReset: false,
         confirm: false,
         alert: false
       },
@@ -38,6 +39,7 @@ export const useModalStore = create<ModalStore>()(
               login: false,
               signup: false,
               additionalInfo: false,
+              passwordReset: false,
               confirm: false,
               alert: false
             }
@@ -94,7 +96,8 @@ export const useModalStore = create<ModalStore>()(
               ...state.globalModals,
               login: false,
               signup: false,
-              additionalInfo: false
+              additionalInfo: false,
+              passwordReset: false
             }
           }),
           false,
@@ -112,6 +115,20 @@ export const useModalStore = create<ModalStore>()(
           }),
           false,
           'switchAuthModal'
+        ),
+
+      openPasswordResetModal: () =>
+        set(
+          (state) => ({
+            globalModals: {
+              ...state.globalModals,
+              passwordReset: true,
+              login: false,
+              signup: false
+            }
+          }),
+          false,
+          'openPasswordResetModal'
         )
     }),
     {

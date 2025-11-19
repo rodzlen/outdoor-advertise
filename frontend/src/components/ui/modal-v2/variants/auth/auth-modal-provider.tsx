@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { LoginModal } from './login-modal'
 import { SignupModal } from './signup-modal'
 import { AdditionalInfoModal } from './additional-info-modal'
+import { PasswordResetModal } from './password-reset-modal'
 import { useModalStore } from '../../store/modal-store'
 import { QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import { QUERY_KEY_MEDIA_ELEVATOR_AD_API } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
@@ -21,7 +22,7 @@ import { QUERY_KEY_MEDIA_ELEVATOR_AD_API } from '@/generated/swagger/MediaElevat
  */
 export function AuthModalProvider() {
   const queryClient = useQueryClient()
-  const { globalModals, closeAuthModals, switchAuthModal } = useModalStore()
+  const { globalModals, closeAuthModals, switchAuthModal, openPasswordResetModal, openLoginModal } = useModalStore()
 
   const handleAuthSuccess = () => {
     // 🚀 로그인 성공 후 미디어리스트 캐시 무효화 (북마크 상태 업데이트)
@@ -43,6 +44,7 @@ export function AuthModalProvider() {
         isOpen={globalModals.login}
         onClose={closeAuthModals}
         onSwitchToSignup={switchAuthModal}
+        onSwitchToPasswordReset={openPasswordResetModal}
         onSuccess={handleAuthSuccess}
       />
       <SignupModal
@@ -50,6 +52,11 @@ export function AuthModalProvider() {
         onClose={closeAuthModals}
         onSwitchToLogin={switchAuthModal}
         onSuccess={handleAuthSuccess}
+      />
+      <PasswordResetModal
+        isOpen={globalModals.passwordReset}
+        onClose={closeAuthModals}
+        onSwitchToLogin={openLoginModal}
       />
       <AdditionalInfoModal
         onSuccess={handleAuthSuccess}
