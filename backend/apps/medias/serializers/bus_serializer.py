@@ -114,7 +114,7 @@ class BusADListSerializer(serializers.ModelSerializer):
         busad_instance = getattr(obj, "busad", None)
         all_images = []
 
-        if busad_instance and busad_instance.type == "디지털쉘터":
+        if busad_instance and busad_instance.shelter_type == "디지털쉘터":
             common_images = get_common_bus_images()
             all_images.extend(common_images)
 
