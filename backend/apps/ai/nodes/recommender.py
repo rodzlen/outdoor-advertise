@@ -15,10 +15,7 @@ from .base import BaseNode
 class CampaignRecommendation(BaseModel):
     """LLM이 생성하는 캠페인 추천 결과 (제목만)"""
 
-    campaign_name: str = Field(
-        description="캠페인 이름"
-        "추천된 매체들의 위치와 사용자의 광고 목적을 반영해야 합니다."
-    )
+    campaign_name: str = Field(description="캠페인 이름" "추천된 매체들의 위치와 사용자의 광고 목적을 반영해야 합니다.")
 
 
 class RecommenderNode(BaseNode):
@@ -45,8 +42,10 @@ class RecommenderNode(BaseNode):
         media_dict = {media["media_id"]: media for media in medias}
 
         # MediaLocation 정보 조회
-        media_locations = MediaLocation.objects.filter(media_id__in=media_ids).select_related("location").values(
-            "media_id", "location__city", "location__district", "location__town"
+        media_locations = (
+            MediaLocation.objects.filter(media_id__in=media_ids)
+            .select_related("location")
+            .values("media_id", "location__city", "location__district", "location__town")
         )
 
         location_dict = {}
