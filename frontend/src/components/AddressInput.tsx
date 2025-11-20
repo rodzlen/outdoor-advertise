@@ -1,9 +1,11 @@
 'use client'
 
 import React, { useState } from 'react'
-import { MapPin, Search, X, Plus } from 'lucide-react'
+import { MapPin, Search, X, Plus, Bus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { geocodeFullAddress } from '@/services/location/naver-search.service'
+import { useV1AdminsBusStopsSearchListQuery } from '@/generated/swagger/AdminsBusStop/AdminsBusStop.query'
+import type { BusStopSearchType } from '@/generated/swagger/@types/data-contracts'
 
 interface Address {
   id: string
@@ -24,26 +26,42 @@ interface AddressInputProps {
   onChange: (addresses: Address[]) => void
   maxAddresses?: number
   error?: string
+  mode?: 'address' | 'busStop'  // 모드 추가
 }
 
 export function AddressInput({ 
   value = [], 
   onChange, 
   maxAddresses = 5,
-  error 
+  error,
+  mode = 'address'
 }: AddressInputProps) {
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
+  const [showBusStopResults, setShowBusStopResults] = useState(false)
+
+  // 버스정류장 검색
+  const { data: busStopData, refetch: searchBusStops } = useV1AdminsBusStopsSearchListQuery({
+    variables: {
+      query: {
+        search: inputValue.trim(),
+        size: 10
+      }
+    },
+    options: {
+      enabled: false // 수동으로 호출
+    }
+  })
 
   const handleSearch = async () => {
     if (!inputValue.trim()) {
-      setValidationError('주소를 입력해주세요')
+      setValidationError(mode === 'busStop' ? '정류장명을 입력해주세요' : '주소를 입력해주세요')
       return
     }
 
     if (value.length >= maxAddresses) {
-      setValidationError(`최대 ${maxAddresses}개의 주소만 추가할 수 있습니다`)
+      setValidationError(`최대 ${maxAddresses}개의 ${mode === 'busStop' ? '정류장' : '주소'}만 추가할 수 있습니다`)
       return
     }
 
@@ -51,29 +69,55 @@ export function AddressInput({
     setValidationError(null)
 
     try {
-      const result = await geocodeFullAddress(inputValue)
-      
-      if (!result) {
-        setValidationError('입력한 주소를 찾을 수 없습니다. 정확한 주소를 입력해주세요.')
-        return
+      if (mode === 'busStop') {
+        // 버스정류장 검색
+        await searchBusStops()
+        setShowBusStopResults(true)
+      } else {
+        // 주소 검색
+        const result = await geocodeFullAddress(inputValue)
+        
+        if (!result) {
+          setValidationError('입력한 주소를 찾을 수 없습니다. 정확한 주소를 입력해주세요.')
+          return
+        }
+
+        // 새 주소 추가
+        const newAddress: Address = {
+          id: Date.now().toString(),
+          ...result
+        }
+
+        onChange([...value, newAddress])
+        setInputValue('') // 입력 필드 초기화
       }
-
-      // 중복 체크 제거 - 같은 지역에 여러 매체가 있을 수 있음
-
-      // 새 주소 추가
-      const newAddress: Address = {
-        id: Date.now().toString(),
-        ...result
-      }
-
-      onChange([...value, newAddress])
-      setInputValue('') // 입력 필드 초기화
     } catch (error) {
-      console.error('주소 검색 실패:', error)
-      setValidationError('주소 검색 중 오류가 발생했습니다.')
+      console.error('검색 실패:', error)
+      setValidationError('검색 중 오류가 발생했습니다.')
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const handleSelectBusStop = (busStop: BusStopSearchType) => {
+    // 버스정류장은 위도/경도 없이 정류장 코드만 사용
+    const newAddress: Address = {
+      id: busStop.bus_stop_id.toString(),
+      address: `${busStop.bus_stop_name} (${busStop.bus_stop_code})`,
+      lat: '0', // 버스는 좌표 불필요
+      lon: '0', // 버스는 좌표 불필요
+      legalCode: busStop.bus_stop_code, // 정류장 코드를 legalCode로 사용
+      adminCode: '',
+      region: {
+        sido: '',
+        sigungu: '',
+        dong: ''
+      }
+    }
+
+    onChange([...value, newAddress])
+    setInputValue('')
+    setShowBusStopResults(false)
   }
 
   const handleRemove = (id: string) => {
@@ -94,16 +138,27 @@ export function AddressInput({
       <div>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <MapPin className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            {mode === 'busStop' ? (
+              <Bus className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            ) : (
+              <MapPin className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            )}
             <input
               type="text"
               value={inputValue}
               onChange={(e) => {
                 setInputValue(e.target.value)
                 setValidationError(null)
+                if (mode === 'busStop') {
+                  setShowBusStopResults(false)
+                }
               }}
               onKeyPress={handleKeyPress}
-              placeholder="정확한 주소를 입력하세요 (예: 서울시 강남구 테헤란로 152)"
+              placeholder={
+                mode === 'busStop' 
+                  ? "정류장명을 입력하세요 (예: 강남역)" 
+                  : "정확한 주소를 입력하세요 (예: 서울시 강남구 테헤란로 152)"
+              }
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
               disabled={isLoading || value.length >= maxAddresses}
             />
@@ -133,12 +188,59 @@ export function AddressInput({
         {value.length < maxAddresses && (
           <p className="mt-1 text-sm text-gray-500">
             {value.length === 0 
-              ? '매체가 설치될 정확한 주소를 입력해주세요.'
-              : `${value.length}/${maxAddresses}개 주소 추가됨`
+              ? mode === 'busStop' 
+                ? '버스정류장을 검색하여 추가해주세요.'
+                : '매체가 설치될 정확한 주소를 입력해주세요.'
+              : `${value.length}/${maxAddresses}개 ${mode === 'busStop' ? '정류장' : '주소'} 추가됨`
             }
           </p>
         )}
       </div>
+
+      {/* 버스정류장 검색 결과 */}
+      {mode === 'busStop' && showBusStopResults && busStopData && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium text-gray-700">검색 결과</p>
+            <button
+              type="button"
+              onClick={() => setShowBusStopResults(false)}
+              className="text-sm text-gray-500 hover:text-gray-700"
+            >
+              닫기 ✕
+            </button>
+          </div>
+          <div className="max-h-64 overflow-y-auto space-y-1 border border-gray-200 rounded-md">
+            {busStopData.results.length === 0 ? (
+              <div className="p-3 text-sm text-gray-500 text-center">
+                검색 결과가 없습니다.
+              </div>
+            ) : (
+              busStopData.results.map((busStop) => (
+                <button
+                  key={busStop.bus_stop_id}
+                  type="button"
+                  onClick={() => handleSelectBusStop(busStop)}
+                  className="w-full p-3 text-left hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0"
+                  disabled={isLoading}
+                >
+                  <div className="flex items-center gap-2">
+                    <Bus className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {busStop.bus_stop_name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        정류장 코드: {busStop.bus_stop_code}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 추가된 주소 목록 */}
       {value.length > 0 && (
