@@ -35,6 +35,16 @@ const mediaSchema = z.object({
   // 버스 전용 필드
   shelter_type: z.enum(['스마트쉘터', '디지털쉘터']).optional(),
   
+  // 운영 시간
+  start_at: z.string().optional(),
+  end_at: z.string().optional(),
+  
+  // 전광판 전용 사양 필드
+  pixel_weight: z.number().min(1, '픽셀 가로를 입력해주세요').optional(),
+  pixel_height: z.number().min(1, '픽셀 세로를 입력해주세요').optional(),
+  device_amount: z.number().min(1, '기기 수를 입력해주세요').optional(),
+  surface_amount: z.number().min(1, '면 수를 입력해주세요').optional(),
+  
   location: z.object({
     address: z.string().min(1, '주소를 입력해주세요'),
     district: z.string().optional(),
@@ -198,7 +208,14 @@ export default function MediaCreatePage() {
     resolver: zodResolver(mediaSchema),
     defaultValues: {
       category: 'billboard',
+      price: 0, // price 필드 기본값 추가
       priceUnit: 'month',
+      start_at: '06:00:00', // 운영 시작 시간 기본값
+      end_at: '22:00:00', // 운영 종료 시간 기본값
+      pixel_weight: 1920, // 픽셀 가로 기본값
+      pixel_height: 1080, // 픽셀 세로 기본값
+      device_amount: 1, // 기기 수 기본값
+      surface_amount: 1, // 면 수 기본값
       location: {},
       locations: [],
       coordinates: [],
@@ -220,99 +237,112 @@ export default function MediaCreatePage() {
         return
       }
 
-      // FormData 생성 (multipart/form-data 지원)
+      // FormData 생성 (수정 폼 구조 참고)
       const formData = new FormData()
+      
+      // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
+      formData.append('title', data.name) // 스웨거에서 필수 - name과 동일하게 설정
       formData.append('description', data.description || '')
-      formData.append('latitude', data.location.lat?.toString() || '')
-      formData.append('longitude', data.location.lng?.toString() || '')
-      formData.append('address', data.location.address)
-      formData.append('district', data.location.district || '')
-      formData.append('city', data.location.city || '')
       
-      // 새로운 필드들 추가
-      if (data.type) formData.append('type', data.type)
-      if (data.orientation) formData.append('orientation', data.orientation)
-      if (data.placement) formData.append('placement', data.placement)
+      // 전광판 특화 필드들
+      formData.append('type', data.type || '')
+      formData.append('orientation', data.orientation || '')
+      formData.append('placement', data.placement || '')
       
-      // 위치 정보 추가 (법정동코드 배열)
-      data.locations.forEach((location, index) => {
-        formData.append(`locations[${index}][location_code]`, location.location_code)
-      })
+      // 운영 시간 (필수) - 사용자 입력값 또는 기본값
+      formData.append('start_at', data.start_at || '06:00:00')
+      formData.append('end_at', data.end_at || '22:00:00')
       
-      // 좌표 정보 추가
-      if (data.coordinates && data.coordinates.length > 0) {
-        data.coordinates.forEach((coordinate, index) => {
-          formData.append(`coordinates[${index}][lat]`, coordinate.lat)
-          formData.append(`coordinates[${index}][lon]`, coordinate.lon)
-          if (coordinate.address) {
-            formData.append(`coordinates[${index}][address]`, coordinate.address)
-          }
-        })
-      }
+      // 기간 정보 (필수)
+      formData.append('period_value', '1')
+      formData.append('period_type', '개월')
       
-      // 옵션 정보 추가
-      if (data.options && data.options.length > 0) {
-        data.options.forEach((option, index) => {
-          formData.append(`options[${index}][transmission_second]`, option.transmission_second.toString())
-          formData.append(`options[${index}][transmission_per_day]`, option.transmission_per_day.toString())
-          formData.append(`options[${index}][price]`, option.price.toString())
-          if (option.description) {
-            formData.append(`options[${index}][description]`, option.description)
-          }
-        })
-      }
+      // 노출 설정
+      formData.append('is_visible', 'true')
+      
+      // 사양 정보 (필수)
+      formData.append('width', data.specifications.width?.toString() || '0')
+      formData.append('height', data.specifications.height?.toString() || '0')
+      formData.append('device_amount', data.device_amount?.toString() || '1')
+      formData.append('surface_amount', data.surface_amount?.toString() || '1')
+      formData.append('pixel_weight', data.pixel_weight?.toString() || '1920')
+      formData.append('pixel_height', data.pixel_height?.toString() || '1080')
       
       // 이미지 파일 추가
       imageFiles.forEach((file) => {
         formData.append('images', file)
       })
+      
+      // === 배열 필드들 (생성 전용) - JSON 문자열로 전송 ===
+      
+      // 위치 정보 (JSON으로 전송)
+      formData.append('locations', JSON.stringify(data.locations))
+      
+      // 좌표 정보 (JSON으로 전송)
+      if (data.coordinates && data.coordinates.length > 0) {
+        formData.append('coordinates', JSON.stringify(data.coordinates))
+      }
+      
+      // 옵션 정보 (JSON으로 전송)
+      if (data.options && data.options.length > 0) {
+        formData.append('options', JSON.stringify(data.options))
+      }
 
       // 카테고리별로 다른 API 호출
       switch (data.category) {
         case 'billboard':
-          formData.append('width', data.specifications.width?.toString() || '0')
-          formData.append('height', data.specifications.height?.toString() || '0')
-          formData.append('pixel_weight', '1920') // 기본값
-          formData.append('pixel_height', '1080') // 기본값
-          formData.append('device_amount', '1') // 기본값
-          formData.append('surface_amount', '1') // 기본값
-          formData.append('period_value', '1') // 기본값
-          formData.append('period_type', '개월') // 기본값
-          formData.append('is_visible', 'true')
+          // 전광판은 이미 위에서 모든 필드를 설정했으므로 바로 API 호출
+          
+          console.log('=== 전광판 생성 FormData 디버깅 ===')
+          console.log('전송할 데이터:')
+          Array.from(formData.entries()).forEach(([key, value]) => {
+            console.log(`${key}:`, value)
+          })
+          console.log('===============================')
+          
           billboardCreateMutation.mutate({ data: formData as any })
           break
 
         case 'busStop':
+          // 버스 전용 필드 추가
           if (data.shelter_type) formData.append('shelter_type', data.shelter_type)
-          formData.append('device', '1') // 기본값
-          formData.append('surface', '1') // 기본값
-          formData.append('total_structure_count', '1') // 기본값
+          formData.append('device', '1')
+          formData.append('surface', '1')
+          formData.append('total_structure_count', '1')
           formData.append('spec', data.specifications.resolution || '')
           formData.append('resolution', data.specifications.resolution || '')
-          formData.append('period_value', '1') // 기본값
-          formData.append('period_type', '개월') // 기본값
-          formData.append('is_visible', 'true')
+          
+          console.log('=== 버스정류장 생성 FormData 디버깅 ===')
+          Array.from(formData.entries()).forEach(([key, value]) => {
+            console.log(`${key}:`, value)
+          })
+          console.log('====================================')
+          
           busCreateMutation.mutate({ data: formData as any })
           break
 
         case 'apartment':
-          formData.append('title', data.name) // title은 name과 동일하게
+          // 엘리베이터 전용 필드 추가
           formData.append('complex_name', data.location.district || '')
-          formData.append('brand', '') // 기본값
-          formData.append('building_type', '아파트') // 기본값
+          formData.append('brand', '')
+          formData.append('building_type', '아파트')
           formData.append('occupancy_year', new Date().getFullYear().toString())
-          formData.append('households', '100') // 기본값
-          formData.append('ev_internal_monitor', '1') // 기본값
-          formData.append('waiting_area_monitor', '0') // 기본값
-          formData.append('total_structure', '1') // 기본값
-          formData.append('unit_price', '50000') // 기본값
+          formData.append('households', '100')
+          formData.append('ev_internal_monitor', '1')
+          formData.append('waiting_area_monitor', '0')
+          formData.append('total_structure', '1')
+          formData.append('unit_price', '50000')
           formData.append('spec', data.specifications.width?.toString() || '55')
           formData.append('resolution_width', data.specifications.width?.toString() || '1920')
           formData.append('resolution_height', data.specifications.height?.toString() || '1080')
-          formData.append('period_value', '1') // 기본값
-          formData.append('period_type', '개월') // 기본값
-          formData.append('is_visible', 'true')
+          
+          console.log('=== 엘리베이터 생성 FormData 디버깅 ===')
+          Array.from(formData.entries()).forEach(([key, value]) => {
+            console.log(`${key}:`, value)
+          })
+          console.log('===================================')
+          
           elevatorCreateMutation.mutate({ data: formData as any })
           break
 
@@ -451,6 +481,95 @@ export default function MediaCreatePage() {
             </FormSection>
           </Card>
         )}
+
+        {/* 전광판 전용 사양 정보 */}
+        {watch('category') === 'billboard' && (
+          <Card className="p-6">
+            <FormSection
+              title="전광판 상세 사양"
+              description="전광판의 기기 및 픽셀 정보를 입력해주세요."
+            >
+              <FormGroup>
+                <div className="grid grid-cols-2 gap-4">
+                  <TextField
+                    label="픽셀 가로"
+                    name="pixel_weight"
+                    type="number"
+                    placeholder="예: 1920"
+                    value={watch('pixel_weight')?.toString() || ''}
+                    onChange={(value) => setValue('pixel_weight', Number(value))}
+                    error={errors.pixel_weight?.message}
+                    hint="픽셀 단위"
+                  />
+
+                  <TextField
+                    label="픽셀 세로"
+                    name="pixel_height"
+                    type="number"
+                    placeholder="예: 1080"
+                    value={watch('pixel_height')?.toString() || ''}
+                    onChange={(value) => setValue('pixel_height', Number(value))}
+                    error={errors.pixel_height?.message}
+                    hint="픽셀 단위"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <TextField
+                    label="기기 수"
+                    name="device_amount"
+                    type="number"
+                    placeholder="예: 1"
+                    value={watch('device_amount')?.toString() || ''}
+                    onChange={(value) => setValue('device_amount', Number(value))}
+                    error={errors.device_amount?.message}
+                    hint="설치된 기기의 개수"
+                  />
+
+                  <TextField
+                    label="면 수"
+                    name="surface_amount"
+                    type="number"
+                    placeholder="예: 2"
+                    value={watch('surface_amount')?.toString() || ''}
+                    onChange={(value) => setValue('surface_amount', Number(value))}
+                    error={errors.surface_amount?.message}
+                    hint="전광판 면의 개수"
+                  />
+                </div>
+              </FormGroup>
+            </FormSection>
+          </Card>
+        )}
+
+        <Card className="p-6">
+          <FormSection
+            title="운영 시간"
+            description="매체의 운영 시간을 설정해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="운영 시작 시간"
+                  name="start_at"
+                  placeholder="예: 06:00:00"
+                  value={watch('start_at') || ''}
+                  onChange={(value) => setValue('start_at', value)}
+                  hint="HH:MM:SS 형식으로 입력하세요"
+                />
+
+                <TextField
+                  label="운영 종료 시간" 
+                  name="end_at"
+                  placeholder="예: 22:00:00"
+                  value={watch('end_at') || ''}
+                  onChange={(value) => setValue('end_at', value)}
+                  hint="HH:MM:SS 형식으로 입력하세요"
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
 
         <Card className="p-6">
           <FormSection

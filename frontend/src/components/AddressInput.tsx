@@ -58,11 +58,7 @@ export function AddressInput({
         return
       }
 
-      // 중복 체크
-      if (value.some(addr => addr.legalCode === result.legalCode)) {
-        setValidationError('이미 추가된 주소입니다.')
-        return
-      }
+      // 중복 체크 제거 - 같은 지역에 여러 매체가 있을 수 있음
 
       // 새 주소 추가
       const newAddress: Address = {
