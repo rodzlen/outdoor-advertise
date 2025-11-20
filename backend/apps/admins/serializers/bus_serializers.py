@@ -194,10 +194,10 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
         for item_data in bus_stop_options:
             # BusStop 조회 (bus_stop_code로)
             bus_stop = BusStop.objects.get(code=item_data["bus_stop_code"])
-            
+
             # BusStopItem 생성 (정류소당 한 번만)
             BusStopItem.objects.create(bus_ad=bus_ad, bus_stop=bus_stop)
-            
+
             # 해당 정류소의 모든 옵션 생성
             for option_data in item_data["options"]:
                 # Option 생성 시 bus_stop 정보 포함

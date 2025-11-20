@@ -61,10 +61,7 @@ class BusStopOptionSerializer(serializers.Serializer):
     """버스 정류소별 옵션 입력용 Serializer"""
 
     bus_stop_code = serializers.IntegerField(help_text="버스 정류소 코드")
-    options = serializers.ListField(
-        child=OptionInputSerializer(),
-        help_text="옵션 목록"
-    )
+    options = serializers.ListField(child=OptionInputSerializer(), help_text="옵션 목록")
 
 
 class BusStopOptionUpdateSerializer(serializers.Serializer):
