@@ -203,7 +203,7 @@ def migrate_elevator_pkg():
                     raise  # 트랜잭션 롤백
 
                 # 1.5. 패키지 location 매핑 처리 (법정동코드 기준)
-                location_codes_str = row.get("법정동코드", "").strip()
+                location_codes_str = row.get("법정코드", "").strip()
 
                 if not location_codes_str:
                     # 비어있는 경우 전국 코드 사용
