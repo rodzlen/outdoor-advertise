@@ -315,19 +315,39 @@ export default function MediaCreatePage() {
         case 'billboard':
           // 전광판은 이미 위에서 모든 필드를 설정했으므로 바로 API 호출
 
-
           billboardCreateMutation.mutate({ data: formData as any })
           break
 
         case 'busStop':
           // 버스 전용 필드 추가
-          if (data.shelter_type) formData.append('shelter_type', data.shelter_type)
+          formData.append('shelter_type', data.shelter_type || '')
           formData.append('device', '1')
           formData.append('surface', '1')
           formData.append('total_structure_count', '1')
           formData.append('spec', data.specifications.resolution || '')
           formData.append('resolution', data.specifications.resolution || '')
-
+          
+          // 버스 전용: width/height 제거 (전광판과 다름)
+          formData.delete('width')
+          formData.delete('height')
+          formData.delete('device_amount')
+          formData.delete('surface_amount')
+          formData.delete('pixel_weight')
+          formData.delete('pixel_height')
+          
+          // 버스 전용 옵션 배열명 변경
+          if (data.options && data.options.length > 0) {
+            formData.delete('options')
+            formData.append('bus_stop_options', JSON.stringify(data.options.map(opt => ({
+              bus_stop_code: '0',  // 필수값이므로 기본값 설정
+              option: {
+                transmission_second: opt.transmission_second,
+                transmission_per_day: opt.transmission_per_day,
+                price: opt.price,
+                description: opt.description
+              }
+            }))))
+          }
 
           busCreateMutation.mutate({ data: formData as any })
           break
@@ -346,7 +366,6 @@ export default function MediaCreatePage() {
           formData.append('spec', data.specifications.width?.toString() || '55')
           formData.append('resolution_width', data.specifications.width?.toString() || '1920')
           formData.append('resolution_height', data.specifications.height?.toString() || '1080')
-
 
           elevatorCreateMutation.mutate({ data: formData as any })
           break
@@ -456,7 +475,7 @@ export default function MediaCreatePage() {
                     watch('category') === 'billboard'
                       ? '예: 디지털'
                       : watch('category') === 'busStop'
-                        ? '예: 디지털, LED'
+                        ? '예: 디지털 등'
                         : '예: 디지털, 대기실 전용'
                   }
                   value={watch('type')}
@@ -468,7 +487,7 @@ export default function MediaCreatePage() {
                 <TextField
                   label="방향"
                   name="orientation"
-                  placeholder="예: 가로형, 세로형"
+                  placeholder="예: 가로형, 세로형 등"
                   value={watch('orientation')}
                   onChange={(value) => setValue('orientation', value)}
                   error={errors.orientation?.message}
@@ -487,7 +506,7 @@ export default function MediaCreatePage() {
                     watch('category') === 'billboard'
                       ? '예: 실외'
                       : watch('category') === 'busStop'
-                        ? '예: 정류장 앞, 승강장 내부'
+                        ? '예: 실내, 실외 등'
                         : '예: 엘리베이터 내부, 대기실'
                   }
                   value={watch('placement')}
