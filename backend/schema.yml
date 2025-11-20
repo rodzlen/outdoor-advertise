@@ -4306,7 +4306,7 @@ components:
         is_bookmarked:
           type: boolean
           readOnly: true
-        options:
+        bus_stop_items:
           type: array
           items:
             $ref: '#/components/schemas/BusStopOption'
@@ -4321,10 +4321,6 @@ components:
           nullable: true
           description: 이미지 설명
           maxLength: 255
-        bus_stop_location:
-          allOf:
-          - $ref: '#/components/schemas/BusStopLocation'
-          readOnly: true
         device:
           type: integer
           readOnly: true
@@ -4375,7 +4371,7 @@ components:
           description: 최소 계약 단위 값
       required:
       - address_description
-      - bus_stop_location
+      - bus_stop_items
       - description
       - device
       - end_at
@@ -4383,7 +4379,6 @@ components:
       - is_bookmarked
       - media_id
       - name
-      - options
       - orientation
       - period_type
       - period_value
@@ -4796,8 +4791,7 @@ components:
         options:
           type: array
           items:
-            $ref: '#/components/schemas/BusStopOption'
-          readOnly: true
+            type: integer
         image_url:
           type: array
           items: {}
@@ -5322,11 +5316,14 @@ components:
         bus_stop_code:
           type: integer
           description: 버스 정류소 코드
-        option:
-          $ref: '#/components/schemas/OptionInputRequest'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionInputRequest'
+          description: 옵션 목록
       required:
       - bus_stop_code
-      - option
+      - options
     BusStopOptionUpdateRequest:
       type: object
       description: 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)

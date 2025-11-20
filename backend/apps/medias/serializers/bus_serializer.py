@@ -215,8 +215,7 @@ class BusPKGListSerializer(BusADListSerializer):
 
 class BusADDetailSerializer(serializers.ModelSerializer):
     is_bookmarked = serializers.BooleanField(read_only=True)
-    bus_stop_location = serializers.SerializerMethodField()
-    options = serializers.SerializerMethodField()
+    bus_stop_items = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
 
     # BusAd 정보
@@ -240,10 +239,9 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "address_description",
             "description",
             "is_bookmarked",
-            "options",
+            "bus_stop_items",
             "image_url",
             "image_alt",
-            "bus_stop_location",
             "device",
             "surface",
             "type",
@@ -259,42 +257,10 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "period_value",
         ]
 
-    @extend_schema_field(BusStopLocationSerializer())  # many=True 제거
-    def get_bus_stop_location(self, obj: Media) -> dict | None:
-        busad_instance = getattr(obj, "busad", None)
-        if not busad_instance:
-            return None
-
-        bus_stop_item = busad_instance.ad_items.first()
-
-        if bus_stop_item and hasattr(bus_stop_item, "bus_stop") and bus_stop_item.bus_stop:
-            location_instance = getattr(bus_stop_item.bus_stop, "location", None)
-
-            if location_instance:
-                return BusStopLocationSerializer(location_instance).data
-        return None
-
     @extend_schema_field(BusStopOptionSerializer(many=True))
-    def get_options(self, obj: Media) -> list:
+    def get_bus_stop_items(self, obj: Media) -> list:
         busad_instance = getattr(obj, "busad", None)
         if not busad_instance:
-            return []
-
-        # 스마트쉘터는 통일된 구조로, 패키지는 기존 방식 유지
-        if busad_instance.shelter_type == "스마트쉘터":
-            # 첫 번째 정류소 정보 가져오기
-            first_item = busad_instance.ad_items.first()
-            if first_item and first_item.bus_stop and hasattr(obj, "options"):
-                options = [media_option.option for media_option in obj.options.all() if media_option.option]
-                return [
-                    {
-                        "bus_stop_code": first_item.bus_stop.code,
-                        "bus_stop_name": first_item.bus_stop.name,
-                        "lat": Decimal(str(first_item.bus_stop.lat)) if first_item.bus_stop.lat else None,
-                        "lon": Decimal(str(first_item.bus_stop.lon)) if first_item.bus_stop.lon else None,
-                        "options": OptionDetailSerializer(options, many=True).data,
-                    }
-                ]
             return []
 
         # 패키지는 기존 방식 유지 (MediaOption -> Option 변환)
@@ -317,8 +283,8 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                     bus_stop_options[stop_code] = {
                         "bus_stop_code": stop_code,
                         "bus_stop_name": bus_stop.name,
-                        "lat": Decimal(str(bus_stop.lat)) if bus_stop.lat else None,
                         "lon": Decimal(str(bus_stop.lon)) if bus_stop.lon else None,
+                        "lat": Decimal(str(bus_stop.lat)) if bus_stop.lat else None,
                         "options": [],
                     }
 
@@ -331,8 +297,8 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                 {
                     "bus_stop_code": stop_data["bus_stop_code"],
                     "bus_stop_name": stop_data["bus_stop_name"],
-                    "lat": Decimal(str(stop_data["lat"])) if stop_data["lat"] else None,
-                    "lon": Decimal(str(stop_data["lon"])) if stop_data["lon"] else None,
+                    "lon": stop_data["lon"],
+                    "lat": stop_data["lat"],
                     "options": OptionDetailSerializer(stop_data["options"], many=True).data,
                 }
             )
