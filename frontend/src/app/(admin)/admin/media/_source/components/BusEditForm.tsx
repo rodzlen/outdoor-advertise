@@ -26,7 +26,10 @@ const busEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
   title: z.string().min(1, '제목을 입력해주세요'),
   description: z.string().optional(),
-  type: z.enum(['스마트쉘터', '디지털쉘터']),
+  shelter_type: z.enum(['스마트쉘터', '디지털쉘터']),
+  type: z.string().optional(),
+  orientation: z.string().max(20, '방향은 20자 이내로 입력해주세요').optional(),
+  placement: z.string().max(20, '설치위치는 20자 이내로 입력해주세요').optional(),
   address_description: z.string().optional(),
   device: z.number().min(1, '기기 수를 입력해주세요'),
   surface: z.number().min(1, '면 수를 입력해주세요'),
@@ -139,7 +142,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         name: initialData.name || '',
         title: initialData.title || '',
         description: initialData.description || '',
-        type: initialData.type || '스마트쉘터',
+        shelter_type: initialData.shelter_type || initialData.type || '스마트쉘터',
+        type: initialData.type || '',
+        orientation: initialData.orientation || '',
+        placement: initialData.placement || '',
         address_description: initialData.address_description || '',
         device: initialData.device || 1,
         surface: initialData.surface || 1,
@@ -226,7 +232,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       formData.append('name', data.name)
       formData.append('title', data.title)
       formData.append('description', data.description || '')
-      formData.append('type', data.type)
+      formData.append('shelter_type', data.shelter_type)
+      formData.append('type', data.type || '')
+      formData.append('orientation', data.orientation || '')
+      formData.append('placement', data.placement || '')
       formData.append('address_description', data.address_description || '')
       formData.append('device', data.device.toString())
       formData.append('surface', data.surface.toString())
@@ -342,16 +351,43 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                 </label>
                 <select
                   className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                  value={watch('type')}
-                  onChange={(e) => setValue('type', e.target.value as '스마트쉘터' | '디지털쉘터')}
+                  value={watch('shelter_type')}
+                  onChange={(e) => setValue('shelter_type', e.target.value as '스마트쉘터' | '디지털쉘터')}
                 >
                   <option value="스마트쉘터">스마트쉘터</option>
                   <option value="디지털쉘터">디지털쉘터</option>
                 </select>
-                {errors.type && (
-                  <p className="mt-1 text-sm text-red-600">{errors.type.message}</p>
+                {errors.shelter_type && (
+                  <p className="mt-1 text-sm text-red-600">{errors.shelter_type.message}</p>
                 )}
               </div>
+
+              <TextField
+                label="타입"
+                name="type"
+                placeholder="예: 디지털, LED"
+                value={watch('type')}
+                onChange={(value) => setValue('type', value)}
+                error={errors.type?.message}
+              />
+
+              <TextField
+                label="방향"
+                name="orientation"
+                placeholder="예: 북향, 남향, 동향, 서향"
+                value={watch('orientation')}
+                onChange={(value) => setValue('orientation', value)}
+                error={errors.orientation?.message}
+              />
+
+              <TextField
+                label="설치위치"
+                name="placement"
+                placeholder="예: 정류장 앞, 승강장 내부"
+                value={watch('placement')}
+                onChange={(value) => setValue('placement', value)}
+                error={errors.placement?.message}
+              />
 
               <TextAreaField
                 label="주소 설명"
