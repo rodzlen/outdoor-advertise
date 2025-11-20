@@ -219,7 +219,12 @@ export default function MediaCreatePage() {
       location: {},
       locations: [],
       coordinates: [],
-      options: [],
+      options: [{
+        transmission_second: 20,
+        transmission_per_day: 100,
+        price: 50000,
+        description: '기본 옵션'
+      }],
       specifications: {},
     },
   })
@@ -655,100 +660,149 @@ export default function MediaCreatePage() {
         <Card className="p-6">
           <FormSection
             title="옵션 정보"
-            description="매체의 송출 및 가격 정보를 설정해주세요."
+            description="매체의 송출 및 가격 정보를 설정해주세요. 여러 옵션을 추가할 수 있습니다."
           >
             <FormGroup>
-              <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="송출 시간 (초)"
-                  name="transmission_second"
-                  type="number"
-                  required
-                  placeholder="예: 20"
-                  value={watch('options')?.[0]?.transmission_second?.toString() || ''}
-                  onChange={(value) => {
-                    const currentOptions = watch('options') || []
-                    const updatedOptions = [...currentOptions]
-                    if (!updatedOptions[0]) {
-                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
-                    }
-                    updatedOptions[0].transmission_second = Number(value)
-                    setValue('options', updatedOptions)
-                  }}
-                  error={errors.options?.[0]?.transmission_second?.message}
-                />
+              {/* 옵션 목록 */}
+              {(watch('options') || []).map((option, index) => (
+                <div key={index} className="border border-gray-200 rounded-lg p-4 mb-4">
+                  <div className="flex justify-between items-center mb-4">
+                    <h4 className="font-medium text-gray-900">옵션 {index + 1}</h4>
+                    {index > 0 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const currentOptions = watch('options') || []
+                          const updatedOptions = currentOptions.filter((_, i) => i !== index)
+                          setValue('options', updatedOptions)
+                        }}
+                        className="text-red-600 border-red-300 hover:bg-red-50"
+                      >
+                        삭제
+                      </Button>
+                    )}
+                  </div>
 
-                <TextField
-                  label="하루 송출 횟수"
-                  name="transmission_per_day"
-                  type="number"
-                  required
-                  placeholder="예: 100"
-                  value={watch('options')?.[0]?.transmission_per_day?.toString() || ''}
-                  onChange={(value) => {
+                  <div className="grid grid-cols-2 gap-4">
+                    <TextField
+                      label="송출 시간 (초)"
+                      name={`transmission_second_${index}`}
+                      type="number"
+                      required
+                      placeholder="예: 20"
+                      value={option?.transmission_second?.toString() || ''}
+                      onChange={(value) => {
+                        const currentOptions = watch('options') || []
+                        const updatedOptions = [...currentOptions]
+                        if (!updatedOptions[index]) {
+                          updatedOptions[index] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                        }
+                        updatedOptions[index].transmission_second = Number(value)
+                        setValue('options', updatedOptions)
+                      }}
+                      error={errors.options?.[index]?.transmission_second?.message}
+                    />
+
+                    <TextField
+                      label="하루 송출 횟수"
+                      name={`transmission_per_day_${index}`}
+                      type="number"
+                      required
+                      placeholder="예: 100"
+                      value={option?.transmission_per_day?.toString() || ''}
+                      onChange={(value) => {
+                        const currentOptions = watch('options') || []
+                        const updatedOptions = [...currentOptions]
+                        if (!updatedOptions[index]) {
+                          updatedOptions[index] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                        }
+                        updatedOptions[index].transmission_per_day = Number(value)
+                        setValue('options', updatedOptions)
+                      }}
+                      error={errors.options?.[index]?.transmission_per_day?.message}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 mt-4">
+                    <TextField
+                      label="옵션 가격"
+                      name={`option_price_${index}`}
+                      type="number"
+                      required
+                      placeholder="0"
+                      value={option?.price?.toString() || ''}
+                      onChange={(value) => {
+                        const currentOptions = watch('options') || []
+                        const updatedOptions = [...currentOptions]
+                        if (!updatedOptions[index]) {
+                          updatedOptions[index] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                        }
+                        updatedOptions[index].price = Number(value)
+                        setValue('options', updatedOptions)
+                      }}
+                      error={errors.options?.[index]?.price?.message}
+                    />
+
+                    {index === 0 && (
+                      <SelectField
+                        label="가격 단위"
+                        name="priceUnit"
+                        required
+                        options={[
+                          { value: 'day', label: '일' },
+                          { value: 'week', label: '주' },
+                          { value: 'month', label: '월' },
+                        ]}
+                        value={watch('priceUnit')}
+                        onChange={(value) => setValue('priceUnit', value as 'day' | 'week' | 'month')}
+                        error={errors.priceUnit?.message}
+                      />
+                    )}
+                  </div>
+
+                  <div className="mt-4">
+                    <TextField
+                      label="옵션 설명"
+                      name={`option_description_${index}`}
+                      placeholder="예: 프라임 타임 옵션"
+                      value={option?.description || ''}
+                      onChange={(value) => {
+                        const currentOptions = watch('options') || []
+                        const updatedOptions = [...currentOptions]
+                        if (!updatedOptions[index]) {
+                          updatedOptions[index] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                        }
+                        updatedOptions[index].description = value
+                        setValue('options', updatedOptions)
+                      }}
+                      hint="옵션에 대한 추가 설명"
+                    />
+                  </div>
+                </div>
+              ))}
+
+              {/* 옵션 추가 버튼 */}
+              <div className="flex justify-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
                     const currentOptions = watch('options') || []
-                    const updatedOptions = [...currentOptions]
-                    if (!updatedOptions[0]) {
-                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                    const newOption = {
+                      transmission_second: 20,
+                      transmission_per_day: 100,
+                      price: 0,
+                      description: ''
                     }
-                    updatedOptions[0].transmission_per_day = Number(value)
-                    setValue('options', updatedOptions)
+                    setValue('options', [...currentOptions, newOption])
                   }}
-                  error={errors.options?.[0]?.transmission_per_day?.message}
-                />
+                  className="border-dashed border-2 border-gray-300 text-gray-600 hover:border-gray-400 hover:text-gray-700"
+                >
+                  + 옵션 추가
+                </Button>
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="옵션 가격"
-                  name="option_price"
-                  type="number"
-                  required
-                  placeholder="0"
-                  value={watch('options')?.[0]?.price?.toString() || ''}
-                  onChange={(value) => {
-                    const currentOptions = watch('options') || []
-                    const updatedOptions = [...currentOptions]
-                    if (!updatedOptions[0]) {
-                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
-                    }
-                    updatedOptions[0].price = Number(value)
-                    setValue('options', updatedOptions)
-                  }}
-                  error={errors.options?.[0]?.price?.message}
-                />
-
-                <SelectField
-                  label="가격 단위"
-                  name="priceUnit"
-                  required
-                  options={[
-                    { value: 'day', label: '일' },
-                    { value: 'week', label: '주' },
-                    { value: 'month', label: '월' },
-                  ]}
-                  value={watch('priceUnit')}
-                  onChange={(value) => setValue('priceUnit', value as 'day' | 'week' | 'month')}
-                  error={errors.priceUnit?.message}
-                />
-              </div>
-
-              <TextField
-                label="옵션 설명"
-                name="option_description"
-                placeholder="예: 프라임 타임 옵션"
-                value={watch('options')?.[0]?.description || ''}
-                onChange={(value) => {
-                  const currentOptions = watch('options') || []
-                  const updatedOptions = [...currentOptions]
-                  if (!updatedOptions[0]) {
-                    updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
-                  }
-                  updatedOptions[0].description = value
-                  setValue('options', updatedOptions)
-                }}
-                hint="옵션에 대한 추가 설명"
-              />
             </FormGroup>
           </FormSection>
         </Card>
