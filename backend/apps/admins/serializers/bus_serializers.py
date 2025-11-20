@@ -82,7 +82,7 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
     bus_stop_options = serializers.JSONField(
         write_only=True,
         required=False,
-        help_text="버스 정류소별 옵션 목록 - JSON 형식: [{'bus_stop_code': 12345, 'option': {'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}}]",
+        help_text="버스 정류소별 옵션 목록 - JSON 형식: [{'bus_stop_code': 12345, 'options': [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}]}]",
     )
 
     # 출력용 필드
@@ -192,18 +192,23 @@ class BusSingleCreateSerializer(MediaBaseSerializer):
         from apps.medias.models import BusStop
 
         for item_data in bus_stop_options:
-            option_data = item_data["option"]
             # BusStop 조회 (bus_stop_code로)
             bus_stop = BusStop.objects.get(code=item_data["bus_stop_code"])
-            # Option 생성 시 bus_stop 정보 포함
-            option = Option.objects.create(bus_stop=bus_stop, **option_data)
-            # MediaOption으로 매체와 옵션 연결
-            MediaOption.objects.create(media=bus_ad, option=option)
-            # BusStopItem 생성
+
+            # BusStopItem 생성 (정류소당 한 번만)
             BusStopItem.objects.create(bus_ad=bus_ad, bus_stop=bus_stop)
 
+            # 해당 정류소의 모든 옵션 생성
+            for option_data in item_data["options"]:
+                # Option 생성 시 bus_stop 정보 포함
+                option = Option.objects.create(bus_stop=bus_stop, **option_data)
+                # MediaOption으로 매체와 옵션 연결
+                MediaOption.objects.create(media=bus_ad, option=option)
+
+        # 총 옵션 개수 계산
+        total_options = sum(len(item["options"]) for item in bus_stop_options)
         self.logger.info(
-            f"버스 단일 생성 완료 - ID: {bus_ad.media_id}, 이름: {bus_ad.name}, 옵션 {len(bus_stop_options)}개"
+            f"버스 단일 생성 완료 - ID: {bus_ad.media_id}, 이름: {bus_ad.name}, 정류소 {len(bus_stop_options)}개, 옵션 {total_options}개"
         )
         return bus_ad
 
