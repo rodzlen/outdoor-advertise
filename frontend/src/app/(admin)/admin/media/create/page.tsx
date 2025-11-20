@@ -21,8 +21,7 @@ import { ArrowLeft, Save } from 'lucide-react'
 import { useV1AdminsBillboardsCreateMutation } from '@/generated/swagger/AdminsBillboard/AdminsBillboard.query'
 import { useV1AdminsBusSinglesCreateMutation } from '@/generated/swagger/AdminsBusSingle/AdminsBusSingle.query'
 import { useV1AdminsElevatorsCreateMutation } from '@/generated/swagger/AdminsElevator/AdminsElevator.query'
-import { LocationSelector } from '@/components/LocationSelector'
-import { getLocationCodeFromAddress, convertToLocationCodeInput, type LocationDetail } from '@/services/location/naver-search.service'
+import { AddressInput } from '@/components/AddressInput'
 
 const mediaSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
@@ -114,7 +113,19 @@ export default function MediaCreatePage() {
   const router = useRouter()
   const { addNotification } = useNotification()
   const [imageFiles, setImageFiles] = useState<File[]>([])
-  const [selectedLocations, setSelectedLocations] = useState<LocationDetail[]>([])
+  const [addresses, setAddresses] = useState<Array<{
+    id: string
+    address: string
+    lat: string
+    lon: string
+    legalCode: string
+    adminCode: string
+    region: {
+      sido: string
+      sigungu: string
+      dong: string
+    }
+  }>>([])
 
   // 각 매체별 생성 mutation
   const billboardCreateMutation = useV1AdminsBillboardsCreateMutation({
@@ -449,90 +460,74 @@ export default function MediaCreatePage() {
             <FormGroup>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  위치 선택 <span className="text-red-500">*</span>
+                  매체 설치 주소 <span className="text-red-500">*</span>
                 </label>
-                <LocationSelector
-                  selectedAreas={selectedLocations.map(loc => loc.displayName)}
-                  onLocationDetailSelect={(detail) => {
-                    const updatedLocations = [...selectedLocations, detail]
-                    setSelectedLocations(updatedLocations)
-                    setValue('location.address', detail.displayAddress)
-                    setValue('location.district', detail.region.sigungu)
-                    setValue('location.city', detail.region.sido)
-                    // 법정동코드 배열 업데이트
-                    const newLocations = updatedLocations.map(loc => ({ location_code: loc.legalCode }))
-                    setValue('locations', newLocations)
-                    // 좌표 배열 업데이트
-                    const newCoordinates = updatedLocations.map(loc => ({
-                      lat: (Number(loc.coordinates.y) / 10000000).toString(),
-                      lon: (Number(loc.coordinates.x) / 10000000).toString(),
-                      address: loc.displayAddress
-                    }))
-                    setValue('coordinates', newCoordinates)
-                  }}
-                  onLocationRemove={(locationName) => {
-                    const updatedLocations = selectedLocations.filter(loc => loc.displayName !== locationName)
-                    setSelectedLocations(updatedLocations)
-                    // 첫 번째 위치로 폼 업데이트 (있는 경우)
-                    if (updatedLocations.length > 0) {
-                      const firstLocation = updatedLocations[0]
-                      setValue('location.address', firstLocation.displayAddress)
-                      setValue('location.district', firstLocation.region.sigungu)
-                      setValue('location.city', firstLocation.region.sido)
+                <AddressInput
+                  value={addresses}
+                  onChange={(newAddresses) => {
+                    setAddresses(newAddresses)
+                    
+                    // 첫 번째 주소로 기본 폼 필드 업데이트
+                    if (newAddresses.length > 0) {
+                      const firstAddress = newAddresses[0]
+                      setValue('location.address', firstAddress.address)
+                      setValue('location.district', firstAddress.region.sigungu)
+                      setValue('location.city', firstAddress.region.sido)
+                      setValue('location.lat', Number(firstAddress.lat))
+                      setValue('location.lng', Number(firstAddress.lon))
                     } else {
                       setValue('location.address', '')
                       setValue('location.district', '')
                       setValue('location.city', '')
+                      setValue('location.lat', undefined)
+                      setValue('location.lng', undefined)
                     }
-                    // 법정동코드 배열 업데이트
-                    const newLocations = updatedLocations.map(loc => ({ location_code: loc.legalCode }))
+                    
+                    // locations 배열 업데이트 (법정동코드)
+                    const newLocations = newAddresses.map(addr => ({
+                      location_code: addr.legalCode
+                    }))
                     setValue('locations', newLocations)
-                    // 좌표 배열 업데이트
-                    const newCoordinates = updatedLocations.map(loc => ({
-                      lat: (Number(loc.coordinates.y) / 10000000).toString(),
-                      lon: (Number(loc.coordinates.x) / 10000000).toString(),
-                      address: loc.displayAddress
+                    
+                    // coordinates 배열 업데이트
+                    const newCoordinates = newAddresses.map(addr => ({
+                      lat: addr.lat,
+                      lon: addr.lon,
+                      address: addr.address
                     }))
                     setValue('coordinates', newCoordinates)
                   }}
-                  allowMultiple={true}
-                  selectedDisplayStyle="chips"
-                  searchPlaceholder="매체가 설치될 위치를 검색하세요"
+                  maxAddresses={5}
+                  error={errors.locations?.message}
                 />
-                {errors.locations && (
-                  <p className="mt-1 text-sm text-red-600">{errors.locations.message}</p>
-                )}
               </div>
 
-              <TextField
-                label="주소"
-                name="location.address"
-                required
-                placeholder="위치 선택 시 자동으로 입력됩니다"
-                value={watch('location.address')}
-                onChange={(value) => setValue('location.address', value)}
-                error={errors.location?.address?.message}
-                disabled={selectedLocations.length > 0}
-              />
-
-              <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="구/군"
-                  name="location.district"
-                  placeholder="예: 강남구"
-                  value={watch('location.district')}
-                  onChange={(value) => setValue('location.district', value)}
-                  disabled={selectedLocations.length > 0}
-                />
-
-                <TextField
-                  label="시/도"
-                  name="location.city"
-                  placeholder="예: 서울특별시"
-                  value={watch('location.city')}
-                  onChange={(value) => setValue('location.city', value)}
-                  disabled={selectedLocations.length > 0}
-                />
+              <div className="mt-4 p-4 bg-gray-50 rounded-md">
+                <p className="text-sm text-gray-600">
+                  <strong>대표 주소 정보</strong> (첫 번째 입력 주소 기준)
+                </p>
+                <div className="grid grid-cols-2 gap-4 mt-2">
+                  <div>
+                    <p className="text-xs text-gray-500">전체 주소</p>
+                    <p className="text-sm font-medium">{watch('location.address') || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">시/도</p>
+                    <p className="text-sm font-medium">{watch('location.city') || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">구/군</p>
+                    <p className="text-sm font-medium">{watch('location.district') || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">좌표</p>
+                    <p className="text-sm font-medium">
+                      {watch('location.lat') && watch('location.lng') 
+                        ? `${watch('location.lat')}, ${watch('location.lng')}` 
+                        : '-'}
+                    </p>
+                  </div>
+                </div>
               </div>
             </FormGroup>
           </FormSection>
