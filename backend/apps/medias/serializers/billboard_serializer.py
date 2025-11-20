@@ -94,8 +94,7 @@ class BillBoardListSerializer(serializers.ModelSerializer):
 
 class BillBoardSerializer(serializers.ModelSerializer):
     location = serializers.SerializerMethodField()
-    lat = serializers.SerializerMethodField()
-    lon = serializers.SerializerMethodField()
+    coordinates = serializers.SerializerMethodField()
 
     class Meta:
         model = BillboardAD
@@ -112,21 +111,17 @@ class BillBoardSerializer(serializers.ModelSerializer):
                 return LocationSerializer(media_location.location).data
         return None
 
-    def get_lat(self, obj: BillboardAD):
-        # BillboardAD는 MediaCoordinate를 통해 좌표 정보를 저장
-        if hasattr(obj, "media_ptr"):
-            media_coord = obj.media_ptr.media_coordinates.first()
-            if media_coord and media_coord.coordinate:
-                return Decimal(str(media_coord.coordinate.lat)) if media_coord.coordinate.lat else None
-        return None
-
-    def get_lon(self, obj: BillboardAD):
-        # BillboardAD는 MediaCoordinate를 통해 좌표 정보를 저장
-        if hasattr(obj, "media_ptr"):
-            media_coord = obj.media_ptr.media_coordinates.first()
-            if media_coord and media_coord.coordinate:
-                return Decimal(str(media_coord.coordinate.lon)) if media_coord.coordinate.lon else None
-        return None
+    @extend_schema_field(CoordinateSerializer(many=True))
+    def get_coordinates(self, obj: BillboardAD) -> list:
+        """
+        BillboardAD에서 모든 좌표와 주소 정보를 coordinates 리스트로 반환
+        """
+        coords = []
+        if hasattr(obj, "media_ptr") and obj.media_ptr:
+            for media_coord in obj.media_ptr.media_coordinates.all():
+                if media_coord.coordinate:
+                    coords.append(CoordinateSerializer(media_coord.coordinate).data)
+        return coords
 
 
 @extend_schema_field(BillBoardSerializer)
