@@ -3791,11 +3791,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/Location'
           readOnly: true
-        lat:
-          type: string
-          readOnly: true
-        lon:
-          type: string
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coordinate'
           readOnly: true
         created_at:
           type: string
@@ -3911,14 +3910,13 @@ components:
           nullable: true
           description: 픽셀 가로
       required:
+      - coordinates
       - created_at
       - description
       - device_amount
       - end_at
       - height
-      - lat
       - location
-      - lon
       - media_category
       - media_id
       - name
