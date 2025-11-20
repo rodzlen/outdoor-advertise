@@ -28,9 +28,12 @@ class SelectorNode(BaseNode):
 
     역할:
     1. LLM으로 campaign_purpose 기반 모든 매체에 점수 부여
-    2. 점수 + 가격을 고려하여 예산 내 최적 조합 선택
+    2. 점수 + 가격을 고려하여 예산 내 최적 조합 선택 (품질 점수 기반)
 
-    검증은 Supervisor가 담당
+    알고리즘:
+    - 1~15개 각 개수별로 Greedy 조합 생성
+    - 각 조합의 품질 점수 계산 (평균 점수 + 예산 활용 + 개수 적정성)
+    - 품질 점수가 가장 높은 조합 선택
     """
 
     def __init__(self, model_name: str = "gpt-4o-mini", temperature: float = 0):
@@ -116,8 +119,7 @@ class SelectorNode(BaseNode):
         )
 
         self.logger.info(
-            f"최종 선택: {len(recommendations)}개 매체, "
-            f"총 비용: {accumulated_cost:,}원 (조정 예산: {user_budget:,}원, "
+            f"최종 선택: {len(recommendations)}개 매체, " f"총 비용: {accumulated_cost:,}원 (조정 예산: {user_budget:,}원)"
         )
 
         return recommendations, accumulated_cost
@@ -162,8 +164,7 @@ class SelectorNode(BaseNode):
                 }
             )
 
-        # 점수 높은 순으로 정렬
-        scored_candidates.sort(key=lambda x: x["score"], reverse=True)
+        # 정렬 제거 - _create_combination_for_count()에서 비용 기준으로 정렬하므로 불필요
 
         avg_score = sum(c["score"] for c in scored_candidates) / len(scored_candidates) if scored_candidates else 0
         self.logger.info(f"점수 평가 완료: {len(scored_candidates)}개 후보, 평균 점수 {avg_score:.1f}")
@@ -175,9 +176,11 @@ class SelectorNode(BaseNode):
     ) -> tuple[List[Dict], int]:
         """알고리즘으로 예산 내 최적 조합 선택
 
-        알고리즘: 0-1 배낭 문제(Knapsack) DP
-        - 예산 내에서 점수 합을 최대화
-        - 가격 스케일링으로 메모리 최적화 (만원 단위)
+        알고리즘: DP + 품질 점수 평가
+        - 각 매체별로 1~15개 조합을 모두 생성
+        - 각 조합의 품질 점수 계산 (예산 70% + AI점수 20% + 개수 10%)
+        - 품질 점수가 가장 높은 조합 자동 선택
+        - 예산 활용률이 낮으면 품질 점수가 낮아져 자연스럽게 배제됨
 
         Args:
             candidates: 후보 리스트
@@ -190,50 +193,20 @@ class SelectorNode(BaseNode):
         if not candidates:
             return [], 0
 
-        n = len(candidates)
+        self.logger.info(f"DP 알고리즘 시작: {len(candidates)}개 후보, 예산: {user_budget:,}원")
 
-        # 가격 스케일링 (만원 단위로 변환하여 DP 테이블 크기 축소)
-        SCALE = 10000
-        scaled_budget = int(user_budget // SCALE)
+        # DP 테이블로 최적 조합 찾기 (품질 점수 기반)
+        best_combination, best_quality_score, best_metadata = self._find_best_combination(
+            candidates, user_budget
+        )
 
-        self.logger.info(f"DP 알고리즘 시작: {n}개 후보, 예산: {user_budget:,}원 (스케일: {scaled_budget})")
-
-        # DP 테이블: dp[i][w] = i번째까지 고려, 예산 w 이하에서 최대 점수
-        dp = [[0] * (scaled_budget + 1) for _ in range(n + 1)]
-
-        # DP 계산
-        for i in range(1, n + 1):
-            candidate = candidates[i - 1]
-            cost_scaled = int(candidate["total_cost"] // SCALE)
-            score = candidate["score"]
-
-            for w in range(scaled_budget + 1):
-                # 현재 아이템을 포함하지 않는 경우
-                dp[i][w] = dp[i - 1][w]
-
-                # 현재 아이템을 포함하는 경우
-                if cost_scaled <= w:
-                    dp[i][w] = max(dp[i][w], dp[i - 1][w - cost_scaled] + score)
-
-        # 역추적으로 선택된 아이템 찾기
-        selected_indices = []
-        w = scaled_budget
-
-        for i in range(n, 0, -1):
-            if dp[i][w] != dp[i - 1][w]:
-                selected_indices.append(i - 1)
-                cost_scaled = int(candidates[i - 1]["total_cost"] // SCALE)
-                w -= cost_scaled
-
-        selected_indices.reverse()
+        if not best_combination:
+            self.logger.warning("예산 내에서 선택 가능한 조합이 없습니다.")
+            return [], 0
 
         # 최종 추천 리스트 생성
         recommendations = []
-        accumulated_cost = 0
-        total_score = 0
-
-        for idx in selected_indices:
-            candidate = candidates[idx]
+        for candidate in best_combination:
             recommendations.append(
                 {
                     "media_id": candidate["media_id"],
@@ -252,41 +225,188 @@ class SelectorNode(BaseNode):
                     "location_str": candidate["location_str"],
                 }
             )
-            accumulated_cost += candidate["total_cost"]
-            total_score += candidate["score"]
-
-            self.logger.debug(
-                f"  ✅ 선택: {candidate['name']} (점수: {candidate['score']}, " f"비용: {candidate['total_cost']:,}원)"
-            )
-
-        # 최대 10개 제한: 가격 높은 순으로 정렬 후 상위 10개만 선택
-        MAX_ITEMS = 10
-        if len(recommendations) > MAX_ITEMS:
-            self.logger.info(
-                f"선택된 매체 {len(recommendations)}개가 최대 제한 {MAX_ITEMS}개를 초과하여 가격 기준 필터링 수행"
-            )
-
-            # 가격 높은 순으로 정렬
-            recommendations.sort(key=lambda x: x["total_cost"], reverse=True)
-
-            # 상위 10개만 선택
-            removed_items = recommendations[MAX_ITEMS:]
-            recommendations = recommendations[:MAX_ITEMS]
-
-            # 비용 및 점수 재계산
-            accumulated_cost = sum(r["total_cost"] for r in recommendations)
-            total_score = sum(r["score"] for r in recommendations)
-
-            self.logger.info(
-                f"가격 기준 필터링 완료: {len(removed_items)}개 제거, "
-                f"{len(recommendations)}개 최종 선택 (총 비용: {accumulated_cost:,}원, 총 점수: {total_score})"
-            )
-
-        utilization = (accumulated_cost / user_budget * 100) if user_budget > 0 else 0
 
         self.logger.info(
-            f"DP 알고리즘 완료: {len(recommendations)}개 선택, "
-            f"총 점수: {total_score}, 예산 활용률: {utilization:.1f}%"
+            f"최적 조합 선택 완료: {len(recommendations)}개 매체, "
+            f"품질 점수 {best_quality_score:.1f}, "
+            f"평균 점수 {best_metadata['avg_score']:.1f}, "
+            f"예산 활용률 {best_metadata['utilization']:.1f}%, "
+            f"총 비용 {best_metadata['total_cost']:,}원"
         )
 
-        return recommendations, accumulated_cost
+        return recommendations, best_metadata["total_cost"]
+
+    def _find_best_combination(
+        self, candidates: List[Dict], user_budget: int
+    ) -> tuple[List[Dict] | None, float, Dict]:
+        """각 매체별로 최적 조합을 찾고, 전체 중 최고 조합 선택
+
+        각 매체가 반드시 포함되는 1~15개 조합을 모두 생성하고,
+        품질 점수가 가장 높은 조합을 선택.
+        예산 활용률이 낮으면 품질 점수에 자동 반영되어 선택 확률이 낮아짐.
+
+        Args:
+            candidates: 후보 리스트
+            user_budget: 총 예산
+
+        Returns:
+            (best_combination, best_quality_score, best_metadata)
+        """
+        n = len(candidates)
+
+        # dp[매체 인덱스][개수] = 해당 매체 포함한 k개 조합 중 최고 품질 점수 조합
+        dp_table = [[None for _ in range(16)] for _ in range(n)]
+
+        # 각 매체에 대해 1~15개 조합 생성
+        for must_idx in range(n):
+            must_media = candidates[must_idx]
+
+            # 1개 조합 (자기 자신만)
+            dp_table[must_idx][1] = {
+                'items': [must_media],
+                'quality_score': 0,  # 나중에 계산
+                'metadata': {}
+            }
+
+            # 2~15개 조합 생성
+            for target_count in range(2, min(n+1, 16)):  # 최대 15개
+                best_for_count = None
+                best_score_for_count = -1
+                best_metadata_for_count = {}
+
+                # 나머지 매체들 중에서 target_count-1개 선택하는 모든 조합 시도
+                other_medias = candidates[:must_idx] + candidates[must_idx+1:]
+
+                # 간단한 그리디 방식으로 조합 생성 (모든 조합은 너무 많으므로)
+                # 여러 전략으로 조합 생성
+                strategies = [
+                    lambda x: -x['total_cost'],  # 비싼 순
+                    lambda x: -x['score'],  # AI 점수 높은 순
+                    lambda x: -x['total_cost'] * x['score'],  # 가격×점수 높은 순
+                ]
+
+                for strategy in strategies:
+                    sorted_others = sorted(other_medias, key=strategy)
+
+                    # 그리디로 target_count-1개 선택
+                    selected = [must_media]
+                    total_cost = must_media['total_cost']
+
+                    for other in sorted_others:
+                        if len(selected) >= target_count:
+                            break
+                        if total_cost + other['total_cost'] <= user_budget:
+                            selected.append(other)
+                            total_cost += other['total_cost']
+
+                    # 목표 개수를 채웠으면 품질 점수 계산
+                    if len(selected) == target_count:
+                        quality_score, metadata = self._calculate_quality_score(selected, user_budget)
+
+                        if quality_score > best_score_for_count:
+                            best_score_for_count = quality_score
+                            best_for_count = selected
+                            best_metadata_for_count = metadata
+
+                # 이 개수에 대한 최적 조합 저장
+                if best_for_count:
+                    dp_table[must_idx][target_count] = {
+                        'items': best_for_count,
+                        'quality_score': best_score_for_count,
+                        'metadata': best_metadata_for_count
+                    }
+
+        # DP 테이블에서 최고 품질 점수 조합 찾기
+        best_combination = None
+        best_quality_score = -1
+        best_metadata = {}
+
+        valid_count = 0
+        for i in range(n):
+            for k in range(1, 16):
+                if dp_table[i][k] is not None:
+                    valid_count += 1
+                    entry = dp_table[i][k]
+
+                    # 품질 점수 계산 (아직 안 했으면)
+                    if entry['quality_score'] == 0:
+                        quality_score, metadata = self._calculate_quality_score(entry['items'], user_budget)
+                        entry['quality_score'] = quality_score
+                        entry['metadata'] = metadata
+
+                    # 최고 품질 점수 업데이트 (예산 활용도는 이미 품질 점수에 반영됨)
+                    if entry['quality_score'] > best_quality_score:
+                        best_quality_score = entry['quality_score']
+                        best_combination = entry['items']
+                        best_metadata = entry['metadata']
+
+        self.logger.info(f"DP 테이블에 {valid_count}개 조합 생성됨")
+
+        if best_combination:
+            self.logger.debug(
+                f"최적 조합: {len(best_combination)}개 매체, "
+                f"품질 점수 {best_quality_score:.1f}, "
+                f"예산 활용률 {best_metadata['utilization']:.1f}%"
+            )
+            # 가격 내림차순 정렬
+            best_combination = sorted(best_combination, key=lambda x: -x['total_cost'])
+
+        return best_combination, best_quality_score, best_metadata
+
+    def _calculate_quality_score(self, combination: List[Dict], user_budget: int) -> tuple[float, Dict]:
+        """조합의 품질 점수 계산
+
+        품질 점수 = 예산 점수 * 0.7 + 평균 AI 점수 * 0.2 + 개수 점수 * 0.1
+        - 예산 활용이 최우선 (70%)
+        - AI 점수 반영 (20%)
+        - 개수 점수 (10%)
+
+        Args:
+            combination: 매체 조합
+            user_budget: 총 예산
+
+        Returns:
+            (품질 점수, 메타데이터)
+        """
+        # 1. 평균 AI 점수 (70-90 범위)
+        avg_score = sum(c["score"] for c in combination) / len(combination)
+
+        # 2. 예산 활용도 점수 (0-100) - 사용자 예산에 가까울수록 높은 점수
+        total_cost = sum(c["total_cost"] for c in combination)
+        utilization = (total_cost / user_budget * 100) if user_budget > 0 else 0
+
+        if 95 <= utilization <= 100:
+            budget_score = 100  # 최적 (95% 이상)
+        elif 90 <= utilization < 95:
+            budget_score = 95  # 우수
+        elif 85 <= utilization < 90:
+            budget_score = 85  # 양호
+        elif 80 <= utilization < 85:
+            budget_score = 75  # 보통
+        elif 70 <= utilization < 80:
+            budget_score = 60  # 미흡
+        else:
+            budget_score = max(0, utilization * 0.5)  # 70% 미만은 큰 페널티
+
+        # 3. 매체 개수 점수 (사용자 정의 점수 체계)
+        count = len(combination)
+        if count == 1 or count == 15:
+            count_score = 5  # 1개 또는 15개: 5점
+        elif 5 <= count <= 8:
+            count_score = 10  # 5, 6, 7, 8개: 10점
+        else:
+            count_score = 7  # 나머지 (2, 3, 4, 9, 10, 11, 12, 13, 14): 7점
+
+        # 4. 가중 평균으로 최종 품질 점수 계산 (예산 70%, AI 점수 20%, 개수 10%)
+        quality_score = budget_score * 0.7 + avg_score * 0.2 + count_score * 0.1
+
+        metadata = {
+            "avg_score": avg_score,
+            "budget_score": budget_score,
+            "count_score": count_score,
+            "utilization": utilization,
+            "total_cost": total_cost,
+            "count": count,
+        }
+
+        return quality_score, metadata
