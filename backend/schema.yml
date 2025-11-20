@@ -4362,6 +4362,19 @@ components:
           type: string
           format: time
           description: 가동 종료 시간
+        period_type:
+          allOf:
+          - $ref: '#/components/schemas/PeriodTypeEnum'
+          description: |-
+            계약 단위 타입
+
+            * `개월` - 개월
+            * `주` - 주
+        period_value:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          description: 최소 계약 단위 값
       required:
       - address_description
       - bus_stop_location
@@ -4374,6 +4387,8 @@ components:
       - name
       - options
       - orientation
+      - period_type
+      - period_value
       - placement
       - resolution
       - shelter_type

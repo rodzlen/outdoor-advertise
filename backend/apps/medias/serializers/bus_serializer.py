@@ -255,6 +255,8 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "resolution",
             "start_at",
             "end_at",
+            "period_type",
+            "period_value",
         ]
 
     @extend_schema_field(BusStopLocationSerializer())  # many=True 제거
