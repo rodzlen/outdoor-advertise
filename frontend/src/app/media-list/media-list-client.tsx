@@ -33,16 +33,21 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // 탭 상태 관리 - 로컬 상태 사용
   const [activeTab, setActiveTab] = useState<MediaCategory>(searchParams.type || 'billboard')
+  const [activeProductType, setActiveProductType] = useState<'single' | 'package'>(
+    (searchParams.productType || 'single') as 'single' | 'package'
+  )
   
   // URL 파라미터 파싱
   const mediaType = activeTab
-  // 탭이 변경되면 페이지를 1로 리셋, 같은 탭이면 URL의 페이지 사용
-  const currentPage = mediaType !== (searchParams.type || 'billboard') ? 1 : Number(searchParams.page || '1')
+  const productType = activeProductType
+  // 탭이나 상품타입이 변경되면 페이지를 1로 리셋, 같으면 URL의 페이지 사용
+  const isTabChanged = mediaType !== (searchParams.type || 'billboard')
+  const isProductTypeChanged = productType !== (searchParams.productType || 'single')
+  const currentPage = (isTabChanged || isProductTypeChanged) ? 1 : Number(searchParams.page || '1')
   const selectedCity = searchParams.city
   const selectedDistrict = searchParams.district
   const selectedDong = searchParams.dong
   const searchQuery = searchParams.q || ''
-  const productType = (searchParams.productType || 'single') as 'single' | 'package'
 
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
@@ -202,16 +207,17 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   }
 
   const handleProductTypeChange = (type: 'single' | 'package') => {
-    // productType 변경 시 URL에 포함시키고 페이지를 1로 리셋
+    setActiveProductType(type)
+    // URL도 함께 업데이트하되 즉시 네비게이션은 하지 않음
     const params = new URLSearchParams()
     params.set('type', mediaType)
-    params.set('productType', type) // productType을 URL에 포함
+    params.set('productType', type)
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
     if (selectedDong) params.set('dong', selectedDong)
     if (searchQuery) params.set('q', searchQuery)
     params.set('page', '1')
-    router.push(`/media-list?${params.toString()}`)
+    window.history.replaceState(null, '', `/media-list?${params.toString()}`)
   }
 
   return (
