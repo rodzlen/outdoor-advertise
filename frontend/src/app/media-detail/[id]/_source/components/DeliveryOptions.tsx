@@ -30,6 +30,7 @@ interface DeliveryOptionsProps {
   optionType: 'delivery' | 'busStop'
   deliveryOptions: DeliveryOption[]
   busStopGroups?: BusStopGroup[]
+  busStopItems?: Array<{ bus_stop_code: number; bus_stop_name: string }>  // 스마트쉘터용 정류장 정보
   selectedOption: DeliveryOption | null
   selectedBusStopOptions?: Record<number, number>
   onSelectOption: (option: DeliveryOption) => void
@@ -45,6 +46,7 @@ export function DeliveryOptions({
   optionType,
   deliveryOptions,
   busStopGroups = [],
+  busStopItems = [],
   selectedOption,
   selectedBusStopOptions = {},
   onSelectOption,
@@ -122,27 +124,49 @@ export function DeliveryOptions({
             ))}
           </div>
         ) : (
-          // 기존 단일 선택 (다른 매체)
-          deliveryOptions.map((option: DeliveryOption) => (
-            <button
-              key={option.id}
-              onClick={() => onSelectOption(option)}
-              className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
-                selectedOption?.id === option.id
-                  ? 'border border-neutral-800 bg-white'
-                  : 'border border-neutral-200 bg-white hover:bg-neutral-50'
-              }`}
-            >
-              <div className="flex w-full items-center justify-between gap-2">
-                <span className="flex-1 text-left text-xs text-neutral-800 sm:text-sm">
-                  {option.name}, {option.description}
-                </span>
-                <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
-                  {formatPrice(option.price)}원/{getPriceUnitLabel(option.priceUnit)}
-                </span>
+          <div className="space-y-4">
+            {/* 송출 옵션 */}
+            <div className="space-y-3">
+              {deliveryOptions.map((option: DeliveryOption) => (
+                <button
+                  key={option.id}
+                  onClick={() => onSelectOption(option)}
+                  className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
+                    selectedOption?.id === option.id
+                      ? 'border border-neutral-800 bg-white'
+                      : 'border border-neutral-200 bg-white hover:bg-neutral-50'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="flex-1 text-left text-xs text-neutral-800 sm:text-sm">
+                      {option.name}, {option.description}
+                    </span>
+                    <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
+                      {formatPrice(option.price)}원/{getPriceUnitLabel(option.priceUnit)}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+            
+            {/* 버스 정류장 정보 (스마트쉘터용) */}
+            {busStopItems.length > 0 && (
+              <div className="mt-6 pt-4 border-t border-gray-100">
+                <h4 className="text-sm font-medium text-gray-700 mb-3">정류장 정보</h4>
+                <div className="space-y-2">
+                  {busStopItems.map((item) => (
+                    <div
+                      key={item.bus_stop_code}
+                      className="flex items-center justify-between px-4 py-2 bg-gray-50 rounded-lg"
+                    >
+                      <span className="text-sm text-gray-800">{item.bus_stop_name}</span>
+                      <span className="text-xs text-gray-500">({item.bus_stop_code})</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </button>
-          ))
+            )}
+          </div>
         )}
       </div>
     </div>
