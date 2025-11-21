@@ -162,8 +162,7 @@ export type AdvertiserTypeEnumType = 'local' | 'company' // X-enumName Values Mi
 export interface BillBoardType {
   readonly media_id: number
   readonly location: LocationType
-  readonly lat: string
-  readonly lon: string
+  readonly coordinates: CoordinateType[]
   /** @format date-time */
   readonly created_at: string
   /** @format date-time */
@@ -518,7 +517,7 @@ export interface BusADDetailType {
   /** 매체 설명 */
   description: string
   readonly is_bookmarked: boolean
-  readonly options: BusStopOptionType[]
+  readonly bus_stop_items: BusStopOptionType[]
   /** 공통 이미지 + 개별 이미지 반환 */
   readonly image_url: any[]
   /**
@@ -526,7 +525,6 @@ export interface BusADDetailType {
    * @maxLength 255
    */
   image_alt?: string | null
-  readonly bus_stop_location: BusStopLocationType
   readonly device: number
   readonly surface: number
   readonly type: string
@@ -546,6 +544,19 @@ export interface BusADDetailType {
    * @format time
    */
   end_at: string
+  /**
+   * 계약 단위 타입
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
 }
 
 export interface BusADListType {
@@ -832,7 +843,7 @@ export interface BusPackageDetailType {
   /** 매체 설명 */
   description: string
   readonly is_bookmarked: boolean
-  readonly options: BusStopOptionType[]
+  options: number[]
   /** 공통 이미지 + 개별 이미지 반환 */
   readonly image_url: any[]
   /**
@@ -1203,8 +1214,8 @@ export interface BusStopOptionType {
 export interface BusStopOptionRequestType {
   /** 버스 정류소 코드 */
   bus_stop_code: number
-  /** 옵션 입력용 Serializer */
-  option: OptionInputRequestType
+  /** 옵션 목록 */
+  options: OptionInputRequestType[]
 }
 
 /**
