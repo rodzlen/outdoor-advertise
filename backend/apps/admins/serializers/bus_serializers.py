@@ -103,7 +103,7 @@ class BusSingleSerializer(MediaBaseSerializer):
 - [{"bus_stop_code": "14013", "bus_stop_name": "역삼역", "options": [옵션들]}]
 
 🟨 스마트쉘터 응답: 단순 정류소 리스트만 
-- [{"bus_stop_code": "14013", "bus_stop_name": "역삼역"}]"""
+- [{"bus_stop_code": "14013", "bus_stop_name": "역삼역"}]""",
     )
     response_options = serializers.SerializerMethodField(
         read_only=True,
@@ -112,7 +112,7 @@ class BusSingleSerializer(MediaBaseSerializer):
 🟦 디지털쉘터: null (각 정류소의 옵션이 bus_stop_items에 포함됨)
 
 🟨 스마트쉘터: [{"option_id": 1, "transmission_second": 10, "price": 50000, ...}]
-- 모든 정류소가 공유하는 옵션 목록"""
+- 모든 정류소가 공유하는 옵션 목록""",
     )
 
     # 버스 고유 필드
@@ -172,7 +172,9 @@ class BusSingleSerializer(MediaBaseSerializer):
             elif isinstance(item, int):
                 bus_stop_codes.append(item)
             else:
-                raise serializers.ValidationError("올바른 버스 정류소 코드 형태가 아닙니다. {'bus_stop_code': 14013} 또는 14013 형태여야 합니다.")
+                raise serializers.ValidationError(
+                    "올바른 버스 정류소 코드 형태가 아닙니다. {'bus_stop_code': 14013} 또는 14013 형태여야 합니다."
+                )
 
         # 버스 정류장 존재 여부 검증
         from apps.medias.models import BusStop
@@ -192,18 +194,18 @@ class BusSingleSerializer(MediaBaseSerializer):
         if not value:
             return []
 
-
         # 옵션 데이터 검증
         option_serializer = OptionInputSerializer(data=value, many=True)
         option_serializer.is_valid(raise_exception=True)
         validated_data = option_serializer.validated_data
 
         # 디지털쉘터의 경우 bus_stop_code 검증
-        shelter_type = self.initial_data.get('shelter_type')
-        if shelter_type == '디지털쉘터':
+        shelter_type = self.initial_data.get("shelter_type")
+        if shelter_type == "디지털쉘터":
             from apps.medias.models import BusStop
+
             for option_data in validated_data:
-                bus_stop_code = option_data.get('bus_stop_code')
+                bus_stop_code = option_data.get("bus_stop_code")
                 if bus_stop_code and not BusStop.objects.filter(code=bus_stop_code).exists():
                     raise serializers.ValidationError(
                         f"옵션에서 참조하는 버스 정류장 코드 {bus_stop_code}가 존재하지 않습니다."
@@ -227,7 +229,9 @@ class BusSingleSerializer(MediaBaseSerializer):
             elif isinstance(item, int):
                 option_ids.append(item)
             else:
-                raise serializers.ValidationError("올바른 옵션 ID 형태가 아닙니다. {'id': 9216} 또는 9216 형태여야 합니다.")
+                raise serializers.ValidationError(
+                    "올바른 옵션 ID 형태가 아닙니다. {'id': 9216} 또는 9216 형태여야 합니다."
+                )
 
         # 옵션 존재 여부 검증
         existing_options = Option.objects.filter(option_id__in=option_ids)
@@ -239,9 +243,9 @@ class BusSingleSerializer(MediaBaseSerializer):
             raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(missing_option_ids)}")
 
         # shelter_type에 따른 검증
-        shelter_type = self.initial_data.get('shelter_type')
-        bus_codes_raw = self.initial_data.get('bus_codes', [])
-        
+        shelter_type = self.initial_data.get("shelter_type")
+        bus_codes_raw = self.initial_data.get("bus_codes", [])
+
         # bus_codes에서 실제 코드 추출 (object 형태 처리)
         bus_codes = []
         if bus_codes_raw:
@@ -249,42 +253,43 @@ class BusSingleSerializer(MediaBaseSerializer):
             if isinstance(bus_codes_raw, str):
                 try:
                     import json
+
                     bus_codes_raw = json.loads(bus_codes_raw)
                 except (json.JSONDecodeError, TypeError):
                     pass  # 파싱 실패 시 빈 배열로 처리
-            
+
             if isinstance(bus_codes_raw, list):
                 for item in bus_codes_raw:
                     if isinstance(item, dict) and "bus_stop_code" in item:
                         bus_codes.append(item["bus_stop_code"])
                     elif isinstance(item, int):
                         bus_codes.append(item)
-        
-        if shelter_type == '디지털쉘터':
+
+        if shelter_type == "디지털쉘터":
             # 디지털쉘터: 모든 옵션이 bus_stop을 가져야 하고, bus_codes에 포함되어야 함
             options_without_bus_stop = existing_options.filter(bus_stop__isnull=True)
             if options_without_bus_stop.exists():
-                invalid_ids = list(options_without_bus_stop.values_list('option_id', flat=True))
+                invalid_ids = list(options_without_bus_stop.values_list("option_id", flat=True))
                 raise serializers.ValidationError(
                     f"디지털쉘터에서는 모든 옵션이 버스 정류장과 연결되어야 합니다. 연결되지 않은 옵션 ID: {invalid_ids}"
                 )
-            
+
             # bus_codes에 있는 정류장과 매칭 검증
-            option_bus_codes = set(existing_options.values_list('bus_stop__code', flat=True))
+            option_bus_codes = set(existing_options.values_list("bus_stop__code", flat=True))
             requested_bus_codes = set(bus_codes)
-            
+
             # 옵션의 bus_stop이 bus_codes에 없는 경우
             invalid_bus_codes = option_bus_codes - requested_bus_codes
             if invalid_bus_codes:
                 raise serializers.ValidationError(
                     f"옵션의 버스 정류장이 bus_codes에 포함되지 않음: {sorted(invalid_bus_codes)}"
                 )
-                
-        elif shelter_type == '스마트쉘터':
+
+        elif shelter_type == "스마트쉘터":
             # 스마트쉘터: 모든 옵션이 bus_stop을 가지면 안됨
             options_with_bus_stop = existing_options.filter(bus_stop__isnull=False)
             if options_with_bus_stop.exists():
-                invalid_ids = list(options_with_bus_stop.values_list('option_id', flat=True))
+                invalid_ids = list(options_with_bus_stop.values_list("option_id", flat=True))
                 raise serializers.ValidationError(
                     f"스마트쉘터에서는 모든 옵션이 버스 정류장과 연결되면 안됩니다. 연결된 옵션 ID: {invalid_ids}"
                 )
@@ -295,14 +300,16 @@ class BusSingleSerializer(MediaBaseSerializer):
     def get_bus_stop_items(self, obj):
         """버스 정류소 아이템 정보 반환 - 스마트쉘터와 일반 버스 다르게 처리"""
         # 스마트쉘터: 단순 정류소 리스트만 반환 (옵션 없이)
-        if hasattr(obj, 'shelter_type') and obj.shelter_type == "스마트쉘터":
+        if hasattr(obj, "shelter_type") and obj.shelter_type == "스마트쉘터":
             result = []
             for item in obj.ad_items.all():
                 if item.bus_stop:
-                    result.append({
-                        "bus_stop_code": item.bus_stop.code,
-                        "bus_stop_name": item.bus_stop.name,
-                    })
+                    result.append(
+                        {
+                            "bus_stop_code": item.bus_stop.code,
+                            "bus_stop_name": item.bus_stop.name,
+                        }
+                    )
             return result
 
         # 일반 버스: 정류소별 옵션 포함
@@ -315,20 +322,22 @@ class BusSingleSerializer(MediaBaseSerializer):
     def get_response_options(self, obj):
         """스마트쉘터일 때만 옵션 반환 (bus_stop 정보 없이)"""
         # 스마트쉘터인 경우에만 옵션 반환
-        if hasattr(obj, 'shelter_type') and obj.shelter_type == "스마트쉘터":
+        if hasattr(obj, "shelter_type") and obj.shelter_type == "스마트쉘터":
             result = []
             for media_option in obj.options.all():
                 option = media_option.option
                 if option:
-                    result.append({
-                        "option_id": option.option_id,
-                        "transmission_second": option.transmission_second,
-                        "transmission_per_day": option.transmission_per_day,
-                        "price": option.price,
-                        "description": option.description or "",
-                    })
+                    result.append(
+                        {
+                            "option_id": option.option_id,
+                            "transmission_second": option.transmission_second,
+                            "transmission_per_day": option.transmission_per_day,
+                            "price": option.price,
+                            "description": option.description or "",
+                        }
+                    )
             return result
-        
+
         # 일반 버스는 null 반환
         return None
 
@@ -356,7 +365,7 @@ class BusSingleSerializer(MediaBaseSerializer):
         }
 
         # shelter_type 미리 저장 (validated_data에서 제거되기 전에)
-        shelter_type = validated_data.get('shelter_type')
+        shelter_type = validated_data.get("shelter_type")
 
         # BusAd 생성
         bus_ad = BusAd.objects.create(**media_fields, **validated_data)
@@ -379,15 +388,15 @@ class BusSingleSerializer(MediaBaseSerializer):
         for option_data in options_data:
             option_data_copy = option_data.copy()
             option_bus_stop_code = option_data_copy.pop("bus_stop_code", None)
-            
-            if shelter_type == '디지털쉘터' and option_bus_stop_code:
+
+            if shelter_type == "디지털쉘터" and option_bus_stop_code:
                 # 디지털쉘터: bus_stop과 연결된 옵션
                 option_bus_stop = BusStop.objects.get(code=option_bus_stop_code)
                 option = Option.objects.create(bus_stop=option_bus_stop, **option_data_copy)
             else:
                 # 스마트쉘터: bus_stop 없는 옵션
                 option = Option.objects.create(**option_data_copy)
-            
+
             # MediaOption으로 매체와 옵션 연결
             MediaOption.objects.create(media=bus_ad, option=option)
 
@@ -414,6 +423,7 @@ class BusSingleSerializer(MediaBaseSerializer):
             instance.ad_items.all().delete()
             if bus_codes:
                 from apps.medias.models import BusStop
+
                 bus_stops = BusStop.objects.filter(code__in=bus_codes)
                 for bus_stop in bus_stops:
                     BusStopItem.objects.create(bus_ad=instance, bus_stop=bus_stop)
@@ -422,32 +432,35 @@ class BusSingleSerializer(MediaBaseSerializer):
         if options_data is not None or option_ids is not None:
             # 기존 옵션 연결 해제
             instance.options.all().delete()
-            
+
             # 새 옵션 생성 (options 데이터 사용)
             if options_data:
                 from apps.medias.models import BusStop
+
                 shelter_type = instance.shelter_type
                 for option_data in options_data:
                     option_data_copy = option_data.copy()
                     option_bus_stop_code = option_data_copy.pop("bus_stop_code", None)
-                    
-                    if shelter_type == '디지털쉘터' and option_bus_stop_code:
+
+                    if shelter_type == "디지털쉘터" and option_bus_stop_code:
                         # 디지털쉘터: bus_stop과 연결된 옵션
                         option_bus_stop = BusStop.objects.get(code=option_bus_stop_code)
                         option = Option.objects.create(bus_stop=option_bus_stop, **option_data_copy)
                     else:
                         # 스마트쉘터: bus_stop 없는 옵션
                         option = Option.objects.create(**option_data_copy)
-                    
+
                     # MediaOption으로 매체와 옵션 연결
                     MediaOption.objects.create(media=instance, option=option)
-            
+
             # 기존 옵션 연결 (option_ids 사용)
             if option_ids:
                 for option_id in option_ids:
                     MediaOption.objects.create(media=instance, option_id=option_id)
 
-            self.logger.info(f"옵션 업데이트 완료 - 새 옵션 {len(options_data) if options_data else 0}개, 연결 옵션 {len(option_ids) if option_ids else 0}개")
+            self.logger.info(
+                f"옵션 업데이트 완료 - 새 옵션 {len(options_data) if options_data else 0}개, 연결 옵션 {len(option_ids) if option_ids else 0}개"
+            )
 
         # 나머지 필드 업데이트
         for attr, value in validated_data.items():
@@ -672,11 +685,13 @@ class BusPackageSerializer(MediaBaseSerializer):
             result = []
             for item in items.all():
                 if item.bus_stop:
-                    result.append({
-                        "bus_stop_id": item.bus_stop.pk,
-                        "code": item.bus_stop.code,
-                        "name": item.bus_stop.name,
-                    })
+                    result.append(
+                        {
+                            "bus_stop_id": item.bus_stop.pk,
+                            "code": item.bus_stop.code,
+                            "name": item.bus_stop.name,
+                        }
+                    )
             return result
         return []
 

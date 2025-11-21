@@ -220,8 +220,14 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
 
     # JSON 구조 표시용 필드 - 새로운 구조
-    bus_codes = BusStopCodeInputSerializer(many=True, help_text="버스 정류소 코드 목록 (필수) - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}]")
-    options = OptionInputSerializer(many=True, required=False, help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음")
+    bus_codes = BusStopCodeInputSerializer(
+        many=True, help_text="버스 정류소 코드 목록 (필수) - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}]"
+    )
+    options = OptionInputSerializer(
+        many=True,
+        required=False,
+        help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음",
+    )
 
 
 class BusSingleUpdateRequestSerializer(serializers.Serializer):
@@ -261,9 +267,19 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
 
     # JSON 구조 표시용 필드 - 새로운 구조
-    bus_codes = BusStopCodeInputSerializer(many=True, required=False, help_text="버스 정류소 코드 목록 - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}]")
-    options = OptionInputSerializer(many=True, required=False, help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음")
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록 - 예: [{'id': 9216}, {'id': 9217}]")
+    bus_codes = BusStopCodeInputSerializer(
+        many=True,
+        required=False,
+        help_text="버스 정류소 코드 목록 - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}]",
+    )
+    options = OptionInputSerializer(
+        many=True,
+        required=False,
+        help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음",
+    )
+    option_ids = OptionIdInputSerializer(
+        many=True, required=False, help_text="연결할 기존 옵션 ID 목록 - 예: [{'id': 9216}, {'id': 9217}]"
+    )
 
 
 # ============= ElevatorPackage Request Serializers =============
