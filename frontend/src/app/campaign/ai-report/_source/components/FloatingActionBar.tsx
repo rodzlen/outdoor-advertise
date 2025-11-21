@@ -126,43 +126,7 @@ export function FloatingActionBar({
   }
 
   const formatTotalAmount = (amount: number) => {
-    if (amount >= 100000000) {
-      const eok = Math.floor(amount / 100000000)
-      const remainder = amount % 100000000
-      const cheon = Math.floor(remainder / 10000000)
-      const baek = Math.floor((remainder % 10000000) / 1000000)
-      const man = Math.floor((remainder % 1000000) / 10000)
-
-      const parts = [`${eok}억`]
-      if (cheon > 0) parts.push(`${cheon}천`)
-      if (baek > 0) parts.push(`${baek}백`)
-      if (man > 0) parts.push(`${man}`)
-
-      return `${parts.join(' ')}만원`
-    } else if (amount >= 10000000) {
-      const cheon = Math.floor(amount / 10000000)
-      const remainder = amount % 10000000
-      const baek = Math.floor(remainder / 1000000)
-      const man = Math.floor((remainder % 1000000) / 10000)
-
-      const parts = [`${cheon}천`]
-      if (baek > 0) parts.push(`${baek}백`)
-      if (man > 0) parts.push(`${man}`)
-
-      return `${parts.join(' ')}만원`
-    } else if (amount >= 1000000) {
-      const baek = Math.floor(amount / 1000000)
-      const man = Math.floor((amount % 1000000) / 10000)
-
-      const parts = [`${baek}백`]
-      if (man > 0) parts.push(`${man}`)
-
-      return `${parts.join(' ')}만원`
-    } else if (amount >= 10000) {
-      return `${Math.floor(amount / 10000)}만원`
-    } else {
-      return `${amount.toLocaleString()}원`
-    }
+    return `${amount.toLocaleString()}원`
   }
 
   const handleInquiry = () => {
