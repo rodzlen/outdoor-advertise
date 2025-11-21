@@ -128,9 +128,9 @@ export function useMediaData(
       name: billboard.name,
       category: 'billboard' as const,
       location: {
-        address: '', // billboard에는 address 필드가 없음
-        lat: billboard.lat ? Number(billboard.lat) : 0, // string을 number로 변환
-        lng: billboard.lon ? Number(billboard.lon) : 0, // string을 number로 변환
+        address: billboard.coordinates?.[0]?.address || '',
+        lat: billboard.coordinates?.[0]?.lat ? Number(billboard.coordinates[0].lat) : 0,
+        lng: billboard.coordinates?.[0]?.lon ? Number(billboard.coordinates[0].lon) : 0,
       },
       price: typeof options[0]?.price === 'number' ? options[0].price : 0,
       priceUnit: billboard.period_type ? getPriceUnit(billboard.period_type as PeriodType) : 'month',
