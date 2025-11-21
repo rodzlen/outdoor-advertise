@@ -88,6 +88,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     mediaName: string
     campaignItemId: number
     currentOptionIds?: number[]
+    mediaType: MediaCategory
+    isPackage?: boolean
   } | null>(null)
 
   // 삭제 관련
@@ -369,6 +371,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         mediaName: media.name,
         campaignItemId: media.campaignItemId, // 실제 campaign_item_id 사용
         currentOptionIds, // 현재 선택된 옵션 ID들 추가
+        mediaType: media.type, // 매체 타입 추가
+        isPackage: media.isPackage || false, // 패키지 여부 추가
       })
     }
   }
@@ -646,6 +650,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           campaignItemId={optionModalState.campaignItemId}
           mediaName={optionModalState.mediaName}
           currentOptionIds={optionModalState.currentOptionIds}
+          isBusStopSingle={optionModalState.mediaType === 'busStop' && !optionModalState.isPackage}
           onConfirm={handleOptionConfirm}
         />
       )}

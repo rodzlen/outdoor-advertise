@@ -59,8 +59,8 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const [duration, setDuration] = useState(media?.periodValue || 1)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
-  // 버스정류장별 선택된 옵션 관리 (정류장 코드별로 독립적 선택)
-  const [selectedBusStopOptions, setSelectedBusStopOptions] = useState<Record<number, number>>({})
+  // 버스정류장별 선택된 옵션 관리 (정류장 코드별로 다중 선택)
+  const [selectedBusStopOptions, setSelectedBusStopOptions] = useState<Record<number, number[]>>({})
 
   // 북마크 상태 동기화
   useEffect(() => {
@@ -100,22 +100,25 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     if (!media || category !== 'busStop' || productType !== 'single') return []
     
     const selectedOptions: any[] = []
-    Object.entries(selectedBusStopOptions).forEach(([busStopCode, optionId]) => {
-      // media.options에서 해당 정류장과 옵션 찾기
+    Object.entries(selectedBusStopOptions).forEach(([busStopCode, optionIds]) => {
+      // media.options에서 해당 정류장 찾기
       const group = (media.options as any[])?.find((g: any) => g.bus_stop_code === Number(busStopCode))
       if (group) {
-        const option = group.options?.find((opt: any) => opt.option_id === optionId)
-        if (option) {
-          selectedOptions.push({
-            id: String(option.option_id),
-            name: `${option.transmission_second}초`,
-            description: `${group.bus_stop_name} - 1일 ${option.transmission_per_day}회`,
-            price: option.price,
-            priceUnit: 'month' as const,
-            busStopCode: group.bus_stop_code,
-            busStopName: group.bus_stop_name
-          })
-        }
+        // 각 선택된 옵션 ID에 대해 정보 추가
+        optionIds.forEach(optionId => {
+          const option = group.options?.find((opt: any) => opt.option_id === optionId)
+          if (option) {
+            selectedOptions.push({
+              id: String(option.option_id),
+              name: `${option.transmission_second}초`,
+              description: `${group.bus_stop_name} - 1일 ${option.transmission_per_day}회`,
+              price: option.price,
+              priceUnit: 'month' as const,
+              busStopCode: group.bus_stop_code,
+              busStopName: group.bus_stop_name
+            })
+          }
+        })
       }
     })
     return selectedOptions
@@ -298,32 +301,45 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     toggleBookmark(media)
   }
 
-  // 버스정류장 옵션 토글 핸들러 (정류장별 독립적 선택/해제)
+  // 버스정류장 옵션 다중 선택 핸들러 (정류장별 다중 선택/해제)
   const handleSelectBusStopOption = (optionId: number, option: any, groupInfo: { code: number, name: string }) => {
     setSelectedBusStopOptions(prev => {
-      const currentSelected = prev[groupInfo.code]
+      const currentSelected = prev[groupInfo.code] || []
       
-      if (currentSelected === optionId) {
-        // 같은 옵션 다시 클릭 → 선택 해제
-        const newState = { ...prev }
-        delete newState[groupInfo.code]
+      if (currentSelected.includes(optionId)) {
+        // 이미 선택된 옵션 → 선택 해제
+        const newSelected = currentSelected.filter(id => id !== optionId)
         console.log('버스정류장 옵션 해제:', { 
           busStopCode: groupInfo.code, 
           optionId, 
-          groupInfo 
+          groupInfo,
+          remainingOptions: newSelected
         })
-        return newState
+        
+        if (newSelected.length === 0) {
+          // 해당 정류장의 모든 옵션이 해제되면 키 자체를 삭제
+          const newState = { ...prev }
+          delete newState[groupInfo.code]
+          return newState
+        } else {
+          return {
+            ...prev,
+            [groupInfo.code]: newSelected
+          }
+        }
       } else {
-        // 다른 옵션 클릭 → 새로운 옵션으로 교체
+        // 새 옵션 추가 → 기존 선택에 추가
+        const newSelected = [...currentSelected, optionId]
         console.log('버스정류장 옵션 선택:', { 
           busStopCode: groupInfo.code, 
           optionId, 
           option, 
-          groupInfo 
+          groupInfo,
+          allSelectedOptions: newSelected
         })
         return {
           ...prev,
-          [groupInfo.code]: optionId // 해당 정류장 코드에 옵션 ID 저장
+          [groupInfo.code]: newSelected
         }
       }
     })

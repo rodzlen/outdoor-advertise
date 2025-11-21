@@ -32,7 +32,7 @@ interface DeliveryOptionsProps {
   busStopGroups?: BusStopGroup[]
   busStopItems?: Array<{ bus_stop_code: number; bus_stop_name: string }>  // 스마트쉘터용 정류장 정보
   selectedOption: DeliveryOption | null
-  selectedBusStopOptions?: Record<number, number>
+  selectedBusStopOptions?: Record<number, number[]>
   onSelectOption: (option: DeliveryOption) => void
   onSelectBusStopOption?: (
     optionId: number,
@@ -92,33 +92,37 @@ export function DeliveryOptions({
 
                 {/* 해당 정류장의 옵션들 */}
                 <div className="ml-4 space-y-2">
-                  {group.options.map((option) => (
-                    <button
-                      key={option.option_id}
-                      onClick={() =>
-                        onSelectBusStopOption?.(option.option_id, option, {
-                          code: group.bus_stop_code,
-                          name: group.bus_stop_name,
-                        })
-                      }
-                      className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
-                        selectedBusStopOptions[group.bus_stop_code] === option.option_id
-                          ? 'border border-neutral-800 bg-white hover:bg-neutral-50'
-                          : 'border border-neutral-200 bg-white hover:bg-neutral-50'
-                      }`}
-                    >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="flex-1 text-left text-xs text-neutral-800 sm:text-sm">
-                          {option.transmission_second}초, 1일{' '}
-                          {option.transmission_per_day.toLocaleString()}회
-                          {option.description ? `, ${option.description}` : ''}
-                        </span>
-                        <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
-                          {formatPrice(option.price)}원/{priceUnitLabel}
-                        </span>
-                      </div>
-                    </button>
-                  ))}
+                  {group.options.map((option) => {
+                    const isSelected = selectedBusStopOptions[group.bus_stop_code]?.includes(option.option_id) || false
+                    
+                    return (
+                      <button
+                        key={option.option_id}
+                        onClick={() =>
+                          onSelectBusStopOption?.(option.option_id, option, {
+                            code: group.bus_stop_code,
+                            name: group.bus_stop_name,
+                          })
+                        }
+                        className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
+                          isSelected
+                            ? 'border border-neutral-800 bg-white hover:bg-neutral-50'
+                            : 'border border-neutral-200 bg-white hover:bg-neutral-50'
+                        }`}
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="flex-1 text-left text-xs text-neutral-800 sm:text-sm">
+                            {option.transmission_second}초, 1일{' '}
+                            {option.transmission_per_day.toLocaleString()}회
+                            {option.description ? `, ${option.description}` : ''}
+                          </span>
+                          <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
+                            {formatPrice(option.price)}원/{priceUnitLabel}
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             ))}
