@@ -59,8 +59,8 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const [duration, setDuration] = useState(media?.periodValue || 1)
   const [isMapExpanded, setIsMapExpanded] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
-  // 버스정류장별 선택된 옵션 관리 (정류장 코드별로 독립적 선택)
-  const [selectedBusStopOptions, setSelectedBusStopOptions] = useState<Record<number, number>>({})
+  // 버스정류장별 선택된 옵션 관리 (정류장 코드별로 다중 선택)
+  const [selectedBusStopOptions, setSelectedBusStopOptions] = useState<Record<number, number[]>>({})
 
   // 북마크 상태 동기화
   useEffect(() => {
@@ -100,22 +100,25 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     if (!media || category !== 'busStop' || productType !== 'single') return []
     
     const selectedOptions: any[] = []
-    Object.entries(selectedBusStopOptions).forEach(([busStopCode, optionId]) => {
-      // media.options에서 해당 정류장과 옵션 찾기
+    Object.entries(selectedBusStopOptions).forEach(([busStopCode, optionIds]) => {
+      // media.options에서 해당 정류장 찾기
       const group = (media.options as any[])?.find((g: any) => g.bus_stop_code === Number(busStopCode))
       if (group) {
-        const option = group.options?.find((opt: any) => opt.option_id === optionId)
-        if (option) {
-          selectedOptions.push({
-            id: String(option.option_id),
-            name: `${option.transmission_second}초`,
-            description: `${group.bus_stop_name} - 1일 ${option.transmission_per_day}회`,
-            price: option.price,
-            priceUnit: 'month' as const,
-            busStopCode: group.bus_stop_code,
-            busStopName: group.bus_stop_name
-          })
-        }
+        // 각 선택된 옵션 ID에 대해 정보 추가
+        optionIds.forEach(optionId => {
+          const option = group.options?.find((opt: any) => opt.option_id === optionId)
+          if (option) {
+            selectedOptions.push({
+              id: String(option.option_id),
+              name: `${option.transmission_second}초`,
+              description: `${group.bus_stop_name} - 1일 ${option.transmission_per_day}회`,
+              price: option.price,
+              priceUnit: 'month' as const,
+              busStopCode: group.bus_stop_code,
+              busStopName: group.bus_stop_name
+            })
+          }
+        })
       }
     })
     return selectedOptions
@@ -232,14 +235,21 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   
   // 옵션 타입 결정 (버스정류장 단일 매체인지 확인)
   const isBusStopSingle = category === 'busStop' && productType === 'single'
-  const optionType = isBusStopSingle ? 'busStop' : 'delivery'
+  const isSmartShelter = media?.shelterType === '스마트쉘터'
+  const isDigitalShelter = media?.shelterType === '디지털쉘터'
   
-  // 버스정류장 데이터 변환 (API 응답의 options 배열을 BusStopGroup 형태로 변환)
-  const busStopGroups = isBusStopSingle && media?.options ? media.options : []
+  // 옵션 타입: 스마트쉘터는 delivery 방식, 디지털쉘터는 busStop 방식
+  const optionType = (isBusStopSingle && isDigitalShelter) ? 'busStop' : 'delivery'
+  
+  // 버스정류장 데이터 변환
+  const busStopGroups = (isBusStopSingle && isDigitalShelter && media?.options) ? media.options : []
   
   // 디버깅: 버스정류장 데이터 확인
   console.log('버스정류장 디버깅:', {
     isBusStopSingle,
+    isSmartShelter,
+    isDigitalShelter,
+    shelterType: media?.shelterType,
     category,
     productType,
     optionType,
@@ -248,8 +258,10 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     mediaData: media
   })
 
-  // 총 가격 계산 - 버스정류장은 선택된 모든 옵션의 합계, 다른 매체는 기존 방식
-  const totalPrice = (category === 'busStop' && productType === 'single')
+  // 총 가격 계산 
+  // 디지털쉘터: 정류장별 선택된 옵션들의 합계
+  // 스마트쉘터/기타: 선택된 단일 옵션의 가격
+  const totalPrice = (isBusStopSingle && isDigitalShelter)
     ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => sum + opt.price, 0) * duration
     : (currentOption?.price ?? 0) * duration
 
@@ -289,46 +301,71 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     toggleBookmark(media)
   }
 
-  // 버스정류장 옵션 토글 핸들러 (정류장별 독립적 선택/해제)
+  // 버스정류장 옵션 다중 선택 핸들러 (정류장별 다중 선택/해제)
   const handleSelectBusStopOption = (optionId: number, option: any, groupInfo: { code: number, name: string }) => {
     setSelectedBusStopOptions(prev => {
-      const currentSelected = prev[groupInfo.code]
+      const currentSelected = prev[groupInfo.code] || []
       
-      if (currentSelected === optionId) {
-        // 같은 옵션 다시 클릭 → 선택 해제
-        const newState = { ...prev }
-        delete newState[groupInfo.code]
+      if (currentSelected.includes(optionId)) {
+        // 이미 선택된 옵션 → 선택 해제
+        const newSelected = currentSelected.filter(id => id !== optionId)
         console.log('버스정류장 옵션 해제:', { 
           busStopCode: groupInfo.code, 
           optionId, 
-          groupInfo 
+          groupInfo,
+          remainingOptions: newSelected
         })
-        return newState
+        
+        if (newSelected.length === 0) {
+          // 해당 정류장의 모든 옵션이 해제되면 키 자체를 삭제
+          const newState = { ...prev }
+          delete newState[groupInfo.code]
+          return newState
+        } else {
+          return {
+            ...prev,
+            [groupInfo.code]: newSelected
+          }
+        }
       } else {
-        // 다른 옵션 클릭 → 새로운 옵션으로 교체
+        // 새 옵션 추가 → 기존 선택에 추가
+        const newSelected = [...currentSelected, optionId]
         console.log('버스정류장 옵션 선택:', { 
           busStopCode: groupInfo.code, 
           optionId, 
           option, 
-          groupInfo 
+          groupInfo,
+          allSelectedOptions: newSelected
         })
         return {
           ...prev,
-          [groupInfo.code]: optionId // 해당 정류장 코드에 옵션 ID 저장
+          [groupInfo.code]: newSelected
         }
       }
     })
   }
 
   const handleAddToCampaign = () => {
-    // 버스정류장 매체 체크
-    if (category === 'busStop' && productType === 'single' && Object.keys(selectedBusStopOptions).length === 0) {
+    // 디지털쉘터 매체 체크 (정류장별 옵션 선택 필요)
+    if (isBusStopSingle && isDigitalShelter && Object.keys(selectedBusStopOptions).length === 0) {
       addNotification({
         type: 'warning',
         title: '옵션 선택 필요',
         message: '최소 하나 이상의 정류장 옵션을 선택해주세요.'
       })
       return
+    }
+    
+    // 스마트쉘터/일반 매체 체크 (단일 옵션 선택 필요)
+    if ((isBusStopSingle && isSmartShelter) || (!isBusStopSingle)) {
+      if (!currentOption) {
+        addNotification({
+          type: 'warning',
+          title: '옵션 선택 필요',
+          message: '옵션을 선택해주세요.'
+        })
+        return
+      }
     }
 
     // 로그인 체크
@@ -401,6 +438,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 optionType={optionType}
                 deliveryOptions={deliveryOptions}
                 busStopGroups={busStopGroups}
+                busStopItems={isSmartShelter ? rawMediaData?.bus_stop_items || [] : []}
                 selectedOption={selectedOption}
                 selectedBusStopOptions={selectedBusStopOptions}
                 onSelectOption={setSelectedOption}
@@ -463,12 +501,12 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
         mediaData={{
           mediaId: media?.id ?? '',
           mediaName: media?.name ?? '',
-          optionIds: (category === 'busStop' && productType === 'single')
+          optionIds: (isBusStopSingle && isDigitalShelter)
             ? selectedBusStopOptionsList.map((o) => o.id)
             : currentOption
               ? [currentOption.id]
               : [],
-          options: (category === 'busStop' && productType === 'single')
+          options: (isBusStopSingle && isDigitalShelter)
             ? selectedBusStopOptionsList
             : currentOption 
               ? [currentOption] 

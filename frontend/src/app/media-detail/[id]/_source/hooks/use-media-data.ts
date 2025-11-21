@@ -128,9 +128,9 @@ export function useMediaData(
       name: billboard.name,
       category: 'billboard' as const,
       location: {
-        address: '', // billboard에는 address 필드가 없음
-        lat: billboard.lat ? Number(billboard.lat) : 0, // string을 number로 변환
-        lng: billboard.lon ? Number(billboard.lon) : 0, // string을 number로 변환
+        address: billboard.coordinates?.[0]?.address || '',
+        lat: billboard.coordinates?.[0]?.lat ? Number(billboard.coordinates[0].lat) : 0,
+        lng: billboard.coordinates?.[0]?.lon ? Number(billboard.coordinates[0].lon) : 0,
       },
       price: typeof options[0]?.price === 'number' ? options[0].price : 0,
       priceUnit: billboard.period_type ? getPriceUnit(billboard.period_type as PeriodType) : 'month',
@@ -246,6 +246,14 @@ export function useMediaData(
   // 버스 데이터 변환
   if (category === 'busStop' && busData) {
     const busDetail = busData as any // 타입 캐스팅
+    
+    // 스마트쉘터 vs 디지털쉘터 구분
+    const isSmartShelter = busDetail.shelter_type === '스마트쉘터'
+    
+    // 위치 정보 추출 (bus_stop_items에서 첫 번째 정류장 기준)
+    const firstBusStop = busDetail.bus_stop_items?.[0]
+    const lat = firstBusStop?.lat || firstBusStop?.lon || 0
+    const lng = firstBusStop?.lon || firstBusStop?.lng || 0
 
     const media: Media = {
       id: String(busDetail.media_id),
@@ -257,22 +265,25 @@ export function useMediaData(
           (busDetail.bus_stop_location
             ? `${busDetail.bus_stop_location.city || ''} ${busDetail.bus_stop_location.district || ''} ${busDetail.bus_stop_location.town || ''}`.trim()
             : ''),
-        // 버스 단일: options[0].lat/lon, 패키지: bus_station_info[0].lat/lon
-        lat: busDetail.options?.[0]?.lat || busDetail.bus_station_info?.[0]?.lat || 0,
-        lng: busDetail.options?.[0]?.lon || busDetail.bus_station_info?.[0]?.lon || 0,
+        lat,
+        lng,
         city: busDetail.bus_stop_location?.city || undefined,
         district: busDetail.bus_stop_location?.district || undefined,
         dong: busDetail.bus_stop_location?.town || undefined,
       },
-      // 단일: options[0].options[0].price, 패키지: options[0].price
-      price: busDetail.options?.[0]?.options?.[0]?.price || busDetail.options?.[0]?.price || 0,
+      // 가격: 스마트쉘터는 options[0].price, 디지털쉘터는 bus_stop_items[0].options[0].price
+      price: isSmartShelter 
+        ? busDetail.options?.[0]?.price || 0
+        : busDetail.bus_stop_items?.[0]?.options?.[0]?.price || 0,
       priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
       // 기간 정보 추가
       periodType: busDetail.period_type || '개월',
       periodValue: busDetail.period_value || 1,
       imageUrl: busDetail.image_url?.find((url: any) => url !== null) || undefined,
-      // 단일: options[0].options[0].transmission_per_day, 패키지: options[0].transmission_per_day
-      exposureInfo: `1일 ${busDetail.options?.[0]?.options?.[0]?.transmission_per_day || busDetail.options?.[0]?.transmission_per_day || 0}회`,
+      // 노출 정보
+      exposureInfo: isSmartShelter
+        ? `1일 ${busDetail.options?.[0]?.transmission_per_day || 0}회`
+        : `1일 ${busDetail.bus_stop_items?.[0]?.options?.[0]?.transmission_per_day || 0}회`,
       availability: 'available' as const,
       specifications: {
         resolution: busDetail.resolution || undefined,
@@ -286,16 +297,24 @@ export function useMediaData(
       images:
         busDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') || [],
       description: busDetail.description || busDetail.title || '',
-      // 단일: options[0].options 배열, 패키지: options 배열
-      deliveryOptions: (busDetail.options?.[0]?.options || busDetail.options || []).map(
-        (opt: any) => ({
-          id: String(opt.option_id || Math.random()),
-          name: `${opt.transmission_second}초`,
-          description: `1일 ${opt.transmission_per_day}회`,
-          price: opt.price,
-          priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
-        })
-      ),
+      // deliveryOptions: 스마트쉘터는 루트 options, 디지털쉘터는 정류장별 옵션을 평탄화
+      deliveryOptions: isSmartShelter
+        ? (busDetail.options || []).map((opt: any) => ({
+            id: String(opt.option_id || Math.random()),
+            name: `${opt.transmission_second}초`,
+            description: `1일 ${opt.transmission_per_day}회`,
+            price: opt.price,
+            priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
+          }))
+        : (busDetail.bus_stop_items || []).flatMap((item: any) => 
+            (item.options || []).map((opt: any) => ({
+              id: String(opt.option_id || Math.random()),
+              name: `${opt.transmission_second}초`,
+              description: `1일 ${opt.transmission_per_day}회`,
+              price: opt.price,
+              priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
+            }))
+          ),
       mediaOptions:
         productType === 'package' && busDetail.bus_station_info
           ? busDetail.bus_station_info.map((station: any) => ({
@@ -311,8 +330,9 @@ export function useMediaData(
             }))
           : undefined,
       isBookmarked: busDetail.is_bookmarked || false,
-      // 원본 options 데이터 추가 (버스정류장별 옵션 표시용)
-      options: busDetail.options || [],
+      // 원본 데이터 추가 (UI에서 쉘터 타입에 따라 다르게 처리)
+      options: isSmartShelter ? busDetail.options || [] : busDetail.bus_stop_items || [],
+      shelterType: busDetail.shelter_type, // 쉘터 타입 추가
     }
 
     return { media, rawMediaData: busData, isLoading, error: error as Error | null }

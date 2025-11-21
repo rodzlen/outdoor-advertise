@@ -22,6 +22,7 @@ interface ChangeOptionModalProps {
   campaignItemId: number
   mediaName: string
   currentOptionIds?: number[]
+  isBusStopSingle?: boolean  // 버스 단일 매체 여부
   onConfirm: (optionIds: number[], selectedOptions: Option[]) => void
 }
 
@@ -32,9 +33,10 @@ export function ChangeOptionModal({
   campaignItemId,
   mediaName,
   currentOptionIds,
+  isBusStopSingle = false,
   onConfirm,
 }: ChangeOptionModalProps) {
-  const [selectedOptions, setSelectedOptions] = useState<Map<number, number>>(new Map())
+  const [selectedOptions, setSelectedOptions] = useState<Map<number, number[]>>(new Map())
 
   // 옵션 목록 조회
   const { data, isLoading } = useV1CampaignsMediaOptionsListQuery({
@@ -50,17 +52,20 @@ export function ChangeOptionModal({
   // 현재 선택된 옵션으로 초기화
   useEffect(() => {
     if (currentOptionIds && data?.results) {
-      const newMap = new Map<number, number>()
+      const newMap = new Map<number, number[]>()
 
       currentOptionIds.forEach((optionId) => {
         const option = (data.results as unknown as Option[]).find((o) => o.option_id === optionId)
         if (option) {
           if (option.bus_stop?.code) {
-            // 버스 정류장 매체: 정류장 코드를 키로 사용
-            newMap.set(option.bus_stop.code, optionId)
+            // 버스 정류장 매체: 정류장 코드를 키로 사용 (다중 선택 지원)
+            const busStopCode = option.bus_stop.code
+            const existing = newMap.get(busStopCode) || []
+            newMap.set(busStopCode, [...existing, optionId])
           } else {
-            // 다른 매체: 옵션 ID를 키로 사용 (단일 선택이므로 고정값 0 사용)
-            newMap.set(0, optionId)
+            // 다른 매체: 옵션 ID를 키로 사용 (다중 선택 지원)
+            const existing = newMap.get(0) || []
+            newMap.set(0, [...existing, optionId])
           }
         }
       })
@@ -73,28 +78,39 @@ export function ChangeOptionModal({
 
   const handleSelectOption = (option: Option) => {
     const newMap = new Map(selectedOptions)
+    
+    // 버스 단일 매체에서 정류장 옵션인 경우만 다중 선택
+    const isMultiSelectEnabled = isBusStopSingle && option.bus_stop?.code
 
-    if (option.bus_stop?.code) {
-      // 버스 정류장 매체: 정류장별 선택
-      const busStopCode = option.bus_stop.code
+    if (isMultiSelectEnabled) {
+      // 버스 단일 매체: 정류장별 다중 선택
+      const busStopCode = option.bus_stop!.code
+      const currentSelected = newMap.get(busStopCode) || []
 
-      // 이미 선택된 같은 옵션 클릭시 선택 해제
-      if (newMap.get(busStopCode) === option.option_id) {
-        newMap.delete(busStopCode)
+      // 이미 선택된 옵션인지 확인
+      if (currentSelected.includes(option.option_id)) {
+        // 선택 해제
+        const newSelected = currentSelected.filter(id => id !== option.option_id)
+        if (newSelected.length === 0) {
+          newMap.delete(busStopCode)
+        } else {
+          newMap.set(busStopCode, newSelected)
+        }
       } else {
-        // 같은 버스정류장의 다른 옵션 선택
-        newMap.set(busStopCode, option.option_id)
+        // 새 옵션 추가
+        newMap.set(busStopCode, [...currentSelected, option.option_id])
       }
     } else {
-      // 다른 매체: 단일 선택
-      const key = 0 // 고정 키 사용
+      // 기존 단일 선택 로직 (모든 다른 경우)
+      const key = option.bus_stop?.code || 0
 
       // 이미 선택된 같은 옵션 클릭시 선택 해제
-      if (newMap.get(key) === option.option_id) {
+      const currentSelected = newMap.get(key) || []
+      if (currentSelected.length > 0 && currentSelected[0] === option.option_id) {
         newMap.delete(key)
       } else {
         // 새로운 옵션 선택 (기존 선택 대체)
-        newMap.set(key, option.option_id)
+        newMap.set(key, [option.option_id])
       }
     }
 
@@ -102,7 +118,8 @@ export function ChangeOptionModal({
   }
 
   const handleConfirm = () => {
-    const selectedOptionIds = Array.from(selectedOptions.values())
+    // 모든 선택된 옵션 ID를 평면화
+    const selectedOptionIds = Array.from(selectedOptions.values()).flat()
     const selectedOptionData = selectedOptionIds
       .map((id) => options.find((opt) => opt.option_id === id))
       .filter((opt): opt is Option => opt !== undefined)
@@ -111,7 +128,7 @@ export function ChangeOptionModal({
     onClose()
   }
 
-  const totalPrice = Array.from(selectedOptions.values()).reduce((sum, optionId) => {
+  const totalPrice = Array.from(selectedOptions.values()).flat().reduce((sum, optionId) => {
     const option = options.find((o) => o.option_id === optionId)
     return sum + (option?.price || 0)
   }, 0)
@@ -166,8 +183,8 @@ export function ChangeOptionModal({
           ) : (
             <div className="space-y-3">
               {options.map((option) => {
-                const isSelected =
-                  selectedOptions.get(option.bus_stop?.code || 0) === option.option_id
+                const selectedForThisGroup = selectedOptions.get(option.bus_stop?.code || 0) || []
+                const isSelected = selectedForThisGroup.includes(option.option_id)
                 return (
                   <button
                     key={option.option_id}
