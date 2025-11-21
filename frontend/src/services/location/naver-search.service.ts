@@ -154,3 +154,43 @@ export function convertToLocationCodeInput(detail: LocationDetail): { location_c
     location_code: detail.legalCode
   }
 }
+
+/**
+ * Geocoding API를 사용하여 상세 주소를 좌표와 법정동코드로 변환
+ * @param address 상세 주소 (예: "서울시 강남구 테헤란로 152")
+ * @returns 좌표, 법정동코드, 지역 정보
+ */
+export async function geocodeFullAddress(address: string): Promise<{
+  address: string
+  lat: string
+  lon: string
+  legalCode: string
+  adminCode: string
+  region: {
+    sido: string
+    sigungu: string
+    dong: string
+  }
+} | null> {
+  try {
+    const response = await fetch(`/api/location/geocode-address?address=${encodeURIComponent(address)}`)
+
+    if (!response.ok) {
+      const errorData = await response.json()
+      
+      // 404는 주소를 찾을 수 없는 경우
+      if (response.status === 404) {
+        console.warn('주소를 찾을 수 없음:', address)
+        return null
+      }
+      
+      throw new Error(errorData.error || 'Geocoding API 호출 실패')
+    }
+
+    const data = await response.json()
+    return data
+  } catch (error) {
+    console.error('주소 지오코딩 실패:', error)
+    throw error
+  }
+}

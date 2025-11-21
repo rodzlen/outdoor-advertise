@@ -21,100 +21,162 @@ import { ArrowLeft, Save } from 'lucide-react'
 import { useV1AdminsBillboardsCreateMutation } from '@/generated/swagger/AdminsBillboard/AdminsBillboard.query'
 import { useV1AdminsBusSinglesCreateMutation } from '@/generated/swagger/AdminsBusSingle/AdminsBusSingle.query'
 import { useV1AdminsElevatorsCreateMutation } from '@/generated/swagger/AdminsElevator/AdminsElevator.query'
-import { LocationSelector } from '@/components/LocationSelector'
-import { getLocationCodeFromAddress, convertToLocationCodeInput, type LocationDetail } from '@/services/location/naver-search.service'
+import { AddressInput } from '@/components/AddressInput'
 
-const mediaSchema = z.object({
-  name: z.string().min(1, '매체명을 입력해주세요'),
-  category: z.enum(['billboard', 'busStop', 'apartment']),
-  
-  // 공통 필드
-  type: z.string().optional(),
-  orientation: z.string().optional(),
-  placement: z.string().optional(),
-  
-  // 버스 전용 필드
-  shelter_type: z.enum(['스마트쉘터', '디지털쉘터']).optional(),
-  
-  location: z.object({
-    address: z.string().min(1, '주소를 입력해주세요'),
-    district: z.string().optional(),
-    city: z.string().optional(),
-    lat: z.number().optional(),
-    lng: z.number().optional(),
-  }),
-  
-  // 법정동코드 배열 (필수)
-  locations: z.array(z.object({
-    location_code: z.string().min(1, '위치 코드가 필요합니다')
-  })).min(1, '최소 1개의 위치 정보가 필요합니다'),
-  
-  // 좌표 배열 (선택)
-  coordinates: z.array(z.object({
-    lat: z.string(),
-    lon: z.string(),
-    address: z.string().optional()
-  })).optional(),
-  
-  // 옵션 배열 (선택)
-  options: z.array(z.object({
-    transmission_second: z.number().min(1, '송출 시간을 입력해주세요'),
-    transmission_per_day: z.number().min(1, '하루 송출 횟수를 입력해주세요'),
-    price: z.number().min(0, '가격을 입력해주세요'),
-    description: z.string().optional()
-  })).optional(),
-  
-  price: z.number().min(0, '가격을 입력해주세요'),
-  priceUnit: z.enum(['day', 'week', 'month']),
-  specifications: z.object({
-    width: z.number().optional(),
-    height: z.number().optional(),
-    resolution: z.string().optional(),
-    format: z.string().optional(),
-  }),
-  exposureInfo: z.string().optional(),
-  description: z.string().optional(),
-  detailInfo: z.string().optional(),
-  tags: z.array(z.string()).optional(),
-}).refine(
-  (data) => {
-    // 버스 카테고리일 때 shelter_type 필수
-    if (data.category === 'busStop' && !data.shelter_type) {
-      return false;
-    }
-    return true;
-  },
-  {
-    message: "버스정류장은 쉘터 타입이 필요합니다",
-    path: ["shelter_type"]
-  }
-).refine(
-  (data) => {
-    // 버스 카테고리일 때 orientation, placement 20자 제한
-    if (data.category === 'busStop') {
-      if (data.orientation && data.orientation.length > 20) {
-        return false;
+const mediaSchema = z
+  .object({
+    name: z.string().min(1, '매체명을 입력해주세요'),
+    title: z.string().min(1, 'SEO 타이틀을 입력해주세요'),
+    category: z.enum(['billboard', 'busStop', 'apartment']),
+
+    // 공통 필드
+    type: z.string().optional(),
+    orientation: z.string().optional(),
+    placement: z.string().optional(),
+
+    // 버스 전용 필드
+    shelter_type: z.enum(['스마트쉘터', '디지털쉘터']).optional(),
+    address_description: z.string().optional(),
+    device: z.number().min(1, '기기 수를 입력해주세요').optional(),
+    surface: z.number().min(1, '면 수를 입력해주세요').optional(),
+    total_structure_count: z.number().min(1, '총 구조물 수를 입력해주세요').optional(),
+
+    // 운영 시간
+    start_at: z.string().optional(),
+    end_at: z.string().optional(),
+
+    // 전광판 전용 사양 필드
+    pixel_weight: z.number().min(1, '픽셀 가로를 입력해주세요').optional(),
+    pixel_height: z.number().min(1, '픽셀 세로를 입력해주세요').optional(),
+    device_amount: z.number().min(1, '기기 수를 입력해주세요').optional(),
+    surface_amount: z.number().min(1, '면 수를 입력해주세요').optional(),
+
+    location: z.object({
+      address: z.string().min(1, '주소를 입력해주세요'),
+      district: z.string().optional(),
+      city: z.string().optional(),
+      lat: z.number().optional(),
+      lng: z.number().optional(),
+    }),
+
+    // 법정동코드 배열 (필수)
+    locations: z
+      .array(
+        z.object({
+          location_code: z.string().min(1, '위치 코드가 필요합니다'),
+        })
+      )
+      .min(1, '최소 1개의 위치 정보가 필요합니다'),
+
+    // 좌표 배열 (선택)
+    coordinates: z
+      .array(
+        z.object({
+          lat: z.string(),
+          lon: z.string(),
+          address: z.string().optional(),
+        })
+      )
+      .optional(),
+
+    // 옵션 배열 (선택)
+    options: z
+      .array(
+        z.object({
+          transmission_second: z.number().min(0, '송출 시간을 입력해주세요'),
+          transmission_per_day: z.number().min(0, '하루 송출 횟수를 입력해주세요'),
+          price: z.number().min(0, '가격을 입력해주세요'),
+          description: z.string().optional(),
+        })
+      )
+      .optional(),
+
+    // 버스 정류장별 옵션 (버스 전용)
+    busStopOptions: z.record(
+      z.string(), // 정류장 ID
+      z.array(z.object({
+        transmission_second: z.number().min(0, '송출 시간을 입력해주세요'),
+        transmission_per_day: z.number().min(0, '하루 송출 횟수를 입력해주세요'),
+        price: z.number().min(0, '가격을 입력해주세요'),
+        description: z.string().optional(),
+      }))
+    ).optional(),
+
+    priceUnit: z.enum(['week', 'month']),
+    periodValue: z.number().min(1, '최소 계약기간을 입력해주세요'),
+    specifications: z.object({
+      width: z.number().optional(),
+      height: z.number().optional(),
+      resolution: z.string().optional(),
+    }),
+    exposureInfo: z.string().optional(),
+    description: z.string().optional(),
+    detailInfo: z.string().optional(),
+    tags: z.array(z.string()).optional(),
+  })
+  .refine(
+    (data) => {
+      // 버스 카테고리일 때 shelter_type 필수
+      if (data.category === 'busStop' && !data.shelter_type) {
+        return false
       }
-      if (data.placement && data.placement.length > 20) {
-        return false;
-      }
+      return true
+    },
+    {
+      message: '버스정류장은 쉘터 타입이 필요합니다',
+      path: ['shelter_type'],
     }
-    return true;
-  },
-  {
-    message: "버스정류장의 방향과 설치위치는 20자 이내여야 합니다",
-    path: ["orientation"]
-  }
-)
+  )
+  .refine(
+    (data) => {
+      // 버스 카테고리일 때 orientation, placement 20자 제한
+      if (data.category === 'busStop') {
+        if (data.orientation && data.orientation.length > 20) {
+          return false
+        }
+        if (data.placement && data.placement.length > 20) {
+          return false
+        }
+      }
+      return true
+    },
+    {
+      message: '버스정류장의 방향과 설치위치는 20자 이내여야 합니다',
+      path: ['orientation'],
+    }
+  )
 
 type MediaFormData = z.infer<typeof mediaSchema>
-
 
 export default function MediaCreatePage() {
   const router = useRouter()
   const { addNotification } = useNotification()
   const [imageFiles, setImageFiles] = useState<File[]>([])
-  const [selectedLocations, setSelectedLocations] = useState<LocationDetail[]>([])
+  const [addresses, setAddresses] = useState<
+    Array<{
+      id: string
+      address: string
+      lat: string
+      lon: string
+      legalCode: string
+      adminCode: string
+      region: {
+        sido: string
+        sigungu: string
+        dong: string
+      }
+    }>
+  >([])
+
+  // 버스 정류장별 옵션 상태
+  const [busStopOptions, setBusStopOptions] = useState<{
+    [addressId: string]: Array<{
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description?: string
+    }>
+  }>({})
 
   // 각 매체별 생성 mutation
   const billboardCreateMutation = useV1AdminsBillboardsCreateMutation({
@@ -180,7 +242,7 @@ export default function MediaCreatePage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     setValue,
     watch,
   } = useForm<MediaFormData>({
@@ -188,19 +250,45 @@ export default function MediaCreatePage() {
     defaultValues: {
       category: 'billboard',
       priceUnit: 'month',
+      periodValue: 1,
+      title: '',
       location: {},
       locations: [],
       coordinates: [],
-      options: [],
+      options: [
+        {
+          transmission_second: 1,
+          transmission_per_day: 1,
+          price: 0,
+          description: '',
+        },
+      ],
+      busStopOptions: {},
       specifications: {},
     },
   })
 
+  // 폼 검증 에러를 실시간으로 모니터링
+  React.useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      console.log('🔴 폼 검증 에러 발생:', errors)
+    }
+  }, [errors])
 
   const onSubmit = async (data: MediaFormData) => {
     try {
-      // 위치 정보가 없으면 에러 처리
-      if (!data.locations || data.locations.length === 0) {
+      // 🔍 폼 검증 전 데이터 확인
+      console.log('=== 폼 제출 데이터 검증 시작 ===')
+      console.log('1. 전체 폼 데이터:', data)
+      console.log('2. 선택된 매체 카테고리:', data.category)
+      console.log('3. 입력된 주소 정보:', addresses)
+      console.log('4. 버스 정류장 옵션:', busStopOptions)
+      console.log('5. 폼 에러 상태:', errors)
+      console.log('================================')
+
+      // 버스가 아닐 때만 위치 정보 확인
+      if (data.category !== 'busStop' && (!data.locations || data.locations.length === 0)) {
+        console.log('❌ 검증 실패: 버스가 아닌 매체인데 위치 정보가 없음')
         addNotification({
           type: 'error',
           title: '위치 정보 필요',
@@ -208,100 +296,152 @@ export default function MediaCreatePage() {
         })
         return
       }
+      
+      // 버스일 때 정류장 선택 확인
+      if (data.category === 'busStop' && addresses.length === 0) {
+        console.log('❌ 검증 실패: 버스 매체인데 정류장이 선택되지 않음')
+        addNotification({
+          type: 'error',
+          title: '정류장 필요',
+          message: '최소 1개의 버스 정류장을 선택해주세요.',
+        })
+        return
+      }
 
-      // FormData 생성 (multipart/form-data 지원)
+      console.log('✅ 기본 검증 통과')
+
+      // FormData 생성 (수정 폼 구조 참고)
       const formData = new FormData()
+
+      // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
+      formData.append('title', data.title)
       formData.append('description', data.description || '')
-      formData.append('latitude', data.location.lat?.toString() || '')
-      formData.append('longitude', data.location.lng?.toString() || '')
-      formData.append('address', data.location.address)
-      formData.append('district', data.location.district || '')
-      formData.append('city', data.location.city || '')
-      
-      // 새로운 필드들 추가
-      if (data.type) formData.append('type', data.type)
-      if (data.orientation) formData.append('orientation', data.orientation)
-      if (data.placement) formData.append('placement', data.placement)
-      
-      // 위치 정보 추가 (법정동코드 배열)
-      data.locations.forEach((location, index) => {
-        formData.append(`locations[${index}][location_code]`, location.location_code)
-      })
-      
-      // 좌표 정보 추가
-      if (data.coordinates && data.coordinates.length > 0) {
-        data.coordinates.forEach((coordinate, index) => {
-          formData.append(`coordinates[${index}][lat]`, coordinate.lat)
-          formData.append(`coordinates[${index}][lon]`, coordinate.lon)
-          if (coordinate.address) {
-            formData.append(`coordinates[${index}][address]`, coordinate.address)
-          }
-        })
+
+      // 전광판 특화 필드들
+      formData.append('type', data.type || '')
+      formData.append('orientation', data.orientation || '')
+      formData.append('placement', data.placement || '')
+
+      // 운영 시간 (필수) - 사용자 입력값 또는 기본값
+      formData.append('start_at', data.start_at || '06:00:00')
+      formData.append('end_at', data.end_at || '22:00:00')
+
+      // 기간 정보 (필수)
+      formData.append('period_value', data.periodValue?.toString() || '1')
+      const periodTypeMap = {
+        week: '주',
+        month: '개월',
       }
-      
-      // 옵션 정보 추가
-      if (data.options && data.options.length > 0) {
-        data.options.forEach((option, index) => {
-          formData.append(`options[${index}][transmission_second]`, option.transmission_second.toString())
-          formData.append(`options[${index}][transmission_per_day]`, option.transmission_per_day.toString())
-          formData.append(`options[${index}][price]`, option.price.toString())
-          if (option.description) {
-            formData.append(`options[${index}][description]`, option.description)
-          }
-        })
-      }
-      
+      formData.append('period_type', periodTypeMap[data.priceUnit] || '개월')
+
+      // 노출 설정
+      formData.append('is_visible', 'true')
+
+      // 사양 정보 (필수)
+      formData.append('width', data.specifications.width?.toString() || '0')
+      formData.append('height', data.specifications.height?.toString() || '0')
+      formData.append('device_amount', data.device_amount?.toString() || '1')
+      formData.append('surface_amount', data.surface_amount?.toString() || '1')
+      formData.append('pixel_weight', data.pixel_weight?.toString() || '1920')
+      formData.append('pixel_height', data.pixel_height?.toString() || '1080')
+
       // 이미지 파일 추가
       imageFiles.forEach((file) => {
         formData.append('images', file)
       })
 
+      // === 배열 필드들 (생성 전용) - JSON 문자열로 전송 ===
+
+      // 위치 정보 (JSON으로 전송)
+      formData.append('locations', JSON.stringify(data.locations))
+
+      // 좌표 정보 (JSON으로 전송)
+      if (data.coordinates && data.coordinates.length > 0) {
+        formData.append('coordinates', JSON.stringify(data.coordinates))
+      }
+
+      // 옵션 정보 (JSON으로 전송)
+      if (data.options && data.options.length > 0) {
+        formData.append('options', JSON.stringify(data.options))
+      }
+
       // 카테고리별로 다른 API 호출
       switch (data.category) {
         case 'billboard':
-          formData.append('width', data.specifications.width?.toString() || '0')
-          formData.append('height', data.specifications.height?.toString() || '0')
-          formData.append('pixel_weight', '1920') // 기본값
-          formData.append('pixel_height', '1080') // 기본값
-          formData.append('device_amount', '1') // 기본값
-          formData.append('surface_amount', '1') // 기본값
-          formData.append('period_value', '1') // 기본값
-          formData.append('period_type', '개월') // 기본값
-          formData.append('is_visible', 'true')
+          // 전광판은 이미 위에서 모든 필드를 설정했으므로 바로 API 호출
+
           billboardCreateMutation.mutate({ data: formData as any })
           break
 
         case 'busStop':
-          if (data.shelter_type) formData.append('shelter_type', data.shelter_type)
-          formData.append('device', '1') // 기본값
-          formData.append('surface', '1') // 기본값
-          formData.append('total_structure_count', '1') // 기본값
+          // 버스 필수 필드 추가
+          formData.append('type', data.type || '디지털')
+          formData.append('orientation', data.orientation || '세로형')
+          formData.append('placement', data.placement || '실외')
+          formData.append('shelter_type', data.shelter_type || '')
+          formData.append('device', data.device?.toString() || '1')
+          formData.append('surface', data.surface?.toString() || '1')
+          formData.append('total_structure_count', data.total_structure_count?.toString() || '1')
           formData.append('spec', data.specifications.resolution || '')
           formData.append('resolution', data.specifications.resolution || '')
-          formData.append('period_value', '1') // 기본값
-          formData.append('period_type', '개월') // 기본값
-          formData.append('is_visible', 'true')
+          
+          // 선택 필드 추가
+          if (data.address_description) {
+            formData.append('address_description', data.address_description)
+          }
+          formData.append('image_alt', `${data.name} 이미지`)
+          
+          // 버스 전용: width/height 제거 (전광판과 다름)
+          formData.delete('width')
+          formData.delete('height')
+          formData.delete('device_amount')
+          formData.delete('surface_amount')
+          formData.delete('pixel_weight')
+          formData.delete('pixel_height')
+          formData.delete('locations')
+          formData.delete('coordinates')
+          formData.delete('options')
+          
+          // 버스 정류장별 옵션 생성 (각 옵션을 개별 객체로)
+          const busStopOptionsArray: any[] = []
+          addresses.forEach(addr => {
+            const addressOptions = busStopOptions[addr.id] || []
+            addressOptions.forEach(option => {
+              busStopOptionsArray.push({
+                bus_stop_code: parseInt(addr.legalCode), // 정류장 코드를 number로 변환
+                option: {
+                  transmission_second: option.transmission_second,
+                  transmission_per_day: option.transmission_per_day,
+                  price: option.price,
+                  description: option.description || null
+                }
+              })
+            })
+          })
+          
+          if (busStopOptionsArray.length > 0) {
+            formData.append('bus_stop_options', JSON.stringify(busStopOptionsArray))
+          }
+
           busCreateMutation.mutate({ data: formData as any })
           break
 
         case 'apartment':
-          formData.append('title', data.name) // title은 name과 동일하게
+          // 엘리베이터 전용 필드 추가
           formData.append('complex_name', data.location.district || '')
-          formData.append('brand', '') // 기본값
-          formData.append('building_type', '아파트') // 기본값
+          formData.append('brand', '')
+          formData.append('building_type', '아파트')
           formData.append('occupancy_year', new Date().getFullYear().toString())
-          formData.append('households', '100') // 기본값
-          formData.append('ev_internal_monitor', '1') // 기본값
-          formData.append('waiting_area_monitor', '0') // 기본값
-          formData.append('total_structure', '1') // 기본값
-          formData.append('unit_price', '50000') // 기본값
+          formData.append('households', '100')
+          formData.append('ev_internal_monitor', '1')
+          formData.append('waiting_area_monitor', '0')
+          formData.append('total_structure', '1')
+          formData.append('unit_price', '50000')
           formData.append('spec', data.specifications.width?.toString() || '55')
           formData.append('resolution_width', data.specifications.width?.toString() || '1920')
           formData.append('resolution_height', data.specifications.height?.toString() || '1080')
-          formData.append('period_value', '1') // 기본값
-          formData.append('period_type', '개월') // 기본값
-          formData.append('is_visible', 'true')
+
           elevatorCreateMutation.mutate({ data: formData as any })
           break
 
@@ -318,28 +458,19 @@ export default function MediaCreatePage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="mx-auto max-w-4xl">
       <div className="mb-6">
-        <Button
-          variant="ghost"
-          onClick={() => router.back()}
-          className="mb-4"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
+        <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+          <ArrowLeft className="mr-2 h-4 w-4" />
           뒤로 가기
         </Button>
         <h1 className="text-2xl font-bold">매체 등록</h1>
-        <p className="text-gray-500 mt-1">
-          새로운 매체를 등록하고 관리할 수 있습니다.
-        </p>
+        <p className="mt-1 text-gray-500">새로운 매체를 등록하고 관리할 수 있습니다.</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card className="p-6">
-          <FormSection
-            title="기본 정보"
-            description="매체의 기본 정보를 입력해주세요."
-          >
+          <FormSection title="기본 정보" description="매체의 기본 정보를 입력해주세요.">
             <FormGroup>
               <TextField
                 label="매체명"
@@ -349,6 +480,16 @@ export default function MediaCreatePage() {
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
+              />
+
+              <TextField
+                label="SEO 타이틀"
+                name="title"
+                required
+                placeholder="예: 매체이름 | 애드로버 AI"
+                value={watch('title')}
+                onChange={(value) => setValue('title', value)}
+                error={errors.title?.message}
               />
 
               <SelectField
@@ -361,50 +502,28 @@ export default function MediaCreatePage() {
                   { value: 'apartment', label: '아파트' },
                 ]}
                 value={watch('category')}
-                onChange={(value) => setValue('category', value as 'billboard' | 'busStop' | 'apartment')}
+                onChange={(value) =>
+                  setValue('category', value as 'billboard' | 'busStop' | 'apartment')
+                }
                 error={errors.category?.message}
               />
             </FormGroup>
           </FormSection>
         </Card>
 
-        {/* 매체별 특화 필드 */}
-        {watch('category') && (
+        {/* 전광판/아파트 공통 필드 */}
+        {watch('category') && watch('category') !== 'busStop' && (
           <Card className="p-6">
             <FormSection
-              title={`${watch('category') === 'billboard' ? '전광판' : watch('category') === 'busStop' ? '버스정류장' : '아파트'} 전용 정보`}
+              title={`${watch('category') === 'billboard' ? '전광판' : '아파트'} 전용 정보`}
               description="선택한 매체의 특화된 정보를 입력해주세요."
             >
               <FormGroup>
-                {/* 버스정류장 전용: 쉘터 타입 */}
-                {watch('category') === 'busStop' && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      쉘터 타입 <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                      value={watch('shelter_type') || ''}
-                      onChange={(e) => setValue('shelter_type', e.target.value as '스마트쉘터' | '디지털쉘터')}
-                    >
-                      <option value="">선택해주세요</option>
-                      <option value="스마트쉘터">스마트쉘터</option>
-                      <option value="디지털쉘터">디지털쉘터</option>
-                    </select>
-                    {errors.shelter_type && (
-                      <p className="mt-1 text-sm text-red-600">{errors.shelter_type.message}</p>
-                    )}
-                  </div>
-                )}
-
-                {/* 공통 필드: 타입 */}
                 <TextField
                   label="타입"
                   name="type"
                   placeholder={
-                    watch('category') === 'billboard' ? '예: 세로형, 가로형' :
-                    watch('category') === 'busStop' ? '예: 디지털, LED' :
-                    '예: 디지털, 대기실 전용'
+                    watch('category') === 'billboard' ? '예: 디지털' : '예: 디지털, 대기실 전용'
                   }
                   value={watch('type')}
                   onChange={(value) => setValue('type', value)}
@@ -415,11 +534,10 @@ export default function MediaCreatePage() {
                 <TextField
                   label="방향"
                   name="orientation"
-                  placeholder="예: 북향, 남향, 동향, 서향"
+                  placeholder="예: 가로형, 세로형 등"
                   value={watch('orientation')}
                   onChange={(value) => setValue('orientation', value)}
                   error={errors.orientation?.message}
-                  hint={watch('category') === 'busStop' ? '버스정류장은 20자 이내로 입력해주세요' : undefined}
                 />
 
                 {/* 공통 필드: 설치위치 */}
@@ -427,223 +545,643 @@ export default function MediaCreatePage() {
                   label="설치위치"
                   name="placement"
                   placeholder={
-                    watch('category') === 'billboard' ? '예: 건물 외벽, 옥상, 지면' :
-                    watch('category') === 'busStop' ? '예: 정류장 앞, 승강장 내부' :
-                    '예: 엘리베이터 내부, 대기실'
+                    watch('category') === 'billboard'
+                      ? '예: 실외'
+                      : watch('category') === 'busStop'
+                        ? '예: 실내, 실외 등'
+                        : '예: 엘리베이터 내부, 대기실'
                   }
                   value={watch('placement')}
                   onChange={(value) => setValue('placement', value)}
                   error={errors.placement?.message}
-                  hint={watch('category') === 'busStop' ? '버스정류장은 20자 이내로 입력해주세요' : undefined}
+                  hint={
+                    watch('category') === 'busStop'
+                      ? '버스정류장은 20자 이내로 입력해주세요'
+                      : undefined
+                  }
                 />
               </FormGroup>
             </FormSection>
           </Card>
         )}
 
+        {/* 전광판 전용 사양 정보 */}
+        {watch('category') === 'billboard' && (
+          <Card className="p-6">
+            <FormSection
+              title="전광판 상세 사양"
+              description="전광판의 기기 및 픽셀 정보를 입력해주세요."
+            >
+              <FormGroup>
+                <div className="grid grid-cols-2 gap-4">
+                  <TextField
+                    label="픽셀 가로"
+                    name="pixel_weight"
+                    type="number"
+                    placeholder="예: 1920"
+                    value={watch('pixel_weight')?.toString() || ''}
+                    onChange={(value) => setValue('pixel_weight', Number(value))}
+                    error={errors.pixel_weight?.message}
+                    hint="픽셀 단위"
+                  />
+
+                  <TextField
+                    label="픽셀 세로"
+                    name="pixel_height"
+                    type="number"
+                    placeholder="예: 1080"
+                    value={watch('pixel_height')?.toString() || ''}
+                    onChange={(value) => setValue('pixel_height', Number(value))}
+                    error={errors.pixel_height?.message}
+                    hint="픽셀 단위"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <TextField
+                    label="기기 수"
+                    name="device_amount"
+                    type="number"
+                    placeholder="예: 1"
+                    value={watch('device_amount')?.toString() || ''}
+                    onChange={(value) => setValue('device_amount', Number(value))}
+                    error={errors.device_amount?.message}
+                    hint="설치된 기기의 개수"
+                  />
+
+                  <TextField
+                    label="면 수"
+                    name="surface_amount"
+                    type="number"
+                    placeholder="예: 2"
+                    value={watch('surface_amount')?.toString() || ''}
+                    onChange={(value) => setValue('surface_amount', Number(value))}
+                    error={errors.surface_amount?.message}
+                    hint="전광판 면의 개수"
+                  />
+                </div>
+              </FormGroup>
+            </FormSection>
+          </Card>
+        )}
+
         <Card className="p-6">
-          <FormSection
-            title="위치 정보"
-            description="매체가 설치된 위치 정보를 입력해주세요."
-          >
+          <FormSection title="운영 시간" description="매체의 운영 시간을 설정해주세요.">
+            <FormGroup>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField
+                  label="운영 시작 시간"
+                  name="start_at"
+                  placeholder="예: 06:00:00"
+                  value={watch('start_at') || ''}
+                  onChange={(value) => setValue('start_at', value)}
+                  hint="HH:MM:SS 형식으로 입력하세요"
+                />
+
+                <TextField
+                  label="운영 종료 시간"
+                  name="end_at"
+                  placeholder="예: 22:00:00"
+                  value={watch('end_at') || ''}
+                  onChange={(value) => setValue('end_at', value)}
+                  hint="HH:MM:SS 형식으로 입력하세요"
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {watch('category') === 'busStop' && (
+          <Card className="p-6">
+            <FormSection title="버스정류장 전용 정보" description="버스정류장 매체의 추가 정보를 입력해주세요.">
+              <FormGroup>
+                <SelectField
+                  label="쉘터 타입"
+                  name="shelter_type"
+                  value={watch('shelter_type')}
+                  onChange={(value) => setValue('shelter_type', value as any)}
+                  options={[
+                    { value: '스마트쉘터', label: '스마트쉘터' },
+                    { value: '디지털쉘터', label: '디지털쉘터' },
+                  ]}
+                  placeholder="쉘터 타입을 선택하세요"
+                  error={errors.shelter_type?.message}
+                  required
+                />
+                
+                <TextField
+                  label="타입"
+                  name="type"
+                  required
+                  placeholder="예: 디지털"
+                  value={watch('type')}
+                  onChange={(value) => setValue('type', value)}
+                  error={errors.type?.message}
+                />
+                
+                <TextField
+                  label="방향"
+                  name="orientation"
+                  required
+                  placeholder="예: 세로형"
+                  value={watch('orientation')}
+                  onChange={(value) => setValue('orientation', value)}
+                  error={errors.orientation?.message}
+                />
+                
+                <TextField
+                  label="설치위치"
+                  name="placement"
+                  required
+                  placeholder="예: 실외"
+                  value={watch('placement')}
+                  onChange={(value) => setValue('placement', value)}
+                  error={errors.placement?.message}
+                />
+                
+                <TextField
+                  label="주소 설명"
+                  name="address_description"
+                  placeholder="예: 강남역 1번 출구 앞"
+                  value={watch('address_description')}
+                  onChange={(value) => setValue('address_description', value)}
+                  error={errors.address_description?.message}
+                />
+                
+                <div className="grid grid-cols-3 gap-4">
+                  <TextField
+                    label="기기 수"
+                    name="device"
+                    type="number"
+                    required
+                    placeholder="예: 1"
+                    value={watch('device')?.toString() || '1'}
+                    onChange={(value) => setValue('device', Number(value))}
+                    error={errors.device?.message}
+                  />
+                  
+                  <TextField
+                    label="면 수"
+                    name="surface"
+                    type="number"
+                    required
+                    placeholder="예: 1"
+                    value={watch('surface')?.toString() || '1'}
+                    onChange={(value) => setValue('surface', Number(value))}
+                    error={errors.surface?.message}
+                  />
+                  
+                  <TextField
+                    label="총 구조물 수"
+                    name="total_structure_count"
+                    type="number"
+                    required
+                    placeholder="예: 1"
+                    value={watch('total_structure_count')?.toString() || '1'}
+                    onChange={(value) => setValue('total_structure_count', Number(value))}
+                    error={errors.total_structure_count?.message}
+                  />
+                </div>
+              </FormGroup>
+            </FormSection>
+          </Card>
+        )}
+
+        <Card className="p-6">
+          <FormSection title="위치 정보" description="매체가 설치된 위치 정보를 입력해주세요.">
             <FormGroup>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  위치 선택 <span className="text-red-500">*</span>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  {watch('category') === 'busStop' ? '버스 정류장' : '매체 설치 주소'} <span className="text-red-500">*</span>
                 </label>
-                <LocationSelector
-                  selectedAreas={selectedLocations.map(loc => loc.displayName)}
-                  onLocationDetailSelect={(detail) => {
-                    const updatedLocations = [...selectedLocations, detail]
-                    setSelectedLocations(updatedLocations)
-                    setValue('location.address', detail.displayAddress)
-                    setValue('location.district', detail.region.sigungu)
-                    setValue('location.city', detail.region.sido)
-                    // 법정동코드 배열 업데이트
-                    const newLocations = updatedLocations.map(loc => ({ location_code: loc.legalCode }))
-                    setValue('locations', newLocations)
-                    // 좌표 배열 업데이트
-                    const newCoordinates = updatedLocations.map(loc => ({
-                      lat: (Number(loc.coordinates.y) / 10000000).toString(),
-                      lon: (Number(loc.coordinates.x) / 10000000).toString(),
-                      address: loc.displayAddress
-                    }))
-                    setValue('coordinates', newCoordinates)
-                  }}
-                  onLocationRemove={(locationName) => {
-                    const updatedLocations = selectedLocations.filter(loc => loc.displayName !== locationName)
-                    setSelectedLocations(updatedLocations)
-                    // 첫 번째 위치로 폼 업데이트 (있는 경우)
-                    if (updatedLocations.length > 0) {
-                      const firstLocation = updatedLocations[0]
-                      setValue('location.address', firstLocation.displayAddress)
-                      setValue('location.district', firstLocation.region.sigungu)
-                      setValue('location.city', firstLocation.region.sido)
+                <AddressInput
+                  mode={watch('category') === 'busStop' ? 'busStop' : 'address'}
+                  value={addresses}
+                  onChange={(newAddresses) => {
+                    setAddresses(newAddresses)
+
+                    // 버스 정류장인 경우 옵션 상태 관리
+                    if (watch('category') === 'busStop') {
+                      const newBusStopOptions = { ...busStopOptions }
+                      
+                      // 새로 추가된 정류장에 기본 옵션 추가
+                      newAddresses.forEach(addr => {
+                        if (!newBusStopOptions[addr.id]) {
+                          newBusStopOptions[addr.id] = [{
+                            transmission_second: 10,
+                            transmission_per_day: 100,
+                            price: 0,
+                            description: ''
+                          }]
+                        }
+                      })
+                      
+                      // 제거된 정류장의 옵션 삭제
+                      Object.keys(newBusStopOptions).forEach(addressId => {
+                        if (!newAddresses.find(addr => addr.id === addressId)) {
+                          delete newBusStopOptions[addressId]
+                        }
+                      })
+                      
+                      setBusStopOptions(newBusStopOptions)
+                    }
+
+                    // 첫 번째 주소로 기본 폼 필드 업데이트
+                    if (newAddresses.length > 0) {
+                      const firstAddress = newAddresses[0]
+                      setValue('location.address', firstAddress.address)
+                      setValue('location.district', firstAddress.region.sigungu)
+                      setValue('location.city', firstAddress.region.sido)
+                      setValue('location.lat', Number(firstAddress.lat))
+                      setValue('location.lng', Number(firstAddress.lon))
                     } else {
                       setValue('location.address', '')
                       setValue('location.district', '')
                       setValue('location.city', '')
+                      setValue('location.lat', undefined)
+                      setValue('location.lng', undefined)
                     }
-                    // 법정동코드 배열 업데이트
-                    const newLocations = updatedLocations.map(loc => ({ location_code: loc.legalCode }))
+
+                    // locations 배열 업데이트 (법정동코드)
+                    const newLocations = newAddresses.map((addr) => ({
+                      location_code: addr.legalCode,
+                    }))
                     setValue('locations', newLocations)
-                    // 좌표 배열 업데이트
-                    const newCoordinates = updatedLocations.map(loc => ({
-                      lat: (Number(loc.coordinates.y) / 10000000).toString(),
-                      lon: (Number(loc.coordinates.x) / 10000000).toString(),
-                      address: loc.displayAddress
+
+                    // coordinates 배열 업데이트
+                    const newCoordinates = newAddresses.map((addr) => ({
+                      lat: addr.lat,
+                      lon: addr.lon,
+                      address: addr.address,
                     }))
                     setValue('coordinates', newCoordinates)
                   }}
-                  allowMultiple={true}
-                  selectedDisplayStyle="chips"
-                  searchPlaceholder="매체가 설치될 위치를 검색하세요"
+                  maxAddresses={5}
+                  error={errors.locations?.message}
                 />
-                {errors.locations && (
-                  <p className="mt-1 text-sm text-red-600">{errors.locations.message}</p>
-                )}
               </div>
 
-              <TextField
-                label="주소"
-                name="location.address"
-                required
-                placeholder="위치 선택 시 자동으로 입력됩니다"
-                value={watch('location.address')}
-                onChange={(value) => setValue('location.address', value)}
-                error={errors.location?.address?.message}
-                disabled={selectedLocations.length > 0}
-              />
-
-              <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="구/군"
-                  name="location.district"
-                  placeholder="예: 강남구"
-                  value={watch('location.district')}
-                  onChange={(value) => setValue('location.district', value)}
-                  disabled={selectedLocations.length > 0}
-                />
-
-                <TextField
-                  label="시/도"
-                  name="location.city"
-                  placeholder="예: 서울특별시"
-                  value={watch('location.city')}
-                  onChange={(value) => setValue('location.city', value)}
-                  disabled={selectedLocations.length > 0}
-                />
+              <div className="mt-4 rounded-md bg-gray-50 p-4">
+                <p className="text-sm text-gray-600">
+                  <strong>대표 주소 정보</strong> (첫 번째 입력 주소 기준)
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-xs text-gray-500">전체 주소</p>
+                    <p className="text-sm font-medium">{watch('location.address') || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">시/도</p>
+                    <p className="text-sm font-medium">{watch('location.city') || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">구/군</p>
+                    <p className="text-sm font-medium">{watch('location.district') || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">좌표</p>
+                    <p className="text-sm font-medium">
+                      {watch('location.lat') && watch('location.lng')
+                        ? `${watch('location.lat')}, ${watch('location.lng')}`
+                        : '-'}
+                    </p>
+                  </div>
+                </div>
               </div>
             </FormGroup>
           </FormSection>
         </Card>
 
-        <Card className="p-6">
-          <FormSection
-            title="옵션 정보"
-            description="매체의 송출 및 가격 정보를 설정해주세요."
-          >
-            <FormGroup>
-              <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="송출 시간 (초)"
-                  name="transmission_second"
-                  type="number"
-                  required
-                  placeholder="예: 20"
-                  value={watch('options')?.[0]?.transmission_second?.toString() || ''}
-                  onChange={(value) => {
-                    const currentOptions = watch('options') || []
-                    const updatedOptions = [...currentOptions]
-                    if (!updatedOptions[0]) {
-                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
-                    }
-                    updatedOptions[0].transmission_second = Number(value)
-                    setValue('options', updatedOptions)
-                  }}
-                  error={errors.options?.[0]?.transmission_second?.message}
-                />
+        {watch('category') !== 'busStop' && (
+          <Card className="p-6">
+            <FormSection
+              title="옵션 정보"
+              description="매체의 송출 및 가격 정보를 설정해주세요. 여러 옵션을 추가할 수 있습니다."
+            >
+              <FormGroup>
+                {/* 옵션 목록 */}
+                {(watch('options') || []).map((option, index) => (
+                <div key={index} className="mb-4 rounded-lg border border-gray-200 p-4">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h4 className="font-medium text-gray-900">옵션 {index + 1}</h4>
+                    {index > 0 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const currentOptions = watch('options') || []
+                          const updatedOptions = currentOptions.filter((_, i) => i !== index)
+                          setValue('options', updatedOptions)
+                        }}
+                        className="border-red-300 text-red-600 hover:bg-red-50"
+                      >
+                        삭제
+                      </Button>
+                    )}
+                  </div>
 
-                <TextField
-                  label="하루 송출 횟수"
-                  name="transmission_per_day"
-                  type="number"
-                  required
-                  placeholder="예: 100"
-                  value={watch('options')?.[0]?.transmission_per_day?.toString() || ''}
-                  onChange={(value) => {
+                  <div className="grid grid-cols-2 gap-4">
+                    <TextField
+                      label="송출 시간 (초)"
+                      name={`transmission_second_${index}`}
+                      type="number"
+                      required
+                      placeholder="예: 20"
+                      value={option?.transmission_second?.toString() || ''}
+                      onChange={(value) => {
+                        const currentOptions = watch('options') || []
+                        const updatedOptions = [...currentOptions]
+                        if (!updatedOptions[index]) {
+                          updatedOptions[index] = {
+                            transmission_second: 0,
+                            transmission_per_day: 0,
+                            price: 0,
+                          }
+                        }
+                        updatedOptions[index].transmission_second = Number(value)
+                        setValue('options', updatedOptions)
+                      }}
+                      error={errors.options?.[index]?.transmission_second?.message}
+                    />
+
+                    <TextField
+                      label="하루 송출 횟수"
+                      name={`transmission_per_day_${index}`}
+                      type="number"
+                      required
+                      placeholder="예: 100"
+                      value={option?.transmission_per_day?.toString() || ''}
+                      onChange={(value) => {
+                        const currentOptions = watch('options') || []
+                        const updatedOptions = [...currentOptions]
+                        if (!updatedOptions[index]) {
+                          updatedOptions[index] = {
+                            transmission_second: 0,
+                            transmission_per_day: 0,
+                            price: 0,
+                          }
+                        }
+                        updatedOptions[index].transmission_per_day = Number(value)
+                        setValue('options', updatedOptions)
+                      }}
+                      error={errors.options?.[index]?.transmission_per_day?.message}
+                    />
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-4">
+                    <TextField
+                      label="옵션 가격"
+                      name={`option_price_${index}`}
+                      type="number"
+                      required
+                      placeholder="0"
+                      value={option?.price?.toString() || ''}
+                      onChange={(value) => {
+                        const currentOptions = watch('options') || []
+                        const updatedOptions = [...currentOptions]
+                        if (!updatedOptions[index]) {
+                          updatedOptions[index] = {
+                            transmission_second: 0,
+                            transmission_per_day: 0,
+                            price: 0,
+                          }
+                        }
+                        updatedOptions[index].price = Number(value)
+                        setValue('options', updatedOptions)
+                      }}
+                      error={errors.options?.[index]?.price?.message}
+                    />
+
+                    {index === 0 && (
+                      <SelectField
+                        label="가격 단위"
+                        name="priceUnit"
+                        required
+                        options={[
+                          { value: 'week', label: '주' },
+                          { value: 'month', label: '개월' },
+                        ]}
+                        value={watch('priceUnit')}
+                        onChange={(value) => setValue('priceUnit', value as 'week' | 'month')}
+                        error={errors.priceUnit?.message}
+                      />
+                    )}
+                  </div>
+
+                  {index === 0 && (
+                    <div className="mt-4">
+                      <TextField
+                        label="최소 계약기간"
+                        name="periodValue"
+                        type="number"
+                        required
+                        placeholder="1"
+                        value={watch('periodValue')?.toString() || ''}
+                        onChange={(value) => setValue('periodValue', Number(value))}
+                        error={errors.periodValue?.message}
+                        hint={`${watch('priceUnit') === 'week' ? '주' : '개월'} 단위`}
+                      />
+                    </div>
+                  )}
+
+                  <div className="mt-4">
+                    <TextField
+                      label="옵션 설명"
+                      name={`option_description_${index}`}
+                      placeholder="예: 프라임 타임 옵션"
+                      value={option?.description || ''}
+                      onChange={(value) => {
+                        const currentOptions = watch('options') || []
+                        const updatedOptions = [...currentOptions]
+                        if (!updatedOptions[index]) {
+                          updatedOptions[index] = {
+                            transmission_second: 0,
+                            transmission_per_day: 0,
+                            price: 0,
+                          }
+                        }
+                        updatedOptions[index].description = value
+                        setValue('options', updatedOptions)
+                      }}
+                      hint="옵션에 대한 추가 설명"
+                    />
+                  </div>
+                </div>
+              ))}
+
+              {/* 옵션 추가 버튼 */}
+              <div className="flex justify-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
                     const currentOptions = watch('options') || []
-                    const updatedOptions = [...currentOptions]
-                    if (!updatedOptions[0]) {
-                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
+                    const newOption = {
+                      transmission_second: 1,
+                      transmission_per_day: 1,
+                      price: 0,
+                      description: '',
                     }
-                    updatedOptions[0].transmission_per_day = Number(value)
-                    setValue('options', updatedOptions)
+                    setValue('options', [...currentOptions, newOption])
                   }}
-                  error={errors.options?.[0]?.transmission_per_day?.message}
-                />
+                  className="border-2 border-dashed border-gray-300 text-gray-600 hover:border-gray-400 hover:text-gray-700"
+                >
+                  + 옵션 추가
+                </Button>
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="옵션 가격"
-                  name="option_price"
-                  type="number"
-                  required
-                  placeholder="0"
-                  value={watch('options')?.[0]?.price?.toString() || ''}
-                  onChange={(value) => {
-                    const currentOptions = watch('options') || []
-                    const updatedOptions = [...currentOptions]
-                    if (!updatedOptions[0]) {
-                      updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
-                    }
-                    updatedOptions[0].price = Number(value)
-                    setValue('options', updatedOptions)
-                  }}
-                  error={errors.options?.[0]?.price?.message}
-                />
-
-                <SelectField
-                  label="가격 단위"
-                  name="priceUnit"
-                  required
-                  options={[
-                    { value: 'day', label: '일' },
-                    { value: 'week', label: '주' },
-                    { value: 'month', label: '월' },
-                  ]}
-                  value={watch('priceUnit')}
-                  onChange={(value) => setValue('priceUnit', value as 'day' | 'week' | 'month')}
-                  error={errors.priceUnit?.message}
-                />
-              </div>
-
-              <TextField
-                label="옵션 설명"
-                name="option_description"
-                placeholder="예: 프라임 타임 옵션"
-                value={watch('options')?.[0]?.description || ''}
-                onChange={(value) => {
-                  const currentOptions = watch('options') || []
-                  const updatedOptions = [...currentOptions]
-                  if (!updatedOptions[0]) {
-                    updatedOptions[0] = { transmission_second: 0, transmission_per_day: 0, price: 0 }
-                  }
-                  updatedOptions[0].description = value
-                  setValue('options', updatedOptions)
-                }}
-                hint="옵션에 대한 추가 설명"
-              />
             </FormGroup>
           </FormSection>
         </Card>
+        )}
+
+        {watch('category') === 'busStop' && addresses.length > 0 && (
+          <Card className="p-6">
+            <FormSection
+              title="버스 정류장별 옵션"
+              description="각 정류장별로 송출 및 가격 옵션을 설정해주세요."
+            >
+              <FormGroup>
+                {addresses.map((address) => (
+                  <div key={address.id} className="mb-6 border rounded-lg p-4 bg-gray-50">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h4 className="font-medium text-gray-900">
+                        {address.address}
+                      </h4>
+                      <span className="text-sm text-gray-500">
+                        정류장 코드: {address.legalCode}
+                      </span>
+                    </div>
+                    
+                    {/* 해당 정류장의 옵션 목록 */}
+                    {busStopOptions[address.id]?.map((option, optionIndex) => (
+                      <div key={optionIndex} className="mb-4 border border-gray-200 rounded-lg p-4 bg-white">
+                        <div className="mb-3 flex items-center justify-between">
+                          <h5 className="font-medium">옵션 {optionIndex + 1}</h5>
+                          {busStopOptions[address.id].length > 1 && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const newOptions = [...busStopOptions[address.id]]
+                                newOptions.splice(optionIndex, 1)
+                                setBusStopOptions({
+                                  ...busStopOptions,
+                                  [address.id]: newOptions
+                                })
+                              }}
+                              className="text-red-600"
+                            >
+                              삭제
+                            </Button>
+                          )}
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <TextField
+                            label="송출 시간 (초)"
+                            name={`busStop-${address.id}-option-${optionIndex}-transmission_second`}
+                            type="number"
+                            required
+                            placeholder="예: 20"
+                            value={option.transmission_second.toString()}
+                            onChange={(value) => {
+                              const newOptions = [...busStopOptions[address.id]]
+                              newOptions[optionIndex].transmission_second = Number(value)
+                              setBusStopOptions({
+                                ...busStopOptions,
+                                [address.id]: newOptions
+                              })
+                            }}
+                          />
+                          
+                          <TextField
+                            label="하루 송출 횟수"
+                            name={`busStop-${address.id}-option-${optionIndex}-transmission_per_day`}
+                            type="number"
+                            required
+                            placeholder="예: 100"
+                            value={option.transmission_per_day.toString()}
+                            onChange={(value) => {
+                              const newOptions = [...busStopOptions[address.id]]
+                              newOptions[optionIndex].transmission_per_day = Number(value)
+                              setBusStopOptions({
+                                ...busStopOptions,
+                                [address.id]: newOptions
+                              })
+                            }}
+                          />
+                        </div>
+                        
+                        <div className="mt-4 grid grid-cols-2 gap-4">
+                          <TextField
+                            label="옵션 가격"
+                            name={`busStop-${address.id}-option-${optionIndex}-price`}
+                            type="number"
+                            required
+                            placeholder="0"
+                            value={option.price.toString()}
+                            onChange={(value) => {
+                              const newOptions = [...busStopOptions[address.id]]
+                              newOptions[optionIndex].price = Number(value)
+                              setBusStopOptions({
+                                ...busStopOptions,
+                                [address.id]: newOptions
+                              })
+                            }}
+                          />
+                          
+                          <TextField
+                            label="옵션 설명"
+                            name={`busStop-${address.id}-option-${optionIndex}-description`}
+                            placeholder="예: 프라임 타임 옵션"
+                            value={option.description || ''}
+                            onChange={(value) => {
+                              const newOptions = [...busStopOptions[address.id]]
+                              newOptions[optionIndex].description = value
+                              setBusStopOptions({
+                                ...busStopOptions,
+                                [address.id]: newOptions
+                              })
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {/* 옵션 추가 버튼 */}
+                    <div className="mt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          const newOptions = [...(busStopOptions[address.id] || [])]
+                          newOptions.push({
+                            transmission_second: 10,
+                            transmission_per_day: 100,
+                            price: 0,
+                            description: ''
+                          })
+                          setBusStopOptions({
+                            ...busStopOptions,
+                            [address.id]: newOptions
+                          })
+                        }}
+                        className="border-2 border-dashed border-gray-300"
+                      >
+                        + 이 정류장에 옵션 추가
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </FormGroup>
+            </FormSection>
+          </Card>
+        )}
 
         <Card className="p-6">
-          <FormSection
-            title="상세 사양"
-            description="매체의 상세 사양을 입력해주세요."
-          >
+          <FormSection title="상세 사양" description="매체의 상세 사양을 입력해주세요.">
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
                 <TextField
@@ -673,14 +1211,6 @@ export default function MediaCreatePage() {
                   value={watch('specifications.resolution')}
                   onChange={(value) => setValue('specifications.resolution', value)}
                 />
-
-                <TextField
-                  label="지원 형식"
-                  name="specifications.format"
-                  placeholder="예: JPG, PNG, MP4"
-                  value={watch('specifications.format')}
-                  onChange={(value) => setValue('specifications.format', value)}
-                />
               </div>
 
               <TextAreaField
@@ -705,10 +1235,7 @@ export default function MediaCreatePage() {
         </Card>
 
         <Card className="p-6">
-          <FormSection
-            title="이미지"
-            description="매체 이미지를 업로드해주세요."
-          >
+          <FormSection title="이미지" description="매체 이미지를 업로드해주세요.">
             <FileUploadField
               label="매체 이미지"
               name="images"
@@ -727,18 +1254,21 @@ export default function MediaCreatePage() {
             type="button"
             variant="outline"
             onClick={() => router.back()}
-            disabled={billboardCreateMutation.isPending || busCreateMutation.isPending || elevatorCreateMutation.isPending}
+            disabled={
+              billboardCreateMutation.isPending ||
+              busCreateMutation.isPending ||
+              elevatorCreateMutation.isPending
+            }
           >
             취소
           </Button>
-          {(billboardCreateMutation.isPending || busCreateMutation.isPending || elevatorCreateMutation.isPending) ? (
+          {billboardCreateMutation.isPending ||
+          busCreateMutation.isPending ||
+          elevatorCreateMutation.isPending ? (
             <LoadingButton>등록 중...</LoadingButton>
           ) : (
-            <Button
-              type="submit"
-              className="bg-purple-600 hover:bg-purple-700"
-            >
-              <Save className="w-4 h-4 mr-2" />
+            <Button type="submit" className="bg-purple-600 hover:bg-purple-700">
+              <Save className="mr-2 h-4 w-4" />
               매체 등록
             </Button>
           )}
