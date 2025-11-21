@@ -119,7 +119,8 @@ class SelectorNode(BaseNode):
         )
 
         self.logger.info(
-            f"최종 선택: {len(recommendations)}개 매체, " f"총 비용: {accumulated_cost:,}원 (조정 예산: {user_budget:,}원)"
+            f"최종 선택: {len(recommendations)}개 매체, "
+            f"총 비용: {accumulated_cost:,}원 (조정 예산: {user_budget:,}원)"
         )
 
         return recommendations, accumulated_cost
@@ -196,9 +197,7 @@ class SelectorNode(BaseNode):
         self.logger.info(f"DP 알고리즘 시작: {len(candidates)}개 후보, 예산: {user_budget:,}원")
 
         # DP 테이블로 최적 조합 찾기 (품질 점수 기반)
-        best_combination, best_quality_score, best_metadata = self._find_best_combination(
-            candidates, user_budget
-        )
+        best_combination, best_quality_score, best_metadata = self._find_best_combination(candidates, user_budget)
 
         if not best_combination:
             self.logger.warning("예산 내에서 선택 가능한 조합이 없습니다.")
@@ -236,9 +235,7 @@ class SelectorNode(BaseNode):
 
         return recommendations, best_metadata["total_cost"]
 
-    def _find_best_combination(
-        self, candidates: List[Dict], user_budget: int
-    ) -> tuple[List[Dict] | None, float, Dict]:
+    def _find_best_combination(self, candidates: List[Dict], user_budget: int) -> tuple[List[Dict] | None, float, Dict]:
         """각 매체별로 최적 조합을 찾고, 전체 중 최고 조합 선택
 
         각 매체가 반드시 포함되는 1~15개 조합을 모두 생성하고,
@@ -262,27 +259,23 @@ class SelectorNode(BaseNode):
             must_media = candidates[must_idx]
 
             # 1개 조합 (자기 자신만)
-            dp_table[must_idx][1] = {
-                'items': [must_media],
-                'quality_score': 0,  # 나중에 계산
-                'metadata': {}
-            }
+            dp_table[must_idx][1] = {"items": [must_media], "quality_score": 0, "metadata": {}}  # 나중에 계산
 
             # 2~15개 조합 생성
-            for target_count in range(2, min(n+1, 16)):  # 최대 15개
+            for target_count in range(2, min(n + 1, 16)):  # 최대 15개
                 best_for_count = None
                 best_score_for_count = -1
                 best_metadata_for_count = {}
 
                 # 나머지 매체들 중에서 target_count-1개 선택하는 모든 조합 시도
-                other_medias = candidates[:must_idx] + candidates[must_idx+1:]
+                other_medias = candidates[:must_idx] + candidates[must_idx + 1 :]
 
                 # 간단한 그리디 방식으로 조합 생성 (모든 조합은 너무 많으므로)
                 # 여러 전략으로 조합 생성
                 strategies = [
-                    lambda x: -x['total_cost'],  # 비싼 순
-                    lambda x: -x['score'],  # AI 점수 높은 순
-                    lambda x: -x['total_cost'] * x['score'],  # 가격×점수 높은 순
+                    lambda x: -x["total_cost"],  # 비싼 순
+                    lambda x: -x["score"],  # AI 점수 높은 순
+                    lambda x: -x["total_cost"] * x["score"],  # 가격×점수 높은 순
                 ]
 
                 for strategy in strategies:
@@ -290,14 +283,14 @@ class SelectorNode(BaseNode):
 
                     # 그리디로 target_count-1개 선택
                     selected = [must_media]
-                    total_cost = must_media['total_cost']
+                    total_cost = must_media["total_cost"]
 
                     for other in sorted_others:
                         if len(selected) >= target_count:
                             break
-                        if total_cost + other['total_cost'] <= user_budget:
+                        if total_cost + other["total_cost"] <= user_budget:
                             selected.append(other)
-                            total_cost += other['total_cost']
+                            total_cost += other["total_cost"]
 
                     # 목표 개수를 채웠으면 품질 점수 계산
                     if len(selected) == target_count:
@@ -311,9 +304,9 @@ class SelectorNode(BaseNode):
                 # 이 개수에 대한 최적 조합 저장
                 if best_for_count:
                     dp_table[must_idx][target_count] = {
-                        'items': best_for_count,
-                        'quality_score': best_score_for_count,
-                        'metadata': best_metadata_for_count
+                        "items": best_for_count,
+                        "quality_score": best_score_for_count,
+                        "metadata": best_metadata_for_count,
                     }
 
         # DP 테이블에서 최고 품질 점수 조합 찾기
@@ -329,16 +322,16 @@ class SelectorNode(BaseNode):
                     entry = dp_table[i][k]
 
                     # 품질 점수 계산 (아직 안 했으면)
-                    if entry['quality_score'] == 0:
-                        quality_score, metadata = self._calculate_quality_score(entry['items'], user_budget)
-                        entry['quality_score'] = quality_score
-                        entry['metadata'] = metadata
+                    if entry["quality_score"] == 0:
+                        quality_score, metadata = self._calculate_quality_score(entry["items"], user_budget)
+                        entry["quality_score"] = quality_score
+                        entry["metadata"] = metadata
 
                     # 최고 품질 점수 업데이트 (예산 활용도는 이미 품질 점수에 반영됨)
-                    if entry['quality_score'] > best_quality_score:
-                        best_quality_score = entry['quality_score']
-                        best_combination = entry['items']
-                        best_metadata = entry['metadata']
+                    if entry["quality_score"] > best_quality_score:
+                        best_quality_score = entry["quality_score"]
+                        best_combination = entry["items"]
+                        best_metadata = entry["metadata"]
 
         self.logger.info(f"DP 테이블에 {valid_count}개 조합 생성됨")
 
@@ -349,7 +342,7 @@ class SelectorNode(BaseNode):
                 f"예산 활용률 {best_metadata['utilization']:.1f}%"
             )
             # 가격 내림차순 정렬
-            best_combination = sorted(best_combination, key=lambda x: -x['total_cost'])
+            best_combination = sorted(best_combination, key=lambda x: -x["total_cost"])
 
         return best_combination, best_quality_score, best_metadata
 

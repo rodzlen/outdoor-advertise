@@ -215,7 +215,7 @@ class BusPKGListSerializer(BusADListSerializer):
 
 class SimpleOptionSerializer(serializers.Serializer):
     """옵션 정보만 포함하는 간단한 Serializer (bus_stop 필드 제외)"""
-    
+
     option_id = serializers.IntegerField()
     transmission_second = serializers.IntegerField()
     transmission_per_day = serializers.IntegerField()
@@ -287,10 +287,12 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             result = []
             for item in busad_instance.ad_items.all():
                 if item.bus_stop:
-                    result.append({
-                        "bus_stop_code": item.bus_stop.code,
-                        "bus_stop_name": item.bus_stop.name,
-                    })
+                    result.append(
+                        {
+                            "bus_stop_code": item.bus_stop.code,
+                            "bus_stop_name": item.bus_stop.name,
+                        }
+                    )
             return result
 
         # 일반 버스 광고: 정류소별로 옵션 그룹화
@@ -334,22 +336,24 @@ class BusADDetailSerializer(serializers.ModelSerializer):
         busad_instance = getattr(obj, "busad", None)
         if not busad_instance:
             return None
-        
+
         # 스마트쉘터인 경우에만 옵션 반환
         if busad_instance.shelter_type == "스마트쉘터":
             result = []
             for media_option in obj.options.all():
                 option = media_option.option
                 if option:
-                    result.append({
-                        "option_id": option.option_id,
-                        "transmission_second": option.transmission_second,
-                        "transmission_per_day": option.transmission_per_day,
-                        "price": option.price,
-                        "description": option.description or "",
-                    })
+                    result.append(
+                        {
+                            "option_id": option.option_id,
+                            "transmission_second": option.transmission_second,
+                            "transmission_per_day": option.transmission_per_day,
+                            "price": option.price,
+                            "description": option.description or "",
+                        }
+                    )
             return result
-        
+
         return None
 
     def get_image_url(self, obj: Media) -> list:
