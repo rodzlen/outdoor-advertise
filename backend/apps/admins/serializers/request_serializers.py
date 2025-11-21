@@ -9,7 +9,6 @@ from rest_framework import serializers
 from apps.admins.serializers.input_serializers import (
     BusStopCodeInputSerializer,
     BusStopOptionSerializer,
-    BusStopOptionUpdateSerializer,
     CoordinateInputSerializer,
     ElevatorIdInputSerializer,
     LocationCodeInputSerializer,
@@ -220,8 +219,9 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="스펙")
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
 
-    # JSON 구조 표시용 필드
-    bus_stop_options = BusStopOptionSerializer(many=True, help_text="버스 정류소별 옵션 목록 (필수)")
+    # JSON 구조 표시용 필드 - 새로운 구조
+    bus_codes = BusStopCodeInputSerializer(many=True, help_text="버스 정류소 코드 목록 (필수) - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}]")
+    options = OptionInputSerializer(many=True, required=False, help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음")
 
 
 class BusSingleUpdateRequestSerializer(serializers.Serializer):
@@ -246,13 +246,13 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
         child=serializers.URLField(), required=False, help_text="유지할 기존 이미지 URL 목록"
     )
 
-    # 버스 고유 필드
+    # 버스 고유 필드 (수정 시에도 모델 제약에 따라 required 유지)
     shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
     )
-    type = serializers.CharField(max_length=20, help_text="디지털 등")
-    orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
-    placement = serializers.CharField(max_length=20, help_text="실내, 실외 등")
+    type = serializers.CharField(max_length=20, required=False, help_text="디지털 등")
+    orientation = serializers.CharField(max_length=20, required=False, help_text="세로형, 가로형 등")
+    placement = serializers.CharField(max_length=20, required=False, help_text="실내, 실외 등")
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(required=False, help_text="기기 수")
     surface = serializers.IntegerField(required=False, help_text="면 수")
@@ -260,10 +260,10 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="스펙")
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
 
-    # JSON 구조 표시용 필드
-    bus_stop_option_updates = BusStopOptionUpdateSerializer(
-        many=True, required=False, help_text="버스 정류소별 옵션 업데이트 목록"
-    )
+    # JSON 구조 표시용 필드 - 새로운 구조
+    bus_codes = BusStopCodeInputSerializer(many=True, required=False, help_text="버스 정류소 코드 목록 - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}]")
+    options = OptionInputSerializer(many=True, required=False, help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음")
+    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록 - 예: [{'id': 9216}, {'id': 9217}]")
 
 
 # ============= ElevatorPackage Request Serializers =============
