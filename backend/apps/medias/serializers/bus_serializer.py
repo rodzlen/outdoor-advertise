@@ -291,6 +291,8 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                         {
                             "bus_stop_code": item.bus_stop.code,
                             "bus_stop_name": item.bus_stop.name,
+                            "lat" : item.bus_stop.lat,
+                            "lon" : item.bus_stop.lon,
                         }
                     )
             return result
