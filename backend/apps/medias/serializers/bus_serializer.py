@@ -213,10 +213,21 @@ class BusPKGListSerializer(BusADListSerializer):
         return locations
 
 
+class SimpleOptionSerializer(serializers.Serializer):
+    """옵션 정보만 포함하는 간단한 Serializer (bus_stop 필드 제외)"""
+
+    option_id = serializers.IntegerField()
+    transmission_second = serializers.IntegerField()
+    transmission_per_day = serializers.IntegerField()
+    price = serializers.IntegerField()
+    description = serializers.CharField()
+
+
 class BusADDetailSerializer(serializers.ModelSerializer):
     is_bookmarked = serializers.BooleanField(read_only=True)
     bus_stop_items = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
+    options = serializers.SerializerMethodField(help_text="스마트 쉘터일 때 반환")  # 스마트쉘터일 때만 사용
 
     # BusAd 정보
     address_description = serializers.CharField(source="busad.address_description", read_only=True)
@@ -240,6 +251,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "description",
             "is_bookmarked",
             "bus_stop_items",
+            "options",  # 스마트쉘터용 옵션 필드 추가
             "image_url",
             "image_alt",
             "device",
@@ -269,6 +281,21 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                 options = [media_option.option for media_option in obj.options.all() if media_option.option]
                 return OptionDetailSerializer(options, many=True).data
             return []
+
+        # 스마트쉘터: 단순 정류소 리스트만 반환
+        if busad_instance.shelter_type == "스마트쉘터":
+            result = []
+            for item in busad_instance.ad_items.all():
+                if item.bus_stop:
+                    result.append(
+                        {
+                            "bus_stop_code": item.bus_stop.code,
+                            "bus_stop_name": item.bus_stop.name,
+                            "lat": item.bus_stop.lat,
+                            "lon": item.bus_stop.lon,
+                        }
+                    )
+            return result
 
         # 일반 버스 광고: 정류소별로 옵션 그룹화
         bus_stop_options = {}
@@ -304,6 +331,32 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             )
 
         return result
+
+    @extend_schema_field(SimpleOptionSerializer(many=True))
+    def get_options(self, obj: Media) -> list | None:
+        """스마트쉘터일 때만 옵션 반환 (bus_stop 필드 없이)"""
+        busad_instance = getattr(obj, "busad", None)
+        if not busad_instance:
+            return None
+
+        # 스마트쉘터인 경우에만 옵션 반환
+        if busad_instance.shelter_type == "스마트쉘터":
+            result = []
+            for media_option in obj.options.all():
+                option = media_option.option
+                if option:
+                    result.append(
+                        {
+                            "option_id": option.option_id,
+                            "transmission_second": option.transmission_second,
+                            "transmission_per_day": option.transmission_per_day,
+                            "price": option.price,
+                            "description": option.description or "",
+                        }
+                    )
+            return result
+
+        return None
 
     def get_image_url(self, obj: Media) -> list:
         """공통 이미지 + 개별 이미지 반환"""

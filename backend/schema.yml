@@ -4311,6 +4311,12 @@ components:
           items:
             $ref: '#/components/schemas/BusStopOption'
           readOnly: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/SimpleOption'
+          readOnly: true
+          description: 스마트 쉘터일 때 반환
         image_url:
           type: array
           items: {}
@@ -4379,6 +4385,7 @@ components:
       - is_bookmarked
       - media_id
       - name
+      - options
       - orientation
       - period_type
       - period_value
@@ -4791,7 +4798,9 @@ components:
         options:
           type: array
           items:
-            type: integer
+            $ref: '#/components/schemas/SimpleOption'
+          readOnly: true
+          description: 스마트 쉘터일 때 반환
         image_url:
           type: array
           items: {}
@@ -8086,6 +8095,26 @@ components:
       description: |-
         * `스마트쉘터` - 스마트쉘터
         * `디지털쉘터` - 디지털쉘터
+    SimpleOption:
+      type: object
+      description: 옵션 정보만 포함하는 간단한 Serializer (bus_stop 필드 제외)
+      properties:
+        option_id:
+          type: integer
+        transmission_second:
+          type: integer
+        transmission_per_day:
+          type: integer
+        price:
+          type: integer
+        description:
+          type: string
+      required:
+      - description
+      - option_id
+      - price
+      - transmission_per_day
+      - transmission_second
     SocialLoginResponse:
       type: object
       description: 소셜 로그인 응답 시리얼라이저
