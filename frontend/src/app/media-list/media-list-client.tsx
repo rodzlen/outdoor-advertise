@@ -31,9 +31,13 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const { isAuthenticated } = useAuth()
   const { openLoginModal } = useAuthModal()
 
+  // 탭 상태 관리 - 로컬 상태 사용
+  const [activeTab, setActiveTab] = useState<MediaCategory>(searchParams.type || 'billboard')
+  
   // URL 파라미터 파싱
-  const mediaType = searchParams.type || 'billboard'
-  const currentPage = Number(searchParams.page || '1')
+  const mediaType = activeTab
+  // 탭이 변경되면 페이지를 1로 리셋, 같은 탭이면 URL의 페이지 사용
+  const currentPage = mediaType !== (searchParams.type || 'billboard') ? 1 : Number(searchParams.page || '1')
   const selectedCity = searchParams.city
   const selectedDistrict = searchParams.district
   const selectedDong = searchParams.dong
@@ -54,7 +58,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     pagination,
   } = useMediaList(mediaType, {
     query: {
-      page: currentPage,
+      page: currentPage, // URL의 page 파라미터 사용
       // 지역 필터 파라미터 추가 (API는 town으로 받음)
       ...(selectedCity && selectedCity !== 'all' && { city: selectedCity }),
       ...(selectedDistrict && { district: selectedDistrict }),
@@ -220,7 +224,15 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             {mediaCategories.map((category) => (
               <button
                 key={category.key}
-                onClick={() => router.push(`/media-list?type=${category.key}`)}
+                onClick={() => {
+                  setActiveTab(category.key as MediaCategory)
+                  // URL도 함께 업데이트하되 즉시 네비게이션은 하지 않음
+                  const params = new URLSearchParams()
+                  params.set('type', category.key)
+                  // 탭 변경시 페이지는 1로 리셋
+                  params.set('page', '1')
+                  window.history.replaceState(null, '', `/media-list?${params.toString()}`)
+                }}
                 className={`cursor-pointer border-b-2 px-1 py-3 whitespace-nowrap transition-all ${
                   mediaType === category.key
                     ? 'border-gray-900 font-semibold text-gray-900'
@@ -347,7 +359,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             {/* Media Grid Skeleton */}
             <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 animate-pulse">
               {[...Array(10)].map((_, i) => (
-                <div key={i} className="space-y-3">
+                <div key={`skeleton-${mediaType}-${i}`} className="space-y-3">
                   {/* 이미지 영역 */}
                   <div className="aspect-square w-full rounded-2xl bg-gray-200"></div>
                   {/* 텍스트 영역 */}

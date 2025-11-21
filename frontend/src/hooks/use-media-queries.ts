@@ -35,27 +35,50 @@ import {
  * const { data, isLoading } = useMediaListQuery('busStop', { query: { page: 1 }, productType: 'single' })
  */
 export const useMediaListQuery = (type: MediaCategory, params: any) => {
+  // 공통 옵션 설정 - 캐싱 최적화
+  const queryOptions = {
+    staleTime: 5 * 60 * 1000, // 5분간 fresh 상태 유지
+    cacheTime: 30 * 60 * 1000, // 30분간 캐시 유지
+  }
+
   switch (type) {
     case 'billboard':
-      return useV1MediasBillboardListQuery({ variables: params })
+      return useV1MediasBillboardListQuery({ 
+        variables: params,
+        options: queryOptions
+      })
 
     case 'apartment': // elevator API - 단일/패키지 구분
       if (params.productType === 'package') {
-        return useV1MediasElevatorPackacgeListQuery({ variables: params })
+        return useV1MediasElevatorPackacgeListQuery({ 
+          variables: params,
+          options: queryOptions
+        })
       }
-      return useV1MediasElevatorSingleListQuery({ variables: params })
-
+      return useV1MediasElevatorSingleListQuery({ 
+        variables: params,
+        options: queryOptions
+      })
 
     case 'busStop':
       // 단일 상품 / 패키지 상품 분기
       if (params.productType === 'package') {
-        return useV1MediasBusPackageListQuery({ variables: params })
+        return useV1MediasBusPackageListQuery({ 
+          variables: params,
+          options: queryOptions
+        })
       }
-      return useV1MediasBusSingleListQuery({ variables: params })
+      return useV1MediasBusSingleListQuery({ 
+        variables: params,
+        options: queryOptions
+      })
 
     default:
       console.warn(`⚠️ 알 수 없는 미디어 타입: ${type} - 기본값으로 전광판 사용`)
-      return useV1MediasBillboardListQuery({ variables: params })
+      return useV1MediasBillboardListQuery({ 
+        variables: params,
+        options: queryOptions
+      })
   }
 }
 
