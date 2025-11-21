@@ -518,6 +518,8 @@ export interface BusADDetailType {
   description: string
   readonly is_bookmarked: boolean
   readonly bus_stop_items: BusStopOptionType[]
+  /** 스마트 쉘터일 때 반환 */
+  readonly options: SimpleOptionType[]
   /** 공통 이미지 + 개별 이미지 반환 */
   readonly image_url: any[]
   /**
@@ -843,7 +845,8 @@ export interface BusPackageDetailType {
   /** 매체 설명 */
   description: string
   readonly is_bookmarked: boolean
-  options: number[]
+  /** 스마트 쉘터일 때 반환 */
+  readonly options: SimpleOptionType[]
   /** 공통 이미지 + 개별 이미지 반환 */
   readonly image_url: any[]
   /**
@@ -3224,6 +3227,17 @@ export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
  * `디지털쉘터` - 디지털쉘터
  */
 export type ShelterTypeEnumType = '스마트쉘터' | '디지털쉘터' // X-enumName Values Missing
+
+/**
+ * 옵션 정보만 포함하는 간단한 Serializer (bus_stop 필드 제외)
+ */
+export interface SimpleOptionType {
+  option_id: number
+  transmission_second: number
+  transmission_per_day: number
+  price: number
+  description: string
+}
 
 /**
  * 소셜 로그인 응답 시리얼라이저
