@@ -16,6 +16,24 @@ def clean(value):
     return value.strip() if value and value.strip() else None
 
 
+def convert_to_administrative_name(legal_name):
+    """법정동 지명을 행정동 지명으로 변환"""
+    mapping = {
+        "경기": "경기도",
+        "서울": "서울특별시",
+        "인천": "인천광역시",
+        "대전": "대전광역시",
+        "대구": "대구광역시",
+        "광주": "광주광역시",
+        "부산": "부산광역시",
+        "울산": "울산광역시",
+        "강원": "강원특별자치도",
+        "제주": "제주특별자치도",
+    }
+
+    return mapping.get(legal_name, legal_name)
+
+
 @transaction.atomic
 def import_locations():
     file_path = os.path.join(os.path.dirname(__file__), "../../csvs/location.csv")
@@ -33,9 +51,12 @@ def import_locations():
         print(f"{unite.city}데이터가 생성되었습니다.")
 
         for row in reader:
+            legal_city = clean(row.get("시도"))
+            administrative_city = convert_to_administrative_name(legal_city) if legal_city else None
+
             location = Location(
                 location_code=(row.get("법정동코드")),
-                city=clean(row.get("시도")),
+                city=administrative_city,
                 district=clean(row.get("시군구")),
                 town=clean(row.get("읍면동")),
                 n=clean(row.get("동리")),
