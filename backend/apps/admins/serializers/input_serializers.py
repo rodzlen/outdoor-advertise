@@ -22,6 +22,7 @@ class OptionInputSerializer(serializers.Serializer):
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
     description = serializers.CharField(max_length=50, required=False, allow_blank=True, allow_null=True)
+    bus_stop_code = serializers.IntegerField(required=False, help_text="디지털쉘터용 - 버스 정류장 코드")
 
 
 class LocationInputSerializer(serializers.Serializer):
@@ -48,7 +49,7 @@ class OptionIdInputSerializer(serializers.Serializer):
 class BusStopCodeInputSerializer(serializers.Serializer):
     """버스 정류소 코드 입력용 Serializer"""
 
-    code = serializers.IntegerField(help_text="버스 정류소 코드")
+    bus_stop_code = serializers.IntegerField(help_text="버스 정류소 코드")
 
 
 class ElevatorIdInputSerializer(serializers.Serializer):
