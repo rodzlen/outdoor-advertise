@@ -4850,11 +4850,11 @@ components:
           items:
             $ref: '#/components/schemas/BusStopCodeInputRequest'
           description: 버스 정류소 코드 목록 (필수)
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationCodeInputRequest'
-          description: 위치 코드 목록 (필수)
+        location_address:
+          type: string
+          minLength: 1
+          description: '위치 주소 - 예: ''서울 종로구'' 또는 ''서울'' (공백으로 구분, 필수)'
+          maxLength: 50
         options:
           type: array
           items:
@@ -4865,7 +4865,7 @@ components:
       - description
       - device
       - end_at
-      - locations
+      - location_address
       - name
       - orientation
       - period_type
@@ -6533,11 +6533,11 @@ components:
           items:
             $ref: '#/components/schemas/ElevatorIdInputRequest'
           description: 패키지에 포함할 엘리베이터 ID 목록 (필수)
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationCodeInputRequest'
-          description: 위치 코드 목록 (필수)
+        location_address:
+          type: string
+          minLength: 1
+          description: '위치 주소 - 예: ''서울 종로구'' 또는 ''서울'' (공백으로 구분, 필수)'
+          maxLength: 50
         options:
           type: array
           items:
@@ -6548,7 +6548,7 @@ components:
       - description
       - elevator_items
       - end_at
-      - locations
+      - location_address
       - name
       - period_type
       - period_value
@@ -7571,11 +7571,11 @@ components:
           items:
             $ref: '#/components/schemas/BusStopCodeInputRequest'
           description: 버스 정류소 코드 목록
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationCodeInputRequest'
-          description: 위치 코드 목록
+        location_address:
+          type: string
+          minLength: 1
+          description: '위치 주소 - 예: ''서울 종로구'' 또는 ''서울'' (공백으로 구분)'
+          maxLength: 50
         option_ids:
           type: array
           items:
@@ -7803,11 +7803,11 @@ components:
           items:
             $ref: '#/components/schemas/ElevatorIdInputRequest'
           description: 패키지에 포함할 엘리베이터 ID 목록
-        locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LocationCodeInputRequest'
-          description: 위치 코드 목록
+        location_address:
+          type: string
+          minLength: 1
+          description: '위치 주소 - 예: ''서울 종로구'' 또는 ''서울'' (공백으로 구분)'
+          maxLength: 50
         option_ids:
           type: array
           items:
