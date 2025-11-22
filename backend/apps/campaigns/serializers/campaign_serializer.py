@@ -37,6 +37,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
 
     media_id = serializers.IntegerField(source="media.media_id", read_only=True)
     media_category = serializers.CharField(source="media.media_category", read_only=True)
+    origin_period_value = serializers.IntegerField(source="media.period_value", read_only=True)
     media_name = serializers.CharField(source="media.name", read_only=True)
     is_package = serializers.BooleanField(source="media.is_package", read_only=True)
     image = serializers.SerializerMethodField()
@@ -59,6 +60,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
             "transmission_per_day",
             "period_type",
             "period_value",
+            "origin_period_value",
             "options",
         ]
 
