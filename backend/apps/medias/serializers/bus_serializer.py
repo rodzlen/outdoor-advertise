@@ -149,20 +149,26 @@ class BusADListSerializer(serializers.ModelSerializer):
             return []
 
         locations = []
+        location_codes = []  # location_code를 추적하기 위한 리스트
         for item in busad_instance.ad_items.all():
             bus_stop = getattr(item, "bus_stop", None)
             location_instance = getattr(bus_stop, "location", None)
 
             if location_instance:
-                locations.append(
-                    {
-                        "city": location_instance.city,
-                        "district": location_instance.district,
-                        "town": location_instance.town,
-                    }
-                )
-        unique_locations = [dict(t) for t in {tuple(d.items()) for d in locations}]
-        return unique_locations
+                location_dict = {
+                    "city": location_instance.city,
+                    "district": location_instance.district,
+                    "town": location_instance.town,
+                }
+                # 중복 체크를 위해 tuple로 변환
+                location_tuple = tuple(location_dict.items())
+                if location_tuple not in [(tuple(d.items()), code) for d, code in zip(locations, location_codes)]:
+                    locations.append(location_dict)
+                    location_codes.append(location_instance.location_code)
+        
+        # location_code 순으로 정렬
+        sorted_pairs = sorted(zip(locations, location_codes), key=lambda x: x[1])
+        return [location for location, _ in sorted_pairs]
 
     @extend_schema_field(BusCoordinateSerializer(many=True))
     def get_coordinates(self, obj: Media) -> list:
@@ -199,18 +205,23 @@ class BusPKGListSerializer(BusADListSerializer):
     @extend_schema_field(BusStopLocationSerializer(many=True))
     def get_bus_stop_locations(self, obj: Media) -> list:
         # 패키지는 media_locations에서 location 정보 가져오기
-        locations = []
+        locations_with_codes = []
         for media_location in obj.media_locations.all():
             location_instance = media_location.location
             if location_instance:
-                locations.append(
-                    {
-                        "city": location_instance.city,
-                        "district": location_instance.district,
-                        "town": location_instance.town,
-                    }
+                locations_with_codes.append(
+                    (
+                        {
+                            "city": location_instance.city,
+                            "district": location_instance.district,
+                            "town": location_instance.town,
+                        },
+                        location_instance.location_code
+                    )
                 )
-        return locations
+        # location_code 순으로 정렬
+        locations_with_codes.sort(key=lambda x: x[1])
+        return [location for location, _ in locations_with_codes]
 
 
 class SimpleOptionSerializer(serializers.Serializer):
@@ -440,15 +451,20 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
     @extend_schema_field(BusStopLocationSerializer(many=True))
     def get_location(self, obj: Media) -> list:
         # 패키지는 media_locations에서 location 정보 가져오기
-        locations = []
+        locations_with_codes = []
         for media_location in obj.media_locations.all():
             location_instance = media_location.location
             if location_instance:
-                locations.append(
-                    {
-                        "city": location_instance.city,
-                        "district": location_instance.district,
-                        "town": location_instance.town,
-                    }
+                locations_with_codes.append(
+                    (
+                        {
+                            "city": location_instance.city,
+                            "district": location_instance.district,
+                            "town": location_instance.town,
+                        },
+                        location_instance.location_code
+                    )
                 )
-        return locations
+        # location_code 순으로 정렬
+        locations_with_codes.sort(key=lambda x: x[1])
+        return [location for location, _ in locations_with_codes]
