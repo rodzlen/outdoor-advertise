@@ -3,9 +3,12 @@
 import { useState } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useV1CampaignsListQuery } from '@/generated/swagger/CampaignsList/CampaignsList.query'
+import { useV1CampaignsCreateCreateMutation } from '@/generated/swagger/CampaignsCreate/CampaignsCreate.query'
 import { V1CampaignsListParamsStatusEnumType } from '@/generated/swagger/@types/data-contracts'
 import { formatPrice } from '@/lib/utils/price'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Plus } from 'lucide-react'
+import { CreateCampaignModal } from '@/components/ui/modal-v2/variants/campaign/create-campaign-modal'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 type CampaignStatus = 'planning' | 'inquiring' | 'active' | 'completed'
 
@@ -40,6 +43,8 @@ export function CampaignListContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const { addNotification } = useNotification()
 
   // URL에서 현재 상태와 페이지 가져오기
   const selectedStatus = (searchParams.get('status') as CampaignStatus) || 'planning'
@@ -47,7 +52,7 @@ export function CampaignListContent() {
 
   // API 호출 (페이지당 10개로 고정)
   const pageSize = 10
-  const { data, isLoading, error } = useV1CampaignsListQuery({
+  const { data, isLoading, error, refetch } = useV1CampaignsListQuery({
     variables: {
       query: {
         status: statusMapping[selectedStatus],
@@ -58,7 +63,33 @@ export function CampaignListContent() {
     options: {
       refetchOnMount: 'always', // 컴포넌트 마운트 시 항상 새로고침
       refetchOnWindowFocus: true, // 윈도우 포커스 시 새로고침
-    }
+    },
+  })
+
+  // 새 캠페인 생성 mutation
+  const createCampaignMutation = useV1CampaignsCreateCreateMutation({
+    options: {
+      onSuccess: (data) => {
+        setShowCreateModal(false)
+        // 캠페인 목록 새로고침
+        refetch()
+        // 성공 알림 표시
+        addNotification({
+          type: 'success',
+          title: '캠페인 생성 완료',
+          message: '새로운 캠페인이 성공적으로 생성되었습니다.'
+        })
+      },
+      onError: (error) => {
+        console.error('Failed to create campaign:', error)
+        // 에러 알림 표시
+        addNotification({
+          type: 'error',
+          title: '캠페인 생성 실패',
+          message: '캠페인 생성에 실패했습니다. 다시 시도해주세요.'
+        })
+      },
+    },
   })
 
   // API 응답을 컴포넌트 형식으로 변환
@@ -72,7 +103,7 @@ export function CampaignListContent() {
           (key) => statusMapping[key as CampaignStatus] === campaign.status
         ) as CampaignStatus) || 'planning',
       imageUrl: undefined, // API에 이미지 정보가 없음
-      type: campaign.type as 'ai' | 'user'
+      type: campaign.type as 'ai' | 'user',
     })) || []
 
   const handleCampaignClick = (campaignId: string) => {
@@ -94,14 +125,31 @@ export function CampaignListContent() {
     router.push(`${pathname}?${params.toString()}`)
   }
 
+  const handleCreateCampaign = (campaignName: string) => {
+    createCampaignMutation.mutate({
+      data: {
+        title: campaignName,
+      },
+    })
+  }
+
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-screen-3xl mx-auto">
         {/* 페이지 타이틀 */}
         <div className="xl:pt- pb-8 sm:pt-8 sm:pb-8 md:pt-8 md:pb-8 lg:pt-8 lg:pb-8 xl:pb-8">
-          <h1 className="text-2xl leading-tight font-semibold tracking-tight text-gray-900 sm:text-3xl md:text-3xl lg:text-4xl">
-            캠페인 리스트
-          </h1>
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-gray-900 sm:text-3xl md:text-3xl lg:text-4xl">
+              캠페인 리스트
+            </h1>
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="flex items-center gap-2 rounded-full bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black sm:px-5 sm:py-2.5 sm:text-base"
+            >
+              <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+              캠페인 생성
+            </button>
+          </div>
         </div>
 
         {/* 상태 필터 섹션 */}
@@ -195,73 +243,77 @@ export function CampaignListContent() {
 
               {/* 페이지네이션 */}
               {!isLoading && data && data.count > 0 && Math.ceil(data.count / pageSize) > 1 && (
-                  <div className="flex items-center justify-center gap-2 pb-20">
-                    <button
-                      className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage === 1}
-                    >
-                      <ChevronLeft className="h-5 w-5 text-gray-900" />
-                    </button>
+                <div className="flex items-center justify-center gap-2 pb-20">
+                  <button
+                    className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    <ChevronLeft className="h-5 w-5 text-gray-900" />
+                  </button>
 
-                    {/* Page Numbers */}
-                    {Array.from(
-                      { length: Math.min(5, Math.ceil(data.count / pageSize)) },
-                      (_, i) => {
-                        const totalPages = Math.ceil(data.count / pageSize)
-                        let pageNum
-                        if (totalPages <= 5) {
-                          pageNum = i + 1
-                        } else if (currentPage <= 3) {
-                          pageNum = i + 1
-                        } else if (currentPage >= totalPages - 2) {
-                          pageNum = totalPages - 4 + i
-                        } else {
-                          pageNum = currentPage - 2 + i
-                        }
+                  {/* Page Numbers */}
+                  {Array.from({ length: Math.min(5, Math.ceil(data.count / pageSize)) }, (_, i) => {
+                    const totalPages = Math.ceil(data.count / pageSize)
+                    let pageNum
+                    if (totalPages <= 5) {
+                      pageNum = i + 1
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i
+                    } else {
+                      pageNum = currentPage - 2 + i
+                    }
 
-                        return (
-                          <button
-                            key={pageNum}
-                            onClick={() => handlePageChange(pageNum)}
-                            className={`h-8 w-8 cursor-pointer rounded-lg text-sm font-medium transition-colors ${
-                              currentPage === pageNum
-                                ? 'bg-gray-900 text-white'
-                                : 'text-gray-700 hover:bg-gray-100'
-                            }`}
-                          >
-                            {pageNum}
-                          </button>
-                        )
-                      }
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => handlePageChange(pageNum)}
+                        className={`h-8 w-8 cursor-pointer rounded-lg text-sm font-medium transition-colors ${
+                          currentPage === pageNum
+                            ? 'bg-gray-900 text-white'
+                            : 'text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    )
+                  })}
+
+                  {currentPage < Math.ceil(data.count / pageSize) - 2 &&
+                    Math.ceil(data.count / pageSize) > 5 && (
+                      <>
+                        <span className="px-2 text-gray-700">...</span>
+                        <button
+                          onClick={() => handlePageChange(Math.ceil(data.count / pageSize))}
+                          className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                        >
+                          {Math.ceil(data.count / pageSize)}
+                        </button>
+                      </>
                     )}
 
-                    {currentPage < Math.ceil(data.count / pageSize) - 2 &&
-                      Math.ceil(data.count / pageSize) > 5 && (
-                        <>
-                          <span className="px-2 text-gray-700">...</span>
-                          <button
-                            onClick={() => handlePageChange(Math.ceil(data.count / pageSize))}
-                            className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
-                          >
-                            {Math.ceil(data.count / pageSize)}
-                          </button>
-                        </>
-                      )}
-
-                    <button
-                      className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={currentPage === Math.ceil(data.count / pageSize)}
-                    >
-                      <ChevronLeft className="h-5 w-5 rotate-180 text-gray-900" />
-                    </button>
-                  </div>
-                )}
+                  <button
+                    className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === Math.ceil(data.count / pageSize)}
+                  >
+                    <ChevronLeft className="h-5 w-5 rotate-180 text-gray-900" />
+                  </button>
+                </div>
+              )}
             </>
           )}
         </div>
       </div>
+
+      {/* 캠페인 생성 모달 */}
+      <CreateCampaignModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onConfirm={handleCreateCampaign}
+      />
     </div>
   )
 }
