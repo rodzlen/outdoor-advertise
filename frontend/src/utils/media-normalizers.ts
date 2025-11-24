@@ -67,7 +67,7 @@ export const normalizeBillboardData = (item: any) => {
     category: 'billboard' as const,
     imageUrl: extractImageUrl(item.image),
     price: item.min_option?.price || item.min_price || 0,
-    priceUnit: (item.period_type === '월' || item.period_type === '개월') ? ('month' as const) : ('week' as const),
+    priceUnit: `${item.period_value || 1}${item.period_type || '월'}` as const,
     availability: 'available' as const,
     location: {
       address: primaryCoordinate.address || 
@@ -98,21 +98,42 @@ export const normalizeElevatorData = (item: any) => {
     address: '' 
   }
   
+  // location 배열에서 위치 정보 조합 (패키지 상품용)
+  let locationText = ''
+  if (item.location && Array.isArray(item.location) && item.location.length > 0) {
+    // 패키지 상품: location 배열을 문자열로 조합
+    const locations = item.location.map((loc: any) => {
+      const parts = [loc.city, loc.district, loc.town].filter(Boolean)
+      return parts.join(' ')
+    }).filter(Boolean)
+    
+    if (locations.length > 0) {
+      if (locations.length === 1) {
+        locationText = locations[0]
+      } else if (locations.length <= 3) {
+        locationText = locations.join(', ')
+      } else {
+        locationText = `${locations.slice(0, 2).join(', ')} 외 ${locations.length - 2}곳`
+      }
+    }
+  } else if (item.location && typeof item.location === 'object') {
+    // 단일 상품: 기존 location 객체 처리
+    locationText = `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim()
+  }
+  
   return {
     id: String(item.media_id),
     name: item.name,
     category: 'apartment' as const,
     imageUrl: extractImageUrl(item.image),
     price: item.min_option?.price || item.min_price || 0,
-    priceUnit: (item.period_type === '월' || item.period_type === '개월') ? ('month' as const) : ('week' as const),
+    priceUnit: `${item.period_value || 1}${item.period_type || '월'}` as const,
     availability: 'available' as const,
     location: {
-      address: primaryCoordinate.address || (item.location
-        ? `${item.location.city || ''} ${item.location.district || ''} ${item.location.town || ''}`.trim()
-        : ''),
-      city: item.location?.city || undefined,
-      district: item.location?.district || undefined,
-      dong: item.location?.town || undefined,
+      address: primaryCoordinate.address || locationText,
+      city: Array.isArray(item.location) ? item.location[0]?.city : item.location?.city,
+      district: Array.isArray(item.location) ? item.location[0]?.district : item.location?.district,
+      dong: Array.isArray(item.location) ? item.location[0]?.town : item.location?.town,
       lat: typeof primaryCoordinate.lat === 'number' ? primaryCoordinate.lat : Number(primaryCoordinate.lat) || 0,
       lng: typeof primaryCoordinate.lon === 'number' ? primaryCoordinate.lon : Number(primaryCoordinate.lon) || 0,
     },
@@ -140,11 +161,29 @@ export const normalizeBusStopData = (item: any) => {
     Array.isArray(item.bus_stop_locations) &&
     item.bus_stop_locations.length > 0
   ) {
-    const location = item.bus_stop_locations[0]
-    if (typeof location === 'object' && location !== null && 'city' in location) {
-      firstLocation = location as BusStopLocationType
-      address =
-        `${firstLocation.city || ''} ${firstLocation.district || ''} ${firstLocation.town || ''}`.trim()
+    // 모든 bus_stop_locations 처리 (패키지 상품용)
+    const locations = item.bus_stop_locations.map((loc: any) => {
+      if (typeof loc === 'object' && loc !== null && 'city' in loc) {
+        const parts = [loc.city, loc.district, loc.town].filter(Boolean)
+        return parts.join(' ')
+      }
+      return ''
+    }).filter(Boolean)
+    
+    if (locations.length > 0) {
+      if (locations.length === 1) {
+        address = locations[0]
+      } else if (locations.length <= 3) {
+        address = locations.join(', ')
+      } else {
+        address = `${locations.slice(0, 2).join(', ')} 외 ${locations.length - 2}곳`
+      }
+      
+      // 첫 번째 위치 정보 유지 (기존 호환성)
+      const firstLoc = item.bus_stop_locations[0]
+      if (typeof firstLoc === 'object' && firstLoc !== null && 'city' in firstLoc) {
+        firstLocation = firstLoc as BusStopLocationType
+      }
     }
   }
 
@@ -180,7 +219,7 @@ export const normalizeBusStopData = (item: any) => {
     category: 'busStop' as const,
     imageUrl: extractImageUrl(item.image),
     price: item.min_option?.price || item.min_price || 0,
-    priceUnit: (item.period_type === '월' || item.period_type === '개월') ? ('month' as const) : ('week' as const),
+    priceUnit: `${item.period_value || 1}${item.period_type || '월'}` as const,
     availability: 'available' as const,
     location: {
       address: primaryCoordinate.address || address || '',
@@ -211,15 +250,28 @@ export const normalizers: Record<MediaCategory, (data: any) => any> = {
 }
 
 /**
- * 미디어 리스트 맵 형식으로 변환
+ * 미디어 리스트 맵 형식으로 변환 (여러 좌표 지원)
  */
-export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboardData>) => ({
-  media_id: Number(media.id),
-  name: media.name,
-  latitude:
-    typeof media.location.lat === 'number' ? media.location.lat : Number(media.location.lat) || 0,
-  longitude:
-    typeof media.location.lng === 'number' ? media.location.lng : Number(media.location.lng) || 0,
-  media_types: [{ name: media.category }],
-  // daily_impressions 제거: 백엔드에서 실제 데이터를 제공하지 않음
-})
+export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboardData>) => {
+  // coordinates 배열이 있으면 각 좌표마다 별도 마커 생성
+  if (media.coordinates && media.coordinates.length > 0) {
+    return media.coordinates.map((coord: any) => ({
+      media_id: Number(media.id),
+      name: media.name,
+      latitude: typeof coord.lat === 'number' ? coord.lat : Number(coord.lat) || 0,
+      longitude: typeof coord.lon === 'number' ? coord.lon : Number(coord.lon) || 0,
+      media_types: [{ name: media.category }],
+    }))
+  }
+  
+  // 기존 방식: 단일 좌표 (호환성 유지)
+  return [{
+    media_id: Number(media.id),
+    name: media.name,
+    latitude:
+      typeof media.location.lat === 'number' ? media.location.lat : Number(media.location.lat) || 0,
+    longitude:
+      typeof media.location.lng === 'number' ? media.location.lng : Number(media.location.lng) || 0,
+    media_types: [{ name: media.category }],
+  }]
+}

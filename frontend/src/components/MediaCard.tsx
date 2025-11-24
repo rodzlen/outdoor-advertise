@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { formatKoreanValue, formatPriceParts, formatSubtotal, getPriceUnitText } from '@/lib/utils/price'
+import { formatKoreanValue, formatPriceParts, formatSubtotal, getPriceUnitText, calculateUnitPrice } from '@/lib/utils/price'
 import { getPeriodLabel, getPeriodStep, getAdjustedMaxPeriodValue, getMinPeriodValue, type PeriodType } from '@/utils/period'
 
 export type PriceUnit = 'month' | 'week' | 'day' | string
@@ -170,9 +170,9 @@ export function MediaCard({
     setLocalQuantity(media.quantity ?? 1)
   }, [media.quantity])
 
-  const unit = priceUnitOverride ?? media.priceUnit ?? 'month'
-  const normalizedUnit: 'day' | 'week' | 'month' | 'year' =
-    unit === 'day' || unit === 'week' || unit === 'month' || unit === 'year' ? unit : 'month'
+  const unit = priceUnitOverride ?? media.priceUnit ?? '1월'
+  // 새로운 형태 (예: "4주", "1개월")를 직접 사용
+  const normalizedUnit = unit
   
   // 기간 레이블 처리
   const periodLabel = media.periodType ? getPeriodLabel(media.periodType as PeriodType) : '개월'
@@ -231,9 +231,10 @@ export function MediaCard({
 
   const classes = getVariantClasses(variant)
 
-  // 공통 값 포맷
-  const priceValueKorean = formatKoreanValue(media.price)
-  const totalValueKorean = formatKoreanValue(media.price * (localQuantity || 1))
+  // 공통 값 포맷 - 캠페인에서는 originPeriodValue, 매체 상세에서는 periodValue 사용
+  const unitPrice = calculateUnitPrice(media.price, minPeriodForCalculation ?? 1)
+  const priceValueKorean = formatKoreanValue(unitPrice)
+  const totalValueKorean = formatKoreanValue(unitPrice * (localQuantity || 1))
 
   // 위치 문자열 조합
   const locationText = typeof media.location === 'string'
@@ -317,7 +318,7 @@ export function MediaCard({
         {(variant === 'ai-report' || variant === 'campaign-detail') ? (
           <>
             {showPrice && (() => {
-              const parts = formatPriceParts(media.price, normalizedUnit, { style: 'korean', includeWon: true, tightSlash: true })
+              const parts = formatPriceParts(unitPrice, normalizedUnit, { style: 'comma', includeWon: true, tightSlash: true })
               return (
                 <p className={classes.priceUnitClass}>
                   {parts.value} {parts.suffix}
@@ -325,7 +326,7 @@ export function MediaCard({
               )
             })()}
             <div className="flex items-center justify-between gap-2">
-              <div className={classes.priceValueClass}>{formatSubtotal(media.price, (localQuantity || 1), { style: 'korean', includeWon: true })}</div>
+              <div className={classes.priceValueClass}>{formatSubtotal(unitPrice, (localQuantity || 1), { style: 'comma', includeWon: true })}</div>
               {isEditMode && onOptionChange && (
                 <button
                   onClick={(e) => {
@@ -388,9 +389,13 @@ export function MediaCard({
                 </span>
                 <span className={classes.priceUnitClass}>
                   {(() => {
-                    const t = getPriceUnitText(normalizedUnit)
-                    if (variant === 'media-list' || variant === 'bookmark-grid') return `/${t}`
-                    return ` / ${t}`
+                    // 새로운 형태 (예: "4주")를 직접 사용, 기존 형태는 변환 함수 사용
+                    const unitText = ['day', 'week', 'month', 'year'].includes(normalizedUnit) 
+                      ? getPriceUnitText(normalizedUnit as 'day' | 'week' | 'month' | 'year')
+                      : normalizedUnit
+                    
+                    if (variant === 'media-list' || variant === 'bookmark-grid') return `/${unitText}`
+                    return ` / ${unitText}`
                   })()}
                 </span>
               </div>

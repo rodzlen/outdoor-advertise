@@ -4,6 +4,7 @@ import { useMemo, useEffect, useState } from 'react'
 import { NaverMap } from '@/components/map/core/naver-map'
 import { useMapMarkers } from '@/components/map/hooks/use-map-markers'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
+import { calculateUnitPrice } from '@/lib/utils/price'
 import type { MapMarker } from '@/components/map/types'
 
 interface CampaignMedia {
@@ -29,6 +30,9 @@ interface CampaignMedia {
   transmission_second?: number
   transmission_per_day?: number
   monthlyPrice?: number
+  // 단위 가격 계산을 위한 기간 정보 추가
+  period_type?: string
+  period_value?: number
 }
 
 interface CampaignReport {
@@ -82,9 +86,15 @@ export function CampaignMap({
           ? `1일 ${item.impressions.daily}회`
           : undefined,
       price: item.monthlyPrice 
-        ? `${(item.monthlyPrice / 10000).toLocaleString()}만 원/월`
+        ? (() => {
+            const unitPrice = calculateUnitPrice(item.monthlyPrice, item.period_value ?? 1)
+            return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
+          })()
         : item.pricing?.monthly
-          ? `${(item.pricing.monthly / 10000).toLocaleString()}만 원/월`
+          ? (() => {
+            const unitPrice = calculateUnitPrice(item.pricing.monthly, item.period_value ?? 1)
+            return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
+          })()
           : undefined,
       imageUrl: item.images?.[0],
       detailUrl: item.detailUrl,

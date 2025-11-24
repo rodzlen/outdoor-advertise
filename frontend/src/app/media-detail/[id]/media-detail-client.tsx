@@ -22,6 +22,7 @@ import { useOptionSelection } from './_source/hooks/use-option-selection'
 import { useModalState } from './_source/hooks/use-modal-state'
 import { validateImageUrl } from '@/lib/utils/image'
 import { transformMediaToDetailData, extractAdditionalLocations } from '@/lib/utils/media'
+import { calculateUnitPrice } from '@/lib/utils/price'
 import { getPeriodLabel, getPeriodStep, getAdjustedMaxPeriodValue, getMinPeriodValue, type PeriodType } from '@/utils/period'
 
 interface MediaDetailClientProps {
@@ -91,9 +92,67 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     return media ? transformMediaToDetailData(media) : null
   }, [media?.id, media?.name, media?.location?.address, media?.location?.lat, media?.location?.lng, media?.price, media?.exposureInfo, media?.images])
 
-  const additionalLocations = useMemo(() => {
-    return media ? extractAdditionalLocations(media) : []
-  }, [media?.mediaOptions])
+  // 매체의 모든 위치 정보 수집 (단일/패키지 매체 통합 처리)
+  const allLocations = useMemo(() => {
+    if (!rawMediaData) return []
+    
+    // 단일 매체: coordinates 배열에서 모든 좌표 추출
+    if (productType === 'single') {
+      // 전광판: billboardad.coordinates 배열
+      if (rawMediaData.billboardad?.coordinates && Array.isArray(rawMediaData.billboardad.coordinates)) {
+        return rawMediaData.billboardad.coordinates.map((coord: any, index: number) => ({
+          id: `coord-${index}`,
+          name: coord.address || `위치 ${index + 1}`,
+          lat: coord.lat,
+          lng: coord.lon,
+          address: coord.address,
+        }))
+      }
+      
+      // 아파트: coordinates 배열
+      if (rawMediaData.coordinates && Array.isArray(rawMediaData.coordinates)) {
+        return rawMediaData.coordinates.map((coord: any, index: number) => ({
+          id: `coord-${index}`,
+          name: coord.address || `위치 ${index + 1}`,
+          lat: coord.lat,
+          lng: coord.lon,
+          address: coord.address,
+        }))
+      }
+      
+      // 버스 정류장: bus_stop_items 배열
+      if (rawMediaData.bus_stop_items && Array.isArray(rawMediaData.bus_stop_items)) {
+        return rawMediaData.bus_stop_items.map((item: any) => ({
+          id: `stop-${item.bus_stop_code}`,
+          name: item.bus_stop_name,
+          lat: item.lat,
+          lng: item.lon,
+          address: item.bus_stop_name,
+        }))
+      }
+    }
+    
+    // 패키지 매체: media.mediaOptions에서 위치 추출
+    if (productType === 'package' && media?.mediaOptions) {
+      return media.mediaOptions
+        .filter((option: any) => 
+          option.location && 
+          typeof option.location.lat === 'number' && 
+          typeof option.location.lng === 'number' &&
+          option.location.lat !== 0 && 
+          option.location.lng !== 0
+        )
+        .map((option: any) => ({
+          id: option.id,
+          name: option.name,
+          lat: option.location.lat,
+          lng: option.location.lng,
+          address: option.location.address || option.name,
+        }))
+    }
+    
+    return []
+  }, [rawMediaData, media?.mediaOptions, productType])
 
   // 버스정류장에서 선택된 옵션들 수집 (Hook이므로 조건문 이전에 위치)
   const selectedBusStopOptionsList = useMemo(() => {
@@ -259,11 +318,14 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   })
 
   // 총 가격 계산 
-  // 디지털쉘터: 정류장별 선택된 옵션들의 합계
-  // 스마트쉘터/기타: 선택된 단일 옵션의 가격
+  // 디지털쉘터: 정류장별 선택된 옵션들의 단위 가격 합계 * duration
+  // 스마트쉘터/기타: 선택된 단일 옵션의 단위 가격 * duration
   const totalPrice = (isBusStopSingle && isDigitalShelter)
-    ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => sum + opt.price, 0) * duration
-    : (currentOption?.price ?? 0) * duration
+    ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => {
+        const unitPrice = calculateUnitPrice(opt.price, media?.periodValue ?? 1)
+        return sum + unitPrice
+      }, 0) * duration
+    : calculateUnitPrice(currentOption?.price ?? 0, media?.periodValue ?? 1) * duration
 
   // 매체의 기간 설정값들
   const periodStep = media?.periodType ? getPeriodStep(media.periodType as PeriodType) : 1
@@ -389,7 +451,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
               className="h-full w-full"
               isExpanded={isMapExpanded}
               onExpandChange={setIsMapExpanded}
-              additionalLocations={additionalLocations}
+              locations={allLocations}
             />
           </div>
         ) : (
@@ -413,7 +475,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                     className="h-full w-full"
                     isExpanded={isMapExpanded}
                     onExpandChange={setIsMapExpanded}
-                    additionalLocations={additionalLocations}
+                    locations={allLocations}
                   />
                 </div>
               ) : (
@@ -444,6 +506,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 onSelectOption={setSelectedOption}
                 onSelectBusStopOption={handleSelectBusStopOption}
                 periodType={media?.periodType}
+                periodValue={media?.periodValue}
               />
 
               {/* Duration Selection */}

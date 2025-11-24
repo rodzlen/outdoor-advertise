@@ -38,6 +38,7 @@ interface CampaignWithMedias {
     exposureInfo: string
     monthlyPrice: string
     periodType: string
+    periodValue?: number // API의 period_value 필드
     quantity: number
     originPeriodValue?: number // 매체 원래 최소 계약기간 추가
     lat?: number
@@ -91,6 +92,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     currentOptionIds?: number[]
     mediaType: MediaCategory
     isPackage?: boolean
+    periodType: string
+    periodValue: number
   } | null>(null)
 
   // 삭제 관련
@@ -201,7 +204,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       price: parseKoreanPrice(m.monthlyPrice),
       priceUnit: getPriceUnit(m.periodType as PeriodType),
       periodType: m.periodType as PeriodType,
-      periodValue: m.quantity, // period_value 값 (사용자 설정 계약기간)
+      periodValue: m.periodValue || m.originPeriodValue || 1, // API의 period_value 사용
       originPeriodValue: m.originPeriodValue, // origin_period_value 값 (매체 원래 최소 계약기간)
       quantity: m.quantity, // MediaCard가 기간 표시용으로 사용
       availability: 'available' as const,
@@ -273,6 +276,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           transmission_second: originalMedia?.options?.[0]?.transmission_second,
           transmission_per_day: originalMedia?.options?.[0]?.transmission_per_day,
           monthlyPrice: originalMedia?.options?.[0]?.price,
+          // 단위 가격 계산을 위한 기간 정보 추가
+          period_type: media.periodType,
+          period_value: media.originPeriodValue || 1, // 매체 원래 최소 계약기간 사용
         }
       })
 
@@ -375,6 +381,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         currentOptionIds, // 현재 선택된 옵션 ID들 추가
         mediaType: media.type, // 매체 타입 추가
         isPackage: media.isPackage || false, // 패키지 여부 추가
+        periodType: media.periodType, // 기간 타입 추가
+        periodValue: media.originPeriodValue || 1, // 매체 원래 최소 계약기간 사용
       })
     }
   }
@@ -654,6 +662,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           mediaName={optionModalState.mediaName}
           currentOptionIds={optionModalState.currentOptionIds}
           isBusStopSingle={optionModalState.mediaType === 'busStop' && !optionModalState.isPackage}
+          periodType={optionModalState.periodType}
+          periodValue={optionModalState.periodValue}
           onConfirm={handleOptionConfirm}
         />
       )}

@@ -79,7 +79,7 @@ const mediaSchema = z
       )
       .optional(),
 
-    // 옵션 배열 (선택)
+    // 일반 매체 옵션 배열 (전광판/아파트용)
     options: z
       .array(
         z.object({
@@ -91,16 +91,27 @@ const mediaSchema = z
       )
       .optional(),
 
-    // 버스 정류장별 옵션 (버스 전용)
-    busStopOptions: z.record(
-      z.string(), // 정류장 ID
-      z.array(z.object({
-        transmission_second: z.number().min(0, '송출 시간을 입력해주세요'),
-        transmission_per_day: z.number().min(0, '하루 송출 횟수를 입력해주세요'),
-        price: z.number().min(0, '가격을 입력해주세요'),
-        description: z.string().optional(),
-      }))
-    ).optional(),
+    // 새로운 버스 스키마 필드들
+    bus_codes: z
+      .array(
+        z.object({
+          bus_stop_code: z.number().min(1, '정류장 코드가 필요합니다'),
+        })
+      )
+      .optional(),
+
+    // 버스 옵션 배열 (새로운 스키마)
+    bus_options: z
+      .array(
+        z.object({
+          transmission_second: z.number().min(0, '송출 시간을 입력해주세요'),
+          transmission_per_day: z.number().min(0, '하루 송출 횟수를 입력해주세요'),
+          price: z.number().min(0, '가격을 입력해주세요'),
+          description: z.string().optional(),
+          bus_stop_code: z.number().optional(), // 디지털쉘터용
+        })
+      )
+      .optional(),
 
     priceUnit: z.enum(['week', 'month']),
     periodValue: z.number().min(1, '최소 계약기간을 입력해주세요'),
@@ -168,8 +179,18 @@ export default function MediaCreatePage() {
     }>
   >([])
 
-  // 버스 정류장별 옵션 상태
-  const [busStopOptions, setBusStopOptions] = useState<{
+  // 새로운 버스 스키마를 위한 상태
+  const [busStopCodes, setBusStopCodes] = useState<number[]>([])
+  const [busOptions, setBusOptions] = useState<Array<{
+    transmission_second: number
+    transmission_per_day: number
+    price: number
+    description?: string
+    bus_stop_code?: number // 디지털쉘터용
+  }>>([])
+  
+  // 정류장별 옵션 매핑 (UI용)
+  const [busStopOptionsMapping, setBusStopOptionsMapping] = useState<{
     [addressId: string]: Array<{
       transmission_second: number
       transmission_per_day: number
@@ -263,7 +284,8 @@ export default function MediaCreatePage() {
           description: '',
         },
       ],
-      busStopOptions: {},
+      bus_codes: [],
+      bus_options: [],
       specifications: {},
     },
   })
@@ -282,7 +304,9 @@ export default function MediaCreatePage() {
       console.log('1. 전체 폼 데이터:', data)
       console.log('2. 선택된 매체 카테고리:', data.category)
       console.log('3. 입력된 주소 정보:', addresses)
-      console.log('4. 버스 정류장 옵션:', busStopOptions)
+      console.log('4. 버스 정류장 옵션 매핑:', busStopOptionsMapping)
+      console.log('4-1. 버스 코드 리스트:', busStopCodes)
+      console.log('4-2. 버스 옵션 리스트:', busOptions)
       console.log('5. 폼 에러 상태:', errors)
       console.log('================================')
 
@@ -403,25 +427,50 @@ export default function MediaCreatePage() {
           formData.delete('coordinates')
           formData.delete('options')
           
-          // 버스 정류장별 옵션 생성 (각 옵션을 개별 객체로)
-          const busStopOptionsArray: any[] = []
-          addresses.forEach(addr => {
-            const addressOptions = busStopOptions[addr.id] || []
-            addressOptions.forEach(option => {
-              busStopOptionsArray.push({
-                bus_stop_code: parseInt(addr.legalCode), // 정류장 코드를 number로 변환
-                option: {
+          // 새로운 버스 스키마: bus_codes와 options 분리
+          
+          // 1. bus_codes 배열 생성
+          const busCodesArray = addresses.map(addr => ({
+            bus_stop_code: parseInt(addr.legalCode)
+          }))
+          
+          if (busCodesArray.length > 0) {
+            formData.append('bus_codes', JSON.stringify(busCodesArray))
+          }
+          
+          // 2. 옵션 배열 생성 (shelter_type에 따라 다름)
+          const busOptionsArray: any[] = []
+          
+          if (data.shelter_type === '디지털쉘터') {
+            // 디지털쉘터: 정류장별 개별 옵션
+            addresses.forEach(addr => {
+              const addressOptions = busStopOptionsMapping[addr.id] || []
+              addressOptions.forEach(option => {
+                busOptionsArray.push({
                   transmission_second: option.transmission_second,
                   transmission_per_day: option.transmission_per_day,
                   price: option.price,
-                  description: option.description || null
-                }
+                  description: option.description || null,
+                  bus_stop_code: parseInt(addr.legalCode) // 디지털쉘터는 정류장 코드 포함
+                })
               })
             })
-          })
+          } else {
+            // 스마트쉘터: 공통 옵션 (정류장 코드 없이)
+            const firstAddressOptions = addresses.length > 0 ? busStopOptionsMapping[addresses[0].id] || [] : []
+            firstAddressOptions.forEach(option => {
+              busOptionsArray.push({
+                transmission_second: option.transmission_second,
+                transmission_per_day: option.transmission_per_day,
+                price: option.price,
+                description: option.description || null
+                // bus_stop_code 없음 (스마트쉘터는 공통 옵션)
+              })
+            })
+          }
           
-          if (busStopOptionsArray.length > 0) {
-            formData.append('bus_stop_options', JSON.stringify(busStopOptionsArray))
+          if (busOptionsArray.length > 0) {
+            formData.append('options', JSON.stringify(busOptionsArray))
           }
 
           busCreateMutation.mutate({ data: formData as any })
@@ -512,7 +561,7 @@ export default function MediaCreatePage() {
         </Card>
 
         {/* 전광판/아파트 공통 필드 */}
-        {watch('category') && watch('category') !== 'busStop' && (
+        {watch('category') && watch('category') as string !== 'busStop' && (
           <Card className="p-6">
             <FormSection
               title={`${watch('category') === 'billboard' ? '전광판' : '아파트'} 전용 정보`}
@@ -547,7 +596,7 @@ export default function MediaCreatePage() {
                   placeholder={
                     watch('category') === 'billboard'
                       ? '예: 실외'
-                      : watch('category') === 'busStop'
+                      : watch('category') as string === 'busStop'
                         ? '예: 실내, 실외 등'
                         : '예: 엘리베이터 내부, 대기실'
                   }
@@ -555,7 +604,7 @@ export default function MediaCreatePage() {
                   onChange={(value) => setValue('placement', value)}
                   error={errors.placement?.message}
                   hint={
-                    watch('category') === 'busStop'
+                    watch('category') as string === 'busStop'
                       ? '버스정류장은 20자 이내로 입력해주세요'
                       : undefined
                   }
@@ -651,7 +700,7 @@ export default function MediaCreatePage() {
           </FormSection>
         </Card>
 
-        {watch('category') === 'busStop' && (
+        {watch('category') as string === 'busStop' && (
           <Card className="p-6">
             <FormSection title="버스정류장 전용 정보" description="버스정류장 매체의 추가 정보를 입력해주세요.">
               <FormGroup>
@@ -752,22 +801,40 @@ export default function MediaCreatePage() {
             <FormGroup>
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  {watch('category') === 'busStop' ? '버스 정류장' : '매체 설치 주소'} <span className="text-red-500">*</span>
+                  {watch('category') as string === 'busStop' ? '버스 정류장' : '매체 설치 주소'} <span className="text-red-500">*</span>
                 </label>
                 <AddressInput
-                  mode={watch('category') === 'busStop' ? 'busStop' : 'address'}
+                  mode={watch('category') as string === 'busStop' ? 'busStop' : 'address'}
                   value={addresses}
                   onChange={(newAddresses) => {
-                    setAddresses(newAddresses)
+                    // 버스 정류장의 경우 중복 제거
+                    const uniqueAddresses = watch('category') as string === 'busStop' 
+                      ? newAddresses.filter((addr, index, arr) => 
+                          arr.findIndex(a => a.legalCode === addr.legalCode) === index
+                        )
+                      : newAddresses
 
-                    // 버스 정류장인 경우 옵션 상태 관리
-                    if (watch('category') === 'busStop') {
-                      const newBusStopOptions = { ...busStopOptions }
+                    setAddresses(uniqueAddresses)
+
+                    // 버스 정류장인 경우 상태 관리
+                    if (watch('category') as string === 'busStop') {
+                      // 새로운 버스 코드 리스트 생성
+                      const newBusStopCodes = uniqueAddresses.map(addr => parseInt(addr.legalCode))
+                      setBusStopCodes(newBusStopCodes)
+                      
+                      // 새로운 bus_codes 폴드 업데이트
+                      const newBusCodesArray = uniqueAddresses.map(addr => ({
+                        bus_stop_code: parseInt(addr.legalCode)
+                      }))
+                      setValue('bus_codes', newBusCodesArray)
+                      
+                      // UI용 옵션 매핑 관리
+                      const newBusStopOptionsMapping = { ...busStopOptionsMapping }
                       
                       // 새로 추가된 정류장에 기본 옵션 추가
-                      newAddresses.forEach(addr => {
-                        if (!newBusStopOptions[addr.id]) {
-                          newBusStopOptions[addr.id] = [{
+                      uniqueAddresses.forEach(addr => {
+                        if (!newBusStopOptionsMapping[addr.id]) {
+                          newBusStopOptionsMapping[addr.id] = [{
                             transmission_second: 10,
                             transmission_per_day: 100,
                             price: 0,
@@ -777,18 +844,18 @@ export default function MediaCreatePage() {
                       })
                       
                       // 제거된 정류장의 옵션 삭제
-                      Object.keys(newBusStopOptions).forEach(addressId => {
-                        if (!newAddresses.find(addr => addr.id === addressId)) {
-                          delete newBusStopOptions[addressId]
+                      Object.keys(newBusStopOptionsMapping).forEach(addressId => {
+                        if (!uniqueAddresses.find(addr => addr.id === addressId)) {
+                          delete newBusStopOptionsMapping[addressId]
                         }
                       })
                       
-                      setBusStopOptions(newBusStopOptions)
+                      setBusStopOptionsMapping(newBusStopOptionsMapping)
                     }
 
                     // 첫 번째 주소로 기본 폼 필드 업데이트
-                    if (newAddresses.length > 0) {
-                      const firstAddress = newAddresses[0]
+                    if (uniqueAddresses.length > 0) {
+                      const firstAddress = uniqueAddresses[0]
                       setValue('location.address', firstAddress.address)
                       setValue('location.district', firstAddress.region.sigungu)
                       setValue('location.city', firstAddress.region.sido)
@@ -852,7 +919,44 @@ export default function MediaCreatePage() {
           </FormSection>
         </Card>
 
-        {watch('category') !== 'busStop' && (
+        {/* 기간 및 가격 설정 - 모든 매체 타입 공통 */}
+        <Card className="p-6">
+          <FormSection
+            title="기간 및 가격 설정"
+            description="매체의 계약 기간과 가격 단위를 설정해주세요."
+          >
+            <FormGroup>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <SelectField
+                  label="가격 단위"
+                  name="priceUnit"
+                  required
+                  options={[
+                    { value: 'week', label: '주' },
+                    { value: 'month', label: '개월' },
+                  ]}
+                  value={watch('priceUnit')}
+                  onChange={(value) => setValue('priceUnit', value as 'week' | 'month')}
+                  error={errors.priceUnit?.message}
+                />
+                
+                <TextField
+                  label="최소 계약기간"
+                  name="periodValue"
+                  type="number"
+                  required
+                  placeholder="1"
+                  value={watch('periodValue')?.toString() || ''}
+                  onChange={(value) => setValue('periodValue', Number(value))}
+                  error={errors.periodValue?.message}
+                  hint={`${watch('priceUnit') === 'week' ? '주' : '개월'} 단위`}
+                />
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {watch('category') as string !== 'busStop' && (
           <Card className="p-6">
             <FormSection
               title="옵션 정보"
@@ -953,37 +1057,7 @@ export default function MediaCreatePage() {
                       error={errors.options?.[index]?.price?.message}
                     />
 
-                    {index === 0 && (
-                      <SelectField
-                        label="가격 단위"
-                        name="priceUnit"
-                        required
-                        options={[
-                          { value: 'week', label: '주' },
-                          { value: 'month', label: '개월' },
-                        ]}
-                        value={watch('priceUnit')}
-                        onChange={(value) => setValue('priceUnit', value as 'week' | 'month')}
-                        error={errors.priceUnit?.message}
-                      />
-                    )}
                   </div>
-
-                  {index === 0 && (
-                    <div className="mt-4">
-                      <TextField
-                        label="최소 계약기간"
-                        name="periodValue"
-                        type="number"
-                        required
-                        placeholder="1"
-                        value={watch('periodValue')?.toString() || ''}
-                        onChange={(value) => setValue('periodValue', Number(value))}
-                        error={errors.periodValue?.message}
-                        hint={`${watch('priceUnit') === 'week' ? '주' : '개월'} 단위`}
-                      />
-                    </div>
-                  )}
 
                   <div className="mt-4">
                     <TextField
@@ -1035,39 +1109,102 @@ export default function MediaCreatePage() {
         </Card>
         )}
 
-        {watch('category') === 'busStop' && addresses.length > 0 && (
+        {watch('category') as string === 'busStop' && addresses.length > 0 && (
           <Card className="p-6">
             <FormSection
               title="버스 정류장별 옵션"
-              description="각 정류장별로 송출 및 가격 옵션을 설정해주세요."
+              description={
+                watch('shelter_type') === '디지털쉘터' 
+                  ? "디지털쉘터: 각 정류장별로 서로 다른 옵션을 설정할 수 있습니다."
+                  : watch('shelter_type') === '스마트쉘터'
+                  ? "스마트쉘터: 모든 정류장이 동일한 옵션을 공유합니다. (첫 번째 정류장에만 옵션 설정)"
+                  : "각 정류장별로 송출 및 가격 옵션을 설정해주세요."
+              }
             >
               <FormGroup>
-                {addresses.map((address) => (
-                  <div key={address.id} className="mb-6 border rounded-lg p-4 bg-gray-50">
+                {/* 쉘터 타입별 안내 */}
+                <div className="mb-6 p-4 rounded-lg border" style={{
+                  backgroundColor: watch('shelter_type') === '디지털쉘터' ? '#f0f9ff' : watch('shelter_type') === '스마트쉘터' ? '#f0fdf4' : '#f3f4f6',
+                  borderColor: watch('shelter_type') === '디지털쉘터' ? '#0284c7' : watch('shelter_type') === '스마트쉘터' ? '#059669' : '#9ca3af'
+                }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-3 h-3 rounded-full" style={{
+                      backgroundColor: watch('shelter_type') === '디지털쉘터' ? '#0284c7' : watch('shelter_type') === '스마트쉘터' ? '#059669' : '#9ca3af'
+                    }}></div>
+                    <span className="font-medium">
+                      {watch('shelter_type') ? `${watch('shelter_type')} 모드` : '쉘터 타입 미선택'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600">
+                    {watch('shelter_type') === '디지털쉘터' 
+                      ? '각 정류장마다 개별 옵션 설정이 가능하며, API에서 옵션에 bus_stop_code가 포함됩니다.'
+                      : watch('shelter_type') === '스마트쉘터'
+                      ? '모든 정류장이 동일한 옵션을 공유하며, API에서 옵션에 bus_stop_code가 없습니다.'
+                      : '쉘터 타입을 먼저 선택해주세요.'
+                    }
+                  </p>
+                </div>
+                
+                {watch('shelter_type') === '스마트쉘터' && (
+                  <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-md">
+                    <p className="text-sm text-amber-700">
+                      <strong>스마트쉘터</strong>: 첫 번째 정류장의 옵션이 모든 정류장에 자동으로 적용됩니다.
+                    </p>
+                  </div>
+                )}
+                {addresses.map((address, addressIndex) => {
+                  // 스마트쉘터는 첫 번째 정류장만 옵션 설정
+                  const isSmartShelter = watch('shelter_type') === '스마트쉘터'
+                  const shouldShowOptions = !isSmartShelter || addressIndex === 0
+                  
+                  return (
+                  <div key={`${address.id}-${addressIndex}`} className={`mb-6 border rounded-lg p-4 ${
+                    shouldShowOptions ? 'bg-gray-50' : 'bg-gray-100 opacity-75'
+                  }`}>
                     <div className="mb-4 flex items-center justify-between">
-                      <h4 className="font-medium text-gray-900">
-                        {address.address}
-                      </h4>
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-900">
+                          {address.address}
+                          {isSmartShelter && addressIndex === 0 && (
+                            <span className="ml-2 px-2 py-1 text-xs bg-green-100 text-green-700 rounded">
+                              공통 옵션 설정
+                            </span>
+                          )}
+                          {isSmartShelter && addressIndex > 0 && (
+                            <span className="ml-2 px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded">
+                              첫 번째 옵션 적용
+                            </span>
+                          )}
+                        </h4>
+                      </div>
                       <span className="text-sm text-gray-500">
                         정류장 코드: {address.legalCode}
                       </span>
                     </div>
                     
-                    {/* 해당 정류장의 옵션 목록 */}
-                    {busStopOptions[address.id]?.map((option, optionIndex) => (
+                    {!shouldShowOptions && (
+                      <div className="p-3 bg-gray-50 rounded-md border border-gray-200">
+                        <p className="text-sm text-gray-600 text-center">
+                          스마트쉘터 모드: 첫 번째 정류장의 옵션이 이 정류장에도 적용됩니다.
+                        </p>
+                      </div>
+                    )}
+                    
+                    {/* 해당 정류장의 옵션 목록 (스마트쉘터는 첫 번째만) */}
+                    {shouldShowOptions && busStopOptionsMapping[address.id]?.map((option, optionIndex) => (
                       <div key={optionIndex} className="mb-4 border border-gray-200 rounded-lg p-4 bg-white">
                         <div className="mb-3 flex items-center justify-between">
                           <h5 className="font-medium">옵션 {optionIndex + 1}</h5>
-                          {busStopOptions[address.id].length > 1 && (
+                          {busStopOptionsMapping[address.id].length > 1 && (
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
                               onClick={() => {
-                                const newOptions = [...busStopOptions[address.id]]
+                                const newOptions = [...busStopOptionsMapping[address.id]]
                                 newOptions.splice(optionIndex, 1)
-                                setBusStopOptions({
-                                  ...busStopOptions,
+                                setBusStopOptionsMapping({
+                                  ...busStopOptionsMapping,
                                   [address.id]: newOptions
                                 })
                               }}
@@ -1087,10 +1224,10 @@ export default function MediaCreatePage() {
                             placeholder="예: 20"
                             value={option.transmission_second.toString()}
                             onChange={(value) => {
-                              const newOptions = [...busStopOptions[address.id]]
+                              const newOptions = [...busStopOptionsMapping[address.id]]
                               newOptions[optionIndex].transmission_second = Number(value)
-                              setBusStopOptions({
-                                ...busStopOptions,
+                              setBusStopOptionsMapping({
+                                ...busStopOptionsMapping,
                                 [address.id]: newOptions
                               })
                             }}
@@ -1104,10 +1241,10 @@ export default function MediaCreatePage() {
                             placeholder="예: 100"
                             value={option.transmission_per_day.toString()}
                             onChange={(value) => {
-                              const newOptions = [...busStopOptions[address.id]]
+                              const newOptions = [...busStopOptionsMapping[address.id]]
                               newOptions[optionIndex].transmission_per_day = Number(value)
-                              setBusStopOptions({
-                                ...busStopOptions,
+                              setBusStopOptionsMapping({
+                                ...busStopOptionsMapping,
                                 [address.id]: newOptions
                               })
                             }}
@@ -1123,10 +1260,10 @@ export default function MediaCreatePage() {
                             placeholder="0"
                             value={option.price.toString()}
                             onChange={(value) => {
-                              const newOptions = [...busStopOptions[address.id]]
+                              const newOptions = [...busStopOptionsMapping[address.id]]
                               newOptions[optionIndex].price = Number(value)
-                              setBusStopOptions({
-                                ...busStopOptions,
+                              setBusStopOptionsMapping({
+                                ...busStopOptionsMapping,
                                 [address.id]: newOptions
                               })
                             }}
@@ -1138,10 +1275,10 @@ export default function MediaCreatePage() {
                             placeholder="예: 프라임 타임 옵션"
                             value={option.description || ''}
                             onChange={(value) => {
-                              const newOptions = [...busStopOptions[address.id]]
+                              const newOptions = [...busStopOptionsMapping[address.id]]
                               newOptions[optionIndex].description = value
-                              setBusStopOptions({
-                                ...busStopOptions,
+                              setBusStopOptionsMapping({
+                                ...busStopOptionsMapping,
                                 [address.id]: newOptions
                               })
                             }}
@@ -1150,31 +1287,34 @@ export default function MediaCreatePage() {
                       </div>
                     ))}
                     
-                    {/* 옵션 추가 버튼 */}
-                    <div className="mt-4">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          const newOptions = [...(busStopOptions[address.id] || [])]
-                          newOptions.push({
-                            transmission_second: 10,
-                            transmission_per_day: 100,
-                            price: 0,
-                            description: ''
-                          })
-                          setBusStopOptions({
-                            ...busStopOptions,
-                            [address.id]: newOptions
-                          })
-                        }}
-                        className="border-2 border-dashed border-gray-300"
-                      >
-                        + 이 정류장에 옵션 추가
-                      </Button>
-                    </div>
+                    {/* 옵션 추가 버튼 (스마트쉘터는 첫 번째만) */}
+                    {shouldShowOptions && (
+                      <div className="mt-4">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            const newOptions = [...(busStopOptionsMapping[address.id] || [])]
+                            newOptions.push({
+                              transmission_second: 10,
+                              transmission_per_day: 100,
+                              price: 0,
+                              description: ''
+                            })
+                            setBusStopOptionsMapping({
+                              ...busStopOptionsMapping,
+                              [address.id]: newOptions
+                            })
+                          }}
+                          className="border-2 border-dashed border-gray-300"
+                        >
+                          + 이 정류장에 옵션 추가
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                ))}
+                  )
+                })}
               </FormGroup>
             </FormSection>
           </Card>

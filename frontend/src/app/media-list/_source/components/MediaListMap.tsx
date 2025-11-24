@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect } from 'react'
 import { NaverMap } from '@/components/map/core/naver-map'
 import { useMapMarkers } from '@/components/map/hooks/use-map-markers'
+import { calculateUnitPrice } from '@/lib/utils/price'
 import type { MapMarker } from '@/components/map/types'
 
 interface Media {
@@ -15,6 +16,7 @@ interface Media {
   images?: Array<{ image_url: string }>
   isPackage?: boolean
   period_type?: string
+  period_value?: number
   min_option?: {
     transmission_second: number
     transmission_per_day: number
@@ -98,8 +100,26 @@ export function MediaListMap({
         exposureInfo: item.min_option ? 
           `${item.min_option.transmission_second}초 (1일 ${item.min_option.transmission_per_day}회)` : undefined,
         price: item.min_option ? 
-          `${(item.min_option.price / 10000).toLocaleString()}만 원/${item.period_type === '주' ? '주' : '월'}` : 
-          item.price ? `${(item.price / 10000).toLocaleString()}만 원/${item.period_type === '주' ? '주' : '월'}` : undefined,
+          (() => {
+            const unitPrice = calculateUnitPrice(item.min_option.price, item.period_value ?? 1)
+            console.log('[MediaListMap] min_option 가격 계산:', {
+              originalPrice: item.min_option.price,
+              periodValue: item.period_value,
+              unitPrice,
+              periodType: item.period_type
+            })
+            return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
+          })() : 
+          item.price ? (() => {
+            const unitPrice = calculateUnitPrice(item.price, item.period_value ?? 1)
+            console.log('[MediaListMap] item.price 가격 계산:', {
+              originalPrice: item.price,
+              periodValue: item.period_value,
+              unitPrice,
+              periodType: item.period_type
+            })
+            return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
+          })() : undefined,
         imageUrl: item.images?.[0]?.image_url,
         detailUrl: getDetailUrl(item),
         metadata: {

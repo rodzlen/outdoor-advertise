@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import Image from 'next/image'
-import { formatKoreanValue } from '@/lib/utils/price'
+import { formatKoreanValue, calculateUnitPrice } from '@/lib/utils/price'
 import { formatPeriod } from '@/utils/period'
 import type { MediaItem, CampaignFeatures } from '@/types/campaign'
 
@@ -69,8 +69,9 @@ export function MediaCard({
 
   // 가격 포맷은 공통 유틸 사용
 
-  // 총액 계산
-  const totalPrice = media.price * localQuantity
+  // 총액 계산 (단위 가격으로 계산)
+  const unitPrice = calculateUnitPrice(media.price, media.periodValue || 1)
+  const totalPrice = unitPrice * localQuantity
 
   return (
     <div
