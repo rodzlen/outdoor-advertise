@@ -1366,6 +1366,7 @@ export interface CampaignMediaDetailType {
    * @max 2147483647
    */
   period_value: number
+  readonly origin_period_value: number
   readonly options: OptionDetailType[]
 }
 
