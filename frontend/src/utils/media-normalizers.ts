@@ -250,15 +250,28 @@ export const normalizers: Record<MediaCategory, (data: any) => any> = {
 }
 
 /**
- * 미디어 리스트 맵 형식으로 변환
+ * 미디어 리스트 맵 형식으로 변환 (여러 좌표 지원)
  */
-export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboardData>) => ({
-  media_id: Number(media.id),
-  name: media.name,
-  latitude:
-    typeof media.location.lat === 'number' ? media.location.lat : Number(media.location.lat) || 0,
-  longitude:
-    typeof media.location.lng === 'number' ? media.location.lng : Number(media.location.lng) || 0,
-  media_types: [{ name: media.category }],
-  // daily_impressions 제거: 백엔드에서 실제 데이터를 제공하지 않음
-})
+export const normalizeToMapFormat = (media: ReturnType<typeof normalizeBillboardData>) => {
+  // coordinates 배열이 있으면 각 좌표마다 별도 마커 생성
+  if (media.coordinates && media.coordinates.length > 0) {
+    return media.coordinates.map((coord: any) => ({
+      media_id: Number(media.id),
+      name: media.name,
+      latitude: typeof coord.lat === 'number' ? coord.lat : Number(coord.lat) || 0,
+      longitude: typeof coord.lon === 'number' ? coord.lon : Number(coord.lon) || 0,
+      media_types: [{ name: media.category }],
+    }))
+  }
+  
+  // 기존 방식: 단일 좌표 (호환성 유지)
+  return [{
+    media_id: Number(media.id),
+    name: media.name,
+    latitude:
+      typeof media.location.lat === 'number' ? media.location.lat : Number(media.location.lat) || 0,
+    longitude:
+      typeof media.location.lng === 'number' ? media.location.lng : Number(media.location.lng) || 0,
+    media_types: [{ name: media.category }],
+  }]
+}
