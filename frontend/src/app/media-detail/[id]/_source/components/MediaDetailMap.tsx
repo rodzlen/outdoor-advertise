@@ -21,11 +21,12 @@ interface MediaDetailMapProps {
   className?: string
   isExpanded?: boolean
   onExpandChange?: (expanded: boolean) => void
-  additionalLocations?: Array<{
+  locations?: Array<{
     id: string
     name: string
     lat: number
     lng: number
+    address?: string
   }>
 }
 
@@ -43,7 +44,7 @@ export function MediaDetailMap({
   className,
   isExpanded: controlledExpanded,
   onExpandChange,
-  additionalLocations = [],
+  locations = [],
 }: MediaDetailMapProps) {
   // 내부 확장 상태 (외부에서 제어하지 않을 경우)
   const [internalExpanded, setInternalExpanded] = useState(false)
@@ -58,34 +59,30 @@ export function MediaDetailMap({
     }
   }
 
-  // 메인 마커 + 추가 마커들 생성
+  // 모든 좌표를 동등하게 마커로 생성
   const allMarkers: MapMarker[] = useMemo(() => {
-    // 메인 위치 마커
-    const mainMarker: MapMarker = {
+    // locations 배열이 있으면 그것을 사용, 없으면 media의 기본 위치 사용
+    const allLocations = locations.length > 0 ? locations : [{
       id: String(media.media_id),
+      name: media.name,
       lat: media.latitude,
       lng: media.longitude,
-      title: media.name,
-      content: media.address,
-      // exposureInfo 제거: 실제 노출 데이터를 제공하지 않음
-      price: media.price
-        ? `${(media.price / 10000).toLocaleString()}만 원/${media.period_type === '주' ? '주' : '월'}`
-        : undefined,
-      imageUrl: media.images?.[0]?.image_url,
-      category: 'main', // 메인 마커 구분
-    }
+      address: media.address,
+    }]
 
-    // 추가 위치 마커들 (패키지 상품의 경우)
-    const additionalMarkers: MapMarker[] = additionalLocations.map((location) => ({
+    return allLocations.map((location, index) => ({
       id: location.id,
       lat: location.lat,
       lng: location.lng,
       title: location.name,
-      content: '', // 추가 위치는 주소 정보 없음
-      category: 'additional', // 추가 마커 구분
+      content: location.address || location.name,
+      // 모든 마커에 동일한 정보 제공
+      price: media.price
+        ? `${(media.price / 10000).toLocaleString()}만 원/${media.period_type === '주' ? '주' : '월'}`
+        : undefined,
+      imageUrl: media.images?.[0]?.image_url,
+      category: index === 0 ? 'main' : 'additional', // 첫 번째는 main, 나머지는 additional
     }))
-
-    return [mainMarker, ...additionalMarkers]
   }, [
     media.media_id,
     media.latitude,
@@ -93,8 +90,9 @@ export function MediaDetailMap({
     media.name,
     media.address,
     media.price,
+    media.period_type,
     media.images?.[0]?.image_url,
-    additionalLocations
+    locations
   ])
 
   // 모든 마커를 포함하는 중심점 및 줄 레벨 계산
