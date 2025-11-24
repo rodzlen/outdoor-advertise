@@ -278,7 +278,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           monthlyPrice: originalMedia?.options?.[0]?.price,
           // 단위 가격 계산을 위한 기간 정보 추가
           period_type: media.periodType,
-          period_value: media.periodValue, // API의 period_value 사용
+          period_value: media.originPeriodValue || 1, // 매체 원래 최소 계약기간 사용
         }
       })
 
@@ -382,7 +382,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         mediaType: media.type, // 매체 타입 추가
         isPackage: media.isPackage || false, // 패키지 여부 추가
         periodType: media.periodType, // 기간 타입 추가
-        periodValue: media.periodValue || 1, // 기간 값 추가
+        periodValue: media.originPeriodValue || 1, // 매체 원래 최소 계약기간 사용
       })
     }
   }

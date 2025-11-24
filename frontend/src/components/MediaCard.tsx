@@ -231,8 +231,8 @@ export function MediaCard({
 
   const classes = getVariantClasses(variant)
 
-  // 공통 값 포맷
-  const unitPrice = calculateUnitPrice(media.price, media.periodValue ?? 1)
+  // 공통 값 포맷 - 캠페인에서는 originPeriodValue, 매체 상세에서는 periodValue 사용
+  const unitPrice = calculateUnitPrice(media.price, minPeriodForCalculation ?? 1)
   const priceValueKorean = formatKoreanValue(unitPrice)
   const totalValueKorean = formatKoreanValue(unitPrice * (localQuantity || 1))
 
@@ -318,7 +318,7 @@ export function MediaCard({
         {(variant === 'ai-report' || variant === 'campaign-detail') ? (
           <>
             {showPrice && (() => {
-              const parts = formatPriceParts(unitPrice, normalizedUnit, { style: 'korean', includeWon: true, tightSlash: true })
+              const parts = formatPriceParts(unitPrice, normalizedUnit, { style: 'comma', includeWon: true, tightSlash: true })
               return (
                 <p className={classes.priceUnitClass}>
                   {parts.value} {parts.suffix}
@@ -326,7 +326,7 @@ export function MediaCard({
               )
             })()}
             <div className="flex items-center justify-between gap-2">
-              <div className={classes.priceValueClass}>{formatSubtotal(unitPrice, (localQuantity || 1), { style: 'korean', includeWon: true })}</div>
+              <div className={classes.priceValueClass}>{formatSubtotal(unitPrice, (localQuantity || 1), { style: 'comma', includeWon: true })}</div>
               {isEditMode && onOptionChange && (
                 <button
                   onClick={(e) => {
