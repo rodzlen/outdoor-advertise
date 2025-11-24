@@ -404,6 +404,7 @@ class BusStationInfoSerializer(serializers.Serializer):
 class BusPackageDetailSerializer(BusADDetailSerializer):
     bus_station_info = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
+    options = serializers.SerializerMethodField()
 
     class Meta(BusADDetailSerializer.Meta):
         fields = [
@@ -442,6 +443,14 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
         bus_stop_items = busad_instance.ad_items.all()
 
         return BusStationInfoSerializer(bus_stop_items, many=True).data
+
+    @extend_schema_field(OptionDetailSerializer(many=True))
+    def get_options(self, obj: Media) -> list:
+        """패키지의 옵션 목록 반환"""
+        if hasattr(obj, "options"):
+            options = [media_option.option for media_option in obj.options.all() if media_option.option]
+            return OptionDetailSerializer(options, many=True).data
+        return []
 
     @extend_schema_field(BusStopLocationSerializer(many=True))
     def get_location(self, obj: Media) -> list:
