@@ -165,7 +165,7 @@ class BusADListSerializer(serializers.ModelSerializer):
                 if location_tuple not in [(tuple(d.items()), code) for d, code in zip(locations, location_codes)]:
                     locations.append(location_dict)
                     location_codes.append(location_instance.location_code)
-        
+
         # location_code 순으로 정렬
         sorted_pairs = sorted(zip(locations, location_codes), key=lambda x: x[1])
         return [location for location, _ in sorted_pairs]
@@ -216,7 +216,7 @@ class BusPKGListSerializer(BusADListSerializer):
                             "district": location_instance.district,
                             "town": location_instance.town,
                         },
-                        location_instance.location_code
+                        location_instance.location_code,
                     )
                 )
         # location_code 순으로 정렬
@@ -462,7 +462,7 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
                             "district": location_instance.district,
                             "town": location_instance.town,
                         },
-                        location_instance.location_code
+                        location_instance.location_code,
                     )
                 )
         # location_code 순으로 정렬

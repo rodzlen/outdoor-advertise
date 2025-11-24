@@ -127,8 +127,7 @@ class ElevatorListSerializer(serializers.ModelSerializer):
         # 패키지는 여러 location 반환, 단일은 하나의 location 반환
         # location_code 순으로 정렬
         media_locations = sorted(
-            obj.media_locations.all(), 
-            key=lambda ml: ml.location.location_code if ml.location else ''
+            obj.media_locations.all(), key=lambda ml: ml.location.location_code if ml.location else ""
         )
         locations = [ml.location for ml in media_locations if ml.location]
         serialized_locations = LocationSerializer(locations, many=True).data
@@ -222,8 +221,7 @@ class ElevatorADDetailSerializer(serializers.ModelSerializer):
     def get_location(self, obj: Media):
         # 단일 광고는 첫 번째 location만 반환 (location_code 순으로 정렬 후)
         media_locations = sorted(
-            obj.media_locations.all(), 
-            key=lambda ml: ml.location.location_code if ml.location else ''
+            obj.media_locations.all(), key=lambda ml: ml.location.location_code if ml.location else ""
         )
         locations = [ml.location for ml in media_locations if ml.location]
         if locations:
@@ -341,8 +339,7 @@ class ElevatorPKGDetailSerializer(serializers.ModelSerializer):
     def get_location(self, obj: Media):
         # 패키지는 여러 location 반환 (location_code 순으로 정렬)
         media_locations = sorted(
-            obj.media_locations.all(), 
-            key=lambda ml: ml.location.location_code if ml.location else ''
+            obj.media_locations.all(), key=lambda ml: ml.location.location_code if ml.location else ""
         )
         locations = [ml.location for ml in media_locations if ml.location]
         return LocationSerializer(locations, many=True).data
