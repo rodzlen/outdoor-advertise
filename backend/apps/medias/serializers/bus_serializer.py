@@ -148,27 +148,22 @@ class BusADListSerializer(serializers.ModelSerializer):
         if not busad_instance:
             return []
 
-        locations = []
-        location_codes = []  # location_code를 추적하기 위한 리스트
+        # 중복 제거를 위한 dict 사용 (location_code를 key로)
+        location_map = {}
         for item in busad_instance.ad_items.all():
             bus_stop = getattr(item, "bus_stop", None)
             location_instance = getattr(bus_stop, "location", None)
 
-            if location_instance:
-                location_dict = {
+            if location_instance and location_instance.location_code not in location_map:
+                location_map[location_instance.location_code] = {
                     "city": location_instance.city,
                     "district": location_instance.district,
                     "town": location_instance.town,
                 }
-                # 중복 체크를 위해 tuple로 변환
-                location_tuple = tuple(location_dict.items())
-                if location_tuple not in [(tuple(d.items()), code) for d, code in zip(locations, location_codes)]:
-                    locations.append(location_dict)
-                    location_codes.append(location_instance.location_code)
 
-        # location_code 순으로 정렬
-        sorted_pairs = sorted(zip(locations, location_codes), key=lambda x: x[1])
-        return [location for location, _ in sorted_pairs]
+        # location_code 순으로 정렬하여 반환
+        sorted_codes = sorted(location_map.keys())
+        return [location_map[code] for code in sorted_codes]
 
     @extend_schema_field(BusCoordinateSerializer(many=True))
     def get_coordinates(self, obj: Media) -> list:
