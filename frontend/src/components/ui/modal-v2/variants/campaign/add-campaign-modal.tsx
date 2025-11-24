@@ -47,7 +47,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
   const [newCampaignId, setNewCampaignId] = useState<string | null>(null)
   const [isNewCampaign, setIsNewCampaign] = useState(false)
 
-  // 캠페인 목록 조회
+  // 캠페인 목록 조회 (계획중 상태만)
   const { 
     data: campaignsData, 
     isLoading: loading, 
@@ -57,6 +57,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
     variables: {
       query: {
         size: 100, // 캠페인 목록을 충분히 많이 가져오기
+        status: '계획중', // 계획중 상태의 캠페인만 조회
       }
     },
     options: {
