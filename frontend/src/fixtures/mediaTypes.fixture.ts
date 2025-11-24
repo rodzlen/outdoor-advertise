@@ -13,14 +13,14 @@ export const MOCK_MEDIA_TYPES: MediaType[] = [
     id: 'busStop',
     title: '버스 정류장 광고',
     description: '버스 정류장의 쉘터 및 디지털 사이니지 광고',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/버스정류장.png',
     displayOrder: 2,
   },
   {
     id: 'apartment',
     title: '아파트 엘리베이터 광고',
     description: '아파트 단지 내 엘리베이터 디지털 광고',
-    imageUrl: '/image/광고예제-1.png',
+    imageUrl: '/image/엘리베이터.png',
     displayOrder: 3,
   },
 ]
