@@ -561,7 +561,7 @@ export default function MediaCreatePage() {
         </Card>
 
         {/* 전광판/아파트 공통 필드 */}
-        {watch('category') && watch('category') !== 'busStop' && (
+        {watch('category') && watch('category') as string !== 'busStop' && (
           <Card className="p-6">
             <FormSection
               title={`${watch('category') === 'billboard' ? '전광판' : '아파트'} 전용 정보`}
@@ -596,7 +596,7 @@ export default function MediaCreatePage() {
                   placeholder={
                     watch('category') === 'billboard'
                       ? '예: 실외'
-                      : watch('category') === 'busStop'
+                      : watch('category') as string === 'busStop'
                         ? '예: 실내, 실외 등'
                         : '예: 엘리베이터 내부, 대기실'
                   }
@@ -604,7 +604,7 @@ export default function MediaCreatePage() {
                   onChange={(value) => setValue('placement', value)}
                   error={errors.placement?.message}
                   hint={
-                    watch('category') === 'busStop'
+                    watch('category') as string === 'busStop'
                       ? '버스정류장은 20자 이내로 입력해주세요'
                       : undefined
                   }
@@ -700,7 +700,7 @@ export default function MediaCreatePage() {
           </FormSection>
         </Card>
 
-        {watch('category') === 'busStop' && (
+        {watch('category') as string === 'busStop' && (
           <Card className="p-6">
             <FormSection title="버스정류장 전용 정보" description="버스정류장 매체의 추가 정보를 입력해주세요.">
               <FormGroup>
@@ -801,22 +801,29 @@ export default function MediaCreatePage() {
             <FormGroup>
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  {watch('category') === 'busStop' ? '버스 정류장' : '매체 설치 주소'} <span className="text-red-500">*</span>
+                  {watch('category') as string === 'busStop' ? '버스 정류장' : '매체 설치 주소'} <span className="text-red-500">*</span>
                 </label>
                 <AddressInput
-                  mode={watch('category') === 'busStop' ? 'busStop' : 'address'}
+                  mode={watch('category') as string === 'busStop' ? 'busStop' : 'address'}
                   value={addresses}
                   onChange={(newAddresses) => {
-                    setAddresses(newAddresses)
+                    // 버스 정류장의 경우 중복 제거
+                    const uniqueAddresses = watch('category') as string === 'busStop' 
+                      ? newAddresses.filter((addr, index, arr) => 
+                          arr.findIndex(a => a.legalCode === addr.legalCode) === index
+                        )
+                      : newAddresses
+
+                    setAddresses(uniqueAddresses)
 
                     // 버스 정류장인 경우 상태 관리
-                    if (watch('category') === 'busStop') {
+                    if (watch('category') as string === 'busStop') {
                       // 새로운 버스 코드 리스트 생성
-                      const newBusStopCodes = newAddresses.map(addr => parseInt(addr.legalCode))
+                      const newBusStopCodes = uniqueAddresses.map(addr => parseInt(addr.legalCode))
                       setBusStopCodes(newBusStopCodes)
                       
                       // 새로운 bus_codes 폴드 업데이트
-                      const newBusCodesArray = newAddresses.map(addr => ({
+                      const newBusCodesArray = uniqueAddresses.map(addr => ({
                         bus_stop_code: parseInt(addr.legalCode)
                       }))
                       setValue('bus_codes', newBusCodesArray)
@@ -825,7 +832,7 @@ export default function MediaCreatePage() {
                       const newBusStopOptionsMapping = { ...busStopOptionsMapping }
                       
                       // 새로 추가된 정류장에 기본 옵션 추가
-                      newAddresses.forEach(addr => {
+                      uniqueAddresses.forEach(addr => {
                         if (!newBusStopOptionsMapping[addr.id]) {
                           newBusStopOptionsMapping[addr.id] = [{
                             transmission_second: 10,
@@ -838,7 +845,7 @@ export default function MediaCreatePage() {
                       
                       // 제거된 정류장의 옵션 삭제
                       Object.keys(newBusStopOptionsMapping).forEach(addressId => {
-                        if (!newAddresses.find(addr => addr.id === addressId)) {
+                        if (!uniqueAddresses.find(addr => addr.id === addressId)) {
                           delete newBusStopOptionsMapping[addressId]
                         }
                       })
@@ -847,8 +854,8 @@ export default function MediaCreatePage() {
                     }
 
                     // 첫 번째 주소로 기본 폼 필드 업데이트
-                    if (newAddresses.length > 0) {
-                      const firstAddress = newAddresses[0]
+                    if (uniqueAddresses.length > 0) {
+                      const firstAddress = uniqueAddresses[0]
                       setValue('location.address', firstAddress.address)
                       setValue('location.district', firstAddress.region.sigungu)
                       setValue('location.city', firstAddress.region.sido)
@@ -949,7 +956,7 @@ export default function MediaCreatePage() {
           </FormSection>
         </Card>
 
-        {watch('category') !== 'busStop' && (
+        {watch('category') as string !== 'busStop' && (
           <Card className="p-6">
             <FormSection
               title="옵션 정보"
@@ -1102,7 +1109,7 @@ export default function MediaCreatePage() {
         </Card>
         )}
 
-        {watch('category') === 'busStop' && addresses.length > 0 && (
+        {watch('category') as string === 'busStop' && addresses.length > 0 && (
           <Card className="p-6">
             <FormSection
               title="버스 정류장별 옵션"
@@ -1151,7 +1158,7 @@ export default function MediaCreatePage() {
                   const shouldShowOptions = !isSmartShelter || addressIndex === 0
                   
                   return (
-                  <div key={address.id} className={`mb-6 border rounded-lg p-4 ${
+                  <div key={`${address.id}-${addressIndex}`} className={`mb-6 border rounded-lg p-4 ${
                     shouldShowOptions ? 'bg-gray-50' : 'bg-gray-100 opacity-75'
                   }`}>
                     <div className="mb-4 flex items-center justify-between">

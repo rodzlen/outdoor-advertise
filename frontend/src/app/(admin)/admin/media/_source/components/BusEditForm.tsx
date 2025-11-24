@@ -18,7 +18,7 @@ import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
 import { useV1AdminsBusSinglesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBusSingle/AdminsBusSingle.query'
-import { useV1AdminsMediasOptionsListQuery, useV1AdminsMediasOptionsCreateCreateMutation } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
+import { useV1AdminsMediasOptionsListQuery } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 import { useQueryClient } from '@tanstack/react-query'
 
 // 버스 단일 수정 스키마
@@ -57,14 +57,16 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
   const queryClient = useQueryClient()
   const [images, setImages] = useState<File[]>([])
   const [existingImages, setExistingImages] = useState<string[]>([])
-  const [busStopOptions, setBusStopOptions] = useState<{ [busStopCode: string]: number[] }>({})
-  const [showNewOptionForm, setShowNewOptionForm] = useState<{ [busStopCode: string]: boolean }>({})
-  const [newOptionForm, setNewOptionForm] = useState({
-    transmission_second: 10,
-    transmission_per_day: 100,
-    price: 50000,
-    description: ''
-  })
+  // 새로운 API 스키마를 위한 상태
+  const [busStopCodes, setBusStopCodes] = useState<number[]>([])
+  const [busStopOptionsMapping, setBusStopOptionsMapping] = useState<{
+    [busStopCode: string]: Array<{
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description?: string
+    }>
+  }>({})
 
   const {
     register,
@@ -111,26 +113,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     },
   })
 
-  // 새 옵션 생성
-  const createOptionMutation = useV1AdminsMediasOptionsCreateCreateMutation({
-    options: {
-      onSuccess: () => {
-        refetchOptions()
-        addNotification({
-          type: 'success',
-          title: '새 옵션이 생성되었습니다.',
-          message: '정류소에 새로운 광고 옵션이 추가되었습니다.',
-        })
-      },
-      onError: (error) => {
-        addNotification({
-          type: 'error',
-          title: '옵션 생성 실패',
-          message: '새 옵션 생성에 실패했습니다.',
-        })
-      },
-    },
-  })
 
   useEffect(() => {
     console.log('=== useEffect 디버깅 ===')
@@ -170,27 +152,35 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         setExistingImages([])
       }
       
-      // 정류소별 기본 설정 (빈 배열로 초기화)
+      // 새로운 API 스키마: bus_codes 배열 초기화
       if (initialData.bus_stop_items) {
-        const optionsMap: { [busStopCode: string]: number[] } = {}
+        const busCodesList = initialData.bus_stop_items.map((busStop: any) => 
+          parseInt(busStop.bus_stop_code)
+        )
+        setBusStopCodes(busCodesList)
+        
+        // 정류소별 기본 설정 (새로운 API 스키마용)
+        const optionsMappingForUI: { [busStopCode: string]: Array<{transmission_second: number, transmission_per_day: number, price: number, description?: string}> } = {}
+        
         initialData.bus_stop_items.forEach((busStop: any) => {
           const busStopCode = busStop.bus_stop_code.toString()
-          optionsMap[busStopCode] = []
+          optionsMappingForUI[busStopCode] = []
         })
-        setBusStopOptions(optionsMap)
+        
+        setBusStopOptionsMapping(optionsMappingForUI)
       }
     }
   }, [initialData, reset])
 
-  // 옵션 데이터 로딩 시 정류소별 옵션 매핑
+  // 옵션 데이터 로딩 시 정류소별 옵션 매핑 (새로운 API 스키마용)
   useEffect(() => {
     if (mediaOptionsResponse?.results && initialData?.bus_stop_items) {
       console.log('=== 옵션 데이터 로딩 ===')
       console.log('옵션 API 응답:', mediaOptionsResponse.results)
       
-      const optionsMap: { [busStopCode: string]: number[] } = {}
+      const optionsMappingForUI: { [busStopCode: string]: Array<{transmission_second: number, transmission_per_day: number, price: number, description?: string}> } = {}
       
-      // 각 정류소별로 연결된 옵션들 찾기
+      // 각 정류소별로 연결된 옵션들 찾기 (새로운 API 스키마용)
       initialData.bus_stop_items.forEach((busStop: any) => {
         const busStopCode = busStop.bus_stop_code.toString()
         
@@ -199,27 +189,51 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
           Number(option.bus_stop_info?.code) === Number(busStop.bus_stop_code)
         )
         
-        optionsMap[busStopCode] = relatedOptions.map((option: any) => option.option_id)
+        // UI용 옵션 매핑 생성 (기존 옵션을 새 옵션 형태로 변환)
+        if (relatedOptions.length > 0) {
+          optionsMappingForUI[busStopCode] = relatedOptions.map((option: any) => ({
+            transmission_second: option.transmission_second,
+            transmission_per_day: option.transmission_per_day,
+            price: option.price,
+            description: option.description || ''
+          }))
+        } else {
+          // 기존 옵션이 없으면 기본 옵션 하나 추가
+          optionsMappingForUI[busStopCode] = [{
+            transmission_second: 10,
+            transmission_per_day: 100,
+            price: 0,
+            description: ''
+          }]
+        }
       })
       
-      console.log('정류소별 옵션 맵:', optionsMap)
-      setBusStopOptions(optionsMap)
+      console.log('정류소별 옵션 UI 매핑 (새 스키마):', optionsMappingForUI)
+      setBusStopOptionsMapping(optionsMappingForUI)
     }
   }, [mediaOptionsResponse, initialData?.bus_stop_items])
 
-  // 새 옵션 생성 함수
+  // 새 옵션 생성 함수 (새로운 스키마에서는 직접 옵션 배열에 추가)
   const handleCreateOption = async (busStopCode: number, optionData: {
     transmission_second: number
     transmission_per_day: number
     price: number
     description?: string
   }) => {
-    createOptionMutation.mutate({
-      mediaId: parseInt(mediaId),
-      data: {
-        ...optionData,
-        bus_stop_code: busStopCode
-      }
+    // 새로운 스키마에서는 즉시 UI 상태에 추가 (제출 시 API로 전송)
+    const busStopCodeStr = busStopCode.toString()
+    const newOptions = [...(busStopOptionsMapping[busStopCodeStr] || [])]
+    newOptions.push(optionData)
+    
+    setBusStopOptionsMapping({
+      ...busStopOptionsMapping,
+      [busStopCodeStr]: newOptions
+    })
+    
+    addNotification({
+      type: 'success',
+      title: '새 옵션이 추가되었습니다.',
+      message: '폼 제출 시 서버에 저장됩니다.',
     })
   }
 
@@ -267,16 +281,57 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         formData.append('images', file)
       })
       
-      // 정류소별 옵션 업데이트
-      const busStopOptionUpdates = Object.entries(busStopOptions).map(([busStopCode, optionIds]) => ({
-        bus_stop_code: parseInt(busStopCode),
-        option_ids: optionIds
+      // 새로운 API 스키마: bus_codes와 options 분리
+      
+      // 1. bus_codes 배열 생성
+      const busCodesArray = busStopCodes.map(busStopCode => ({
+        bus_stop_code: busStopCode
       }))
       
-      if (busStopOptionUpdates.length > 0) {
-        console.log('정류소별 옵션 업데이트:', busStopOptionUpdates)
-        formData.append('bus_stop_option_updates', JSON.stringify(busStopOptionUpdates))
+      if (busCodesArray.length > 0) {
+        formData.append('bus_codes', JSON.stringify(busCodesArray))
       }
+      
+      // 2. 옵션 배열 생성 (shelter_type에 따라 다름)
+      const busOptionsArray: any[] = []
+      
+      if (data.shelter_type === '디지털쉘터') {
+        // 디지털쉘터: 정류장별 개별 옵션 (bus_stop_code 포함)
+        Object.entries(busStopOptionsMapping).forEach(([busStopCode, options]) => {
+          options.forEach(option => {
+            busOptionsArray.push({
+              transmission_second: option.transmission_second,
+              transmission_per_day: option.transmission_per_day,
+              price: option.price,
+              description: option.description || null,
+              bus_stop_code: parseInt(busStopCode) // 디지털쉘터는 정류장 코드 포함
+            })
+          })
+        })
+      } else {
+        // 스마트쉘터: 공통 옵션 (정류장 코드 없이)
+        const firstBusStopCode = Object.keys(busStopOptionsMapping)[0]
+        if (firstBusStopCode && busStopOptionsMapping[firstBusStopCode]) {
+          busStopOptionsMapping[firstBusStopCode].forEach(option => {
+            busOptionsArray.push({
+              transmission_second: option.transmission_second,
+              transmission_per_day: option.transmission_per_day,
+              price: option.price,
+              description: option.description || null
+              // bus_stop_code 없음 (스마트쉘터는 공통 옵션)
+            })
+          })
+        }
+      }
+      
+      if (busOptionsArray.length > 0) {
+        formData.append('options', JSON.stringify(busOptionsArray))
+      }
+      
+      console.log('=== 새로운 API 스키마 데이터 ===')
+      console.log('bus_codes:', busCodesArray)
+      console.log('options:', busOptionsArray)
+      console.log('shelter_type:', data.shelter_type)
       
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -532,31 +587,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
           </FormSection>
         </Card>
 
-        {/* 정류소 관리 안내 */}
-        <Card className="p-6">
-          <div className="rounded-md bg-blue-50 p-4">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="text-sm font-medium text-blue-800">
-                  정류소 및 옵션 관리
-                </h3>
-                <div className="mt-2 text-sm text-blue-700">
-                  <p>
-                    • 버스 정류소별 광고 옵션은 별도 관리 페이지에서 설정할 수 있습니다.
-                  </p>
-                  <p>
-                    • 현재는 기본 정보만 수정 가능하며, 정류소별 옵션 설정은 추후 지원 예정입니다.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
 
         {/* 노출 설정 */}
         <Card className="p-6">
@@ -578,7 +608,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   <input
                     type="checkbox"
                     className="sr-only peer"
-                    checked={watch('is_visible')}
+                    checked={watch('is_visible') ?? true}
                     onChange={(e) => setValue('is_visible', e.target.checked)}
                   />
                   <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
@@ -591,211 +621,234 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
           </FormSection>
         </Card>
 
-        {/* 정류소별 옵션 관리 */}
-        <Card className="p-6">
-          <FormSection
-            title="정류소별 옵션 관리"
-            description="각 정류소에 연결할 광고 옵션을 선택할 수 있습니다."
-          >
-            <FormGroup>
-              {optionsLoading ? (
-                <div className="text-center py-4">
-                  <p className="text-gray-500">옵션 정보를 불러오는 중...</p>
+        {/* 정류소별 옵션 관리 (새로운 API 스키마용) */}
+        {initialData?.bus_stop_items && initialData.bus_stop_items.length > 0 && (
+          <Card className="p-6">
+            <FormSection
+              title="버스 정류장별 옵션"
+              description={
+                watch('shelter_type') === '디지털쉘터' 
+                  ? "디지털쉘터: 각 정류장별로 서로 다른 옵션을 설정할 수 있습니다."
+                  : watch('shelter_type') === '스마트쉘터'
+                  ? "스마트쉘터: 모든 정류장이 동일한 옵션을 공유합니다. (첫 번째 정류장에만 옵션 설정)"
+                  : "각 정류장별로 송출 및 가격 옵션을 설정해주세요."
+              }
+            >
+              <FormGroup>
+                {/* 쉘터 타입별 안내 */}
+                <div className="mb-6 p-4 rounded-lg border" style={{
+                  backgroundColor: watch('shelter_type') === '디지털쉘터' ? '#f0f9ff' : watch('shelter_type') === '스마트쉘터' ? '#f0fdf4' : '#f3f4f6',
+                  borderColor: watch('shelter_type') === '디지털쉘터' ? '#0284c7' : watch('shelter_type') === '스마트쉘터' ? '#059669' : '#9ca3af'
+                }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-3 h-3 rounded-full" style={{
+                      backgroundColor: watch('shelter_type') === '디지털쉘터' ? '#0284c7' : watch('shelter_type') === '스마트쉘터' ? '#059669' : '#9ca3af'
+                    }}></div>
+                    <span className="font-medium">
+                      {watch('shelter_type') ? `${watch('shelter_type')} 모드` : '쉘터 타입 미선택'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600">
+                    {watch('shelter_type') === '디지털쉘터' 
+                      ? '각 정류장마다 개별 옵션 설정이 가능하며, API에서 옵션에 bus_stop_code가 포함됩니다.'
+                      : watch('shelter_type') === '스마트쉘터'
+                      ? '모든 정류장이 동일한 옵션을 공유하며, API에서 옵션에 bus_stop_code가 없습니다.'
+                      : '쉘터 타입을 먼저 선택해주세요.'
+                    }
+                  </p>
                 </div>
-              ) : initialData?.bus_stop_items && initialData.bus_stop_items.length > 0 ? (
-                <div className="space-y-6">
-                  {initialData.bus_stop_items.map((busStop: any) => {
-                    const busStopCode = busStop.bus_stop_code.toString()
-                    const selectedOptions = busStopOptions[busStopCode] || []
+                
+                {watch('shelter_type') === '스마트쉘터' && (
+                  <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-md">
+                    <p className="text-sm text-amber-700">
+                      <strong>스마트쉘터</strong>: 첫 번째 정류장의 옵션이 모든 정류장에 자동으로 적용됩니다.
+                    </p>
+                  </div>
+                )}
+                
+                {initialData.bus_stop_items.map((busStop: any, busStopIndex: number) => {
+                  // 스마트쉘터는 첫 번째 정류장만 옵션 설정
+                  const isSmartShelter = watch('shelter_type') === '스마트쉘터'
+                  const shouldShowOptions = !isSmartShelter || busStopIndex === 0
+                  const busStopCode = busStop.bus_stop_code.toString()
+                  
+                  return (
+                  <div key={busStopCode} className={`mb-6 border rounded-lg p-4 ${
+                    shouldShowOptions ? 'bg-gray-50' : 'bg-gray-100 opacity-75'
+                  }`}>
+                    <div className="mb-4 flex items-center justify-between">
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-900">
+                          {busStop.bus_stop_name}
+                          {isSmartShelter && busStopIndex === 0 && (
+                            <span className="ml-2 px-2 py-1 text-xs bg-green-100 text-green-700 rounded">
+                              공통 옵션 설정
+                            </span>
+                          )}
+                          {isSmartShelter && busStopIndex > 0 && (
+                            <span className="ml-2 px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded">
+                              첫 번째 옵션 적용
+                            </span>
+                          )}
+                        </h4>
+                      </div>
+                      <span className="text-sm text-gray-500">
+                        정류장 코드: {busStop.bus_stop_code}
+                      </span>
+                    </div>
                     
-                    // 이 정류소와 관련된 옵션들만 필터링 (타입 변환 후 비교)
-                    const availableOptions = (mediaOptionsResponse?.results || []).filter((option: any) => 
-                      Number(option.bus_stop_info?.code) === Number(busStop.bus_stop_code)
-                    )
+                    {!shouldShowOptions && (
+                      <div className="p-3 bg-gray-50 rounded-md border border-gray-200">
+                        <p className="text-sm text-gray-600 text-center">
+                          스마트쉘터 모드: 첫 번째 정류장의 옵션이 이 정류장에도 적용됩니다.
+                        </p>
+                      </div>
+                    )}
                     
-                    return (
-                      <div key={busStopCode} className="border rounded-lg p-4 bg-gray-50">
-                        <div className="flex items-center gap-2 mb-4">
-                          <span className="text-lg">🚌</span>
-                          <h4 className="font-semibold text-gray-800">
-                            {busStop.bus_stop_name}
-                          </h4>
-                          <span className="text-sm text-gray-500">
-                            (코드: {busStop.bus_stop_code})
-                          </span>
-                        </div>
-                        
-                        <div className="space-y-2">
-                          {availableOptions.length > 0 ? (
-                            availableOptions.map((option: any) => {
-                              const isSelected = selectedOptions.includes(option.option_id)
-                              
-                              return (
-                                <label
-                                  key={option.option_id}
-                                  className="flex items-center gap-3 p-3 rounded border bg-white hover:bg-gray-50 cursor-pointer"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={isSelected}
-                                    onChange={(e) => {
-                                      const updatedOptions = e.target.checked
-                                        ? [...selectedOptions, option.option_id]
-                                        : selectedOptions.filter(id => id !== option.option_id)
-                                      
-                                      setBusStopOptions(prev => ({
-                                        ...prev,
-                                        [busStopCode]: updatedOptions
-                                      }))
-                                    }}
-                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                                  />
-                                  <div className="flex-1">
-                                    <span className="font-medium">
-                                      {option.transmission_second}초 × {option.transmission_per_day}회/일
-                                    </span>
-                                    <span className="ml-2 text-blue-600 font-semibold">
-                                      {option.price?.toLocaleString()}원
-                                    </span>
-                                    {option.description && (
-                                      <p className="text-sm text-gray-500 mt-1">
-                                        {option.description}
-                                      </p>
-                                    )}
-                                  </div>
-                                </label>
-                              )
-                            })
-                          ) : (
-                            <p className="text-gray-500 text-sm italic">
-                              연결된 옵션이 없습니다.
-                            </p>
+                    {/* 해당 정류소의 옵션 목록 (스마트쉘터는 첫 번째만) */}
+                    {shouldShowOptions && busStopOptionsMapping[busStopCode]?.map((option, optionIndex) => (
+                      <div key={optionIndex} className="mb-4 border border-gray-200 rounded-lg p-4 bg-white">
+                        <div className="mb-3 flex items-center justify-between">
+                          <h5 className="font-medium">옵션 {optionIndex + 1}</h5>
+                          {busStopOptionsMapping[busStopCode].length > 1 && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const newOptions = [...busStopOptionsMapping[busStopCode]]
+                                newOptions.splice(optionIndex, 1)
+                                setBusStopOptionsMapping({
+                                  ...busStopOptionsMapping,
+                                  [busStopCode]: newOptions
+                                })
+                              }}
+                              className="text-red-600"
+                            >
+                              삭제
+                            </Button>
                           )}
                         </div>
                         
-                        {/* 새 옵션 추가 폼 */}
-                        {showNewOptionForm[busStopCode] && (
-                          <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                            <h5 className="font-medium text-blue-800 mb-3">새 옵션 추가</h5>
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                  송출 시간 (초)
-                                </label>
-                                <input
-                                  type="number"
-                                  min="1"
-                                  value={newOptionForm.transmission_second}
-                                  onChange={(e) => setNewOptionForm(prev => ({
-                                    ...prev,
-                                    transmission_second: parseInt(e.target.value) || 1
-                                  }))}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                  일일 송출 횟수
-                                </label>
-                                <input
-                                  type="number"
-                                  min="1"
-                                  value={newOptionForm.transmission_per_day}
-                                  onChange={(e) => setNewOptionForm(prev => ({
-                                    ...prev,
-                                    transmission_per_day: parseInt(e.target.value) || 1
-                                  }))}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                  가격 (원)
-                                </label>
-                                <input
-                                  type="number"
-                                  min="0"
-                                  value={newOptionForm.price}
-                                  onChange={(e) => setNewOptionForm(prev => ({
-                                    ...prev,
-                                    price: parseInt(e.target.value) || 0
-                                  }))}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                  설명 (선택)
-                                </label>
-                                <input
-                                  type="text"
-                                  maxLength={50}
-                                  value={newOptionForm.description}
-                                  onChange={(e) => setNewOptionForm(prev => ({
-                                    ...prev,
-                                    description: e.target.value
-                                  }))}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                  placeholder="옵션 설명 (선택사항)"
-                                />
-                              </div>
-                            </div>
-                            <div className="flex gap-2 mt-4">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  handleCreateOption(busStop.bus_stop_code, newOptionForm)
-                                  setShowNewOptionForm(prev => ({ ...prev, [busStopCode]: false }))
-                                  setNewOptionForm({
-                                    transmission_second: 10,
-                                    transmission_per_day: 100,
-                                    price: 50000,
-                                    description: ''
-                                  })
-                                }}
-                                disabled={createOptionMutation.isPending}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
-                              >
-                                {createOptionMutation.isPending ? '생성 중...' : '옵션 생성'}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setShowNewOptionForm(prev => ({ ...prev, [busStopCode]: false }))}
-                                className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
-                              >
-                                취소
-                              </button>
-                            </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              송출 시간 (초)
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={option.transmission_second}
+                              onChange={(e) => {
+                                const newOptions = [...busStopOptionsMapping[busStopCode]]
+                                newOptions[optionIndex].transmission_second = Number(e.target.value)
+                                setBusStopOptionsMapping({
+                                  ...busStopOptionsMapping,
+                                  [busStopCode]: newOptions
+                                })
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
                           </div>
-                        )}
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              하루 송출 횟수
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={option.transmission_per_day}
+                              onChange={(e) => {
+                                const newOptions = [...busStopOptionsMapping[busStopCode]]
+                                newOptions[optionIndex].transmission_per_day = Number(e.target.value)
+                                setBusStopOptionsMapping({
+                                  ...busStopOptionsMapping,
+                                  [busStopCode]: newOptions
+                                })
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                          </div>
+                        </div>
                         
-                        {/* 새 옵션 추가 버튼 */}
-                        <div className="mt-4 flex items-center justify-between">
-                          <div className="text-sm text-gray-600">
-                            선택된 옵션: {selectedOptions.length}개
+                        <div className="mt-4 grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              옵션 가격
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              value={option.price}
+                              onChange={(e) => {
+                                const newOptions = [...busStopOptionsMapping[busStopCode]]
+                                newOptions[optionIndex].price = Number(e.target.value)
+                                setBusStopOptionsMapping({
+                                  ...busStopOptionsMapping,
+                                  [busStopCode]: newOptions
+                                })
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => setShowNewOptionForm(prev => ({ ...prev, [busStopCode]: true }))}
-                            disabled={showNewOptionForm[busStopCode]}
-                            className="px-3 py-1 text-sm bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50"
-                          >
-                            + 새 옵션 추가
-                          </button>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              옵션 설명
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={50}
+                              value={option.description || ''}
+                              onChange={(e) => {
+                                const newOptions = [...busStopOptionsMapping[busStopCode]]
+                                newOptions[optionIndex].description = e.target.value
+                                setBusStopOptionsMapping({
+                                  ...busStopOptionsMapping,
+                                  [busStopCode]: newOptions
+                                })
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="예: 프라임 타임 옵션"
+                            />
+                          </div>
                         </div>
                       </div>
-                    )
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-gray-500">
-                  <p>연결된 정류소가 없습니다.</p>
-                  <p className="text-sm mt-1">정류소는 매체 생성 시에만 설정할 수 있습니다.</p>
-                </div>
-              )}
-            </FormGroup>
-          </FormSection>
-        </Card>
+                    ))}
+                    
+                    {/* 옵션 추가 버튼 (스마트쉘터는 첫 번째만) */}
+                    {shouldShowOptions && (
+                      <div className="mt-4">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            const newOptions = [...(busStopOptionsMapping[busStopCode] || [])]
+                            newOptions.push({
+                              transmission_second: 10,
+                              transmission_per_day: 100,
+                              price: 0,
+                              description: ''
+                            })
+                            setBusStopOptionsMapping({
+                              ...busStopOptionsMapping,
+                              [busStopCode]: newOptions
+                            })
+                          }}
+                          className="border-2 border-dashed border-gray-300"
+                        >
+                          + 이 정류장에 옵션 추가
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  )
+                })}
+              </FormGroup>
+            </FormSection>
+          </Card>
+        )}
 
         {/* 이미지 관리 */}
         <Card className="p-6">

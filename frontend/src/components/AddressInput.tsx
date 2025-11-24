@@ -56,12 +56,12 @@ export function AddressInput({
 
   const handleSearch = async () => {
     if (!inputValue.trim()) {
-      setValidationError(mode === 'busStop' ? '정류장명을 입력해주세요' : '주소를 입력해주세요')
+      setValidationError(mode as string === 'busStop' ? '정류장명을 입력해주세요' : '주소를 입력해주세요')
       return
     }
 
     if (value.length >= maxAddresses) {
-      setValidationError(`최대 ${maxAddresses}개의 ${mode === 'busStop' ? '정류장' : '주소'}만 추가할 수 있습니다`)
+      setValidationError(`최대 ${maxAddresses}개의 ${mode as string === 'busStop' ? '정류장' : '주소'}만 추가할 수 있습니다`)
       return
     }
 
@@ -69,7 +69,7 @@ export function AddressInput({
     setValidationError(null)
 
     try {
-      if (mode === 'busStop') {
+      if (mode as string === 'busStop') {
         // 버스정류장 검색
         await searchBusStops()
         setShowBusStopResults(true)
@@ -82,6 +82,22 @@ export function AddressInput({
           return
         }
 
+        // 중복 체크
+        const isDuplicate = value.some(existingAddress => 
+          mode as string === 'busStop' 
+            ? existingAddress.legalCode === result.legalCode
+            : existingAddress.address === result.address
+        )
+
+        if (isDuplicate) {
+          setValidationError(
+            mode as string === 'busStop' 
+              ? '⚠️ 이미 추가된 정류장입니다. 다른 정류장을 선택해주세요.'
+              : '⚠️ 이미 추가된 주소입니다. 다른 주소를 입력해주세요.'
+          )
+          return
+        }
+
         // 새 주소 추가
         const newAddress: Address = {
           id: Date.now().toString(),
@@ -90,6 +106,7 @@ export function AddressInput({
 
         onChange([...value, newAddress])
         setInputValue('') // 입력 필드 초기화
+        setValidationError(null) // 에러 메시지 클리어
       }
     } catch (error) {
       console.error('검색 실패:', error)
@@ -100,6 +117,16 @@ export function AddressInput({
   }
 
   const handleSelectBusStop = (busStop: BusStopSearchType) => {
+    // 중복 체크
+    const isDuplicate = value.some(existingAddress => 
+      existingAddress.legalCode === busStop.bus_stop_code
+    )
+
+    if (isDuplicate) {
+      setValidationError('⚠️ 이미 추가된 정류장입니다. 다른 정류장을 선택해주세요.')
+      return
+    }
+
     // 버스정류장은 위도/경도 없이 정류장 코드만 사용
     const newAddress: Address = {
       id: busStop.bus_stop_id.toString(),
@@ -118,6 +145,7 @@ export function AddressInput({
     onChange([...value, newAddress])
     setInputValue('')
     setShowBusStopResults(false)
+    setValidationError(null) // 에러 메시지 클리어
   }
 
   const handleRemove = (id: string) => {
@@ -138,7 +166,7 @@ export function AddressInput({
       <div>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            {mode === 'busStop' ? (
+            {mode as string === 'busStop' ? (
               <Bus className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             ) : (
               <MapPin className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
@@ -149,17 +177,21 @@ export function AddressInput({
               onChange={(e) => {
                 setInputValue(e.target.value)
                 setValidationError(null)
-                if (mode === 'busStop') {
+                if (mode as string === 'busStop') {
                   setShowBusStopResults(false)
                 }
               }}
               onKeyPress={handleKeyPress}
               placeholder={
-                mode === 'busStop' 
+                mode as string === 'busStop' 
                   ? "정류장명을 입력하세요 (예: 강남역)" 
                   : "정확한 주소를 입력하세요 (예: 서울시 강남구 테헤란로 152)"
               }
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+              className={`w-full pl-10 pr-4 py-2 border rounded-md focus:ring-2 ${
+                (validationError || error) 
+                  ? 'border-red-300 focus:ring-red-500 focus:border-red-500' 
+                  : 'border-gray-300 focus:ring-purple-500 focus:border-purple-500'
+              }`}
               disabled={isLoading || value.length >= maxAddresses}
             />
           </div>
@@ -188,17 +220,17 @@ export function AddressInput({
         {value.length < maxAddresses && (
           <p className="mt-1 text-sm text-gray-500">
             {value.length === 0 
-              ? mode === 'busStop' 
+              ? mode as string === 'busStop' 
                 ? '버스정류장을 검색하여 추가해주세요.'
                 : '매체가 설치될 정확한 주소를 입력해주세요.'
-              : `${value.length}/${maxAddresses}개 ${mode === 'busStop' ? '정류장' : '주소'} 추가됨`
+              : `${value.length}/${maxAddresses}개 ${mode as string === 'busStop' ? '정류장' : '주소'} 추가됨`
             }
           </p>
         )}
       </div>
 
       {/* 버스정류장 검색 결과 */}
-      {mode === 'busStop' && showBusStopResults && busStopData && (
+      {mode as string === 'busStop' && showBusStopResults && busStopData && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-gray-700">검색 결과</p>
@@ -247,9 +279,9 @@ export function AddressInput({
         <div className="space-y-2">
           <p className="text-sm font-medium text-gray-700">추가된 주소</p>
           <div className="space-y-2">
-            {value.map((address) => (
+            {value.map((address, index) => (
               <div
-                key={address.id}
+                key={`${address.id}-${index}`}
                 className="flex items-center justify-between p-3 bg-gray-50 rounded-md border border-gray-200"
               >
                 <div className="flex-1">
