@@ -197,7 +197,6 @@ class BookmarkListView(generics.ListAPIView):
                     "media_id": media.media_id,
                     "name": media.name,
                     "location": location_data,
-                    "uri": media.uri,
                     "image_url": first_image,
                     "image_alt": media.image_alt,
                     "min_option": min_option,
