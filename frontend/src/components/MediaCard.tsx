@@ -28,6 +28,7 @@ export interface MediaLike {
   quantity?: number
   periodType?: '개월' | '주'
   periodValue?: number
+  originPeriodValue?: number // 매체 원래 최소 계약기간
 }
 
 export type MediaCardVariant =
@@ -178,7 +179,14 @@ export function MediaCard({
   
   // 기간 단위 설정 (1단위 증감)
   const periodStep = media.periodType ? getPeriodStep(media.periodType as PeriodType) : 1
-  const adjustedMinQuantity = media.periodValue ? getMinPeriodValue(media.periodValue) : minQuantity
+  
+  // 캠페인 편집 모드에서는 originPeriodValue를, 매체 상세에서는 periodValue를 최소값으로 사용
+  const minPeriodForCalculation = media.originPeriodValue !== undefined 
+    ? media.originPeriodValue // 캠페인 편집: 매체 원래 최소 계약기간
+    : media.periodValue       // 매체 상세: 사용자 설정 계약기간
+  
+  
+  const adjustedMinQuantity = minPeriodForCalculation ? getMinPeriodValue(minPeriodForCalculation) : minQuantity
   const adjustedMaxQuantity = media.periodType 
     ? getAdjustedMaxPeriodValue(media.periodType as PeriodType)
     : maxQuantity

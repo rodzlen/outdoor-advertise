@@ -79,11 +79,6 @@ const transformCampaignData = (data: CampaignDetailType) => {
     ai_report: data.ai_report || undefined, // AI 리포트 데이터 (없으면 undefined)
     medias: data.medias.map((media) => {
       const coords = mediaCoordinates.get(media.media_id)
-      console.log('🔍 [DEBUG] Campaign media data:', {
-        media_id: media.media_id,
-        media_name: media.media_name,
-        media_category: media.media_category
-      })
       return {
         id: String(media.media_id),
         campaignItemId: media.campaign_item_id,
@@ -119,6 +114,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
         monthlyPrice: `${media.price.toLocaleString()}원`,
         periodType: media.period_type, // 기간 타입 정보 추가
         quantity: media.period_value || 1,
+        originPeriodValue: (media as any).origin_period_value || 1, // 매체 원래 최소 계약기간 추가
         lat: coords?.lat,
         lng: coords?.lon,
         isPackage: media.is_package, // is_package 정보 추가

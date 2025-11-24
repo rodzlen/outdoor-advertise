@@ -39,6 +39,7 @@ interface CampaignWithMedias {
     monthlyPrice: string
     periodType: string
     quantity: number
+    originPeriodValue?: number // 매체 원래 최소 계약기간 추가
     lat?: number
     lng?: number
     isPackage?: boolean
@@ -200,7 +201,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       price: parseKoreanPrice(m.monthlyPrice),
       priceUnit: getPriceUnit(m.periodType as PeriodType),
       periodType: m.periodType as PeriodType,
-      periodValue: m.quantity, // period_value 값 (최소 기간)
+      periodValue: m.quantity, // period_value 값 (사용자 설정 계약기간)
+      originPeriodValue: m.originPeriodValue, // origin_period_value 값 (매체 원래 최소 계약기간)
       quantity: m.quantity, // MediaCard가 기간 표시용으로 사용
       availability: 'available' as const,
       imageUrl: m.imageUrl,
@@ -565,7 +567,8 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               category: media.category,
                               quantity,
                               periodType: media.periodType, // 기간 타입 추가
-                              periodValue: media.periodValue, // 최소 기간값 추가
+                              periodValue: media.periodValue, // 사용자 설정 계약기간
+                              originPeriodValue: media.originPeriodValue, // 매체 원래 최소 계약기간
                             }}
                             isEditMode={isEditMode}
                             canDelete={isEditMode && canDeleteMedia()}
