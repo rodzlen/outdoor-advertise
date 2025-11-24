@@ -297,16 +297,21 @@ export function useMediaData(
       images:
         busDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') || [],
       description: busDetail.description || busDetail.title || '',
-      // deliveryOptions: 스마트쉘터는 루트 options, 디지털쉘터는 정류장별 옵션을 평탄화
-      deliveryOptions: isSmartShelter
-        ? (busDetail.options || []).map((opt: any) => ({
+      // deliveryOptions: 디지털쉘터 패키지는 루트 options 사용, 스마트쉘터는 루트 options, 디지털쉘터 단일은 정류장별 옵션
+      deliveryOptions: (() => {
+        // 루트에 options가 있는 경우 (디지털쉘터 패키지 포함)
+        if (busDetail.options && busDetail.options.length > 0) {
+          return busDetail.options.map((opt: any) => ({
             id: String(opt.option_id || Math.random()),
             name: `${opt.transmission_second}초`,
             description: `1일 ${opt.transmission_per_day}회`,
             price: opt.price,
             priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
           }))
-        : (busDetail.bus_stop_items || []).flatMap((item: any) => 
+        }
+        // 정류장별 옵션이 있는 경우 (디지털쉘터 단일)
+        else if (busDetail.bus_stop_items && busDetail.bus_stop_items.length > 0) {
+          return busDetail.bus_stop_items.flatMap((item: any) => 
             (item.options || []).map((opt: any) => ({
               id: String(opt.option_id || Math.random()),
               name: `${opt.transmission_second}초`,
@@ -314,7 +319,10 @@ export function useMediaData(
               price: opt.price,
               priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
             }))
-          ),
+          )
+        }
+        return []
+      })(),
       mediaOptions:
         productType === 'package' && busDetail.bus_station_info
           ? busDetail.bus_station_info.map((station: any) => ({
