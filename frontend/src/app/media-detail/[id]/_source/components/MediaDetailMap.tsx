@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { NaverMap } from '@/components/map/core/naver-map'
 import type { MapMarker } from '@/components/map/types'
 
@@ -48,6 +48,7 @@ export function MediaDetailMap({
   // 내부 확장 상태 (외부에서 제어하지 않을 경우)
   const [internalExpanded, setInternalExpanded] = useState(false)
   const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded
+  const [mapInstance, setMapInstance] = useState<any>(null)
 
   const handleExpand = () => {
     if (onExpandChange) {
@@ -125,6 +126,32 @@ export function MediaDetailMap({
     }
   }, [allMarkers])
 
+  // 여러 마커가 있을 때 fitBounds 적용 (리스트 페이지와 동일한 로직)
+  useEffect(() => {
+    if (mapInstance && allMarkers.length > 1) {
+      const validMarkers = allMarkers.filter((m) => m.lat !== 0 && m.lng !== 0)
+      
+      if (validMarkers.length > 1) {
+        // 모든 마커를 포함하는 영역 계산
+        const bounds = new (window as any).naver.maps.LatLngBounds()
+        
+        validMarkers.forEach((marker) => {
+          bounds.extend(new (window as any).naver.maps.LatLng(marker.lat, marker.lng))
+        })
+        
+        // 지도를 해당 영역에 맞춤 (패딩 조정)
+        mapInstance.fitBounds(bounds, {
+          top: 80,
+          right: 80,
+          bottom: 80,
+          left: 80
+        })
+        
+        console.log('[MediaDetailMap] fitBounds 적용 - 마커 수:', validMarkers.length)
+      }
+    }
+  }, [allMarkers, mapInstance])
+
   return (
     <div className={`relative w-full h-full ${className || ''}`}>
       <NaverMap
@@ -136,6 +163,7 @@ export function MediaDetailMap({
         isExpanded={isExpanded}
         width="100%"
         height="100%"
+        onMapReady={setMapInstance}
       />
     </div>
   )
