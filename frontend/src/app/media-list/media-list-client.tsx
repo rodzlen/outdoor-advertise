@@ -232,6 +232,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                 key={category.key}
                 onClick={() => {
                   setActiveTab(category.key as MediaCategory)
+                  // 탭 변경 시 항상 단일상품으로 초기화
+                  setActiveProductType('single')
                   // URL도 함께 업데이트하되 즉시 네비게이션은 하지 않음
                   const params = new URLSearchParams()
                   params.set('type', category.key)

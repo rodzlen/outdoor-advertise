@@ -40,6 +40,7 @@ export interface Media {
   // 기간 정보 추가
   periodType?: '개월' | '주'
   periodValue?: number
+  originPeriodValue?: number // 매체 원래 최소 계약기간
   specifications: {
     width?: number
     height?: number
