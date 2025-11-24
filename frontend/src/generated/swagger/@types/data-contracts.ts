@@ -717,7 +717,7 @@ export interface BusPackageType {
   shelter_type: ShelterTypeEnumType
   readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
-  readonly bus_stop_items_info: BusStopInfoType[]
+  readonly bus_stop_items_info: string
 }
 
 /**
@@ -824,8 +824,12 @@ export interface BusPackageCreateRequestRequestType {
   resolution?: string
   /** 버스 정류소 코드 목록 (필수) */
   bus_stop_items: BusStopCodeInputRequestType[]
-  /** 위치 코드 목록 (필수) */
-  locations: LocationCodeInputRequestType[]
+  /**
+   * 위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분, 필수)
+   * @minLength 1
+   * @maxLength 50
+   */
+  location_address: string
   /** 옵션 정보 목록 */
   options?: OptionInputRequestType[]
 }
@@ -879,9 +883,9 @@ export interface BusPackageDetailType {
 }
 
 /**
- * 버스 단일 생성 Serializer
+ * 버스 단일 통합 Serializer (생성/수정)
  */
-export interface BusSingleCreateType {
+export interface BusSingleType {
   readonly media_id: number
   /**
    * 광고(매체) 이름
@@ -947,7 +951,25 @@ export interface BusSingleCreateType {
   spec?: string
   /** @maxLength 50 */
   resolution?: string
+  /**
+   * 🚏 버스 정류소 정보:
+   *
+   * 🟦 디지털쉘터 응답: 정류소별로 옵션이 다름
+   * - [{"bus_stop_code": "14013", "bus_stop_name": "역삼역", "options": [옵션들]}]
+   *
+   * 🟨 스마트쉘터 응답: 단순 정류소 리스트만
+   * - [{"bus_stop_code": "14013", "bus_stop_name": "역삼역"}]
+   */
   readonly bus_stop_items: BusStationWithOptionsType[]
+  /**
+   * 🔧 옵션 정보:
+   *
+   * 🟦 디지털쉘터: null (각 정류소의 옵션이 bus_stop_items에 포함됨)
+   *
+   * 🟨 스마트쉘터: [{"option_id": 1, "transmission_second": 10, "price": 50000, ...}]
+   * - 모든 정류소가 공유하는 옵션 목록
+   */
+  readonly response_options: AdminOptionType[]
 }
 
 /**
@@ -1052,80 +1074,10 @@ export interface BusSingleCreateRequestRequestType {
    * @maxLength 50
    */
   resolution?: string
-  /** 버스 정류소별 옵션 목록 (필수) */
-  bus_stop_options: BusStopOptionRequestType[]
-}
-
-/**
- * 버스 단일 수정 Serializer
- */
-export interface BusSingleUpdateType {
-  readonly media_id: number
-  /**
-   * 광고(매체) 이름
-   * @maxLength 255
-   */
-  name: string
-  /**
-   * SEO 메타 타이틀
-   * @maxLength 255
-   */
-  title: string
-  /** 매체 설명 */
-  description: string
-  /**
-   * 유지할 기존 이미지 URL 목록
-   * @maxItems 8
-   */
-  image_url?: (string | null)[]
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /**
-   * 가동 시작 시간
-   * @format time
-   */
-  start_at: string
-  /**
-   * 가동 종료 시간
-   * @format time
-   */
-  end_at: string
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
-  period_value: number
-  /**
-   * 계약 단위 타입
-   *
-   * * `개월` - 개월
-   * * `주` - 주
-   */
-  period_type: PeriodTypeEnumType
-  /** 노출 여부 */
-  is_visible?: boolean
-  /**
-   * * `스마트쉘터` - 스마트쉘터
-   * * `디지털쉘터` - 디지털쉘터
-   */
-  shelter_type: ShelterTypeEnumType
-  type: string
-  placement: string
-  orientation: string
-  /** @maxLength 100 */
-  address_description?: string
-  device: number
-  surface: number
-  total_structure_count: number
-  /** @maxLength 50 */
-  spec?: string
-  /** @maxLength 50 */
-  resolution?: string
-  readonly bus_stop_items: BusStationWithOptionsType[]
+  /** 버스 정류소 코드 목록 (필수) - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}] */
+  bus_codes: BusStopCodeInputRequestType[]
+  /** 새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음 */
+  options?: OptionInputRequestType[]
 }
 
 /**
@@ -1171,16 +1123,7 @@ export interface BusStopType {
  */
 export interface BusStopCodeInputRequestType {
   /** 버스 정류소 코드 */
-  code: number
-}
-
-/**
- * 버스 정류소 정보 Serializer
- */
-export interface BusStopInfoType {
-  bus_stop_id: number
-  code: number
-  name: string
+  bus_stop_code: number
 }
 
 /**
@@ -1209,26 +1152,6 @@ export interface BusStopOptionType {
    */
   lon: string
   options: OptionDetailType[]
-}
-
-/**
- * 버스 정류소별 옵션 입력용 Serializer
- */
-export interface BusStopOptionRequestType {
-  /** 버스 정류소 코드 */
-  bus_stop_code: number
-  /** 옵션 목록 */
-  options: OptionInputRequestType[]
-}
-
-/**
- * 버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)
- */
-export interface BusStopOptionUpdateRequestType {
-  /** 버스 정류소 코드 */
-  bus_stop_code: number
-  /** 옵션 ID 목록 */
-  option_ids: number[]
 }
 
 /**
@@ -2018,8 +1941,12 @@ export interface ElevatorPackageCreateRequestRequestType {
   resolution_height: number
   /** 패키지에 포함할 엘리베이터 ID 목록 (필수) */
   elevator_items: ElevatorIdInputRequestType[]
-  /** 위치 코드 목록 (필수) */
-  locations: LocationCodeInputRequestType[]
+  /**
+   * 위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분, 필수)
+   * @minLength 1
+   * @maxLength 50
+   */
+  location_address: string
   /** 옵션 정보 목록 */
   options?: OptionInputRequestType[]
 }
@@ -2281,6 +2208,8 @@ export interface OptionInputRequestType {
   price: number
   /** @maxLength 50 */
   description?: string | null
+  /** 디지털쉘터용 - 버스 정류장 코드 */
+  bus_stop_code?: number
 }
 
 export interface PaginatedAdminCampaignListType {
@@ -2788,8 +2717,12 @@ export interface PatchedBusPackageUpdateRequestRequestType {
   resolution?: string
   /** 버스 정류소 코드 목록 */
   bus_stop_items?: BusStopCodeInputRequestType[]
-  /** 위치 코드 목록 */
-  locations?: LocationCodeInputRequestType[]
+  /**
+   * 위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분)
+   * @minLength 1
+   * @maxLength 50
+   */
+  location_address?: string
   /** 연결할 기존 옵션 ID 목록 */
   option_ids?: OptionIdInputRequestType[]
 }
@@ -2895,8 +2828,12 @@ export interface PatchedBusSingleUpdateRequestRequestType {
    * @maxLength 50
    */
   resolution?: string
-  /** 버스 정류소별 옵션 업데이트 목록 */
-  bus_stop_option_updates?: BusStopOptionUpdateRequestType[]
+  /** 버스 정류소 코드 목록 - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}] */
+  bus_codes?: BusStopCodeInputRequestType[]
+  /** 새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음 */
+  options?: OptionInputRequestType[]
+  /** 연결할 기존 옵션 ID 목록 - 예: [{'id': 9216}, {'id': 9217}] */
+  option_ids?: OptionIdInputRequestType[]
 }
 
 export interface PatchedCampaignMediaUpdateRequestType {
@@ -2989,8 +2926,12 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
   resolution_height?: number
   /** 패키지에 포함할 엘리베이터 ID 목록 */
   elevator_items?: ElevatorIdInputRequestType[]
-  /** 위치 코드 목록 */
-  locations?: LocationCodeInputRequestType[]
+  /**
+   * 위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분)
+   * @minLength 1
+   * @maxLength 50
+   */
+  location_address?: string
   /** 연결할 기존 옵션 ID 목록 */
   option_ids?: OptionIdInputRequestType[]
 }

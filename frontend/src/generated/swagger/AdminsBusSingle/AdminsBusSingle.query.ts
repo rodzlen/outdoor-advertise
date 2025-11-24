@@ -42,11 +42,11 @@ export const QUERY_KEY_ADMINS_BUS_SINGLE_API = {
 }
 
 /**
- * @description 새로운 버스 단일 광고를 생성합니다. 버스 정류소별 옵션을 함께 생성할 수 있습니다.
+ * @description 새로운 버스 단일 광고를 생성합니다. ## 🔧 쉘터 타입별 동작 방식 ### 🟦 디지털쉘터 (일반 버스 광고) - **특징**: 정류장마다 다른 광고 옵션을 설정할 수 있습니다 - **Request 구조**: ```json { "shelter_type": "디지털쉘터", "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}], "options": [ {"transmission_second": 10, "price": 50000, "bus_stop_code": 14013}, {"transmission_second": 15, "price": 60000, "bus_stop_code": 14014} ] } ``` - **Response**: 정류소별로 옵션이 분리되어 나옴 ### 🟨 스마트쉘터 (통합 관리) - **특징**: 모든 정류장이 동일한 광고 옵션을 공유합니다 - **Request 구조**: ```json { "shelter_type": "스마트쉘터", "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}], "options": [ {"transmission_second": 10, "price": 50000} ] } ``` - **Response**: 정류소 목록과 공통 옵션이 분리되어 나옴 ## 📝 주요 차이점 - **디지털쉘터**: 옵션에 `bus_stop_code` 포함 ✅ - **스마트쉘터**: 옵션에 `bus_stop_code` 없음 ❌
  *
  * @tags [Admins] Bus Single
  * @name V1AdminsBusSinglesCreate
- * @summary 버스 단일 광고 생성
+ * @summary 🚌 버스 단일 광고 생성
  * @request POST:/api/v1/admins/bus-singles/
  * @secure  */
 
@@ -62,11 +62,11 @@ export const useV1AdminsBusSinglesCreateMutation = (
 }
 
 /**
- * @description 특정 버스 단일 광고의 상세 정보를 조회합니다.
+ * @description 특정 버스 단일 광고의 상세 정보를 조회합니다. ## 📋 응답 데이터 구조 ### 🟦 디지털쉘터 응답 예시: ```json { "bus_stop_items": [ { "bus_stop_code": "14013", "bus_stop_name": "역삼역 정류장", "options": [ {"option_id": 1, "transmission_second": 10, "price": 50000} ] } ], "response_options": null } ``` ### 🟨 스마트쉘터 응답 예시: ```json { "bus_stop_items": [ {"bus_stop_code": "14013", "bus_stop_name": "역삼역 정류장"} ], "response_options": [ {"option_id": 1, "transmission_second": 10, "price": 50000} ] } ``` ## 🎯 핵심 차이점 - **디지털쉘터**: 정류소별로 다른 옵션 → `bus_stop_items` 안에 `options` 포함 - **스마트쉘터**: 모든 정류소가 동일한 옵션 → `response_options`에 공통 옵션 분리
  *
  * @tags [Admins] Bus Single
  * @name V1AdminsBusSinglesRetrieve
- * @summary 버스 단일 광고 상세 조회
+ * @summary 🔍 버스 단일 광고 상세 조회
  * @request GET:/api/v1/admins/bus-singles/{media_id}/
  * @secure    */
 
@@ -88,11 +88,11 @@ export const useV1AdminsBusSinglesRetrieveQuery = <
 }
 
 /**
- * @description 특정 버스 단일 광고의 정보를 수정합니다. 버스 정류소별 옵션도 함께 수정됩니다. **옵션 관리 방법:** - `bus_stop_option_updates`: 정류소별로 기존 옵션 ID들을 연결합니다. - 구조: `[{"bus_stop_id": 123, "option_ids": [1, 2, 3]}, {"bus_stop_id": 456, "option_ids": [4, 5]}]` - 각 정류소마다 여러 개의 기존 옵션을 연결할 수 있습니다. - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요. - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 해당 정류소에 포함하여 전달하세요. - 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.
+ * @description 특정 버스 단일 광고의 정보를 수정합니다. ## 🔧 수정 방식 ### 📝 새 옵션 추가 (`options` 사용) 새로운 옵션을 생성하여 연결할 때 사용: **🟦 디지털쉘터:** ```json { "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}], "options": [ {"transmission_second": 10, "price": 50000, "bus_stop_code": 14013}, {"transmission_second": 15, "price": 60000, "bus_stop_code": 14014} ] } ``` **🟨 스마트쉘터:** ```json { "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}], "options": [ {"transmission_second": 10, "price": 50000} ] } ``` ### 🔗 기존 옵션 연결 (`option_ids` 사용) 이미 생성된 옵션을 연결할 때 사용: ```json { "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}], "option_ids": [1, 2, 3, 4] } ``` ## ⚠️ 주의사항 - **기존 연결 해제**: 수정 시 기존 옵션 연결이 모두 해제됩니다 - **디지털쉘터**: 옵션에 `bus_stop_code` 필수 ✅ - **스마트쉘터**: 옵션에 `bus_stop_code` 없음 ❌ - **검증**: `option_ids`의 옵션들이 `shelter_type`과 일치하는지 확인
  *
  * @tags [Admins] Bus Single
  * @name V1AdminsBusSinglesUpdatePartialUpdate
- * @summary 버스 단일 광고 수정
+ * @summary ✏️ 버스 단일 광고 수정
  * @request PATCH:/api/v1/admins/bus-singles/{media_id}/update/
  * @secure  */
 
