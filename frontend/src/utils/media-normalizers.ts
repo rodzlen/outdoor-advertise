@@ -67,7 +67,7 @@ export const normalizeBillboardData = (item: any) => {
     category: 'billboard' as const,
     imageUrl: extractImageUrl(item.image),
     price: item.min_option?.price || item.min_price || 0,
-    priceUnit: (item.period_type === '월' || item.period_type === '개월') ? ('month' as const) : ('week' as const),
+    priceUnit: `${item.period_value || 1}${item.period_type || '월'}` as const,
     availability: 'available' as const,
     location: {
       address: primaryCoordinate.address || 
@@ -127,7 +127,7 @@ export const normalizeElevatorData = (item: any) => {
     category: 'apartment' as const,
     imageUrl: extractImageUrl(item.image),
     price: item.min_option?.price || item.min_price || 0,
-    priceUnit: (item.period_type === '월' || item.period_type === '개월') ? ('month' as const) : ('week' as const),
+    priceUnit: `${item.period_value || 1}${item.period_type || '월'}` as const,
     availability: 'available' as const,
     location: {
       address: primaryCoordinate.address || locationText,
@@ -219,7 +219,7 @@ export const normalizeBusStopData = (item: any) => {
     category: 'busStop' as const,
     imageUrl: extractImageUrl(item.image),
     price: item.min_option?.price || item.min_price || 0,
-    priceUnit: (item.period_type === '월' || item.period_type === '개월') ? ('month' as const) : ('week' as const),
+    priceUnit: `${item.period_value || 1}${item.period_type || '월'}` as const,
     availability: 'available' as const,
     location: {
       address: primaryCoordinate.address || address || '',

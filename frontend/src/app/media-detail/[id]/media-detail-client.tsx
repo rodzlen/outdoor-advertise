@@ -22,6 +22,7 @@ import { useOptionSelection } from './_source/hooks/use-option-selection'
 import { useModalState } from './_source/hooks/use-modal-state'
 import { validateImageUrl } from '@/lib/utils/image'
 import { transformMediaToDetailData, extractAdditionalLocations } from '@/lib/utils/media'
+import { calculateUnitPrice } from '@/lib/utils/price'
 import { getPeriodLabel, getPeriodStep, getAdjustedMaxPeriodValue, getMinPeriodValue, type PeriodType } from '@/utils/period'
 
 interface MediaDetailClientProps {
@@ -317,11 +318,14 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   })
 
   // 총 가격 계산 
-  // 디지털쉘터: 정류장별 선택된 옵션들의 합계
-  // 스마트쉘터/기타: 선택된 단일 옵션의 가격
+  // 디지털쉘터: 정류장별 선택된 옵션들의 단위 가격 합계 * duration
+  // 스마트쉘터/기타: 선택된 단일 옵션의 단위 가격 * duration
   const totalPrice = (isBusStopSingle && isDigitalShelter)
-    ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => sum + opt.price, 0) * duration
-    : (currentOption?.price ?? 0) * duration
+    ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => {
+        const unitPrice = calculateUnitPrice(opt.price, media?.periodValue ?? 1)
+        return sum + unitPrice
+      }, 0) * duration
+    : calculateUnitPrice(currentOption?.price ?? 0, media?.periodValue ?? 1) * duration
 
   // 매체의 기간 설정값들
   const periodStep = media?.periodType ? getPeriodStep(media.periodType as PeriodType) : 1
@@ -502,6 +506,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 onSelectOption={setSelectedOption}
                 onSelectBusStopOption={handleSelectBusStopOption}
                 periodType={media?.periodType}
+                periodValue={media?.periodValue}
               />
 
               {/* Duration Selection */}

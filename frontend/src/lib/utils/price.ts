@@ -251,7 +251,7 @@ export const formatKoreanValue = (
  */
 export const formatPriceParts = (
   price: number,
-  unit: 'day' | 'week' | 'month' | 'year',
+  unit: string,
   opts?: {
     style?: PriceFormatStyle
     includeWon?: boolean
@@ -264,7 +264,11 @@ export const formatPriceParts = (
   const tightSlash = opts?.tightSlash ?? true
 
   const value = formatValueByStyle(price, style, { minUnit: opts?.minUnit })
-  const unitText = getPriceUnitText(unit)
+  
+  // 새로운 형태 (예: "4주", "1개월")를 직접 사용, 기존 형태는 변환 함수 사용
+  const unitText = ['day', 'week', 'month', 'year'].includes(unit) 
+    ? getPriceUnitText(unit as 'day' | 'week' | 'month' | 'year')
+    : unit
 
   const slash = tightSlash ? '/' : ' / '
   const won = includeWon ? '원' : ''
@@ -287,4 +291,17 @@ export const formatSubtotal = (
   const total = Math.max(0, Math.floor((price || 0) * (quantity || 0)))
   const value = formatValueByStyle(total, style, { minUnit: opts?.minUnit })
   return includeWon ? `${value}원` : value
+}
+
+/**
+ * 단위 가격 계산 (price를 period_value로 나눈 값)
+ * @param totalPrice - 총 가격 (API에서 받은 price 값)
+ * @param periodValue - 기간 값 (API에서 받은 period_value)
+ * @returns 단위 가격
+ * @example
+ * calculateUnitPrice(168000, 4) // 42000 (168,000원을 4주로 나눈 주당 가격)
+ */
+export const calculateUnitPrice = (totalPrice: number, periodValue: number): number => {
+  if (!periodValue || periodValue <= 0) return totalPrice
+  return Math.floor(totalPrice / periodValue)
 }

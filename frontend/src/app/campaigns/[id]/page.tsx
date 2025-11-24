@@ -113,6 +113,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
         })(),
         monthlyPrice: `${media.price.toLocaleString()}원`,
         periodType: media.period_type, // 기간 타입 정보 추가
+        periodValue: media.period_value, // API의 period_value 필드 추가
         quantity: media.period_value || 1,
         originPeriodValue: (media as any).origin_period_value || 1, // 매체 원래 최소 계약기간 추가
         lat: coords?.lat,

@@ -32,13 +32,14 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
     return normalizedData.flatMap((media, index) => {
       const mapFormatResults = normalizeToMapFormat(media)
       // normalizeToMapFormat이 이제 배열을 반환하므로 각 항목에 추가 정보 병합
-      return mapFormatResults.map(mapItem => ({
+      return mapFormatResults.map((mapItem: any) => ({
         ...mapItem,
         price: media.price,
         images: media.imageUrl ? [{ image_url: media.imageUrl }] : [],
         isPackage: media.isPackage,
-        // 원본 API 응답에서 period_type과 min_option 정보 추가
+        // 원본 API 응답에서 period_type, period_value와 min_option 정보 추가
         period_type: queryResult.data.results[index]?.period_type,
+        period_value: queryResult.data.results[index]?.period_value,
         min_option: queryResult.data.results[index]?.min_option,
       }))
     })

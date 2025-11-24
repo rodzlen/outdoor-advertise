@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useEffect } from 'react'
 import { NaverMap } from '@/components/map/core/naver-map'
+import { calculateUnitPrice } from '@/lib/utils/price'
 import type { MapMarker } from '@/components/map/types'
 
 interface MediaDetail {
@@ -13,6 +14,7 @@ interface MediaDetail {
   media_types: Array<{ name: string }>
   price?: number
   period_type?: string
+  period_value?: number
   images?: Array<{ image_url: string }>
 }
 
@@ -78,7 +80,16 @@ export function MediaDetailMap({
       content: location.address || location.name,
       // 모든 마커에 동일한 정보 제공
       price: media.price
-        ? `${(media.price / 10000).toLocaleString()}만 원/${media.period_type === '주' ? '주' : '월'}`
+        ? (() => {
+            const unitPrice = calculateUnitPrice(media.price, media.period_value ?? 1)
+            console.log('[MediaDetailMap] 가격 계산:', {
+              originalPrice: media.price,
+              periodValue: media.period_value,
+              unitPrice,
+              periodType: media.period_type
+            })
+            return `${unitPrice.toLocaleString()}원/${media.period_type === '주' ? '주' : '월'}`
+          })()
         : undefined,
       imageUrl: media.images?.[0]?.image_url,
       category: index === 0 ? 'main' : 'additional', // 첫 번째는 main, 나머지는 additional

@@ -18,6 +18,7 @@ export interface MediaDetailData {
   daily_impressions?: number
   price?: number
   period_type?: string
+  period_value?: number
   images?: Array<{ image_url: string }>
 }
 
@@ -30,7 +31,7 @@ export interface MediaDetailData {
  * <MediaDetailMap media={mediaDetailData} />
  */
 export function transformMediaToDetailData(media: Media): MediaDetailData {
-  return {
+  const result = {
     media_id: Number(media.id),
     name: media.name,
     address: media.location.address,
@@ -42,8 +43,19 @@ export function transformMediaToDetailData(media: Media): MediaDetailData {
       : undefined,
     price: media.price,
     period_type: media.periodType,
+    period_value: media.periodValue,
     images: media.imageUrl ? [{ image_url: media.imageUrl }] : [],
   }
+  
+  console.log('[transformMediaToDetailData] 변환 결과:', {
+    name: media.name,
+    price: media.price,
+    periodType: media.periodType,
+    periodValue: media.periodValue,
+    transformed: result
+  })
+  
+  return result
 }
 
 /**

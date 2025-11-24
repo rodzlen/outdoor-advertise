@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useV1CampaignsMediaOptionsListQuery } from '@/generated/swagger/CampaignsMediaOptions/CampaignsMediaOptions.query'
+import { calculateUnitPrice } from '@/lib/utils/price'
 
 interface Option {
   option_id: number
@@ -23,6 +24,8 @@ interface ChangeOptionModalProps {
   mediaName: string
   currentOptionIds?: number[]
   isBusStopSingle?: boolean  // 버스 단일 매체 여부
+  periodType: string
+  periodValue: number
   onConfirm: (optionIds: number[], selectedOptions: Option[]) => void
 }
 
@@ -34,6 +37,8 @@ export function ChangeOptionModal({
   mediaName,
   currentOptionIds,
   isBusStopSingle = false,
+  periodType,
+  periodValue,
   onConfirm,
 }: ChangeOptionModalProps) {
   const [selectedOptions, setSelectedOptions] = useState<Map<number, number[]>>(new Map())
@@ -226,7 +231,7 @@ export function ChangeOptionModal({
                         </div>
                       </div>
                       <div className="text-sm font-semibold text-gray-900">
-                        월 {(option.price / 10000).toLocaleString()}만원
+                        {calculateUnitPrice(option.price, periodValue).toLocaleString()}원/{periodType}
                       </div>
                     </div>
                   </button>
@@ -241,7 +246,7 @@ export function ChangeOptionModal({
           <div className="mb-4 flex items-center justify-between">
             <span className="text-sm text-gray-600">선택한 옵션 총 금액</span>
             <span className="text-lg font-semibold text-gray-900">
-              월 {(totalPrice / 10000).toLocaleString()}만원
+              {calculateUnitPrice(totalPrice, periodValue).toLocaleString()}원/{periodType}
             </span>
           </div>
           <div className="flex gap-3">
