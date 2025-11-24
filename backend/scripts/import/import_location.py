@@ -29,6 +29,7 @@ def convert_to_administrative_name(legal_name):
         "울산": "울산광역시",
         "강원": "강원특별자치도",
         "제주": "제주특별자치도",
+        "세종": "세종특별자치시",
     }
 
     return mapping.get(legal_name, legal_name)
