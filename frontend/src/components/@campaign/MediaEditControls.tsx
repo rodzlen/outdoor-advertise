@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
-import { useV1CampaignsUpdatePartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
+import { useV1CampaignsPartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
 import { useV1CampaignsDeleteDestroyMutation } from '@/generated/swagger/CampaignsDelete/CampaignsDelete.query'
 import { QUERY_KEY_CAMPAIGNS_LIST_API } from '@/generated/swagger/CampaignsList/CampaignsList.query'
@@ -45,7 +45,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
   const [isProcessing, setIsProcessing] = useState(false)
 
   // API Mutations
-  const updateMutation = useV1CampaignsUpdatePartialUpdateMutation({})
+  const updateMutation = useV1CampaignsPartialUpdateMutation({})
   const deleteMutation = useV1CampaignsDeleteDestroy2Mutation({})
   const campaignDeleteMutation = useV1CampaignsDeleteDestroyMutation({
     options: {
@@ -487,11 +487,10 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                   try {
                     setIsProcessing(true)
                     
-                    // 캠페인 이름(title) 업데이트 시도
-                    // 현재 swagger 타입에 title이 없어서 any로 캐스팅
+                    // 캠페인 이름(title) 업데이트
                     await updateMutation.mutateAsync({
                       campaignId,
-                      data: { title: tempCampaignName.trim() } as any
+                      data: { title: tempCampaignName.trim() }
                     })
                     
                     // 로컬 상태도 업데이트
