@@ -117,7 +117,7 @@ export function DeliveryOptions({
                             {option.description ? `, ${option.description}` : ''}
                           </span>
                           <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
-                            {formatPrice(option.price)}원/{priceUnitLabel}
+                            {formatPrice(option.price, { useComma: true })}원/{priceUnitLabel}
                           </span>
                         </div>
                       </button>
@@ -146,7 +146,7 @@ export function DeliveryOptions({
                       {option.name}, {option.description}
                     </span>
                     <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
-                      {formatPrice(option.price)}원/{getPriceUnitLabel(option.priceUnit)}
+                      {formatPrice(option.price, { useComma: true })}원/{getPriceUnitLabel(option.priceUnit)}
                     </span>
                   </div>
                 </button>
