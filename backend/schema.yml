@@ -5644,6 +5644,9 @@ components:
           maximum: 2147483647
           minimum: -2147483648
           description: 희망 기간
+        origin_period_value:
+          type: integer
+          readOnly: true
         options:
           type: array
           items:
@@ -5657,6 +5660,7 @@ components:
       - media_id
       - media_name
       - options
+      - origin_period_value
       - period_type
       - period_value
       - price
