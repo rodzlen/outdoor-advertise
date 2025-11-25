@@ -63,7 +63,7 @@ class CampaignDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         from apps.medias.models import ElevatorPKGItem
-        
+
         user = self.request.user
 
         # --- 옵션 Prefetch (bus_stop 제거 - 불필요) ---
@@ -94,29 +94,18 @@ class CampaignDetailView(generics.RetrieveAPIView):
                 Prefetch(
                     "elevator_ad__media_coordinates",
                     queryset=MediaCoordinate.objects.select_related("coordinate"),
-                    to_attr="_prefetched_coordinates"
+                    to_attr="_prefetched_coordinates",
                 )
-            )
+            ),
         )
 
         # CampaignMedia 쿼리셋 최적화
         campaign_media_queryset = CampaignMedia.objects.select_related(
-            "media",
-            "media__busad",
-            "media__billboardad", 
-            "media__elevatorad",
-            "media__elevatorpkg"
-        ).prefetch_related(
-            option_prefetch,
-            bus_stop_prefetch,
-            coordinate_prefetch,
-            elevator_pkg_prefetch
-        )
+            "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
+        ).prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch, elevator_pkg_prefetch)
 
         # 최종 Campaign 쿼리
-        queryset = Campaign.objects.filter(
-            user_id=user.id
-        ).prefetch_related(
+        queryset = Campaign.objects.filter(user_id=user.id).prefetch_related(
             Prefetch("medias", queryset=campaign_media_queryset)
         )
 
