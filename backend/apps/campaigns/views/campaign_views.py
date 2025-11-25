@@ -62,35 +62,61 @@ class CampaignDetailView(generics.RetrieveAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        from apps.medias.models import ElevatorPKGItem
+        
         user = self.request.user
 
-        # --- 옵션 Prefetch ---
+        # --- 옵션 Prefetch (bus_stop 제거 - 불필요) ---
         option_prefetch = Prefetch(
             "campaign_medias",
-            queryset=CampaignOption.objects.select_related("option__bus_stop"),
+            queryset=CampaignOption.objects.select_related("option"),
             to_attr="_prefetched_options_list",
         )
 
         # --- BusAd용 정류소 Prefetch ---
         bus_stop_prefetch = Prefetch(
-            "media__busad__ad_items",  # CampaignMedia -> media -> busad -> ad_items
+            "media__busad__ad_items",
             queryset=BusStopItem.objects.select_related("bus_stop"),
             to_attr="_prefetched_bus_stop_items",
         )
 
-        # --- 좌표 Prefetch (BillboardAD, ElevatorAD용) ---
+        # --- 좌표 Prefetch ---
         coordinate_prefetch = Prefetch(
             "media__media_coordinates",
             queryset=MediaCoordinate.objects.select_related("coordinate"),
             to_attr="_prefetched_coordinates",
         )
 
-        campaign_media_queryset = CampaignMedia.objects.select_related(
-            "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
-        ).prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch)
+        # --- 엘리베이터 패키지의 연결된 광고들과 좌표 Prefetch ---
+        elevator_pkg_prefetch = Prefetch(
+            "media__elevatorpkg__elevatorpkgitem_set",
+            queryset=ElevatorPKGItem.objects.select_related("elevator_ad").prefetch_related(
+                Prefetch(
+                    "elevator_ad__media_coordinates",
+                    queryset=MediaCoordinate.objects.select_related("coordinate"),
+                    to_attr="_prefetched_coordinates"
+                )
+            )
+        )
 
-        # --- 최종 Campaign 쿼리 ---
-        queryset = Campaign.objects.filter(user_id=user.id).prefetch_related(
+        # CampaignMedia 쿼리셋 최적화
+        campaign_media_queryset = CampaignMedia.objects.select_related(
+            "media",
+            "media__busad",
+            "media__billboardad", 
+            "media__elevatorad",
+            "media__elevatorpkg"
+        ).prefetch_related(
+            option_prefetch,
+            bus_stop_prefetch,
+            coordinate_prefetch,
+            elevator_pkg_prefetch
+        )
+
+        # 최종 Campaign 쿼리
+        queryset = Campaign.objects.filter(
+            user_id=user.id
+        ).prefetch_related(
             Prefetch("medias", queryset=campaign_media_queryset)
         )
 
