@@ -629,25 +629,13 @@ export function BusStopCreateForm() {
           <FormGroup>
             <div className="grid grid-cols-2 gap-4">
               <TextField
-                label="가로 크기 (mm)"
-                name="specifications.width"
-                type="number"
-                placeholder="예: 1200"
-                value={watch('specifications.width')?.toString()}
-                onChange={(value) => setValue('specifications.width', Number(value))}
+                label="화면 크기 (인치)"
+                name="specifications.spec"
+                placeholder="예: 55인치"
+                value={watch('specifications.spec')}
+                onChange={(value) => setValue('specifications.spec', value)}
               />
 
-              <TextField
-                label="세로 크기 (mm)"
-                name="specifications.height"
-                type="number"
-                placeholder="예: 800"
-                value={watch('specifications.height')?.toString()}
-                onChange={(value) => setValue('specifications.height', Number(value))}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
               <TextField
                 label="해상도"
                 name="specifications.resolution"

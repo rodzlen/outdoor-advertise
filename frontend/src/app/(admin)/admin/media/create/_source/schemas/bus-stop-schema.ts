@@ -54,8 +54,7 @@ export const busStopSchema = z
     priceUnit: z.enum(['week', 'month']),
     periodValue: z.number().min(1, '최소 계약기간을 입력해주세요'),
     specifications: z.object({
-      width: z.number().optional(),
-      height: z.number().optional(),
+      spec: z.string().optional(),
       resolution: z.string().optional(),
     }),
     exposureInfo: z.string().optional(),

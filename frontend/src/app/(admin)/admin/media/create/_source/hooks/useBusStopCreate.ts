@@ -79,7 +79,7 @@ export function useBusStopCreate() {
       formData.append('device', data.device?.toString() || '1')
       formData.append('surface', data.surface?.toString() || '1')
       formData.append('total_structure_count', data.total_structure_count?.toString() || '1')
-      formData.append('spec', data.specifications.resolution || '')
+      formData.append('spec', data.specifications.spec || '')
       formData.append('resolution', data.specifications.resolution || '')
       
       // 선택 필드 추가
