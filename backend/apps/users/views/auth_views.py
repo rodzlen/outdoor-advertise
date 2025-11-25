@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 import requests
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, OpenApiRequest, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -86,6 +87,8 @@ class KakaoCallbackView(APIView):
 
             # JWT 토큰 생성 (is_active 포함)
             refresh = CustomRefreshToken.for_user(user)
+            user.last_login = timezone.now()
+            user.save()
 
             return Response(
                 {
@@ -179,6 +182,8 @@ class NaverCallbackView(APIView):
 
             # JWT 토큰 생성 (is_active 포함)
             refresh = CustomRefreshToken.for_user(user)
+            user.last_login = timezone.now()
+            user.save()
 
             return Response(
                 {
@@ -260,6 +265,8 @@ class GoogleCallbackView(APIView):
 
             # JWT 토큰 생성 (is_active 포함)
             refresh = CustomRefreshToken.for_user(user)
+            user.last_login = timezone.now()
+            user.save()
 
             return Response(
                 {

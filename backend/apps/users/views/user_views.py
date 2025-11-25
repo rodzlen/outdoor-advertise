@@ -2,6 +2,7 @@ import logging
 
 from django.contrib.auth import login
 from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiExample, extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -115,6 +116,8 @@ class UserLoginView(generics.GenericAPIView):
         user = serializer.validated_data["user"]
 
         refresh = CustomRefreshToken.for_user(user)
+        user.last_login = timezone.now()
+        user.save()
 
         logger.info(f"User Login - {user.id}")
 
