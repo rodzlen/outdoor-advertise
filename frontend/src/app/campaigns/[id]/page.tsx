@@ -60,7 +60,14 @@ const transformCampaignData = (data: CampaignDetailType) => {
     console.error('Failed to parse points:', error)
   }
 
-  // media_id별 좌표 매핑 (첫 번째 좌표만 사용)
+  // 모든 좌표를 개별 마커로 표시하기 위해 points 배열 그대로 보존
+  const allPoints = pointsArray.map((point) => ({
+    media_id: point.media_id,
+    lat: parseFloat(point.lat),
+    lon: parseFloat(point.lon),
+  }))
+
+  // media_id별 첫 번째 좌표 (기존 로직과의 호환성을 위해 유지)
   const mediaCoordinates = new Map<number, { lat: number; lon: number }>()
   pointsArray.forEach((point) => {
     if (!mediaCoordinates.has(point.media_id)) {
@@ -77,6 +84,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
     status: mapStatus(data.status),
     budget: data.budget,
     ai_report: data.ai_report || undefined, // AI 리포트 데이터 (없으면 undefined)
+    allPoints, // 모든 좌표 데이터 추가
     medias: data.medias.map((media) => {
       const coords = mediaCoordinates.get(media.media_id)
       return {

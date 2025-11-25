@@ -306,7 +306,11 @@ export function AIReportContent() {
       </CampaignLayout.Content>
 
       <CampaignLayout.Actions>
-        <FloatingActionBar report={report} mediaData={mediaList} />
+        <FloatingActionBar 
+          report={report} 
+          mediaData={mediaList} 
+          campaignBudget={report.conditions.budget}
+        />
       </CampaignLayout.Actions>
     </CampaignLayout>
   )

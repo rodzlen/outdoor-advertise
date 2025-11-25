@@ -222,10 +222,11 @@ export function ChangeOptionModal({
                         <div className="mt-1 space-y-1">
                           <p className="text-xs text-gray-600">
                             1일 {option.transmission_per_day.toLocaleString()}회 노출
+                            {option.bus_stop && option.bus_stop.code && ` (${option.bus_stop.code})`}
                           </p>
-                          {option.bus_stop && (
+                          {option.bus_stop && option.bus_stop.name && (
                             <p className="text-xs text-gray-500">
-                              {option.bus_stop.name} ({option.bus_stop.code})
+                              {option.bus_stop.name}
                             </p>
                           )}
                         </div>

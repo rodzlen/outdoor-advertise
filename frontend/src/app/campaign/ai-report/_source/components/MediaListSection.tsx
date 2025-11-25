@@ -71,7 +71,8 @@ export function MediaListSection({ report }: MediaListSectionProps) {
                 quantity,
               }}
               isEditMode={isEditMode}
-              canDelete={canDeleteMedia()}
+              showActions={report.status === 'planning'} // planning 상태에서만 액션(삭제) 버튼 표시
+              canDelete={canDeleteMedia() && report.status === 'planning'}
               onDelete={(id) => deleteMedia(id)}
               showPrice={true}
               showQuantity={true}

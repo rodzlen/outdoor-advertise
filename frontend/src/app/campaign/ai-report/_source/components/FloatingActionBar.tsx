@@ -44,13 +44,13 @@ export function FloatingActionBar({
     budget: '',
     hopeStartDate: '',
   })
-  
+
   // campaignBudget이 변경될 때 inquiryData 업데이트
   useEffect(() => {
-    if (campaignBudget !== undefined && campaignBudget !== null) {
-      setInquiryData(prev => ({
+    if (campaignBudget !== undefined && campaignBudget !== null && campaignBudget > 0) {
+      setInquiryData((prev) => ({
         ...prev,
-        budget: campaignBudget.toString()
+        budget: campaignBudget.toString(),
       }))
     }
   }, [campaignBudget])
@@ -106,22 +106,26 @@ export function FloatingActionBar({
       const media = mediaList.find((m) => m.id === rec.mediaId)
       if (media) {
         activeMediaCount++
-        // 현재 수량 사용 (편집 중에도 실시간 반영)
-        const quantity = mediaQuantities[rec.mediaId] || rec.quantity
+        // 수량은 항상 1 (매체 개수)
+        const quantity = 1
+
+        // 기간 값: 편집모드 중에는 mediaQuantities 사용, 저장 후에는 API의 periodValue 사용
+        const userPeriodValue = mediaQuantities[rec.mediaId] || media.periodValue || 1
+        const originPeriodValue = media.originPeriodValue || 1
 
         // 변경된 옵션이 있으면 해당 가격 사용
         const changedOption = changedOptions[rec.mediaId]
         let price = media.price
-        const periodValue = media.periodValue || 1
 
         if (changedOption && changedOption.options.length > 0) {
-          // 모든 선택된 옵션의 가격 합계를 단위 가격으로 계산
-          price = changedOption.options.reduce((sum, opt) => {
-            return sum + calculateUnitPrice(opt.price, periodValue)
-          }, 0)
+          // 변경된 옵션: 원래 기간으로 단위가격 계산 후, 사용자 설정 기간 적용
+          const optionTotalPrice = changedOption.options.reduce((sum, opt) => sum + opt.price, 0)
+          const unitPrice = calculateUnitPrice(optionTotalPrice, originPeriodValue)
+          price = unitPrice * userPeriodValue
         } else {
-          // 기본 가격을 단위 가격으로 계산
-          price = calculateUnitPrice(price, periodValue)
+          // 기본 가격: 원래 기간으로 단위가격 계산 후, 사용자 설정 기간 적용
+          const unitPrice = calculateUnitPrice(price, originPeriodValue)
+          price = unitPrice * userPeriodValue
         }
 
         total += price * quantity
@@ -256,7 +260,11 @@ export function FloatingActionBar({
                 <div className="relative">
                   <input
                     type="text"
-                    value={inquiryData.budget ? parseInt(inquiryData.budget).toLocaleString() : ''}
+                    value={
+                      inquiryData.budget && inquiryData.budget !== '0'
+                        ? parseInt(inquiryData.budget).toLocaleString()
+                        : ''
+                    }
                     onChange={(e) => {
                       const value = e.target.value.replace(/[^0-9]/g, '')
                       setInquiryData((prev) => ({ ...prev, budget: value }))
@@ -268,11 +276,6 @@ export function FloatingActionBar({
                     원
                   </span>
                 </div>
-                {campaignBudget && (
-                  <p className="mt-1 text-xs text-gray-500">
-                    AI가 추천한 예산: {campaignBudget.toLocaleString()}원
-                  </p>
-                )}
               </div>
 
               {/* 희망 시작일 입력 */}
