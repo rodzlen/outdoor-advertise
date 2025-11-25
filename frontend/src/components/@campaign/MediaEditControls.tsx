@@ -40,6 +40,9 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
     mediaQuantities,
     deletedMediaIds,
   } = useAICampaignReportStore()
+  
+  // 편집 권한 확인: planning 상태에서만 편집 가능
+  const canEdit = report?.status === 'planning'
   const [tempCampaignName, setTempCampaignName] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
@@ -235,43 +238,45 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
 
   return (
     <>
-      <div className="flex items-center gap-2">
-        <button
-          onClick={handleEditToggle}
-          disabled={isProcessing}
-          aria-pressed={isEditMode}
-          aria-label={isEditMode ? '수정 완료하기' : '수정 모드 시작하기'}
-          className={`flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
-            isEditMode 
-              ? 'bg-neutral-800 text-white hover:bg-neutral-700' 
-              : 'bg-neutral-50 text-neutral-800 hover:bg-neutral-200'
-          } disabled:opacity-50 disabled:cursor-not-allowed`}
-        >
-          {isProcessing ? '저장 중...' : isEditMode ? '수정 완료' : '수정하기'}
-        </button>
-        {isEditMode && (
+      {canEdit && (
+        <div className="flex items-center gap-2">
           <button
-            onClick={handleCancel}
+            onClick={handleEditToggle}
             disabled={isProcessing}
-            className="flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 bg-neutral-100 text-neutral-600 hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-pressed={isEditMode}
+            aria-label={isEditMode ? '수정 완료하기' : '수정 모드 시작하기'}
+            className={`flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
+              isEditMode 
+                ? 'bg-neutral-800 text-white hover:bg-neutral-700' 
+                : 'bg-neutral-50 text-neutral-800 hover:bg-neutral-200'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            취소
+            {isProcessing ? '저장 중...' : isEditMode ? '수정 완료' : '수정하기'}
           </button>
-        )}
-        {!isEditMode && (
-          <button
-            onClick={moreMenuModal.open}
-            className="flex h-10 w-10 items-center justify-center rounded-[100px] bg-neutral-50 transition-colors hover:bg-neutral-200"
-            aria-label="더보기 메뉴"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="5" r="1.5" fill="#111111" />
-              <circle cx="12" cy="12" r="1.5" fill="#111111" />
-              <circle cx="12" cy="19" r="1.5" fill="#111111" />
-            </svg>
-          </button>
-        )}
-      </div>
+          {isEditMode && (
+            <button
+              onClick={handleCancel}
+              disabled={isProcessing}
+              className="flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 bg-neutral-100 text-neutral-600 hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              취소
+            </button>
+          )}
+          {!isEditMode && (
+            <button
+              onClick={moreMenuModal.open}
+              className="flex h-10 w-10 items-center justify-center rounded-[100px] bg-neutral-50 transition-colors hover:bg-neutral-200"
+              aria-label="더보기 메뉴"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="5" r="1.5" fill="#111111" />
+                <circle cx="12" cy="12" r="1.5" fill="#111111" />
+                <circle cx="12" cy="19" r="1.5" fill="#111111" />
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Cancel Confirmation Modal */}
       <ConfirmModal
