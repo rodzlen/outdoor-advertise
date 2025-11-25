@@ -149,6 +149,8 @@ class SelectorNode(BaseNode):
                 self.logger.warning(f"매체 ID {score_item.media_id}를 찾을 수 없습니다. 스킵합니다.")
                 continue
 
+            # 월 단위 비용 * 캠페인 기간(개월)으로 총 비용 계산
+            # monthly_cost는 이미 월 단위로 정규화된 가격 (주 단위도 4주분 가격)
             media_total_cost = media["monthly_cost"] * campaign_duration
 
             scored_candidates.append(
@@ -162,6 +164,7 @@ class SelectorNode(BaseNode):
                     "total_cost": media_total_cost,
                     "score": score_item.purpose_score,
                     "location_str": media.get("location_str", ""),  # 다중 지역 지원
+                    "period_type": media.get("period_type", "개월"),  # 계약 단위 타입 (주/개월)
                 }
             )
 
@@ -206,6 +209,16 @@ class SelectorNode(BaseNode):
         # 최종 추천 리스트 생성
         recommendations = []
         for candidate in best_combination:
+            # period_type에 따라 period_value 계산
+            period_type = candidate.get("period_type", "개월")
+            if period_type == "주":
+                # 주 단위: campaign_duration(개월) * 4 = 총 주 수
+                period_value = campaign_duration * 4
+            else:
+                # 개월 단위: campaign_duration 그대로
+                period_value = campaign_duration
+                period_type = "개월"  # "월"이 들어올 수 있으므로 정규화
+
             recommendations.append(
                 {
                     "media_id": candidate["media_id"],
@@ -214,8 +227,8 @@ class SelectorNode(BaseNode):
                         "option_id": candidate["option_id"],
                         "price": candidate["monthly_cost"],
                     },
-                    "period_type": "월",
-                    "period_value": campaign_duration,
+                    "period_type": period_type,
+                    "period_value": period_value,
                     "name": candidate["name"],
                     "description": candidate["description"],
                     "monthly_cost": candidate["monthly_cost"],

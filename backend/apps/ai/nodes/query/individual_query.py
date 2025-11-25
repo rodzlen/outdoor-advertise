@@ -38,6 +38,8 @@ class IndividualQuery:
             town = None
 
         # 예산 내 옵션만 prefetch
+        # 주의: 주 단위 매체는 월 단위로 변환하여 필터링해야 하지만,
+        # 여기서는 보수적으로 필터링 (주 단위는 4배 계산되므로 월 예산으로만 필터)
         budget_options_prefetch = Prefetch(
             "options",
             queryset=MediaOption.objects.filter(option__price__lte=monthly_budget)
@@ -106,6 +108,11 @@ class IndividualQuery:
                 continue
 
             media_option = media.budget_options[0]  # 가장 저렴한 옵션 (order_by 적용됨)
+
+            # DB에 저장된 가격:
+            # - 주 단위: 4주분 가격 (period_value=4)
+            # - 개월 단위: 1개월분 가격 (period_value=1)
+            # 둘 다 월 단위 비용으로 간주 가능
             monthly_cost = media_option.option.price
 
             # 매체 이름에서 "애드로버 AI", "| 애드로버 AI" 등 모든 패턴 제거
@@ -119,6 +126,7 @@ class IndividualQuery:
                     "name": media_title,
                     "description": media.description,
                     "monthly_cost": monthly_cost,
+                    "period_type": media.period_type,  # 계약 단위 타입 (주/개월)
                 }
             )
 

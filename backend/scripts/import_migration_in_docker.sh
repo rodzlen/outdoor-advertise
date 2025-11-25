@@ -6,11 +6,15 @@
 # ==========================================================
 
 # 1-1. 데이터베이스 초기화 (도커 컨테이너 내부에서 실행)
+# 먼저 기존 연결 종료
+docker exec helloooh-db psql -U admin -d postgres -c "SELECT pg_terminate_backend(pg_stat_activity.pid) FROM pg_stat_activity WHERE pg_stat_activity.datname = 'outsourcing' AND pid <> pg_backend_pid();" 2>/dev/null || true
+# 데이터베이스 삭제 및 재생성
 docker exec helloooh-db psql -U admin -d postgres -c "DROP DATABASE IF EXISTS outsourcing;"
 docker exec helloooh-db psql -U admin -d postgres -c "CREATE DATABASE outsourcing;"
 
 # 1-2. migrate 실행 (백엔드 컨테이너 내부에서 실행)
-docker exec helloooh-backend uv run python manage.py migrate
+# Docker 환경에서는 DB_HOST를 postgres로 오버라이드
+docker exec -e DB_HOST=postgres helloooh-backend uv run python manage.py migrate
 
 # ----------------------------------------------------------
 # 스크립트 실행 함수 (백엔드 컨테이너 내부에서 실행)
@@ -22,7 +26,8 @@ run_script() {
     echo "🚀 Starting import: $SCRIPT_PATH"
 
     # 도커 컨테이너 내부에서 Python 스크립트 실행
-    docker exec helloooh-backend uv run python "$SCRIPT_PATH"
+    # Docker 환경에서는 DB_HOST를 postgres로 오버라이드
+    docker exec -e DB_HOST=postgres helloooh-backend uv run python "$SCRIPT_PATH"
 
     if [ $? -eq 0 ]; then
         echo "✅ Success: $SCRIPT_PATH finished."

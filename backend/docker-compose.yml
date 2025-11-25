@@ -4,7 +4,7 @@ services:
     image: postgres:15-alpine
     container_name: helloooh-db
     env_file:
-      - env/.prod.env
+      - env/.local.env
     environment:
       - POSTGRES_DB=${DB_NAME:-outsourcing}
       - POSTGRES_USER=${DB_USER:-admin}

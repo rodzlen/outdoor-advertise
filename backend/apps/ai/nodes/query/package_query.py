@@ -95,6 +95,10 @@ class PackageQuery:
             if not media_option:
                 continue
 
+            # DB에 저장된 가격:
+            # - 주 단위: 4주분 가격 (period_value=4)
+            # - 개월 단위: 1개월분 가격 (period_value=1)
+            # 둘 다 월 단위 비용으로 간주 가능
             monthly_cost = media_option.option.price
 
             # 매체 이름에서 "애드로버 AI", "| 애드로버 AI" 등 모든 패턴 제거
@@ -107,6 +111,7 @@ class PackageQuery:
                 "name": media_title,
                 "description": media.description,
                 "monthly_cost": monthly_cost,
+                "period_type": media.period_type,  # 계약 단위 타입 (주/개월)
             }
 
             # 카테고리별로 중복 필터링용 ID 수집
