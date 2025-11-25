@@ -29,6 +29,11 @@ interface CampaignWithMedias {
   status: 'planning' | 'inquiring' | 'active' | 'completed'
   budget?: number | null
   ai_report?: string // AI 리포트 텍스트 (있으면 AI 생성 캠페인)
+  allPoints?: Array<{
+    media_id: number
+    lat: number
+    lon: number
+  }> // 모든 좌표 데이터
   medias: Array<{
     id: string
     campaignItemId: number
@@ -241,6 +246,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
   // CampaignMap에 전달할 데이터 변환 (Hook이므로 조건문 전에 위치)
   const campaignMapData = useMemo(() => {
+    // 기존 매체별 마커 (하위 호환성을 위해 유지)
     const transformedMedia = mediaList
       .filter((media) => {
         // 삭제된 매체 제외
@@ -282,13 +288,59 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         }
       })
 
+    // 모든 좌표를 개별 마커로 변환
+    const allPointsMarkers = (campaign.allPoints || [])
+      .filter((point) => {
+        // 해당 매체가 삭제되지 않았고, 카테고리 필터에 맞는지 확인
+        const media = mediaList.find((m) => parseInt(m.id) === point.media_id)
+        if (!media || deletedMediaIds.has(media.id)) return false
+        if (selectedCategory === 'all') return true
+        return media.category === selectedCategory
+      })
+      .map((point, index) => {
+        const media = mediaList.find((m) => parseInt(m.id) === point.media_id)
+        if (!media) return null
+        
+        const originalMedia = campaign.medias.find((m) => parseInt(m.id) === point.media_id)
+        
+        return {
+          id: `${media.id}_${index}`, // 고유 ID 생성 (media_id + index)
+          name: media.name,
+          location: {
+            latitude: point.lat,
+            longitude: point.lon,
+            address: media.location.address || '',
+          },
+          category: media.category,
+          impressions: {
+            daily: parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0,
+            monthly: (parseInt(media.exposureInfo?.match(/\d+/)?.[0] || '0') || 0) * 30,
+          },
+          pricing: {
+            monthly: media.price,
+          },
+          images: media.imageUrl ? [media.imageUrl] : undefined,
+          isPackage: media.isPackage,
+          detailUrl: generateMediaDetailUrl(media),
+          // 원본 매체 ID 보존 (클릭 시 매체 식별용)
+          originalMediaId: media.id,
+          // 캠페인 전용 필드
+          transmission_second: originalMedia?.options?.[0]?.transmission_second,
+          transmission_per_day: originalMedia?.options?.[0]?.transmission_per_day,
+          monthlyPrice: originalMedia?.options?.[0]?.price,
+          period_type: media.periodType,
+          period_value: media.originPeriodValue || 1,
+        }
+      })
+      .filter(Boolean) as any[]
+
     return {
       id: campaign.id,
       title: campaign.name,
-      media: transformedMedia,
+      media: allPointsMarkers, // 모든 좌표 기반 마커 사용
       categories: Array.from(new Set(transformedMedia.map((m) => m.category))),
     }
-  }, [mediaList, deletedMediaIds, selectedCategory, campaign.id, campaign.name])
+  }, [mediaList, deletedMediaIds, selectedCategory, campaign.id, campaign.name, campaign.allPoints])
 
   // 캠페인 기능 설정
   const campaignFeatures: CampaignFeatures = {
@@ -403,7 +455,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
   // 지도 마커 클릭 시 팝업만 표시 (실제 이동은 팝업 클릭 시)
   const handleMediaSelect = (mediaId: string) => {
-    console.log('마커 클릭:', mediaId)
+    // 복합 ID (media_id_index) 에서 원본 매체 ID 추출
+    const originalMediaId = mediaId.includes('_') ? mediaId.split('_')[0] : mediaId
+    console.log('마커 클릭:', mediaId, '→ 원본 매체 ID:', originalMediaId)
     // 마커 클릭 시에는 팝업만 표시됨
     // 실제 페이지 이동은 팝업 내부의 onClick 이벤트에서 처리
   }

@@ -26,6 +26,8 @@ interface CampaignMedia {
   }
   images?: string[]
   detailUrl?: string
+  // 원본 매체 ID (복합 마커에서 사용)
+  originalMediaId?: string
   // 캠페인 전용 필드 추가
   transmission_second?: number
   transmission_per_day?: number
@@ -99,7 +101,7 @@ export function CampaignMap({
       imageUrl: item.images?.[0],
       detailUrl: item.detailUrl,
       metadata: {
-        mediaId: item.id,
+        mediaId: item.originalMediaId || item.id, // originalMediaId가 있으면 그것을 사용
         category: item.category,
         detailUrl: item.detailUrl,
       },
