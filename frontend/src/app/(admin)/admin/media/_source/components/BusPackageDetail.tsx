@@ -11,7 +11,11 @@ export function BusPackageDetail({ media }: BusPackageDetailProps) {
     { label: '타입', value: media.type, show: !!media.type },
     { label: '기기 수', value: media.device ? `${media.device}개` : '', show: !!media.device },
     { label: '면 수', value: media.surface ? `${media.surface}개` : '', show: !!media.surface },
-    { label: '총 구조물', value: media.total_structure_count ? `${media.total_structure_count}개` : '', show: !!media.total_structure_count },
+    {
+      label: '총 구좌 수',
+      value: media.total_structure_count ? `${media.total_structure_count}개` : '',
+      show: !!media.total_structure_count,
+    },
   ]
 
   return (

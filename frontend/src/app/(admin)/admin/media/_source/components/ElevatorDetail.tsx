@@ -8,12 +8,36 @@ interface ElevatorDetailProps {
 
 export function ElevatorDetail({ media }: ElevatorDetailProps) {
   const specs = [
-    { label: '세대 수', value: media.households ? `${media.households}세대` : '', show: !!media.households },
-    { label: '준공년도', value: media.occupancy_year ? `${media.occupancy_year}년` : '', show: !!media.occupancy_year },
-    { label: '내부 모니터', value: media.ev_internal_monitor ? `${media.ev_internal_monitor}개` : '', show: !!media.ev_internal_monitor },
-    { label: '대기실 모니터', value: media.waiting_area_monitor !== undefined ? `${media.waiting_area_monitor}개` : '', show: media.waiting_area_monitor !== undefined },
-    { label: '총 구조물', value: media.total_structure ? `${media.total_structure}개` : '', show: !!media.total_structure },
-    { label: '단가', value: media.unit_price ? `${media.unit_price.toLocaleString()}원` : '', show: !!media.unit_price },
+    {
+      label: '세대 수',
+      value: media.households ? `${media.households}세대` : '',
+      show: !!media.households,
+    },
+    {
+      label: '준공년도',
+      value: media.occupancy_year ? `${media.occupancy_year}년` : '',
+      show: !!media.occupancy_year,
+    },
+    {
+      label: '내부 모니터',
+      value: media.ev_internal_monitor ? `${media.ev_internal_monitor}개` : '',
+      show: !!media.ev_internal_monitor,
+    },
+    {
+      label: '대기실 모니터',
+      value: media.waiting_area_monitor !== undefined ? `${media.waiting_area_monitor}개` : '',
+      show: media.waiting_area_monitor !== undefined,
+    },
+    {
+      label: '총 동 수',
+      value: media.total_structure ? `${media.total_structure}개` : '',
+      show: !!media.total_structure,
+    },
+    {
+      label: '단가',
+      value: media.unit_price ? `${media.unit_price.toLocaleString()}원` : '',
+      show: !!media.unit_price,
+    },
   ]
 
   return (
