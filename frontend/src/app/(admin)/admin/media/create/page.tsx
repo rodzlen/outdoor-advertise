@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
@@ -21,6 +22,7 @@ import { ArrowLeft, Save } from 'lucide-react'
 import { useV1AdminsBillboardsCreateMutation } from '@/generated/swagger/AdminsBillboard/AdminsBillboard.query'
 import { useV1AdminsBusSinglesCreateMutation } from '@/generated/swagger/AdminsBusSingle/AdminsBusSingle.query'
 import { useV1AdminsElevatorsCreateMutation } from '@/generated/swagger/AdminsElevator/AdminsElevator.query'
+import { QUERY_KEY_ADMINS_MEDIA_API } from '@/generated/swagger/AdminsMedia/AdminsMedia.query'
 import { AddressInput } from '@/components/AddressInput'
 
 const mediaSchema = z
@@ -161,6 +163,7 @@ type MediaFormData = z.infer<typeof mediaSchema>
 
 export default function MediaCreatePage() {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const { addNotification } = useNotification()
   const [imageFiles, setImageFiles] = useState<File[]>([])
   const [addresses, setAddresses] = useState<
@@ -208,7 +211,15 @@ export default function MediaCreatePage() {
           title: '전광판이 등록되었습니다.',
           message: '새로운 전광판이 성공적으로 등록되었습니다.',
         })
-        router.push('/admin/media')
+        // 강력한 캐시 무효화 - 모든 관련 쿼리 제거 후 재페치
+        queryClient.removeQueries({ 
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        })
+        queryClient.refetchQueries({ 
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        })
+        // 캐시 무효화 완료 후 페이지 이동
+        setTimeout(() => router.push('/admin/media'), 200)
       },
       onError: (error) => {
         addNotification({
@@ -228,7 +239,15 @@ export default function MediaCreatePage() {
           title: '버스정류장이 등록되었습니다.',
           message: '새로운 버스정류장이 성공적으로 등록되었습니다.',
         })
-        router.push('/admin/media')
+        // 강력한 캐시 무효화 - 모든 관련 쿼리 제거 후 재페치
+        queryClient.removeQueries({ 
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        })
+        queryClient.refetchQueries({ 
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        })
+        // 캐시 무효화 완료 후 페이지 이동
+        setTimeout(() => router.push('/admin/media'), 200)
       },
       onError: (error) => {
         addNotification({
@@ -248,7 +267,15 @@ export default function MediaCreatePage() {
           title: '엘리베이터가 등록되었습니다.',
           message: '새로운 엘리베이터가 성공적으로 등록되었습니다.',
         })
-        router.push('/admin/media')
+        // 강력한 캐시 무효화 - 모든 관련 쿼리 제거 후 재페치
+        queryClient.removeQueries({ 
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        })
+        queryClient.refetchQueries({ 
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        })
+        // 캐시 무효화 완료 후 페이지 이동
+        setTimeout(() => router.push('/admin/media'), 200)
       },
       onError: (error) => {
         addNotification({
