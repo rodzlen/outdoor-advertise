@@ -18,11 +18,11 @@ export function useBusPackageCreate() {
           message: '새로운 버스 패키지가 성공적으로 등록되었습니다.',
         })
         // 강력한 캐시 무효화 - 모든 관련 쿼리 제거 후 재페치
-        queryClient.removeQueries({ 
-          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        queryClient.removeQueries({
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST',
         })
-        queryClient.refetchQueries({ 
-          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        queryClient.refetchQueries({
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST',
         })
         // 캐시 무효화 완료 후 페이지 이동
         setTimeout(() => router.push('/admin/media'), 200)
@@ -37,45 +37,69 @@ export function useBusPackageCreate() {
     },
   })
 
-  const createBusPackage = async (
-    data: BusPackageFormData, 
-    imageFiles: File[],
-    selectedOptions: number[]
-  ) => {
+  const createBusPackage = async (data: BusPackageFormData, imageFiles: File[]) => {
     try {
-      // FormData 생성 (multipart/form-data 지원)
+      // FormData 생성
       const formData = new FormData()
-      
-      // 기본 정보
+
+      // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
       formData.append('title', data.title)
-      formData.append('description', data.description || '')
+      formData.append('description', data.description)
       formData.append('address_description', data.address_description || '')
-      formData.append('start_at', data.start_at || '06:00:00')
-      formData.append('end_at', data.end_at || '22:00:00')
+
+      // 운영 시간 (필수)
+      formData.append('start_at', data.start_at)
+      formData.append('end_at', data.end_at)
+
+      // 계약 정보 (필수)
       formData.append('period_value', data.period_value.toString())
       formData.append('period_type', data.period_type)
+
+      // 노출 설정
       formData.append('is_visible', data.is_visible.toString())
-      
+
+      // 버스 패키지 특화 필드들 (필수)
+      formData.append('shelter_type', data.shelter_type)
+      formData.append('type', data.type)
+      formData.append('orientation', data.orientation)
+      formData.append('placement', data.placement)
+      formData.append('device', data.device.toString())
+      formData.append('surface', data.surface.toString())
+      formData.append('total_structure_count', data.total_structure_count.toString())
+
+      // 선택적 필드들
+      if (data.image_alt) {
+        formData.append('image_alt', data.image_alt)
+      }
+      if (data.spec) {
+        formData.append('spec', data.spec)
+      }
+      if (data.resolution) {
+        formData.append('resolution', data.resolution)
+      }
+
       // 이미지 파일 추가
       imageFiles.forEach((file) => {
         formData.append('images', file)
       })
 
-      // 버스 정류소 정보 추가
+      // 위치 정보 배열 (주소 배열로 전송)
+      if (data.locations && data.locations.length > 0) {
+        formData.append('location_addresses', JSON.stringify(data.locations))
+      }
+
+      // 버스 정류소 정보 (JSON으로 전송)
       if (data.bus_stop_items.length > 0) {
         formData.append('bus_stop_items', JSON.stringify(data.bus_stop_items))
       }
 
-      // 선택된 옵션 ID 추가
-      if (selectedOptions.length > 0) {
-        const optionIds = selectedOptions.map(optionId => ({ id: optionId }))
-        formData.append('option_ids', JSON.stringify(optionIds))
+      // 옵션 정보 (JSON으로 전송) - 전광판과 동일한 방식
+      if (data.options && data.options.length > 0) {
+        formData.append('options', JSON.stringify(data.options))
       }
-      
-      busPackageCreateMutation.mutate({
-        data: formData as any,
-      })
+
+      busPackageCreateMutation.mutate({ data: formData as any })
     } catch (error) {
       addNotification({
         type: 'error',

@@ -22,11 +22,7 @@ const MEDIA_OPTIONS = [
   { value: 'busPackage', label: '버스 패키지' },
 ]
 
-function CategorySelector({ 
-  onSelect 
-}: { 
-  onSelect: (category: MediaCategory) => void 
-}) {
+function CategorySelector({ onSelect }: { onSelect: (category: MediaCategory) => void }) {
   const [selectedCategory, setSelectedCategory] = useState<MediaCategory>('')
 
   const handleSelect = (value: string) => {
@@ -39,10 +35,7 @@ function CategorySelector({
 
   return (
     <Card className="p-6">
-      <FormSection 
-        title="매체 카테고리 선택" 
-        description="생성할 매체의 종류를 선택해주세요."
-      >
+      <FormSection title="매체 카테고리 선택" description="생성할 매체의 종류를 선택해주세요.">
         <FormGroup>
           <SelectField
             label="카테고리"
@@ -73,6 +66,7 @@ export default function MediaCreatePage() {
         return <ApartmentCreateForm />
       case 'busPackage':
         return <BusPackageCreateForm />
+
       default:
         return <CategorySelector onSelect={setSelectedCategory} />
     }
@@ -86,18 +80,14 @@ export default function MediaCreatePage() {
           뒤로 가기
         </Button>
         <h1 className="text-2xl font-bold">
-          {selectedCategory ? (
-            MEDIA_OPTIONS.find(option => option.value === selectedCategory)?.label + ' 등록'
-          ) : (
-            '매체 등록'
-          )}
+          {selectedCategory
+            ? MEDIA_OPTIONS.find((option) => option.value === selectedCategory)?.label + ' 등록'
+            : '매체 등록'}
         </h1>
         <p className="mt-1 text-gray-500">
-          {selectedCategory ? (
-            '선택한 매체 정보를 입력해주세요.'
-          ) : (
-            '새로운 매체를 등록하고 관리할 수 있습니다.'
-          )}
+          {selectedCategory
+            ? '선택한 매체 정보를 입력해주세요.'
+            : '새로운 매체를 등록하고 관리할 수 있습니다.'}
         </p>
       </div>
 

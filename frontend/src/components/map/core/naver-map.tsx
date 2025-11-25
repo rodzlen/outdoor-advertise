@@ -340,7 +340,22 @@ export function NaverMap({
           `,
               anchor: new naver.maps.Point(20, 20),
             }
-          : undefined,
+          : {
+              // 보라색 핀 마커만
+              content: `
+                <div style="
+                  width: 24px;
+                  height: 24px;
+                  background: #6040B0;
+                  border-radius: 50% 50% 50% 0;
+                  transform: rotate(-45deg);
+                  border: 2px solid white;
+                  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+                "></div>
+              `,
+              size: new naver.maps.Size(24, 24),
+              anchor: new naver.maps.Point(12, 24),
+            },
       })
 
       // 라벨 제거 - 클릭 시 팝업만 사용
@@ -614,18 +629,7 @@ export function NaverMap({
                             </p>`
                             : ''
                         }
-                        ${
-                          marker.price
-                            ? `<p style="
-                              margin: 0 0 4px 0; 
-                              font-size: 12px; 
-                              font-weight: 500; 
-                              color: #2563eb;
-                            ">
-                              ${marker.price}
-                            </p>`
-                            : ''
-                        }
+                      
                         ${
                           marker.address || marker.content
                             ? `<p style="
