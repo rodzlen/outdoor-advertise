@@ -145,45 +145,38 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
     @extend_schema_field(PointSerializer(many=True))
     def get_points(self, obj: Campaign):
         points_list = []
+
         for media_obj in obj.medias.all():
             media = media_obj.media
+            media_id = media.media_id
+
+            # 패키지는 좌표 제외
+            if media.is_package:
+                continue
 
             # BusAd의 경우 BusStop에서 좌표 가져오기
-            if media.media_category in ["bus", "bus_pkg"] and getattr(media, "busad", None):
-                for item in getattr(media.busad, "_prefetched_bus_stop_items", []):
+            if media.media_category == "bus" and hasattr(media, "busad"):
+                bus_stop_items = getattr(media.busad, "_prefetched_bus_stop_items", [])
+                for item in bus_stop_items:
                     if item.bus_stop and item.bus_stop.lat and item.bus_stop.lon:
                         points_list.append(
                             {
-                                "media_id": media.media_id,
-                                "lat": Decimal(str(item.bus_stop.lat)) if item.bus_stop.lat else None,
-                                "lon": Decimal(str(item.bus_stop.lon)) if item.bus_stop.lon else None,
+                                "media_id": media_id,
+                                "lat": Decimal(str(item.bus_stop.lat)),
+                                "lon": Decimal(str(item.bus_stop.lon)),
                             }
                         )
 
-            # ElevatorPKG의 경우 연결된 ElevatorAD들의 좌표 가져오기
-            elif media.media_category == "elevator_pkg" and hasattr(media, "elevatorpkg"):
-                # ElevatorPKGItem을 통해 연결된 ElevatorAD들의 좌표 가져오기
-                for pkg_item in media.elevatorpkg.elevatorpkgitem_set.all():
-                    elevator_ad = pkg_item.elevator_ad
-                    for coord in getattr(elevator_ad, "_prefetched_coordinates", []):
-                        if coord.coordinate:
-                            points_list.append(
-                                {
-                                    "media_id": media.media_id,
-                                    "lat": Decimal(str(coord.coordinate.lat)) if coord.coordinate.lat else None,
-                                    "lon": Decimal(str(coord.coordinate.lon)) if coord.coordinate.lon else None,
-                                }
-                            )
-
             # BillboardAD, ElevatorAD의 경우 MediaCoordinate에서 좌표 가져오기
             else:
-                for coord in getattr(media, "_prefetched_coordinates", []):
-                    if coord.coordinate:
+                coordinates = getattr(media, "_prefetched_coordinates", [])
+                for coord in coordinates:
+                    if coord.coordinate and coord.coordinate.lat and coord.coordinate.lon:
                         points_list.append(
                             {
-                                "media_id": media.media_id,
-                                "lat": Decimal(str(coord.coordinate.lat)) if coord.coordinate.lat else None,
-                                "lon": Decimal(str(coord.coordinate.lon)) if coord.coordinate.lon else None,
+                                "media_id": media_id,
+                                "lat": Decimal(str(coord.coordinate.lat)),
+                                "lon": Decimal(str(coord.coordinate.lon)),
                             }
                         )
 
