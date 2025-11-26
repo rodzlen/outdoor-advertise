@@ -36,5 +36,4 @@ urlpatterns = [
     path("bookmark/media-list/", BookmarkListView.as_view(), name="bookmark-list"),
     # 존재 매체 지역정보 조회
     path("locations/<str:media_category>/", ExistLocationView.as_view(), name="location-list"),
-
 ]
