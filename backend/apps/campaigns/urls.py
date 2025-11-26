@@ -2,6 +2,7 @@ from django.urls import path
 
 from apps.campaigns.views.ai_views import CreateAICampaignView
 from apps.campaigns.views.campaign_views import (
+    CampaignCancelView,
     CampaignCreateAPIView,
     CampaignDeleteAPIView,
     CampaignDetailView,
@@ -10,7 +11,7 @@ from apps.campaigns.views.campaign_views import (
     CampaignMediaDeleteAPIView,
     CampaignMediaOptionListAPIView,
     CampaignMediaUpdateAPIView,
-    CampaignRegisterAPIView, CampaignCancelView,
+    CampaignRegisterAPIView,
 )
 
 app_name = "campaigns"

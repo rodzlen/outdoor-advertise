@@ -425,6 +425,7 @@ class CampaignRegisterAPIView(APIView):
                 {"error": "캠페인 문의 등록 중 오류가 발생했습니다."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
+
 class CampaignCancelView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -444,9 +445,9 @@ class CampaignCancelView(APIView):
         responses={
             204: {"description": "성공적으로 취소됨"},
             404: {"description": "캠페인을 찾을 수 없음"},
-        }
+        },
     )
-    def post(self, request, campaign_id:int):
+    def post(self, request, campaign_id: int):
         user = request.user
         try:
             pending_campaign = Campaign.objects.get(campaign_id=campaign_id, user=user, status="문의중")
