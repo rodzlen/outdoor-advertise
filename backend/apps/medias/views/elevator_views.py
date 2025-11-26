@@ -31,15 +31,24 @@ from apps.medias.serializers.elevator_serializer import (
 
 
 @extend_schema(
-    tags=["[Media] Elevator AD"],
-    summary="엘리베이터 광고 (단일) 리스트업",
-    description=("엘레베이터 광고(단일) 목록을 조회합니다\n" "- AllowAny"),
+    tags=["[Media] Elevator"],
+    summary="엘리베이터 광고 통합 리스트업 (단일 + 패키지)",
+    description="엘리베이터 광고(단일 + 패키지) 통합 리스트를 조회합니다. 패키지는 좌표 없이 반환됩니다.\n- AllowAny\n- is_package 파라미터로 필터링 가능",
     responses={200: ElevatorListSerializer(many=True)},
-    parameters=AD_FILTERS,
+    parameters=AD_FILTERS
+    + [
+        {
+            "name": "is_package",
+            "in": "query",
+            "description": "패키지 여부 필터 (true: 패키지만, false: 단일만, 없으면 모두)",
+            "required": False,
+            "schema": {"type": "boolean"},
+        }
+    ],
 )
-class ElevatorADListView(generics.ListAPIView):
+class ElevatorListView(generics.ListAPIView):
     """
-    엘리베이터 단일 광고 리스트
+    엘리베이터 통합 광고 리스트
     """
 
     permission_classes = [AllowAny]
@@ -49,14 +58,18 @@ class ElevatorADListView(generics.ListAPIView):
         user = self.request.user
         query_params = self.request.query_params
 
-        # 💡 지역 필터링 조건 딕셔너리 생성
+        # 기본 필터링 조건
         filter_kwargs = {}
-        location_q = Q()
-
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
 
-        # 지역 필터링 - 전국이 포함된 광고는 항상 반환
+        # is_package 필터링
+        is_package = query_params.get("is_package")
+        if is_package is not None:
+            filter_kwargs["is_package"] = is_package.lower() == "true"
+
+        # 지역 필터링 (단일/패키지 모두 media_locations 사용)
+        location_q = Q()
         if city := query_params.get("city"):
             location_q &= Q(media_locations__location__city__iexact=city) | Q(media_locations__location__city="전국")
         if district := query_params.get("district"):
@@ -67,9 +80,11 @@ class ElevatorADListView(generics.ListAPIView):
             location_q &= Q(media_locations__location__town__iexact=town) | Q(media_locations__location__city="전국")
 
         base_qs = (
-            Media.objects.filter(elevatorad__isnull=False, is_package=False, is_visible=True, **filter_kwargs)
+            Media.objects.filter(
+                Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False), is_visible=True, **filter_kwargs
+            )
             .filter(location_q)
-            .select_related("elevatorad")
+            .select_related("elevatorad", "elevatorpkg")
             .prefetch_related(
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
@@ -77,13 +92,13 @@ class ElevatorADListView(generics.ListAPIView):
                 Prefetch("media_locations__location"),
             )
             .distinct()
+            .order_by("created_at")
         )
 
         if user and not user.is_anonymous:
             return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
         else:
-            base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
-            return base_qs
+            return base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
 
 
 @extend_schema(
@@ -113,64 +128,6 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
                 Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
                 Prefetch("media_locations__location"),
             )
-        )
-
-        if user and not user.is_anonymous:
-            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
-        else:
-            base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
-            return base_qs
-
-
-@extend_schema(
-    tags=["[Media] Elevator Package"],
-    summary="엘리베이터 광고 (패키지) 리스트업",
-    description=(
-        "엘레베이터 광고(패키지) 목록을 조회합니다\n"
-        "엘리베이터 패키지 목록 조회에서는 coordinate와 location이 없습니다."
-    ),
-    responses={200: ElevatorListSerializer(many=True)},
-    parameters=AD_FILTERS,
-)
-class ElevatorPKGListView(generics.ListAPIView):
-    """
-    엘리베이터 패키지 리스트
-    """
-
-    permission_classes = [AllowAny]
-    serializer_class = ElevatorListSerializer
-
-    def get_queryset(self):
-        user = self.request.user
-        query_params = self.request.query_params
-
-        # 💡 지역 필터링 조건 딕셔너리 생성
-        filter_kwargs = {}
-        location_q = Q()
-
-        if name := query_params.get("name"):
-            filter_kwargs["name__icontains"] = name
-
-        # 지역 필터링 - 전국이 포함된 광고는 항상 반환
-        if city := query_params.get("city"):
-            location_q &= Q(media_locations__location__city__iexact=city) | Q(media_locations__location__city="전국")
-        if district := query_params.get("district"):
-            location_q &= Q(media_locations__location__district__iexact=district) | Q(
-                media_locations__location__city="전국"
-            )
-        if town := query_params.get("town"):
-            location_q &= Q(media_locations__location__town__iexact=town) | Q(media_locations__location__city="전국")
-
-        base_qs = (
-            Media.objects.filter(elevatorpkg__isnull=False, is_package=True, is_visible=True, **filter_kwargs)
-            .filter(location_q)
-            .select_related("elevatorpkg")
-            .prefetch_related(
-                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
-                "media_bookmarks",
-                Prefetch("media_locations__location"),
-            )
-            .distinct()
         )
 
         if user and not user.is_anonymous:

@@ -55,6 +55,7 @@ class BillboardListView(generics.ListAPIView):
                 Prefetch("media_locations__location"),
             )
             .distinct()
+            .order_by("created_at")
         )
 
         # 로그인 유저가 있으면 북마크 여부 annotate
