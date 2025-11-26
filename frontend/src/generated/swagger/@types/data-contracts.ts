@@ -3113,6 +3113,43 @@ export interface SocialLoginStartType {
  */
 export type StatusEnumType = '계획중' | '문의중' | '진행중' | '종료' // X-enumName Values Missing
 
+export interface TermCreateRequestRequestType {
+  /**
+   * 약관 내용
+   * @minLength 1
+   */
+  content: string
+  /**
+   * 시행일자
+   * @format date-time
+   */
+  adjust_at: string
+  /**
+   * 버전
+   * @minLength 1
+   */
+  version: string
+}
+
+export interface TermCreateResponseType {
+  term_id: number
+  message: string
+}
+
+export interface TermDataType {
+  version: string
+  content: string
+  /** @format date-time */
+  created_at: string
+  /** @format date-time */
+  adjust_at: string
+}
+
+export interface TermsListResponseType {
+  type: string
+  terms: TermDataType[]
+}
+
 /**
  * 토큰 시리얼라이저
  */
