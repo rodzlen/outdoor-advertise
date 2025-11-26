@@ -291,7 +291,7 @@ export function ElevatorPackageCreateForm() {
                 }))
                 setValue('coordinates', newCoordinates)
               }}
-              maxAddresses={1} // 엘리베이터 패키지는 1개 주소만
+              maxAddresses={3} // 엘리베이터 패키지는 최대 3개 주소
               error={errors.location_address?.message}
             />
           </div>

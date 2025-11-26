@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { MapPin, Search, X, Plus, Bus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { geocodeFullAddress } from '@/services/location/naver-search.service'
+import { geocodeFullAddress, searchMultipleAddresses } from '@/services/location/naver-search.service'
 import { useV1AdminsBusStopsSearchListQuery } from '@/generated/swagger/AdminsBusStop/AdminsBusStop.query'
 import type { BusStopSearchType } from '@/generated/swagger/@types/data-contracts'
 
@@ -40,6 +40,10 @@ export function AddressInput({
   const [isLoading, setIsLoading] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
   const [showBusStopResults, setShowBusStopResults] = useState(false)
+  
+  // 주소 검색 결과 관련 상태
+  const [searchResults, setSearchResults] = useState<Address[]>([])
+  const [showSearchResults, setShowSearchResults] = useState(false)
 
   // 버스정류장 검색
   const { data: busStopData, refetch: searchBusStops } = useV1AdminsBusStopsSearchListQuery({
@@ -74,33 +78,28 @@ export function AddressInput({
         await searchBusStops()
         setShowBusStopResults(true)
       } else {
-        // 주소 검색
-        const result = await geocodeFullAddress(inputValue)
+        // 주소 검색 - 여러 결과 표시
+        const results = await searchMultipleAddresses(inputValue)
         
-        if (!result) {
+        if (!results || results.length === 0) {
           setValidationError('입력한 주소를 찾을 수 없습니다. 정확한 주소를 입력해주세요.')
           return
         }
 
-        // 중복 체크
-        const isDuplicate = value.some(existingAddress => 
-          existingAddress.address === result.address
-        )
+        // 검색 결과를 Address 형식으로 변환
+        const formattedResults: Address[] = results.map((result, index) => ({
+          id: `search-${Date.now()}-${index}`,
+          address: result.address,
+          lat: result.lat,
+          lon: result.lon,
+          legalCode: result.legalCode,
+          adminCode: result.adminCode,
+          region: result.region
+        }))
 
-        if (isDuplicate) {
-          setValidationError('⚠️ 이미 추가된 주소입니다. 다른 주소를 입력해주세요.')
-          return
-        }
-
-        // 새 주소 추가
-        const newAddress: Address = {
-          id: Date.now().toString(),
-          ...result
-        }
-
-        onChange([...value, newAddress])
-        setInputValue('') // 입력 필드 초기화
-        setValidationError(null) // 에러 메시지 클리어
+        setSearchResults(formattedResults)
+        setShowSearchResults(true)
+        setValidationError(null)
       }
     } catch (error) {
       console.error('검색 실패:', error)
@@ -142,6 +141,36 @@ export function AddressInput({
     setValidationError(null) // 에러 메시지 클리어
   }
 
+  // 주소 검색 결과에서 주소 선택
+  const handleSelectAddress = (selectedAddress: Address) => {
+    // 중복 체크
+    const isDuplicate = value.some(existingAddress => 
+      existingAddress.address === selectedAddress.address
+    )
+
+    if (isDuplicate) {
+      setValidationError('⚠️ 이미 추가된 주소입니다. 다른 주소를 선택해주세요.')
+      return
+    }
+
+    if (value.length >= maxAddresses) {
+      setValidationError(`최대 ${maxAddresses}개의 주소만 추가할 수 있습니다`)
+      return
+    }
+
+    // 새 주소 추가
+    const newAddress: Address = {
+      ...selectedAddress,
+      id: Date.now().toString()
+    }
+
+    onChange([...value, newAddress])
+    setInputValue('') // 입력 필드 초기화
+    setShowSearchResults(false) // 검색 결과 닫기
+    setSearchResults([]) // 검색 결과 초기화
+    setValidationError(null) // 에러 메시지 클리어
+  }
+
 
   const handleRemove = (id: string) => {
     onChange(value.filter(addr => addr.id !== id))
@@ -174,6 +203,9 @@ export function AddressInput({
                 setValidationError(null)
                 if (mode as string === 'busStop') {
                   setShowBusStopResults(false)
+                } else {
+                  setShowSearchResults(false) // 주소 검색 결과 닫기
+                  setSearchResults([]) // 검색 결과 초기화
                 }
               }}
               onKeyPress={handleKeyPress}
@@ -189,6 +221,33 @@ export function AddressInput({
               }`}
               disabled={isLoading || value.length >= maxAddresses}
             />
+            
+            {/* 주소 검색 결과 드롭다운 */}
+            {showSearchResults && searchResults.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg z-10 max-h-64 overflow-y-auto">
+                {searchResults.map((address, index) => (
+                  <button
+                    key={`${address.id}-${index}`}
+                    type="button"
+                    onClick={() => handleSelectAddress(address)}
+                    className="w-full p-3 text-left hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0"
+                    disabled={isLoading}
+                  >
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-green-500 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900 truncate">
+                          {address.address}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {address.region.sido} {address.region.sigungu} {address.region.dong && `• ${address.region.dong}`}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <Button
             type="button"
