@@ -197,26 +197,42 @@ class BusPKGListSerializer(BusADListSerializer):
             "is_bookmarked",
         ]
 
+
+class BusUnifiedListSerializer(BusADListSerializer):
+    """단일 + 패키지 통합 리스트 Serializer"""
+    
+    @extend_schema_field(BusCoordinateSerializer(many=True))
+    def get_coordinates(self, obj: Media) -> list:
+        """패키지는 좌표 없이, 단일만 좌표 반환"""
+        if obj.is_package:
+            return []
+        
+        return super().get_coordinates(obj)
+
     @extend_schema_field(BusStopLocationSerializer(many=True))
     def get_bus_stop_locations(self, obj: Media) -> list:
-        # 패키지는 media_locations에서 location 정보 가져오기
-        locations_with_codes = []
-        for media_location in obj.media_locations.all():
-            location_instance = media_location.location
-            if location_instance:
-                locations_with_codes.append(
-                    (
-                        {
-                            "city": location_instance.city,
-                            "district": location_instance.district,
-                            "town": location_instance.town,
-                        },
-                        location_instance.location_code,
+        if obj.is_package:
+            # 패키지는 media_locations에서 location 정보 가져오기
+            locations_with_codes = []
+            for media_location in obj.media_locations.all():
+                location_instance = media_location.location
+                if location_instance:
+                    locations_with_codes.append(
+                        (
+                            {
+                                "city": location_instance.city,
+                                "district": location_instance.district,
+                                "town": location_instance.town,
+                            },
+                            location_instance.location_code,
+                        )
                     )
-                )
-        # location_code 순으로 정렬
-        locations_with_codes.sort(key=lambda x: x[1])
-        return [location for location, _ in locations_with_codes]
+            # location_code 순으로 정렬
+            locations_with_codes.sort(key=lambda x: x[1])
+            return [location for location, _ in locations_with_codes]
+        else:
+            # 단일은 기존 방식 사용
+            return super().get_bus_stop_locations(obj)
 
 
 class SimpleOptionSerializer(serializers.Serializer):
