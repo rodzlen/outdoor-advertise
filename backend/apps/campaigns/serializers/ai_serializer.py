@@ -55,11 +55,11 @@ class RequestSerializer(serializers.Serializer):
         # location_addresses 처리 (company 타입용)
         if location_addresses:
             from apps.medias.utils.location_parser import parse_addresses_to_locations
-            
+
             try:
-                address_strings = [addr_obj['address'] for addr_obj in location_addresses]
+                address_strings = [addr_obj["address"] for addr_obj in location_addresses]
                 parsed_locations = parse_addresses_to_locations(address_strings)
-                
+
                 for location in parsed_locations:
                     locations.append(
                         {

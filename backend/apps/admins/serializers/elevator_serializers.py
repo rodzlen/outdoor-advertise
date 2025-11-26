@@ -339,7 +339,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             return []
 
         from apps.medias.utils.location_parser import parse_addresses_to_locations
-        
+
         try:
             locations = parse_addresses_to_locations(value)
             return locations
