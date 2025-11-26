@@ -19,7 +19,7 @@ class Term(models.Model):
     type = models.CharField(max_length=20, choices=TYPE_CHOICES, null=True, blank=True)
     content = models.TextField(null=True, blank=True)
     version = models.CharField(max_length=255, null=True, blank=True)
-    adjust_at = models.DateTimeField(default=timezone.now()+datetime.timedelta(days=7))
+    adjust_at = models.DateTimeField(default=timezone.now() + datetime.timedelta(days=7))
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
 
     class Meta:

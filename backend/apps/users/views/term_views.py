@@ -1,15 +1,15 @@
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.permissions import AllowAny
-from drf_spectacular.utils import extend_schema, OpenApiParameter
 
 from apps.admins.models import Term
 
 
 class TermsView(APIView):
     permission_classes = [AllowAny]
-    
+
     @extend_schema(
         tags=["[Users] Terms"],
         summary="약관 목록 조회",
@@ -37,15 +37,15 @@ class TermsView(APIView):
                                 "content": {"type": "string"},
                                 "created_at": {"type": "string", "format": "date-time"},
                                 "adjust_at": {"type": "string", "format": "date-time"},
-                            }
-                        }
-                    }
-                }
+                            },
+                        },
+                    },
+                },
             }
         },
     )
     def get(self, request, term_type: str):
-        terms = Term.objects.filter(type=term_type).order_by('version')
+        terms = Term.objects.filter(type=term_type).order_by("version")
         result = {
             "type": term_type,
             "terms": [
@@ -56,6 +56,6 @@ class TermsView(APIView):
                     "adjust_at": term.adjust_at,
                 }
                 for term in terms
-            ]
+            ],
         }
         return Response(result, status=status.HTTP_200_OK)
