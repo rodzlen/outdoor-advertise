@@ -573,41 +573,6 @@ export interface BusADDetailType {
   period_value: number
 }
 
-export interface BusADListType {
-  readonly media_id: number
-  /**
-   * 광고(매체) 이름
-   * @maxLength 255
-   */
-  name: string
-  /** 패키지 상품 여부 */
-  is_package?: boolean
-  /** 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환 */
-  readonly image: string | null
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
-  period_value: number
-  /**
-   * 계약 단위 타입
-   *
-   * * `개월` - 개월
-   * * `주` - 주
-   */
-  period_type: PeriodTypeEnumType
-  readonly min_option: MinOptionType
-  readonly bus_stop_locations: BusStopLocationType[]
-  readonly is_bookmarked: boolean
-  readonly coordinates: BusCoordinateType[]
-}
-
 /**
  * 버스 정류소 좌표 Serializer
  */
@@ -622,40 +587,6 @@ export interface BusCoordinateType {
    * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
    */
   lon: string
-}
-
-export interface BusPKGListType {
-  readonly media_id: number
-  /**
-   * 광고(매체) 이름
-   * @maxLength 255
-   */
-  name: string
-  /** 패키지 상품 여부 */
-  is_package?: boolean
-  /** 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환 */
-  readonly image: string | null
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
-  /**
-   * 최소 계약 단위 값
-   * @min -2147483648
-   * @max 2147483647
-   */
-  period_value: number
-  /**
-   * 계약 단위 타입
-   *
-   * * `개월` - 개월
-   * * `주` - 주
-   */
-  period_type: PeriodTypeEnumType
-  readonly min_option: MinOptionType
-  readonly bus_stop_locations: BusStopLocationType[]
-  readonly is_bookmarked: boolean
 }
 
 /**
@@ -1168,6 +1099,44 @@ export interface BusStopSearchType {
   readonly bus_stop_id: number
   bus_stop_code: string
   bus_stop_name: string
+}
+
+/**
+ * 단일 + 패키지 통합 리스트 Serializer
+ */
+export interface BusUnifiedListType {
+  readonly media_id: number
+  /**
+   * 광고(매체) 이름
+   * @maxLength 255
+   */
+  name: string
+  /** 패키지 상품 여부 */
+  is_package?: boolean
+  /** 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환 */
+  readonly image: string | null
+  /**
+   * 이미지 설명
+   * @maxLength 255
+   */
+  image_alt?: string | null
+  /**
+   * 최소 계약 단위 값
+   * @min -2147483648
+   * @max 2147483647
+   */
+  period_value: number
+  /**
+   * 계약 단위 타입
+   *
+   * * `개월` - 개월
+   * * `주` - 주
+   */
+  period_type: PeriodTypeEnumType
+  readonly min_option: MinOptionType
+  readonly bus_stop_locations: BusStopLocationType[]
+  readonly is_bookmarked: boolean
+  readonly coordinates: BusCoordinateType[]
 }
 
 /**
@@ -2280,38 +2249,6 @@ export interface PaginatedBookmarkMediaListListType {
   results: BookmarkMediaListType[]
 }
 
-export interface PaginatedBusADListListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: BusADListType[]
-}
-
-export interface PaginatedBusPKGListListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: BusPKGListType[]
-}
-
 export interface PaginatedBusStopSearchListType {
   /** @example 123 */
   count: number
@@ -2326,6 +2263,22 @@ export interface PaginatedBusStopSearchListType {
    */
   previous?: string | null
   results: BusStopSearchType[]
+}
+
+export interface PaginatedBusUnifiedListListType {
+  /** @example 123 */
+  count: number
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=4"
+   */
+  next?: string | null
+  /**
+   * @format uri
+   * @example "http://api.example.org/accounts/?page=2"
+   */
+  previous?: string | null
+  results: BusUnifiedListType[]
 }
 
 export interface PaginatedCampaignListListType {

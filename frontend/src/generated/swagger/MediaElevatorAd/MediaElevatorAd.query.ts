@@ -27,40 +27,9 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
  * query-keys
  */
 export const QUERY_KEY_MEDIA_ELEVATOR_AD_API = {
-  V_1_MEDIAS_ELEVATOR_SINGLE_LIST: (
-    variables?: Parameter<typeof mediaElevatorAdApi.v1MediasElevatorSingleList>
-  ) => ['V_1_MEDIAS_ELEVATOR_SINGLE_LIST', variables].filter(isDefined),
   V_1_MEDIAS_ELEVATOR_SINGLE_RETRIEVE: (
     variables?: Parameter<typeof mediaElevatorAdApi.v1MediasElevatorSingleRetrieve>
   ) => ['V_1_MEDIAS_ELEVATOR_SINGLE_RETRIEVE', variables].filter(isDefined),
-}
-
-/**
- * @description 엘레베이터 광고(단일) 목록을 조회합니다 - AllowAny
- *
- * @tags [Media] Elevator AD
- * @name V1MediasElevatorSingleList
- * @summary 엘리베이터 광고 (단일) 리스트업
- * @request GET:/api/v1/medias/elevator/single/
- * @secure    */
-
-export const useV1MediasElevatorSingleListQuery = <
-  TData = RequestFnReturn<typeof mediaElevatorAdApi.v1MediasElevatorSingleList>,
->(
-  params?: QueryHookParams<
-    typeof mediaElevatorAdApi.v1MediasElevatorSingleList,
-    AxiosError<any>,
-    TData
-  >
-) => {
-  const queryKey = QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_SINGLE_LIST(
-    params?.variables
-  )
-  return useQuery({
-    queryKey,
-    queryFn: () => mediaElevatorAdApi.v1MediasElevatorSingleList(params?.variables),
-    ...params?.options,
-  })
 }
 
 /**

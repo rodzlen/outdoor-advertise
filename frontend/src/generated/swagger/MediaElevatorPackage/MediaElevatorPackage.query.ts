@@ -27,66 +27,35 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
  * query-keys
  */
 export const QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API = {
-  V_1_MEDIAS_ELEVATOR_PACKACGE_LIST: (
-    variables?: Parameter<typeof mediaElevatorPackageApi.v1MediasElevatorPackacgeList>
-  ) => ['V_1_MEDIAS_ELEVATOR_PACKACGE_LIST', variables].filter(isDefined),
-  V_1_MEDIAS_ELEVATOR_PACKACGE_RETRIEVE: (
-    variables?: Parameter<typeof mediaElevatorPackageApi.v1MediasElevatorPackacgeRetrieve>
-  ) => ['V_1_MEDIAS_ELEVATOR_PACKACGE_RETRIEVE', variables].filter(isDefined),
-}
-
-/**
- * @description 엘레베이터 광고(패키지) 목록을 조회합니다 엘리베이터 패키지 목록 조회에서는 coordinate와 location이 없습니다.
- *
- * @tags [Media] Elevator Package
- * @name V1MediasElevatorPackacgeList
- * @summary 엘리베이터 광고 (패키지) 리스트업
- * @request GET:/api/v1/medias/elevator/packacge/
- * @secure    */
-
-export const useV1MediasElevatorPackacgeListQuery = <
-  TData = RequestFnReturn<typeof mediaElevatorPackageApi.v1MediasElevatorPackacgeList>,
->(
-  params?: QueryHookParams<
-    typeof mediaElevatorPackageApi.v1MediasElevatorPackacgeList,
-    AxiosError<any>,
-    TData
-  >
-) => {
-  const queryKey = QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API.V_1_MEDIAS_ELEVATOR_PACKACGE_LIST(
-    params?.variables
-  )
-  return useQuery({
-    queryKey,
-    queryFn: () => mediaElevatorPackageApi.v1MediasElevatorPackacgeList(params?.variables),
-    ...params?.options,
-  })
+  V_1_MEDIAS_ELEVATOR_PACKAGE_RETRIEVE: (
+    variables?: Parameter<typeof mediaElevatorPackageApi.v1MediasElevatorPackageRetrieve>
+  ) => ['V_1_MEDIAS_ELEVATOR_PACKAGE_RETRIEVE', variables].filter(isDefined),
 }
 
 /**
  * @description 엘레베이터 광고(패키지) 상세 항목을 조회합니다. - AllowAny
  *
  * @tags [Media] Elevator Package
- * @name V1MediasElevatorPackacgeRetrieve
+ * @name V1MediasElevatorPackageRetrieve
  * @summary 엘리베이터 광고 (패키지) 상세조회
- * @request GET:/api/v1/medias/elevator/packacge/{media_id}/
+ * @request GET:/api/v1/medias/elevator/package/{media_id}/
  * @secure    */
 
-export const useV1MediasElevatorPackacgeRetrieveQuery = <
-  TData = RequestFnReturn<typeof mediaElevatorPackageApi.v1MediasElevatorPackacgeRetrieve>,
+export const useV1MediasElevatorPackageRetrieveQuery = <
+  TData = RequestFnReturn<typeof mediaElevatorPackageApi.v1MediasElevatorPackageRetrieve>,
 >(
   params: QueryHookParams<
-    typeof mediaElevatorPackageApi.v1MediasElevatorPackacgeRetrieve,
+    typeof mediaElevatorPackageApi.v1MediasElevatorPackageRetrieve,
     AxiosError<any>,
     TData
   >
 ) => {
-  const queryKey = QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API.V_1_MEDIAS_ELEVATOR_PACKACGE_RETRIEVE(
+  const queryKey = QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API.V_1_MEDIAS_ELEVATOR_PACKAGE_RETRIEVE(
     params.variables
   )
   return useQuery({
     queryKey,
-    queryFn: () => mediaElevatorPackageApi.v1MediasElevatorPackacgeRetrieve(params.variables),
+    queryFn: () => mediaElevatorPackageApi.v1MediasElevatorPackageRetrieve(params.variables),
     ...params?.options,
   })
 }

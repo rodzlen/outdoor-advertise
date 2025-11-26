@@ -25,33 +25,9 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
  * query-keys
  */
 export const QUERY_KEY_MEDIA_BUS_AD_API = {
-  V_1_MEDIAS_BUS_SINGLE_LIST: (variables?: Parameter<typeof mediaBusAdApi.v1MediasBusSingleList>) =>
-    ['V_1_MEDIAS_BUS_SINGLE_LIST', variables].filter(isDefined),
   V_1_MEDIAS_BUS_SINGLE_RETRIEVE: (
     variables?: Parameter<typeof mediaBusAdApi.v1MediasBusSingleRetrieve>
   ) => ['V_1_MEDIAS_BUS_SINGLE_RETRIEVE', variables].filter(isDefined),
-}
-
-/**
- * @description 버스 광고(단일) 리스트를 조회합니다. - AllowAny
- *
- * @tags [Media] Bus AD
- * @name V1MediasBusSingleList
- * @summary 버스 광고 리스트업
- * @request GET:/api/v1/medias/bus/single/
- * @secure    */
-
-export const useV1MediasBusSingleListQuery = <
-  TData = RequestFnReturn<typeof mediaBusAdApi.v1MediasBusSingleList>,
->(
-  params?: QueryHookParams<typeof mediaBusAdApi.v1MediasBusSingleList, AxiosError<any>, TData>
-) => {
-  const queryKey = QUERY_KEY_MEDIA_BUS_AD_API.V_1_MEDIAS_BUS_SINGLE_LIST(params?.variables)
-  return useQuery({
-    queryKey,
-    queryFn: () => mediaBusAdApi.v1MediasBusSingleList(params?.variables),
-    ...params?.options,
-  })
 }
 
 /**

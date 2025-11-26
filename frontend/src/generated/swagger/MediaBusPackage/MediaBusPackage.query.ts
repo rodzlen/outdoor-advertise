@@ -27,34 +27,9 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
  * query-keys
  */
 export const QUERY_KEY_MEDIA_BUS_PACKAGE_API = {
-  V_1_MEDIAS_BUS_PACKAGE_LIST: (
-    variables?: Parameter<typeof mediaBusPackageApi.v1MediasBusPackageList>
-  ) => ['V_1_MEDIAS_BUS_PACKAGE_LIST', variables].filter(isDefined),
   V_1_MEDIAS_BUS_PACKAGE_RETRIEVE: (
     variables?: Parameter<typeof mediaBusPackageApi.v1MediasBusPackageRetrieve>
   ) => ['V_1_MEDIAS_BUS_PACKAGE_RETRIEVE', variables].filter(isDefined),
-}
-
-/**
- * @description 버스 광고(패키지) 리스트를 조회합니다. - AllowAny
- *
- * @tags [Media] Bus Package
- * @name V1MediasBusPackageList
- * @summary 버스 광고(패키지) 리스트업
- * @request GET:/api/v1/medias/bus/package/
- * @secure    */
-
-export const useV1MediasBusPackageListQuery = <
-  TData = RequestFnReturn<typeof mediaBusPackageApi.v1MediasBusPackageList>,
->(
-  params?: QueryHookParams<typeof mediaBusPackageApi.v1MediasBusPackageList, AxiosError<any>, TData>
-) => {
-  const queryKey = QUERY_KEY_MEDIA_BUS_PACKAGE_API.V_1_MEDIAS_BUS_PACKAGE_LIST(params?.variables)
-  return useQuery({
-    queryKey,
-    queryFn: () => mediaBusPackageApi.v1MediasBusPackageList(params?.variables),
-    ...params?.options,
-  })
 }
 
 /**
