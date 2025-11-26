@@ -16,6 +16,24 @@ import {
 
 export class CampaignCampaignApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
+   * @description 문의중 상태의 캠페인을 계획중으로 변경합니다.
+   *
+   * @tags [Campaign] Campaign
+   * @name V1CampaignsCancelCreate
+   * @summary 캠페인 문의 취소
+   * @request POST:/api/v1/campaigns/{campaign_id}/cancel/
+   * @secure
+   */
+  v1CampaignsCancelCreate = (variables: { campaignId: number; params?: RequestParams }) =>
+    this.request<any, any>({
+      path: `/api/v1/campaigns/${variables.campaignId}/cancel/`,
+      method: 'POST',
+      secure: true,
+      format: 'json',
+      ...variables.params,
+    })
+
+  /**
    * @description 캠페인 상태를 '문의중'으로 변경하고 문의 시점을 기록합니다.
    *
    * @tags [Campaign] Campaign

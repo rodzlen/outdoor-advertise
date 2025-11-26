@@ -491,8 +491,6 @@ export interface BillboardCreateRequestRequestType {
   options?: OptionInputRequestType[]
 }
 
-export type BlankEnumType = '' // X-enumName Values Missing
-
 /**
  * 북마크된 매체 리스트용 Serializer
  */
@@ -1256,14 +1254,8 @@ export interface CampaignListType {
    * * `user` - user
    * * `ai` - ai
    */
-  type?: CampaignListTypeEnumType
+  type?: TypeEnumType
 }
-
-/**
- * * `user` - user
- * `ai` - ai
- */
-export type CampaignListTypeEnumType = 'user' | 'ai' // X-enumName Values Missing
 
 /**
 * 기존 캠페인에 새로운 CampaignMedia 항목과 옵션을 추가하기 위한 Serializer.
@@ -2145,8 +2137,6 @@ export interface MinOptionType {
   price: number
 }
 
-export type NullEnumType = null
-
 /**
  * 옵션 상세 정보를 보여주는 공통 Serializer
  */
@@ -2373,54 +2363,6 @@ export interface PaginatedOptionDetailListType {
    */
   previous?: string | null
   results: OptionDetailType[]
-}
-
-export interface PaginatedTermAdminListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: TermAdminType[]
-}
-
-export interface PaginatedTermUserListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: TermUserType[]
-}
-
-export interface PaginatedUserTermListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: UserTermType[]
 }
 
 export interface PasswordChangeRequestType {
@@ -3029,13 +2971,6 @@ export interface PatchedMemoRequestType {
   memo?: string | null
 }
 
-export interface PatchedTermAdminRequestType {
-  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
-  content?: string | null
-  /** @maxLength 255 */
-  version?: string | null
-}
-
 export interface PatchedUserProfileCompleteRequestType {
   /**
    * @minLength 1
@@ -3178,32 +3113,6 @@ export interface SocialLoginStartType {
  */
 export type StatusEnumType = '계획중' | '문의중' | '진행중' | '종료' // X-enumName Values Missing
 
-export interface TermAdminType {
-  /** @format uuid */
-  readonly id: string
-  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
-  content?: string | null
-  /** @maxLength 255 */
-  version?: string | null
-  /** @format date-time */
-  readonly created_at: string | null
-}
-
-export interface TermAdminRequestType {
-  type?: Type63AEnumType | BlankEnumType | NullEnumType | null
-  content?: string | null
-  /** @maxLength 255 */
-  version?: string | null
-}
-
-export interface TermUserType {
-  /** @format uuid */
-  readonly id: string
-  readonly type: Type63AEnumType | NullEnumType | null
-  readonly content: string | null
-  readonly version: string | null
-}
-
 /**
  * 토큰 시리얼라이저
  */
@@ -3215,11 +3124,10 @@ export interface TokensType {
 }
 
 /**
- * * `tos` - 이용약관
- * `privacy` - 개인정보
- * `marketing` - 마케팅
+ * * `user` - user
+ * `ai` - ai
  */
-export type Type63AEnumType = 'tos' | 'privacy' | 'marketing' // X-enumName Values Missing
+export type TypeEnumType = 'user' | 'ai' // X-enumName Values Missing
 
 /**
  * 패키지에 속한 단일 광고(ElevatorAD)의 좌표 및 이름 Serializer
@@ -3315,13 +3223,6 @@ export interface UserSignupRequestType {
   terms_agreed?: Record<string, boolean>
   /** @default true */
   is_profile_completed?: boolean
-}
-
-export interface UserTermType {
-  readonly id: number
-  readonly term: TermUserType
-  /** @format date-time */
-  readonly agreed_at: string
 }
 
 /**

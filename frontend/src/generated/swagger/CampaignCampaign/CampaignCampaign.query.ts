@@ -28,7 +28,28 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
  * query-keys
  */
 export const QUERY_KEY_CAMPAIGN_CAMPAIGN_API = {
+  V_1_CAMPAIGNS_CANCEL_CREATE: () => ['V_1_CAMPAIGNS_CANCEL_CREATE'],
   V_1_CAMPAIGNS_REGISTER_CREATE: () => ['V_1_CAMPAIGNS_REGISTER_CREATE'],
+}
+
+/**
+ * @description 문의중 상태의 캠페인을 계획중으로 변경합니다.
+ *
+ * @tags [Campaign] Campaign
+ * @name V1CampaignsCancelCreate
+ * @summary 캠페인 문의 취소
+ * @request POST:/api/v1/campaigns/{campaign_id}/cancel/
+ * @secure  */
+
+export const useV1CampaignsCancelCreateMutation = (
+  params: MutationHookParams<typeof campaignCampaignApi.v1CampaignsCancelCreate, AxiosError<any>>
+) => {
+  const mutationKey = QUERY_KEY_CAMPAIGN_CAMPAIGN_API.V_1_CAMPAIGNS_CANCEL_CREATE()
+  return useMutation({
+    mutationKey,
+    mutationFn: campaignCampaignApi.v1CampaignsCancelCreate,
+    ...params?.options,
+  })
 }
 
 /**
