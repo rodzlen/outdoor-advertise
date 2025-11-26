@@ -37,7 +37,7 @@ class CreateAICampaignView(APIView):
             request_data = request.data.copy()
 
             # company 타입일 때 주소를 location_code로 변환
-            if request.data.get("type") == "company":
+            if request.data.get("advertiser_type") == "company":
                 from apps.medias.utils.location_parser import (
                     parse_addresses_to_locations,
                 )
