@@ -309,11 +309,10 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [{'id': 1}, {'id': 2}]",
     )
-    location_addresses = serializers.ListField(
-        child=serializers.CharField(max_length=50),
+    location_addresses = serializers.JSONField(
         write_only=True,
         required=False,
-        help_text="위치 주소 목록 - 예: ['서울 종로구', '부산 해운대구'] (각 주소는 공백으로 구분)",
+        help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
     )
     options = serializers.JSONField(
         write_only=True,
@@ -442,13 +441,23 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
                 raise serializers.ValidationError(f"존재하지 않는 엘리베이터 ID: {sorted(missing_ids)}")
 
         # 브랜드 일치 확인
-        brands = existing_elevators.values_list("brand", flat=True).distinct()
+        brands = set(existing_elevators.values_list("brand", flat=True))
         if len(brands) > 1:
             raise serializers.ValidationError(
-                f"패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다. 발견된 브랜드: {list(brands)}"
+                f"패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다. 발견된 브랜드: {sorted(brands)}"
             )
+        
+        # 생성 시 패키지 브랜드와 엘리베이터 브랜드 일치 확인
+        if not self.instance:  # 생성 시에만
+            package_brand = self.initial_data.get("brand")
+            if package_brand and brands:
+                elevator_brand = list(brands)[0]
+                if elevator_brand != package_brand:
+                    raise serializers.ValidationError(
+                        f"패키지 브랜드({package_brand})와 엘리베이터 브랜드({elevator_brand})가 일치하지 않습니다."
+                    )
 
-        # 수정 시에는 브랜드 검증을 validate에서 하지 않음 (update 메서드에서 처리)
+        # 수정 시에는 브랜드 검증을 update 메서드에서 처리
 
         return elevator_ids
 
