@@ -1857,6 +1857,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedOptionDetailList'
           description: ''
+  /api/v1/campaigns/{campaign_id}/cancel/:
+    post:
+      operationId: v1_campaigns_cancel_create
+      description: 문의중 상태의 캠페인을 계획중으로 변경합니다.
+      summary: 캠페인 문의 취소
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: integer
+        description: 캠페인 ID
+        required: true
+      tags:
+      - '[Campaign] Campaign'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '204':
+          content:
+            application/json:
+              schema:
+                description: 성공적으로 취소됨
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: 캠페인을 찾을 수 없음
+          description: ''
   /api/v1/campaigns/{campaign_id}/delete/:
     delete:
       operationId: v1_campaigns_delete_destroy
