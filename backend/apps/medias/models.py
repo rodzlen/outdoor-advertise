@@ -38,18 +38,25 @@ class Media(TimeStampedModel):
     ]
     PERIOD_TYPE_CHOICES = [("개월", "개월"), ("주", "주")]
     media_id = models.AutoField(primary_key=True)
-    media_category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리", db_index=True)
+    media_category = models.CharField(
+        max_length=20, choices=CATEGORY_CHOICES, help_text="광고 매체 카테고리", db_index=True
+    )
     name = models.CharField(max_length=255, help_text="광고(매체) 이름", db_index=True)
     title = models.CharField(max_length=255, help_text="SEO 메타 타이틀")
     description = models.TextField(help_text="매체 설명")
     image_url = ArrayField(
-        models.CharField(max_length=255, blank=True, null=True, help_text="이미지 url"), blank=True, null=True, db_index=True
+        models.CharField(max_length=255, blank=True, null=True, help_text="이미지 url"),
+        blank=True,
+        null=True,
+        db_index=True,
     )
     image_alt = models.CharField(max_length=255, blank=True, null=True, help_text="이미지 설명", db_index=True)
     start_at = models.TimeField(help_text="가동 시작 시간")
     end_at = models.TimeField(help_text="가동 종료 시간")
     period_value = models.IntegerField(help_text="최소 계약 단위 값", db_index=True)
-    period_type = models.CharField(max_length=10, choices=PERIOD_TYPE_CHOICES, help_text="계약 단위 타입", db_index=True)
+    period_type = models.CharField(
+        max_length=10, choices=PERIOD_TYPE_CHOICES, help_text="계약 단위 타입", db_index=True
+    )
     is_package = models.BooleanField(default=False, help_text="패키지 상품 여부", db_index=True)
     is_visible = models.BooleanField(default=True, help_text="노출 여부", db_index=True)
 
