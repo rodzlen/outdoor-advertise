@@ -2457,6 +2457,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/ElevatorADDetail'
           description: ''
+  /api/v1/medias/locations/{media_category}/:
+    get:
+      operationId: v1_medias_locations_retrieve
+      description: 선택한 미디어 카테고리(bus, elevator, billboard)에 실제로 존재하는 지역 데이터를 계층적으로
+        반환합니다.
+      summary: 미디어 카테고리별 존재하는 지역 목록 조회
+      parameters:
+      - in: path
+        name: media_category
+        schema:
+          type: string
+          enum:
+          - billboard
+          - bus
+          - elevator
+        description: 미디어 카테고리 (bus, elevator, billboard)
+        required: true
+      tags:
+      - '[Media] Location'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationDropdownResponse'
+          description: ''
   /api/v1/medias/media/to-campaign/:
     post:
       operationId: v1_medias_media_to_campaign_create
@@ -5570,6 +5603,18 @@ components:
       - message
       - registered_at
       - status
+    CityLocationData:
+      type: object
+      properties:
+        city:
+          type: string
+        districts:
+          type: array
+          items:
+            $ref: '#/components/schemas/DistrictLocationData'
+      required:
+      - city
+      - districts
     Coordinate:
       type: object
       description: 좌표 Serializer
@@ -5616,6 +5661,19 @@ components:
       required:
       - media_id
       - media_name
+    DistrictLocationData:
+      type: object
+      properties:
+        district:
+          type: string
+          nullable: true
+        towns:
+          type: array
+          items:
+            type: string
+      required:
+      - district
+      - towns
     Elevator:
       type: object
       description: 엘리베이터 개별 CRUD Serializer
@@ -6461,6 +6519,15 @@ components:
           maxLength: 20
       required:
       - location_code
+    LocationDropdownResponse:
+      type: object
+      properties:
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CityLocationData'
+      required:
+      - locations
     MediaBulkDeleteRequest:
       type: object
       description: 매체 벌크 삭제용 Serializer

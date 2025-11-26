@@ -12,6 +12,7 @@ from apps.medias.views.elevator_views import (
     ElevatorListView,
     ElevatorPKGDetailView,
 )
+from apps.medias.views.location_views import ExistLocationView
 from apps.medias.views.media_views import MediaAddToCampaignView
 
 app_name = "medias"
@@ -33,4 +34,6 @@ urlpatterns = [
     # 북마크 등록/해제
     path("bookmark/<int:media_id>/", BookmarkView.as_view(), name="bookmark"),
     path("bookmark/media-list/", BookmarkListView.as_view(), name="bookmark-list"),
+    # 존재 매체 지역정보 조회
+    path("locations/<str:media_category>/", ExistLocationView.as_view(), name="location-list"),
 ]
