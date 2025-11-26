@@ -5,6 +5,18 @@
  */
 
 /**
+ * 주소 입력용 Serializer
+ */
+export interface AddressInputRequestType {
+  /**
+   * 주소 - 예: '서울특별시 종로구' 또는 '경기도 수원시 영통구'
+   * @minLength 1
+   * @maxLength 50
+   */
+  address: string
+}
+
+/**
  * 캠페인 리스트 Serializer
  */
 export interface AdminCampaignType {
@@ -824,12 +836,8 @@ export interface BusPackageCreateRequestRequestType {
   resolution?: string
   /** 버스 정류소 코드 목록 (필수) */
   bus_stop_items: BusStopCodeInputRequestType[]
-  /**
-   * 위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분, 필수)
-   * @minLength 1
-   * @maxLength 50
-   */
-  location_address: string
+  /** 위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}] (필수) */
+  location_addresses: AddressInputRequestType[]
   /** 옵션 정보 목록 */
   options?: OptionInputRequestType[]
 }
@@ -849,8 +857,7 @@ export interface BusPackageDetailType {
   /** 매체 설명 */
   description: string
   readonly is_bookmarked: boolean
-  /** 스마트 쉘터일 때 반환 */
-  readonly options: SimpleOptionType[]
+  readonly options: OptionDetailType[]
   /** 공통 이미지 + 개별 이미지 반환 */
   readonly image_url: any[]
   /**
@@ -1942,12 +1949,8 @@ export interface ElevatorPackageCreateRequestRequestType {
   resolution_height: number
   /** 패키지에 포함할 엘리베이터 ID 목록 (필수) */
   elevator_items: ElevatorIdInputRequestType[]
-  /**
-   * 위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분, 필수)
-   * @minLength 1
-   * @maxLength 50
-   */
-  location_address: string
+  /** 위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}] (필수) */
+  location_addresses: AddressInputRequestType[]
   /** 옵션 정보 목록 */
   options?: OptionInputRequestType[]
 }
@@ -2718,12 +2721,8 @@ export interface PatchedBusPackageUpdateRequestRequestType {
   resolution?: string
   /** 버스 정류소 코드 목록 */
   bus_stop_items?: BusStopCodeInputRequestType[]
-  /**
-   * 위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분)
-   * @minLength 1
-   * @maxLength 50
-   */
-  location_address?: string
+  /** 위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}] */
+  location_addresses?: AddressInputRequestType[]
   /** 연결할 기존 옵션 ID 목록 */
   option_ids?: OptionIdInputRequestType[]
 }
@@ -2927,12 +2926,8 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
   resolution_height?: number
   /** 패키지에 포함할 엘리베이터 ID 목록 */
   elevator_items?: ElevatorIdInputRequestType[]
-  /**
-   * 위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분)
-   * @minLength 1
-   * @maxLength 50
-   */
-  location_address?: string
+  /** 위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}] */
+  location_addresses?: AddressInputRequestType[]
   /** 연결할 기존 옵션 ID 목록 */
   option_ids?: OptionIdInputRequestType[]
 }
@@ -3147,6 +3142,8 @@ export interface RequestRequestType {
    * @minItems 1
    */
   location_codes: string[]
+  /** 지역 */
+  location_addresses?: AddressInputRequestType[]
   month: number
   budget: number
   /** @minLength 1 */
