@@ -1,94 +1,120 @@
-from drf_spectacular.utils import extend_schema
-from rest_framework import generics, status
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import status
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.admins.models import Term
-from apps.admins.serializers.terms_serializer import TermAdminSerializer
 from apps.common.permissions import IsAdmin
 
 
-@extend_schema(
-    tags=["[Admins] Terms"],
-    summary="약관 목록 조회",
-    description=(
-        "관리자가 모든 약관 목록을 최신순으로 조회합니다.\n\n" "- 관리자 권한 필요\n" "- 모든 약관 타입 조회 가능"
-    ),
-    responses={200: TermAdminSerializer(many=True), 401: "인증 필요", 403: "권한 없음"},
-)
-class AdminTermListView(generics.ListAPIView):
-    queryset = Term.objects.all().order_by("-created_at")
-    serializer_class = TermAdminSerializer
+class AdminTermsView(APIView):
     permission_classes = [IsAdmin]
 
+    @extend_schema(
+        tags=["[Admins] Terms"],
+        summary="약관 목록 조회",
+        description="특정 타입의 약관 목록을 버전순으로 조회합니다.",
+        parameters=[
+            OpenApiParameter(
+                name="term_type",
+                location="path",
+                description="약관 타입 (예: privacy, terms)",
+                required=True,
+                type=str,
+            )
+        ],
+        responses={
+            200: {
+                "type": "object",
+                "properties": {
+                    "type": {"type": "string"},
+                    "terms": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "version": {"type": "string"},
+                                "content": {"type": "string"},
+                                "created_at": {"type": "string", "format": "date-time"},
+                                "adjust_at": {"type": "string", "format": "date-time"},
+                            },
+                        },
+                    },
+                },
+            }
+        },
+    )
+    def get(self, request, term_type: str):
+        terms = Term.objects.filter(type=term_type).order_by("version")
+        result = {
+            "type": term_type,
+            "terms": [
+                {
+                    "version": term.version,
+                    "content": term.content,
+                    "created_at": term.created_at,
+                    "adjust_at": term.adjust_at,
+                }
+                for term in terms
+            ],
+        }
+        return Response(result, status=status.HTTP_200_OK)
 
-@extend_schema(
-    tags=["[Admins] Terms"],
-    summary="약관 등록",
-    description=(
-        "관리자가 새로운 약관을 등록합니다.\n\n"
-        "- 관리자 권한 필요\n"
-        "- 약관 타입: tos(이용약관), privacy(개인정보), marketing(마케팅)"
-    ),
-    request=TermAdminSerializer,
-    responses={201: TermAdminSerializer, 400: "입력 데이터 오류", 401: "인증 필요", 403: "권한 없음"},
-)
-class AdminTermCreateView(generics.CreateAPIView):
-    queryset = Term.objects.all()
-    serializer_class = TermAdminSerializer
-    permission_classes = [IsAdmin]
+    @extend_schema(
+        tags=["[Admins] Terms"],
+        summary="새 약관 생성",
+        description="특정 타입의 새로운 약관을 생성합니다.",
+        parameters=[
+            OpenApiParameter(
+                name="term_type",
+                location="path",
+                description="약관 타입 (예: privacy, terms)",
+                required=True,
+                type=str,
+            )
+        ],
+        request={
+            "type": "object",
+            "properties": {
+                "content": {"type": "string", "description": "약관 내용"},
+                "adjust_at": {"type": "string", "format": "date-time", "description": "시행일자"},
+                "version": {"type": "string", "description": "버전"},
+            },
+            "required": ["content", "adjust_at", "version"],
+        },
+        responses={
+            201: {
+                "type": "object",
+                "properties": {
+                    "term_id": {"type": "integer"},
+                    "message": {"type": "string"},
+                },
+            },
+            400: {"description": "잘못된 요청 데이터"},
+        },
+    )
+    def post(self, request, term_type: str):
+        try:
+            content = request.data.get("content")
+            adjust_at = request.data.get("adjust_at")
+            version = request.data.get("version")
 
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        term = serializer.save()
+            if not all([content, adjust_at, version]):
+                return Response(
+                    {"error": "content, adjust_at, version 필드는 모두 필수입니다."}, status=status.HTTP_400_BAD_REQUEST
+                )
 
-        return Response(
-            {"message": "약관이 성공적으로 등록되었습니다.", "term": TermAdminSerializer(term).data},
-            status=status.HTTP_201_CREATED,
-        )
+            new_term = Term.objects.create(
+                type=term_type,
+                content=content,
+                adjust_at=adjust_at,
+                version=version,
+            )
 
-
-@extend_schema(
-    tags=["[Admins] Terms"],
-    summary="특정 약관 상세 조회",
-    description=("관리자가 특정 약관의 상세 정보를 조회합니다.\n\n" "- 관리자 권한 필요\n" "- UUID로 약관 조회"),
-    responses={200: TermAdminSerializer, 401: "인증 필요", 403: "권한 없음", 404: "약관을 찾을 수 없음"},
-)
-class AdminTermDetailView(generics.RetrieveAPIView):
-    queryset = Term.objects.all()
-    serializer_class = TermAdminSerializer
-    permission_classes = [IsAdmin]
-    lookup_field = "id"
-
-
-@extend_schema(
-    tags=["[Admins] Terms"],
-    summary="약관 수정",
-    description=("관리자가 기존 약관을 수정합니다.\n\n" "- 관리자 권한 필요\n" "- 내용, 버전 등 수정 가능"),
-    request=TermAdminSerializer,
-    responses={
-        200: TermAdminSerializer,
-        400: "입력 데이터 오류",
-        401: "인증 필요",
-        403: "권한 없음",
-        404: "약관을 찾을 수 없음",
-    },
-)
-class AdminTermUpdateView(generics.UpdateAPIView):
-    queryset = Term.objects.all()
-    serializer_class = TermAdminSerializer
-    permission_classes = [IsAdmin]
-    lookup_field = "id"
-    http_method_names = ["patch", "options", "head"]
-
-    def update(self, request, *args, **kwargs):
-        partial = kwargs.pop("partial", True)
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=partial)
-        serializer.is_valid(raise_exception=True)
-        term = serializer.save()
-
-        return Response(
-            {"message": "약관이 성공적으로 수정되었습니다.", "term": TermAdminSerializer(term).data},
-            status=status.HTTP_200_OK,
-        )
+            return Response(
+                {"term_id": new_term.pk, "message": "약관이 성공적으로 생성되었습니다."}, status=status.HTTP_201_CREATED
+            )
+        except Exception as e:
+            return Response(
+                {"error": f"약관 생성 중 오류가 발생했습니다: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )

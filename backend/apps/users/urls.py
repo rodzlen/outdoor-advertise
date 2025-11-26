@@ -15,12 +15,7 @@ from .views.email_views import (
     PasswordResetVerifyView,
     VerifyCodeView,
 )
-from .views.term_views import (
-    UserAgreedTermsView,
-    UserTermDetailView,
-    UserTermListView,
-    UserTermToggleView,
-)
+from .views.term_views import TermsView
 from .views.user_views import (
     PasswordChangeView,
     ProfileCompleteView,
@@ -60,9 +55,6 @@ urlpatterns = [
     path("me/delete/", UserDeleteView.as_view(), name="profile-delete"),
     path("password/change/", PasswordChangeView.as_view(), name="password-change"),
     path("me/register/", ProfileCompleteView.as_view(), name="profile-register"),
-    # User Terms
-    path("terms/", UserTermListView.as_view(), name="user-terms-list"),
-    path("terms/<uuid:id>/", UserTermDetailView.as_view(), name="user-terms-detail"),
-    path("me/terms/", UserAgreedTermsView.as_view(), name="user-agreed-terms"),
-    path("me/terms/<int:user_term_id>/toggle/", UserTermToggleView.as_view(), name="user-terms-toggle"),
+    # Term
+    path("terms/<str:term_type>/", TermsView.as_view(), name="terms"),
 ]
