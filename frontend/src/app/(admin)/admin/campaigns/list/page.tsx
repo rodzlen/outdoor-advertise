@@ -20,6 +20,7 @@ import { LoadingTable } from '../../_components/loading'
 import { ErrorMessage } from '../../_components/error'
 import { useV1AdminsCampaignsListQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
 import type { AdminCampaignType, StatusEnumType } from '@/generated/swagger/@types/data-contracts'
+import { CampaignFilters } from './_source/components/CampaignFilters'
 
 
 export default function CampaignsListPage() {
@@ -28,12 +29,16 @@ export default function CampaignsListPage() {
   const [advertiserType, setAdvertiserType] = useState<string>('all')
   const [dateFilter, setDateFilter] = useState<string>('all')
 
-  // API 호출
+  // 검색 상태 추가
+  const [searchTerm, setSearchTerm] = useState('')
+
+  // API 호출 - 검색 파라미터 추가
   const { data, isLoading, error, refetch } = useV1AdminsCampaignsListQuery({
     variables: {
       query: {
         page: currentPage,
         size: 25, // 페이지당 25개
+        ...(searchTerm && { title: searchTerm }),
       }
     }
   })
@@ -90,7 +95,7 @@ export default function CampaignsListPage() {
     {
       key: 'title',
       label: '캠페인명',
-      sortable: true,
+      sortable: false,
       searchable: true,
       render: (value: any, row: any) => (
         <Link
@@ -104,20 +109,20 @@ export default function CampaignsListPage() {
     {
       key: 'company_name',
       label: '광고회사',
-      sortable: true,
+      sortable: false,
       searchable: true,
       render: (value: any) => value || '-',
     },
     {
       key: 'status',
       label: '상태',
-      sortable: true,
+      sortable: false,
       render: (value: any) => getStatusBadge(value as StatusEnumType),
     },
     {
       key: 'budget',
       label: '예산',
-      sortable: true,
+      sortable: false,
       align: 'right' as const,
       render: (value: any) => {
         if (value === null || value === undefined) return '-'
@@ -127,13 +132,14 @@ export default function CampaignsListPage() {
     {
       key: 'media_count',
       label: '매체 수',
+      sortable: false,
       align: 'center' as const,
       render: (value: any) => `${value || 0}개`,
     },
     {
       key: 'registered_at',
       label: '등록일',
-      sortable: true,
+      sortable: false,
       render: (value: any) => {
         if (!value) return '-'
         return new Date(value).toLocaleDateString('ko-KR', {
@@ -159,7 +165,6 @@ export default function CampaignsListPage() {
     <DataTable<AdminCampaignType>
       columns={columns}
       data={campaigns as any}
-      searchKey="title"
       actions={actions}
       onRowClick={(row: any) => router.push(`/admin/campaigns/${row.campaign_id}`)}
       exportable
@@ -175,14 +180,6 @@ export default function CampaignsListPage() {
     />
   )
 
-  if (isLoading) {
-    return <LoadingTable rows={10} columns={6} />
-  }
-
-  if (error) {
-    return <ErrorMessage title="오류 발생" message="캠페인 목록을 불러오는데 실패했습니다." onRetry={() => refetch()} />
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -197,41 +194,55 @@ export default function CampaignsListPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="all" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="all">
-            전체 ({campaignsByStatus.all.length})
-          </TabsTrigger>
-          <TabsTrigger value="planning" className="data-[state=active]:bg-gray-100">
-            계획중 ({campaignsByStatus.planning.length})
-          </TabsTrigger>
-          <TabsTrigger value="inquiring" className="data-[state=active]:bg-yellow-100">
-            문의중 ({campaignsByStatus.inquiring.length})
-          </TabsTrigger>
-          <TabsTrigger value="in_progress" className="data-[state=active]:bg-blue-100">
-            진행중 ({campaignsByStatus.in_progress.length})
-          </TabsTrigger>
-          <TabsTrigger value="completed" className="data-[state=active]:bg-green-100">
-            종료 ({campaignsByStatus.completed.length})
-          </TabsTrigger>
-        </TabsList>
+      {/* 필터 컴포넌트 */}
+      <CampaignFilters
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        onFilterChange={() => setCurrentPage(1)}
+      />
 
-        <TabsContent value="all" className="mt-0">
-          <CampaignDataTable campaigns={campaignsByStatus.all} />
-        </TabsContent>
-        <TabsContent value="planning" className="mt-0">
-          <CampaignDataTable campaigns={campaignsByStatus.planning} />
-        </TabsContent>
-        <TabsContent value="inquiring" className="mt-0">
-          <CampaignDataTable campaigns={campaignsByStatus.inquiring} />
-        </TabsContent>
-        <TabsContent value="in_progress" className="mt-0">
-          <CampaignDataTable campaigns={campaignsByStatus.in_progress} />
-        </TabsContent>
-        <TabsContent value="completed" className="mt-0">
-          <CampaignDataTable campaigns={campaignsByStatus.completed} />
-        </TabsContent>
-      </Tabs>
+      {/* 테이블 영역 - 로딩/에러 상태 처리 */}
+      {isLoading ? (
+        <LoadingTable rows={10} columns={6} />
+      ) : error ? (
+        <ErrorMessage title="오류 발생" message="캠페인 목록을 불러오는데 실패했습니다." onRetry={() => refetch()} />
+      ) : (
+        <Tabs defaultValue="all" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="all">
+              전체 ({campaignsByStatus.all.length})
+            </TabsTrigger>
+            <TabsTrigger value="planning" className="data-[state=active]:bg-gray-100">
+              계획중 ({campaignsByStatus.planning.length})
+            </TabsTrigger>
+            <TabsTrigger value="inquiring" className="data-[state=active]:bg-yellow-100">
+              문의중 ({campaignsByStatus.inquiring.length})
+            </TabsTrigger>
+            <TabsTrigger value="in_progress" className="data-[state=active]:bg-blue-100">
+              진행중 ({campaignsByStatus.in_progress.length})
+            </TabsTrigger>
+            <TabsTrigger value="completed" className="data-[state=active]:bg-green-100">
+              종료 ({campaignsByStatus.completed.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="all" className="mt-0">
+            <CampaignDataTable campaigns={campaignsByStatus.all} />
+          </TabsContent>
+          <TabsContent value="planning" className="mt-0">
+            <CampaignDataTable campaigns={campaignsByStatus.planning} />
+          </TabsContent>
+          <TabsContent value="inquiring" className="mt-0">
+            <CampaignDataTable campaigns={campaignsByStatus.inquiring} />
+          </TabsContent>
+          <TabsContent value="in_progress" className="mt-0">
+            <CampaignDataTable campaigns={campaignsByStatus.in_progress} />
+          </TabsContent>
+          <TabsContent value="completed" className="mt-0">
+            <CampaignDataTable campaigns={campaignsByStatus.completed} />
+          </TabsContent>
+        </Tabs>
+      )}
     </div>
   )
 }

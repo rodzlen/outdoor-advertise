@@ -50,7 +50,8 @@ export default function MediaListPage() {
   const [selectedMedia, setSelectedMedia] = useState<Set<string>>(new Set())
   const [currentPage, setCurrentPage] = useState(1)
 
-  // 필터 상태
+  // 필터 및 검색 상태
+  const [searchTerm, setSearchTerm] = useState('')
   const [isPackageFilter, setIsPackageFilter] = useState<'all' | 'true' | 'false'>('all')
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'billboard' | 'bus' | 'elevator'>(
     'all'
@@ -59,11 +60,12 @@ export default function MediaListPage() {
     '-created_at'
   )
 
-  // 실제 API 호출 - 페이지네이션 및 필터 포함
+  // 실제 API 호출 - 페이지네이션, 필터 및 검색 포함
   const { data, isLoading, error, refetch } = useV1AdminsMediasListQuery({
     variables: {
       query: {
         page: currentPage,
+        ...(searchTerm && { name: searchTerm }),
         ...(isPackageFilter !== 'all' && { is_package: isPackageFilter === 'true' }),
         ...(categoryFilter !== 'all' && { media_category: categoryFilter as any }),
         order_by: orderBy as any,
@@ -174,7 +176,7 @@ export default function MediaListPage() {
     {
       key: 'name',
       label: '매체명',
-      sortable: true,
+      sortable: false,
       searchable: true,
       render: (value: unknown, row: Record<string, unknown>) => {
         const media = row as unknown as Media
@@ -197,12 +199,12 @@ export default function MediaListPage() {
     {
       key: 'category',
       label: '카테고리',
-      sortable: true,
+      sortable: false,
       render: (value: unknown) => {
         const categoryLabels: Record<string, string> = {
           billboard: '전광판',
           busStop: '버스정류장',
-          apartment: '아파트',
+          apartment: '엘리베이터',
         }
         return (
           <Badge variant="outline">{categoryLabels[value as string] || (value as string)}</Badge>
@@ -212,6 +214,7 @@ export default function MediaListPage() {
     {
       key: 'location',
       label: '위치',
+      sortable: false,
       render: (value: unknown) => (
         <div className="text-sm">
           <div className="font-medium">
@@ -228,12 +231,12 @@ export default function MediaListPage() {
     {
       key: 'price',
       label: '가격',
-      sortable: true,
+      sortable: false,
       render: (value: unknown, row: Record<string, unknown>) => {
         const unitLabels: Record<string, string> = {
           day: '일',
           week: '주',
-          month: '월',
+          month: '개월',
         }
         return (
           <div className="text-right">
@@ -252,7 +255,7 @@ export default function MediaListPage() {
     {
       label: '보기',
       onClick: (row: Record<string, unknown>) => {
-        const media = row as unknown as (Media & { apiCategory: string })
+        const media = row as unknown as Media & { apiCategory: string }
         router.push(`/admin/media/${row.id}/view?category=${media.apiCategory}`)
       },
       icon: <Eye className="h-4 w-4" />,
@@ -261,7 +264,7 @@ export default function MediaListPage() {
     {
       label: '수정',
       onClick: (row: Record<string, unknown>) => {
-        const media = row as unknown as (Media & { apiCategory: string })
+        const media = row as unknown as Media & { apiCategory: string }
         router.push(`/admin/media/${row.id}/edit?category=${media.apiCategory}`)
       },
       icon: <Edit className="h-4 w-4" />,
@@ -284,20 +287,6 @@ export default function MediaListPage() {
     },
   ]
 
-  if (isLoading) {
-    return <LoadingTable rows={10} columns={5} />
-  }
-
-  if (error) {
-    return (
-      <ErrorMessage
-        title="오류 발생"
-        message="매체 목록을 불러오는데 실패했습니다."
-        onRetry={() => refetch()}
-      />
-    )
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -318,6 +307,8 @@ export default function MediaListPage() {
 
       {/* 필터 컴포넌트 */}
       <MediaFilters
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
         isPackageFilter={isPackageFilter}
         setIsPackageFilter={setIsPackageFilter}
         categoryFilter={categoryFilter}
@@ -327,24 +318,34 @@ export default function MediaListPage() {
         onFilterChange={() => setCurrentPage(1)}
       />
 
-      <DataTable
-        columns={columns}
-        data={mediaList as unknown as Record<string, unknown>[]}
-        searchKey="name"
-        actions={actions}
-        bulkActions={bulkActions}
-        onRowClick={(row) => {
-          const media = row as unknown as (Media & { apiCategory: string })
-          router.push(`/admin/media/${row.id}/view?category=${media.apiCategory}`)
-        }}
-        exportable
-        customizable
-        pageSize={10}
-        totalCount={data?.count || 0}
-        currentPage={currentPage}
-        onPageChange={setCurrentPage}
-        serverSidePagination
-      />
+      {/* 테이블 영역 - 로딩/에러 상태 처리 */}
+      {isLoading ? (
+        <LoadingTable rows={10} columns={5} />
+      ) : error ? (
+        <ErrorMessage
+          title="오류 발생"
+          message="매체 목록을 불러오는데 실패했습니다."
+          onRetry={() => refetch()}
+        />
+      ) : (
+        <DataTable
+          columns={columns}
+          data={mediaList as unknown as Record<string, unknown>[]}
+          actions={actions}
+          bulkActions={bulkActions}
+          onRowClick={(row) => {
+            const media = row as unknown as Media & { apiCategory: string }
+            router.push(`/admin/media/${row.id}/view?category=${media.apiCategory}`)
+          }}
+          exportable
+          customizable
+          pageSize={10}
+          totalCount={data?.count || 0}
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+          serverSidePagination
+        />
+      )}
     </div>
   )
 }
