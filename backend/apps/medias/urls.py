@@ -23,7 +23,7 @@ urlpatterns = [
     # 엘리베이터 광고
     path("elevator/", ElevatorListView.as_view(), name="elevator-list"),
     path("elevator/single/<int:media_id>/", ElevatorADDetailView.as_view(), name="elevator-detail"),
-    path("elevator/packacge/<int:media_id>/", ElevatorPKGDetailView.as_view(), name="elevator-package-detail"),
+    path("elevator/package/<int:media_id>/", ElevatorPKGDetailView.as_view(), name="elevator-package-detail"),
     # 버스 광고
     path("bus/", BusListView.as_view(), name="bus-list"),
     path("bus/single/<int:media_id>/", BusAdDetailView.as_view(), name="bus-detail"),
