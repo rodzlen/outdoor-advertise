@@ -446,7 +446,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             raise serializers.ValidationError(
                 f"패키지에 포함된 모든 엘리베이터는 같은 브랜드여야 합니다. 발견된 브랜드: {sorted(brands)}"
             )
-        
+
         # 생성 시 패키지 브랜드와 엘리베이터 브랜드 일치 확인
         if not self.instance:  # 생성 시에만
             package_brand = self.initial_data.get("brand")
