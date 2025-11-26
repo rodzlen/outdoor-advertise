@@ -452,6 +452,8 @@ class CampaignCancelView(APIView):
         try:
             pending_campaign = Campaign.objects.get(campaign_id=campaign_id, user=user, status="문의중")
             pending_campaign.status = "계획중"
+            pending_campaign.registered_at = None
+            pending_campaign.is_viewed = True
             pending_campaign.save()
         except Campaign.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
