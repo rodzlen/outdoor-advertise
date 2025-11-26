@@ -20,7 +20,6 @@ interface MediaListClientProps {
     district?: string
     dong?: string
     q?: string
-    productType?: 'single' | 'package'
   }
   locations: Location[]
 }
@@ -33,17 +32,12 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // 탭 상태 관리 - 로컬 상태 사용
   const [activeTab, setActiveTab] = useState<MediaCategory>(searchParams.type || 'billboard')
-  const [activeProductType, setActiveProductType] = useState<'single' | 'package'>(
-    (searchParams.productType || 'single') as 'single' | 'package'
-  )
   
   // URL 파라미터 파싱
   const mediaType = activeTab
-  const productType = activeProductType
-  // 탭이나 상품타입이 변경되면 페이지를 1로 리셋, 같으면 URL의 페이지 사용
+  // 탭이 변경되면 페이지를 1로 리셋, 같으면 URL의 페이지 사용
   const isTabChanged = mediaType !== (searchParams.type || 'billboard')
-  const isProductTypeChanged = productType !== (searchParams.productType || 'single')
-  const currentPage = (isTabChanged || isProductTypeChanged) ? 1 : Number(searchParams.page || '1')
+  const currentPage = isTabChanged ? 1 : Number(searchParams.page || '1')
   const selectedCity = searchParams.city
   const selectedDistrict = searchParams.district
   const selectedDong = searchParams.dong
@@ -71,7 +65,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       // 검색어 파라미터 추가
       ...(searchQuery && { name: searchQuery }),
     },
-    productType: mediaType === 'busStop' || mediaType === 'apartment' ? productType : undefined, // 버스/엘리베이터 탭일 때만 productType 전달
+    productType: undefined, // 통합 API 사용으로 productType 제거
   })
 
   const getMediaTitle = () => {
@@ -104,10 +98,6 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const handleSearch = () => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
-    // 버스나 엘리베이터 탭이면 productType 유지
-    if (mediaType === 'busStop' || mediaType === 'apartment') {
-      params.set('productType', productType)
-    }
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
     if (selectedDong) params.set('dong', selectedDong)
@@ -149,12 +139,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     }
   }, [isAuthenticated, refetch])
 
-  // 패키지 탭으로 전환 시 지도 자동 닫기
-  useEffect(() => {
-    if (productType === 'package' && showMap) {
-      setShowMap(false)
-    }
-  }, [productType])
+  // 패키지 탭 관련 로직 제거 (통합 API 사용)
 
   const handleLocationChange = (
     type: 'all' | 'city' | 'district' | 'dong',
@@ -162,10 +147,6 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   ) => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
-    // 버스나 엘리베이터 탭이면 productType 유지
-    if (mediaType === 'busStop' || mediaType === 'apartment') {
-      params.set('productType', productType)
-    }
 
     if (type === 'all') {
       // 대한민국 전 지역 선택 - 모든 필터 초기화
@@ -194,10 +175,6 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
-    // 버스나 엘리베이터 탭이면 productType 유지
-    if (mediaType === 'busStop' || mediaType === 'apartment') {
-      params.set('productType', productType)
-    }
     if (selectedCity) params.set('city', selectedCity)
     if (selectedDistrict) params.set('district', selectedDistrict)
     if (selectedDong) params.set('dong', selectedDong)
@@ -206,19 +183,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     router.push(`/media-list?${params.toString()}`)
   }
 
-  const handleProductTypeChange = (type: 'single' | 'package') => {
-    setActiveProductType(type)
-    // URL도 함께 업데이트하되 즉시 네비게이션은 하지 않음
-    const params = new URLSearchParams()
-    params.set('type', mediaType)
-    params.set('productType', type)
-    if (selectedCity) params.set('city', selectedCity)
-    if (selectedDistrict) params.set('district', selectedDistrict)
-    if (selectedDong) params.set('dong', selectedDong)
-    if (searchQuery) params.set('q', searchQuery)
-    params.set('page', '1')
-    window.history.replaceState(null, '', `/media-list?${params.toString()}`)
-  }
+  // handleProductTypeChange 제거 (통합 API 사용으로 불필요)
 
   return (
     <div className="min-h-screen bg-white">
@@ -232,8 +197,6 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                 key={category.key}
                 onClick={() => {
                   setActiveTab(category.key as MediaCategory)
-                  // 탭 변경 시 항상 단일상품으로 초기화
-                  setActiveProductType('single')
                   // URL도 함께 업데이트하되 즉시 네비게이션은 하지 않음
                   const params = new URLSearchParams()
                   params.set('type', category.key)
@@ -303,31 +266,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                 />
               )}
 
-              {/* 버스/엘리베이터 탭일 때만 보이는 단일/패키지 필터 */}
-              {(mediaType === 'busStop' || mediaType === 'apartment') && (
-                <div className="ml-4 flex items-center gap-2">
-                  <button
-                    onClick={() => handleProductTypeChange('single')}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                      productType === 'single'
-                        ? 'bg-gray-900 text-white'
-                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                    }`}
-                  >
-                    단일 상품
-                  </button>
-                  <button
-                    onClick={() => handleProductTypeChange('package')}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                      productType === 'package'
-                        ? 'bg-gray-900 text-white'
-                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                    }`}
-                  >
-                    패키지 상품
-                  </button>
-                </div>
-              )}
+              {/* 단일/패키지 필터 제거 (통합 API 사용) */}
             </div>
 
             {/* Search Bar */}
@@ -436,16 +375,18 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                       onClick={() => {
                         const params = new URLSearchParams()
                         params.set('type', mediaType)
+                        // is_package 필드 기반으로 동적 productType 결정
                         if (mediaType === 'busStop' || mediaType === 'apartment') {
-                          params.set('productType', productType)
+                          params.set('productType', item.isPackage ? 'package' : 'single')
                         }
                         window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
                       }}
                       onImageClick={() => {
                         const params = new URLSearchParams()
                         params.set('type', mediaType)
+                        // is_package 필드 기반으로 동적 productType 결정
                         if (mediaType === 'busStop' || mediaType === 'apartment') {
-                          params.set('productType', productType)
+                          params.set('productType', item.isPackage ? 'package' : 'single')
                         }
                         window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
                       }}
@@ -543,8 +484,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
         )}
       </main>
 
-      {/* Floating Map Button - Hide when map is expanded or on package tab */}
-      {!showMap && productType !== 'package' && (
+      {/* Floating Map Button - Hide when map is expanded */}
+      {!showMap && (
         <button
           className="fixed right-1/3 bottom-8 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full border border-gray-900 bg-white px-6 py-3 shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-shadow hover:shadow-xl"
           onClick={() => setShowMap(true)}

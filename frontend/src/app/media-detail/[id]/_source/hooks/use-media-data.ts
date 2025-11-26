@@ -2,7 +2,7 @@
 
 import { useV1MediasBillboardRetrieveQuery } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import { useV1MediasElevatorSingleRetrieveQuery } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
-import { useV1MediasElevatorPackacgeRetrieveQuery } from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
+import { useV1MediasElevatorPackageRetrieveQuery } from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
 import { useV1MediasBusSingleRetrieveQuery } from '@/generated/swagger/MediaBusAd/MediaBusAd.query'
 import { useV1MediasBusPackageRetrieveQuery } from '@/generated/swagger/MediaBusPackage/MediaBusPackage.query'
 import type { Media, MediaCategory } from '@/types/entities'
@@ -58,7 +58,7 @@ export function useMediaData(
     data: elevatorPackageData,
     isLoading: elevatorPackageLoading,
     error: elevatorPackageError,
-  } = useV1MediasElevatorPackacgeRetrieveQuery({
+  } = useV1MediasElevatorPackageRetrieveQuery({
     variables: { mediaId: Number(mediaId) },
     options: {
       enabled: !!mediaId && category === 'apartment' && productType === 'package',
@@ -133,7 +133,9 @@ export function useMediaData(
         lng: billboard.coordinates?.[0]?.lon ? Number(billboard.coordinates[0].lon) : 0,
       },
       price: typeof options[0]?.price === 'number' ? options[0].price : 0,
-      priceUnit: billboard.period_type ? getPriceUnit(billboard.period_type as PeriodType) : 'month',
+      priceUnit: billboard.period_type
+        ? getPriceUnit(billboard.period_type as PeriodType)
+        : 'month',
       // 기간 정보 추가
       periodType: billboard.period_type || '개월',
       periodValue: billboard.period_value || 1,
@@ -151,7 +153,9 @@ export function useMediaData(
         name: `${opt.transmission_second}초`,
         description: `1일 ${opt.transmission_per_day}회${opt.description ? `, ${opt.description}` : ''}`,
         price: opt.price,
-        priceUnit: billboard.period_type ? getPriceUnit(billboard.period_type as PeriodType) : 'month',
+        priceUnit: billboard.period_type
+          ? getPriceUnit(billboard.period_type as PeriodType)
+          : 'month',
       })),
       mediaOptions: undefined,
       isBookmarked: billboardData.is_bookmarked,
@@ -182,7 +186,9 @@ export function useMediaData(
         dong: elevatorDetail.location?.town || undefined,
       },
       price: elevatorDetail.option?.[0]?.price || 0,
-      priceUnit: elevatorDetail.period_type ? getPriceUnit(elevatorDetail.period_type as PeriodType) : 'month',
+      priceUnit: elevatorDetail.period_type
+        ? getPriceUnit(elevatorDetail.period_type as PeriodType)
+        : 'month',
       // 기간 정보 추가
       periodType: elevatorDetail.period_type || '개월',
       periodValue: elevatorDetail.period_value || 1,
@@ -221,7 +227,9 @@ export function useMediaData(
         name: `${opt.transmission_second}초`,
         description: `1일 ${opt.transmission_per_day}회${opt.description ? `, ${opt.description}` : ''}`,
         price: opt.price,
-        priceUnit: elevatorDetail.period_type ? getPriceUnit(elevatorDetail.period_type as PeriodType) : 'month',
+        priceUnit: elevatorDetail.period_type
+          ? getPriceUnit(elevatorDetail.period_type as PeriodType)
+          : 'month',
       })),
       mediaOptions:
         productType === 'package' && elevatorDetail.linked_unit_ads
@@ -234,7 +242,9 @@ export function useMediaData(
                 lng: unit.coordinates?.[0]?.lon || 0,
               },
               price: 0, // 패키지는 개별 가격 없음
-              priceUnit: elevatorDetail.period_type ? getPriceUnit(elevatorDetail.period_type as PeriodType) : 'month',
+              priceUnit: elevatorDetail.period_type
+                ? getPriceUnit(elevatorDetail.period_type as PeriodType)
+                : 'month',
             }))
           : undefined,
       isBookmarked: elevatorDetail.is_bookmarked || false,
@@ -246,10 +256,10 @@ export function useMediaData(
   // 버스 데이터 변환
   if (category === 'busStop' && busData) {
     const busDetail = busData as any // 타입 캐스팅
-    
+
     // 스마트쉘터 vs 디지털쉘터 구분
     const isSmartShelter = busDetail.shelter_type === '스마트쉘터'
-    
+
     // 위치 정보 추출 (bus_stop_items에서 첫 번째 정류장 기준)
     const firstBusStop = busDetail.bus_stop_items?.[0]
     const lat = firstBusStop?.lat || firstBusStop?.lon || 0
@@ -272,10 +282,12 @@ export function useMediaData(
         dong: busDetail.bus_stop_location?.town || undefined,
       },
       // 가격: 스마트쉘터는 options[0].price, 디지털쉘터는 bus_stop_items[0].options[0].price
-      price: isSmartShelter 
+      price: isSmartShelter
         ? busDetail.options?.[0]?.price || 0
         : busDetail.bus_stop_items?.[0]?.options?.[0]?.price || 0,
-      priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
+      priceUnit: busDetail.period_type
+        ? getPriceUnit(busDetail.period_type as PeriodType)
+        : 'month',
       // 기간 정보 추가
       periodType: busDetail.period_type || '개월',
       periodValue: busDetail.period_value || 1,
@@ -306,18 +318,22 @@ export function useMediaData(
             name: `${opt.transmission_second}초`,
             description: `1일 ${opt.transmission_per_day}회`,
             price: opt.price,
-            priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
+            priceUnit: busDetail.period_type
+              ? getPriceUnit(busDetail.period_type as PeriodType)
+              : 'month',
           }))
         }
         // 정류장별 옵션이 있는 경우 (디지털쉘터 단일)
         else if (busDetail.bus_stop_items && busDetail.bus_stop_items.length > 0) {
-          return busDetail.bus_stop_items.flatMap((item: any) => 
+          return busDetail.bus_stop_items.flatMap((item: any) =>
             (item.options || []).map((opt: any) => ({
               id: String(opt.option_id || Math.random()),
               name: `${opt.transmission_second}초`,
               description: `1일 ${opt.transmission_per_day}회`,
               price: opt.price,
-              priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
+              priceUnit: busDetail.period_type
+                ? getPriceUnit(busDetail.period_type as PeriodType)
+                : 'month',
             }))
           )
         }
@@ -334,7 +350,9 @@ export function useMediaData(
                 lng: station.lon || 0,
               },
               price: 0, // 패키지는 개별 가격 없음
-              priceUnit: busDetail.period_type ? getPriceUnit(busDetail.period_type as PeriodType) : 'month',
+              priceUnit: busDetail.period_type
+                ? getPriceUnit(busDetail.period_type as PeriodType)
+                : 'month',
             }))
           : undefined,
       isBookmarked: busDetail.is_bookmarked || false,

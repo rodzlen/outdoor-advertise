@@ -6,19 +6,21 @@ import {
   useV1MediasBillboardRetrieveQuery,
 } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import {
-  useV1MediasElevatorSingleListQuery,
+  useV1MediasElevatorListQuery,
+} from '@/generated/swagger/MediaElevator/MediaElevator.query'
+import {
+  useV1MediasBusListQuery,
+} from '@/generated/swagger/MediaBus/MediaBus.query'
+import {
   useV1MediasElevatorSingleRetrieveQuery,
 } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
 import {
-  useV1MediasElevatorPackacgeListQuery,
-  useV1MediasElevatorPackacgeRetrieveQuery,
+  useV1MediasElevatorPackageRetrieveQuery,
 } from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
 import {
-  useV1MediasBusSingleListQuery,
   useV1MediasBusSingleRetrieveQuery,
 } from '@/generated/swagger/MediaBusAd/MediaBusAd.query'
 import {
-  useV1MediasBusPackageListQuery,
   useV1MediasBusPackageRetrieveQuery,
 } from '@/generated/swagger/MediaBusPackage/MediaBusPackage.query'
 
@@ -27,12 +29,12 @@ import {
  * 새로운 미디어 타입 API가 추가되면 이 파일에서 case를 추가하면 됩니다.
  *
  * @param type - 미디어 타입 ('billboard', 'apartment', 'busStop')
- * @param params - API 쿼리 파라미터 (busStop의 경우 productType: 'single' | 'package' 포함)
+ * @param params - API 쿼리 파라미터
  * @returns 타입에 맞는 쿼리 훅 결과
  *
  * @example
  * const { data, isLoading } = useMediaListQuery('billboard', { query: { page: 1 } })
- * const { data, isLoading } = useMediaListQuery('busStop', { query: { page: 1 }, productType: 'single' })
+ * const { data, isLoading } = useMediaListQuery('busStop', { query: { page: 1 } })
  */
 export const useMediaListQuery = (type: MediaCategory, params: any) => {
   // 공통 옵션 설정 - 캐싱 최적화
@@ -48,27 +50,14 @@ export const useMediaListQuery = (type: MediaCategory, params: any) => {
         options: queryOptions
       })
 
-    case 'apartment': // elevator API - 단일/패키지 구분
-      if (params.productType === 'package') {
-        return useV1MediasElevatorPackacgeListQuery({ 
-          variables: params,
-          options: queryOptions
-        })
-      }
-      return useV1MediasElevatorSingleListQuery({ 
+    case 'apartment': // elevator 통합 API
+      return useV1MediasElevatorListQuery({ 
         variables: params,
         options: queryOptions
       })
 
-    case 'busStop':
-      // 단일 상품 / 패키지 상품 분기
-      if (params.productType === 'package') {
-        return useV1MediasBusPackageListQuery({ 
-          variables: params,
-          options: queryOptions
-        })
-      }
-      return useV1MediasBusSingleListQuery({ 
+    case 'busStop': // bus 통합 API
+      return useV1MediasBusListQuery({ 
         variables: params,
         options: queryOptions
       })
@@ -105,7 +94,7 @@ export const useMediaDetailQuery = (type: MediaCategory, id: string, isPackage?:
 
     case 'apartment': // elevator API - 단일/패키지 구분
       if (isPackage) {
-        return useV1MediasElevatorPackacgeRetrieveQuery({
+        return useV1MediasElevatorPackageRetrieveQuery({
           variables: { mediaId: Number(id) },
           options: { enabled: !!id },
         })
