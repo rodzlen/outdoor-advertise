@@ -5,7 +5,14 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { TextField, TextAreaField, SelectField, FileUploadField, FormSection, FormGroup } from '../../../../_components/form-fields'
+import {
+  TextField,
+  TextAreaField,
+  SelectField,
+  FileUploadField,
+  FormSection,
+  FormGroup,
+} from '../../../../_components/form-fields'
 import { LoadingButton } from '../../../../_components/loading'
 import { Save, X } from 'lucide-react'
 import { AddressInput } from '@/components/AddressInput'
@@ -17,9 +24,11 @@ import { useBusPackageCreate } from '../hooks/useBusPackageCreate'
 export function BusPackageCreateForm() {
   const { createBusPackage, isLoading } = useBusPackageCreate()
   const [images, setImages] = useState<File[]>([])
-  const [selectedBusStops, setSelectedBusStops] = useState<{bus_stop_id: number, code: number, name: string}[]>([])
+  const [selectedBusStops, setSelectedBusStops] = useState<
+    { bus_stop_id: number; code: number; name: string }[]
+  >([])
   const [busStopSearchForm, setBusStopSearchForm] = useState({
-    search: ''
+    search: '',
   })
   const [showBusStopSearch, setShowBusStopSearch] = useState(false)
   const [addresses, setAddresses] = useState<
@@ -37,18 +46,22 @@ export function BusPackageCreateForm() {
       }
     }>
   >([])
-  const [packageOptions, setPackageOptions] = useState<Array<{
-    transmission_second: number
-    transmission_per_day: number
-    price: number
-    description: string
-    bus_stop_code?: number
-  }>>([{
-    transmission_second: 10,
-    transmission_per_day: 100,
-    price: 50000,
-    description: ''
-  }])
+  const [packageOptions, setPackageOptions] = useState<
+    Array<{
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description: string
+      bus_stop_code?: number
+    }>
+  >([
+    {
+      transmission_second: 10,
+      transmission_per_day: 100,
+      price: 50000,
+      description: '',
+    },
+  ])
 
   const {
     register,
@@ -79,37 +92,38 @@ export function BusPackageCreateForm() {
       locations: [],
       coordinates: [],
       bus_stop_items: [],
-      options: [{
-        transmission_second: 10,
-        transmission_per_day: 100,
-        price: 50000,
-        description: ''
-      }],
+      options: [
+        {
+          transmission_second: 10,
+          transmission_per_day: 100,
+          price: 50000,
+          description: '',
+        },
+      ],
     },
   })
 
-
   // 버스 정류소 검색
-  const { 
-    data: busStopsSearchResponse, 
+  const {
+    data: busStopsSearchResponse,
     isLoading: busStopsLoading,
-    refetch: refetchBusStops 
+    refetch: refetchBusStops,
   } = useV1AdminsBusStopsSearchListQuery({
-    variables: { 
+    variables: {
       query: {
         search: busStopSearchForm.search || undefined,
-        size: 50
-      }
+        size: 50,
+      },
     },
     options: {
       enabled: showBusStopSearch && !!busStopSearchForm.search,
-    }
+    },
   })
 
   // 선택된 정류소가 변경될 때 폼 데이터 업데이트
   useEffect(() => {
-    const busStopItems = selectedBusStops.map(busStop => ({
-      bus_stop_code: busStop.code
+    const busStopItems = selectedBusStops.map((busStop) => ({
+      bus_stop_code: busStop.code,
     }))
     setValue('bus_stop_items', busStopItems)
   }, [selectedBusStops, setValue])
@@ -119,14 +133,14 @@ export function BusPackageCreateForm() {
     setValue('options', packageOptions)
   }, [packageOptions, setValue])
 
-  const handleBusStopAdd = (busStop: {bus_stop_id: number, code: number, name: string}) => {
-    if (!selectedBusStops.find(stop => stop.bus_stop_id === busStop.bus_stop_id)) {
-      setSelectedBusStops(prev => [...prev, busStop])
+  const handleBusStopAdd = (busStop: { bus_stop_id: number; code: number; name: string }) => {
+    if (!selectedBusStops.find((stop) => stop.bus_stop_id === busStop.bus_stop_id)) {
+      setSelectedBusStops((prev) => [...prev, busStop])
     }
   }
 
   const handleBusStopRemove = (busStopId: number) => {
-    setSelectedBusStops(prev => prev.filter(stop => stop.bus_stop_id !== busStopId))
+    setSelectedBusStops((prev) => prev.filter((stop) => stop.bus_stop_id !== busStopId))
   }
 
   const handleBusStopSearch = () => {
@@ -205,7 +219,10 @@ export function BusPackageCreateForm() {
 
       {/* 버스 패키지 전용 정보 */}
       <Card className="p-6">
-        <FormSection title="버스 패키지 전용 정보" description="버스 패키지의 특화된 정보를 입력해주세요.">
+        <FormSection
+          title="버스 패키지 전용 정보"
+          description="버스 패키지의 특화된 정보를 입력해주세요."
+        >
           <FormGroup>
             <div className="grid grid-cols-2 gap-4">
               <SelectField
@@ -303,7 +320,10 @@ export function BusPackageCreateForm() {
 
       {/* 위치 정보 */}
       <Card className="p-6">
-        <FormSection title="위치 정보" description="버스 패키지가 커버하는 대표 위치를 설정해주세요.">
+        <FormSection
+          title="위치 정보"
+          description="버스 패키지가 커버하는 대표 위치를 설정해주세요."
+        >
           <FormGroup>
             <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">
@@ -331,8 +351,8 @@ export function BusPackageCreateForm() {
                     setValue('location.lng', undefined)
                   }
 
-                  // locations 배열 업데이트 (주소 정보)
-                  const newLocations = newAddresses.map((addr) => addr.address)
+                  // locations 배열 업데이트 (주소 정보를 객체 형태로)
+                  const newLocations = newAddresses.map((addr) => ({ address: addr.address }))
                   setValue('locations', newLocations)
 
                   // coordinates 배열 업데이트
@@ -347,7 +367,6 @@ export function BusPackageCreateForm() {
                 error={errors.locations?.message}
               />
             </div>
-
           </FormGroup>
         </FormSection>
       </Card>
@@ -425,7 +444,7 @@ export function BusPackageCreateForm() {
           <FormGroup>
             {/* 현재 선택된 정류소 목록 */}
             <div className="mb-6">
-              <p className="text-sm font-medium text-gray-700 mb-3">
+              <p className="mb-3 text-sm font-medium text-gray-700">
                 선택된 정류소 ({selectedBusStops.length}개)
               </p>
               {selectedBusStops.length > 0 ? (
@@ -433,7 +452,7 @@ export function BusPackageCreateForm() {
                   {selectedBusStops.map((busStop) => (
                     <div
                       key={busStop.bus_stop_id}
-                      className="flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-gray-50"
+                      className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3"
                     >
                       <div>
                         <p className="text-sm font-medium text-gray-900">{busStop.name}</p>
@@ -444,17 +463,19 @@ export function BusPackageCreateForm() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleBusStopRemove(busStop.bus_stop_id)}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="h-3 w-3" />
                       </Button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 border-2 border-dashed border-gray-300 rounded-lg">
+                <div className="rounded-lg border-2 border-dashed border-gray-300 py-8 text-center">
                   <p className="text-sm text-gray-500">선택된 정류소가 없습니다</p>
-                  <p className="text-xs text-gray-400 mt-1">아래 검색을 통해 정류소를 추가해주세요</p>
+                  <p className="mt-1 text-xs text-gray-400">
+                    아래 검색을 통해 정류소를 추가해주세요
+                  </p>
                 </div>
               )}
               {errors.bus_stop_items && (
@@ -469,12 +490,12 @@ export function BusPackageCreateForm() {
                   type="button"
                   variant="outline"
                   onClick={() => setShowBusStopSearch(true)}
-                  className="w-full bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
+                  className="w-full border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
                 >
                   + 정류소 추가
                 </Button>
               ) : (
-                <div className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50">
+                <div className="space-y-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
                   <div className="flex items-center justify-between">
                     <h4 className="font-medium text-blue-800">정류소 검색</h4>
                     <Button
@@ -484,22 +505,24 @@ export function BusPackageCreateForm() {
                       onClick={() => setShowBusStopSearch(false)}
                       className="text-blue-600"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="h-4 w-4" />
                     </Button>
                   </div>
-                  
+
                   {/* 검색 폼 */}
                   <div className="space-y-3">
                     <input
                       type="text"
                       placeholder="정류소명으로 검색하세요 (예: 송도병원앞)"
                       value={busStopSearchForm.search}
-                      onChange={(e) => setBusStopSearchForm(prev => ({ ...prev, search: e.target.value }))}
+                      onChange={(e) =>
+                        setBusStopSearchForm((prev) => ({ ...prev, search: e.target.value }))
+                      }
                       className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                       onKeyDown={(e) => e.key === 'Enter' && handleBusStopSearch()}
                     />
                   </div>
-                  
+
                   <Button
                     type="button"
                     onClick={handleBusStopSearch}
@@ -512,22 +535,29 @@ export function BusPackageCreateForm() {
                   {/* 검색 결과 */}
                   {busStopsSearchResponse && (
                     <div className="mt-4">
-                      <p className="text-sm font-medium text-gray-700 mb-3">
+                      <p className="mb-3 text-sm font-medium text-gray-700">
                         검색 결과 ({busStopsSearchResponse.results?.length || 0}개)
                       </p>
-                      {busStopsSearchResponse.results && busStopsSearchResponse.results.length > 0 ? (
-                        <div className="max-h-60 overflow-y-auto space-y-2">
+                      {busStopsSearchResponse.results &&
+                      busStopsSearchResponse.results.length > 0 ? (
+                        <div className="max-h-60 space-y-2 overflow-y-auto">
                           {busStopsSearchResponse.results.map((busStop: any) => {
-                            const isSelected = selectedBusStops.find(stop => stop.bus_stop_id === busStop.bus_stop_id)
+                            const isSelected = selectedBusStops.find(
+                              (stop) => stop.bus_stop_id === busStop.bus_stop_id
+                            )
                             return (
                               <div
                                 key={busStop.bus_stop_id}
-                                className={`flex items-center justify-between p-3 border rounded-lg ${
-                                  isSelected ? 'bg-green-50 border-green-200' : 'bg-white border-gray-200'
+                                className={`flex items-center justify-between rounded-lg border p-3 ${
+                                  isSelected
+                                    ? 'border-green-200 bg-green-50'
+                                    : 'border-gray-200 bg-white'
                                 }`}
                               >
                                 <div>
-                                  <p className="text-sm font-medium text-gray-900">{busStop.bus_stop_name}</p>
+                                  <p className="text-sm font-medium text-gray-900">
+                                    {busStop.bus_stop_name}
+                                  </p>
                                   <p className="text-xs text-gray-500">
                                     코드: {busStop.bus_stop_code} | ID: {busStop.bus_stop_id}
                                   </p>
@@ -536,13 +566,15 @@ export function BusPackageCreateForm() {
                                   type="button"
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => handleBusStopAdd({
-                                    bus_stop_id: busStop.bus_stop_id,
-                                    code: parseInt(busStop.bus_stop_code),
-                                    name: busStop.bus_stop_name
-                                  })}
+                                  onClick={() =>
+                                    handleBusStopAdd({
+                                      bus_stop_id: busStop.bus_stop_id,
+                                      code: parseInt(busStop.bus_stop_code),
+                                      name: busStop.bus_stop_name,
+                                    })
+                                  }
                                   disabled={!!isSelected}
-                                  className={isSelected ? 'text-green-600 border-green-200' : ''}
+                                  className={isSelected ? 'border-green-200 text-green-600' : ''}
                                 >
                                   {isSelected ? '추가됨' : '추가'}
                                 </Button>
@@ -551,7 +583,9 @@ export function BusPackageCreateForm() {
                           })}
                         </div>
                       ) : (
-                        <p className="text-sm text-gray-500 text-center py-4">검색 결과가 없습니다</p>
+                        <p className="py-4 text-center text-sm text-gray-500">
+                          검색 결과가 없습니다
+                        </p>
                       )}
                     </div>
                   )}
@@ -696,12 +730,15 @@ export function BusPackageCreateForm() {
                 type="button"
                 variant="outline"
                 onClick={() => {
-                  setPackageOptions([...packageOptions, {
-                    transmission_second: 10,
-                    transmission_per_day: 100,
-                    price: 0,
-                    description: ''
-                  }])
+                  setPackageOptions([
+                    ...packageOptions,
+                    {
+                      transmission_second: 10,
+                      transmission_per_day: 100,
+                      price: 0,
+                      description: '',
+                    },
+                  ])
                 }}
                 className="border-2 border-dashed border-gray-300 text-gray-600 hover:border-gray-400 hover:text-gray-700"
               >
@@ -714,28 +751,23 @@ export function BusPackageCreateForm() {
 
       {/* 노출 설정 */}
       <Card className="p-6">
-        <FormSection
-          title="노출 설정"
-          description="매체의 노출 상태를 설정할 수 있습니다."
-        >
+        <FormSection title="노출 설정" description="매체의 노출 상태를 설정할 수 있습니다.">
           <FormGroup>
             <div className="flex items-center justify-between">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  노출 상태
-                </label>
+                <label className="mb-1 block text-sm font-medium text-gray-700">노출 상태</label>
                 <p className="text-sm text-gray-500">
                   활성화하면 사용자에게 노출되고, 비활성화하면 숨겨집니다.
                 </p>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex cursor-pointer items-center">
                 <input
                   type="checkbox"
-                  className="sr-only peer"
+                  className="peer sr-only"
                   checked={watch('is_visible')}
                   onChange={(e) => setValue('is_visible', e.target.checked)}
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                <div className="peer h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white dark:border-gray-600 dark:bg-gray-700 dark:peer-focus:ring-blue-800"></div>
                 <span className="ml-3 text-sm font-medium text-gray-900">
                   {watch('is_visible') ? '활성' : '비활성'}
                 </span>
@@ -747,10 +779,7 @@ export function BusPackageCreateForm() {
 
       {/* 이미지 관리 */}
       <Card className="p-6">
-        <FormSection
-          title="이미지 관리"
-          description="버스 패키지 이미지를 추가할 수 있습니다."
-        >
+        <FormSection title="이미지 관리" description="버스 패키지 이미지를 추가할 수 있습니다.">
           <FormGroup>
             <FileUploadField
               label="패키지 이미지"
@@ -767,9 +796,9 @@ export function BusPackageCreateForm() {
       </Card>
 
       <div className="flex justify-end gap-3">
-        <Button 
-          type="button" 
-          variant="outline" 
+        <Button
+          type="button"
+          variant="outline"
           onClick={() => window.history.back()}
           disabled={isLoading}
         >
