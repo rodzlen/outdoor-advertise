@@ -94,7 +94,7 @@ class BusListView(generics.ListAPIView):
                     "busad__ad_items", queryset=BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
                 ),
                 Prefetch("media_locations__location"),
-            )
+            ).order_by("created_at")
         )
 
         if user and not user.is_anonymous:
@@ -130,7 +130,6 @@ class BusAdDetailView(generics.RetrieveAPIView):
                     queryset=bus_stop_qs,
                 ),
             )
-            .order_by("created_at")
         )
 
         if user and not user.is_anonymous:
