@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -17,41 +17,57 @@ import {
 import { cn } from '@/lib/utils'
 import { NotificationProvider } from './_components/notification'
 import { AuthService } from '@/services/auth.service'
+import { useV1AdminsCampaignsNotificationsRetrieveQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
 
 interface AdminLayoutProps {
   children: React.ReactNode
 }
 
-const menuItems = [
-  {
-    title: '매체 관리',
-    icon: Image,
-    href: '/admin/media',
-    subItems: [
-      { title: '매체 목록', href: '/admin/media' },
-    ],
-  },
-  {
-    title: '캠페인 관리',
-    icon: Megaphone,
-    href: '/admin/campaigns',
-    subItems: [
-      { title: '캠페인 목록', href: '/admin/campaigns/list' },
-    ],
-  },
-  {
-    title: '유저 관리',
-    icon: Users,
-    href: '/admin/users',
-    badge: undefined as string | undefined,
-  },
-  {
-    title: '문의 관리',
-    icon: MessageSquare,
-    href: '/admin/inquiries',
-    badge: undefined as string | undefined,
-  },
-].map(item => ({...item, badge: item.badge}))
+function useMenuItems() {
+  // 신규 문의 개수 조회
+  const { data: notificationData, error } = useV1AdminsCampaignsNotificationsRetrieveQuery({
+    options: {
+      refetchInterval: 5 * 60 * 1000, // 5분마다 새로고침
+      refetchIntervalInBackground: true,
+      retry: 3, // 3번 재시도
+      retryDelay: 1000, // 1초 딜레이
+    },
+  })
+
+  // 에러가 있거나 데이터가 없으면 배지 숨김
+  const notificationCount = !error && notificationData?.count ? notificationData.count : 0
+
+  return useMemo(() => [
+    {
+      title: '매체 관리',
+      icon: Image,
+      href: '/admin/media',
+      subItems: [
+        { title: '매체 목록', href: '/admin/media' },
+      ],
+    },
+    {
+      title: '캠페인 관리',
+      icon: Megaphone,
+      href: '/admin/campaigns',
+      subItems: [
+        { title: '캠페인 목록', href: '/admin/campaigns/list' },
+      ],
+    },
+    {
+      title: '유저 관리',
+      icon: Users,
+      href: '/admin/users',
+      badge: undefined as string | undefined,
+    },
+    {
+      title: '문의 관리',
+      icon: MessageSquare,
+      href: '/admin/inquiries',
+      badge: notificationCount > 0 ? (notificationCount > 99 ? '99+' : notificationCount.toString()) : undefined,
+    },
+  ].map(item => ({...item, badge: item.badge})), [notificationCount])
+}
 
 // 브레드크럼 경로 생성 컴포넌트
 function BreadcrumbPath({ pathname }: { pathname: string }) {
@@ -99,6 +115,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [expandedItems, setExpandedItems] = useState<string[]>([])
   const pathname = usePathname()
+  const menuItems = useMenuItems()
 
   const toggleExpanded = (href: string) => {
     setExpandedItems(prev =>
@@ -195,7 +212,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   <item.icon className="w-5 h-5" />
                   <span className="font-medium">{item.title}</span>
                   {item.badge && (
-                    <span className="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                    <span className="ml-auto bg-purple-500 text-white text-xs px-2 py-1 rounded-full min-w-[20px] text-center">
                       {item.badge}
                     </span>
                   )}
