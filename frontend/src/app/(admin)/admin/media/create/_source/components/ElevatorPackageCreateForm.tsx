@@ -296,35 +296,6 @@ export function ElevatorPackageCreateForm() {
             />
           </div>
 
-          {addresses.length > 0 && (
-            <div className="mt-4 rounded-md bg-gray-50 p-4">
-              <p className="text-sm text-gray-600">
-                <strong>설정된 위치 정보</strong>
-              </p>
-              <div className="mt-2 grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-gray-500">전체 주소</p>
-                  <p className="text-sm font-medium">{watch('location.address') || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">시/도</p>
-                  <p className="text-sm font-medium">{watch('location.city') || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">구/군</p>
-                  <p className="text-sm font-medium">{watch('location.district') || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">좌표</p>
-                  <p className="text-sm font-medium">
-                    {watch('location.lat') && watch('location.lng')
-                      ? `${watch('location.lat')}, ${watch('location.lng')}`
-                      : '-'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
         </FormSection>
       </Card>
 

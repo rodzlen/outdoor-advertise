@@ -341,10 +341,6 @@ export function AddressInput({
               >
                 <div className="flex-1">
                   <p className="text-sm font-medium">{address.address}</p>
-                  <p className="text-xs text-gray-500">
-                    {address.region.sido} {address.region.sigungu} {address.region.dong} | 
-                    법정동코드: {address.legalCode}
-                  </p>
                 </div>
                 <button
                   type="button"
