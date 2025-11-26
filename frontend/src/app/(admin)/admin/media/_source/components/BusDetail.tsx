@@ -13,7 +13,11 @@ export function BusDetail({ media }: BusDetailProps) {
     { label: '해상도', value: media.resolution, show: !!media.resolution },
     { label: '기기 수', value: media.device ? `${media.device}개` : '', show: !!media.device },
     { label: '면 수', value: media.surface ? `${media.surface}개` : '', show: !!media.surface },
-    { label: '총 구조물', value: media.total_structure_count ? `${media.total_structure_count}개` : '', show: !!media.total_structure_count },
+    {
+      label: '총 구좌 수',
+      value: media.total_structure_count ? `${media.total_structure_count}개` : '',
+      show: !!media.total_structure_count,
+    },
   ]
 
   return (

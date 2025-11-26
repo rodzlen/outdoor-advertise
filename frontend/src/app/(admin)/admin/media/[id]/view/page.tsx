@@ -134,18 +134,21 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
             <h1 className="text-3xl font-bold">{media.name}</h1>
             <div className="mt-2 flex items-center gap-3">
               <Badge variant="outline">{getCategoryLabel(mediaCategory)}</Badge>
-              <Badge 
-                variant={(media as any).is_visible ? "default" : "destructive"}
-                className={(media as any).is_visible ? "" : "text-white"}
+              <Badge
+                variant={(media as any).is_visible ? 'default' : 'destructive'}
+                className={(media as any).is_visible ? '' : 'text-white'}
               >
-                {(media as any).is_visible ? "활성" : "비활성"}
+                {(media as any).is_visible ? '활성' : '비활성'}
               </Badge>
             </div>
             <p className="mt-2 text-gray-600">매체 ID: {id}</p>
           </div>
 
           <div className="flex gap-2">
-            <Button onClick={() => router.push(`/admin/media/${id}/edit?category=${mediaCategory}`)} variant="outline">
+            <Button
+              onClick={() => router.push(`/admin/media/${id}/edit?category=${mediaCategory}`)}
+              variant="outline"
+            >
               <Edit className="mr-2 h-4 w-4" />
               수정
             </Button>
@@ -230,7 +233,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
 
               <div>
                 <h3 className="mb-3 border-b border-gray-200 pb-1 text-lg font-bold text-gray-800">
-                  📌 제목
+                  📌 SEO 타이틀
                 </h3>
                 <p className="text-gray-600">{(media as any).title || '제목 정보가 없습니다.'}</p>
               </div>
@@ -260,7 +263,6 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
 
               {/* 엘리베이터 패키지 상세 정보 */}
               {mediaCategory === 'elevator_pkg' && <ElevatorPackageDetail media={media as any} />}
-
 
               {/* 운영 정보 */}
               <div>

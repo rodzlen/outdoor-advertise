@@ -194,3 +194,43 @@ export async function geocodeFullAddress(address: string): Promise<{
     throw error
   }
 }
+
+/**
+ * 여러 주소 검색 결과를 반환하는 함수
+ * @param address 검색할 주소
+ * @returns 주소 검색 결과 배열
+ */
+export async function searchMultipleAddresses(address: string): Promise<{
+  address: string
+  lat: string
+  lon: string
+  legalCode: string
+  adminCode: string
+  region: {
+    sido: string
+    sigungu: string
+    dong: string
+  }
+}[]> {
+  try {
+    const response = await fetch(`/api/location/search-addresses?address=${encodeURIComponent(address)}`)
+
+    if (!response.ok) {
+      const errorData = await response.json()
+      
+      // 404는 주소를 찾을 수 없는 경우
+      if (response.status === 404) {
+        console.warn('검색 결과가 없음:', address)
+        return []
+      }
+      
+      throw new Error(errorData.error || '주소 검색 API 호출 실패')
+    }
+
+    const data = await response.json()
+    return data.results || []
+  } catch (error) {
+    console.error('주소 검색 실패:', error)
+    throw error
+  }
+}
