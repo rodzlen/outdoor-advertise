@@ -26,6 +26,7 @@ export interface TermsFormData {
   title: string
   content: string
   version?: string
+  adjustAt?: string
 }
 
 export interface TermsModalProps {

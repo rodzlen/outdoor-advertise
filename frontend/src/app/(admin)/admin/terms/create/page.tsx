@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
-import { Save, ArrowLeft, Eye } from 'lucide-react'
+import { Save, ArrowLeft, Eye, Loader2 } from 'lucide-react'
 import { TermsEditor } from '@/components/terms/TermsEditor'
 import { TermsViewer } from '@/components/terms/TermsViewer'
 import {
@@ -16,17 +16,37 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+// import { toast } from 'sonner' // sonner가 설치되지 않은 경우
 import type { TermsFormData } from '@/types/entities/terms'
+import { useV1AdminsTermsCreateMutation } from '@/generated/swagger/AdminsTerms/AdminsTerms.query'
+import { mapTermsFormDataToApiRequest, TERMS_TYPES, getTermsTypeName } from '@/utils/terms-mapper'
 
 export default function CreateTermsPage() {
   const router = useRouter()
+  const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')
+  const termType = searchParams.get('type') || TERMS_TYPES.TOS // 기본값은 이용약관
+  
   const [formData, setFormData] = useState<TermsFormData>({
-    title: '이용약관',
+    title: getTermsTypeName(termType),
     content: '',
-    version: ''
+    version: '',
+    adjustAt: new Date().toISOString().slice(0, 10) // Format for date input
   })
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
+  
+  // API mutation 훅
+  const createTermsMutation = useV1AdminsTermsCreateMutation({
+    options: {
+      onSuccess: (data) => {
+        alert('약관이 성공적으로 저장되었습니다.')
+        router.push('/admin/terms')
+      },
+      onError: (error) => {
+        console.error('Failed to save terms:', error)
+        alert('약관 저장에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
+  })
 
   const handleContentChange = (content: string) => {
     setFormData(prev => ({
@@ -36,27 +56,23 @@ export default function CreateTermsPage() {
   }
 
   const handleSave = async () => {
-    if (!formData.title.trim() || !formData.content.trim() || !formData.version?.trim()) {
+    // 유효성 검사
+    if (!formData.title.trim() || !formData.content.trim() || !formData.version?.trim() || !formData.adjustAt?.trim()) {
       alert('모든 필드를 입력해주세요.')
       return
     }
 
-    setIsSaving(true)
-    
     try {
-      // TODO: API 호출로 약관 저장
-      console.log('Saving terms:', formData)
+      // API 요청 데이터 변환
+      const apiRequestData = mapTermsFormDataToApiRequest(formData, termType)
       
-      // 임시 지연
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      
-      // 저장 성공 시 목록 페이지로 이동
-      router.push('/admin/terms')
+      // 약관 생성 API 호출
+      await createTermsMutation.mutateAsync({
+        termType: termType,
+        data: apiRequestData
+      })
     } catch (error) {
-      console.error('Failed to save terms:', error)
-      alert('약관 저장에 실패했습니다.')
-    } finally {
-      setIsSaving(false)
+      // 에러는 mutation의 onError에서 처리됨
     }
   }
 
@@ -148,7 +164,7 @@ export default function CreateTermsPage() {
           <div>
             <h1 className="text-2xl font-bold">새 약관 작성</h1>
             <p className="mt-1 text-gray-500">
-              새로운 이용약관을 작성하고 버전을 관리하세요.
+              새로운 {getTermsTypeName(termType)}을 작성하고 버전을 관리하세요.
             </p>
           </div>
         </div>
@@ -179,11 +195,15 @@ export default function CreateTermsPage() {
           
           <Button 
             onClick={handleSave}
-            disabled={isSaving}
+            disabled={createTermsMutation.isPending}
             className="bg-brand-primary hover:bg-brand-primary-light"
           >
-            <Save className="h-4 w-4 mr-2" />
-            {isSaving ? '저장 중...' : '저장'}
+            {createTermsMutation.isPending ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4 mr-2" />
+            )}
+            {createTermsMutation.isPending ? '저장 중...' : '저장'}
           </Button>
         </div>
       </div>
@@ -218,6 +238,22 @@ export default function CreateTermsPage() {
                 }))}
                 placeholder="예: v1.4"
               />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="adjustAt">적용일</Label>
+              <Input
+                id="adjustAt"
+                type="date"
+                value={formData.adjustAt}
+                onChange={(e) => setFormData(prev => ({
+                  ...prev,
+                  adjustAt: e.target.value
+                }))}
+              />
+              <p className="text-xs text-gray-500">
+                약관이 실제로 적용되는 날짜를 설정하세요.
+              </p>
             </div>
 
             <div className="pt-4 border-t">
