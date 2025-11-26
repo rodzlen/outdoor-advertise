@@ -80,6 +80,11 @@ export function useElevatorPackageCreate() {
         formData.append('images', file)
       })
 
+      // 위치 정보 배열 (JSON으로 전송)
+      if (data.locations && data.locations.length > 0) {
+        formData.append('locations', JSON.stringify(data.locations))
+      }
+
       // 엘리베이터 아이템 정보 (JSON으로 전송)
       if (data.elevator_items.length > 0) {
         formData.append('elevator_items', JSON.stringify(data.elevator_items))

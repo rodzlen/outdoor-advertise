@@ -38,6 +38,9 @@ export const elevatorPackageSchema = z.object({
     lat: z.number().optional(),
     lng: z.number().optional(),
   }).optional(),
+  locations: z.array(z.object({
+    address: z.string().min(1, '주소를 입력해주세요')
+  })).optional(),
   coordinates: z.array(z.object({
     lat: z.string(),
     lon: z.string(),

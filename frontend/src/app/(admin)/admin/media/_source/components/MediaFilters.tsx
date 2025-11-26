@@ -1,9 +1,13 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
+import { Search } from 'lucide-react'
 
 interface MediaFiltersProps {
+  searchTerm: string
+  setSearchTerm: (value: string) => void
   isPackageFilter: 'all' | 'true' | 'false'
   setIsPackageFilter: (value: 'all' | 'true' | 'false') => void
   categoryFilter: 'all' | 'billboard' | 'bus' | 'elevator'
@@ -14,6 +18,8 @@ interface MediaFiltersProps {
 }
 
 export function MediaFilters({
+  searchTerm,
+  setSearchTerm,
   isPackageFilter,
   setIsPackageFilter,
   categoryFilter,
@@ -22,8 +28,44 @@ export function MediaFilters({
   setOrderBy,
   onFilterChange,
 }: MediaFiltersProps) {
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm)
+  const timeoutRef = useRef<NodeJS.Timeout>()
+
+  // 디바운스 처리
+  useEffect(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+    }
+
+    timeoutRef.current = setTimeout(() => {
+      if (localSearchTerm !== searchTerm) {
+        setSearchTerm(localSearchTerm)
+        onFilterChange()
+      }
+    }, 300)
+
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [localSearchTerm])
+
   return (
     <div className="flex items-center gap-4 rounded-lg border bg-white p-4">
+      {/* 검색 */}
+      <div className="flex items-center gap-2 flex-1 max-w-sm">
+        <label className="text-sm font-medium text-gray-700">검색</label>
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+          <Input
+            placeholder="매체명 검색..."
+            value={localSearchTerm}
+            onChange={(e) => setLocalSearchTerm(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+      </div>
       {/* 패키지 여부 필터 */}
       <div className="flex items-center gap-2">
         <label className="text-sm font-medium text-gray-700">패키지 여부</label>

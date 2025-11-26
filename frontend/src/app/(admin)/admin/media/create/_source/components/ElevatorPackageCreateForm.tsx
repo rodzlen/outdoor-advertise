@@ -81,6 +81,7 @@ export function ElevatorPackageCreateForm() {
       is_visible: true,
       location_address: '',
       location: {},
+      locations: [],
       coordinates: [],
       elevator_items: [],
       options: [{
@@ -282,6 +283,12 @@ export function ElevatorPackageCreateForm() {
                   setValue('location.lat', undefined)
                   setValue('location.lng', undefined)
                 }
+
+                // locations 배열 업데이트 (주소 정보를 객체 형태로)
+                const newLocations = newAddresses.map((addr) => ({
+                  address: addr.address,
+                }))
+                setValue('locations', newLocations)
 
                 // coordinates 배열 업데이트
                 const newCoordinates = newAddresses.map((addr) => ({
