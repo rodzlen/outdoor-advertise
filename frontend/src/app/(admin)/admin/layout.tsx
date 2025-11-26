@@ -7,6 +7,7 @@ import {
   Image,
   Megaphone,
   MessageSquare,
+  Users,
   Menu,
   X,
   ChevronRight,
@@ -37,6 +38,12 @@ const menuItems = [
     subItems: [
       { title: '캠페인 목록', href: '/admin/campaigns/list' },
     ],
+  },
+  {
+    title: '유저 관리',
+    icon: Users,
+    href: '/admin/users',
+    badge: undefined as string | undefined,
   },
   {
     title: '문의 관리',
