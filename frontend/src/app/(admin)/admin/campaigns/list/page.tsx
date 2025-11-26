@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { FileText, MessageSquare, Play, CheckCircle, Plus, Eye } from 'lucide-react'
+import { FileText, MessageSquare, Play, CheckCircle, Eye } from 'lucide-react'
 import Link from 'next/link'
 import { DataTable, type ColumnDef, type TableAction } from '../../_components/data-table'
 import { LoadingTable } from '../../_components/loading'
@@ -182,16 +182,8 @@ export default function CampaignsListPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div>
         <h1 className="text-3xl font-bold">캠페인 관리</h1>
-        <div className="flex items-center gap-3">
-          <Link href="/admin/campaigns/create">
-            <Button className="bg-brand-primary hover:bg-brand-primary-light rounded-full">
-              <Plus className="h-4 w-4 mr-2" />
-              캠페인 등록
-            </Button>
-          </Link>
-        </div>
       </div>
 
       {/* 필터 컴포넌트 */}
