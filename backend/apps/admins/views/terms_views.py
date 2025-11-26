@@ -1,5 +1,5 @@
-from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import status
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -18,30 +18,29 @@ class AdminTermsView(APIView):
             OpenApiParameter(
                 name="term_type",
                 location="path",
-                description="약관 타입 (예: privacy, terms)",
+                description="약관 타입 (예: privacy, tos)",
                 required=True,
                 type=str,
             )
         ],
         responses={
-            200: {
-                "type": "object",
-                "properties": {
-                    "type": {"type": "string"},
-                    "terms": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "version": {"type": "string"},
-                                "content": {"type": "string"},
-                                "created_at": {"type": "string", "format": "date-time"},
-                                "adjust_at": {"type": "string", "format": "date-time"},
+            200: inline_serializer(
+                name="TermsListResponse",
+                fields={
+                    "type": serializers.CharField(),
+                    "terms": serializers.ListField(
+                        child=inline_serializer(
+                            name="TermData",
+                            fields={
+                                "version": serializers.CharField(),
+                                "content": serializers.CharField(),
+                                "created_at": serializers.DateTimeField(),
+                                "adjust_at": serializers.DateTimeField(),
                             },
-                        },
-                    },
+                        )
+                    ),
                 },
-            }
+            )
         },
     )
     def get(self, request, term_type: str):
@@ -68,28 +67,27 @@ class AdminTermsView(APIView):
             OpenApiParameter(
                 name="term_type",
                 location="path",
-                description="약관 타입 (예: privacy, terms)",
+                description="약관 타입 (예: privacy, tos)",
                 required=True,
                 type=str,
             )
         ],
-        request={
-            "type": "object",
-            "properties": {
-                "content": {"type": "string", "description": "약관 내용"},
-                "adjust_at": {"type": "string", "format": "date-time", "description": "시행일자"},
-                "version": {"type": "string", "description": "버전"},
+        request=inline_serializer(
+            name="TermCreateRequest",
+            fields={
+                "content": serializers.CharField(help_text="약관 내용"),
+                "adjust_at": serializers.DateTimeField(help_text="시행일자"),
+                "version": serializers.CharField(help_text="버전"),
             },
-            "required": ["content", "adjust_at", "version"],
-        },
+        ),
         responses={
-            201: {
-                "type": "object",
-                "properties": {
-                    "term_id": {"type": "integer"},
-                    "message": {"type": "string"},
+            201: inline_serializer(
+                name="TermCreateResponse",
+                fields={
+                    "term_id": serializers.IntegerField(),
+                    "message": serializers.CharField(),
                 },
-            },
+            ),
             400: {"description": "잘못된 요청 데이터"},
         },
     )

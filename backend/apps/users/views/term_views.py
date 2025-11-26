@@ -18,7 +18,7 @@ class TermsView(APIView):
             OpenApiParameter(
                 name="term_type",
                 location="path",
-                description="약관 타입 (예: privacy, terms)",
+                description="약관 타입 (예: privacy, tos)",
                 required=True,
                 type=str,
             )
