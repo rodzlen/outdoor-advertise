@@ -3613,6 +3613,17 @@ paths:
           description: ''
 components:
   schemas:
+    AddressInputRequest:
+      type: object
+      description: 주소 입력용 Serializer
+      properties:
+        address:
+          type: string
+          minLength: 1
+          description: '주소 - 예: ''서울특별시 종로구'' 또는 ''경기도 수원시 영통구'''
+          maxLength: 50
+      required:
+      - address
     AdminCampaign:
       type: object
       description: 캠페인 리스트 Serializer
@@ -4850,11 +4861,12 @@ components:
           items:
             $ref: '#/components/schemas/BusStopCodeInputRequest'
           description: 버스 정류소 코드 목록 (필수)
-        location_address:
-          type: string
-          minLength: 1
-          description: '위치 주소 - 예: ''서울 종로구'' 또는 ''서울'' (공백으로 구분, 필수)'
-          maxLength: 50
+        location_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInputRequest'
+          description: '위치 주소 목록 - 예: [{''address'': ''경기도 성남시 이매동''}, {''address'':
+            ''서울특별시 종로구''}] (필수)'
         options:
           type: array
           items:
@@ -4865,7 +4877,7 @@ components:
       - description
       - device
       - end_at
-      - location_address
+      - location_addresses
       - name
       - orientation
       - period_type
@@ -4900,9 +4912,8 @@ components:
         options:
           type: array
           items:
-            $ref: '#/components/schemas/SimpleOption'
+            $ref: '#/components/schemas/OptionDetail'
           readOnly: true
-          description: 스마트 쉘터일 때 반환
         image_url:
           type: array
           items: {}
@@ -6537,11 +6548,12 @@ components:
           items:
             $ref: '#/components/schemas/ElevatorIdInputRequest'
           description: 패키지에 포함할 엘리베이터 ID 목록 (필수)
-        location_address:
-          type: string
-          minLength: 1
-          description: '위치 주소 - 예: ''서울 종로구'' 또는 ''서울'' (공백으로 구분, 필수)'
-          maxLength: 50
+        location_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInputRequest'
+          description: '위치 주소 목록 - 예: [{''address'': ''경기도 성남시 이매동''}, {''address'':
+            ''서울특별시 종로구''}] (필수)'
         options:
           type: array
           items:
@@ -6552,7 +6564,7 @@ components:
       - description
       - elevator_items
       - end_at
-      - location_address
+      - location_addresses
       - name
       - period_type
       - period_value
@@ -7575,11 +7587,12 @@ components:
           items:
             $ref: '#/components/schemas/BusStopCodeInputRequest'
           description: 버스 정류소 코드 목록
-        location_address:
-          type: string
-          minLength: 1
-          description: '위치 주소 - 예: ''서울 종로구'' 또는 ''서울'' (공백으로 구분)'
-          maxLength: 50
+        location_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInputRequest'
+          description: '위치 주소 목록 - 예: [{''address'': ''경기도 성남시 이매동''}, {''address'':
+            ''서울특별시 종로구''}]'
         option_ids:
           type: array
           items:
@@ -7807,11 +7820,12 @@ components:
           items:
             $ref: '#/components/schemas/ElevatorIdInputRequest'
           description: 패키지에 포함할 엘리베이터 ID 목록
-        location_address:
-          type: string
-          minLength: 1
-          description: '위치 주소 - 예: ''서울 종로구'' 또는 ''서울'' (공백으로 구분)'
-          maxLength: 50
+        location_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInputRequest'
+          description: '위치 주소 목록 - 예: [{''address'': ''경기도 성남시 이매동''}, {''address'':
+            ''서울특별시 종로구''}]'
         option_ids:
           type: array
           items:
@@ -8061,6 +8075,11 @@ components:
           description: 지역 코드 리스트 (최대 5개)
           maxItems: 5
           minItems: 1
+        location_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressInputRequest'
+          description: 지역
         month:
           type: integer
         budget:

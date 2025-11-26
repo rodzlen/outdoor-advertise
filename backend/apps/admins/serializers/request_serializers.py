@@ -7,6 +7,7 @@
 from rest_framework import serializers
 
 from apps.admins.serializers.input_serializers import (
+    AddressInputSerializer,
     BusStopCodeInputSerializer,
     BusStopOptionSerializer,
     CoordinateInputSerializer,
@@ -311,8 +312,9 @@ class ElevatorPackageCreateRequestSerializer(serializers.Serializer):
 
     # JSON 구조 표시용 필드
     elevator_items = ElevatorIdInputSerializer(many=True, help_text="패키지에 포함할 엘리베이터 ID 목록 (필수)")
-    location_address = serializers.CharField(
-        max_length=50, help_text="위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분, 필수)"
+    location_addresses = AddressInputSerializer(
+        many=True,
+        help_text="위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}] (필수)",
     )
     options = OptionInputSerializer(many=True, required=False, help_text="옵션 정보 목록")
 
@@ -350,8 +352,10 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
     elevator_items = ElevatorIdInputSerializer(
         many=True, required=False, help_text="패키지에 포함할 엘리베이터 ID 목록"
     )
-    location_address = serializers.CharField(
-        max_length=50, required=False, help_text="위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분)"
+    location_addresses = AddressInputSerializer(
+        many=True,
+        required=False,
+        help_text="위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}]",
     )
     option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
 
@@ -392,8 +396,9 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
 
     # JSON 구조 표시용 필드
     bus_stop_items = BusStopCodeInputSerializer(many=True, help_text="버스 정류소 코드 목록 (필수)")
-    location_address = serializers.CharField(
-        max_length=50, help_text="위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분, 필수)"
+    location_addresses = AddressInputSerializer(
+        many=True,
+        help_text="위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}] (필수)",
     )
     options = OptionInputSerializer(many=True, required=False, help_text="옵션 정보 목록")
 
@@ -436,7 +441,9 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
 
     # JSON 구조 표시용 필드
     bus_stop_items = BusStopCodeInputSerializer(many=True, required=False, help_text="버스 정류소 코드 목록")
-    location_address = serializers.CharField(
-        max_length=50, required=False, help_text="위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분)"
+    location_addresses = AddressInputSerializer(
+        many=True,
+        required=False,
+        help_text="위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}]",
     )
     option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")

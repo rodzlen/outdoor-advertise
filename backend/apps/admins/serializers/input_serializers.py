@@ -65,6 +65,14 @@ class BusStopOptionSerializer(serializers.Serializer):
     options = serializers.ListField(child=OptionInputSerializer(), help_text="옵션 목록")
 
 
+class AddressInputSerializer(serializers.Serializer):
+    """주소 입력용 Serializer"""
+
+    address = serializers.CharField(
+        max_length=50, help_text="주소 - 예: '서울특별시 종로구' 또는 '경기도 수원시 영통구'"
+    )
+
+
 class BusStopOptionUpdateSerializer(serializers.Serializer):
     """버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)"""
 
