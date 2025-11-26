@@ -343,18 +343,14 @@ export function NaverMap({
           : {
               // 보라색 핀 마커만
               content: `
-                <div style="
-                  width: 24px;
-                  height: 24px;
-                  background: #6040B0;
-                  border-radius: 50% 50% 50% 0;
-                  transform: rotate(-45deg);
-                  border: 2px solid white;
-                  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-                "></div>
-              `,
-              size: new naver.maps.Size(24, 24),
-              anchor: new naver.maps.Point(12, 24),
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36">
+                <path d="M14 0C6.27 0 0 6.27 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.27 21.73 0 14 0z" 
+                      fill="#6040B0" stroke="white" stroke-width="2"/>
+                <circle cx="14" cy="14" r="5" fill="white"/>
+              </svg>
+            `,
+              size: new naver.maps.Size(28, 36),
+              anchor: new naver.maps.Point(14, 36),
             },
       })
 

@@ -84,17 +84,11 @@ export function AddressInput({
 
         // 중복 체크
         const isDuplicate = value.some(existingAddress => 
-          mode as string === 'busStop' 
-            ? existingAddress.legalCode === result.legalCode
-            : existingAddress.address === result.address
+          existingAddress.address === result.address
         )
 
         if (isDuplicate) {
-          setValidationError(
-            mode as string === 'busStop' 
-              ? '⚠️ 이미 추가된 정류장입니다. 다른 정류장을 선택해주세요.'
-              : '⚠️ 이미 추가된 주소입니다. 다른 주소를 입력해주세요.'
-          )
+          setValidationError('⚠️ 이미 추가된 주소입니다. 다른 주소를 입력해주세요.')
           return
         }
 
@@ -147,6 +141,7 @@ export function AddressInput({
     setShowBusStopResults(false)
     setValidationError(null) // 에러 메시지 클리어
   }
+
 
   const handleRemove = (id: string) => {
     onChange(value.filter(addr => addr.id !== id))
@@ -273,6 +268,7 @@ export function AddressInput({
           </div>
         </div>
       )}
+
 
       {/* 추가된 주소 목록 */}
       {value.length > 0 && (

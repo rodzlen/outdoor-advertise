@@ -12,14 +12,16 @@ import { BillboardCreateForm } from './_source/components/BillboardCreateForm'
 import { BusStopCreateForm } from './_source/components/BusStopCreateForm'
 import { ApartmentCreateForm } from './_source/components/ApartmentCreateForm'
 import { BusPackageCreateForm } from './_source/components/BusPackageCreateForm'
+import { ElevatorPackageCreateForm } from './_source/components/ElevatorPackageCreateForm'
 
-type MediaCategory = 'billboard' | 'busStop' | 'apartment' | 'busPackage' | ''
+type MediaCategory = 'billboard' | 'busStop' | 'apartment' | 'busPackage' | 'elevatorPackage' | ''
 
 const MEDIA_OPTIONS = [
   { value: 'billboard', label: '전광판' },
   { value: 'busStop', label: '버스정류장' },
   { value: 'apartment', label: '아파트' },
   { value: 'busPackage', label: '버스 패키지' },
+  { value: 'elevatorPackage', label: '엘리베이터 패키지' },
 ]
 
 function CategorySelector({ onSelect }: { onSelect: (category: MediaCategory) => void }) {
@@ -66,6 +68,8 @@ export default function MediaCreatePage() {
         return <ApartmentCreateForm />
       case 'busPackage':
         return <BusPackageCreateForm />
+      case 'elevatorPackage':
+        return <ElevatorPackageCreateForm />
 
       default:
         return <CategorySelector onSelect={setSelectedCategory} />
