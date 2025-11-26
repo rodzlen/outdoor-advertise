@@ -9,21 +9,13 @@ import {
   QUERY_KEY_MEDIA_BILLBOARD_AD_API,
 } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
 import {
-  mediaElevatorAdApi,
-  QUERY_KEY_MEDIA_ELEVATOR_AD_API,
-} from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
+  mediaElevatorApi,
+  QUERY_KEY_MEDIA_ELEVATOR_API,
+} from '@/generated/swagger/MediaElevator/MediaElevator.query'
 import {
-  mediaElevatorPackageApi,
-  QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API,
-} from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
-import {
-  mediaBusAdApi,
-  QUERY_KEY_MEDIA_BUS_AD_API,
-} from '@/generated/swagger/MediaBusAd/MediaBusAd.query'
-import {
-  mediaBusPackageApi,
-  QUERY_KEY_MEDIA_BUS_PACKAGE_API,
-} from '@/generated/swagger/MediaBusPackage/MediaBusPackage.query'
+  mediaBusApi,
+  QUERY_KEY_MEDIA_BUS_API,
+} from '@/generated/swagger/MediaBus/MediaBus.query'
 
 interface PageProps {
   searchParams: Promise<{
@@ -33,7 +25,6 @@ interface PageProps {
     district?: string
     dong?: string
     q?: string
-    productType?: 'single' | 'package'
   }>
 }
 
@@ -41,7 +32,6 @@ export default async function MediaListPage({ searchParams }: PageProps) {
   const params = await searchParams
   const mediaType = params.type || 'billboard'
   const page = Number(params.page || '1')
-  const productType = params.productType || 'single'
 
   // React Query 클라이언트 생성
   const queryClient = new QueryClient()
@@ -52,111 +42,57 @@ export default async function MediaListPage({ searchParams }: PageProps) {
 
   // 서버에서 타입별 React Query로 prefetch
   if (mediaType === 'apartment') {
-    // 엘리베이터 데이터 prefetch - 단일/패키지 구분
-    if (productType === 'package') {
-      await queryClient.prefetchQuery({
-        queryKey: QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API.V_1_MEDIAS_ELEVATOR_PACKACGE_LIST({
+    // 엘리베이터 통합 데이터 prefetch
+    await queryClient.prefetchQuery({
+      queryKey: QUERY_KEY_MEDIA_ELEVATOR_API.V_1_MEDIAS_ELEVATOR_LIST({
+        query: { page },
+      }),
+      queryFn: async () => {
+        const response = await mediaElevatorApi.v1MediasElevatorList({
           query: { page },
-        }),
-        queryFn: async () => {
-          const response = await mediaElevatorPackageApi.v1MediasElevatorPackacgeList({
-            query: { page },
-            params: {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
+          params: {
+            headers: {
+              Authorization: `Bearer ${token}`,
             },
-          })
+          },
+        })
 
-          console.log('🏢 Server Prefetch Elevator Package Response:', {
-            count: response.count,
-            resultsLength: response.results?.length,
-            hasToken: !!token,
-            firstItem: response.results?.[0],
-          })
+        console.log('🏢 Server Prefetch Elevator Response:', {
+          count: response.count,
+          resultsLength: response.results?.length,
+          hasToken: !!token,
+          firstItem: response.results?.[0],
+        })
 
-          return response
-        },
-      })
-    } else {
-      await queryClient.prefetchQuery({
-        queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_SINGLE_LIST({
-          query: { page },
-        }),
-        queryFn: async () => {
-          const response = await mediaElevatorAdApi.v1MediasElevatorSingleList({
-            query: { page },
-            params: {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            },
-          })
-
-          console.log('🏢 Server Prefetch Elevator Single Response:', {
-            count: response.count,
-            resultsLength: response.results?.length,
-            hasToken: !!token,
-            firstItem: response.results?.[0],
-          })
-
-          return response
-        },
-      })
-    }
+        return response
+      },
+    })
   } else if (mediaType === 'busStop') {
-    // 버스 정류장 데이터 prefetch - 단일/패키지 구분
-    if (productType === 'package') {
-      await queryClient.prefetchQuery({
-        queryKey: QUERY_KEY_MEDIA_BUS_PACKAGE_API.V_1_MEDIAS_BUS_PACKAGE_LIST({
+    // 버스 통합 데이터 prefetch
+    await queryClient.prefetchQuery({
+      queryKey: QUERY_KEY_MEDIA_BUS_API.V_1_MEDIAS_BUS_LIST({
+        query: { page },
+      }),
+      queryFn: async () => {
+        const response = await mediaBusApi.v1MediasBusList({
           query: { page },
-        }),
-        queryFn: async () => {
-          const response = await mediaBusPackageApi.v1MediasBusPackageList({
-            query: { page },
-            params: {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
+          params: {
+            headers: {
+              Authorization: `Bearer ${token}`,
             },
-          })
+          },
+        })
 
-          console.log('🚌 Server Prefetch Bus Package Response:', {
-            count: response.count,
-            resultsLength: response.results?.length,
-            hasToken: !!token,
-            firstItem: response.results?.[0],
-          })
+        console.log('🚌 Server Prefetch Bus Response:', {
+          count: response.count,
+          resultsLength: response.results?.length,
+          hasToken: !!token,
+          firstItem: response.results?.[0],
+        })
 
-          return response
-        },
-      })
-    } else {
-      await queryClient.prefetchQuery({
-        queryKey: QUERY_KEY_MEDIA_BUS_AD_API.V_1_MEDIAS_BUS_SINGLE_LIST({
-          query: { page },
-        }),
-        queryFn: async () => {
-          const response = await mediaBusAdApi.v1MediasBusSingleList({
-            query: { page },
-            params: {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            },
-          })
-
-          console.log('🚌 Server Prefetch Bus Single Response:', {
-            count: response.count,
-            resultsLength: response.results?.length,
-            hasToken: !!token,
-            firstItem: response.results?.[0],
-          })
-
-          return response
-        },
-      })
-    }
+        return response
+      },
+    })
   } else {
     // 전광판 데이터 prefetch (기본값)
     await queryClient.prefetchQuery({
