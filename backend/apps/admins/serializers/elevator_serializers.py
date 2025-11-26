@@ -309,11 +309,11 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [{'id': 1}, {'id': 2}]",
     )
-    location_address = serializers.CharField(
+    location_addresses = serializers.ListField(
+        child=serializers.CharField(max_length=50),
         write_only=True,
         required=False,
-        max_length=50,
-        help_text="위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분)",
+        help_text="위치 주소 목록 - 예: ['서울 종로구', '부산 해운대구'] (각 주소는 공백으로 구분)",
     )
     options = serializers.JSONField(
         write_only=True,
@@ -330,44 +330,21 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         if not self.instance:
             self.fields.pop("option_ids", None)
 
-    def validate_location_address(self, value):
-        """location_address 검증 - 생성 시 필수"""
+    def validate_location_addresses(self, value):
+        """location_addresses 검증 - 생성 시 필수"""
         if not self.instance and not value:
             raise serializers.ValidationError("이 필드는 필수 항목입니다.")
 
         if not value:
-            return None
+            return []
 
-        # 공백으로 분리하여 city, district 파싱
-        parts = value.strip().split()
-
-        if not parts:
-            raise serializers.ValidationError("위치 주소가 비어있습니다.")
-
-        from django.db.models import Q
-
-        from apps.medias.models import Location
-
-        # Location 찾기
-        if len(parts) >= 2:
-            # city와 district로 검색
-            city = parts[0]
-            district = parts[1]
-            location = Location.objects.filter(
-                Q(city=city, district=district) | Q(city=city, district__icontains=district)
-            ).first()
-
-            if not location:
-                raise serializers.ValidationError(f"'{city} {district}'에 해당하는 위치를 찾을 수 없습니다.")
-        else:
-            # city만으로 검색
-            city = parts[0]
-            location = Location.objects.filter(city=city).first()
-
-            if not location:
-                raise serializers.ValidationError(f"'{city}'에 해당하는 위치를 찾을 수 없습니다.")
-
-        return location
+        from apps.medias.utils.location_parser import parse_addresses_to_locations
+        
+        try:
+            locations = parse_addresses_to_locations(value)
+            return locations
+        except ValueError as e:
+            raise serializers.ValidationError(str(e))
 
     def validate_options(self, value):
         """options 검증"""
@@ -491,7 +468,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         model = ElevatorPKG
         fields = MediaBaseSerializer.Meta.fields + [
             "elevator_items",
-            "location_address",
+            "location_addresses",
             "options",
             "package_items",
             "media_locations",
@@ -533,7 +510,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         elevator_ids = validated_data.pop("elevator_items", None)
         if elevator_ids is None:
             raise serializers.ValidationError({"elevator_items": "이 필드는 필수 항목입니다."})
-        location = validated_data.pop("location_address", None)
+        locations = validated_data.pop("location_addresses", [])
         options_data = validated_data.pop("options", [])
         images = validated_data.pop("images", [])
 
@@ -581,11 +558,12 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         ]
         ElevatorPKGItem.objects.bulk_create(package_items)
 
-        # 위치 생성
-        if location:
+        # 위치 생성 (배열 처리)
+        if locations:
             from apps.medias.models import MediaLocation
 
-            MediaLocation.objects.create(media=elevator_pkg, location=location)
+            for location in locations:
+                MediaLocation.objects.create(media=elevator_pkg, location=location)
 
         # 옵션 생성 - bus_stop 연결 없이 생성
         from apps.medias.models import Option
@@ -602,7 +580,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         elevator_ids = validated_data.pop("elevator_items", None)
-        location = validated_data.pop("location_address", None)
+        locations = validated_data.pop("location_addresses", None)
         option_ids = validated_data.pop("option_ids", None)
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
@@ -656,13 +634,14 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             ]
             ElevatorPKGItem.objects.bulk_create(package_items)
 
-        # 위치 업데이트
-        if location is not None:
+        # 위치 업데이트 (배열 처리)
+        if locations is not None:
             instance.media_locations.all().delete()
-            if location:
+            if locations:
                 from apps.medias.models import MediaLocation
 
-                MediaLocation.objects.create(media=instance, location=location)
+                for location in locations:
+                    MediaLocation.objects.create(media=instance, location=location)
 
         # 옵션 업데이트 (기존 Option 삭제 처리 추가)
         if option_ids is not None:

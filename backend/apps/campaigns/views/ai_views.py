@@ -34,7 +34,25 @@ class CreateAICampaignView(APIView):
         user = request.user
 
         try:
-            req_serializer = RequestSerializer(data=request.data)
+            request_data = request.data.copy()
+            
+            # company 타입일 때 주소를 location_code로 변환
+            if request.data.get("type") == "company":
+                from apps.medias.utils.location_parser import parse_addresses_to_locations
+                
+                location_addresses = request.data.get("location_addresses", [])
+                
+                try:
+                    locations = parse_addresses_to_locations(location_addresses)
+                    location_codes = [loc.location_code for loc in locations]
+                    request_data["location_codes"] = location_codes
+                except ValueError as e:
+                    return Response(
+                        {"detail": f"주소 파싱 오류: {str(e)}"}, 
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+
+            req_serializer = RequestSerializer(data=request_data)
             req_serializer.is_valid(raise_exception=True)
             validated_data = req_serializer.validated_data
 

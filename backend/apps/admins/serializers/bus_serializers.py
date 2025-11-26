@@ -480,11 +480,11 @@ class BusPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="버스 정류소 코드 목록 - JSON 형식: [{'code': 12345}] 또는 [12345, 67890]",
     )
-    location_address = serializers.CharField(
+    location_addresses = serializers.ListField(
+        child=serializers.CharField(max_length=50),
         write_only=True,
         required=False,
-        max_length=50,
-        help_text="위치 주소 - 예: '서울 종로구' 또는 '서울' (공백으로 구분)",
+        help_text="위치 주소 목록 - 예: ['서울 종로구', '부산 해운대구'] (각 주소는 공백으로 구분)",
     )
     options = serializers.JSONField(
         write_only=True,
@@ -532,7 +532,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "resolution",
             "bus_stop_items",
             "shelter_type",
-            "location_address",
+            "location_addresses",
             "options",
             "option_ids",
             "media_locations",
@@ -588,44 +588,21 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         return bus_stop_codes
 
-    def validate_location_address(self, value):
-        """location_address 검증 - 생성 시 필수"""
+    def validate_location_addresses(self, value):
+        """location_addresses 검증 - 생성 시 필수"""
         if not self.instance and not value:
             raise serializers.ValidationError("이 필드는 필수 항목입니다.")
 
         if not value:
-            return None
+            return []
 
-        # 공백으로 분리하여 city, district 파싱
-        parts = value.strip().split()
-
-        if not parts:
-            raise serializers.ValidationError("위치 주소가 비어있습니다.")
-
-        from django.db.models import Q
-
-        from apps.medias.models import Location
-
-        # Location 찾기
-        if len(parts) >= 2:
-            # city와 district로 검색
-            city = parts[0]
-            district = parts[1]
-            location = Location.objects.filter(
-                Q(city=city, district=district) | Q(city=city, district__icontains=district)
-            ).first()
-
-            if not location:
-                raise serializers.ValidationError(f"'{city} {district}'에 해당하는 위치를 찾을 수 없습니다.")
-        else:
-            # city만으로 검색
-            city = parts[0]
-            location = Location.objects.filter(city=city).first()
-
-            if not location:
-                raise serializers.ValidationError(f"'{city}'에 해당하는 위치를 찾을 수 없습니다.")
-
-        return location
+        from apps.medias.utils.location_parser import parse_addresses_to_locations
+        
+        try:
+            locations = parse_addresses_to_locations(value)
+            return locations
+        except ValueError as e:
+            raise serializers.ValidationError(str(e))
 
     def validate_options(self, value):
         """options 검증"""
@@ -713,7 +690,7 @@ class BusPackageSerializer(MediaBaseSerializer):
         bus_stop_items = validated_data.pop("bus_stop_items", None)
         if bus_stop_items is None:
             raise serializers.ValidationError({"bus_stop_items": "이 필드는 필수 항목입니다."})
-        location = validated_data.pop("location_address", None)
+        locations = validated_data.pop("location_addresses", [])
         options_data = validated_data.pop("options", [])
         images = validated_data.pop("images", [])
 
@@ -741,11 +718,12 @@ class BusPackageSerializer(MediaBaseSerializer):
             bus_package.image_url = image_urls
             bus_package.save()
 
-        # 위치 생성
-        if location:
+        # 위치 생성 (배열 처리)
+        if locations:
             from apps.medias.models import MediaLocation
 
-            MediaLocation.objects.create(media=bus_package, location=location)
+            for location in locations:
+                MediaLocation.objects.create(media=bus_package, location=location)
 
         # 버스 정류소 아이템 벌크 생성
         if bus_stop_items:
@@ -768,7 +746,7 @@ class BusPackageSerializer(MediaBaseSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         bus_stop_items = validated_data.pop("bus_stop_items", None)
-        location = validated_data.pop("location_address", None)
+        locations = validated_data.pop("location_addresses", None)
         option_ids = validated_data.pop("option_ids", None)
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
@@ -780,13 +758,14 @@ class BusPackageSerializer(MediaBaseSerializer):
             )
             validated_data["image_url"] = final_image_urls
 
-        # 위치 업데이트
-        if location is not None:
+        # 위치 업데이트 (배열 처리)
+        if locations is not None:
             instance.media_locations.all().delete()
-            if location:
+            if locations:
                 from apps.medias.models import MediaLocation
 
-                MediaLocation.objects.create(media=instance, location=location)
+                for location in locations:
+                    MediaLocation.objects.create(media=instance, location=location)
 
         # 버스 정류소 아이템 업데이트
         if bus_stop_items is not None:
