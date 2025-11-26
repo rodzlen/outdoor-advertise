@@ -1377,6 +1377,11 @@ export interface CampaignRegisterResponseType {
   message: string
 }
 
+export interface CityLocationDataType {
+  city: string
+  districts: DistrictLocationDataType[]
+}
+
 /**
  * 좌표 Serializer
  */
@@ -1411,6 +1416,11 @@ export interface CoordinateInputRequestType {
 export interface DeletedMediaItemType {
   media_id: number
   media_name: string
+}
+
+export interface DistrictLocationDataType {
+  district: string | null
+  towns: string[]
 }
 
 /**
@@ -1974,6 +1984,10 @@ export interface LocationCodeInputRequestType {
    * @maxLength 20
    */
   location_code: string
+}
+
+export interface LocationDropdownResponseType {
+  locations: CityLocationDataType[]
 }
 
 /**
@@ -3357,3 +3371,10 @@ export type V1MediasBookmarkMediaListListParamsMediaCategoryEnumType =
   | 'billboard'
   | 'bus'
   | 'elevator' // X-enumName Values Missing
+
+/**
+ * 미디어 카테고리 (bus, elevator, billboard)
+ */
+export type V1MediasLocationsRetrieveParamsMediaCategoryEnumType = 'billboard' | 'bus' | 'elevator' // X-enumName Values Missing
+
+export type V1MediasLocationsRetrieveParamsEnumType = 'billboard' | 'bus' | 'elevator' // X-enumName Values Missing
