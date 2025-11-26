@@ -20,13 +20,14 @@ from apps.medias.serializers.bus_serializer import (
     summary="버스 광고 통합 리스트업 (단일 + 패키지)",
     description="버스 광고(단일 + 패키지) 통합 리스트를 조회합니다. 패키지는 좌표 없이 반환됩니다.\n- AllowAny\n- is_package 파라미터로 필터링 가능",
     responses={200: BusUnifiedListSerializer(many=True)},
-    parameters=AD_FILTERS + [
+    parameters=AD_FILTERS
+    + [
         {
-            "name": "is_package", 
+            "name": "is_package",
             "in": "query",
             "description": "패키지 여부 필터 (true: 패키지만, false: 단일만, 없으면 모두)",
             "required": False,
-            "schema": {"type": "boolean"}
+            "schema": {"type": "boolean"},
         }
     ],
 )
@@ -42,7 +43,7 @@ class BusListView(generics.ListAPIView):
         filter_kwargs = {}
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
-        
+
         # is_package 필터링
         is_package = query_params.get("is_package")
         if is_package is not None:
@@ -63,7 +64,7 @@ class BusListView(generics.ListAPIView):
                 busad__ad_items__bus_stop__location__city="전국"
             )
 
-        # 패키지 광고 지역 필터링 조건  
+        # 패키지 광고 지역 필터링 조건
         package_location_q = Q()
         if city := query_params.get("city"):
             package_location_q &= Q(media_locations__location__city__iexact=city) | Q(
@@ -79,11 +80,7 @@ class BusListView(generics.ListAPIView):
             )
 
         # 통합 지역 필터링 (is_package에 따라 다른 location 테이블 참조)
-        combined_location_q = (
-            Q(is_package=False) & single_location_q
-        ) | (
-            Q(is_package=True) & package_location_q
-        )
+        combined_location_q = (Q(is_package=False) & single_location_q) | (Q(is_package=True) & package_location_q)
 
         base_qs = (
             Media.objects.filter(busad__isnull=False, is_visible=True, **filter_kwargs)
@@ -94,8 +91,7 @@ class BusListView(generics.ListAPIView):
                 Prefetch("options", queryset=MediaOption.objects.select_related("option")),
                 "media_bookmarks",
                 Prefetch(
-                    "busad__ad_items", 
-                    queryset=BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
+                    "busad__ad_items", queryset=BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
                 ),
                 Prefetch("media_locations__location"),
             )
@@ -133,7 +129,8 @@ class BusAdDetailView(generics.RetrieveAPIView):
                     "busad__ad_items",
                     queryset=bus_stop_qs,
                 ),
-            ).order_by("created_at")
+            )
+            .order_by("created_at")
         )
 
         if user and not user.is_anonymous:

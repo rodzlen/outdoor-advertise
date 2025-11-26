@@ -35,13 +35,14 @@ from apps.medias.serializers.elevator_serializer import (
     summary="엘리베이터 광고 통합 리스트업 (단일 + 패키지)",
     description="엘리베이터 광고(단일 + 패키지) 통합 리스트를 조회합니다. 패키지는 좌표 없이 반환됩니다.\n- AllowAny\n- is_package 파라미터로 필터링 가능",
     responses={200: ElevatorListSerializer(many=True)},
-    parameters=AD_FILTERS + [
+    parameters=AD_FILTERS
+    + [
         {
-            "name": "is_package", 
+            "name": "is_package",
             "in": "query",
             "description": "패키지 여부 필터 (true: 패키지만, false: 단일만, 없으면 모두)",
             "required": False,
-            "schema": {"type": "boolean"}
+            "schema": {"type": "boolean"},
         }
     ],
 )
@@ -61,7 +62,7 @@ class ElevatorListView(generics.ListAPIView):
         filter_kwargs = {}
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
-        
+
         # is_package 필터링
         is_package = query_params.get("is_package")
         if is_package is not None:
@@ -80,9 +81,7 @@ class ElevatorListView(generics.ListAPIView):
 
         base_qs = (
             Media.objects.filter(
-                Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False),
-                is_visible=True,
-                **filter_kwargs
+                Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False), is_visible=True, **filter_kwargs
             )
             .filter(location_q)
             .select_related("elevatorad", "elevatorpkg")
@@ -92,7 +91,8 @@ class ElevatorListView(generics.ListAPIView):
                 Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
                 Prefetch("media_locations__location"),
             )
-            .distinct().order_by("created_at")
+            .distinct()
+            .order_by("created_at")
         )
 
         if user and not user.is_anonymous:
@@ -135,7 +135,6 @@ class ElevatorADDetailView(generics.RetrieveAPIView):
         else:
             base_qs = base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
             return base_qs
-
 
 
 @extend_schema(

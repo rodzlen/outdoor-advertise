@@ -200,13 +200,13 @@ class BusPKGListSerializer(BusADListSerializer):
 
 class BusUnifiedListSerializer(BusADListSerializer):
     """단일 + 패키지 통합 리스트 Serializer"""
-    
+
     @extend_schema_field(BusCoordinateSerializer(many=True))
     def get_coordinates(self, obj: Media) -> list:
         """패키지는 좌표 없이, 단일만 좌표 반환"""
         if obj.is_package:
             return []
-        
+
         return super().get_coordinates(obj)
 
     @extend_schema_field(BusStopLocationSerializer(many=True))

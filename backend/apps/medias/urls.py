@@ -4,11 +4,13 @@ from apps.medias.views.billboard_views import BillboardDetailView, BillboardList
 from apps.medias.views.bookmark_views import BookmarkListView, BookmarkView
 from apps.medias.views.bus_views import (
     BusAdDetailView,
-    BusPKGDetailView, BusListView,
+    BusListView,
+    BusPKGDetailView,
 )
 from apps.medias.views.elevator_views import (
     ElevatorADDetailView,
-    ElevatorPKGDetailView, ElevatorListView,
+    ElevatorListView,
+    ElevatorPKGDetailView,
 )
 from apps.medias.views.media_views import MediaAddToCampaignView
 
