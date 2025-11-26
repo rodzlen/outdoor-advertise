@@ -424,3 +424,38 @@ class CampaignRegisterAPIView(APIView):
             return Response(
                 {"error": "캠페인 문의 등록 중 오류가 발생했습니다."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+class CampaignCancelView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        tags=["[Campaign] Campaign"],
+        summary="캠페인 문의 취소",
+        description="문의중 상태의 캠페인을 계획중으로 변경합니다.",
+        parameters=[
+            OpenApiParameter(
+                name="campaign_id",
+                location="path",
+                description="캠페인 ID",
+                required=True,
+                type=int,
+            )
+        ],
+        responses={
+            204: {"description": "성공적으로 취소됨"},
+            404: {"description": "캠페인을 찾을 수 없음"},
+        },
+    )
+    def post(self, request, campaign_id: int):
+        user = request.user
+        try:
+            pending_campaign = Campaign.objects.get(campaign_id=campaign_id, user=user, status="문의중")
+            pending_campaign.status = "계획중"
+            pending_campaign.registered_at = None
+            pending_campaign.is_viewed = True
+            pending_campaign.save()
+        except Campaign.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        logger.info(f"Campaign cancelled - campaign_id: {campaign_id}, user: {user}")
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -480,11 +480,10 @@ class BusPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="버스 정류소 코드 목록 - JSON 형식: [{'code': 12345}] 또는 [12345, 67890]",
     )
-    location_addresses = serializers.ListField(
-        child=serializers.CharField(max_length=50),
+    location_addresses = serializers.JSONField(
         write_only=True,
         required=False,
-        help_text="위치 주소 목록 - 예: ['서울 종로구', '부산 해운대구'] (각 주소는 공백으로 구분)",
+        help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
     )
     options = serializers.JSONField(
         write_only=True,

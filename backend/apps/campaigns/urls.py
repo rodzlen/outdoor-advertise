@@ -2,6 +2,7 @@ from django.urls import path
 
 from apps.campaigns.views.ai_views import CreateAICampaignView
 from apps.campaigns.views.campaign_views import (
+    CampaignCancelView,
     CampaignCreateAPIView,
     CampaignDeleteAPIView,
     CampaignDetailView,
@@ -33,6 +34,7 @@ urlpatterns = [
     path("create/", CampaignCreateAPIView.as_view(), name="campaign-create"),
     path("<int:campaign_id>/media/", CampaignMediaCreateView.as_view(), name="campaign-media"),
     path("register/", CampaignRegisterAPIView.as_view(), name="campaign-register"),
+    path("<int:campaign_id>/cancel/", CampaignCancelView.as_view(), name="campaign-cancel"),
     # AI 캠페인 생성
     path("ai-create/", CreateAICampaignView.as_view(), name="campaign-ai-create"),
 ]
