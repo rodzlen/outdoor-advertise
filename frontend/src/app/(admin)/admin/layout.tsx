@@ -12,7 +12,8 @@ import {
   X,
   ChevronRight,
   LogOut,
-  Home
+  Home,
+  FileText
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { NotificationProvider } from './_components/notification'
@@ -61,6 +62,15 @@ function useMenuItems() {
       badge: undefined as string | undefined,
     },
     {
+      title: '약관 관리',
+      icon: FileText,
+      href: '/admin/terms',
+      subItems: [
+        { title: '약관 목록', href: '/admin/terms' },
+        { title: '새 약관 작성', href: '/admin/terms/create' },
+      ],
+    },
+    {
       title: '문의 관리',
       icon: MessageSquare,
       href: '/admin/inquiries',
@@ -86,6 +96,7 @@ function BreadcrumbPath({ pathname }: { pathname: string }) {
       media: '매체 관리',
       campaigns: '캠페인 관리',
       inquiries: '문의 관리',
+      terms: '약관 관리',
       list: '목록',
       create: '등록',
       edit: '수정',

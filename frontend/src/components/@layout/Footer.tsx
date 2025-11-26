@@ -10,7 +10,7 @@ export default function Footer() {
             <span>© 2025 adrover, Inc.</span>
             <span className="text-gray-400">·</span>
             <Link
-              href="#"
+              href="/terms"
               className="hover:underline hover:text-gray-900 transition-colors"
             >
               이용약관
