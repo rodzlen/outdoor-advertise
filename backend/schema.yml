@@ -2227,13 +2227,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedBookmarkMediaListList'
           description: ''
-  /api/v1/medias/bus/package/:
+  /api/v1/medias/bus/:
     get:
-      operationId: v1_medias_bus_package_list
+      operationId: v1_medias_bus_list
       description: |-
-        버스 광고(패키지) 리스트를 조회합니다.
+        버스 광고(단일 + 패키지) 통합 리스트를 조회합니다. 패키지는 좌표 없이 반환됩니다.
         - AllowAny
-      summary: 버스 광고(패키지) 리스트업
+        - is_package 파라미터로 필터링 가능
+      summary: 버스 광고 통합 리스트업 (단일 + 패키지)
       parameters:
       - in: query
         name: city
@@ -2268,7 +2269,7 @@ paths:
           type: string
         description: '읍/면/동 필터링 (예: 역삼동)'
       tags:
-      - '[Media] Bus Package'
+      - '[Media] Bus'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -2281,7 +2282,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedBusPKGListList'
+                $ref: '#/components/schemas/PaginatedBusUnifiedListList'
           description: ''
   /api/v1/medias/bus/package/{media_id}/:
     get:
@@ -2312,62 +2313,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/BusPackageDetail'
           description: ''
-  /api/v1/medias/bus/single/:
-    get:
-      operationId: v1_medias_bus_single_list
-      description: |-
-        버스 광고(단일) 리스트를 조회합니다.
-        - AllowAny
-      summary: 버스 광고 리스트업
-      parameters:
-      - in: query
-        name: city
-        schema:
-          type: string
-        description: '도시 필터링 (예: 서울)'
-      - in: query
-        name: district
-        schema:
-          type: string
-        description: '시/군/구 필터링 (예: 강남구)'
-      - in: query
-        name: name
-        schema:
-          type: string
-        description: 광고 이름
-      - name: page
-        required: false
-        in: query
-        description: 페이지네이션된 결과 집합 내의 페이지 번호.
-        schema:
-          type: integer
-      - name: size
-        required: false
-        in: query
-        description: 페이지당 반환할 결과 수.
-        schema:
-          type: integer
-      - in: query
-        name: town
-        schema:
-          type: string
-        description: '읍/면/동 필터링 (예: 역삼동)'
-      tags:
-      - '[Media] Bus AD'
-      security:
-      - jwtAuth: []
-      - BearerAuth:
-          type: http
-          scheme: bearer
-          bearerFormat: JWT
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedBusADListList'
-          description: ''
   /api/v1/medias/bus/single/{media_id}/:
     get:
       operationId: v1_medias_bus_single_retrieve
@@ -2397,13 +2342,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/BusADDetail'
           description: ''
-  /api/v1/medias/elevator/packacge/:
+  /api/v1/medias/elevator/:
     get:
-      operationId: v1_medias_elevator_packacge_list
+      operationId: v1_medias_elevator_list
       description: |-
-        엘레베이터 광고(패키지) 목록을 조회합니다
-        엘리베이터 패키지 목록 조회에서는 coordinate와 location이 없습니다.
-      summary: 엘리베이터 광고 (패키지) 리스트업
+        엘리베이터 광고(단일 + 패키지) 통합 리스트를 조회합니다. 패키지는 좌표 없이 반환됩니다.
+        - AllowAny
+        - is_package 파라미터로 필터링 가능
+      summary: 엘리베이터 광고 통합 리스트업 (단일 + 패키지)
       parameters:
       - in: query
         name: city
@@ -2438,7 +2384,7 @@ paths:
           type: string
         description: '읍/면/동 필터링 (예: 역삼동)'
       tags:
-      - '[Media] Elevator Package'
+      - '[Media] Elevator'
       security:
       - jwtAuth: []
       - BearerAuth:
@@ -2453,9 +2399,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedElevatorListList'
           description: ''
-  /api/v1/medias/elevator/packacge/{media_id}/:
+  /api/v1/medias/elevator/package/{media_id}/:
     get:
-      operationId: v1_medias_elevator_packacge_retrieve
+      operationId: v1_medias_elevator_package_retrieve
       description: |-
         엘레베이터 광고(패키지) 상세 항목을 조회합니다.
         - AllowAny
@@ -2481,62 +2427,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ElevatorPKGDetail'
-          description: ''
-  /api/v1/medias/elevator/single/:
-    get:
-      operationId: v1_medias_elevator_single_list
-      description: |-
-        엘레베이터 광고(단일) 목록을 조회합니다
-        - AllowAny
-      summary: 엘리베이터 광고 (단일) 리스트업
-      parameters:
-      - in: query
-        name: city
-        schema:
-          type: string
-        description: '도시 필터링 (예: 서울)'
-      - in: query
-        name: district
-        schema:
-          type: string
-        description: '시/군/구 필터링 (예: 강남구)'
-      - in: query
-        name: name
-        schema:
-          type: string
-        description: 광고 이름
-      - name: page
-        required: false
-        in: query
-        description: 페이지네이션된 결과 집합 내의 페이지 번호.
-        schema:
-          type: integer
-      - name: size
-        required: false
-        in: query
-        description: 페이지당 반환할 결과 수.
-        schema:
-          type: integer
-      - in: query
-        name: town
-        schema:
-          type: string
-        description: '읍/면/동 필터링 (예: 역삼동)'
-      tags:
-      - '[Media] Elevator AD'
-      security:
-      - jwtAuth: []
-      - BearerAuth:
-          type: http
-          scheme: bearer
-          bearerFormat: JWT
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedElevatorListList'
           description: ''
   /api/v1/medias/elevator/single/{media_id}/:
     get:
@@ -4513,69 +4403,6 @@ components:
       - title
       - total_structure_count
       - type
-    BusADList:
-      type: object
-      properties:
-        media_id:
-          type: integer
-          readOnly: true
-        name:
-          type: string
-          description: 광고(매체) 이름
-          maxLength: 255
-        is_package:
-          type: boolean
-          description: 패키지 상품 여부
-        image:
-          type: string
-          nullable: true
-          description: 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환
-          readOnly: true
-        image_alt:
-          type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
-        period_value:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
-        period_type:
-          allOf:
-          - $ref: '#/components/schemas/PeriodTypeEnum'
-          description: |-
-            계약 단위 타입
-
-            * `개월` - 개월
-            * `주` - 주
-        min_option:
-          allOf:
-          - $ref: '#/components/schemas/MinOption'
-          readOnly: true
-        bus_stop_locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/BusStopLocation'
-          readOnly: true
-        is_bookmarked:
-          type: boolean
-          readOnly: true
-        coordinates:
-          type: array
-          items:
-            $ref: '#/components/schemas/BusCoordinate'
-          readOnly: true
-      required:
-      - bus_stop_locations
-      - coordinates
-      - image
-      - is_bookmarked
-      - media_id
-      - min_option
-      - name
-      - period_type
-      - period_value
     BusCoordinate:
       type: object
       description: 버스 정류소 좌표 Serializer
@@ -4591,63 +4418,6 @@ components:
       required:
       - lat
       - lon
-    BusPKGList:
-      type: object
-      properties:
-        media_id:
-          type: integer
-          readOnly: true
-        name:
-          type: string
-          description: 광고(매체) 이름
-          maxLength: 255
-        is_package:
-          type: boolean
-          description: 패키지 상품 여부
-        image:
-          type: string
-          nullable: true
-          description: 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환
-          readOnly: true
-        image_alt:
-          type: string
-          nullable: true
-          description: 이미지 설명
-          maxLength: 255
-        period_value:
-          type: integer
-          maximum: 2147483647
-          minimum: -2147483648
-          description: 최소 계약 단위 값
-        period_type:
-          allOf:
-          - $ref: '#/components/schemas/PeriodTypeEnum'
-          description: |-
-            계약 단위 타입
-
-            * `개월` - 개월
-            * `주` - 주
-        min_option:
-          allOf:
-          - $ref: '#/components/schemas/MinOption'
-          readOnly: true
-        bus_stop_locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/BusStopLocation'
-          readOnly: true
-        is_bookmarked:
-          type: boolean
-          readOnly: true
-      required:
-      - bus_stop_locations
-      - image
-      - is_bookmarked
-      - media_id
-      - min_option
-      - name
-      - period_type
-      - period_value
     BusPackage:
       type: object
       description: 버스 패키지 통합 Serializer (하위 호환용)
@@ -5352,6 +5122,70 @@ components:
       - bus_stop_code
       - bus_stop_id
       - bus_stop_name
+    BusUnifiedList:
+      type: object
+      description: 단일 + 패키지 통합 리스트 Serializer
+      properties:
+        media_id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          description: 광고(매체) 이름
+          maxLength: 255
+        is_package:
+          type: boolean
+          description: 패키지 상품 여부
+        image:
+          type: string
+          nullable: true
+          description: 공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환
+          readOnly: true
+        image_alt:
+          type: string
+          nullable: true
+          description: 이미지 설명
+          maxLength: 255
+        period_value:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          description: 최소 계약 단위 값
+        period_type:
+          allOf:
+          - $ref: '#/components/schemas/PeriodTypeEnum'
+          description: |-
+            계약 단위 타입
+
+            * `개월` - 개월
+            * `주` - 주
+        min_option:
+          allOf:
+          - $ref: '#/components/schemas/MinOption'
+          readOnly: true
+        bus_stop_locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusStopLocation'
+          readOnly: true
+        is_bookmarked:
+          type: boolean
+          readOnly: true
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusCoordinate'
+          readOnly: true
+      required:
+      - bus_stop_locations
+      - coordinates
+      - image
+      - is_bookmarked
+      - media_id
+      - min_option
+      - name
+      - period_type
+      - period_value
     CampaignCreate:
       type: object
       description: 새로운 캠페인 생성 Serializer
@@ -7040,52 +6874,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BookmarkMediaList'
-    PaginatedBusADListList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/BusADList'
-    PaginatedBusPKGListList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/BusPKGList'
     PaginatedBusStopSearchList:
       type: object
       required:
@@ -7109,6 +6897,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BusStopSearch'
+    PaginatedBusUnifiedListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusUnifiedList'
     PaginatedCampaignListList:
       type: object
       required:
