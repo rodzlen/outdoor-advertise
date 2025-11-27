@@ -206,13 +206,6 @@ function TermsListTab({ termType, title }: TermsListTabProps) {
                       </Button>
                     </Link>
                     {!version.isActive && (
-                      <Link href={`/admin/terms/${version.id}/edit`}>
-                        <Button variant="ghost" size="sm">
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                    )}
-                    {!version.isActive && (
                       <Button 
                         variant="outline" 
                         size="sm"
