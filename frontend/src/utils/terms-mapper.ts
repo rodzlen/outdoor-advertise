@@ -5,6 +5,23 @@
 import type { TermsVersion, Terms } from '@/types/entities/terms'
 
 /**
+ * 버전 문자열을 비교합니다 (semantic versioning)
+ */
+function compareVersions(version1: string, version2: string): number {
+  const v1Parts = version1.split('.').map(Number)
+  const v2Parts = version2.split('.').map(Number)
+  
+  for (let i = 0; i < Math.max(v1Parts.length, v2Parts.length); i++) {
+    const v1Part = v1Parts[i] || 0
+    const v2Part = v2Parts[i] || 0
+    
+    if (v1Part > v2Part) return 1
+    if (v1Part < v2Part) return -1
+  }
+  return 0
+}
+
+/**
  * API 응답 타입 정의 (Swagger 기반)
  */
 interface ApiTermsResponse {
@@ -54,7 +71,14 @@ export function mapApiTermsToVersions(
     .filter((term): term is Required<ApiTerm> => 
       Boolean(term.version && term.created_at)
     )
-    .sort((a, b) => new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime()) // 먼저 최신순 정렬
+    .sort((a, b) => {
+      // 먼저 버전으로 비교 (높은 버전이 앞으로)
+      const versionCompare = compareVersions(b.version!, a.version!)
+      if (versionCompare !== 0) return versionCompare
+      
+      // 버전이 같으면 날짜로 비교 (최신 날짜가 앞으로)
+      return new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime()
+    })
     .map((term, index) => ({
       id: `${termType}_${term.version}_${index}`, // 고유 ID 생성 (인덱스 포함)
       version: `v${term.version}`, // 화면 표시용으로 v 접두사 추가
