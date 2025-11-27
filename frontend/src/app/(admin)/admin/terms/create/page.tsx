@@ -40,10 +40,26 @@ export default function CreateTermsPage() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [isContentInitialized, setIsContentInitialized] = useState(false)
 
+  // termType이 변경될 때 formData 초기화
+  useEffect(() => {
+    console.log('🔍 [termType changed] Resetting formData for:', termType)
+    setFormData({
+      title: getTermsTypeName(termType),
+      content: '',
+      version: '',
+      adjustAt: new Date().toISOString().slice(0, 10),
+    })
+    setIsContentInitialized(false)
+  }, [termType])
+
   // 현재 약관 목록 조회 (최신 버전 확인용)
   const { data: existingTermsResponse } = useV1AdminsTermsRetrieveQuery({
     variables: { termType }
   })
+
+  // 🐞 디버깅 로그
+  console.log('🔍 [DEBUG] termType:', termType)
+  console.log('🔍 [DEBUG] existingTermsResponse:', existingTermsResponse)
 
   // 최신 버전 추출
   const latestVersion = existingTermsResponse?.terms && existingTermsResponse.terms.length > 0
@@ -55,6 +71,11 @@ export default function CreateTermsPage() {
     ? existingTermsResponse.terms
         .sort((a, b) => new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime())[0]?.content
     : null
+
+  // 🐞 디버깅 로그
+  console.log('🔍 [DEBUG] latestVersion:', latestVersion)
+  console.log('🔍 [DEBUG] latestTermsContent:', latestTermsContent)
+  console.log('🔍 [DEBUG] formData.content:', formData.content)
 
   // API mutation 훅
   const createTermsMutation = useV1AdminsTermsCreateMutation({
@@ -78,19 +99,37 @@ export default function CreateTermsPage() {
     },
   })
 
-  // 최신 약관 content 자동 설정
+  // 해당 약관 타입의 최신 content 자동 설정 (해당 타입에 데이터가 있을 때만)
   useEffect(() => {
-    if (latestTermsContent && !formData.content && !isContentInitialized) {
-      const parsedContent = parseTermsContent(latestTermsContent)
-      if (parsedContent) {
-        setFormData((prev) => ({
-          ...prev,
-          content: parsedContent,
-        }))
-        setIsContentInitialized(true)
+    // 🐞 디버깅 로그
+    console.log('🔍 [useEffect] isContentInitialized:', isContentInitialized)
+    console.log('🔍 [useEffect] existingTermsResponse?.terms?.length:', existingTermsResponse?.terms?.length)
+    
+    if (!isContentInitialized) {
+      // 해당 약관 타입에 실제 데이터가 있는지 확인
+      const hasExistingTerms = existingTermsResponse?.terms && existingTermsResponse.terms.length > 0
+      
+      console.log('🔍 [useEffect] hasExistingTerms:', hasExistingTerms)
+      console.log('🔍 [useEffect] latestTermsContent exists:', !!latestTermsContent)
+      console.log('🔍 [useEffect] formData.content empty:', !formData.content)
+      
+      if (hasExistingTerms && latestTermsContent && !formData.content) {
+        // 해당 약관 타입에 기존 데이터가 있으면 최신 content 로드
+        console.log('🔍 [useEffect] 📝 Loading content for', termType)
+        const parsedContent = parseTermsContent(latestTermsContent)
+        if (parsedContent) {
+          setFormData((prev) => ({
+            ...prev,
+            content: parsedContent,
+          }))
+        }
+      } else {
+        console.log('🔍 [useEffect] 🚫 NOT loading content for', termType)
       }
+      // 해당 약관 타입에 데이터가 없으면 빈 상태로 유지
+      setIsContentInitialized(true)
     }
-  }, [latestTermsContent, isContentInitialized])
+  }, [latestTermsContent, isContentInitialized, existingTermsResponse, formData.content, termType])
 
   const handleContentChange = (content: string) => {
     setFormData((prev) => ({
