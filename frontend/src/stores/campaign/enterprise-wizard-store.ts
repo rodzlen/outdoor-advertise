@@ -58,28 +58,16 @@ interface EnterpriseCampaignWizardStore extends EnterpriseCampaignWizardState {
   addresses: Array<{ 
     id: string
     address: string
-    lat: string
-    lon: string
-    legalCode: string
-    adminCode: string
-    region: {
-      sido: string
-      sigungu: string
-      dong: string
-    }
+    city?: string | null
+    district?: string | null
+    town?: string | null
   }>
   setAddresses: (addresses: Array<{ 
     id: string
     address: string
-    lat: string
-    lon: string
-    legalCode: string
-    adminCode: string
-    region: {
-      sido: string
-      sigungu: string
-      dong: string
-    }
+    city?: string | null
+    district?: string | null
+    town?: string | null
   }>) => void
   validateAddresses: () => ValidationResult
 
