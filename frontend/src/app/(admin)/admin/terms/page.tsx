@@ -139,16 +139,10 @@ function TermsListTab({ termType, title }: TermsListTabProps) {
           </div>
           {termsVersions.length > 0 && (
             <div className="flex gap-2">
-              <Link href={`/admin/terms/${termsVersions[0]?.id}/view`}>
+              <Link href={`/admin/terms/view?type=${termType}&version=${termsVersions[0]?.version}`}>
                 <Button variant="outline" size="sm">
                   <Eye className="h-4 w-4 mr-2" />
                   미리보기
-                </Button>
-              </Link>
-              <Link href={`/admin/terms/${termsVersions[0]?.id}/edit`}>
-                <Button size="sm">
-                  <Edit className="h-4 w-4 mr-2" />
-                  수정
                 </Button>
               </Link>
             </div>
@@ -194,8 +188,8 @@ function TermsListTab({ termType, title }: TermsListTabProps) {
                   </div>
                   
                   <div className="flex gap-2">
-                    <Link href={`/admin/terms/${version.id}/view`}>
-                      <Button variant="ghost" size="sm">
+                    <Link href={`/admin/terms/view?type=${termType}&version=${version.version}`}>
+                      <Button variant="ghost" size="sm" title="미리보기">
                         <Eye className="h-4 w-4" />
                       </Button>
                     </Link>

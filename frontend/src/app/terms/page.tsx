@@ -51,7 +51,7 @@ export default function TermsPage() {
     id: activeTerms.id,
     version: activeTerms.version,
     title: activeTerms.title,
-    content: apiResponse.terms.find(t => t.version === activeTerms.version)?.content || defaultTermsContent,
+    content: apiResponse.terms.find(t => t.version === activeTerms.version.replace('v', ''))?.content || defaultTermsContent,
     isActive: activeTerms.isActive,
     createdAt: activeTerms.createdAt,
     updatedAt: activeTerms.createdAt,

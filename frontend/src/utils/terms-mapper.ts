@@ -56,8 +56,8 @@ export function mapApiTermsToVersions(
     )
     .sort((a, b) => new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime()) // 먼저 최신순 정렬
     .map((term, index) => ({
-      id: `${termType}_${term.version}`, // 고유 ID 생성
-      version: term.version,
+      id: `${termType}_${term.version}_${index}`, // 고유 ID 생성 (인덱스 포함)
+      version: `v${term.version}`, // 화면 표시용으로 v 접두사 추가
       title,
       isActive: index === 0, // 정렬 후 첫 번째 항목(최신)을 활성으로 설정
       createdAt: term.created_at,
@@ -79,7 +79,7 @@ export function mapApiTermToTerms(
   
   return {
     id: id || `${termType}_${term.version || 'unknown'}`,
-    version: term.version || '1.0',
+    version: `v${term.version || '1.0'}`, // 화면 표시용으로 v 접두사 추가
     title,
     content: term.content || '',
     isActive: true, // 개별 조회 시 활성으로 가정
@@ -108,7 +108,7 @@ export function mapTermsFormDataToApiRequest(formData: {
   return {
     type: termType,  // 약관 타입 (tos, privacy, marketing)
     content: formData.content,
-    version: formData.version || '1.0',
+    version: formData.version || '1.0',  // 사용자 입력 그대로 전송
     adjust_at: adjustAtISO,
   }
 }
