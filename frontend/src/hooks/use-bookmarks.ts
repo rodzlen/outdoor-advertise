@@ -6,16 +6,13 @@ import { useV1MediasBookmarkCreateMutation } from '@/generated/swagger/MediaBook
 import { useQueryClient } from '@tanstack/react-query'
 import { useNotification } from '@/app/(admin)/admin/_components/notification'
 import { QUERY_KEY_MEDIA_BILLBOARD_AD_API } from '@/generated/swagger/MediaBillboardAd/MediaBillboardAd.query'
-import { QUERY_KEY_MEDIA_ELEVATOR_AD_API } from '@/generated/swagger/MediaElevatorAd/MediaElevatorAd.query'
-import { QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API } from '@/generated/swagger/MediaElevatorPackage/MediaElevatorPackage.query'
-import { QUERY_KEY_MEDIA_BUS_AD_API } from '@/generated/swagger/MediaBusAd/MediaBusAd.query'
-import { QUERY_KEY_MEDIA_BUS_PACKAGE_API } from '@/generated/swagger/MediaBusPackage/MediaBusPackage.query'
+import { QUERY_KEY_MEDIA_ELEVATOR_API } from '@/generated/swagger/MediaElevator/MediaElevator.query'
+import { QUERY_KEY_MEDIA_BUS_API } from '@/generated/swagger/MediaBus/MediaBus.query'
 import { QUERY_KEY_MEDIA_BOOKMARK_API } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
 import type {
   PaginatedBillBoardListListType,
   PaginatedElevatorListListType,
-  PaginatedBusADListListType,
-  PaginatedBusPKGListListType,
+  PaginatedBusUnifiedListListType,
 } from '@/generated/swagger/@types/data-contracts'
 
 interface BookmarkContext {
@@ -24,8 +21,7 @@ interface BookmarkContext {
     data:
       | PaginatedBillBoardListListType
       | PaginatedElevatorListListType
-      | PaginatedBusADListListType
-      | PaginatedBusPKGListListType
+      | PaginatedBusUnifiedListListType
   }>
 }
 
@@ -46,32 +42,13 @@ export function useBookmarks() {
         await queryClient.cancelQueries({
           queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_RETRIEVE(),
         })
-        // 엘리베이터 단일 쿼리 취소
+        // 엘리베이터 통합 쿼리 취소
         await queryClient.cancelQueries({
-          queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_SINGLE_LIST(),
+          queryKey: QUERY_KEY_MEDIA_ELEVATOR_API.V_1_MEDIAS_ELEVATOR_LIST(),
         })
+        // 버스 통합 쿼리 취소
         await queryClient.cancelQueries({
-          queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_SINGLE_RETRIEVE(),
-        })
-        // 엘리베이터 패키지 쿼리 취소
-        await queryClient.cancelQueries({
-          queryKey: QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API.V_1_MEDIAS_ELEVATOR_PACKACGE_LIST(),
-        })
-        await queryClient.cancelQueries({
-          queryKey: QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API.V_1_MEDIAS_ELEVATOR_PACKACGE_RETRIEVE(),
-        })
-        // 버스 쿼리도 취소
-        await queryClient.cancelQueries({
-          queryKey: QUERY_KEY_MEDIA_BUS_AD_API.V_1_MEDIAS_BUS_SINGLE_LIST(),
-        })
-        await queryClient.cancelQueries({
-          queryKey: QUERY_KEY_MEDIA_BUS_AD_API.V_1_MEDIAS_BUS_SINGLE_RETRIEVE(),
-        })
-        await queryClient.cancelQueries({
-          queryKey: QUERY_KEY_MEDIA_BUS_PACKAGE_API.V_1_MEDIAS_BUS_PACKAGE_LIST(),
-        })
-        await queryClient.cancelQueries({
-          queryKey: QUERY_KEY_MEDIA_BUS_PACKAGE_API.V_1_MEDIAS_BUS_PACKAGE_RETRIEVE(),
+          queryKey: QUERY_KEY_MEDIA_BUS_API.V_1_MEDIAS_BUS_LIST(),
         })
 
         // 2. 모든 페이지의 캐시 데이터를 찾아서 업데이트
@@ -82,24 +59,14 @@ export function useBookmarks() {
           queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST(),
         })
 
-        // 엘리베이터 단일 상품 리스트 쿼리 찾기
-        const elevatorSingleQueries = queryCache.findAll({
-          queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_SINGLE_LIST(),
+        // 엘리베이터 통합 리스트 쿼리 찾기
+        const elevatorQueries = queryCache.findAll({
+          queryKey: QUERY_KEY_MEDIA_ELEVATOR_API.V_1_MEDIAS_ELEVATOR_LIST(),
         })
 
-        // 엘리베이터 패키지 상품 리스트 쿼리 찾기
-        const elevatorPackageQueries = queryCache.findAll({
-          queryKey: QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API.V_1_MEDIAS_ELEVATOR_PACKACGE_LIST(),
-        })
-
-        // 버스 단일 상품 리스트 쿼리 찾기
-        const busSingleQueries = queryCache.findAll({
-          queryKey: QUERY_KEY_MEDIA_BUS_AD_API.V_1_MEDIAS_BUS_SINGLE_LIST(),
-        })
-
-        // 버스 패키지 상품 리스트 쿼리 찾기
-        const busPackageQueries = queryCache.findAll({
-          queryKey: QUERY_KEY_MEDIA_BUS_PACKAGE_API.V_1_MEDIAS_BUS_PACKAGE_LIST(),
+        // 버스 통합 리스트 쿼리 찾기
+        const busQueries = queryCache.findAll({
+          queryKey: QUERY_KEY_MEDIA_BUS_API.V_1_MEDIAS_BUS_LIST(),
         })
 
         const previousDataList: Array<{
@@ -107,8 +74,7 @@ export function useBookmarks() {
           data:
             | PaginatedBillBoardListListType
             | PaginatedElevatorListListType
-            | PaginatedBusADListListType
-            | PaginatedBusPKGListListType
+            | PaginatedBusUnifiedListListType
         }> = []
 
         // 3. 전광판 리스트에서 해당 미디어 아이템 찾아서 업데이트
@@ -143,8 +109,8 @@ export function useBookmarks() {
           }
         })
 
-        // 4. 엘리베이터 단일 상품 리스트에서 해당 미디어 아이템 찾아서 업데이트
-        elevatorSingleQueries.forEach((query) => {
+        // 4. 엘리베이터 통합 리스트에서 해당 미디어 아이템 찾아서 업데이트
+        elevatorQueries.forEach((query) => {
           const queryKey = query.queryKey
           const data = queryClient.getQueryData<PaginatedElevatorListListType>(queryKey)
 
@@ -175,10 +141,10 @@ export function useBookmarks() {
           }
         })
 
-        // 5. 엘리베이터 패키지 상품 리스트에서 해당 미디어 아이템 찾아서 업데이트
-        elevatorPackageQueries.forEach((query) => {
+        // 5. 버스 통합 리스트에서 해당 미디어 아이템 찾아서 업데이트
+        busQueries.forEach((query) => {
           const queryKey = query.queryKey
-          const data = queryClient.getQueryData<PaginatedElevatorListListType>(queryKey)
+          const data = queryClient.getQueryData<PaginatedBusUnifiedListListType>(queryKey)
 
           if (data) {
             // 백업 저장
@@ -187,7 +153,7 @@ export function useBookmarks() {
             // 해당 미디어가 있는지 확인하고 업데이트
             const hasMedia = data.results.some((item) => item.media_id === mediaId)
             if (hasMedia) {
-              queryClient.setQueryData<PaginatedElevatorListListType>(queryKey, (oldData) => {
+              queryClient.setQueryData<PaginatedBusUnifiedListListType>(queryKey, (oldData) => {
                 if (!oldData) return oldData
 
                 return {
@@ -207,71 +173,7 @@ export function useBookmarks() {
           }
         })
 
-        // 5. 버스 단일 상품 리스트에서 해당 미디어 아이템 찾아서 업데이트
-        busSingleQueries.forEach((query) => {
-          const queryKey = query.queryKey
-          const data = queryClient.getQueryData<PaginatedBusADListListType>(queryKey)
-
-          if (data) {
-            // 백업 저장
-            previousDataList.push({ queryKey, data })
-
-            // 해당 미디어가 있는지 확인하고 업데이트
-            const hasMedia = data.results.some((item) => item.media_id === mediaId)
-            if (hasMedia) {
-              queryClient.setQueryData<PaginatedBusADListListType>(queryKey, (oldData) => {
-                if (!oldData) return oldData
-
-                return {
-                  ...oldData,
-                  results: oldData.results.map((item) => {
-                    if (item.media_id === mediaId) {
-                      return {
-                        ...item,
-                        is_bookmarked: !item.is_bookmarked,
-                      }
-                    }
-                    return item
-                  }),
-                }
-              })
-            }
-          }
-        })
-
-        // 6. 버스 패키지 상품 리스트에서 해당 미디어 아이템 찾아서 업데이트
-        busPackageQueries.forEach((query) => {
-          const queryKey = query.queryKey
-          const data = queryClient.getQueryData<PaginatedBusPKGListListType>(queryKey)
-
-          if (data) {
-            // 백업 저장
-            previousDataList.push({ queryKey, data })
-
-            // 해당 미디어가 있는지 확인하고 업데이트
-            const hasMedia = data.results.some((item) => item.media_id === mediaId)
-            if (hasMedia) {
-              queryClient.setQueryData<PaginatedBusPKGListListType>(queryKey, (oldData) => {
-                if (!oldData) return oldData
-
-                return {
-                  ...oldData,
-                  results: oldData.results.map((item) => {
-                    if (item.media_id === mediaId) {
-                      return {
-                        ...item,
-                        is_bookmarked: !item.is_bookmarked,
-                      }
-                    }
-                    return item
-                  }),
-                }
-              })
-            }
-          }
-        })
-
-        // 7. 상세 페이지 캐시도 업데이트 (전광판)
+        // 6. 상세 페이지 캐시도 업데이트 (전광판)
         const billboardDetailQueries = queryCache.findAll({
           queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_RETRIEVE(),
         })
@@ -292,102 +194,12 @@ export function useBookmarks() {
           }
         })
 
-        // 8. 상세 페이지 캐시도 업데이트 (엘리베이터 단일 상품)
-        const elevatorSingleDetailQueries = queryCache.findAll({
-          queryKey: QUERY_KEY_MEDIA_ELEVATOR_AD_API.V_1_MEDIAS_ELEVATOR_SINGLE_RETRIEVE(),
-        })
-
-        elevatorSingleDetailQueries.forEach((query) => {
-          const queryKey = query.queryKey
-          const data = queryClient.getQueryData(queryKey) as any
-
-          if (data && data.elevatorad?.media_id === mediaId) {
-            queryClient.setQueryData(queryKey, (oldData: any) => {
-              if (!oldData) return oldData
-
-              return {
-                ...oldData,
-                is_bookmarked: !oldData.is_bookmarked,
-              }
-            })
-          }
-        })
-
-        // 9. 상세 페이지 캐시도 업데이트 (엘리베이터 패키지 상품)
-        const elevatorPackageDetailQueries = queryCache.findAll({
-          queryKey: QUERY_KEY_MEDIA_ELEVATOR_PACKAGE_API.V_1_MEDIAS_ELEVATOR_PACKACGE_RETRIEVE(),
-        })
-
-        elevatorPackageDetailQueries.forEach((query) => {
-          const queryKey = query.queryKey
-          const data = queryClient.getQueryData(queryKey) as any
-
-          if (data && data.elevatorpkg?.media_id === mediaId) {
-            queryClient.setQueryData(queryKey, (oldData: any) => {
-              if (!oldData) return oldData
-
-              return {
-                ...oldData,
-                is_bookmarked: !oldData.is_bookmarked,
-              }
-            })
-          }
-        })
-
-        // 10. 상세 페이지 캐시도 업데이트 (버스 단일 상품)
-        const busSingleDetailQueries = queryCache.findAll({
-          queryKey: QUERY_KEY_MEDIA_BUS_AD_API.V_1_MEDIAS_BUS_SINGLE_RETRIEVE(),
-        })
-
-        busSingleDetailQueries.forEach((query) => {
-          const queryKey = query.queryKey
-          const data = queryClient.getQueryData(queryKey) as any
-
-          if (data && data.busad?.media_id === mediaId) {
-            queryClient.setQueryData(queryKey, (oldData: any) => {
-              if (!oldData) return oldData
-
-              return {
-                ...oldData,
-                is_bookmarked: !oldData.is_bookmarked,
-              }
-            })
-          }
-        })
-
-        // 10. 상세 페이지 캐시도 업데이트 (버스 패키지 상품)
-        const busPackageDetailQueries = queryCache.findAll({
-          queryKey: QUERY_KEY_MEDIA_BUS_PACKAGE_API.V_1_MEDIAS_BUS_PACKAGE_RETRIEVE(),
-        })
-
-        busPackageDetailQueries.forEach((query) => {
-          const queryKey = query.queryKey
-          const data = queryClient.getQueryData(queryKey) as any
-
-          if (data && data.buspackage?.media_id === mediaId) {
-            queryClient.setQueryData(queryKey, (oldData: any) => {
-              if (!oldData) return oldData
-
-              return {
-                ...oldData,
-                is_bookmarked: !oldData.is_bookmarked,
-              }
-            })
-          }
-        })
-
         console.log('⚡ 낙관적 업데이트 완료', {
           mediaId,
           updatedBillboardListPages: billboardQueries.length,
-          updatedBusSingleListPages: busSingleQueries.length,
-          updatedBusPackageListPages: busPackageQueries.length,
+          updatedElevatorListPages: elevatorQueries.length,
+          updatedBusListPages: busQueries.length,
           updatedBillboardDetailPages: billboardDetailQueries.length,
-          updatedElevatorSingleListPages: elevatorSingleQueries.length,
-          updatedElevatorPackageListPages: elevatorPackageQueries.length,
-          updatedElevatorSingleDetailPages: elevatorSingleDetailQueries.length,
-          updatedElevatorPackageDetailPages: elevatorPackageDetailQueries.length,
-          updatedBusSingleDetailPages: busSingleDetailQueries.length,
-          updatedBusPackageDetailPages: busPackageDetailQueries.length,
           totalBackups: previousDataList.length,
         })
         return { previousDataList } as BookmarkContext

@@ -487,7 +487,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       {/* Floating Map Button - Hide when map is expanded */}
       {!showMap && (
         <button
-          className="fixed right-1/3 bottom-8 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full border border-gray-900 bg-white px-6 py-3 shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-shadow hover:shadow-xl"
+          className="fixed left-1/2 bottom-8 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full border border-gray-900 bg-white px-6 py-3 shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-shadow hover:shadow-xl"
           onClick={() => setShowMap(true)}
         >
           <Map className="h-5 w-5" />

@@ -2,8 +2,7 @@ import type { MediaCategory } from '@/types/entities'
 import type {
   BillBoardListType,
   ElevatorListType,
-  BusADListType,
-  BusPKGListType,
+  BusUnifiedListType,
   BusStopLocationType,
 } from '@/generated/swagger/@types/data-contracts'
 

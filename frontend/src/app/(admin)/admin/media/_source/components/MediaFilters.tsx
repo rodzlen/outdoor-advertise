@@ -29,7 +29,7 @@ export function MediaFilters({
   onFilterChange,
 }: MediaFiltersProps) {
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm)
-  const timeoutRef = useRef<NodeJS.Timeout>()
+  const timeoutRef = useRef<number | undefined>(undefined)
 
   // 디바운스 처리
   useEffect(() => {
@@ -37,7 +37,7 @@ export function MediaFilters({
       clearTimeout(timeoutRef.current)
     }
 
-    timeoutRef.current = setTimeout(() => {
+    timeoutRef.current = window.setTimeout(() => {
       if (localSearchTerm !== searchTerm) {
         setSearchTerm(localSearchTerm)
         onFilterChange()

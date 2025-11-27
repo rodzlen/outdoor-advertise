@@ -54,14 +54,7 @@ export function BusPackageCreateForm() {
       description: string
       bus_stop_code?: number
     }>
-  >([
-    {
-      transmission_second: 10,
-      transmission_per_day: 100,
-      price: 50000,
-      description: '',
-    },
-  ])
+  >([])
 
   const {
     register,
@@ -92,14 +85,7 @@ export function BusPackageCreateForm() {
       locations: [],
       coordinates: [],
       bus_stop_items: [],
-      options: [
-        {
-          transmission_second: 10,
-          transmission_per_day: 100,
-          price: 50000,
-          description: '',
-        },
-      ],
+      options: [],
     },
   })
 
@@ -379,27 +365,31 @@ export function BusPackageCreateForm() {
         >
           <FormGroup>
             <div className="grid grid-cols-2 gap-4">
-              <TextField
-                label="운영 시작 시간"
-                name="start_at"
-                required
-                placeholder="예: 06:00:00"
-                value={watch('start_at')}
-                onChange={(value) => setValue('start_at', value)}
-                error={errors.start_at?.message}
-                hint="HH:MM:SS 형식으로 입력하세요"
-              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium">
+                  운영 시작 시간 <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="time"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                  value={watch('start_at') || ''}
+                  onChange={(e) => setValue('start_at', e.target.value)}
+                />
+                {errors.start_at && <p className="text-sm text-red-500">{errors.start_at.message}</p>}
+              </div>
 
-              <TextField
-                label="운영 종료 시간"
-                name="end_at"
-                required
-                placeholder="예: 22:00:00"
-                value={watch('end_at')}
-                onChange={(value) => setValue('end_at', value)}
-                error={errors.end_at?.message}
-                hint="HH:MM:SS 형식으로 입력하세요"
-              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium">
+                  운영 종료 시간 <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="time"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                  value={watch('end_at') || ''}
+                  onChange={(e) => setValue('end_at', e.target.value)}
+                />
+                {errors.end_at && <p className="text-sm text-red-500">{errors.end_at.message}</p>}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -711,7 +701,6 @@ export function BusPackageCreateForm() {
                   <TextField
                     label="옵션 설명"
                     name={`option_description_${index}`}
-                    placeholder="예: 프라임 타임 옵션"
                     value={option.description}
                     onChange={(value) => {
                       const updatedOptions = [...packageOptions]
@@ -733,8 +722,8 @@ export function BusPackageCreateForm() {
                   setPackageOptions([
                     ...packageOptions,
                     {
-                      transmission_second: 10,
-                      transmission_per_day: 100,
+                      transmission_second: 0,
+                      transmission_per_day: 0,
                       price: 0,
                       description: '',
                     },
@@ -749,33 +738,6 @@ export function BusPackageCreateForm() {
         </FormSection>
       </Card>
 
-      {/* 노출 설정 */}
-      <Card className="p-6">
-        <FormSection title="노출 설정" description="매체의 노출 상태를 설정할 수 있습니다.">
-          <FormGroup>
-            <div className="flex items-center justify-between">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">노출 상태</label>
-                <p className="text-sm text-gray-500">
-                  활성화하면 사용자에게 노출되고, 비활성화하면 숨겨집니다.
-                </p>
-              </div>
-              <label className="relative inline-flex cursor-pointer items-center">
-                <input
-                  type="checkbox"
-                  className="peer sr-only"
-                  checked={watch('is_visible')}
-                  onChange={(e) => setValue('is_visible', e.target.checked)}
-                />
-                <div className="peer h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white dark:border-gray-600 dark:bg-gray-700 dark:peer-focus:ring-blue-800"></div>
-                <span className="ml-3 text-sm font-medium text-gray-900">
-                  {watch('is_visible') ? '활성' : '비활성'}
-                </span>
-              </label>
-            </div>
-          </FormGroup>
-        </FormSection>
-      </Card>
 
       {/* 이미지 관리 */}
       <Card className="p-6">

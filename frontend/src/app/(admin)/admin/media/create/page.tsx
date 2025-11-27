@@ -24,39 +24,13 @@ const MEDIA_OPTIONS = [
   { value: 'elevatorPackage', label: '엘리베이터 패키지' },
 ]
 
-function CategorySelector({ onSelect }: { onSelect: (category: MediaCategory) => void }) {
-  const [selectedCategory, setSelectedCategory] = useState<MediaCategory>('')
-
-  const handleSelect = (value: string) => {
-    const category = value as MediaCategory
-    setSelectedCategory(category)
-    if (category) {
-      onSelect(category)
-    }
-  }
-
-  return (
-    <Card className="p-6">
-      <FormSection title="매체 카테고리 선택" description="생성할 매체의 종류를 선택해주세요.">
-        <FormGroup>
-          <SelectField
-            label="카테고리"
-            name="category"
-            required
-            options={MEDIA_OPTIONS}
-            value={selectedCategory}
-            onChange={handleSelect}
-            placeholder="매체 종류를 선택하세요"
-          />
-        </FormGroup>
-      </FormSection>
-    </Card>
-  )
-}
-
 export default function MediaCreatePage() {
   const router = useRouter()
   const [selectedCategory, setSelectedCategory] = useState<MediaCategory>('')
+
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategory(value as MediaCategory)
+  }
 
   const renderForm = () => {
     switch (selectedCategory) {
@@ -70,9 +44,8 @@ export default function MediaCreatePage() {
         return <BusPackageCreateForm />
       case 'elevatorPackage':
         return <ElevatorPackageCreateForm />
-
       default:
-        return <CategorySelector onSelect={setSelectedCategory} />
+        return null
     }
   }
 
@@ -83,19 +56,29 @@ export default function MediaCreatePage() {
           <ArrowLeft className="mr-2 h-4 w-4" />
           뒤로 가기
         </Button>
-        <h1 className="text-2xl font-bold">
-          {selectedCategory
-            ? MEDIA_OPTIONS.find((option) => option.value === selectedCategory)?.label + ' 등록'
-            : '매체 등록'}
-        </h1>
-        <p className="mt-1 text-gray-500">
-          {selectedCategory
-            ? '선택한 매체 정보를 입력해주세요.'
-            : '새로운 매체를 등록하고 관리할 수 있습니다.'}
-        </p>
+        <h1 className="text-2xl font-bold">매체 등록</h1>
+        <p className="mt-1 text-gray-500">새로운 매체를 등록하고 관리할 수 있습니다.</p>
       </div>
 
-      {renderForm()}
+      {/* 카테고리 선택기를 항상 표시 */}
+      <Card className="p-6 mb-6">
+        <FormSection title="매체 카테고리 선택" description="생성할 매체의 종류를 선택해주세요.">
+          <FormGroup>
+            <SelectField
+              label="카테고리"
+              name="category"
+              required
+              options={MEDIA_OPTIONS}
+              value={selectedCategory}
+              onChange={handleCategoryChange}
+              placeholder="매체 종류를 선택하세요"
+            />
+          </FormGroup>
+        </FormSection>
+      </Card>
+
+      {/* 선택된 카테고리에 따라 폼 렌더링 */}
+      {selectedCategory && renderForm()}
     </div>
   )
 }

@@ -5,6 +5,23 @@
 import type { TermsVersion, Terms } from '@/types/entities/terms'
 
 /**
+ * 버전 문자열을 비교합니다 (semantic versioning)
+ */
+function compareVersions(version1: string, version2: string): number {
+  const v1Parts = version1.split('.').map(Number)
+  const v2Parts = version2.split('.').map(Number)
+  
+  for (let i = 0; i < Math.max(v1Parts.length, v2Parts.length); i++) {
+    const v1Part = v1Parts[i] || 0
+    const v2Part = v2Parts[i] || 0
+    
+    if (v1Part > v2Part) return 1
+    if (v1Part < v2Part) return -1
+  }
+  return 0
+}
+
+/**
  * API 응답 타입 정의 (Swagger 기반)
  */
 interface ApiTermsResponse {
@@ -50,19 +67,28 @@ export function mapApiTermsToVersions(
 
   const title = getTermsTypeName(termType)
   
-  return apiResponse.terms
+  const sortedTerms = apiResponse.terms
     .filter((term): term is Required<ApiTerm> => 
       Boolean(term.version && term.created_at)
     )
+    .sort((a, b) => {
+      // 먼저 버전으로 비교 (높은 버전이 앞으로)
+      const versionCompare = compareVersions(b.version!, a.version!)
+      if (versionCompare !== 0) return versionCompare
+      
+      // 버전이 같으면 날짜로 비교 (최신 날짜가 앞으로)
+      return new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime()
+    })
     .map((term, index) => ({
-      id: `${termType}_${term.version}`, // 고유 ID 생성
-      version: term.version,
+      id: `${termType}_${term.version}_${index}`, // 고유 ID 생성 (인덱스 포함)
+      version: `v${term.version}`, // 화면 표시용으로 v 접두사 추가
       title,
-      isActive: index === 0, // 첫 번째 항목을 활성으로 가정 (최신 버전)
+      isActive: index === 0, // 정렬 후 첫 번째 항목(최신)을 활성으로 설정
       createdAt: term.created_at,
       createdBy: '관리자' // API에서 제공하지 않으므로 기본값
     }))
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) // 최신순 정렬
+
+  return sortedTerms
 }
 
 /**
@@ -77,7 +103,7 @@ export function mapApiTermToTerms(
   
   return {
     id: id || `${termType}_${term.version || 'unknown'}`,
-    version: term.version || '1.0',
+    version: `v${term.version || '1.0'}`, // 화면 표시용으로 v 접두사 추가
     title,
     content: term.content || '',
     isActive: true, // 개별 조회 시 활성으로 가정
@@ -106,7 +132,7 @@ export function mapTermsFormDataToApiRequest(formData: {
   return {
     type: termType,  // 약관 타입 (tos, privacy, marketing)
     content: formData.content,
-    version: formData.version || '1.0',
+    version: formData.version || '1.0',  // 사용자 입력 그대로 전송
     adjust_at: adjustAtISO,
   }
 }

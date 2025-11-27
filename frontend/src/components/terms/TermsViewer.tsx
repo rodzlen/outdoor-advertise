@@ -52,6 +52,19 @@ export function TermsViewer({ content, className }: TermsViewerProps) {
     }
   })
 
+  // content가 변경될 때마다 에디터 content 업데이트
+  React.useEffect(() => {
+    if (editor) {
+      try {
+        const parsedContent = JSON.parse(content)
+        editor.commands.setContent(parsedContent)
+      } catch {
+        // content가 JSON이 아닌 경우
+        editor.commands.setContent(content)
+      }
+    }
+  }, [editor, content])
+
   if (!editor) {
     return <div>약관을 불러오는 중...</div>
   }

@@ -45,6 +45,13 @@ export function TextField({
   disabled,
   className,
 }: TextFieldProps) {
+  const handleWheel = (e: React.WheelEvent<HTMLInputElement>) => {
+    // type="number"일 때 스크롤로 값이 변경되는 것을 방지
+    if (type === 'number') {
+      e.currentTarget.blur()
+    }
+  }
+
   return (
     <div className={cn('space-y-2', className)}>
       <Label htmlFor={name} className="text-sm font-medium">
@@ -59,6 +66,7 @@ export function TextField({
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
         disabled={disabled}
+        onWheel={handleWheel}
         className={cn(
           error && 'border-red-500 focus:border-red-500 focus:ring-red-500'
         )}

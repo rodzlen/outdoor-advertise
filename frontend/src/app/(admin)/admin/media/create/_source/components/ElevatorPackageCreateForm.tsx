@@ -5,12 +5,22 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { TextField, TextAreaField, SelectField, FileUploadField, FormSection, FormGroup } from '../../../../_components/form-fields'
+import {
+  TextField,
+  TextAreaField,
+  SelectField,
+  FileUploadField,
+  FormSection,
+  FormGroup,
+} from '../../../../_components/form-fields'
 import { LoadingButton } from '../../../../_components/loading'
 import { Save, X, Plus, Trash2 } from 'lucide-react'
 import { AddressInput } from '@/components/AddressInput'
 
-import { elevatorPackageSchema, type ElevatorPackageFormData } from '../schemas/elevator-package-schema'
+import {
+  elevatorPackageSchema,
+  type ElevatorPackageFormData,
+} from '../schemas/elevator-package-schema'
 import { useElevatorPackageCreate } from '../hooks/useElevatorPackageCreate'
 import { ElevatorItemSelector } from './ElevatorItemSelector'
 
@@ -45,17 +55,14 @@ export function ElevatorPackageCreateForm() {
       }
     }>
   >([])
-  const [packageOptions, setPackageOptions] = useState<Array<{
-    transmission_second: number
-    transmission_per_day: number
-    price: number
-    description: string
-  }>>([{
-    transmission_second: 10,
-    transmission_per_day: 100,
-    price: 50000,
-    description: ''
-  }])
+  const [packageOptions, setPackageOptions] = useState<
+    Array<{
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description: string
+    }>
+  >([])
 
   const {
     register,
@@ -71,9 +78,9 @@ export function ElevatorPackageCreateForm() {
       description: '',
       brand: '',
       region_description: '',
-      spec: 32,
-      resolution_width: 1080,
-      resolution_height: 1920,
+      spec: 0,
+      resolution_width: 0,
+      resolution_height: 0,
       start_at: '06:00:00',
       end_at: '23:00:00',
       period_value: 1,
@@ -84,12 +91,7 @@ export function ElevatorPackageCreateForm() {
       locations: [],
       coordinates: [],
       elevator_items: [],
-      options: [{
-        transmission_second: 10,
-        transmission_per_day: 100,
-        price: 50000,
-        description: ''
-      }],
+      options: [],
     },
   })
 
@@ -97,7 +99,7 @@ export function ElevatorPackageCreateForm() {
 
   // 선택된 엘리베이터 아이템이 변경될 때 폼 데이터 업데이트
   useEffect(() => {
-    const elevatorItemsForForm = selectedElevatorItems.map(item => ({ id: item.id }))
+    const elevatorItemsForForm = selectedElevatorItems.map((item) => ({ id: item.id }))
     setValue('elevator_items', elevatorItemsForForm)
   }, [selectedElevatorItems, setValue])
 
@@ -121,31 +123,41 @@ export function ElevatorPackageCreateForm() {
   }
 
   const handleAddOption = () => {
-    setPackageOptions(prev => [...prev, {
-      transmission_second: 10,
-      transmission_per_day: 100,
-      price: 50000,
-      description: ''
-    }])
+    setPackageOptions((prev) => [
+      ...prev,
+      {
+        transmission_second: 0,
+        transmission_per_day: 0,
+        price: 0,
+        description: '',
+      },
+    ])
   }
 
   const handleRemoveOption = (index: number) => {
-    setPackageOptions(prev => prev.filter((_, i) => i !== index))
+    setPackageOptions((prev) => prev.filter((_, i) => i !== index))
   }
 
   const handleOptionChange = (index: number, field: string, value: string | number) => {
-    setPackageOptions(prev => prev.map((option, i) => 
-      i === index ? { ...option, [field]: value } : option
-    ))
+    setPackageOptions((prev) =>
+      prev.map((option, i) => (i === index ? { ...option, [field]: value } : option))
+    )
   }
 
   const handleElevatorItemsSelected = (items: ElevatorItem[]) => {
-    setSelectedElevatorItems(items)
+    // 기존 ID 목록
+    const existingIds = new Set(selectedElevatorItems.map(item => item.id))
+    
+    // 새로 추가될 아이템들 (중복 제거)
+    const newItems = items.filter(item => !existingIds.has(item.id))
+    
+    // 기존 + 새로운 아이템
+    setSelectedElevatorItems([...selectedElevatorItems, ...newItems])
     setShowElevatorSelector(false)
   }
 
   const handleRemoveElevatorItem = (itemId: number) => {
-    setSelectedElevatorItems(prev => prev.filter(item => item.id !== itemId))
+    setSelectedElevatorItems((prev) => prev.filter((item) => item.id !== itemId))
   }
 
   return (
@@ -230,9 +242,8 @@ export function ElevatorPackageCreateForm() {
               name="spec"
               type="number"
               required
-              placeholder="32"
               value={watch('spec').toString()}
-              onChange={(value) => setValue('spec', parseInt(value) || 32)}
+              onChange={(value) => setValue('spec', parseInt(value))}
               error={errors.spec?.message}
             />
             <TextField
@@ -242,7 +253,7 @@ export function ElevatorPackageCreateForm() {
               required
               placeholder="1080"
               value={watch('resolution_width').toString()}
-              onChange={(value) => setValue('resolution_width', parseInt(value) || 1080)}
+              onChange={(value) => setValue('resolution_width', parseInt(value))}
               error={errors.resolution_width?.message}
             />
             <TextField
@@ -302,7 +313,6 @@ export function ElevatorPackageCreateForm() {
               error={errors.location_address?.message}
             />
           </div>
-
         </FormSection>
       </Card>
 
@@ -314,7 +324,7 @@ export function ElevatorPackageCreateForm() {
               <label className="text-sm font-medium">시작 시간</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                 value={watch('start_at')}
                 onChange={(e) => setValue('start_at', e.target.value)}
               />
@@ -324,7 +334,7 @@ export function ElevatorPackageCreateForm() {
               <label className="text-sm font-medium">종료 시간</label>
               <input
                 type="time"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                 value={watch('end_at')}
                 onChange={(e) => setValue('end_at', e.target.value)}
               />
@@ -369,7 +379,7 @@ export function ElevatorPackageCreateForm() {
         <FormSection title="엘리베이터 선택">
           <div className="space-y-4">
             {!watchedBrand ? (
-              <div className="text-sm text-gray-500 bg-yellow-50 p-3 rounded-md">
+              <div className="rounded-md bg-yellow-50 p-3 text-sm text-gray-500">
                 브랜드를 먼저 입력해주세요. 입력한 브랜드와 동일한 엘리베이터만 선택할 수 있습니다.
               </div>
             ) : (
@@ -380,7 +390,7 @@ export function ElevatorPackageCreateForm() {
                   onClick={() => setShowElevatorSelector(true)}
                   className="w-full sm:w-auto"
                 >
-                  <Plus className="w-4 h-4 mr-2" />
+                  <Plus className="mr-2 h-4 w-4" />
                   {watchedBrand} 브랜드 엘리베이터 추가
                 </Button>
 
@@ -393,10 +403,10 @@ export function ElevatorPackageCreateForm() {
                       {selectedElevatorItems.map((item) => (
                         <div
                           key={item.id}
-                          className="flex items-center justify-between p-3 bg-gray-50 rounded-md"
+                          className="flex items-center justify-between rounded-md bg-gray-50 p-3"
                         >
                           <div>
-                            <p className="font-medium text-sm">{item.name}</p>
+                            <p className="text-sm font-medium">{item.name}</p>
                             <p className="text-xs text-gray-500">
                               {item.location.city} {item.location.district} {item.location.town}
                             </p>
@@ -408,7 +418,7 @@ export function ElevatorPackageCreateForm() {
                             onClick={() => handleRemoveElevatorItem(item.id)}
                             className="text-red-500 hover:text-red-700"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       ))}
@@ -417,9 +427,7 @@ export function ElevatorPackageCreateForm() {
                 )}
 
                 {selectedElevatorItems.length === 0 && (
-                  <div className="text-sm text-red-500">
-                    최소 1개의 엘리베이터를 선택해주세요.
-                  </div>
+                  <div className="text-sm text-red-500">최소 1개의 엘리베이터를 선택해주세요.</div>
                 )}
               </>
             )}
@@ -431,21 +439,25 @@ export function ElevatorPackageCreateForm() {
       <Card className="p-6">
         <FormSection title="옵션 설정">
           <div className="space-y-4">
+            {packageOptions.length === 0 && (
+              <div className="rounded-md bg-yellow-50 p-4 text-sm text-yellow-800">
+                <p className="font-medium">옵션을 추가해주세요</p>
+                <p className="mt-1">패키지에는 최소 1개 이상의 가격 옵션이 필요합니다.</p>
+              </div>
+            )}
             {packageOptions.map((option, index) => (
-              <div key={index} className="p-4 border rounded-md space-y-4">
+              <div key={index} className="space-y-4 rounded-md border p-4">
                 <div className="flex items-center justify-between">
                   <h4 className="font-medium">옵션 {index + 1}</h4>
-                  {packageOptions.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleRemoveOption(index)}
-                      className="text-red-500"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRemoveOption(index)}
+                    className="text-red-500"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
                 <FormGroup>
                   <TextField
@@ -453,14 +465,18 @@ export function ElevatorPackageCreateForm() {
                     name={`option_${index}_transmission_second`}
                     type="number"
                     value={option.transmission_second.toString()}
-                    onChange={(value) => handleOptionChange(index, 'transmission_second', parseInt(value) || 0)}
+                    onChange={(value) =>
+                      handleOptionChange(index, 'transmission_second', parseInt(value) || 0)
+                    }
                   />
                   <TextField
                     label="하루 송출 횟수"
                     name={`option_${index}_transmission_per_day`}
                     type="number"
                     value={option.transmission_per_day.toString()}
-                    onChange={(value) => handleOptionChange(index, 'transmission_per_day', parseInt(value) || 0)}
+                    onChange={(value) =>
+                      handleOptionChange(index, 'transmission_per_day', parseInt(value) || 0)
+                    }
                   />
                   <TextField
                     label="가격 (원)"
@@ -485,7 +501,7 @@ export function ElevatorPackageCreateForm() {
               onClick={handleAddOption}
               className="w-full sm:w-auto"
             >
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="mr-2 h-4 w-4" />
               옵션 추가
             </Button>
           </div>
@@ -494,25 +510,18 @@ export function ElevatorPackageCreateForm() {
 
       {/* 제출 버튼 */}
       <div className="flex justify-end gap-4">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => window.history.back()}
-        >
-          <X className="w-4 h-4 mr-2" />
+        <Button type="button" variant="outline" onClick={() => window.history.back()}>
+          <X className="mr-2 h-4 w-4" />
           취소
         </Button>
         {isLoading ? (
           <LoadingButton>
-            <Save className="w-4 h-4 mr-2" />
+            <Save className="mr-2 h-4 w-4" />
             패키지 생성 중...
           </LoadingButton>
         ) : (
-          <Button 
-            type="submit"
-            disabled={selectedElevatorItems.length === 0}
-          >
-            <Save className="w-4 h-4 mr-2" />
+          <Button type="submit" disabled={selectedElevatorItems.length === 0}>
+            <Save className="mr-2 h-4 w-4" />
             패키지 생성
           </Button>
         )}
@@ -524,7 +533,7 @@ export function ElevatorPackageCreateForm() {
           isOpen={showElevatorSelector}
           onClose={() => setShowElevatorSelector(false)}
           packageBrand={watchedBrand}
-          existingItemIds={selectedElevatorItems.map(item => item.id)}
+          existingItemIds={selectedElevatorItems.map((item) => item.id)}
           onSelectItems={handleElevatorItemsSelected}
         />
       )}

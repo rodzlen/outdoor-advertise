@@ -142,10 +142,14 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       formData.append('is_visible', data.is_visible.toString())
       
       // 기존 이미지 URL 유지 (삭제되지 않은 것들)
+      console.log('전송할 기존 이미지:', existingImages)
       if (existingImages.length > 0) {
         existingImages.forEach((url) => {
-          formData.append('existing_images', url)
+          formData.append('image_url', url)
         })
+      } else {
+        // 빈 배열인 경우 명시적으로 빈 문자열 전송
+        formData.append('image_url', '')
       }
       
       // 새로운 이미지 추가
@@ -321,21 +325,27 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
           >
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="운영 시작 시간"
-                  name="start_at"
-                  placeholder="예: 06:00:00"
-                  value={watch('start_at')}
-                  onChange={(value) => setValue('start_at', value)}
-                />
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">운영 시작 시간</label>
+                  <input
+                    type="time"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                    value={watch('start_at') || ''}
+                    onChange={(e) => setValue('start_at', e.target.value)}
+                  />
+                  {errors.start_at && <p className="text-sm text-red-500">{errors.start_at.message}</p>}
+                </div>
 
-                <TextField
-                  label="운영 종료 시간"
-                  name="end_at"
-                  placeholder="예: 22:00:00"
-                  value={watch('end_at')}
-                  onChange={(value) => setValue('end_at', value)}
-                />
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">운영 종료 시간</label>
+                  <input
+                    type="time"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                    value={watch('end_at') || ''}
+                    onChange={(e) => setValue('end_at', e.target.value)}
+                  />
+                  {errors.end_at && <p className="text-sm text-red-500">{errors.end_at.message}</p>}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -440,15 +450,15 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                             const newExistingImages = existingImages.filter((_, i) => i !== index)
                             setExistingImages(newExistingImages)
                           }}
-                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-10"
                           title="이미지 삭제"
                         >
                           <X className="w-3 h-3" />
                         </button>
                         
                         {/* 이미지 오버레이 정보 */}
-                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
-                          <span className="text-white text-xs font-medium">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
+                          <span className="text-white text-xs font-medium drop-shadow-lg">
                             이미지 {index + 1}
                           </span>
                         </div>
@@ -483,15 +493,15 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                             const newImages = images.filter((_, i) => i !== index)
                             setImages(newImages)
                           }}
-                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-10"
                           title="이미지 제거"
                         >
                           <X className="w-3 h-3" />
                         </button>
                         
                         {/* 이미지 오버레이 정보 */}
-                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
-                          <span className="text-white text-xs font-medium">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
+                          <span className="text-white text-xs font-medium drop-shadow-lg">
                             {file.name}
                           </span>
                         </div>

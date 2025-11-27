@@ -24,7 +24,7 @@ export interface TermsVersion {
 
 export interface TermsFormData {
   title: string
-  content: string
+  content: string | object
   version?: string
   adjustAt?: string
 }
@@ -37,7 +37,7 @@ export interface TermsModalProps {
 }
 
 export interface TermsEditorProps {
-  content?: string
+  content?: string | object
   onChange: (content: string) => void
   editable?: boolean
   placeholder?: string

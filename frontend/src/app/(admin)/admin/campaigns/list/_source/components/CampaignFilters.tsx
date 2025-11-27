@@ -16,7 +16,7 @@ export function CampaignFilters({
   onFilterChange,
 }: CampaignFiltersProps) {
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm)
-  const timeoutRef = useRef<NodeJS.Timeout>()
+  const timeoutRef = useRef<number | undefined>(undefined)
 
   // 디바운스 처리
   useEffect(() => {
@@ -24,7 +24,7 @@ export function CampaignFilters({
       clearTimeout(timeoutRef.current)
     }
 
-    timeoutRef.current = setTimeout(() => {
+    timeoutRef.current = window.setTimeout(() => {
       if (localSearchTerm !== searchTerm) {
         setSearchTerm(localSearchTerm)
         onFilterChange()
