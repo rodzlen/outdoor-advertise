@@ -2,9 +2,9 @@ import logging
 from typing import Dict, List, Tuple
 
 from django.db import transaction
-from drf_spectacular.utils import extend_schema
-from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from drf_spectacular.utils import extend_schema, OpenApiParameter, inline_serializer
+from rest_framework import status, serializers
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -15,7 +15,8 @@ from apps.campaigns.serializers.ai_serializer import (
     CampaignIdResponseSerializer,
     RequestSerializer,
 )
-from apps.medias.models import MediaOption
+from apps.medias.models import MediaOption, Location
+from apps.medias.serializers.common_serializer import LocationSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -184,3 +185,80 @@ class CreateAICampaignView(APIView):
         except Exception as e:
             logger.error(f"create AI campaign error: {e}", exc_info=True)
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+
+class LocationSearchView(APIView):
+    """
+    주소 검증 및 정확한 주소 반환 API
+    """
+    permission_classes = [AllowAny]
+    
+    @extend_schema(
+        tags=["[Campaign] Location"],
+        summary="주소 검증 및 정확한 주소 반환",
+        description="입력된 주소를 파싱하여 실제 DB에 존재하는지 검증하고 정확한 주소를 반환합니다. 존재하지 않으면 null을 반환합니다.",
+        parameters=[
+            OpenApiParameter(
+                name="keyword",
+                location="query",
+                description="검증할 주소 (예: 서울 강남구, 경기도 성남시 분당구)",
+                required=True,
+                type=str,
+            )
+        ],
+        responses={
+            200: inline_serializer(
+                name="LocationValidationResponse",
+                fields={
+                    "address": serializers.CharField(help_text="정확한 주소 문자열", allow_null=True),
+                    "location": LocationSerializer(allow_null=True),
+                }
+            ),
+            400: {"description": "잘못된 요청"},
+        }
+    )
+    def get(self, request):
+        keyword = request.query_params.get("keyword")
+        
+        if not keyword:
+            return Response(
+                {"error": "keyword 파라미터가 필요합니다."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            from apps.medias.utils.location_parser import parse_addresses_to_locations
+            
+            # parse_addresses_to_locations 함수로 파싱 및 검증
+            locations = parse_addresses_to_locations(keyword)
+            
+            if locations and len(locations) > 0:
+                # 첫 번째 매칭된 Location 반환
+                location = locations[0]
+                
+                # 정확한 주소 문자열 생성
+                address_parts = [location.city]
+                if location.district:
+                    address_parts.append(location.district)
+                if location.town:
+                    address_parts.append(location.town)
+                
+                address = " ".join(address_parts)
+                
+                return Response({
+                    "address": address,
+                    "location": LocationSerializer(location).data
+                }, status=status.HTTP_200_OK)
+            else:
+                return Response({
+                    "address": None,
+                    "location": None
+                }, status=status.HTTP_200_OK)
+                
+        except ValueError:
+            # parse_addresses_to_locations에서 찾을 수 없는 주소
+            return Response({
+                "address": None,
+                "location": None
+            }, status=status.HTTP_200_OK)

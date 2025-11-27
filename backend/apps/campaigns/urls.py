@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.campaigns.views.ai_views import CreateAICampaignView
+from apps.campaigns.views.ai_views import CreateAICampaignView, LocationSearchView
 from apps.campaigns.views.campaign_views import (
     CampaignCancelView,
     CampaignCreateAPIView,
@@ -37,4 +37,5 @@ urlpatterns = [
     path("<int:campaign_id>/cancel/", CampaignCancelView.as_view(), name="campaign-cancel"),
     # AI 캠페인 생성
     path("ai-create/", CreateAICampaignView.as_view(), name="campaign-ai-create"),
+    path("locaion-search/", LocationSearchView.as_view(), name="location-search"),
 ]

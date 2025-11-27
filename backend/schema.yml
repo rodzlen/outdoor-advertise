@@ -1887,6 +1887,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignCreate'
           description: ''
+  /api/v1/campaigns/locaion-search/:
+    get:
+      operationId: v1_campaigns_locaion_search_retrieve
+      description: 입력된 주소를 파싱하여 실제 DB에 존재하는지 검증하고 정확한 주소를 반환합니다. 존재하지 않으면 null을 반환합니다.
+      summary: 주소 검증 및 정확한 주소 반환
+      parameters:
+      - in: query
+        name: keyword
+        schema:
+          type: string
+        description: '검증할 주소 (예: 서울 강남구, 경기도 성남시 분당구)'
+        required: true
+      tags:
+      - '[Campaign] Location'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationValidationResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: 잘못된 요청
+          description: ''
   /api/v1/campaigns/register/:
     post:
       operationId: v1_campaigns_register_create
@@ -6234,6 +6268,20 @@ components:
             $ref: '#/components/schemas/CityLocationData'
       required:
       - locations
+    LocationValidationResponse:
+      type: object
+      properties:
+        address:
+          type: string
+          nullable: true
+          description: 정확한 주소 문자열
+        location:
+          allOf:
+          - $ref: '#/components/schemas/Location'
+          nullable: true
+      required:
+      - address
+      - location
     MediaBulkDeleteRequest:
       type: object
       description: 매체 벌크 삭제용 Serializer
