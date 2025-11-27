@@ -41,7 +41,8 @@ export default function Step4Page() {
     setStepCompleted,
     setCurrentStep,
     currentCampaign,
-    budget
+    budget,
+    addresses
   } = useEnterpriseCampaignWizardStore()
 
   // AI 캠페인 생성 뮤테이션
@@ -129,41 +130,19 @@ export default function Step4Page() {
 
   // 실제 API 호출 로직 (인증 체크 없음)
   const submitCampaign = async () => {
-    // RequestRequestType 형식으로 데이터 구성
-    const locationSelection = currentCampaign.locationSelection
-    
-    // 간편 선택을 위한 지역명 → 법정동 코드 매핑
-    const REGION_TO_LEGAL_CODE = {
-      '대한민국 전 지역': '0000000000',
-      '서울특별시': '1100000000', 
-      '부산광역시': '2600000000'
-    } as const
-    
-    // 모든 선택된 지역의 법정동 코드 수집
-    const location_codes = (() => {
-      const codes: string[] = []
-      
-      // locationDetails에서 모든 legalCode 수집
-      if (locationSelection?.locationDetails) {
-        locationSelection.locationDetails.forEach(detail => {
-          if (detail.legalCode) {
-            codes.push(detail.legalCode)
-          }
-        })
-      }
-      
-      return codes
-    })()
-    
+    // RequestRequestType 형식으로 데이터 구성 - 기업 광고는 location_addresses 사용
     const requestData = {
-      location_codes: location_codes,
-      month: currentCampaign.duration?.months || 1,
-      budget: budget || 1000000,
+      location_codes: [], // 기업 광고는 빈 배열
+      location_addresses: addresses.map(addr => ({
+        address: addr.address
+      })),
+      month: currentCampaign.duration?.months || 3,
+      budget: budget || 10000000,
       purpose: watchedAiPrompt,
       advertiser_type: 'company' as const // Enterprise이므로 'company'
     }
 
-    console.log('API 요청 데이터:', requestData)
+    console.log('기업 광고 API 요청 데이터:', requestData)
 
     // AI 캠페인 생성 API 호출
     createCampaignMutation.mutate({ data: requestData })

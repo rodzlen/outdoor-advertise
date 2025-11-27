@@ -54,6 +54,35 @@ interface EnterpriseCampaignWizardStore extends EnterpriseCampaignWizardState {
   updateTargetAudience: (targetAudience: Partial<TargetAudience>) => void
   updateCampaignContent: (content: Partial<CampaignContent>) => void
 
+  // Address management for enterprise campaigns
+  addresses: Array<{ 
+    id: string
+    address: string
+    lat: string
+    lon: string
+    legalCode: string
+    adminCode: string
+    region: {
+      sido: string
+      sigungu: string
+      dong: string
+    }
+  }>
+  setAddresses: (addresses: Array<{ 
+    id: string
+    address: string
+    lat: string
+    lon: string
+    legalCode: string
+    adminCode: string
+    region: {
+      sido: string
+      sigungu: string
+      dong: string
+    }
+  }>) => void
+  validateAddresses: () => ValidationResult
+
   // Budget specific actions (Step 3)
   budget: number
   setBudget: (budget: number) => void
@@ -96,6 +125,9 @@ export const useEnterpriseCampaignWizardStore = create<EnterpriseCampaignWizardS
       validation: createDefaultStepValidation(),
       isSaved: false,
       lastSavedAt: undefined,
+
+      // Address state for enterprise campaigns
+      addresses: [],
 
       // Budget state (Step 3)
       budget: 10000000, // Default 1천만원
@@ -145,6 +177,52 @@ export const useEnterpriseCampaignWizardStore = create<EnterpriseCampaignWizardS
         const { validateLocationSelection, setStepCompleted } = get()
         const validation = validateLocationSelection()
         setStepCompleted(1, validation.isValid)
+      },
+
+      // Address management methods
+      setAddresses: (addresses: Array<{ 
+        id: string
+        address: string
+        lat: string
+        lon: string
+        legalCode: string
+        adminCode: string
+        region: {
+          sido: string
+          sigungu: string
+          dong: string
+        }
+      }>) => {
+        set(() => ({
+          addresses,
+          isSaved: false,
+        }))
+        // Validate and set step completed after update
+        const { validateAddresses, setStepCompleted } = get()
+        const validation = validateAddresses()
+        setStepCompleted(1, validation.isValid)
+      },
+
+      validateAddresses: () => {
+        const { addresses } = get()
+        const errors: string[] = []
+
+        if (!addresses || addresses.length === 0) {
+          errors.push('최소 1개 이상의 주소를 입력해주세요')
+        } else if (addresses.length > 5) {
+          errors.push('최대 5개의 주소만 입력할 수 있습니다')
+        }
+
+        const result: ValidationResult = {
+          isValid: errors.length === 0,
+          errors,
+        }
+
+        set((state) => ({
+          validation: { ...state.validation, step1: result },
+        }))
+
+        return result
       },
 
       updateDuration: (duration: Partial<CampaignDuration>) => {
@@ -267,7 +345,7 @@ export const useEnterpriseCampaignWizardStore = create<EnterpriseCampaignWizardS
       validateStep: (step: number) => {
         switch (step) {
           case 1:
-            return get().validateLocationSelection()
+            return get().validateAddresses() // Changed to validate addresses for enterprise
           case 2:
             return get().validateDuration()
           case 3:
@@ -449,6 +527,7 @@ export const useEnterpriseCampaignWizardStore = create<EnterpriseCampaignWizardS
           validation: createDefaultStepValidation(),
           isSaved: false,
           lastSavedAt: undefined,
+          addresses: [],
           budget: 10000000,
           aiPrompt: '',
         })
