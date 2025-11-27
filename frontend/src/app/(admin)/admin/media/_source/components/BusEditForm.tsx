@@ -548,21 +548,49 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
           >
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="운영 시작 시간"
-                  name="start_at"
-                  placeholder="예: 06:00:00"
-                  value={watch('start_at')}
-                  onChange={(value) => setValue('start_at', value)}
-                />
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    운영 시작 시간
+                  </label>
+                  <input
+                    type="time"
+                    value={watch('start_at') || ''}
+                    onChange={(e) => {
+                      const timeValue = e.target.value
+                      if (timeValue) {
+                        setValue('start_at', `${timeValue}:00`)
+                      } else {
+                        setValue('start_at', '')
+                      }
+                    }}
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  />
+                  {errors.start_at && (
+                    <p className="mt-1 text-sm text-red-600">{errors.start_at.message}</p>
+                  )}
+                </div>
 
-                <TextField
-                  label="운영 종료 시간"
-                  name="end_at"
-                  placeholder="예: 22:00:00"
-                  value={watch('end_at')}
-                  onChange={(value) => setValue('end_at', value)}
-                />
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    운영 종료 시간
+                  </label>
+                  <input
+                    type="time"
+                    value={watch('end_at') || ''}
+                    onChange={(e) => {
+                      const timeValue = e.target.value
+                      if (timeValue) {
+                        setValue('end_at', `${timeValue}:00`)
+                      } else {
+                        setValue('end_at', '')
+                      }
+                    }}
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  />
+                  {errors.end_at && (
+                    <p className="mt-1 text-sm text-red-600">{errors.end_at.message}</p>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -847,7 +875,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                     })
                                   }}
                                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                                  placeholder="예: 프라임 타임 옵션"
                                 />
                               </div>
                             </div>
@@ -923,15 +950,17 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                             const newExistingImages = existingImages.filter((_, i) => i !== index)
                             setExistingImages(newExistingImages)
                           }}
-                          className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600 z-10"
+                          className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600"
                           title="이미지 삭제"
                         >
                           <X className="h-3 w-3" />
                         </button>
 
                         {/* 이미지 오버레이 정보 */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
-                          <span className="text-white text-xs font-medium drop-shadow-lg">이미지 {index + 1}</span>
+                        <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/20 to-transparent p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                          <span className="text-xs font-medium text-white drop-shadow-lg">
+                            이미지 {index + 1}
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -964,15 +993,17 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                             const newImages = images.filter((_, i) => i !== index)
                             setImages(newImages)
                           }}
-                          className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600 z-10"
+                          className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600"
                           title="이미지 제거"
                         >
                           <X className="h-3 w-3" />
                         </button>
 
                         {/* 이미지 오버레이 정보 */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
-                          <span className="text-white text-xs font-medium drop-shadow-lg">{file.name}</span>
+                        <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/20 to-transparent p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                          <span className="text-xs font-medium text-white drop-shadow-lg">
+                            {file.name}
+                          </span>
                         </div>
                       </div>
                     ))}

@@ -325,21 +325,27 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
           >
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="운영 시작 시간"
-                  name="start_at"
-                  placeholder="예: 06:00:00"
-                  value={watch('start_at')}
-                  onChange={(value) => setValue('start_at', value)}
-                />
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">운영 시작 시간</label>
+                  <input
+                    type="time"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                    value={watch('start_at') || ''}
+                    onChange={(e) => setValue('start_at', e.target.value)}
+                  />
+                  {errors.start_at && <p className="text-sm text-red-500">{errors.start_at.message}</p>}
+                </div>
 
-                <TextField
-                  label="운영 종료 시간"
-                  name="end_at"
-                  placeholder="예: 22:00:00"
-                  value={watch('end_at')}
-                  onChange={(value) => setValue('end_at', value)}
-                />
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">운영 종료 시간</label>
+                  <input
+                    type="time"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                    value={watch('end_at') || ''}
+                    onChange={(e) => setValue('end_at', e.target.value)}
+                  />
+                  {errors.end_at && <p className="text-sm text-red-500">{errors.end_at.message}</p>}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">

@@ -379,21 +379,49 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
           >
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
-                <TextField
-                  label="운영 시작 시간"
-                  name="start_at"
-                  placeholder="예: 06:00:00"
-                  value={watch('start_at')}
-                  onChange={(value) => setValue('start_at', value)}
-                />
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    운영 시작 시간
+                  </label>
+                  <input
+                    type="time"
+                    value={watch('start_at') || ''}
+                    onChange={(e) => {
+                      const timeValue = e.target.value
+                      if (timeValue) {
+                        setValue('start_at', `${timeValue}:00`)
+                      } else {
+                        setValue('start_at', '')
+                      }
+                    }}
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  />
+                  {errors.start_at && (
+                    <p className="mt-1 text-sm text-red-600">{errors.start_at.message}</p>
+                  )}
+                </div>
 
-                <TextField
-                  label="운영 종료 시간"
-                  name="end_at"
-                  placeholder="예: 22:00:00"
-                  value={watch('end_at')}
-                  onChange={(value) => setValue('end_at', value)}
-                />
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    운영 종료 시간
+                  </label>
+                  <input
+                    type="time"
+                    value={watch('end_at') || ''}
+                    onChange={(e) => {
+                      const timeValue = e.target.value
+                      if (timeValue) {
+                        setValue('end_at', `${timeValue}:00`)
+                      } else {
+                        setValue('end_at', '')
+                      }
+                    }}
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                  />
+                  {errors.end_at && (
+                    <p className="mt-1 text-sm text-red-600">{errors.end_at.message}</p>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
