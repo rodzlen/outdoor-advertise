@@ -214,8 +214,12 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
       formData.append('period_type', data.period_type)
       formData.append('is_visible', data.is_visible.toString())
       
+      console.log('전송할 기존 이미지:', existingImages)
       if (existingImages.length > 0) {
-        existingImages.forEach((url) => formData.append('existing_images', url))
+        existingImages.forEach((url) => formData.append('image_url', url))
+      } else {
+        // 빈 배열인 경우 명시적으로 빈 문자열 전송
+        formData.append('image_url', '')
       }
       images.forEach((file) => formData.append('images', file))
 
@@ -663,13 +667,13 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                         <button
                           type="button"
                           onClick={() => setExistingImages(existingImages.filter((_, i) => i !== index))}
-                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-10"
                           title="이미지 삭제"
                         >
                           <X className="w-3 h-3" />
                         </button>
-                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
-                          <span className="text-white text-xs font-medium">이미지 {index + 1}</span>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
+                          <span className="text-white text-xs font-medium drop-shadow-lg">이미지 {index + 1}</span>
                         </div>
                       </div>
                     ))}
@@ -692,13 +696,13 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                         <button
                           type="button"
                           onClick={() => setImages(images.filter((_, i) => i !== index))}
-                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-10"
                           title="이미지 제거"
                         >
                           <X className="w-3 h-3" />
                         </button>
-                        <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
-                          <span className="text-white text-xs font-medium">{file.name}</span>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
+                          <span className="text-white text-xs font-medium drop-shadow-lg">{file.name}</span>
                         </div>
                       </div>
                     ))}

@@ -287,13 +287,14 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       console.log('existingImages:', existingImages)
       console.log('new images:', images)
 
+      console.log('전송할 기존 이미지:', existingImages)
       if (existingImages.length > 0) {
         existingImages.forEach((url) => {
-          console.log('기존 이미지 추가:', url)
-          formData.append('existing_images', url)
+          formData.append('image_url', url)
         })
       } else {
-        console.log('기존 이미지 없음')
+        // 빈 배열인 경우 명시적으로 빈 문자열 전송
+        formData.append('image_url', '')
       }
 
       // 새로운 이미지 추가
@@ -922,15 +923,15 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                             const newExistingImages = existingImages.filter((_, i) => i !== index)
                             setExistingImages(newExistingImages)
                           }}
-                          className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600"
+                          className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600 z-10"
                           title="이미지 삭제"
                         >
                           <X className="h-3 w-3" />
                         </button>
 
                         {/* 이미지 오버레이 정보 */}
-                        <div className="bg-opacity-40 absolute inset-0 flex items-end bg-black p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                          <span className="text-xs font-medium text-white">이미지 {index + 1}</span>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
+                          <span className="text-white text-xs font-medium drop-shadow-lg">이미지 {index + 1}</span>
                         </div>
                       </div>
                     ))}
@@ -963,15 +964,15 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                             const newImages = images.filter((_, i) => i !== index)
                             setImages(newImages)
                           }}
-                          className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600"
+                          className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600 z-10"
                           title="이미지 제거"
                         >
                           <X className="h-3 w-3" />
                         </button>
 
                         {/* 이미지 오버레이 정보 */}
-                        <div className="bg-opacity-40 absolute inset-0 flex items-end bg-black p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                          <span className="text-xs font-medium text-white">{file.name}</span>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
+                          <span className="text-white text-xs font-medium drop-shadow-lg">{file.name}</span>
                         </div>
                       </div>
                     ))}
