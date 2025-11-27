@@ -50,19 +50,21 @@ export function mapApiTermsToVersions(
 
   const title = getTermsTypeName(termType)
   
-  return apiResponse.terms
+  const sortedTerms = apiResponse.terms
     .filter((term): term is Required<ApiTerm> => 
       Boolean(term.version && term.created_at)
     )
+    .sort((a, b) => new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime()) // 먼저 최신순 정렬
     .map((term, index) => ({
       id: `${termType}_${term.version}`, // 고유 ID 생성
       version: term.version,
       title,
-      isActive: index === 0, // 첫 번째 항목을 활성으로 가정 (최신 버전)
+      isActive: index === 0, // 정렬 후 첫 번째 항목(최신)을 활성으로 설정
       createdAt: term.created_at,
       createdBy: '관리자' // API에서 제공하지 않으므로 기본값
     }))
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) // 최신순 정렬
+
+  return sortedTerms
 }
 
 /**

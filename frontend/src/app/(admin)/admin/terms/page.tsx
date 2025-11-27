@@ -112,46 +112,40 @@ function TermsListTab({ termType, title }: TermsListTabProps) {
         </Link>
       </div>
 
-      {/* 현재 활성 약관 */}
+      {/* 최신 약관 */}
       <Card className="p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold mb-2">현재 활성 약관</h3>
+            <h3 className="text-lg font-semibold mb-2">최신 약관</h3>
             {termsVersions.length > 0 ? (
-              termsVersions.find(v => v.isActive) ? (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Badge className="bg-green-100 text-green-800">
-                      {termsVersions.find(v => v.isActive)?.version}
-                    </Badge>
-                    <span className="text-sm text-gray-500">
-                      {formatDate(termsVersions.find(v => v.isActive)?.createdAt || '')}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-600">
-                    사용자에게 현재 표시되는 약관입니다.
-                  </p>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-blue-100 text-blue-800">
+                    {termsVersions[0]?.version}
+                  </Badge>
+                  <span className="text-sm text-gray-500">
+                    {formatDate(termsVersions[0]?.createdAt || '')}
+                  </span>
                 </div>
-              ) : (
-                <p className="text-sm text-gray-500">
-                  활성화된 약관이 없습니다. 약관을 활성화해주세요.
+                <p className="text-sm text-gray-600">
+                  가장 최근에 작성된 약관입니다.
                 </p>
-              )
+              </div>
             ) : (
               <p className="text-sm text-gray-500">
                 등록된 약관이 없습니다. 새로운 약관을 작성해주세요.
               </p>
             )}
           </div>
-          {termsVersions.find(v => v.isActive) && (
+          {termsVersions.length > 0 && (
             <div className="flex gap-2">
-              <Link href={`/admin/terms/${termsVersions.find(v => v.isActive)?.id}/view`}>
+              <Link href={`/admin/terms/${termsVersions[0]?.id}/view`}>
                 <Button variant="outline" size="sm">
                   <Eye className="h-4 w-4 mr-2" />
                   미리보기
                 </Button>
               </Link>
-              <Link href={`/admin/terms/${termsVersions.find(v => v.isActive)?.id}/edit`}>
+              <Link href={`/admin/terms/${termsVersions[0]?.id}/edit`}>
                 <Button size="sm">
                   <Edit className="h-4 w-4 mr-2" />
                   수정
@@ -179,10 +173,10 @@ function TermsListTab({ termType, title }: TermsListTabProps) {
                           <span className="font-medium">{version.title}</span>
                           <Badge 
                             variant={version.isActive ? "default" : "secondary"}
-                            className={version.isActive ? "bg-green-100 text-green-800" : ""}
+                            className={version.isActive ? "bg-blue-100 text-blue-800" : ""}
                           >
                             {version.version}
-                            {version.isActive && " (활성)"}
+                            {version.isActive && " (최신)"}
                           </Badge>
                         </div>
                         <div className="flex items-center gap-4 mt-1 text-sm text-gray-500">
@@ -205,18 +199,6 @@ function TermsListTab({ termType, title }: TermsListTabProps) {
                         <Eye className="h-4 w-4" />
                       </Button>
                     </Link>
-                    {!version.isActive && (
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => {
-                          // TODO: 활성화 API 호출
-                          console.log('Activate version:', version.id)
-                        }}
-                      >
-                        활성화
-                      </Button>
-                    )}
                   </div>
                 </div>
               </Card>
