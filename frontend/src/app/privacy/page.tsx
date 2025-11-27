@@ -83,7 +83,7 @@ export default function PrivacyPage() {
       content: selectedTermData?.content || defaultTermsContent,
       isActive: activeTerms.isActive,
       createdAt: activeTerms.createdAt,
-      updatedAt: selectedTermData?.adjust_at || activeTerms.createdAt,
+      updatedAt: selectedTermData?.adjust_at || selectedTermData?.created_at || activeTerms.createdAt,
       createdBy: activeTerms.createdBy,
     }
   }, [activeTerms, apiResponse, defaultTermsContent])
@@ -205,7 +205,7 @@ export default function PrivacyPage() {
                 </div>
                 <div className="flex items-center gap-1">
                   <Clock className="h-3 w-3" />
-                  <span>최종 업데이트: {formatDate(terms.updatedAt)}</span>
+                  <span>적용일: {formatDate(terms.updatedAt)}</span>
                 </div>
               </div>
             </div>
