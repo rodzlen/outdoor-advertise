@@ -7,8 +7,6 @@ export default function Footer() {
         <div className="flex flex-col items-start justify-between gap-4 text-sm text-gray-600 sm:flex-row sm:items-center">
           {/* 좌측: 저작권 및 이용약관 */}
           <div className="flex items-center gap-2">
-            <span>© 2025 adrover, Inc.</span>
-            <span className="text-gray-400">·</span>
             <Link href="/terms" className="transition-colors hover:text-gray-900 hover:underline">
               이용약관
             </Link>
@@ -22,17 +20,17 @@ export default function Footer() {
             <span>연락처</span>
             <span className="text-gray-400">·</span>
             <a
-              href="mailto:contact@adrover.com"
+              href="mailto:contact@helloooh.co.kr"
               className="transition-colors hover:text-gray-900 hover:underline"
             >
-              contact@adrover.com
+              contact@helloooh.co.kr
             </a>
             <span className="text-gray-400">·</span>
             <a
-              href="tel:02-1234-5678"
+              href="tel:02-1670-0930"
               className="transition-colors hover:text-gray-900 hover:underline"
             >
-              02-1234-5678
+              02-1670-0930
             </a>
           </div>
         </div>
