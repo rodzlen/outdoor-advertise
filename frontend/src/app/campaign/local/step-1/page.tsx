@@ -2,10 +2,9 @@
 
 import { useEffect } from 'react'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
-import { LocationSelector } from '@/components/LocationSelector'
+import { AddressInput } from '@/app/campaign/local/_source/components/AddressInput'
 import { WizardHeader } from '@/app/campaign/local/_source/components/WizardHeader'
 import { WizardNavigation } from '@/app/campaign/local/_source/components/WizardNavigation'
-import type { LocationDetail } from '@/services/location/naver-search.service'
 
 export default function LocalCampaignStep1Page() {
   const { step1, updateStep1, setCurrentStep, resetCampaign, setStepCompleted } = useLocalCampaignStore()
@@ -17,74 +16,44 @@ export default function LocalCampaignStep1Page() {
 
   // 단계 완료 여부 체크
   useEffect(() => {
-    setStepCompleted(1, (step1.selectedLocations?.length || 0) > 0)
-  }, [step1.selectedLocations, setStepCompleted])
+    setStepCompleted(1, (step1.addresses?.length || 0) > 0)
+  }, [step1.addresses, setStepCompleted])
 
-  const handleLocationSelect = (location: string) => {
-    const currentLocations = step1.selectedLocations || []
-    const currentDetails = step1.locationDetails || []
-    
-    // 이미 선택된 지역이면 제거, 아니면 추가 (최대 5개)
-    if (currentLocations.includes(location)) {
-      const newLocations = currentLocations.filter(loc => loc !== location)
-      const newDetails = currentDetails.filter(detail => detail.displayName !== location)
-      
-      updateStep1({
-        selectedLocations: newLocations,
-        locationDetails: newDetails,
-        searchAddress: newLocations.join(', '),
-        selectedLocation: newLocations.length > 0 ? newLocations[0] : null
-      })
-    } else if (currentLocations.length < 5) {
-      const newLocations = [...currentLocations, location]
-      
-      updateStep1({
-        selectedLocations: newLocations,
-        locationDetails: currentDetails,
-        searchAddress: newLocations.join(', '),
-        selectedLocation: newLocations[0]
-      })
+  const handleAddressChange = (newAddresses: Array<{
+    id: string
+    address: string
+    lat: string
+    lon: string
+    legalCode: string
+    adminCode: string
+    region: {
+      sido: string
+      sigungu: string
+      dong: string
     }
-  }
-
-  const handleLocationDetailSelect = (detail: LocationDetail) => {
-    console.log('🏪 [Local Campaign Store] Saving full location detail:', detail)
-    
-    const currentLocations = step1.selectedLocations || []
-    const currentDetails = step1.locationDetails || []
-    
-    // 기존 상세 정보 업데이트 또는 추가
-    const existingIndex = currentDetails.findIndex(d => d.displayName === detail.displayName)
-    let newDetails: LocationDetail[]
-    
-    if (existingIndex >= 0) {
-      newDetails = [...currentDetails]
-      newDetails[existingIndex] = detail
-    } else {
-      newDetails = [...currentDetails, detail]
-    }
-    
+  }>) => {
     updateStep1({
-      locationDetails: newDetails,
-      locationDetail: newDetails[0] // 하위 호환성
-    })
-    
-    console.log('✅ [Local Campaign Store] Location detail saved successfully')
-  }
-
-  const handleLocationRemove = (locationToRemove: string) => {
-    const currentLocations = step1.selectedLocations || []
-    const currentDetails = step1.locationDetails || []
-    
-    const newLocations = currentLocations.filter(loc => loc !== locationToRemove)
-    const newDetails = currentDetails.filter(detail => detail.displayName !== locationToRemove)
-    
-    updateStep1({
-      selectedLocations: newLocations,
-      locationDetails: newDetails,
-      searchAddress: newLocations.join(', '),
-      selectedLocation: newLocations.length > 0 ? newLocations[0] : null,
-      locationDetail: newDetails.length > 0 ? newDetails[0] : null
+      addresses: newAddresses,
+      // 하위 호환성을 위한 기존 필드 업데이트
+      selectedLocations: newAddresses.map(addr => addr.address),
+      locationDetails: newAddresses.map(addr => ({
+        displayName: addr.address,
+        displayAddress: addr.address,
+        legalCode: addr.legalCode,
+        adminCode: addr.adminCode,
+        region: addr.region,
+        coordinates: { x: addr.lon, y: addr.lat },
+      })),
+      searchAddress: newAddresses.map(addr => addr.address).join(', '),
+      selectedLocation: newAddresses.length > 0 ? newAddresses[0].address : null,
+      locationDetail: newAddresses.length > 0 ? {
+        displayName: newAddresses[0].address,
+        displayAddress: newAddresses[0].address,
+        legalCode: newAddresses[0].legalCode,
+        adminCode: newAddresses[0].adminCode,
+        region: newAddresses[0].region,
+        coordinates: { x: newAddresses[0].lon, y: newAddresses[0].lat },
+      } : null
     })
   }
 
@@ -106,25 +75,12 @@ export default function LocalCampaignStep1Page() {
             원하는 지역을 입력해 주세요.
           </p>
 
-          {/* LocationSelector 컴포넌트 사용 */}
+          {/* AddressInput 컴포넌트 사용 */}
           <div>
-            <LocationSelector
-              selectedAreas={step1.selectedLocations || []}
-              onLocationSelect={handleLocationSelect}
-              onLocationDetailSelect={handleLocationDetailSelect}
-              onLocationRemove={handleLocationRemove}
-              allowMultiple={true}
-              showQuickSelect={false}
-              searchPlaceholder="원하는 지역을 직접 검색해 보세요."
-              maxResults={8}
-              selectedDisplayStyle="chips"
+            <AddressInput
+              value={step1.addresses || []}
+              onChange={handleAddressChange}
             />
-            {/* 선택 개수 안내 */}
-            {(step1.selectedLocations?.length || 0) > 0 && (
-              <div className="mt-4 text-sm text-neutral-600">
-                {step1.selectedLocations?.length}/5개 지역 선택됨
-              </div>
-            )}
           </div>
         </div>
       </main>

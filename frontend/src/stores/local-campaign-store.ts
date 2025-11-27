@@ -6,6 +6,20 @@ export interface LocalCampaignStep1Data {
   searchAddress: string
   selectedLocations: string[]
   locationDetails: LocationDetail[]
+  // AddressInput을 위한 addresses 필드
+  addresses: Array<{
+    id: string
+    address: string
+    lat: string
+    lon: string
+    legalCode: string
+    adminCode: string
+    region: {
+      sido: string
+      sigungu: string
+      dong: string
+    }
+  }>
   // 기존 필드는 하위 호환성을 위해 유지
   selectedLocation: string | null
   locationDetail: LocationDetail | null
@@ -42,6 +56,7 @@ const initialState: LocalCampaignData = {
     searchAddress: '',
     selectedLocations: [],
     locationDetails: [],
+    addresses: [],
     // 기존 필드는 하위 호환성을 위해 유지
     selectedLocation: null,
     locationDetail: null,
