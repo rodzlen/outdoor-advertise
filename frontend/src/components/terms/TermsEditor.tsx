@@ -77,22 +77,25 @@ export function TermsEditor({
           {/* 제목 스타일 */}
           <div className="flex gap-1">
             <Button
-              variant={editor.isActive('heading', { level: 1 }) ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive('heading', { level: 1 }) ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
             >
               <Heading1 className="h-4 w-4" />
             </Button>
             <Button
-              variant={editor.isActive('heading', { level: 2 }) ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive('heading', { level: 2 }) ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
             >
               <Heading2 className="h-4 w-4" />
             </Button>
             <Button
-              variant={editor.isActive('heading', { level: 3 }) ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive('heading', { level: 3 }) ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
             >
               <Heading3 className="h-4 w-4" />
@@ -104,15 +107,17 @@ export function TermsEditor({
           {/* 텍스트 스타일 */}
           <div className="flex gap-1">
             <Button
-              variant={editor.isActive('bold') ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive('bold') ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().toggleBold().run()}
             >
               <Bold className="h-4 w-4" />
             </Button>
             <Button
-              variant={editor.isActive('italic') ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive('italic') ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().toggleItalic().run()}
             >
               <Italic className="h-4 w-4" />
@@ -124,15 +129,17 @@ export function TermsEditor({
           {/* 리스트 */}
           <div className="flex gap-1">
             <Button
-              variant={editor.isActive('bulletList') ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive('bulletList') ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().toggleBulletList().run()}
             >
               <List className="h-4 w-4" />
             </Button>
             <Button
-              variant={editor.isActive('orderedList') ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive('orderedList') ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().toggleOrderedList().run()}
             >
               <ListOrdered className="h-4 w-4" />
@@ -144,22 +151,25 @@ export function TermsEditor({
           {/* 정렬 */}
           <div className="flex gap-1">
             <Button
-              variant={editor.isActive({ textAlign: 'left' }) ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive({ textAlign: 'left' }) ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().setTextAlign('left').run()}
             >
               <AlignLeft className="h-4 w-4" />
             </Button>
             <Button
-              variant={editor.isActive({ textAlign: 'center' }) ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive({ textAlign: 'center' }) ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().setTextAlign('center').run()}
             >
               <AlignCenter className="h-4 w-4" />
             </Button>
             <Button
-              variant={editor.isActive({ textAlign: 'right' }) ? 'default' : 'ghost'}
+              variant="ghost"
               size="sm"
+              className={editor.isActive({ textAlign: 'right' }) ? 'bg-blue-100 text-blue-700 border border-blue-200' : ''}
               onClick={() => editor.chain().focus().setTextAlign('right').run()}
             >
               <AlignRight className="h-4 w-4" />
