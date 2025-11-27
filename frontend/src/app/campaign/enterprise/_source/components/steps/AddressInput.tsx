@@ -2,22 +2,14 @@
 
 import React, { useState } from 'react'
 import { Search, X } from 'lucide-react'
-import { 
-  searchMultipleAddresses
-} from '@/services/location/naver-search.service'
+import { useV1CampaignsLocaionSearchRetrieveQuery } from '@/generated/swagger/CampaignLocation/CampaignLocation.query'
 
 interface Address {
   id: string
   address: string
-  lat: string
-  lon: string
-  legalCode: string
-  adminCode: string
-  region: {
-    sido: string
-    sigungu: string
-    dong: string
-  }
+  city?: string | null
+  district?: string | null
+  town?: string | null
 }
 
 interface AddressInputProps {
@@ -27,21 +19,31 @@ interface AddressInputProps {
   error?: string
 }
 
-export function AddressInput({ 
-  value = [], 
-  onChange, 
-  maxAddresses = 5,
-  error
-}: AddressInputProps) {
+export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: AddressInputProps) {
   const [inputValue, setInputValue] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
-  
+
   // 주소 검색 결과 관련 상태
   const [searchResults, setSearchResults] = useState<Address[]>([])
   const [showSearchResults, setShowSearchResults] = useState(false)
 
   const isMaxSelectionsReached = value.length >= maxAddresses
+
+  // 백엔드 지역 검색 API 사용
+  const {
+    data: locationData,
+    isLoading,
+    refetch,
+  } = useV1CampaignsLocaionSearchRetrieveQuery({
+    variables: {
+      query: {
+        keyword: inputValue.trim(), // searchTerm 대신 inputValue 직접 사용
+      },
+    },
+    options: {
+      enabled: false, // 수동으로 검색 실행
+    },
+  })
 
   const handleSearch = async () => {
     if (!inputValue.trim()) {
@@ -59,74 +61,42 @@ export function AddressInput({
       return
     }
 
-    setIsLoading(true)
     setValidationError(null)
 
     try {
-      // 지역명 검색
-      const results = await searchMultipleAddresses(inputValue)
-      
-      if (!results || results.length === 0) {
-        setValidationError('검색 결과가 없습니다. 다른 검색어를 입력해주세요.')
+      // 백엔드 API 호출
+      const result = await refetch()
+
+      if (!result.data || !result.data.address) {
+        setValidationError('검색 결과가 없습니다. 띄어쓰기 및 오타에 유의해 주세요.')
         return
       }
 
-      // 동 단위로 중복 제거 및 포맷팅
-      const uniqueResults = new Map<string, Address>()
-      
-      results.forEach(result => {
-        // 지역 정보에서 동 이름 가져오기
-        let dongName = ''
-        
-        // 1. address에서 동 이름 찾기 (법정동)
-        const addressParts = result.address.split(' ')
-        for (let i = 0; i < addressParts.length; i++) {
-          if (addressParts[i].endsWith('동') || addressParts[i].endsWith('가')) {
-            dongName = addressParts[i]
-            break
-          }
-        }
-        
-        // 2. 동 이름을 못 찾았으면 region.dong 사용 (행정동)
-        if (!dongName && result.region.dong) {
-          dongName = result.region.dong
-        }
-        
-        // 동 단위까지의 주소 생성
-        const dongAddress = dongName 
-          ? `${result.region.sido} ${result.region.sigungu} ${dongName}`
-          : `${result.region.sido} ${result.region.sigungu}`
-        
-        // 법정동코드로 중복 체크
-        const dongCode = result.legalCode.substring(0, 8) + '00' // 동 단위 법정동코드
-        
-        if (!uniqueResults.has(dongCode)) {
-          uniqueResults.set(dongCode, {
-            ...result,
-            id: `dong-${dongCode}`,
-            address: dongAddress
-          })
-        }
-      })
+      // API 응답을 Address 형식으로 변환
+      const location = result.data.location
+      const addressResult: Address = {
+        id: `location-${Date.now()}`,
+        address: result.data.address,
+        city: location?.city || null,
+        district: location?.district || null,
+        town: location?.town || null,
+      }
 
-      const uniqueResultsArray = Array.from(uniqueResults.values())
-      setSearchResults(uniqueResultsArray)
+      // 단일 결과를 배열로 설정
+      setSearchResults([addressResult])
       setShowSearchResults(true)
       setValidationError(null)
     } catch (error) {
       console.error('검색 실패:', error)
       setValidationError('검색 중 오류가 발생했습니다.')
-    } finally {
-      setIsLoading(false)
     }
   }
 
   // 지역 선택
   const handleSelectLocation = (selectedAddress: Address) => {
-    // 중복 체크 (동일한 법정동코드 앞 8자리로 체크)
-    const selectedDongCode = selectedAddress.legalCode.substring(0, 8)
-    const isDuplicate = value.some(existingAddress => 
-      existingAddress.legalCode.substring(0, 8) === selectedDongCode
+    // 중복 체크 (주소 문자열로 체크)
+    const isDuplicate = value.some(
+      (existingAddress) => existingAddress.address === selectedAddress.address
     )
 
     if (isDuplicate) {
@@ -142,7 +112,7 @@ export function AddressInput({
     // 새 주소 추가
     const newAddress: Address = {
       ...selectedAddress,
-      id: Date.now().toString()
+      id: Date.now().toString(),
     }
 
     onChange([...value, newAddress])
@@ -153,7 +123,7 @@ export function AddressInput({
   }
 
   const handleRemove = (id: string) => {
-    onChange(value.filter(addr => addr.id !== id))
+    onChange(value.filter((addr) => addr.id !== id))
     setValidationError(null)
   }
 
@@ -185,18 +155,18 @@ export function AddressInput({
               }}
               onKeyPress={handleKeyPress}
               placeholder={
-                isMaxSelectionsReached 
+                isMaxSelectionsReached
                   ? `최대 ${maxAddresses}개 지역까지 선택 가능합니다`
-                  : "지역명을 입력하세요 (예: 강남구, 금광동)"
+                  : '지역명을 입력하세요 (예: 서울특별시, 서울특별시 강남구)'
               }
               className={`w-full rounded-[100px] border py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 sm:py-4 sm:pr-12 sm:pl-12 sm:text-base ${
-                (validationError || error) 
-                  ? 'border-red-300 focus:border-transparent focus:ring-2 focus:ring-red-500' 
+                validationError || error
+                  ? 'border-red-300 focus:border-transparent focus:ring-2 focus:ring-red-500'
                   : 'border-neutral-200 focus:border-transparent focus:ring-2 focus:ring-[#111111]'
               }`}
               disabled={isLoading || isMaxSelectionsReached}
             />
-            
+
             {/* Loading Spinner */}
             {isLoading && (
               <div className="absolute top-1/2 right-4 -translate-y-1/2">
@@ -204,7 +174,7 @@ export function AddressInput({
               </div>
             )}
           </div>
-          
+
           {/* 지역 검색 결과 드롭다운 */}
           {showSearchResults && searchResults.length > 0 && !isLoading && (
             <div className="absolute right-0 left-0 z-10 mt-2 max-h-[320px] overflow-hidden overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-lg">
@@ -223,12 +193,10 @@ export function AddressInput({
             </div>
           )}
         </div>
-        
+
         {/* 에러 메시지 */}
         {(validationError || error) && (
-          <p className="mt-2 text-sm text-red-600 px-4">
-            {validationError || error}
-          </p>
+          <p className="mt-2 px-4 text-sm text-red-600">{validationError || error}</p>
         )}
       </div>
 

@@ -20,15 +20,9 @@ export function LocationSelector() {
   const handleAddressChange = (newAddresses: Array<{
     id: string
     address: string
-    lat: string
-    lon: string
-    legalCode: string
-    adminCode: string
-    region: {
-      sido: string
-      sigungu: string
-      dong: string
-    }
+    city?: string | null
+    district?: string | null
+    town?: string | null
   }>) => {
     // Pass the full address objects to the store
     setAddresses(newAddresses)
