@@ -54,14 +54,7 @@ export function BusPackageCreateForm() {
       description: string
       bus_stop_code?: number
     }>
-  >([
-    {
-      transmission_second: 10,
-      transmission_per_day: 100,
-      price: 50000,
-      description: '',
-    },
-  ])
+  >([])
 
   const {
     register,
@@ -92,14 +85,7 @@ export function BusPackageCreateForm() {
       locations: [],
       coordinates: [],
       bus_stop_items: [],
-      options: [
-        {
-          transmission_second: 10,
-          transmission_per_day: 100,
-          price: 50000,
-          description: '',
-        },
-      ],
+      options: [],
     },
   })
 
@@ -736,8 +722,8 @@ export function BusPackageCreateForm() {
                   setPackageOptions([
                     ...packageOptions,
                     {
-                      transmission_second: 10,
-                      transmission_per_day: 100,
+                      transmission_second: 0,
+                      transmission_per_day: 0,
                       price: 0,
                       description: '',
                     },
@@ -752,33 +738,6 @@ export function BusPackageCreateForm() {
         </FormSection>
       </Card>
 
-      {/* 노출 설정 */}
-      <Card className="p-6">
-        <FormSection title="노출 설정" description="매체의 노출 상태를 설정할 수 있습니다.">
-          <FormGroup>
-            <div className="flex items-center justify-between">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">노출 상태</label>
-                <p className="text-sm text-gray-500">
-                  활성화하면 사용자에게 노출되고, 비활성화하면 숨겨집니다.
-                </p>
-              </div>
-              <label className="relative inline-flex cursor-pointer items-center">
-                <input
-                  type="checkbox"
-                  className="peer sr-only"
-                  checked={watch('is_visible')}
-                  onChange={(e) => setValue('is_visible', e.target.checked)}
-                />
-                <div className="peer h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white dark:border-gray-600 dark:bg-gray-700 dark:peer-focus:ring-blue-800"></div>
-                <span className="ml-3 text-sm font-medium text-gray-900">
-                  {watch('is_visible') ? '활성' : '비활성'}
-                </span>
-              </label>
-            </div>
-          </FormGroup>
-        </FormSection>
-      </Card>
 
       {/* 이미지 관리 */}
       <Card className="p-6">

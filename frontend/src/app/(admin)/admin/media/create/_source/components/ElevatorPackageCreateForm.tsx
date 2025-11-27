@@ -62,14 +62,7 @@ export function ElevatorPackageCreateForm() {
       price: number
       description: string
     }>
-  >([
-    {
-      transmission_second: 10,
-      transmission_per_day: 100,
-      price: 50000,
-      description: '',
-    },
-  ])
+  >([])
 
   const {
     register,
@@ -98,14 +91,7 @@ export function ElevatorPackageCreateForm() {
       locations: [],
       coordinates: [],
       elevator_items: [],
-      options: [
-        {
-          transmission_second: 10,
-          transmission_per_day: 100,
-          price: 50000,
-          description: '',
-        },
-      ],
+      options: [],
     },
   })
 
@@ -140,9 +126,9 @@ export function ElevatorPackageCreateForm() {
     setPackageOptions((prev) => [
       ...prev,
       {
-        transmission_second: 10,
-        transmission_per_day: 100,
-        price: 50000,
+        transmission_second: 0,
+        transmission_per_day: 0,
+        price: 0,
         description: '',
       },
     ])
@@ -159,7 +145,14 @@ export function ElevatorPackageCreateForm() {
   }
 
   const handleElevatorItemsSelected = (items: ElevatorItem[]) => {
-    setSelectedElevatorItems(items)
+    // 기존 ID 목록
+    const existingIds = new Set(selectedElevatorItems.map(item => item.id))
+    
+    // 새로 추가될 아이템들 (중복 제거)
+    const newItems = items.filter(item => !existingIds.has(item.id))
+    
+    // 기존 + 새로운 아이템
+    setSelectedElevatorItems([...selectedElevatorItems, ...newItems])
     setShowElevatorSelector(false)
   }
 
@@ -446,21 +439,25 @@ export function ElevatorPackageCreateForm() {
       <Card className="p-6">
         <FormSection title="옵션 설정">
           <div className="space-y-4">
+            {packageOptions.length === 0 && (
+              <div className="rounded-md bg-yellow-50 p-4 text-sm text-yellow-800">
+                <p className="font-medium">옵션을 추가해주세요</p>
+                <p className="mt-1">패키지에는 최소 1개 이상의 가격 옵션이 필요합니다.</p>
+              </div>
+            )}
             {packageOptions.map((option, index) => (
               <div key={index} className="space-y-4 rounded-md border p-4">
                 <div className="flex items-center justify-between">
                   <h4 className="font-medium">옵션 {index + 1}</h4>
-                  {packageOptions.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleRemoveOption(index)}
-                      className="text-red-500"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRemoveOption(index)}
+                    className="text-red-500"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
                 <FormGroup>
                   <TextField

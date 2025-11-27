@@ -357,14 +357,6 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
                   </div>
                 </div>
               )}
-
-              <div className="flex items-center gap-3">
-                <Info className="h-5 w-5 text-gray-400" />
-                <div className="flex-1">
-                  <p className="font-medium">API 연동 상태</p>
-                  <p className="text-sm text-green-600">성공적으로 연결됨</p>
-                </div>
-              </div>
             </div>
           </Card>
         </div>

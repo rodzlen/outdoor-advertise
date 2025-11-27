@@ -238,6 +238,19 @@ export default function MediaListPage() {
           week: '주',
           month: '개월',
         }
+        
+        // null 또는 undefined 체크
+        if (value == null) {
+          return (
+            <div className="text-right">
+              <div className="font-medium text-gray-400">-</div>
+              <div className="text-xs text-gray-500">
+                /{unitLabels[(row as unknown as Media).priceUnit] || ''}
+              </div>
+            </div>
+          )
+        }
+        
         return (
           <div className="text-right">
             <div className="font-medium">{(value as number).toLocaleString()}원</div>

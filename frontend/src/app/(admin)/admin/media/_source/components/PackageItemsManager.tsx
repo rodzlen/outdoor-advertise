@@ -90,25 +90,16 @@ export function PackageItemsManager({ packageItems, packageBrand, onItemsUpdate 
                   </span>
                 </div>
                 
-                {/* 지역별 요약 */}
-                <div className="grid gap-2">
-                  {(() => {
-                    const locationGroups = packageItems.reduce((acc, item) => {
-                      const locationKey = `${item.location.district} ${item.location.town}`
-                      if (!acc[locationKey]) {
-                        acc[locationKey] = []
-                      }
-                      acc[locationKey].push(item)
-                      return acc
-                    }, {} as Record<string, PackageItem[]>)
-
-                    return Object.entries(locationGroups).map(([location, items]) => (
-                      <div key={location} className="flex justify-between text-sm">
-                        <span className="text-gray-600">{location}</span>
-                        <span className="text-gray-800 font-medium">{items.length}개 매체</span>
-                      </div>
-                    ))
-                  })()}
+                {/* 매체 목록 */}
+                <div className="grid gap-2 max-h-60 overflow-y-auto">
+                  {packageItems.map((item, index) => (
+                    <div key={item.media_id} className="flex justify-between items-center text-sm">
+                      <span className="text-gray-600">{item.name}</span>
+                      <span className="text-gray-800 font-medium">
+                        {item.period_value}{item.period_type === '개월' ? '개월' : '주'}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             ) : (
