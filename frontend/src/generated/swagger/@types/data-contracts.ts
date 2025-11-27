@@ -1982,6 +1982,12 @@ export interface LocationDropdownResponseType {
   locations: CityLocationDataType[]
 }
 
+export interface LocationValidationResponseType {
+  /** 정확한 주소 문자열 */
+  address: string | null
+  location: LocationType | null
+}
+
 /**
  * 매체 벌크 삭제용 Serializer
  */
