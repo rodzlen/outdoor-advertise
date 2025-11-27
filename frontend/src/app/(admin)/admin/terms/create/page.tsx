@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,6 +20,7 @@ import {
 import type { TermsFormData } from '@/types/entities/terms'
 import { useV1AdminsTermsCreateMutation, useV1AdminsTermsRetrieveQuery, QUERY_KEY_ADMINS_TERMS_API } from '@/generated/swagger/AdminsTerms/AdminsTerms.query'
 import { mapTermsFormDataToApiRequest, mapApiTermsToVersions, TERMS_TYPES, getTermsTypeName } from '@/utils/terms-mapper'
+import { parseTermsContent, stringifyTermsContent } from '@/utils/terms-content'
 import { useQueryClient } from '@tanstack/react-query'
 
 export default function CreateTermsPage() {
@@ -37,6 +38,7 @@ export default function CreateTermsPage() {
     adjustAt: new Date().toISOString().slice(0, 10), // Format for date input
   })
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const [isContentInitialized, setIsContentInitialized] = useState(false)
 
   // 현재 약관 목록 조회 (최신 버전 확인용)
   const { data: existingTermsResponse } = useV1AdminsTermsRetrieveQuery({
@@ -46,6 +48,12 @@ export default function CreateTermsPage() {
   // 최신 버전 추출
   const latestVersion = existingTermsResponse?.terms && existingTermsResponse.terms.length > 0
     ? mapApiTermsToVersions(existingTermsResponse, termType)[0]?.version.replace('v', '')
+    : null
+
+  // 최신 약관 content 추출
+  const latestTermsContent = existingTermsResponse?.terms && existingTermsResponse.terms.length > 0
+    ? existingTermsResponse.terms
+        .sort((a, b) => new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime())[0]?.content
     : null
 
   // API mutation 훅
@@ -69,6 +77,20 @@ export default function CreateTermsPage() {
       },
     },
   })
+
+  // 최신 약관 content 자동 설정
+  useEffect(() => {
+    if (latestTermsContent && !formData.content && !isContentInitialized) {
+      const parsedContent = parseTermsContent(latestTermsContent)
+      if (parsedContent) {
+        setFormData((prev) => ({
+          ...prev,
+          content: parsedContent,
+        }))
+        setIsContentInitialized(true)
+      }
+    }
+  }, [latestTermsContent, isContentInitialized])
 
   const handleContentChange = (content: string) => {
     setFormData((prev) => ({
@@ -96,7 +118,7 @@ export default function CreateTermsPage() {
     // 유효성 검사
     if (
       !formData.title.trim() ||
-      !formData.content.trim() ||
+      !formData.content ||
       !formData.version?.trim() ||
       !formData.adjustAt?.trim()
     ) {
@@ -114,13 +136,21 @@ export default function CreateTermsPage() {
     }
 
     try {
+      // content가 객체인 경우 문자열로 변환
+      const processedFormData = {
+        ...formData,
+        content: typeof formData.content === 'object' 
+          ? stringifyTermsContent(formData.content)
+          : formData.content
+      }
+
       // API 요청 데이터 변환
-      const apiRequestData = mapTermsFormDataToApiRequest(formData, termType)
+      const apiRequestData = mapTermsFormDataToApiRequest(processedFormData, termType)
 
       // 약관 생성 API 호출
       await createTermsMutation.mutateAsync({
         termType: termType,
-        data: apiRequestData,
+        data: apiRequestData as any, // 타입 캐스팅으로 일시적 해결
       })
     } catch (error) {
       // 에러는 mutation의 onError에서 처리됨
@@ -135,93 +165,6 @@ export default function CreateTermsPage() {
     return parts.join('.')
   }
 
-  const generateDefaultContent = () => {
-    const defaultContent = JSON.stringify({
-      type: 'doc',
-      content: [
-        {
-          type: 'heading',
-          attrs: { level: 1 },
-          content: [{ type: 'text', text: '이용약관' }],
-        },
-        {
-          type: 'heading',
-          attrs: { level: 2 },
-          content: [{ type: 'text', text: '제1조 (목적)' }],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: '이 약관은 주식회사 반달곰(이하 "회사"라 합니다)이 제공하는 광고매체 플랫폼 서비스(이하 "서비스")의 이용과 관련하여 회사와 이용자 간의 권리와 의무 및 책임사항을 규정함을 목적으로 합니다.',
-            },
-          ],
-        },
-        {
-          type: 'heading',
-          attrs: { level: 2 },
-          content: [{ type: 'text', text: '제2조 (정의)' }],
-        },
-        {
-          type: 'paragraph',
-          content: [{ type: 'text', text: '이 약관에서 사용하는 용어의 정의는 다음과 같습니다.' }],
-        },
-        {
-          type: 'orderedList',
-          content: [
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      text: '"서비스"란 회사가 제공하는 광고매체 검색, 예약, 결제 등과 관련된 일체의 기능을 의미합니다.',
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      text: '"이용자"란 본 약관에 따라 회사가 제공하는 서비스를 이용하는 자를 말합니다.',
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          type: 'heading',
-          attrs: { level: 2 },
-          content: [{ type: 'text', text: '제3조 (약관의 게시와 개정)' }],
-        },
-        {
-          type: 'paragraph',
-          content: [
-            {
-              type: 'text',
-              text: '회사는 본 약관의 내용을 이용자가 쉽게 알 수 있도록 서비스 초기화면에 게시합니다.',
-            },
-          ],
-        },
-      ],
-    })
-
-    setFormData((prev) => ({
-      ...prev,
-      content: defaultContent,
-    }))
-  }
 
   return (
     <div className="space-y-6">
@@ -254,7 +197,13 @@ export default function CreateTermsPage() {
               </DialogHeader>
               <div className="max-h-[60vh] w-full overflow-y-auto rounded-md border p-4">
                 {formData.content ? (
-                  <TermsViewer content={formData.content} />
+                  <TermsViewer 
+                    content={
+                      typeof formData.content === 'object' 
+                        ? stringifyTermsContent(formData.content)
+                        : formData.content
+                    } 
+                  />
                 ) : (
                   <p className="py-8 text-center text-gray-500">작성된 내용이 없습니다.</p>
                 )}
@@ -340,17 +289,16 @@ export default function CreateTermsPage() {
               <p className="text-xs text-gray-500">약관이 실제로 적용되는 날짜를 설정하세요.</p>
             </div>
 
-            <div className="border-t pt-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={generateDefaultContent}
-                className="w-full"
-              >
-                기본 템플릿 사용
-              </Button>
-              <p className="mt-2 text-xs text-gray-500">일반적인 이용약관 구조로 시작합니다.</p>
-            </div>
+            {latestTermsContent && (
+              <div className="border-t pt-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <p className="text-sm text-blue-800">
+                    <strong>이전 버전 기반 작성</strong><br />
+                    현재 최신 버전(v{latestVersion})의 내용을 자동으로 불러왔습니다.
+                  </p>
+                </div>
+              </div>
+            )}
           </Card>
         </div>
 
@@ -366,6 +314,7 @@ export default function CreateTermsPage() {
             </div>
 
             <TermsEditor
+              key={isContentInitialized ? 'with-content' : 'empty'}
               content={formData.content}
               onChange={handleContentChange}
               placeholder="약관 내용을 작성해주세요..."
