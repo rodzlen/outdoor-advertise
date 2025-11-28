@@ -36,8 +36,8 @@ export function LocationFilter({
   }, [])
 
   const handleSelect = (locationName: string | null) => {
-    // "대한민국 전 지역"을 선택한 경우 null로 처리
-    if (locationName === '대한민국 전 지역') {
+    // "대한민국 전 지역" 또는 "전체"를 선택한 경우 null로 처리
+    if (locationName === '대한민국 전 지역' || locationName === '전체') {
       onChange(null)
     } else {
       onChange(locationName)

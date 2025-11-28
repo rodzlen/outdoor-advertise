@@ -197,15 +197,17 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // 구/군 선택 시 동 목록 업데이트 - 동적 locations 사용
   useEffect(() => {
-    if (selectedDistrict) {
+    if (selectedDistrict && selectedCity) {
+      // district name을 복합 ID로 변환하여 동 찾기
+      const districtId = `${selectedCity}_${selectedDistrict}`
       const dongs = dynamicLocations.filter(
-        (loc) => loc.type === 'dong' && loc.parentId === selectedDistrict
+        (loc) => loc.type === 'dong' && loc.parentId === districtId
       )
       setCurrentDongs(dongs)
     } else {
       setCurrentDongs([])
     }
-  }, [selectedDistrict, dynamicLocations])
+  }, [selectedDistrict, selectedCity, dynamicLocations])
 
   // 로그인 시 미디어 리스트 refetch (북마크 상태 업데이트)
   useEffect(() => {
@@ -324,8 +326,16 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
               {/* 두 번째 드롭다운: 구/군 선택 - 시/도 선택 시에만 표시 */}
               {selectedCity && (
                 <LocationFilter
-                  locations={currentDistricts}
-                  selectedLocation={selectedDistrict}
+                  locations={[
+                    {
+                      id: 'all',
+                      name: '전체',
+                      type: 'district' as const,
+                      displayOrder: 0,
+                    },
+                    ...currentDistricts,
+                  ]}
+                  selectedLocation={selectedDistrict || 'all'}
                   onChange={(id) => handleLocationChange('district', id)}
                   placeholder="구/군 선택"
                 />
@@ -334,8 +344,16 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
               {/* 세 번째 드롭다운: 동 선택 - 구/군 선택 시에만 표시 */}
               {selectedDistrict && (
                 <LocationFilter
-                  locations={currentDongs}
-                  selectedLocation={selectedDong}
+                  locations={[
+                    {
+                      id: 'all',
+                      name: '전체',
+                      type: 'dong' as const,
+                      displayOrder: 0,
+                    },
+                    ...currentDongs,
+                  ]}
+                  selectedLocation={selectedDong || 'all'}
                   onChange={(id) => handleLocationChange('dong', id)}
                   placeholder="동 선택"
                 />
