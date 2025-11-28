@@ -50,8 +50,8 @@ export function CampaignListContent() {
   const selectedStatus = (searchParams.get('status') as CampaignStatus) || 'planning'
   const currentPage = Number(searchParams.get('page') || '1')
 
-  // API 호출 (페이지당 10개로 고정)
-  const pageSize = 10
+  // API 호출 (페이지당 30개로 고정)
+  const pageSize = 30
   const { data, isLoading, error, refetch } = useV1CampaignsListQuery({
     variables: {
       query: {
@@ -188,7 +188,7 @@ export function CampaignListContent() {
           {isLoading ? (
             // 스켈레톤 로딩
             <div className="grid animate-pulse grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {[...Array(10)].map((_, i) => (
+              {[...Array(30)].map((_, i) => (
                 <div key={i} className="w-full">
                   {/* 이미지 스켈레톤 */}
                   <div className="aspect-square w-full rounded-2xl bg-gray-200 sm:rounded-2xl md:rounded-3xl"></div>
