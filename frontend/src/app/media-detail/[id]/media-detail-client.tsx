@@ -494,6 +494,8 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 onToggleBookmark={handleToggleBookmark}
                 onShare={handleShare}
                 onShowDetail={() => openModal('detail')}
+                category={category}
+                busStopItems={isSmartShelter ? rawMediaData?.bus_stop_items || [] : []}
               />
 
               <DeliveryOptions
