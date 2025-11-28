@@ -47,6 +47,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
   const [searchInput, setSearchInput] = useState(searchQuery)
 
+  // 페이지당 아이템 수 상수
+  const ITEMS_PER_PAGE = 30
+
   // 🚀 통합 미디어 훅으로 타입별 데이터 가져오기
   const {
     data: transformedData,
@@ -58,6 +61,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   } = useMediaList(mediaType, {
     query: {
       page: currentPage, // URL의 page 파라미터 사용
+      size: ITEMS_PER_PAGE, // 페이지당 30개 표시 (6줄 × 5개)
       // 지역 필터 파라미터 추가 (API는 town으로 받음)
       ...(selectedCity && selectedCity !== 'all' && { city: selectedCity }),
       ...(selectedDistrict && { district: selectedDistrict }),
@@ -419,7 +423,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             </div>
 
             {/* Pagination */}
-            {!showMap && pagination.totalCount > 0 && Math.ceil(pagination.totalCount / 10) >= 1 && (
+            {!showMap && pagination.totalCount > 0 && Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) >= 1 && (
               <div className="flex items-center justify-center gap-2 pb-20">
                 <button
                   className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
@@ -430,8 +434,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                 </button>
 
                 {/* Page Numbers */}
-                {Array.from({ length: Math.min(5, Math.ceil(pagination.totalCount / 10)) }, (_, i) => {
-                  const totalPages = Math.ceil(pagination.totalCount / 10)
+                {Array.from({ length: Math.min(5, Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)) }, (_, i) => {
+                  const totalPages = Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)
                   let pageNum
                   if (totalPages <= 5) {
                     pageNum = i + 1
@@ -458,15 +462,15 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                   )
                 })}
 
-                {currentPage < Math.ceil(pagination.totalCount / 10) - 2 &&
-                  Math.ceil(pagination.totalCount / 10) > 5 && (
+                {currentPage < Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) - 2 &&
+                  Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) > 5 && (
                     <>
                       <span className="px-2 text-gray-700">...</span>
                       <button
-                        onClick={() => handlePageChange(Math.ceil(pagination.totalCount / 10))}
+                        onClick={() => handlePageChange(Math.ceil(pagination.totalCount / ITEMS_PER_PAGE))}
                         className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
                       >
-                        {Math.ceil(pagination.totalCount / 10)}
+                        {Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)}
                       </button>
                     </>
                   )}
@@ -474,7 +478,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                 <button
                   className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
                   onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === Math.ceil(pagination.totalCount / 10)}
+                  disabled={currentPage === Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)}
                 >
                   <ChevronLeft className="h-5 w-5 rotate-180 text-gray-900" />
                 </button>

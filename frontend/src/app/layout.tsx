@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <QueryProvider>
             <NotificationProvider>
               <ConditionalHeader />
-              <main className="mb-28 min-h-screen px-5 sm:px-20">{children}</main>
+              <main className="min-h-screen px-5 sm:px-20">{children}</main>
               <Footer />
               <AuthModalProvider />
             </NotificationProvider>
