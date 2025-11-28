@@ -20,7 +20,7 @@ export function LocationFilter({
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const selectedItem = locations.find(loc => loc.id === selectedLocation)
+  const selectedItem = locations.find(loc => loc.name === selectedLocation)
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -35,8 +35,13 @@ export function LocationFilter({
     }
   }, [])
 
-  const handleSelect = (locationId: string | null) => {
-    onChange(locationId)
+  const handleSelect = (locationName: string | null) => {
+    // "대한민국 전 지역"을 선택한 경우 null로 처리
+    if (locationName === '대한민국 전 지역') {
+      onChange(null)
+    } else {
+      onChange(locationName)
+    }
     setIsOpen(false)
   }
 
@@ -57,9 +62,9 @@ export function LocationFilter({
           {locations.map((location) => (
             <button
               key={location.id}
-              onClick={() => handleSelect(location.id)}
+              onClick={() => handleSelect(location.name)}
               className={`w-full px-4 py-2.5 text-left text-sm transition-colors ${
-                selectedLocation === location.id
+                selectedLocation === location.name
                   ? 'bg-gray-100 font-medium'
                   : 'hover:bg-gray-50'
               }`}

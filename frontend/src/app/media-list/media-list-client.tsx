@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location, Media } from '@/types/entities'
@@ -11,6 +11,8 @@ import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
 import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
 import { useMediaList } from '@/hooks/use-media-list'
+import { useV1MediasLocationsRetrieveQuery } from '@/generated/swagger/MediaLocation/MediaLocation.query'
+import type { V1MediasLocationsRetrieveParamsEnumType } from '@/generated/swagger/@types/data-contracts'
 
 interface MediaListClientProps {
   searchParams: {
@@ -21,7 +23,7 @@ interface MediaListClientProps {
     dong?: string
     q?: string
   }
-  locations: Location[]
+  locations: Location[] // 폴백용으로 유지
 }
 
 export default function MediaListClient({ searchParams, locations }: MediaListClientProps) {
@@ -38,10 +40,11 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   // 탭이 변경되면 페이지를 1로 리셋, 같으면 URL의 페이지 사용
   const isTabChanged = mediaType !== (searchParams.type || 'billboard')
   const currentPage = isTabChanged ? 1 : Number(searchParams.page || '1')
-  const selectedCity = searchParams.city
-  const selectedDistrict = searchParams.district
-  const selectedDong = searchParams.dong
-  const searchQuery = searchParams.q || ''
+  // 탭이 변경되면 지역 필터도 초기화
+  const selectedCity = isTabChanged ? undefined : searchParams.city
+  const selectedDistrict = isTabChanged ? undefined : searchParams.district
+  const selectedDong = isTabChanged ? undefined : searchParams.dong
+  const searchQuery = isTabChanged ? '' : (searchParams.q || '')
 
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
@@ -49,6 +52,74 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // 페이지당 아이템 수 상수
   const ITEMS_PER_PAGE = 30
+
+  // 매체 타입 매핑 (MediaCategory → API enum)
+  const mediaTypeMap: Partial<Record<MediaCategory, V1MediasLocationsRetrieveParamsEnumType>> = {
+    'billboard': 'billboard',
+    'busStop': 'bus',
+    'apartment': 'elevator'
+  }
+
+  // 매체가 있는 지역만 가져오기
+  const { data: locationData, isLoading: isLocationLoading } = useV1MediasLocationsRetrieveQuery({
+    variables: { 
+      mediaCategory: mediaTypeMap[mediaType]! 
+    },
+    options: {
+      enabled: !!mediaTypeMap[mediaType],
+      staleTime: 5 * 60 * 1000, // 5분 캐시
+      gcTime: 30 * 60 * 1000 // 30분 보관
+    }
+  })
+
+  // API 응답을 Location[] 형식으로 변환
+  const dynamicLocations = useMemo(() => {
+    // API 데이터가 없으면 폴백으로 전체 locations 사용
+    if (!locationData?.locations) return locations
+    
+    const result: Location[] = []
+    
+    locationData.locations.forEach((city) => {
+      // 시/도 추가
+      const cityId = city.city
+      result.push({
+        id: cityId,
+        name: city.city,
+        type: 'city',
+        parentId: undefined,
+        displayOrder: 0
+      })
+      
+      city.districts?.forEach((district) => {
+        // district가 null인 경우 건너뛰기
+        if (!district.district) return
+        
+        // 구/군 추가
+        const districtId = `${cityId}_${district.district}`
+        result.push({
+          id: districtId,
+          name: district.district,
+          type: 'district',
+          parentId: cityId,
+          displayOrder: 0
+        })
+        
+        // 동 추가
+        district.towns?.forEach((town) => {
+          const dongId = `${districtId}_${town}`
+          result.push({
+            id: dongId,
+            name: town,
+            type: 'dong',
+            parentId: districtId,
+            displayOrder: 0
+          })
+        })
+      })
+    })
+    
+    return result
+  }, [locationData, locations])
 
   // 🚀 통합 미디어 훅으로 타입별 데이터 가져오기
   const {
@@ -111,10 +182,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     router.push(`/media-list?${params.toString()}`)
   }
 
-  // 시/도 선택 시 구/군 목록 업데이트
+  // 시/도 선택 시 구/군 목록 업데이트 - 동적 locations 사용
   useEffect(() => {
     if (selectedCity) {
-      const districts = locations.filter(
+      const districts = dynamicLocations.filter(
         (loc) => loc.type === 'district' && loc.parentId === selectedCity
       )
       setCurrentDistricts(districts)
@@ -122,19 +193,19 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       setCurrentDistricts([])
       setCurrentDongs([])
     }
-  }, [selectedCity, locations])
+  }, [selectedCity, dynamicLocations])
 
-  // 구/군 선택 시 동 목록 업데이트
+  // 구/군 선택 시 동 목록 업데이트 - 동적 locations 사용
   useEffect(() => {
     if (selectedDistrict) {
-      const dongs = locations.filter(
+      const dongs = dynamicLocations.filter(
         (loc) => loc.type === 'dong' && loc.parentId === selectedDistrict
       )
       setCurrentDongs(dongs)
     } else {
       setCurrentDongs([])
     }
-  }, [selectedDistrict, locations])
+  }, [selectedDistrict, dynamicLocations])
 
   // 로그인 시 미디어 리스트 refetch (북마크 상태 업데이트)
   useEffect(() => {
@@ -163,14 +234,14 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     } else if (type === 'district') {
       if (selectedCity) params.set('city', selectedCity)
       if (locationId) {
-        params.set('district', locationId)
+        params.set('district', locationId) // 이제 locationId가 이미 name입니다
       }
       router.push(`/media-list?${params.toString()}`)
     } else if (type === 'dong') {
       if (selectedCity) params.set('city', selectedCity)
       if (selectedDistrict) params.set('district', selectedDistrict)
       if (locationId) {
-        params.set('dong', locationId)
+        params.set('dong', locationId) // 이제 locationId가 이미 name입니다
       }
       router.push(`/media-list?${params.toString()}`)
     }
@@ -237,7 +308,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                     type: 'country' as const,
                     displayOrder: 0,
                   },
-                  ...locations.filter((loc) => loc.type === 'city'),
+                  ...dynamicLocations.filter((loc) => loc.type === 'city'),
                 ]}
                 selectedLocation={selectedCity || 'all'}
                 onChange={(id) => {
@@ -299,7 +370,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       {/* Main Content */}
       <main className="container mx-auto max-w-full py-8">
         {/* 🔄 로딩 상태일 때 콘텐츠 영역만 스켈레톤 */}
-        {isLoading ? (
+        {isLoading || isLocationLoading ? (
           <>
             {/* Page Title Skeleton */}
             <div className="mb-6 animate-pulse">
