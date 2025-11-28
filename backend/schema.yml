@@ -4833,7 +4833,7 @@ components:
       type: object
       properties:
         code:
-          type: integer
+          type: string
         name:
           type: string
       required:
@@ -4844,7 +4844,8 @@ components:
       description: 버스 정류소 코드 입력용 Serializer
       properties:
         bus_stop_code:
-          type: integer
+          type: string
+          minLength: 1
           description: 버스 정류소 코드
       required:
       - bus_stop_code
@@ -6416,7 +6417,8 @@ components:
           type: string
           maxLength: 50
         bus_stop_code:
-          type: integer
+          type: string
+          minLength: 1
           description: 버스 단일 광고인 경우 필수
       required:
       - price
@@ -6598,7 +6600,8 @@ components:
           nullable: true
           maxLength: 50
         bus_stop_code:
-          type: integer
+          type: string
+          minLength: 1
           description: 디지털쉘터용 - 버스 정류장 코드
       required:
       - price
@@ -7539,7 +7542,8 @@ components:
           type: string
           maxLength: 50
         bus_stop_code:
-          type: integer
+          type: string
+          minLength: 1
     PatchedMemoRequest:
       type: object
       properties:

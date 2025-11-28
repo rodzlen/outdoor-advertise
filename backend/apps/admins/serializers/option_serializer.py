@@ -17,7 +17,7 @@ class MediaOptionCreateSerializer(serializers.Serializer):
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
     description = serializers.CharField(max_length=50, required=False, allow_blank=True)
-    bus_stop_code = serializers.IntegerField(required=False, help_text="버스 단일 광고인 경우 필수")
+    bus_stop_code = serializers.CharField(required=False, help_text="버스 단일 광고인 경우 필수")
 
     def validate(self, attrs):
         media_id = self.context.get("media_id")
@@ -79,7 +79,7 @@ class MediaOptionUpdateSerializer(serializers.Serializer):
     transmission_per_day = serializers.IntegerField(required=False)
     price = serializers.IntegerField(required=False)
     description = serializers.CharField(max_length=50, required=False, allow_blank=True)
-    bus_stop_code = serializers.IntegerField(required=False)
+    bus_stop_code = serializers.CharField(required=False)
 
     def validate(self, attrs):
         # 수정 시에도 버스 정류소 확인

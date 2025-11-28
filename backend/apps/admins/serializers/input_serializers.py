@@ -22,7 +22,7 @@ class OptionInputSerializer(serializers.Serializer):
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
     description = serializers.CharField(max_length=50, required=False, allow_blank=True, allow_null=True)
-    bus_stop_code = serializers.IntegerField(required=False, help_text="디지털쉘터용 - 버스 정류장 코드")
+    bus_stop_code = serializers.CharField(required=False, help_text="디지털쉘터용 - 버스 정류장 코드")
 
 
 class LocationInputSerializer(serializers.Serializer):
@@ -49,7 +49,7 @@ class OptionIdInputSerializer(serializers.Serializer):
 class BusStopCodeInputSerializer(serializers.Serializer):
     """버스 정류소 코드 입력용 Serializer"""
 
-    bus_stop_code = serializers.IntegerField(help_text="버스 정류소 코드")
+    bus_stop_code = serializers.CharField(help_text="버스 정류소 코드")
 
 
 class ElevatorIdInputSerializer(serializers.Serializer):
@@ -61,7 +61,7 @@ class ElevatorIdInputSerializer(serializers.Serializer):
 class BusStopOptionSerializer(serializers.Serializer):
     """버스 정류소별 옵션 입력용 Serializer"""
 
-    bus_stop_code = serializers.IntegerField(help_text="버스 정류소 코드")
+    bus_stop_code = serializers.CharField(help_text="버스 정류소 코드")
     options = serializers.ListField(child=OptionInputSerializer(), help_text="옵션 목록")
 
 
@@ -76,7 +76,7 @@ class AddressInputSerializer(serializers.Serializer):
 class BusStopOptionUpdateSerializer(serializers.Serializer):
     """버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)"""
 
-    bus_stop_code = serializers.IntegerField(help_text="버스 정류소 코드")
+    bus_stop_code = serializers.CharField(help_text="버스 정류소 코드")
     option_ids = serializers.ListField(child=serializers.IntegerField(), help_text="옵션 ID 목록")
 
     def to_internal_value(self, data):
