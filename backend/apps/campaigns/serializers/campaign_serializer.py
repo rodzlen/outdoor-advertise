@@ -13,10 +13,11 @@ from apps.medias.serializers.elevator_serializer import get_common_elevator_imag
 
 class CampaignListSerializer(serializers.ModelSerializer):
     total_price = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
 
     class Meta:
         model = Campaign
-        fields = ["campaign_id", "title", "status", "total_price", "type"]
+        fields = ["campaign_id", "title", "status", "total_price", "type", "image"]
 
     @extend_schema_field(serializers.IntegerField())
     def get_total_price(self, obj):
@@ -28,6 +29,73 @@ class CampaignListSerializer(serializers.ModelSerializer):
                 option_total = sum(option.option.price for option in media_obj.campaign_medias.all() if option.option)
                 total += option_total * media_obj.period_value
         return total
+
+    def get_image(self, obj):
+        """
+        캠페인의 첫 번째 매체 이미지 반환
+        버스 디지털쉘터의 경우 S3 공통 이미지 사용
+        엘리베이터의 경우 브랜드별 S3 공통 이미지 사용
+        """
+        first_media = obj.medias.first()
+        if not first_media or not first_media.media:
+            return None
+
+        media = first_media.media
+
+        # 버스 광고이고 디지털쉘터인 경우
+        if hasattr(media, "busad") and media.busad and media.busad.shelter_type == "디지털쉘터":
+            import boto3
+            from django.conf import settings
+
+            try:
+                s3_client = boto3.client(
+                    "s3",
+                    aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                    aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+                    region_name=settings.AWS_S3_REGION_NAME,
+                )
+                bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+                prefix = f"common/bus/digital-shelter/"
+
+                response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
+
+                if "Contents" in response:
+                    cloudfront_domain = settings.AWS_S3_CUSTOM_DOMAIN
+                    for obj in response["Contents"]:
+                        if not obj["Key"].endswith("/"):
+                            # 첫 번째 이미지 반환
+                            return f"https://{cloudfront_domain}/{obj['Key']}"
+            except Exception:
+                pass
+
+        # 엘리베이터인 경우 브랜드별 공통 이미지 사용
+        elif hasattr(media, "elevatorad") and media.elevatorad:
+            from apps.medias.serializers.elevator_serializer import (
+                get_common_elevator_images,
+            )
+
+            brand = media.elevatorad.brand
+            if brand:
+                common_images = get_common_elevator_images(brand)
+                if common_images:
+                    return common_images[0]  # 첫 번째 이미지 반환
+
+        elif hasattr(media, "elevatorpkg") and media.elevatorpkg:
+            from apps.medias.serializers.elevator_serializer import (
+                get_common_elevator_images,
+            )
+
+            brand = media.elevatorpkg.brand
+            if brand:
+                common_images = get_common_elevator_images(brand)
+                if common_images:
+                    return common_images[0]  # 첫 번째 이미지 반환
+
+        # 일반적인 경우 - 매체의 첫 번째 이미지
+        if media.image_url and len(media.image_url) > 0:
+            return media.image_url[0]
+
+        return None
 
 
 class CampaignMediaDetailSerializer(serializers.ModelSerializer):
