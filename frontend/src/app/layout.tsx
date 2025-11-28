@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
 import '@/styles/globals.css'
 import ConditionalHeader from '@/components/@layout/ConditionalHeader'
 import Footer from '@/components/@layout/Footer'
@@ -7,11 +6,6 @@ import { AuthModalProvider } from '@/components/ui/modal-v2/variants/auth/auth-m
 import { MSWProvider } from '@/components/providers/msw-provider'
 import { QueryProvider } from '@/providers/query-provider'
 import { NotificationProvider } from '@/app/(admin)/admin/_components/notification'
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-})
 
 export const metadata: Metadata = {
   title: 'Adrover - AI 기반 옥외광고 캠페인 플랫폼',
@@ -21,8 +15,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={inter.variable}>
-      <body className={`${inter.className} font-sans`}>
+    <html lang="ko">
+      <body className="font-sans">
         <MSWProvider>
           <QueryProvider>
             <NotificationProvider>
