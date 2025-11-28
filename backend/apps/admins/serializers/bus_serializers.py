@@ -164,16 +164,16 @@ class BusSingleSerializer(MediaBaseSerializer):
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
 
-        # object 형태 [{"bus_stop_code": 14013}] 또는 int 배열 [14013] 처리
+        # object 형태 [{"bus_stop_code": "14013"}] 또는 문자열 배열 ["14013"] 처리
         bus_stop_codes = []
         for item in value:
             if isinstance(item, dict) and "bus_stop_code" in item:
-                bus_stop_codes.append(item["bus_stop_code"])
-            elif isinstance(item, int):
+                bus_stop_codes.append(str(item["bus_stop_code"]))
+            elif isinstance(item, str):
                 bus_stop_codes.append(item)
             else:
                 raise serializers.ValidationError(
-                    "올바른 버스 정류소 코드 형태가 아닙니다. {'bus_stop_code': 14013} 또는 14013 형태여야 합니다."
+                    "올바른 버스 정류소 코드 형태가 아닙니다. {'bus_stop_code': '14013'} 또는 '14013' 형태여야 합니다."
                 )
 
         # 버스 정류장 존재 여부 검증
@@ -261,8 +261,8 @@ class BusSingleSerializer(MediaBaseSerializer):
             if isinstance(bus_codes_raw, list):
                 for item in bus_codes_raw:
                     if isinstance(item, dict) and "bus_stop_code" in item:
-                        bus_codes.append(item["bus_stop_code"])
-                    elif isinstance(item, int):
+                        bus_codes.append(str(item["bus_stop_code"]))
+                    elif isinstance(item, str):
                         bus_codes.append(item)
 
         if shelter_type == "디지털쉘터":
@@ -562,14 +562,14 @@ class BusPackageSerializer(MediaBaseSerializer):
         for item in value:
             if isinstance(item, dict):
                 if "code" in item:
-                    bus_stop_codes.append(item["code"])
+                    bus_stop_codes.append(str(item["code"]))
                 elif "bus_stop_code" in item:
-                    bus_stop_codes.append(item["bus_stop_code"])
+                    bus_stop_codes.append(str(item["bus_stop_code"]))
                 else:
                     raise serializers.ValidationError(
                         "버스 정류소 코드가 올바르지 않습니다. {'code': 14013} 또는 {'bus_stop_code': 14013} 형태여야 합니다."
                     )
-            elif isinstance(item, int):
+            elif isinstance(item, str):
                 bus_stop_codes.append(item)
             else:
                 raise serializers.ValidationError("버스 정류소 코드가 올바르지 않습니다.")

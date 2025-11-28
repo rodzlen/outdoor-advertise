@@ -45,7 +45,7 @@ def migrate_bus_stops():
             row = {k.strip(): v.strip() for k, v in row.items()}
 
             try:
-                code = to_int(row.get("station_id"))
+                code = row.get("station_id")
                 name = row.get("정류소명")
                 station_type = row.get("station_type") or None
                 lon = clean_float(row.get("x-coordinate"))

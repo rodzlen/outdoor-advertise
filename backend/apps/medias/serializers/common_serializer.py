@@ -17,7 +17,7 @@ class LocationSerializer(serializers.ModelSerializer):
 
 
 class BusStopSerializer(serializers.Serializer):
-    code = serializers.IntegerField()
+    code = serializers.CharField()
     name = serializers.CharField()
 
 
