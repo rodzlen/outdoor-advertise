@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useV1CampaignsListQuery } from '@/generated/swagger/CampaignsList/CampaignsList.query'
 import { useV1CampaignsCreateCreateMutation } from '@/generated/swagger/CampaignsCreate/CampaignsCreate.query'
@@ -66,6 +66,19 @@ export function CampaignListContent() {
     },
   })
 
+  // 윈도우 포커스 시 캠페인 리스트 새로고침 (크로스탭 동기화)
+  useEffect(() => {
+    const handleFocus = () => {
+      refetch()
+    }
+
+    window.addEventListener('focus', handleFocus)
+
+    return () => {
+      window.removeEventListener('focus', handleFocus)
+    }
+  }, [refetch])
+
   // 새 캠페인 생성 mutation
   const createCampaignMutation = useV1CampaignsCreateCreateMutation({
     options: {
@@ -77,7 +90,7 @@ export function CampaignListContent() {
         addNotification({
           type: 'success',
           title: '캠페인 생성 완료',
-          message: '새로운 캠페인이 성공적으로 생성되었습니다.'
+          message: '새로운 캠페인이 성공적으로 생성되었습니다.',
         })
       },
       onError: (error) => {
@@ -86,7 +99,7 @@ export function CampaignListContent() {
         addNotification({
           type: 'error',
           title: '캠페인 생성 실패',
-          message: '캠페인 생성에 실패했습니다. 다시 시도해주세요.'
+          message: '캠페인 생성에 실패했습니다. 다시 시도해주세요.',
         })
       },
     },

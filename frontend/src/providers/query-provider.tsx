@@ -20,7 +20,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
               // 다른 에러는 1번만 재시도
               return failureCount < 1
             },
-            refetchOnWindowFocus: false, // 윈도우 포커스 시 자동 리페치 비활성화
+            refetchOnWindowFocus: true, // 윈도우 포커스 시 자동 리페치 비활성화
             refetchOnMount: false, // 마운트 시 자동 리페치 비활성화
             refetchOnReconnect: false, // 재연결 시 자동 리페치 비활성화
           },
@@ -28,11 +28,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       })
   )
 
-  return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-    </QueryClientProvider>
-  )
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 }
 
 // DevTools가 필요한 경우:
