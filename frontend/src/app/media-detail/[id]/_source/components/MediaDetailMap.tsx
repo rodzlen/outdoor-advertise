@@ -64,13 +64,18 @@ export function MediaDetailMap({
   // 모든 좌표를 동등하게 마커로 생성
   const allMarkers: MapMarker[] = useMemo(() => {
     // locations 배열이 있으면 그것을 사용, 없으면 media의 기본 위치 사용
-    const allLocations = locations.length > 0 ? locations : [{
-      id: String(media.media_id),
-      name: media.name,
-      lat: media.latitude,
-      lng: media.longitude,
-      address: media.address,
-    }]
+    const allLocations =
+      locations.length > 0
+        ? locations
+        : [
+            {
+              id: String(media.media_id),
+              name: media.name,
+              lat: media.latitude,
+              lng: media.longitude,
+              address: media.address,
+            },
+          ]
 
     return allLocations.map((location, index) => ({
       id: location.id,
@@ -86,7 +91,7 @@ export function MediaDetailMap({
               originalPrice: media.price,
               periodValue: media.period_value,
               unitPrice,
-              periodType: media.period_type
+              periodType: media.period_type,
             })
             return `${unitPrice.toLocaleString()}원/${media.period_type === '주' ? '주' : '월'}`
           })()
@@ -103,35 +108,35 @@ export function MediaDetailMap({
     media.price,
     media.period_type,
     media.images?.[0]?.image_url,
-    locations
+    locations,
   ])
 
   // 모든 마커를 포함하는 중심점 및 줄 레벨 계산
   const { center, zoom } = useMemo(() => {
     const validMarkers = allMarkers.filter((m) => m.lat !== 0 && m.lng !== 0)
-    
+
     if (validMarkers.length === 0) {
-      return { 
+      return {
         center: { lat: 37.5665, lng: 126.978 }, // 서울 시청 기본 위치
-        zoom: 16 
+        zoom: 16,
       }
     }
-    
+
     if (validMarkers.length === 1) {
       // 마커가 하나만 있으면 기존처럼
       return {
         center: { lat: validMarkers[0].lat, lng: validMarkers[0].lng },
-        zoom: 16
+        zoom: 16,
       }
     }
-    
+
     // 여러 마커가 있으면 중심점 계산
     const avgLat = validMarkers.reduce((sum, m) => sum + m.lat, 0) / validMarkers.length
     const avgLng = validMarkers.reduce((sum, m) => sum + m.lng, 0) / validMarkers.length
-    
+
     return {
       center: { lat: avgLat, lng: avgLng },
-      zoom: 13 // 여러 마커를 볼 수 있도록 좀 더 멀리
+      zoom: 13, // 여러 마커를 볼 수 있도록 좀 더 멀리
     }
   }, [allMarkers])
 
@@ -139,39 +144,40 @@ export function MediaDetailMap({
   useEffect(() => {
     if (mapInstance && allMarkers.length > 1) {
       const validMarkers = allMarkers.filter((m) => m.lat !== 0 && m.lng !== 0)
-      
+
       if (validMarkers.length > 1) {
         // 모든 마커를 포함하는 영역 계산
         const bounds = new (window as any).naver.maps.LatLngBounds()
-        
+
         validMarkers.forEach((marker) => {
           bounds.extend(new (window as any).naver.maps.LatLng(marker.lat, marker.lng))
         })
-        
+
         // 지도를 해당 영역에 맞춤 (패딩 조정)
         mapInstance.fitBounds(bounds, {
           top: 80,
           right: 80,
           bottom: 80,
-          left: 80
+          left: 80,
         })
-        
+
         console.log('[MediaDetailMap] fitBounds 적용 - 마커 수:', validMarkers.length)
       }
     }
   }, [allMarkers, mapInstance])
 
   return (
-    <div className={`relative w-full h-full ${className || ''}`}>
+    <div className={`relative h-full w-full rounded-[24px] ${className || ''}`}>
       <NaverMap
         markers={allMarkers}
         center={center}
         zoom={zoom}
-        showControls  // 자체 컨트롤 사용
+        showControls // 자체 컨트롤 사용
         onExpand={handleExpand}
         isExpanded={isExpanded}
         width="100%"
         height="100%"
+        className="rounded-[24px]"
         onMapReady={setMapInstance}
       />
     </div>
