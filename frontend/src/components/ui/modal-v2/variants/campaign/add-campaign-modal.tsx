@@ -103,6 +103,11 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
         onClose()
         // 캠페인 목록 새로고침
         refetchCampaigns()
+        
+        // 모든 탭의 캠페인 리스트 캐시 무효화 (크로스탭 동기화)
+        queryClient.invalidateQueries({
+          queryKey: ['V_1_CAMPAIGNS_LIST']
+        })
       },
       onError: (error) => {
         console.error('Failed to create campaign:', error)

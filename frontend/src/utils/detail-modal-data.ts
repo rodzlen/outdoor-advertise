@@ -16,17 +16,26 @@ export interface DetailModalData {
   }>
 }
 
-// 운영시간 계산 함수
+// 운영시간 계산 함수 (초 단위 제거)
 function calculateOperatingHours(startTime: string, endTime: string): string {
   if (!startTime || !endTime) return '정보 없음'
+  
+  // 시간에서 초 단위 제거 (HH:MM:SS → HH:MM)
+  const formatTimeWithoutSeconds = (time: string): string => {
+    const parts = time.split(':')
+    return parts.length >= 2 ? `${parts[0]}:${parts[1]}` : time
+  }
+  
+  const formattedStartTime = formatTimeWithoutSeconds(startTime)
+  const formattedEndTime = formatTimeWithoutSeconds(endTime)
   
   const parseTime = (time: string) => {
     const [hours, minutes] = time.split(':').map(Number)
     return hours * 60 + minutes
   }
   
-  const startMinutes = parseTime(startTime)
-  const endMinutes = parseTime(endTime)
+  const startMinutes = parseTime(formattedStartTime)
+  const endMinutes = parseTime(formattedEndTime)
   
   // 자정을 넘어가는 경우 처리
   let totalMinutes
@@ -42,9 +51,9 @@ function calculateOperatingHours(startTime: string, endTime: string): string {
   const minutes = totalMinutes % 60
 
   if (minutes > 0) {
-    return `${startTime} - ${endTime} (총 ${hours}시간 ${minutes}분)`
+    return `${formattedStartTime} - ${formattedEndTime} (총 ${hours}시간 ${minutes}분)`
   } else {
-    return `${startTime} - ${endTime} (총 ${hours}시간)`
+    return `${formattedStartTime} - ${formattedEndTime} (총 ${hours}시간)`
   }
 }
 

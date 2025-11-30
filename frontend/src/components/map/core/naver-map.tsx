@@ -472,33 +472,33 @@ export function NaverMap({
           const markerPosition = new naver.maps.LatLng(regularMarker.lat, regularMarker.lng)
           localMapInstance.panTo(markerPosition)
 
-          // 이미 열려있으면 닫기
+          // 기존 InfoWindow가 열려있으면 항상 닫기 (즉시 교체를 위해)
           if (overlayRef.current && overlayRef.current.getMap()) {
             overlayRef.current.close()
             overlayRef.current = null
-          } else {
-            // 새로운 CustomOverlay 생성
-            overlayRef.current = new naver.maps.InfoWindow({
-              content: overlayContent,
-              borderWidth: 0,
-              disableAnchor: true,
-              backgroundColor: 'transparent',
-              pixelOffset: new naver.maps.Point(0, -10),
-              maxWidth: 300,
-              disableAutoPan: true,
-            })
-
-            // InfoWindow 즉시 열기
-            overlayRef.current.open(localMapInstance, marker)
-
-            // 오버레이 외부 클릭 시 닫기 이벤트를 지도 레벨에서 추가
-            naver.maps.Event.addListener(localMapInstance, 'click', () => {
-              if (overlayRef.current) {
-                overlayRef.current.close()
-                overlayRef.current = null
-              }
-            })
           }
+
+          // 새로운 InfoWindow 생성 (토글 없이 항상 표시)
+          overlayRef.current = new naver.maps.InfoWindow({
+            content: overlayContent,
+            borderWidth: 0,
+            disableAnchor: true,
+            backgroundColor: 'transparent',
+            pixelOffset: new naver.maps.Point(0, -10),
+            maxWidth: 300,
+            disableAutoPan: true,
+          })
+
+          // InfoWindow 즉시 열기
+          overlayRef.current.open(localMapInstance, marker)
+
+          // 오버레이 외부 클릭 시 닫기 이벤트를 지도 레벨에서 추가
+          naver.maps.Event.addListener(localMapInstance, 'click', () => {
+            if (overlayRef.current) {
+              overlayRef.current.close()
+              overlayRef.current = null
+            }
+          })
         })
       }
 
@@ -518,11 +518,10 @@ export function NaverMap({
             overlayRef.current = null
           }
 
-          // 기존 클러스터 InfoWindow가 열려있으면 닫기
+          // 기존 클러스터 InfoWindow 닫기 (즉시 교체를 위해)
           if (clusterInfoWindowRef.current && clusterInfoWindowRef.current.getMap()) {
             clusterInfoWindowRef.current.close()
             clusterInfoWindowRef.current = null
-            return // 토글 효과
           }
 
           // 클러스터 InfoWindow HTML 생성

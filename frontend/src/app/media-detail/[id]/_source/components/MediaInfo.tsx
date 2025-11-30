@@ -1,5 +1,5 @@
 import { Bookmark, Share2 } from 'lucide-react'
-import type { Media } from '@/types/entities'
+import type { Media, MediaCategory } from '@/types/entities'
 
 interface MediaInfoProps {
   media: Media
@@ -7,6 +7,8 @@ interface MediaInfoProps {
   onToggleBookmark: () => void
   onShare: () => void
   onShowDetail: () => void
+  category?: MediaCategory
+  busStopItems?: Array<{ bus_stop_code: number; bus_stop_name: string }>
 }
 
 export function MediaInfo({
@@ -15,6 +17,8 @@ export function MediaInfo({
   onToggleBookmark,
   onShare,
   onShowDetail,
+  category,
+  busStopItems = [],
 }: MediaInfoProps) {
   return (
     <>
@@ -25,7 +29,9 @@ export function MediaInfo({
             {media.name}
           </h1>
           <p className="text-base sm:text-lg text-neutral-800">
-            {media.location.address}
+            {category === 'busStop' && busStopItems.length > 0
+              ? `정류소 코드: ${busStopItems.map(item => item.bus_stop_code).join(', ')}`
+              : media.location.address}
           </p>
         </div>
       </div>

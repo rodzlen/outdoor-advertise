@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useV1CampaignsListQuery } from '@/generated/swagger/CampaignsList/CampaignsList.query'
 import { useV1CampaignsCreateCreateMutation } from '@/generated/swagger/CampaignsCreate/CampaignsCreate.query'
@@ -50,8 +50,8 @@ export function CampaignListContent() {
   const selectedStatus = (searchParams.get('status') as CampaignStatus) || 'planning'
   const currentPage = Number(searchParams.get('page') || '1')
 
-  // API 호출 (페이지당 10개로 고정)
-  const pageSize = 10
+  // API 호출 (페이지당 30개로 고정)
+  const pageSize = 30
   const { data, isLoading, error, refetch } = useV1CampaignsListQuery({
     variables: {
       query: {
@@ -66,6 +66,19 @@ export function CampaignListContent() {
     },
   })
 
+  // 윈도우 포커스 시 캠페인 리스트 새로고침 (크로스탭 동기화)
+  useEffect(() => {
+    const handleFocus = () => {
+      refetch()
+    }
+
+    window.addEventListener('focus', handleFocus)
+
+    return () => {
+      window.removeEventListener('focus', handleFocus)
+    }
+  }, [refetch])
+
   // 새 캠페인 생성 mutation
   const createCampaignMutation = useV1CampaignsCreateCreateMutation({
     options: {
@@ -77,7 +90,7 @@ export function CampaignListContent() {
         addNotification({
           type: 'success',
           title: '캠페인 생성 완료',
-          message: '새로운 캠페인이 성공적으로 생성되었습니다.'
+          message: '새로운 캠페인이 성공적으로 생성되었습니다.',
         })
       },
       onError: (error) => {
@@ -86,7 +99,7 @@ export function CampaignListContent() {
         addNotification({
           type: 'error',
           title: '캠페인 생성 실패',
-          message: '캠페인 생성에 실패했습니다. 다시 시도해주세요.'
+          message: '캠페인 생성에 실패했습니다. 다시 시도해주세요.',
         })
       },
     },
@@ -175,7 +188,7 @@ export function CampaignListContent() {
           {isLoading ? (
             // 스켈레톤 로딩
             <div className="grid animate-pulse grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {[...Array(10)].map((_, i) => (
+              {[...Array(30)].map((_, i) => (
                 <div key={i} className="w-full">
                   {/* 이미지 스켈레톤 */}
                   <div className="aspect-square w-full rounded-2xl bg-gray-200 sm:rounded-2xl md:rounded-3xl"></div>

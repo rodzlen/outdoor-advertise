@@ -17,7 +17,7 @@ export default function MediaBookmarkClient() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<V1MediasBookmarkMediaListListParamsMediaCategoryEnumType>('billboard')
   const [currentPage, setCurrentPage] = useState(1)
-  const pageSize = 10 // 페이지당 아이템 수 (백엔드 기본값)
+  const pageSize = 30 // 페이지당 아이템 수
 
   // API 호출로 북마크 데이터 가져오기
   const { data, isLoading, error, refetch } = useV1MediasBookmarkMediaListListQuery({
@@ -26,6 +26,7 @@ export default function MediaBookmarkClient() {
         media_category: selectedCategory,
         name: searchQuery || undefined,
         page: currentPage,
+        size: pageSize,
       }
     }
   })
@@ -151,7 +152,7 @@ export default function MediaBookmarkClient() {
         {isLoading ? (
           // Skeleton Loading State
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 animate-pulse">
-            {[...Array(8)].map((_, i) => (
+            {[...Array(30)].map((_, i) => (
               <div key={i} className="w-full">
                 {/* 이미지 스켈레톤 */}
                 <div className="w-full aspect-square rounded-2xl sm:rounded-2xl md:rounded-3xl bg-gray-200"></div>

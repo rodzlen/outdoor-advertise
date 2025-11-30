@@ -68,6 +68,9 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   // 관심 매체 페이지인지 확인
   const isBookmarkPage = pathname?.startsWith('/media-bookmark')
 
+  // 루트 페이지 (캠페인 생성)인지 확인
+  const isRootPage = pathname === '/'
+
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
   }
@@ -85,7 +88,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
           <nav className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-6 md:flex">
             <Link
               href="/"
-              className="text-base font-normal text-neutral-500 transition-colors hover:text-neutral-800"
+              className={`text-base transition-colors ${
+                isRootPage
+                  ? 'font-bold text-neutral-800'
+                  : 'font-normal text-neutral-500 hover:text-neutral-800'
+              }`}
             >
               캠페인 생성
             </Link>
@@ -194,7 +201,11 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
             <nav className="flex flex-col space-y-4">
               <Link
                 href="/"
-                className="px-2 py-1 text-base font-normal text-neutral-500 transition-colors hover:text-neutral-800"
+                className={`px-2 py-1 text-base transition-colors ${
+                  isRootPage
+                    ? 'font-bold text-neutral-800'
+                    : 'font-normal text-neutral-500 hover:text-neutral-800'
+                }`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 캠페인 생성

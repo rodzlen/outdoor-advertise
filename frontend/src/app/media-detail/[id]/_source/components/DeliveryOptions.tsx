@@ -155,23 +155,6 @@ export function DeliveryOptions({
               ))}
             </div>
             
-            {/* 버스 정류장 정보 (스마트쉘터용) */}
-            {busStopItems.length > 0 && (
-              <div className="mt-6 pt-4 border-t border-gray-100">
-                <h4 className="text-sm font-medium text-gray-700 mb-3">정류장 정보</h4>
-                <div className="space-y-2">
-                  {busStopItems.map((item) => (
-                    <div
-                      key={item.bus_stop_code}
-                      className="flex items-center justify-between px-4 py-2 bg-gray-50 rounded-lg"
-                    >
-                      <span className="text-sm text-gray-800">{item.bus_stop_name}</span>
-                      <span className="text-xs text-gray-500">({item.bus_stop_code})</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>
