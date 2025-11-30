@@ -138,7 +138,13 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
         onSwitchToLogin()
       }
     } catch (error: any) {
-      const errorMessage = error?.response?.data?.message || '회원가입에 실패했습니다.'
+      // 필드별 에러 메시지 확인
+      const emailError = error?.response?.data?.email?.[0]
+      const errorMessage = emailError 
+        || error?.response?.data?.message 
+        || error?.message 
+        || '회원가입에 실패했습니다.'
+      
       setServerError(errorMessage)
       console.error('회원가입 실패:', error)
     }
