@@ -23,8 +23,8 @@ const aiPromptSchema = z.object({
     .refine(val => val.trim().length >= 10, {
       message: '최소 10자 이상 입력해주세요'
     })
-    .refine(val => val.length <= 100, {
-      message: '최대 100자까지 입력 가능합니다'
+    .refine(val => val.length <= 500, {
+      message: '최대 500자까지 입력 가능합니다'
     })
 })
 
@@ -227,7 +227,7 @@ export default function LocalCampaignStep3Page() {
                       value={value}
                       onChange={(e) => {
                         const newValue = e.target.value
-                        if (newValue.length <= 100) {
+                        if (newValue.length <= 500) {
                           onChange(newValue)
                         }
                       }}
@@ -239,7 +239,7 @@ export default function LocalCampaignStep3Page() {
                     />
                     {/* 글자 수 카운터 및 에러 메시지 */}
                     <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 lg:bottom-4 lg:right-4 text-xs sm:text-sm text-neutral-400">
-                      {value.length}/100
+                      {value.length}/500
                     </div>
                     {errors.aiPrompt && (
                       <div className="absolute -bottom-5 sm:-bottom-6 left-0 text-xs sm:text-sm text-red-500 px-2">
