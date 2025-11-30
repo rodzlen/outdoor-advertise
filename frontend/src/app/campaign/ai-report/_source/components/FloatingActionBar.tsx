@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import type { AICampaignReport, Media } from '@/types/entities'
 import { calculateUnitPrice } from '@/lib/utils/price'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { useV1CampaignsRegisterCreateMutation } from '@/generated/swagger/CampaignCampaign/CampaignCampaign.query'
+import { useV1CampaignsRegisterCreateMutation, useV1CampaignsCancelCreateMutation } from '@/generated/swagger/CampaignCampaign/CampaignCampaign.query'
 import { useV1CampaignsPartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
@@ -34,6 +34,7 @@ export function FloatingActionBar({
   const confirmModal = useModal()
   const errorModal = useModal()
   const inquiryModal = useModal() // 문의 정보 입력 모달
+  const cancelModal = useModal() // 문의 취소 확인 모달
   const [errorMessage, setErrorMessage] = useState('')
 
   // 문의 정보 상태
@@ -67,6 +68,27 @@ export function FloatingActionBar({
       onError: (error) => {
         // API 에러 메시지 처리
         let message = '문의 접수에 실패했습니다.'
+        if (error.response?.data) {
+          const errorData = error.response.data as any
+          if (errorData.detail) {
+            message = errorData.detail
+          } else if (errorData.message) {
+            message = errorData.message
+          }
+        }
+        setErrorMessage(message)
+        errorModal.open()
+      },
+    },
+  })
+
+  const cancelMutation = useV1CampaignsCancelCreateMutation({
+    options: {
+      onSuccess: () => {
+        window.location.reload() // 페이지 새로고침으로 상태 업데이트
+      },
+      onError: (error) => {
+        let message = '문의 취소에 실패했습니다.'
         if (error.response?.data) {
           const errorData = error.response.data as any
           if (errorData.detail) {
@@ -182,6 +204,24 @@ export function FloatingActionBar({
     window.location.href = '/campaigns'
   }
 
+  const handleCancelInquiry = () => {
+    cancelModal.open()
+  }
+
+  const handleCancelConfirm = async () => {
+    try {
+      setIsSubmitting(true)
+      await cancelMutation.mutateAsync({
+        campaignId: parseInt(report.id),
+      })
+      cancelModal.close()
+    } catch (error) {
+      console.error('Failed to cancel inquiry:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <>
       <div className="z-notification fixed right-0 bottom-0 left-0 sm:right-6 sm:bottom-6 sm:left-auto md:right-10 md:bottom-10 lg:right-16 lg:bottom-16 xl:right-20 xl:bottom-20">
@@ -196,10 +236,10 @@ export function FloatingActionBar({
           </div>
 
           <button
-            onClick={handleInquiry}
-            disabled={isSubmitting || report.status !== 'planning' || isEditMode || !hasActiveMedia}
+            onClick={report.status === 'inquiring' ? handleCancelInquiry : handleInquiry}
+            disabled={isSubmitting || (report.status !== 'planning' && report.status !== 'inquiring') || isEditMode || !hasActiveMedia}
             className={`h-8 w-full rounded-full px-3 py-1.5 text-xs leading-snug font-semibold tracking-tight transition-colors sm:h-10 sm:w-[180px] sm:px-4 sm:py-2 sm:text-sm sm:tracking-[-0.2px] md:h-11 md:w-[200px] md:py-2.5 md:text-[15px] md:tracking-[-0.3px] lg:h-12 lg:w-[212px] lg:py-3 lg:text-base lg:tracking-[-0.4px] ${
-              report.status === 'planning' && !isEditMode && hasActiveMedia
+              (report.status === 'planning' || report.status === 'inquiring') && !isEditMode && hasActiveMedia
                 ? 'bg-brand-primary hover:bg-brand-primary-light text-white'
                 : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
             } disabled:opacity-50`}
@@ -213,7 +253,7 @@ export function FloatingActionBar({
                   : report.status === 'planning'
                     ? '예약 문의하기'
                     : report.status === 'inquiring'
-                      ? '문의 중'
+                      ? '문의 취소'
                       : report.status === 'active'
                         ? '진행 중'
                         : report.status === 'completed'
@@ -239,6 +279,18 @@ export function FloatingActionBar({
         title="문의 접수 실패"
         message={errorMessage}
         onConfirm={errorModal.close}
+      />
+
+      {/* 문의 취소 확인 모달 */}
+      <ConfirmModal
+        open={cancelModal.isOpen}
+        onClose={cancelModal.close}
+        title="문의 취소"
+        message="정말 문의를 취소하시겠습니까?"
+        confirmText="취소하기"
+        cancelText="돌아가기"
+        onConfirm={handleCancelConfirm}
+        onCancel={cancelModal.close}
       />
 
       {/* 문의 정보 입력 모달 */}
