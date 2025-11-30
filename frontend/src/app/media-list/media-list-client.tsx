@@ -604,10 +604,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       {/* Floating Map Button - Hide when map is expanded */}
       {!showMap && (
         <button
-          className="fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full border border-gray-900 bg-white px-6 py-3 shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-shadow hover:shadow-xl"
+          className="fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-white shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-all hover:bg-black hover:shadow-2xl animate-float"
           onClick={() => setShowMap(true)}
         >
-          <Map className="h-5 w-5" />
+          <Map className="h-5 w-5 text-white" />
           <span className="font-semibold">지도</span>
         </button>
       )}
