@@ -445,7 +445,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                   {/* Close Button - Positioned over the map */}
                   <button
                     onClick={() => setShowMap(false)}
-                    className="absolute top-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-[100px] bg-white shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] hover:bg-gray-50"
+                    className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-[100px] bg-white shadow-[0px_0px_4px_0px_rgba(0,0,0,0.25)] hover:bg-gray-50"
                   >
                     <X className="h-5 w-5" />
                   </button>
