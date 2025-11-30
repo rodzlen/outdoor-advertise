@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, ChevronRight } from 'lucide-react'
 import { useV1UsersAuthSignupCreateMutation } from '@/generated/swagger/UserUser/UserUser.query'
 
 // Zod 스키마 정의
@@ -339,9 +339,18 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 }
                 className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
-              <label htmlFor="terms" className="cursor-pointer text-[14px] text-neutral-800">
-                이용약관 동의 (필수)
-              </label>
+              <div className="flex-1 flex items-center justify-between">
+                <label htmlFor="terms" className="cursor-pointer text-[14px] text-neutral-800">
+                  이용약관 동의 (필수)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => window.open('/terms', '_blank')}
+                  className="flex items-center text-neutral-400 hover:text-neutral-600 transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
             {errors.termsOfService && (
               <p className="text-error ml-8 text-[12px]">{errors.termsOfService.message}</p>
@@ -356,9 +365,18 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 }
                 className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
-              <label htmlFor="privacy" className="cursor-pointer text-[14px] text-neutral-800">
-                개인정보 수집 및 이용동의 (필수)
-              </label>
+              <div className="flex-1 flex items-center justify-between">
+                <label htmlFor="privacy" className="cursor-pointer text-[14px] text-neutral-800">
+                  개인정보 수집 및 이용동의 (필수)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => window.open('/privacy', '_blank')}
+                  className="flex items-center text-neutral-400 hover:text-neutral-600 transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
             {errors.privacyPolicy && (
               <p className="text-error ml-8 text-[12px]">{errors.privacyPolicy.message}</p>
