@@ -156,7 +156,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       // 새로운 API 스키마: bus_codes 배열 초기화
       if (initialData.bus_stop_items) {
         const busCodesList = initialData.bus_stop_items.map((busStop: any) =>
-          parseInt(busStop.bus_stop_code)
+          busStop.bus_stop_code
         )
         setBusStopCodes(busCodesList)
 
@@ -201,7 +201,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
         // 이 정류소와 연결된 옵션들 필터링 (타입 변환 후 비교)
         const relatedOptions = mediaOptionsResponse.results.filter(
-          (option: any) => Number(option.bus_stop_info?.code) === Number(busStop.bus_stop_code)
+          (option: any) => option.bus_stop_info?.code === busStop.bus_stop_code
         )
 
         // UI용 옵션 매핑 생성 (기존 옵션을 새 옵션 형태로 변환)
@@ -325,7 +325,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               transmission_per_day: option.transmission_per_day,
               price: option.price,
               description: option.description || null,
-              bus_stop_code: parseInt(busStopCode), // 디지털쉘터는 정류장 코드 포함
+              bus_stop_code: busStopCode, // 디지털쉘터는 정류장 코드 포함
             })
           })
         })

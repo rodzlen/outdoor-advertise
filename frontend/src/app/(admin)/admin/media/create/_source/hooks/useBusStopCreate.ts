@@ -112,7 +112,7 @@ export function useBusStopCreate() {
       
       // 1. bus_codes 배열 생성
       const busCodesArray = addresses.map(addr => ({
-        bus_stop_code: parseInt(addr.legalCode)
+        bus_stop_code: addr.legalCode
       }))
       
       if (busCodesArray.length > 0) {
@@ -132,7 +132,7 @@ export function useBusStopCreate() {
               transmission_per_day: option.transmission_per_day,
               price: option.price,
               description: option.description || null,
-              bus_stop_code: parseInt(addr.legalCode) // 디지털쉘터는 정류장 코드 포함
+              bus_stop_code: addr.legalCode // 디지털쉘터는 정류장 코드 포함
             })
           })
         })

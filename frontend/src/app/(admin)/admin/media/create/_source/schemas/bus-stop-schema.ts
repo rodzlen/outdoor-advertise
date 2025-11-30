@@ -33,7 +33,7 @@ export const busStopSchema = z
     bus_codes: z
       .array(
         z.object({
-          bus_stop_code: z.number().min(1, '정류장 코드가 필요합니다'),
+          bus_stop_code: z.string().min(1, '정류장 코드가 필요합니다'),
         })
       )
       .optional(),
@@ -46,7 +46,7 @@ export const busStopSchema = z
           transmission_per_day: z.number().min(0, '하루 송출 횟수를 입력해주세요'),
           price: z.number().min(0, '가격을 입력해주세요'),
           description: z.string().optional(),
-          bus_stop_code: z.number().optional(), // 디지털쉘터용
+          bus_stop_code: z.string().optional(), // 디지털쉘터용
         })
       )
       .optional(),

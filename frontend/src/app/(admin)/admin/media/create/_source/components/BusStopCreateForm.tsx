@@ -267,7 +267,7 @@ export function BusStopCreateForm() {
                   // 버스 정류장인 경우 상태 관리
                   // 새로운 버스 코드 리스트 생성
                   const newBusCodesArray = uniqueAddresses.map((addr) => ({
-                    bus_stop_code: parseInt(addr.legalCode),
+                    bus_stop_code: addr.legalCode,
                   }))
                   setValue('bus_codes', newBusCodesArray)
 

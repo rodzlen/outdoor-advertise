@@ -56,7 +56,7 @@ interface CampaignWithMedias {
       price: number
       description?: string | null
       bus_stop?: {
-        code: number | null
+        code: string | null
         name: string
       }
     }>

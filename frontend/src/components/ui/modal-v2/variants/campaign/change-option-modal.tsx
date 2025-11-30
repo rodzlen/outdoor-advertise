@@ -11,7 +11,7 @@ interface Option {
   transmission_per_day: number
   description?: string
   bus_stop?: {
-    code: number
+    code: string
     name: string
   }
 }
@@ -41,7 +41,7 @@ export function ChangeOptionModal({
   periodValue,
   onConfirm,
 }: ChangeOptionModalProps) {
-  const [selectedOptions, setSelectedOptions] = useState<Map<number, number[]>>(new Map())
+  const [selectedOptions, setSelectedOptions] = useState<Map<number | string, number[]>>(new Map())
 
   // 옵션 목록 조회
   const { data, isLoading } = useV1CampaignsMediaOptionsListQuery({
@@ -57,7 +57,7 @@ export function ChangeOptionModal({
   // 현재 선택된 옵션으로 초기화
   useEffect(() => {
     if (currentOptionIds && data?.results) {
-      const newMap = new Map<number, number[]>()
+      const newMap = new Map<number | string, number[]>()
 
       currentOptionIds.forEach((optionId) => {
         const option = (data.results as unknown as Option[]).find((o) => o.option_id === optionId)

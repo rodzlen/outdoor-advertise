@@ -66,7 +66,7 @@ export const busPackageSchema = z.object({
   bus_stop_items: z
     .array(
       z.object({
-        bus_stop_code: z.number().min(1, '정류장 코드가 필요합니다'),
+        bus_stop_code: z.string().min(1, '정류장 코드가 필요합니다'),
       })
     )
     .min(1, '최소 1개의 정류소가 필요합니다'),
@@ -79,7 +79,7 @@ export const busPackageSchema = z.object({
         transmission_per_day: z.number().min(1, '하루 송출 횟수를 입력해주세요'),
         price: z.number().min(0, '가격을 입력해주세요'),
         description: z.string().max(50).optional(),
-        bus_stop_code: z.number().optional(), // 버스 패키지의 경우 선택적
+        bus_stop_code: z.string().optional(), // 버스 패키지의 경우 선택적
       })
     )
     .min(1, '최소 1개의 옵션이 필요합니다'),

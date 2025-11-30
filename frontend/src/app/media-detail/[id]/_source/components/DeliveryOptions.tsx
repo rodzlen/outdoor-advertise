@@ -19,7 +19,7 @@ interface BusStopOption {
 }
 
 interface BusStopGroup {
-  bus_stop_code: number
+  bus_stop_code: string
   bus_stop_name: string
   lat: number
   lon: number
@@ -30,14 +30,14 @@ interface DeliveryOptionsProps {
   optionType: 'delivery' | 'busStop'
   deliveryOptions: DeliveryOption[]
   busStopGroups?: BusStopGroup[]
-  busStopItems?: Array<{ bus_stop_code: number; bus_stop_name: string }>  // 스마트쉘터용 정류장 정보
+  busStopItems?: Array<{ bus_stop_code: string; bus_stop_name: string }>  // 스마트쉘터용 정류장 정보
   selectedOption: DeliveryOption | null
-  selectedBusStopOptions?: Record<number, number[]>
+  selectedBusStopOptions?: Record<string, number[]>
   onSelectOption: (option: DeliveryOption) => void
   onSelectBusStopOption?: (
     optionId: number,
     option: BusStopOption,
-    groupInfo: { code: number; name: string }
+    groupInfo: { code: string; name: string }
   ) => void
   periodType?: '개월' | '주'  // 가격 단위 표시를 위한 기간 타입 추가
   periodValue?: number  // 단위 가격 계산을 위한 기간 값 추가
