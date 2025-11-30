@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location, Media } from '@/types/entities'
@@ -170,7 +170,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     console.log('마커 클릭됨:', mediaId)
   }
 
-  const handleSearch = () => {
+  const handleSearch = useCallback(() => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
     if (selectedCity) params.set('city', selectedCity)
@@ -180,7 +180,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       params.set('q', searchInput.trim())
     }
     router.push(`/media-list?${params.toString()}`)
-  }
+  }, [mediaType, selectedCity, selectedDistrict, selectedDong, searchInput, router])
 
   // 시/도 선택 시 구/군 목록 업데이트 - 동적 locations 사용
   useEffect(() => {
@@ -215,6 +215,19 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       refetch()
     }
   }, [isAuthenticated, refetch])
+
+  // 검색어 입력 후 자동 검색 (debounce)
+  useEffect(() => {
+    // 탭 변경 시에는 자동 검색하지 않음
+    if (isTabChanged) return
+    
+    const timer = setTimeout(() => {
+      // 검색어가 변경되었을 때만 실행
+      handleSearch()
+    }, 600) // 600ms 딜레이
+
+    return () => clearTimeout(timer)
+  }, [searchInput, isTabChanged, handleSearch])
 
   // 패키지 탭 관련 로직 제거 (통합 API 사용)
 
