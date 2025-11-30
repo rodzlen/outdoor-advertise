@@ -512,34 +512,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       <CampaignLayout.Header title={campaignName || campaign.name} subtitle={<StatusBadge />} />
 
       <CampaignLayout.Content>
-        <div className="relative">
-          <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-            <MediaFilters
-              filter={{ category: selectedCategory }}
-              availableCategories={availableCategories}
-              onFilterChange={(filter) => {
-                if (filter.category) {
-                  setSelectedCategory(filter.category as MediaCategory)
-                } else {
-                  setSelectedCategory('all')
-                }
-              }}
-              showSearch={false}
-              showPriceRange={false}
-              className="w-full lg:flex-1"
-            />
-            <MediaEditControls
-              campaignMedias={campaign.medias.map((media) => ({
-                id: media.id,
-                campaignItemId: media.campaignItemId,
-              }))}
-            />
-          </div>
-        </div>
-
         {/* AI 분석 리포트 섹션 - AI 생성 캠페인인 경우만 표시 */}
         {campaign.ai_report && (
-          <div className="mt-6">
+          <div>
             <AIAnalysisReport
               report={{
                 id: campaign.id,
@@ -566,6 +541,31 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
             />
           </div>
         )}
+
+        <div className={`relative ${campaign.ai_report ? 'mt-6' : ''}`}>
+          <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+            <MediaFilters
+              filter={{ category: selectedCategory }}
+              availableCategories={availableCategories}
+              onFilterChange={(filter) => {
+                if (filter.category) {
+                  setSelectedCategory(filter.category as MediaCategory)
+                } else {
+                  setSelectedCategory('all')
+                }
+              }}
+              showSearch={false}
+              showPriceRange={false}
+              className="w-full lg:flex-1"
+            />
+            <MediaEditControls
+              campaignMedias={campaign.medias.map((media) => ({
+                id: media.id,
+                campaignItemId: media.campaignItemId,
+              }))}
+            />
+          </div>
+        </div>
 
         <div
           className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} mt-4 gap-4 sm:mt-6 sm:gap-5 lg:gap-6 xl:gap-[30px] ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}
