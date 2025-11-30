@@ -115,7 +115,7 @@ export function CampaignListContent() {
         (Object.keys(statusMapping).find(
           (key) => statusMapping[key as CampaignStatus] === campaign.status
         ) as CampaignStatus) || 'planning',
-      imageUrl: undefined, // API에 이미지 정보가 없음
+      imageUrl: campaign.image, // API의 image 필드 사용
       type: campaign.type as 'ai' | 'user',
     })) || []
 
