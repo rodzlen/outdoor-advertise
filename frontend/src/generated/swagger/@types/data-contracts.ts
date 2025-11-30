@@ -1050,7 +1050,7 @@ export interface BusStationWithOptionsType {
 }
 
 export interface BusStopType {
-  code: number
+  code: string
   name: string
 }
 
@@ -1058,8 +1058,11 @@ export interface BusStopType {
  * 버스 정류소 코드 입력용 Serializer
  */
 export interface BusStopCodeInputRequestType {
-  /** 버스 정류소 코드 */
-  bus_stop_code: number
+  /**
+   * 버스 정류소 코드
+   * @minLength 1
+   */
+  bus_stop_code: string
 }
 
 /**
@@ -1255,6 +1258,7 @@ export interface CampaignListType {
    * * `ai` - ai
    */
   type?: TypeEnumType
+  readonly image: string
 }
 
 /**
@@ -2066,8 +2070,11 @@ export interface MediaOptionCreateRequestType {
   price: number
   /** @maxLength 50 */
   description?: string
-  /** 버스 단일 광고인 경우 필수 */
-  bus_stop_code?: number
+  /**
+   * 버스 단일 광고인 경우 필수
+   * @minLength 1
+   */
+  bus_stop_code?: string
 }
 
 /**
@@ -2191,8 +2198,11 @@ export interface OptionInputRequestType {
   price: number
   /** @maxLength 50 */
   description?: string | null
-  /** 디지털쉘터용 - 버스 정류장 코드 */
-  bus_stop_code?: number
+  /**
+   * 디지털쉘터용 - 버스 정류장 코드
+   * @minLength 1
+   */
+  bus_stop_code?: string
 }
 
 export interface PaginatedAdminCampaignListType {
@@ -2970,7 +2980,8 @@ export interface PatchedMediaOptionUpdateRequestType {
   price?: number
   /** @maxLength 50 */
   description?: string
-  bus_stop_code?: number
+  /** @minLength 1 */
+  bus_stop_code?: string
 }
 
 export interface PatchedMemoRequestType {
