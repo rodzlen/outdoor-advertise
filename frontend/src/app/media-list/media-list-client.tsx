@@ -34,7 +34,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // 탭 상태 관리 - 로컬 상태 사용
   const [activeTab, setActiveTab] = useState<MediaCategory>(searchParams.type || 'billboard')
-  
+
   // URL 파라미터 파싱
   const mediaType = activeTab
   // 탭이 변경되면 페이지를 1로 리셋, 같으면 URL의 페이지 사용
@@ -44,7 +44,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const selectedCity = isTabChanged ? undefined : searchParams.city
   const selectedDistrict = isTabChanged ? undefined : searchParams.district
   const selectedDong = isTabChanged ? undefined : searchParams.dong
-  const searchQuery = isTabChanged ? '' : (searchParams.q || '')
+  const searchQuery = isTabChanged ? '' : searchParams.q || ''
 
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
@@ -55,30 +55,30 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // 매체 타입 매핑 (MediaCategory → API enum)
   const mediaTypeMap: Partial<Record<MediaCategory, V1MediasLocationsRetrieveParamsEnumType>> = {
-    'billboard': 'billboard',
-    'busStop': 'bus',
-    'apartment': 'elevator'
+    billboard: 'billboard',
+    busStop: 'bus',
+    apartment: 'elevator',
   }
 
   // 매체가 있는 지역만 가져오기
   const { data: locationData, isLoading: isLocationLoading } = useV1MediasLocationsRetrieveQuery({
-    variables: { 
-      mediaCategory: mediaTypeMap[mediaType]! 
+    variables: {
+      mediaCategory: mediaTypeMap[mediaType]!,
     },
     options: {
       enabled: !!mediaTypeMap[mediaType],
       staleTime: 5 * 60 * 1000, // 5분 캐시
-      gcTime: 30 * 60 * 1000 // 30분 보관
-    }
+      gcTime: 30 * 60 * 1000, // 30분 보관
+    },
   })
 
   // API 응답을 Location[] 형식으로 변환
   const dynamicLocations = useMemo(() => {
     // API 데이터가 없으면 폴백으로 전체 locations 사용
     if (!locationData?.locations) return locations
-    
+
     const result: Location[] = []
-    
+
     locationData.locations.forEach((city) => {
       // 시/도 추가
       const cityId = city.city
@@ -87,13 +87,13 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
         name: city.city,
         type: 'city',
         parentId: undefined,
-        displayOrder: 0
+        displayOrder: 0,
       })
-      
+
       city.districts?.forEach((district) => {
         // district가 null인 경우 건너뛰기
         if (!district.district) return
-        
+
         // 구/군 추가
         const districtId = `${cityId}_${district.district}`
         result.push({
@@ -101,9 +101,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
           name: district.district,
           type: 'district',
           parentId: cityId,
-          displayOrder: 0
+          displayOrder: 0,
         })
-        
+
         // 동 추가
         district.towns?.forEach((town) => {
           const dongId = `${districtId}_${town}`
@@ -112,12 +112,12 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             name: town,
             type: 'dong',
             parentId: districtId,
-            displayOrder: 0
+            displayOrder: 0,
           })
         })
       })
     })
-    
+
     return result
   }, [locationData, locations])
 
@@ -264,8 +264,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Header */}
-      <header className="bg-white pt-5">
+      {/* Header - Sticky */}
+      <div className="sticky top-20 z-50 bg-white pt-5 isolate">
         {/* Category Tabs */}
         <div className="container mx-auto max-w-full">
           <div className="scrollbar-hide flex items-center gap-4 overflow-x-auto">
@@ -383,21 +383,21 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
         {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
         <div className="-mx-5 border-b border-gray-200 sm:-mx-20"></div>
-      </header>
+      </div>
 
       {/* Main Content */}
-      <main className="container mx-auto max-w-full py-8">
+      <main className="container mx-auto max-w-full py-8 relative overflow-hidden">
         {/* 🔄 로딩 상태일 때 콘텐츠 영역만 스켈레톤 */}
         {isLoading || isLocationLoading ? (
           <>
             {/* Page Title Skeleton */}
             <div className="mb-6 animate-pulse">
-              <div className="h-8 w-40 rounded bg-gray-200 mb-2"></div>
+              <div className="mb-2 h-8 w-40 rounded bg-gray-200"></div>
               <div className="h-4 w-24 rounded bg-gray-200"></div>
             </div>
 
             {/* Media Grid Skeleton */}
-            <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 animate-pulse">
+            <div className="mb-20 grid animate-pulse grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
               {[...Array(10)].map((_, i) => (
                 <div key={`skeleton-${mediaType}-${i}`} className="space-y-3">
                   {/* 이미지 영역 */}
@@ -422,8 +422,12 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             {/* Page Title */}
             {!showMap && (
               <div className="mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 lg:text-3xl">{getMediaTitle()} 광고</h2>
-                <p className="mt-2 text-sm text-gray-600">총 {pagination.totalCount || 0}개의 매체</p>
+                <h2 className="text-2xl font-bold text-gray-900 lg:text-3xl">
+                  {getMediaTitle()} 광고
+                </h2>
+                <p className="mt-2 text-sm text-gray-600">
+                  총 {pagination.totalCount || 0}개의 매체
+                </p>
               </div>
             )}
 
@@ -450,7 +454,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
               {/* Media Grid - Show when not expanded */}
               {!showMap && (
-                <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 relative z-0">
                   {transformedData.map((item) => (
                     <MediaCard
                       key={item.id}
@@ -512,67 +516,74 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             </div>
 
             {/* Pagination */}
-            {!showMap && pagination.totalCount > 0 && Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) >= 1 && (
-              <div className="flex items-center justify-center gap-2 pb-20">
-                <button
-                  className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                >
-                  <ChevronLeft className="h-5 w-5 text-gray-900" />
-                </button>
+            {!showMap &&
+              pagination.totalCount > 0 &&
+              Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) >= 1 && (
+                <div className="flex items-center justify-center gap-2 pb-20">
+                  <button
+                    className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    <ChevronLeft className="h-5 w-5 text-gray-900" />
+                  </button>
 
-                {/* Page Numbers */}
-                {Array.from({ length: Math.min(5, Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)) }, (_, i) => {
-                  const totalPages = Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)
-                  let pageNum
-                  if (totalPages <= 5) {
-                    pageNum = i + 1
-                  } else if (currentPage <= 3) {
-                    pageNum = i + 1
-                  } else if (currentPage >= totalPages - 2) {
-                    pageNum = totalPages - 4 + i
-                  } else {
-                    pageNum = currentPage - 2 + i
-                  }
+                  {/* Page Numbers */}
+                  {Array.from(
+                    { length: Math.min(5, Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)) },
+                    (_, i) => {
+                      const totalPages = Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)
+                      let pageNum
+                      if (totalPages <= 5) {
+                        pageNum = i + 1
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i
+                      } else {
+                        pageNum = currentPage - 2 + i
+                      }
 
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => handlePageChange(pageNum)}
-                      className={`h-8 w-8 cursor-pointer rounded-lg text-sm font-medium transition-colors ${
-                        currentPage === pageNum
-                          ? 'bg-gray-900 text-white'
-                          : 'text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  )
-                })}
-
-                {currentPage < Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) - 2 &&
-                  Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) > 5 && (
-                    <>
-                      <span className="px-2 text-gray-700">...</span>
-                      <button
-                        onClick={() => handlePageChange(Math.ceil(pagination.totalCount / ITEMS_PER_PAGE))}
-                        className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
-                      >
-                        {Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)}
-                      </button>
-                    </>
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() => handlePageChange(pageNum)}
+                          className={`h-8 w-8 cursor-pointer rounded-lg text-sm font-medium transition-colors ${
+                            currentPage === pageNum
+                              ? 'bg-gray-900 text-white'
+                              : 'text-gray-700 hover:bg-gray-100'
+                          }`}
+                        >
+                          {pageNum}
+                        </button>
+                      )
+                    }
                   )}
 
-                <button
-                  className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)}
-                >
-                  <ChevronLeft className="h-5 w-5 rotate-180 text-gray-900" />
-                </button>
-              </div>
-            )}
+                  {currentPage < Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) - 2 &&
+                    Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) > 5 && (
+                      <>
+                        <span className="px-2 text-gray-700">...</span>
+                        <button
+                          onClick={() =>
+                            handlePageChange(Math.ceil(pagination.totalCount / ITEMS_PER_PAGE))
+                          }
+                          className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                        >
+                          {Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)}
+                        </button>
+                      </>
+                    )}
+
+                  <button
+                    className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)}
+                  >
+                    <ChevronLeft className="h-5 w-5 rotate-180 text-gray-900" />
+                  </button>
+                </div>
+              )}
           </>
         )}
       </main>
@@ -580,7 +591,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       {/* Floating Map Button - Hide when map is expanded */}
       {!showMap && (
         <button
-          className="fixed left-1/2 bottom-8 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full border border-gray-900 bg-white px-6 py-3 shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-shadow hover:shadow-xl"
+          className="fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full border border-gray-900 bg-white px-6 py-3 shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-shadow hover:shadow-xl"
           onClick={() => setShowMap(true)}
         >
           <Map className="h-5 w-5" />
