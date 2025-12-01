@@ -71,10 +71,10 @@ class UserSignupView(generics.CreateAPIView):
         if not terms_agreed.get("privacy", False):
             return Response({"error": "개인정보처리방침 동의는 필수입니다."}, status=status.HTTP_400_BAD_REQUEST)
 
-    # 사용자 생성
+        # 사용자 생성
         new_email = request.data["email"]
         if new_email and User.objects.filter(email=new_email).exists():
-            return Response(data={"errors":"이미 사용중인 이메일입니다."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(data={"errors": "이미 사용중인 이메일입니다."}, status=status.HTTP_400_BAD_REQUEST)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
@@ -94,6 +94,7 @@ class UserSignupView(generics.CreateAPIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
 
 @extend_schema(
     tags=["[User] User"],
