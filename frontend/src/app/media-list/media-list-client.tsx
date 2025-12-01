@@ -220,7 +220,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   useEffect(() => {
     // 탭 변경 시에는 자동 검색하지 않음
     if (isTabChanged) return
-    
+
     const timer = setTimeout(() => {
       // 검색어가 변경되었을 때만 실행
       handleSearch()
@@ -278,7 +278,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   return (
     <div className="min-h-screen bg-white">
       {/* Header - Sticky */}
-      <div className="sticky top-20 z-50 bg-white pt-5 isolate">
+      <div className="sticky top-20 isolate z-50 bg-white pt-5">
         {/* Category Tabs */}
         <div className="container mx-auto max-w-full">
           <div className="scrollbar-hide flex items-center gap-4 overflow-x-auto">
@@ -399,7 +399,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       </div>
 
       {/* Main Content */}
-      <main className="container mx-auto max-w-full py-8 relative overflow-hidden">
+      <main className="relative container mx-auto max-w-full overflow-hidden py-8">
         {/* 🔄 로딩 상태일 때 콘텐츠 영역만 스켈레톤 */}
         {isLoading || isLocationLoading ? (
           <>
@@ -467,7 +467,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
               {/* Media Grid - Show when not expanded */}
               {!showMap && (
-                <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 relative z-0">
+                <div className="relative z-0 mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                   {transformedData.map((item) => (
                     <MediaCard
                       key={item.id}
@@ -581,7 +581,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                           onClick={() =>
                             handlePageChange(Math.ceil(pagination.totalCount / ITEMS_PER_PAGE))
                           }
-                          className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                          className="h-8 w-8 cursor-pointer rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
                         >
                           {Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)}
                         </button>
@@ -604,7 +604,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       {/* Floating Map Button - Hide when map is expanded */}
       {!showMap && (
         <button
-          className="fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-white shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-all hover:bg-black hover:shadow-2xl animate-float"
+          className="animate-float fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-white shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-all hover:bg-black hover:shadow-2xl"
           onClick={() => setShowMap(true)}
         >
           <Map className="h-5 w-5 text-white" />
