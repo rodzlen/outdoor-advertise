@@ -67,7 +67,6 @@ function useMenuItems() {
       href: '/admin/terms',
       subItems: [
         { title: '약관 목록', href: '/admin/terms' },
-        { title: '새 약관 작성', href: '/admin/terms/create' },
       ],
     },
     {
@@ -265,7 +264,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Main Content */}
       <main
         className={cn(
-          "transition-all duration-300",
+          "transition-all duration-300 pt-16",
           sidebarOpen ? "ml-50" : "ml-0"
         )}
       >
