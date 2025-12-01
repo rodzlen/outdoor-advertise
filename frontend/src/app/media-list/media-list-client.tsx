@@ -277,23 +277,23 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   // handleProductTypeChange 제거 (통합 API 사용으로 불필요)
 
   // JSON-LD를 위한 데이터 준비
-  const jsonLdItems = transformedData.map(item => ({
+  const jsonLdItems = transformedData.map((item) => ({
     id: String(item.id),
     name: item.name,
     price: item.price,
     location: item.location,
-    imageUrl: item.imageUrl || undefined
+    imageUrl: item.imageUrl || undefined,
   }))
 
   return (
     <div className="min-h-screen bg-white">
       {/* 구조화된 데이터 */}
-      <MediaListJsonLd 
+      <MediaListJsonLd
         mediaType={mediaType}
         totalCount={pagination.totalCount}
         items={jsonLdItems}
       />
-      
+
       {/* Header - Sticky */}
       <div className="sticky top-20 isolate z-50 bg-white pt-5">
         {/* Category Tabs */}
@@ -416,7 +416,11 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       </div>
 
       {/* Main Content */}
-      <main className="relative container mx-auto max-w-full overflow-hidden py-8" role="main" aria-label="매체 리스트">
+      <main
+        className="relative container mx-auto max-w-full overflow-hidden py-8"
+        role="main"
+        aria-label="매체 리스트"
+      >
         {/* 🔄 로딩 상태일 때 콘텐츠 영역만 스켈레톤 */}
         {isLoading || isLocationLoading ? (
           <>
@@ -487,62 +491,62 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                 <section aria-label="매체 목록">
                   <h2 className="sr-only">매체 목록</h2>
                   <div className="relative z-0 mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-                  {transformedData.map((item) => (
-                    <MediaCard
-                      key={item.id}
-                      variant="media-list"
-                      media={{
-                        id: String(item.id),
-                        name: item.name,
-                        imageUrl: item.imageUrl || '/api/placeholder/400/300',
-                        price: item.price,
-                        priceUnit: item.priceUnit,
-                        location: item.location,
-                      }}
-                      showQuantity={false}
-                      showActions={false}
-                      onClick={() => {
-                        const params = new URLSearchParams()
-                        params.set('type', mediaType)
-                        // is_package 필드 기반으로 동적 productType 결정
-                        if (mediaType === 'busStop' || mediaType === 'apartment') {
-                          params.set('productType', item.isPackage ? 'package' : 'single')
+                    {transformedData.map((item) => (
+                      <MediaCard
+                        key={item.id}
+                        variant="media-list"
+                        media={{
+                          id: String(item.id),
+                          name: item.name,
+                          imageUrl: item.imageUrl || '/api/placeholder/400/300',
+                          price: item.price,
+                          priceUnit: item.priceUnit,
+                          location: item.location,
+                        }}
+                        showQuantity={false}
+                        showActions={false}
+                        onClick={() => {
+                          const params = new URLSearchParams()
+                          params.set('type', mediaType)
+                          // is_package 필드 기반으로 동적 productType 결정
+                          if (mediaType === 'busStop' || mediaType === 'apartment') {
+                            params.set('productType', item.isPackage ? 'package' : 'single')
+                          }
+                          window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
+                        }}
+                        onImageClick={() => {
+                          const params = new URLSearchParams()
+                          params.set('type', mediaType)
+                          // is_package 필드 기반으로 동적 productType 결정
+                          if (mediaType === 'busStop' || mediaType === 'apartment') {
+                            params.set('productType', item.isPackage ? 'package' : 'single')
+                          }
+                          window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
+                        }}
+                        overlay={
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (!isAuthenticated) {
+                                openLoginModal()
+                                return
+                              }
+                              toggleBookmark(item)
+                            }}
+                            className="absolute top-4 right-4 z-10 rounded-full bg-white p-2 shadow-lg transition-all hover:scale-110 hover:shadow-xl"
+                            title={item.isBookmarked ? '관심 해제' : '관심 등록'}
+                          >
+                            <Bookmark
+                              className={`h-5 w-5 transition-colors ${
+                                item.isBookmarked
+                                  ? 'text-brand-primary fill-[#6040B0]'
+                                  : 'text-gray-600 hover:text-gray-900'
+                              }`}
+                            />
+                          </button>
                         }
-                        window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
-                      }}
-                      onImageClick={() => {
-                        const params = new URLSearchParams()
-                        params.set('type', mediaType)
-                        // is_package 필드 기반으로 동적 productType 결정
-                        if (mediaType === 'busStop' || mediaType === 'apartment') {
-                          params.set('productType', item.isPackage ? 'package' : 'single')
-                        }
-                        window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
-                      }}
-                      overlay={
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            if (!isAuthenticated) {
-                              openLoginModal()
-                              return
-                            }
-                            toggleBookmark(item)
-                          }}
-                          className="absolute top-4 right-4 z-10 rounded-full bg-white p-2 shadow-lg transition-all hover:scale-110 hover:shadow-xl"
-                          title={item.isBookmarked ? '관심 해제' : '관심 등록'}
-                        >
-                          <Bookmark
-                            className={`h-5 w-5 transition-colors ${
-                              item.isBookmarked
-                                ? 'text-brand-primary fill-[#6040B0]'
-                                : 'text-gray-600 hover:text-gray-900'
-                            }`}
-                          />
-                        </button>
-                      }
-                    />
-                  ))}
+                      />
+                    ))}
                   </div>
                 </section>
               )}
@@ -623,7 +627,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       {/* Floating Map Button - Hide when map is expanded */}
       {!showMap && (
         <button
-          className="animate-float fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-white shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-all hover:bg-black hover:shadow-2xl"
+          className="animate-float fixed bottom-8 left-1/2 z-40 flex transform items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-white shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-all hover:bg-black hover:shadow-2xl"
           onClick={() => setShowMap(true)}
         >
           <Map className="h-5 w-5 text-white" />
