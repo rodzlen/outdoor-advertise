@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Eye, EyeOff, ChevronRight } from 'lucide-react'
 import { useV1UsersAuthSignupCreateMutation } from '@/generated/swagger/UserUser/UserUser.query'
+import { formatPhoneNumber, extractPhoneNumbers } from '@/utils/phone-format'
 
 // Zod 스키마 정의
 const signupSchema = z
@@ -216,7 +217,12 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               id="phone"
               type="tel"
               placeholder="010-0000-0000"
-              {...register('phone')}
+              {...register('phone', {
+                onChange: (e) => {
+                  const formatted = formatPhoneNumber(e.target.value)
+                  setValue('phone', formatted, { shouldValidate: true })
+                }
+              })}
               className={`h-14 rounded-lg px-4 text-base placeholder:text-neutral-400 ${
                 errors.phone
                   ? 'border-error focus:border-error focus:ring-[#dc0000]'
