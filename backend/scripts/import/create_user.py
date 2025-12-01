@@ -20,7 +20,7 @@ def create_users():
         password="test123!@#",
         company_name="테스트회사",
         name="테스트이름",
-        phone="01000000000",
+        phone="11000000000",
         social_provider="local",
         is_profile_completed=True,
     )
