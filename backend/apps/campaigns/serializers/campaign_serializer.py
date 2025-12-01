@@ -205,10 +205,11 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
 
     medias = CampaignMediaDetailSerializer(many=True, read_only=True)
     points = serializers.SerializerMethodField()
+    is_owner = serializers.SerializerMethodField()
 
     class Meta:
         model = Campaign
-        fields = ["campaign_id", "title", "status", "medias", "points", "ai_report", "budget", "hope_start_date"]
+        fields = ["campaign_id", "title", "status", "medias", "points", "ai_report", "budget", "hope_start_date", "is_owner"]
 
     @extend_schema_field(PointSerializer(many=True))
     def get_points(self, obj: Campaign):
@@ -249,6 +250,15 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                         )
 
         return points_list
+
+    def get_is_owner(self, obj: Campaign) -> bool:
+        """
+        현재 요청 사용자가 캠페인 소유자인지 확인
+        """
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return obj.user_id == request.user.id
+        return False
 
 
 class CampaignMediaOptionSerializer(serializers.ModelSerializer):
