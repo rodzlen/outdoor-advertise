@@ -143,7 +143,7 @@ export function ChangeOptionModal({
   return (
     <>
       {/* 배경 딤 처리 */}
-      <div className="fixed inset-0 z-[60] bg-black/60" onClick={onClose} />
+      <div className="fixed inset-0 z-[200] bg-black/60" onClick={onClose} />
 
       {/* 모달 */}
       <div

@@ -138,7 +138,7 @@ const ModalRoot = forwardRef<HTMLDivElement, ModalProps>(
                 {showOverlay && (
                   <Dialog.Overlay asChild forceMount>
                     <motion.div
-                      className={cn('fixed inset-0 z-[100] bg-neutral-800/60', overlayClassName)}
+                      className={cn('fixed inset-0 z-[200] bg-neutral-800/60', overlayClassName)}
                       initial="hidden"
                       animate="visible"
                       exit="hidden"
@@ -171,7 +171,7 @@ const ModalRoot = forwardRef<HTMLDivElement, ModalProps>(
                   <motion.div
                     ref={ref}
                     className={cn(
-                      'fixed inset-0 z-[100] flex',
+                      'fixed inset-0 z-[200] flex',
                       positionClasses[position],
                       'pointer-events-none',
                       contentClassName
