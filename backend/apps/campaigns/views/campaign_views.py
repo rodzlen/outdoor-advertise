@@ -11,7 +11,7 @@ from drf_spectacular.utils import (
 )
 from rest_framework import generics, serializers, status
 from rest_framework.exceptions import NotFound, PermissionDenied
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -65,12 +65,10 @@ class CampaignListView(generics.ListAPIView):
 class CampaignDetailView(generics.RetrieveAPIView):
     serializer_class = CampaignDetailSerializer
     lookup_field = "campaign_id"
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     def get_queryset(self):
         from apps.medias.models import ElevatorPKGItem
-
-        user = self.request.user
 
         # --- 옵션 Prefetch (bus_stop 제거 - 불필요) ---
         option_prefetch = Prefetch(
@@ -110,10 +108,8 @@ class CampaignDetailView(generics.RetrieveAPIView):
             "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
         ).prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch, elevator_pkg_prefetch)
 
-        # 최종 Campaign 쿼리
-        queryset = Campaign.objects.filter(user_id=user.id).prefetch_related(
-            Prefetch("medias", queryset=campaign_media_queryset)
-        )
+        # 공유 기능을 위해 모든 캠페인 조회 (사용자 필터링 제거)
+        queryset = Campaign.objects.all().prefetch_related(Prefetch("medias", queryset=campaign_media_queryset))
 
         return queryset
 
