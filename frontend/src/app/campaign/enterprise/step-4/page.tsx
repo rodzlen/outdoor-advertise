@@ -24,8 +24,8 @@ const aiPromptSchema = z.object({
     .refine(val => val.trim().length >= 10, {
       message: '최소 10자 이상 입력해주세요'
     })
-    .refine(val => val.length <= 100, {
-      message: '최대 100자까지 입력 가능합니다'
+    .refine(val => val.length <= 500, {
+      message: '최대 500자까지 입력 가능합니다'
     })
 })
 

@@ -25,7 +25,7 @@ export function BusPackageCreateForm() {
   const { createBusPackage, isLoading } = useBusPackageCreate()
   const [images, setImages] = useState<File[]>([])
   const [selectedBusStops, setSelectedBusStops] = useState<
-    { bus_stop_id: number; code: number; name: string }[]
+    { bus_stop_id: number; code: string; name: string }[]
   >([])
   const [busStopSearchForm, setBusStopSearchForm] = useState({
     search: '',
@@ -52,7 +52,7 @@ export function BusPackageCreateForm() {
       transmission_per_day: number
       price: number
       description: string
-      bus_stop_code?: number
+      bus_stop_code?: string
     }>
   >([])
 
@@ -119,7 +119,7 @@ export function BusPackageCreateForm() {
     setValue('options', packageOptions)
   }, [packageOptions, setValue])
 
-  const handleBusStopAdd = (busStop: { bus_stop_id: number; code: number; name: string }) => {
+  const handleBusStopAdd = (busStop: { bus_stop_id: number; code: string; name: string }) => {
     if (!selectedBusStops.find((stop) => stop.bus_stop_id === busStop.bus_stop_id)) {
       setSelectedBusStops((prev) => [...prev, busStop])
     }
@@ -559,7 +559,7 @@ export function BusPackageCreateForm() {
                                   onClick={() =>
                                     handleBusStopAdd({
                                       bus_stop_id: busStop.bus_stop_id,
-                                      code: parseInt(busStop.bus_stop_code),
+                                      code: busStop.bus_stop_code,
                                       name: busStop.bus_stop_name,
                                     })
                                   }

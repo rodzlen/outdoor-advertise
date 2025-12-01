@@ -44,7 +44,11 @@ export const AuthService = {
 
       return { user: data?.user }
     } catch (error: any) {
-      throw new Error(error?.response?.data?.message || '로그인에 실패했습니다.')
+      const errorMessage = error?.response?.data?.non_field_errors?.[0] 
+        || error?.response?.data?.message 
+        || error?.message 
+        || '로그인에 실패했습니다.'
+      throw new Error(errorMessage)
     }
   },
 

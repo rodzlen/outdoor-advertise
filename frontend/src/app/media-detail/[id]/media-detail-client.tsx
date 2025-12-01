@@ -61,7 +61,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const [isMapExpanded, setIsMapExpanded] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
   // 버스정류장별 선택된 옵션 관리 (정류장 코드별로 다중 선택)
-  const [selectedBusStopOptions, setSelectedBusStopOptions] = useState<Record<number, number[]>>({})
+  const [selectedBusStopOptions, setSelectedBusStopOptions] = useState<Record<string, number[]>>({})
 
   // 북마크 상태 동기화
   useEffect(() => {
@@ -161,7 +161,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     const selectedOptions: any[] = []
     Object.entries(selectedBusStopOptions).forEach(([busStopCode, optionIds]) => {
       // media.options에서 해당 정류장 찾기
-      const group = (media.options as any[])?.find((g: any) => g.bus_stop_code === Number(busStopCode))
+      const group = (media.options as any[])?.find((g: any) => g.bus_stop_code === busStopCode)
       if (group) {
         // 각 선택된 옵션 ID에 대해 정보 추가
         optionIds.forEach(optionId => {
@@ -364,7 +364,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   }
 
   // 버스정류장 옵션 다중 선택 핸들러 (정류장별 다중 선택/해제)
-  const handleSelectBusStopOption = (optionId: number, option: any, groupInfo: { code: number, name: string }) => {
+  const handleSelectBusStopOption = (optionId: number, option: any, groupInfo: { code: string, name: string }) => {
     setSelectedBusStopOptions(prev => {
       const currentSelected = prev[groupInfo.code] || []
       

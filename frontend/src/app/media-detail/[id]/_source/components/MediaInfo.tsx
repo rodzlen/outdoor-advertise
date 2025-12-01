@@ -8,7 +8,7 @@ interface MediaInfoProps {
   onShare: () => void
   onShowDetail: () => void
   category?: MediaCategory
-  busStopItems?: Array<{ bus_stop_code: number; bus_stop_name: string }>
+  busStopItems?: Array<{ bus_stop_code: string; bus_stop_name: string }>
 }
 
 export function MediaInfo({

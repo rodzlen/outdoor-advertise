@@ -221,7 +221,7 @@ export function useMediaData(
       images:
         elevatorDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') ||
         [],
-      description: elevatorDetail.description || elevatorDetail.title || '',
+      description: elevatorDetail.description || '',
       deliveryOptions: (elevatorDetail.option || []).map((opt: any) => ({
         id: String(opt.option_id),
         name: `${opt.transmission_second}초`,
@@ -308,7 +308,7 @@ export function useMediaData(
       },
       images:
         busDetail.image_url?.filter((url: any): url is string => url !== null && url !== '') || [],
-      description: busDetail.description || busDetail.title || '',
+      description: busDetail.description || '',
       // deliveryOptions: 디지털쉘터 패키지는 루트 options 사용, 스마트쉘터는 루트 options, 디지털쉘터 단일은 정류장별 옵션
       deliveryOptions: (() => {
         // 루트에 options가 있는 경우 (디지털쉘터 패키지 포함)

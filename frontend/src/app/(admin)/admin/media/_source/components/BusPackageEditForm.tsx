@@ -579,7 +579,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                                     size="sm"
                                     onClick={() => handleBusStopAdd({
                                       bus_stop_id: busStop.bus_stop_id,
-                                      code: parseInt(busStop.bus_stop_code),
+                                      code: busStop.bus_stop_code,
                                       name: busStop.bus_stop_name
                                     })}
                                     disabled={!!isSelected}

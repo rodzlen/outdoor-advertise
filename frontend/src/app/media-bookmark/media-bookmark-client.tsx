@@ -69,10 +69,20 @@ export default function MediaBookmarkClient() {
   }
 
   // 검색 실행 함수
-  const handleSearch = () => {
+  const handleSearch = useCallback(() => {
     setSearchQuery(searchInput.trim())
     setCurrentPage(1)
-  }
+  }, [searchInput])
+
+  // 검색어 입력 후 자동 검색 (debounce)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      // 검색어가 변경되었을 때만 실행
+      handleSearch()
+    }, 600) // 600ms 딜레이
+
+    return () => clearTimeout(timer)
+  }, [searchInput, handleSearch])
 
   // 페이지 변경 핸들러
   const handlePageChange = (page: number) => {

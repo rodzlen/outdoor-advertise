@@ -1,11 +1,12 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location, Media } from '@/types/entities'
 import { MediaListMap } from './_source/components/MediaListMap'
+import { MediaListJsonLd } from './_source/components/MediaListJsonLd'
 import { MediaCard } from '@/components/MediaCard'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
@@ -170,7 +171,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     console.log('마커 클릭됨:', mediaId)
   }
 
-  const handleSearch = () => {
+  const handleSearch = useCallback(() => {
     const params = new URLSearchParams()
     params.set('type', mediaType)
     if (selectedCity) params.set('city', selectedCity)
@@ -180,7 +181,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       params.set('q', searchInput.trim())
     }
     router.push(`/media-list?${params.toString()}`)
-  }
+  }, [mediaType, selectedCity, selectedDistrict, selectedDong, searchInput, router])
 
   // 시/도 선택 시 구/군 목록 업데이트 - 동적 locations 사용
   useEffect(() => {
@@ -215,6 +216,19 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       refetch()
     }
   }, [isAuthenticated, refetch])
+
+  // 검색어 입력 후 자동 검색 (debounce)
+  useEffect(() => {
+    // 탭 변경 시에는 자동 검색하지 않음
+    if (isTabChanged) return
+
+    const timer = setTimeout(() => {
+      // 검색어가 변경되었을 때만 실행
+      handleSearch()
+    }, 600) // 600ms 딜레이
+
+    return () => clearTimeout(timer)
+  }, [searchInput, isTabChanged, handleSearch])
 
   // 패키지 탭 관련 로직 제거 (통합 API 사용)
 
@@ -262,10 +276,26 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // handleProductTypeChange 제거 (통합 API 사용으로 불필요)
 
+  // JSON-LD를 위한 데이터 준비
+  const jsonLdItems = transformedData.map((item) => ({
+    id: String(item.id),
+    name: item.name,
+    price: item.price,
+    location: item.location,
+    imageUrl: item.imageUrl || undefined,
+  }))
+
   return (
     <div className="min-h-screen bg-white">
+      {/* 구조화된 데이터 */}
+      <MediaListJsonLd
+        mediaType={mediaType}
+        totalCount={pagination.totalCount}
+        items={jsonLdItems}
+      />
+
       {/* Header - Sticky */}
-      <div className="sticky top-20 z-50 bg-white pt-5 isolate">
+      <div className="sticky top-20 isolate z-50 bg-white pt-5">
         {/* Category Tabs */}
         <div className="container mx-auto max-w-full">
           <div className="scrollbar-hide flex items-center gap-4 overflow-x-auto">
@@ -386,7 +416,11 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       </div>
 
       {/* Main Content */}
-      <main className="container mx-auto max-w-full py-8 relative overflow-hidden">
+      <main
+        className="relative container mx-auto max-w-full overflow-hidden py-8"
+        role="main"
+        aria-label="매체 리스트"
+      >
         {/* 🔄 로딩 상태일 때 콘텐츠 영역만 스켈레톤 */}
         {isLoading || isLocationLoading ? (
           <>
@@ -422,9 +456,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             {/* Page Title */}
             {!showMap && (
               <div className="mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 lg:text-3xl">
+                <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">
                   {getMediaTitle()} 광고
-                </h2>
+                </h1>
                 <p className="mt-2 text-sm text-gray-600">
                   총 {pagination.totalCount || 0}개의 매체
                 </p>
@@ -454,70 +488,72 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
               {/* Media Grid - Show when not expanded */}
               {!showMap && (
-                <div className="mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 relative z-0">
-                  {transformedData.map((item) => (
-                    <MediaCard
-                      key={item.id}
-                      variant="media-list"
-                      media={{
-                        id: String(item.id),
-                        name: item.name,
-                        imageUrl: item.imageUrl || '/api/placeholder/400/300',
-                        price: item.price,
-                        priceUnit: item.priceUnit,
-                        location: item.location,
-                      }}
-                      showQuantity={false}
-                      showActions={false}
-                      onClick={() => {
-                        const params = new URLSearchParams()
-                        params.set('type', mediaType)
-                        // is_package 필드 기반으로 동적 productType 결정
-                        if (mediaType === 'busStop' || mediaType === 'apartment') {
-                          params.set('productType', item.isPackage ? 'package' : 'single')
+                <section aria-label="매체 목록">
+                  <h2 className="sr-only">매체 목록</h2>
+                  <div className="relative z-0 mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                    {transformedData.map((item) => (
+                      <MediaCard
+                        key={item.id}
+                        variant="media-list"
+                        media={{
+                          id: String(item.id),
+                          name: item.name,
+                          imageUrl: item.imageUrl || '/api/placeholder/400/300',
+                          price: item.price,
+                          priceUnit: item.priceUnit,
+                          location: item.location,
+                        }}
+                        showQuantity={false}
+                        showActions={false}
+                        onClick={() => {
+                          const params = new URLSearchParams()
+                          params.set('type', mediaType)
+                          // is_package 필드 기반으로 동적 productType 결정
+                          if (mediaType === 'busStop' || mediaType === 'apartment') {
+                            params.set('productType', item.isPackage ? 'package' : 'single')
+                          }
+                          window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
+                        }}
+                        onImageClick={() => {
+                          const params = new URLSearchParams()
+                          params.set('type', mediaType)
+                          // is_package 필드 기반으로 동적 productType 결정
+                          if (mediaType === 'busStop' || mediaType === 'apartment') {
+                            params.set('productType', item.isPackage ? 'package' : 'single')
+                          }
+                          window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
+                        }}
+                        overlay={
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (!isAuthenticated) {
+                                openLoginModal()
+                                return
+                              }
+                              toggleBookmark(item)
+                            }}
+                            className="absolute top-4 right-4 z-10 rounded-full bg-white p-2 shadow-lg transition-all hover:scale-110 hover:shadow-xl"
+                            title={item.isBookmarked ? '관심 해제' : '관심 등록'}
+                          >
+                            <Bookmark
+                              className={`h-5 w-5 transition-colors ${
+                                item.isBookmarked
+                                  ? 'text-brand-primary fill-[#6040B0]'
+                                  : 'text-gray-600 hover:text-gray-900'
+                              }`}
+                            />
+                          </button>
                         }
-                        window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
-                      }}
-                      onImageClick={() => {
-                        const params = new URLSearchParams()
-                        params.set('type', mediaType)
-                        // is_package 필드 기반으로 동적 productType 결정
-                        if (mediaType === 'busStop' || mediaType === 'apartment') {
-                          params.set('productType', item.isPackage ? 'package' : 'single')
-                        }
-                        window.open(`/media-detail/${item.id}?${params.toString()}`, '_blank')
-                      }}
-                      overlay={
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            if (!isAuthenticated) {
-                              openLoginModal()
-                              return
-                            }
-                            toggleBookmark(item)
-                          }}
-                          className="absolute top-4 right-4 z-10 rounded-full bg-white p-2 shadow-lg transition-all hover:scale-110 hover:shadow-xl"
-                          title={item.isBookmarked ? '관심 해제' : '관심 등록'}
-                        >
-                          <Bookmark
-                            className={`h-5 w-5 transition-colors ${
-                              item.isBookmarked
-                                ? 'text-brand-primary fill-[#6040B0]'
-                                : 'text-gray-600 hover:text-gray-900'
-                            }`}
-                          />
-                        </button>
-                      }
-                    />
-                  ))}
-                </div>
+                      />
+                    ))}
+                  </div>
+                </section>
               )}
             </div>
 
             {/* Pagination */}
-            {!showMap &&
-              pagination.totalCount > 0 &&
+            {pagination.totalCount > 0 &&
               Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) >= 1 && (
                 <div className="flex items-center justify-center gap-2 pb-20">
                   <button
@@ -568,7 +604,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                           onClick={() =>
                             handlePageChange(Math.ceil(pagination.totalCount / ITEMS_PER_PAGE))
                           }
-                          className="h-8 w-8 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                          className="h-8 w-8 cursor-pointer rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
                         >
                           {Math.ceil(pagination.totalCount / ITEMS_PER_PAGE)}
                         </button>
@@ -591,10 +627,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       {/* Floating Map Button - Hide when map is expanded */}
       {!showMap && (
         <button
-          className="fixed bottom-8 left-1/2 z-40 flex -translate-x-1/2 transform items-center gap-2 rounded-full border border-gray-900 bg-white px-6 py-3 shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-shadow hover:shadow-xl"
+          className="animate-float fixed bottom-8 left-1/2 z-40 flex transform items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-white shadow-[0px_0px_1px_0px_rgba(0,0,0,0.02),0px_6px_8px_0px_rgba(0,0,0,0.1),0px_16px_56px_0px_rgba(0,0,0,0.2)] transition-all hover:bg-black hover:shadow-2xl"
           onClick={() => setShowMap(true)}
         >
-          <Map className="h-5 w-5" />
+          <Map className="h-5 w-5 text-white" />
           <span className="font-semibold">지도</span>
         </button>
       )}
