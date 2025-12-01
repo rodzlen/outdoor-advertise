@@ -10,6 +10,8 @@ class UserSignupSerializer(serializers.ModelSerializer):
     password_confirm = serializers.CharField(write_only=True)
     terms_agreed = serializers.DictField(child=serializers.BooleanField(), write_only=True, required=False)
     is_profile_completed = serializers.BooleanField(default=True)
+    email = serializers.EmailField(validators=[])
+    phone = serializers.CharField(validators=[])
 
     class Meta:
         model = User
@@ -24,10 +26,19 @@ class UserSignupSerializer(serializers.ModelSerializer):
             "is_profile_completed",
         ]
 
+    def validate_email(self, value):
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("이미 사용중인 이메일입니다.")
+        return value
+
+    def validate_phone(self, value):
+        if User.objects.filter(phone=value).exists():
+            raise serializers.ValidationError("이미 사용중인 번호입니다.")
+        return value
+
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
             raise serializers.ValidationError("비밀번호가 일치하지 않습니다.")
-
         return attrs
 
     def create(self, validated_data):
