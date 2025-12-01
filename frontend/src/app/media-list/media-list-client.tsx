@@ -529,8 +529,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             </div>
 
             {/* Pagination */}
-            {!showMap &&
-              pagination.totalCount > 0 &&
+            {pagination.totalCount > 0 &&
               Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) >= 1 && (
                 <div className="flex items-center justify-center gap-2 pb-20">
                   <button
