@@ -113,23 +113,25 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         // 삭제 성공 시 store에서 관련 데이터 정리
         if (deletingMediaId) {
           const currentStore = useAICampaignReportStore.getState()
-          
+
           // changedOptions에서 삭제된 미디어 제거
           if (currentStore.changedOptions[deletingMediaId]) {
             delete currentStore.changedOptions[deletingMediaId]
           }
-          
+
           // mediaQuantities에서 삭제된 미디어 제거
           if (currentStore.mediaQuantities[deletingMediaId]) {
             delete currentStore.mediaQuantities[deletingMediaId]
           }
         }
-        
+
         // 짧은 애니메이션 후 즉시 데이터 새로고침
         setTimeout(async () => {
           // 올바른 쿼리 키로 무효화
-          await queryClient.invalidateQueries({ 
-            queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId: parseInt(campaign.id) })
+          await queryClient.invalidateQueries({
+            queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({
+              campaignId: parseInt(campaign.id),
+            }),
           })
           setDeletingMediaId(null)
         }, 200) // 200ms 후 DOM에서 완전 제거
@@ -234,13 +236,13 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     // Media 타입에서는 category 필드 사용
     const mediaType = media.category
     params.set('type', mediaType)
-    
+
     // 버스정류장, 아파트 매체인 경우 isPackage 값에 따라 productType 설정
     if (mediaType === 'busStop' || mediaType === 'apartment') {
       const isPackage = media.isPackage || false
       params.set('productType', isPackage ? 'package' : 'single')
     }
-    
+
     return `/media-detail/${media.id}?${params.toString()}`
   }
 
@@ -258,7 +260,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       .map((media) => {
         // 원본 캠페인 데이터에서 transmission 정보 찾기
         const originalMedia = campaign.medias.find((m) => m.id === media.id)
-        
+
         return {
           id: media.id,
           name: media.name,
@@ -300,9 +302,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       .map((point, index) => {
         const media = mediaList.find((m) => parseInt(m.id) === point.media_id)
         if (!media) return null
-        
+
         const originalMedia = campaign.medias.find((m) => parseInt(m.id) === point.media_id)
-        
+
         return {
           id: `${media.id}_${index}`, // 고유 ID 생성 (media_id + index)
           name: media.name,
@@ -480,7 +482,9 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
     try {
       // 삭제 애니메이션 시작 (짧게)
-      const mediaCard = document.querySelector(`[data-media-id="${deletingMediaId}"]`) as HTMLElement
+      const mediaCard = document.querySelector(
+        `[data-media-id="${deletingMediaId}"]`
+      ) as HTMLElement
       if (mediaCard) {
         mediaCard.setAttribute('data-deleting', 'true')
         mediaCard.style.opacity = '0'
@@ -493,11 +497,13 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         campaignId: parseInt(campaign.id),
         campaignItemId: media.campaignItemId,
       })
-      
+
       deleteConfirmModal.close()
     } catch (error) {
       // Error 발생 시 애니메이션 롤백
-      const mediaCard = document.querySelector(`[data-media-id="${deletingMediaId}"]`) as HTMLElement
+      const mediaCard = document.querySelector(
+        `[data-media-id="${deletingMediaId}"]`
+      ) as HTMLElement
       if (mediaCard) {
         mediaCard.setAttribute('data-deleting', 'false')
         mediaCard.style.opacity = '1'
@@ -508,7 +514,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   }
 
   return (
-    <CampaignLayout mode="detail" features={campaignFeatures}>
+    <CampaignLayout mode="detail" features={campaignFeatures} className="mb-20">
       <CampaignLayout.Header title={campaignName || campaign.name} subtitle={<StatusBadge />} />
 
       <CampaignLayout.Content>
@@ -571,7 +577,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} mt-4 gap-4 sm:mt-6 sm:gap-5 lg:gap-6 xl:gap-[30px] ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}
         >
           {!isMapExpanded && (
-            <div className="order-2 flex-1 lg:order-1 lg:flex-[1] xl:order-1 xl:flex-[1]">
+            <div className="order-2 flex-1 lg:order-1 lg:h-[500px] lg:flex-[1] lg:overflow-y-auto xl:order-1 xl:h-[550px] xl:flex-[1]">
               <CampaignLayout.MediaSection title="">
                 <div className="relative">
                   {filteredMedia.length === 0 ? (
@@ -579,7 +585,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                       선택된 카테고리에 해당하는 매체가 없습니다.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3 transition-all duration-300">
+                    <div className="grid grid-cols-1 gap-4 transition-all duration-300 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
                       {filteredMedia.map((media) => {
                         const quantity = mediaQuantities[media.id] || 1
 
@@ -654,7 +660,10 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                                   const isPackage = media.isPackage || false
                                   params.set('productType', isPackage ? 'package' : 'single')
                                 }
-                                window.open(`/media-detail/${media.id}?${params.toString()}`, '_blank')
+                                window.open(
+                                  `/media-detail/${media.id}?${params.toString()}`,
+                                  '_blank'
+                                )
                               }
                             }}
                           />
