@@ -84,6 +84,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
     status: mapStatus(data.status),
     budget: data.budget,
     ai_report: data.ai_report || undefined, // AI 리포트 데이터 (없으면 undefined)
+    is_owner: data.is_owner, // 소유자 여부 추가
     allPoints, // 모든 좌표 데이터 추가
     medias: data.medias.map((media) => {
       const coords = mediaCoordinates.get(media.media_id)

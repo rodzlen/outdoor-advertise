@@ -29,6 +29,7 @@ interface CampaignWithMedias {
   status: 'planning' | 'inquiring' | 'active' | 'completed'
   budget?: number | null
   ai_report?: string // AI 리포트 텍스트 (있으면 AI 생성 캠페인)
+  is_owner: boolean // 소유자 여부
   allPoints?: Array<{
     media_id: number
     lat: number
@@ -346,19 +347,19 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
   // 캠페인 기능 설정
   const campaignFeatures: CampaignFeatures = {
-    enableEdit: true,
-    enableInquiry: true,
+    enableEdit: campaign.is_owner,
+    enableInquiry: campaign.is_owner,
     enableAnalysis: !!campaign.ai_report, // AI 리포트가 있으면 AI 분석 섹션 표시
     enableComments: false,
     enableHistory: false,
     enableMap: true,
-    enableMediaManagement: true,
+    enableMediaManagement: true, // 매체 섹션은 항상 표시
     enableExport: false,
     viewMode: 'detail',
-    userRole: 'owner',
-    canEdit: true,
-    canDelete: true,
-    canInquire: true,
+    userRole: campaign.is_owner ? 'owner' : 'viewer',
+    canEdit: campaign.is_owner,
+    canDelete: campaign.is_owner,
+    canInquire: campaign.is_owner,
     canComment: false,
     canExport: false,
   }
@@ -564,12 +565,14 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               showPriceRange={false}
               className="w-full lg:flex-1"
             />
-            <MediaEditControls
-              campaignMedias={campaign.medias.map((media) => ({
-                id: media.id,
-                campaignItemId: media.campaignItemId,
-              }))}
-            />
+            {campaign.is_owner && (
+              <MediaEditControls
+                campaignMedias={campaign.medias.map((media) => ({
+                  id: media.id,
+                  campaignItemId: media.campaignItemId,
+                }))}
+              />
+            )}
           </div>
         </div>
 
