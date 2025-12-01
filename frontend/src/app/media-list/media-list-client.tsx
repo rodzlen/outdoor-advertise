@@ -6,6 +6,7 @@ import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location, Media } from '@/types/entities'
 import { MediaListMap } from './_source/components/MediaListMap'
+import { MediaListJsonLd } from './_source/components/MediaListJsonLd'
 import { MediaCard } from '@/components/MediaCard'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
@@ -275,8 +276,24 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // handleProductTypeChange 제거 (통합 API 사용으로 불필요)
 
+  // JSON-LD를 위한 데이터 준비
+  const jsonLdItems = transformedData.map(item => ({
+    id: String(item.id),
+    name: item.name,
+    price: item.price,
+    location: item.location,
+    imageUrl: item.imageUrl || undefined
+  }))
+
   return (
     <div className="min-h-screen bg-white">
+      {/* 구조화된 데이터 */}
+      <MediaListJsonLd 
+        mediaType={mediaType}
+        totalCount={pagination.totalCount}
+        items={jsonLdItems}
+      />
+      
       {/* Header - Sticky */}
       <div className="sticky top-20 isolate z-50 bg-white pt-5">
         {/* Category Tabs */}
@@ -399,7 +416,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       </div>
 
       {/* Main Content */}
-      <main className="relative container mx-auto max-w-full overflow-hidden py-8">
+      <main className="relative container mx-auto max-w-full overflow-hidden py-8" role="main" aria-label="매체 리스트">
         {/* 🔄 로딩 상태일 때 콘텐츠 영역만 스켈레톤 */}
         {isLoading || isLocationLoading ? (
           <>
@@ -435,9 +452,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             {/* Page Title */}
             {!showMap && (
               <div className="mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 lg:text-3xl">
+                <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">
                   {getMediaTitle()} 광고
-                </h2>
+                </h1>
                 <p className="mt-2 text-sm text-gray-600">
                   총 {pagination.totalCount || 0}개의 매체
                 </p>
@@ -467,7 +484,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
               {/* Media Grid - Show when not expanded */}
               {!showMap && (
-                <div className="relative z-0 mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                <section aria-label="매체 목록">
+                  <h2 className="sr-only">매체 목록</h2>
+                  <div className="relative z-0 mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                   {transformedData.map((item) => (
                     <MediaCard
                       key={item.id}
@@ -524,7 +543,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                       }
                     />
                   ))}
-                </div>
+                  </div>
+                </section>
               )}
             </div>
 
