@@ -4,7 +4,10 @@ import { useState, useEffect } from 'react'
 import type { AICampaignReport, Media } from '@/types/entities'
 import { calculateUnitPrice } from '@/lib/utils/price'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
-import { useV1CampaignsRegisterCreateMutation, useV1CampaignsCancelCreateMutation } from '@/generated/swagger/CampaignCampaign/CampaignCampaign.query'
+import {
+  useV1CampaignsRegisterCreateMutation,
+  useV1CampaignsCancelCreateMutation,
+} from '@/generated/swagger/CampaignCampaign/CampaignCampaign.query'
 import { useV1CampaignsPartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
@@ -224,7 +227,7 @@ export function FloatingActionBar({
 
   return (
     <>
-      <div className="z-notification fixed right-0 bottom-0 left-0 sm:right-6 sm:bottom-6 sm:left-auto md:right-10 md:bottom-10 lg:right-16 lg:bottom-16 xl:right-20 xl:bottom-20">
+      <div className="fixed right-0 bottom-0 left-0 z-[40] sm:right-6 sm:bottom-6 sm:left-auto md:right-10 md:bottom-10 lg:right-16 lg:bottom-16 xl:right-20 xl:bottom-20">
         <div className="flex h-auto w-full min-w-[280px] flex-col items-center justify-between rounded-none bg-white px-3 py-2 pr-2 shadow-[0_0_1px_0_rgba(0,0,0,0.02),0_6px_8px_0_rgba(0,0,0,0.10),0_16px_56px_0_rgba(0,0,0,0.20)] sm:h-14 sm:w-auto sm:min-w-[320px] sm:flex-row sm:rounded-[100px] sm:px-4 md:h-16 md:min-w-[380px] lg:min-w-[440px] lg:px-5">
           <div className="mb-1.5 flex h-10 flex-col justify-center sm:mb-0 sm:h-11 md:h-12">
             <div className="text-sm leading-tight font-semibold tracking-tight text-neutral-700 sm:text-base sm:tracking-[-0.3px] md:text-lg md:tracking-[-0.45px]">
@@ -237,9 +240,16 @@ export function FloatingActionBar({
 
           <button
             onClick={report.status === 'inquiring' ? handleCancelInquiry : handleInquiry}
-            disabled={isSubmitting || (report.status !== 'planning' && report.status !== 'inquiring') || isEditMode || !hasActiveMedia}
+            disabled={
+              isSubmitting ||
+              (report.status !== 'planning' && report.status !== 'inquiring') ||
+              isEditMode ||
+              !hasActiveMedia
+            }
             className={`h-8 w-full rounded-full px-3 py-1.5 text-xs leading-snug font-semibold tracking-tight transition-colors sm:h-10 sm:w-[180px] sm:px-4 sm:py-2 sm:text-sm sm:tracking-[-0.2px] md:h-11 md:w-[200px] md:py-2.5 md:text-[15px] md:tracking-[-0.3px] lg:h-12 lg:w-[212px] lg:py-3 lg:text-base lg:tracking-[-0.4px] ${
-              (report.status === 'planning' || report.status === 'inquiring') && !isEditMode && hasActiveMedia
+              (report.status === 'planning' || report.status === 'inquiring') &&
+              !isEditMode &&
+              hasActiveMedia
                 ? 'bg-brand-primary hover:bg-brand-primary-light text-white'
                 : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
             } disabled:opacity-50`}
