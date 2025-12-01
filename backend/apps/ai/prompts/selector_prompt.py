@@ -1,3 +1,5 @@
+from apps.ai.constants import CATEGORY_KOREAN_NAMES
+
 from .base_prompt import BasePrompt
 from .prompt_input import PromptInput
 
@@ -83,25 +85,23 @@ class SelectorPrompt(BasePrompt):
         - option_id
         - description
         - monthly_cost
+        - building_type (엘리베이터만)
         """
         media_results = self.input.media_results or []
         media_texts = []
 
-        # 카테고리 한글 매핑 (DB 값 기준)
-        category_kr = {
-            "bus": "버스정류장",
-            "elevator": "엘리베이터",
-            "billboard": "전광판",
-            "elevator_pkg": "엘리베이터 패키지",
-        }
-
         for media in media_results:
-            category = category_kr.get(media["media_category"], media["media_category"])
+            category = CATEGORY_KOREAN_NAMES.get(media["media_category"], media["media_category"])
+
+            # 엘리베이터 광고의 경우 건물 유형 표시
+            building_info = ""
+            if media.get("building_type"):
+                building_info = f"\n   건물 유형: {media['building_type']}"
 
             # 순번 대신 media_id를 강조하여 표시 (혼동 방지)
             media_text = f"""● media_id={media["media_id"]} | {category}
    월 비용: {media["monthly_cost"]:,}원
-   설명: {media.get("description", "설명 없음")}"""
+   설명: {media.get("description", "설명 없음")}{building_info}"""
             media_texts.append(media_text)
 
         return "\n\n".join(media_texts)

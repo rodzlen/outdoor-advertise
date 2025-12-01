@@ -21,3 +21,4 @@ class PromptInput:
     media_results: Optional[List[Dict]] = None  # SelectorPrompt용
     packages: Optional[List[Dict]] = None  # RecommenderPrompt용
     feedback_messages: Optional[List[BaseMessage]] = None  # Supervisor 피드백용
+    planner_reasoning: Optional[str] = None  # RecommenderPrompt용 (Planner의 매체 선택 근거)

@@ -4,7 +4,7 @@ from typing import Dict, List
 from django.db.models import Prefetch, Q
 
 from apps.ai.state import Location
-from apps.medias.models import BusStopItem, Media, MediaOption
+from apps.medias.models import BusStopItem, ElevatorAD, Media, MediaOption
 
 
 class IndividualQuery:
@@ -64,10 +64,13 @@ class IndividualQuery:
             bus_stop_filter = Q()
             if town and district and city:
                 bus_stop_filter = Q(
-                    bus_stop__location__city=city, bus_stop__location__district=district, bus_stop__location__town=town
+                    bus_stop__location__city=city,
+                    bus_stop__location__district__startswith=district,
+                    bus_stop__location__town=town,
                 )
             elif district and city:
-                bus_stop_filter = Q(bus_stop__location__city=city, bus_stop__location__district=district)
+                # district 부분 매칭: "용인시"가 "용인시 처인구"와 매칭되도록
+                bus_stop_filter = Q(bus_stop__location__city=city, bus_stop__location__district__startswith=district)
             elif city:
                 bus_stop_filter = Q(bus_stop__location__city=city)
 
@@ -81,12 +84,13 @@ class IndividualQuery:
             if town and district and city:
                 queryset = queryset.filter(
                     media_locations__location__city=city,
-                    media_locations__location__district=district,
+                    media_locations__location__district__startswith=district,
                     media_locations__location__town=town,
                 )
             elif district and city:
+                # district 부분 매칭: "용인시"가 "용인시 처인구"와 매칭되도록
                 queryset = queryset.filter(
-                    media_locations__location__city=city, media_locations__location__district=district
+                    media_locations__location__city=city, media_locations__location__district__startswith=district
                 )
             elif city:
                 queryset = queryset.filter(media_locations__location__city=city)
@@ -101,8 +105,20 @@ class IndividualQuery:
 
     def _convert_to_dict(self, queryset) -> List[Dict]:
         """Media QuerySet을 dict 리스트로 변환"""
+        # 먼저 queryset을 리스트로 변환
+        media_list = list(queryset)
+
+        # 엘리베이터 매체의 building_type 조회
+        elevator_media_ids = [m.media_id for m in media_list if m.media_category == "elevator"]
+        building_type_dict = {}
+        if elevator_media_ids:
+            elevator_ads = ElevatorAD.objects.filter(media_id__in=elevator_media_ids).values(
+                "media_id", "building_type"
+            )
+            building_type_dict = {e["media_id"]: e["building_type"] for e in elevator_ads}
+
         results = []
-        for media in queryset:
+        for media in media_list:
             # Prefetch로 필터링된 budget_options 사용
             if not hasattr(media, "budget_options") or not media.budget_options:
                 continue
@@ -118,16 +134,20 @@ class IndividualQuery:
             # 매체 이름에서 "애드로버 AI", "| 애드로버 AI" 등 모든 패턴 제거
             media_title = re.sub(r"(\s*\|\s*)?애드로버\s*AI", "", media.title).strip()
 
-            results.append(
-                {
-                    "media_id": media.media_id,
-                    "media_category": media.media_category,  # Media 테이블의 media_category 사용
-                    "option_id": media_option.option_id,  # ✅ option 테이블의 PK (media_option.id가 아님!)
-                    "name": media_title,
-                    "description": media.description,
-                    "monthly_cost": monthly_cost,
-                    "period_type": media.period_type,  # 계약 단위 타입 (주/개월)
-                }
-            )
+            result = {
+                "media_id": media.media_id,
+                "media_category": media.media_category,  # Media 테이블의 media_category 사용
+                "option_id": media_option.option_id,  # ✅ option 테이블의 PK (media_option.id가 아님!)
+                "name": media_title,
+                "description": media.description,
+                "monthly_cost": monthly_cost,
+                "period_type": media.period_type,  # 계약 단위 타입 (주/개월)
+            }
+
+            # 엘리베이터 광고의 경우 building_type 추가
+            if media.media_id in building_type_dict:
+                result["building_type"] = building_type_dict[media.media_id]
+
+            results.append(result)
 
         return results

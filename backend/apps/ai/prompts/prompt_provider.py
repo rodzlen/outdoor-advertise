@@ -52,7 +52,11 @@ class PromptProvider:
         return prompt.build()
 
     def get_recommender_prompt(
-        self, user_data: UserData, packages: List[Dict], feedback_messages: List[BaseMessage] = None
+        self,
+        user_data: UserData,
+        packages: List[Dict],
+        feedback_messages: List[BaseMessage] = None,
+        planner_reasoning: str = None,
     ) -> str:
         """RecommenderNode용 프롬프트 생성
 
@@ -60,11 +64,17 @@ class PromptProvider:
             user_data: 사용자 입력 데이터
             packages: Selector가 생성한 추천 패키지
             feedback_messages: Supervisor 피드백 메시지
+            planner_reasoning: Planner 노드의 매체 선택 근거
 
         Returns:
             빌드된 프롬프트 문자열
         """
-        prompt_input = PromptInput(user_data=user_data, packages=packages, feedback_messages=feedback_messages)
+        prompt_input = PromptInput(
+            user_data=user_data,
+            packages=packages,
+            feedback_messages=feedback_messages,
+            planner_reasoning=planner_reasoning,
+        )
         prompt = RecommenderPrompt(prompt_input)
         return prompt.build()
 

@@ -1,11 +1,12 @@
 import re
+from collections import Counter
 from typing import Dict, List
 
 from django.db import models as django_models
 
 from apps.ai.state import Location
 from apps.ai.utils.logger import get_logger
-from apps.medias.models import BusStopItem, ElevatorPKGItem, Media
+from apps.medias.models import BusStopItem, ElevatorAD, ElevatorPKGItem, Media
 
 
 class PackageQuery:
@@ -64,12 +65,13 @@ class PackageQuery:
         if town and district and city:
             location_filter = django_models.Q(
                 media_locations__location__city=city,
-                media_locations__location__district=district,
+                media_locations__location__district__startswith=district,
                 media_locations__location__town=town,
             )
         elif district and city:
+            # district 부분 매칭: "용인시"가 "용인시 처인구"와 매칭되도록
             location_filter = django_models.Q(
-                media_locations__location__city=city, media_locations__location__district=district
+                media_locations__location__city=city, media_locations__location__district__startswith=district
             )
         elif city:
             location_filter = django_models.Q(media_locations__location__city=city)
@@ -123,7 +125,19 @@ class PackageQuery:
             elif media_category == "elevator_pkg":
                 # 엘리베이터 패키지에 포함된 모든 elevator_ad ID 수집
                 elevator_pkg_items = ElevatorPKGItem.objects.filter(elevator_pkg_id=media.media_id)
-                result["elevator_ad_ids"] = list(elevator_pkg_items.values_list("elevator_ad_id", flat=True))
+                elevator_ad_ids = list(elevator_pkg_items.values_list("elevator_ad_id", flat=True))
+                result["elevator_ad_ids"] = elevator_ad_ids
+
+                # 패키지에 포함된 개별 광고들의 building_type 집계
+                if elevator_ad_ids:
+                    building_types = ElevatorAD.objects.filter(media_id__in=elevator_ad_ids).values_list(
+                        "building_type", flat=True
+                    )
+                    # 가장 많은 building_type을 대표값으로 사용
+                    type_counts = Counter(building_types)
+                    if type_counts:
+                        most_common_type = type_counts.most_common(1)[0][0]
+                        result["building_type"] = most_common_type
 
             results.append(result)
 
