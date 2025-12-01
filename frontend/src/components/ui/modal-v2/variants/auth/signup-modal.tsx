@@ -69,6 +69,8 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
+  const [phoneError, setPhoneError] = useState<string | null>(null)
+  const [emailError, setEmailError] = useState<string | null>(null)
 
   // 자동 생성된 회원가입 Mutation Hook
   const { mutateAsync: signup, isPending: isSubmitting } = useV1UsersAuthSignupCreateMutation({})
@@ -108,6 +110,8 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
 
   const onSubmit = async (data: SignupFormData) => {
     setServerError(null)
+    setPhoneError(null)
+    setEmailError(null)
 
     try {
       await signup({
@@ -140,13 +144,28 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
       }
     } catch (error: any) {
       // 필드별 에러 메시지 확인
-      const emailError = error?.response?.data?.email?.[0]
-      const errorMessage = emailError 
-        || error?.response?.data?.message 
-        || error?.message 
-        || '회원가입에 실패했습니다.'
+      const responseData = error?.response?.data
+      const emailErrorMsg = responseData?.email?.[0]
+      const phoneErrorMsg = responseData?.phone?.[0]
       
-      setServerError(errorMessage)
+      // 전화번호 에러가 있으면 별도로 설정
+      if (phoneErrorMsg) {
+        setPhoneError(phoneErrorMsg)
+      }
+      
+      // 이메일 에러가 있으면 별도로 설정
+      if (emailErrorMsg) {
+        setEmailError(emailErrorMsg)
+      }
+      
+      // 필드별 에러가 없는 경우에만 일반 에러 메시지 설정
+      if (!emailErrorMsg && !phoneErrorMsg) {
+        const errorMessage = responseData?.message 
+          || error?.message 
+          || '회원가입에 실패했습니다.'
+        setServerError(errorMessage)
+      }
+      
       console.error('회원가입 실패:', error)
     }
   }
@@ -232,6 +251,9 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
             {errors.phone && (
               <p className="text-error mt-2 px-1 text-[13px]">{errors.phone.message}</p>
             )}
+            {phoneError && (
+              <p className="text-error mt-2 px-1 text-[13px]">{phoneError}</p>
+            )}
           </div>
 
           {/* 아이디(이메일) */}
@@ -252,6 +274,9 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
             />
             {errors.email && (
               <p className="text-error mt-2 px-1 text-[13px]">{errors.email.message}</p>
+            )}
+            {emailError && (
+              <p className="text-error mt-2 px-1 text-[13px]">{emailError}</p>
             )}
           </div>
 
