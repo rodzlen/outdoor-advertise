@@ -1192,6 +1192,8 @@ export interface CampaignDetailType {
    * @format date-time
    */
   hope_start_date?: string | null
+  /** 현재 요청 사용자가 캠페인 소유자인지 확인 */
+  readonly is_owner: boolean
 }
 
 export interface CampaignHistoryType {
@@ -3061,8 +3063,6 @@ export interface RequestRequestType {
    * @minItems 1
    */
   location_codes: string[]
-  /** 지역 */
-  location_addresses?: AddressInputRequestType[]
   month: number
   budget: number
   /** @minLength 1 */
@@ -3252,7 +3252,6 @@ export interface UserSignupRequestType {
   /**
    * @format email
    * @minLength 1
-   * @maxLength 254
    */
   email: string
   /** @minLength 1 */
@@ -3269,10 +3268,7 @@ export interface UserSignupRequestType {
    * @maxLength 255
    */
   name: string
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
+  /** @minLength 1 */
   phone: string
   terms_agreed?: Record<string, boolean>
   /** @default true */
