@@ -131,12 +131,7 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ALLOWED_HOSTS
-ALLOWED_HOSTS = [
-    "outsourcing.test-os.site",  # ✅ 도메인 추가
-    "43.201.255.255",
-    "localhost",
-    "127.0.0.1",
-]
+ALLOWED_HOSTS = ["outsourcing.test-os.site", "43.201.255.255", "localhost", "127.0.0.1", "adrover.ai"]  # ✅ 도메인 추가
 
 # CORS Settings
 CORS_ALLOW_CREDENTIALS = True
@@ -145,6 +140,7 @@ CORS_ALLOWED_ORIGINS = [
     "https://outsourcing.test-os.site",  # 백엔드 (필요시)
     "http://localhost:5173",  # 로컬 개발
     "http://localhost:3000",
+    "https://adrover.ai",  # 배포계정
 ]
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 CORS_ALLOW_HEADERS = [
@@ -160,6 +156,7 @@ CORS_ALLOW_HEADERS = [
 # CSRF Settings
 CSRF_TRUSTED_ORIGINS = [
     "https://helloooh.vercel.app",
+    "https://adrover.ai",
     "https://outsourcing.test-os.site",  # ✅ 도메인 추가
 ]
 

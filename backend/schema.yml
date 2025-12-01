@@ -1562,6 +1562,7 @@ paths:
           type: http
           scheme: bearer
           bearerFormat: JWT
+      - {}
       responses:
         '200':
           content:
@@ -1600,6 +1601,7 @@ paths:
           type: http
           scheme: bearer
           bearerFormat: JWT
+      - {}
       responses:
         '200':
           content:
@@ -5037,8 +5039,13 @@ components:
           format: date-time
           nullable: true
           description: 희망 시작 일자
+        is_owner:
+          type: boolean
+          description: 현재 요청 사용자가 캠페인 소유자인지 확인
+          readOnly: true
       required:
       - campaign_id
+      - is_owner
       - medias
       - points
       - title
@@ -7627,11 +7634,6 @@ components:
           description: 지역 코드 리스트 (최대 5개)
           maxItems: 5
           minItems: 1
-        location_addresses:
-          type: array
-          items:
-            $ref: '#/components/schemas/AddressInputRequest'
-          description: 지역
         month:
           type: integer
         budget:
@@ -7932,7 +7934,6 @@ components:
           type: string
           format: email
           minLength: 1
-          maxLength: 254
         password:
           type: string
           writeOnly: true
@@ -7952,7 +7953,6 @@ components:
         phone:
           type: string
           minLength: 1
-          maxLength: 20
         terms_agreed:
           type: object
           additionalProperties:
