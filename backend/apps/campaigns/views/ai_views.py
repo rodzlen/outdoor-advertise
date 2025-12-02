@@ -196,23 +196,31 @@ class LocationSearchView(APIView):
 
     @extend_schema(
         tags=["[Campaign] Location"],
-        summary="주소 검증 및 정확한 주소 반환",
-        description="입력된 주소를 파싱하여 실제 DB에 존재하는지 검증하고 정확한 주소를 반환합니다. 존재하지 않으면 null을 반환합니다.",
+        summary="주소 검색 API",
+        description="입력된 키워드로 주소를 검색합니다. 정확한 일치뿐만 아니라 부분 포함 검색도 지원합니다.",
         parameters=[
             OpenApiParameter(
                 name="keyword",
                 location="query",
-                description="검증할 주소 (예: 서울 강남구, 경기도 성남시 분당구)",
+                description="검색할 주소 키워드 (예: 강남, 서울 강남구, 경기도 성남시)",
                 required=True,
                 type=str,
             )
         ],
         responses={
             200: inline_serializer(
-                name="LocationValidationResponse",
+                name="LocationSearchResponse",
                 fields={
-                    "address": serializers.CharField(help_text="정확한 주소 문자열", allow_null=True),
-                    "location": LocationSerializer(allow_null=True),
+                    "results": serializers.ListField(
+                        child=inline_serializer(
+                            name="LocationResult",
+                            fields={
+                                "address": serializers.CharField(help_text="정확한 주소 문자열"),
+                                "location": LocationSerializer(),
+                            },
+                        )
+                    ),
+                    "count": serializers.IntegerField(help_text="검색 결과 수"),
                 },
             ),
             400: {"description": "잘못된 요청"},
@@ -224,31 +232,73 @@ class LocationSearchView(APIView):
         if not keyword:
             return Response({"error": "keyword 파라미터가 필요합니다."}, status=status.HTTP_400_BAD_REQUEST)
 
-        try:
-            from apps.medias.utils.location_parser import parse_addresses_to_locations
-
-            # parse_addresses_to_locations 함수로 파싱 및 검증
-            locations = parse_addresses_to_locations(keyword)
-
-            if locations and len(locations) > 0:
-                # 첫 번째 매칭된 Location 반환
-                location = locations[0]
-
-                # 정확한 주소 문자열 생성
-                address_parts = [location.city]
-                if location.district:
-                    address_parts.append(location.district)
-                if location.town:
-                    address_parts.append(location.town)
-
-                address = " ".join(address_parts)
-
-                return Response(
-                    {"address": address, "location": LocationSerializer(location).data}, status=status.HTTP_200_OK
-                )
+        keyword = keyword.strip()
+        
+        # 부분 검색을 위한 쿼리 구성
+        from django.db.models import Q
+        
+        query = Q()
+        
+        # 키워드를 포함하는 모든 필드 검색
+        query |= Q(city__icontains=keyword)
+        query |= Q(district__icontains=keyword)
+        query |= Q(town__icontains=keyword)
+        
+        # 공백으로 분리된 키워드들로 추가 검색
+        parts = keyword.split()
+        if len(parts) > 1:
+            # 각 부분이 다른 필드에 있을 수 있음
+            for part in parts:
+                query |= Q(city__icontains=part)
+                query |= Q(district__icontains=part)
+                query |= Q(town__icontains=part)
+            
+            # 조합 검색 (예: "서울 강남" -> city="서울특별시" AND district="강남구")
+            combined_query = Q()
+            if len(parts) >= 2:
+                combined_query &= (Q(city__icontains=parts[0]) & Q(district__icontains=parts[1]))
+                if len(parts) >= 3:
+                    combined_query &= Q(town__icontains=parts[2])
+                query |= combined_query
+        
+        # Location 검색
+        locations = Location.objects.filter(query).distinct()[:50]  # 최대 50개 결과
+        
+        results = []
+        for location in locations:
+            # 주소 문자열 생성
+            address_parts = []
+            if location.city:
+                address_parts.append(location.city)
+            if location.district:
+                address_parts.append(location.district)
+            if location.town:
+                address_parts.append(location.town)
+            
+            address = " ".join(address_parts)
+            
+            results.append({
+                "address": address,
+                "location": LocationSerializer(location).data
+            })
+        
+        # 정렬: 키워드와 더 일치하는 결과를 우선
+        # 정확히 일치하는 것부터, 시작하는 것, 포함하는 것 순으로
+        def sort_key(result):
+            addr = result["address"].lower()
+            kw = keyword.lower()
+            if addr == kw:
+                return 0
+            elif addr.startswith(kw):
+                return 1
+            elif kw in addr:
+                return 2
             else:
-                return Response({"address": None, "location": None}, status=status.HTTP_200_OK)
-
-        except ValueError:
-            # parse_addresses_to_locations에서 찾을 수 없는 주소
-            return Response({"address": None, "location": None}, status=status.HTTP_200_OK)
+                return 3
+        
+        results.sort(key=sort_key)
+        
+        return Response({
+            "results": results,
+            "count": len(results)
+        }, status=status.HTTP_200_OK)
