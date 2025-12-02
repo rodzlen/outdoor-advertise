@@ -55,6 +55,7 @@ class KakaoCallbackView(APIView):
                 "redirect_uri": settings.KAKAO_REDIRECT_URI,
                 "code": code,
                 "state": state,
+                "prompt": "login",
             }
 
             token_response = requests.post(token_url, data=token_data)
@@ -148,6 +149,7 @@ class NaverCallbackView(APIView):
                 "client_secret": settings.NAVER_CLIENT_SECRET,
                 "code": code,
                 "state": state,
+                "prompt": "login",
             }
 
             token_response = requests.post(token_url, data=token_data)
@@ -237,6 +239,7 @@ class GoogleCallbackView(APIView):
                 "redirect_uri": settings.GOOGLE_REDIRECT_URI,
                 "code": code,
                 "state": state,
+                "prompt": "login",
             }
 
             token_response = requests.post(token_url, data=token_data)
