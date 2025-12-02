@@ -377,7 +377,7 @@ class NaverLoginStartView(APIView):
                 "client_id": client_id,
                 "redirect_uri": redirect_uri,
                 "state": state,
-                "prompt": "login",
+                "auth_type": "reauthenticate",
             }
 
             auth_url = f"https://nid.naver.com/oauth2.0/authorize?{urlencode(params)}"
