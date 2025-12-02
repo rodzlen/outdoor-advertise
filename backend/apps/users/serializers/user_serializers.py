@@ -1,7 +1,6 @@
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
-from rest_framework.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -126,7 +125,8 @@ class UserProfileCompleteSerializer(serializers.ModelSerializer):
 
     def validate_phone(self, value):
         if User.objects.filter(phone=value).exists():
-            raise ValidationError("이미 사용중인 번호입니다.")
+            raise serializers.ValidationError("이미 사용중인 번호입니다.")
+        return value
 
     def validate(self, attrs):
         if attrs["company_name"].strip() == "":
