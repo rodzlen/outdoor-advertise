@@ -2,6 +2,8 @@ import logging
 from typing import Dict, List, Tuple
 
 from django.db import transaction
+from django.db.models import Case, IntegerField, Q, Value, When
+from django.db.models.functions import Concat
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -196,23 +198,31 @@ class LocationSearchView(APIView):
 
     @extend_schema(
         tags=["[Campaign] Location"],
-        summary="주소 검증 및 정확한 주소 반환",
-        description="입력된 주소를 파싱하여 실제 DB에 존재하는지 검증하고 정확한 주소를 반환합니다. 존재하지 않으면 null을 반환합니다.",
+        summary="주소 검색 API",
+        description="입력된 키워드로 주소를 검색합니다. 정확한 일치뿐만 아니라 부분 포함 검색도 지원합니다.",
         parameters=[
             OpenApiParameter(
                 name="keyword",
                 location="query",
-                description="검증할 주소 (예: 서울 강남구, 경기도 성남시 분당구)",
+                description="검색할 주소 키워드 (예: 강남, 서울 강남구, 경기도 성남시)",
                 required=True,
                 type=str,
             )
         ],
         responses={
             200: inline_serializer(
-                name="LocationValidationResponse",
+                name="LocationSearchResponse",
                 fields={
-                    "address": serializers.CharField(help_text="정확한 주소 문자열", allow_null=True),
-                    "location": LocationSerializer(allow_null=True),
+                    "results": serializers.ListField(
+                        child=inline_serializer(
+                            name="LocationResult",
+                            fields={
+                                "address": serializers.CharField(help_text="정확한 주소 문자열"),
+                                "location": LocationSerializer(),
+                            },
+                        )
+                    ),
+                    "count": serializers.IntegerField(help_text="검색 결과 수"),
                 },
             ),
             400: {"description": "잘못된 요청"},
@@ -224,31 +234,53 @@ class LocationSearchView(APIView):
         if not keyword:
             return Response({"error": "keyword 파라미터가 필요합니다."}, status=status.HTTP_400_BAD_REQUEST)
 
-        try:
-            from apps.medias.utils.location_parser import parse_addresses_to_locations
+        keyword = keyword.strip()
+        if not keyword:
+            return Response({"error": "keyword 파라미터가 필요합니다."}, status=status.HTTP_400_BAD_REQUEST)
 
-            # parse_addresses_to_locations 함수로 파싱 및 검증
-            locations = parse_addresses_to_locations(keyword)
+        # 부분 검색을 위한 쿼리 구성
+        parts = keyword.split()
 
-            if locations and len(locations) > 0:
-                # 첫 번째 매칭된 Location 반환
-                location = locations[0]
+        # 기본 검색 쿼리
+        query = Q(city__icontains=keyword) | Q(district__icontains=keyword) | Q(town__icontains=keyword)
 
-                # 정확한 주소 문자열 생성
-                address_parts = [location.city]
-                if location.district:
-                    address_parts.append(location.district)
-                if location.town:
-                    address_parts.append(location.town)
+        # 공백으로 분리된 키워드들로 추가 검색
+        if len(parts) > 1:
+            # 조합 검색 (예: "서울 강남" -> city="서울특별시" AND district="강남구")
+            if len(parts) == 2:
+                query |= Q(city__icontains=parts[0]) & Q(district__icontains=parts[1])
+            elif len(parts) >= 3:
+                query |= Q(city__icontains=parts[0]) & Q(district__icontains=parts[1]) & Q(town__icontains=parts[2])
 
-                address = " ".join(address_parts)
+        # 정렬 우선순위를 DB 레벨에서 처리
+        locations = (
+            Location.objects.filter(query)
+            .annotate(
+                full_address=Concat("city", Value(" "), "district", Value(" "), "town"),
+                priority=Case(
+                    # 정확히 일치
+                    When(full_address=keyword, then=Value(0)),
+                    # city가 정확히 일치
+                    When(city__iexact=keyword, then=Value(1)),
+                    # district가 정확히 일치
+                    When(district__iexact=keyword, then=Value(2)),
+                    # town이 정확히 일치
+                    When(town__iexact=keyword, then=Value(3)),
+                    # 시작 부분 일치
+                    When(full_address__startswith=keyword, then=Value(4)),
+                    # 포함
+                    default=Value(5),
+                    output_field=IntegerField(),
+                ),
+            )
+            .order_by("priority", "city", "district", "town")
+            .distinct()[:50]
+        )
 
-                return Response(
-                    {"address": address, "location": LocationSerializer(location).data}, status=status.HTTP_200_OK
-                )
-            else:
-                return Response({"address": None, "location": None}, status=status.HTTP_200_OK)
+        # 결과 직렬화
+        results = [
+            {"address": f"{loc.city} {loc.district} {loc.town}".strip(), "location": LocationSerializer(loc).data}
+            for loc in locations
+        ]
 
-        except ValueError:
-            # parse_addresses_to_locations에서 찾을 수 없는 주소
-            return Response({"address": None, "location": None}, status=status.HTTP_200_OK)
+        return Response({"results": results, "count": len(results)}, status=status.HTTP_200_OK)
