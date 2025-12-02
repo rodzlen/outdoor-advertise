@@ -158,7 +158,7 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
               placeholder={
                 isMaxSelectionsReached
                   ? `최대 ${maxAddresses}개 지역까지 선택 가능합니다`
-                  : '지역명을 입력하세요 (예: 서울특별시, 서울특별시 강남구)'
+                  : '지역명을 입력하세요 (예: 서울특별시, 서울특별시 강남구, 강남구 삼성동)'
               }
               className={`w-full rounded-[100px] border py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 sm:py-4 sm:pr-12 sm:pl-12 sm:text-base ${
                 validationError || error
@@ -180,7 +180,14 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
           {showSearchResults && searchResults.length > 0 && !isLoading && (
             <div className="absolute right-0 left-0 z-10 mt-2 max-h-[320px] overflow-hidden overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-lg">
               <div className="border-b border-neutral-100 bg-neutral-50 px-6 py-2">
-                <p className="text-sm text-neutral-600">검색 결과 {searchResults.length}개</p>
+                <p className="text-sm text-neutral-600">
+                  검색 결과 {searchResults.length}개
+                  {searchResults.length === 50 && (
+                    <span className="ml-2 text-xs text-orange-600">
+                      • 더 많은 결과가 있습니다. 상세한 주소로 검색해주세요
+                    </span>
+                  )}
+                </p>
               </div>
               {searchResults.map((result, index) => (
                 <button
