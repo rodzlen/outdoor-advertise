@@ -1,6 +1,7 @@
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+from rest_framework.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -116,10 +117,16 @@ class PasswordChangeSerializer(serializers.Serializer):
 
 
 class UserProfileCompleteSerializer(serializers.ModelSerializer):
+    phone = serializers.CharField(validators=[])
+
     class Meta:
         model = User
         fields = ["company_name", "name", "phone"]
         read_only_fields = ["id", "email"]
+
+    def validate_phone(self, value):
+        if User.objects.filter(phone=value).exists():
+            raise ValidationError("이미 사용중인 번호입니다.")
 
     def validate(self, attrs):
         if attrs["company_name"].strip() == "":
