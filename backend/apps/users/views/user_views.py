@@ -157,10 +157,10 @@ class UserProfileView(generics.RetrieveAPIView):
     ),
     request=UserUpdateSerializer,
     responses={
-        200: UserProfileSerializer, 
+        200: UserProfileSerializer,
         400: "입력 데이터 오류 (예: 이미 사용중인 번호)",
-        401: "인증 필요", 
-        403: "권한 없음"
+        401: "인증 필요",
+        403: "권한 없음",
     },
 )
 class UserUpdateView(generics.UpdateAPIView):

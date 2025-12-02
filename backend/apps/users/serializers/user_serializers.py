@@ -83,7 +83,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
     company_name = serializers.CharField(required=False)
     name = serializers.CharField(required=False)
     phone = serializers.CharField(required=False, validators=[])
-    
+
     class Meta:
         model = User
         fields = ["company_name", "name", "phone"]
@@ -92,6 +92,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         if User.objects.filter(phone=value).exists():
             raise serializers.ValidationError("이미 사용중인 번호입니다.")
         return value
+
     def update(self, instance, validated_data):
         instance.company_name = validated_data.get("company_name", instance.company_name)
         instance.name = validated_data.get("name", instance.name)
