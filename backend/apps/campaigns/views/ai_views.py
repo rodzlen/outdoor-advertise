@@ -3,7 +3,6 @@ from typing import Dict, List, Tuple
 
 from django.db import transaction
 from django.db.models import Case, IntegerField, Q, Value, When
-from django.db.models.functions import Concat
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -256,31 +255,45 @@ class LocationSearchView(APIView):
         locations = (
             Location.objects.filter(query)
             .annotate(
-                full_address=Concat("city", Value(" "), "district", Value(" "), "town"),
+                # null 개수 계산 (null이 많을수록 상위 지역)
+                null_count=Case(
+                    When(district__isnull=True, town__isnull=True, then=Value(2)),  # city만
+                    When(town__isnull=True, then=Value(1)),  # city + district
+                    default=Value(0),  # 모두 있음
+                    output_field=IntegerField(),
+                ),
                 priority=Case(
-                    # 정확히 일치
-                    When(full_address=keyword, then=Value(0)),
+                    # 전체 주소가 정확히 일치
+                    When(city=keyword, district__isnull=True, then=Value(0)),
+                    When(district=keyword, town__isnull=True, then=Value(1)),
+                    When(town=keyword, then=Value(2)),
                     # city가 정확히 일치
-                    When(city__iexact=keyword, then=Value(1)),
+                    When(city__iexact=keyword, then=Value(3)),
                     # district가 정확히 일치
-                    When(district__iexact=keyword, then=Value(2)),
+                    When(district__iexact=keyword, then=Value(4)),
                     # town이 정확히 일치
-                    When(town__iexact=keyword, then=Value(3)),
-                    # 시작 부분 일치
-                    When(full_address__startswith=keyword, then=Value(4)),
+                    When(town__iexact=keyword, then=Value(5)),
                     # 포함
-                    default=Value(5),
+                    default=Value(6),
                     output_field=IntegerField(),
                 ),
             )
-            .order_by("priority", "city", "district", "town")
+            .order_by("-null_count", "priority", "city", "district", "town")
             .distinct()[:50]
         )
 
-        # 결과 직렬화
-        results = [
-            {"address": f"{loc.city} {loc.district} {loc.town}".strip(), "location": LocationSerializer(loc).data}
-            for loc in locations
-        ]
+        # 결과 직렬화 - None 값 처리
+        results = []
+        for loc in locations:
+            # None 값을 제외한 address 생성
+            address_parts = []
+            if loc.city:
+                address_parts.append(loc.city)
+            if loc.district:
+                address_parts.append(loc.district)
+            if loc.town:
+                address_parts.append(loc.town)
+
+            results.append({"address": " ".join(address_parts), "location": LocationSerializer(loc).data})
 
         return Response({"results": results, "count": len(results)}, status=status.HTTP_200_OK)
