@@ -190,3 +190,28 @@ def _get_campaign_result(final_state: CampaignRecommendAgentState) -> CampaignRe
 
 # 앱 로드 시 한 번만 컴파일 (Django View에서 바로 사용)
 campaign_graph = create_campaign_recommend_graph()
+
+
+def check_ai_health() -> bool:
+    """AI 그래프 헬스체크
+
+    Returns:
+        bool: 그래프 정상이면 True, 문제 있으면 False
+    """
+    import os
+
+    # 1. 그래프 컴파일 확인
+    if campaign_graph is None:
+        return False
+
+    # 2. 컴파일된 그래프 유효성 확인
+    try:
+        campaign_graph.get_graph()
+    except Exception:
+        return False
+
+    # 3. OpenAI API 키 확인
+    if not os.environ.get("OPENAI_API_KEY"):
+        return False
+
+    return True
