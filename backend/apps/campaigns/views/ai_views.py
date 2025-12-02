@@ -2,6 +2,8 @@ import logging
 from typing import Dict, List, Tuple
 
 from django.db import transaction
+from django.db.models import Case, IntegerField, Q, Value, When
+from django.db.models.functions import Concat
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -233,72 +235,52 @@ class LocationSearchView(APIView):
             return Response({"error": "keyword 파라미터가 필요합니다."}, status=status.HTTP_400_BAD_REQUEST)
 
         keyword = keyword.strip()
-        
+        if not keyword:
+            return Response({"error": "keyword 파라미터가 필요합니다."}, status=status.HTTP_400_BAD_REQUEST)
+
         # 부분 검색을 위한 쿼리 구성
-        from django.db.models import Q
-        
-        query = Q()
-        
-        # 키워드를 포함하는 모든 필드 검색
-        query |= Q(city__icontains=keyword)
-        query |= Q(district__icontains=keyword)
-        query |= Q(town__icontains=keyword)
-        
-        # 공백으로 분리된 키워드들로 추가 검색
         parts = keyword.split()
+
+        # 기본 검색 쿼리
+        query = Q(city__icontains=keyword) | Q(district__icontains=keyword) | Q(town__icontains=keyword)
+
+        # 공백으로 분리된 키워드들로 추가 검색
         if len(parts) > 1:
-            # 각 부분이 다른 필드에 있을 수 있음
-            for part in parts:
-                query |= Q(city__icontains=part)
-                query |= Q(district__icontains=part)
-                query |= Q(town__icontains=part)
-            
             # 조합 검색 (예: "서울 강남" -> city="서울특별시" AND district="강남구")
-            combined_query = Q()
-            if len(parts) >= 2:
-                combined_query &= (Q(city__icontains=parts[0]) & Q(district__icontains=parts[1]))
-                if len(parts) >= 3:
-                    combined_query &= Q(town__icontains=parts[2])
-                query |= combined_query
-        
-        # Location 검색
-        locations = Location.objects.filter(query).distinct()[:50]  # 최대 50개 결과
-        
-        results = []
-        for location in locations:
-            # 주소 문자열 생성
-            address_parts = []
-            if location.city:
-                address_parts.append(location.city)
-            if location.district:
-                address_parts.append(location.district)
-            if location.town:
-                address_parts.append(location.town)
-            
-            address = " ".join(address_parts)
-            
-            results.append({
-                "address": address,
-                "location": LocationSerializer(location).data
-            })
-        
-        # 정렬: 키워드와 더 일치하는 결과를 우선
-        # 정확히 일치하는 것부터, 시작하는 것, 포함하는 것 순으로
-        def sort_key(result):
-            addr = result["address"].lower()
-            kw = keyword.lower()
-            if addr == kw:
-                return 0
-            elif addr.startswith(kw):
-                return 1
-            elif kw in addr:
-                return 2
-            else:
-                return 3
-        
-        results.sort(key=sort_key)
-        
-        return Response({
-            "results": results,
-            "count": len(results)
-        }, status=status.HTTP_200_OK)
+            if len(parts) == 2:
+                query |= Q(city__icontains=parts[0]) & Q(district__icontains=parts[1])
+            elif len(parts) >= 3:
+                query |= Q(city__icontains=parts[0]) & Q(district__icontains=parts[1]) & Q(town__icontains=parts[2])
+
+        # 정렬 우선순위를 DB 레벨에서 처리
+        locations = (
+            Location.objects.filter(query)
+            .annotate(
+                full_address=Concat("city", Value(" "), "district", Value(" "), "town"),
+                priority=Case(
+                    # 정확히 일치
+                    When(full_address=keyword, then=Value(0)),
+                    # city가 정확히 일치
+                    When(city__iexact=keyword, then=Value(1)),
+                    # district가 정확히 일치
+                    When(district__iexact=keyword, then=Value(2)),
+                    # town이 정확히 일치
+                    When(town__iexact=keyword, then=Value(3)),
+                    # 시작 부분 일치
+                    When(full_address__startswith=keyword, then=Value(4)),
+                    # 포함
+                    default=Value(5),
+                    output_field=IntegerField(),
+                ),
+            )
+            .order_by("priority", "city", "district", "town")
+            .distinct()[:50]
+        )
+
+        # 결과 직렬화
+        results = [
+            {"address": f"{loc.city} {loc.district} {loc.town}".strip(), "location": LocationSerializer(loc).data}
+            for loc in locations
+        ]
+
+        return Response({"results": results, "count": len(results)}, status=status.HTTP_200_OK)

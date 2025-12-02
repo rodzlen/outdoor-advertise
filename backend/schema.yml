@@ -1892,14 +1892,14 @@ paths:
   /api/v1/campaigns/locaion-search/:
     get:
       operationId: v1_campaigns_locaion_search_retrieve
-      description: 입력된 주소를 파싱하여 실제 DB에 존재하는지 검증하고 정확한 주소를 반환합니다. 존재하지 않으면 null을 반환합니다.
-      summary: 주소 검증 및 정확한 주소 반환
+      description: 입력된 키워드로 주소를 검색합니다. 정확한 일치뿐만 아니라 부분 포함 검색도 지원합니다.
+      summary: 주소 검색 API
       parameters:
       - in: query
         name: keyword
         schema:
           type: string
-        description: '검증할 주소 (예: 서울 강남구, 경기도 성남시 분당구)'
+        description: '검색할 주소 키워드 (예: 강남, 서울 강남구, 경기도 성남시)'
         required: true
       tags:
       - '[Campaign] Location'
@@ -1915,7 +1915,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LocationValidationResponse'
+                $ref: '#/components/schemas/LocationSearchResponse'
           description: ''
         '400':
           content:
@@ -3553,6 +3553,7 @@ components:
           maxLength: 255
         phone:
           type: string
+          nullable: true
           maxLength: 20
         name:
           type: string
@@ -3572,7 +3573,6 @@ components:
       - email
       - id
       - name
-      - phone
     AdvertiserTypeEnum:
       enum:
       - local
@@ -6289,20 +6289,30 @@ components:
             $ref: '#/components/schemas/CityLocationData'
       required:
       - locations
-    LocationValidationResponse:
+    LocationResult:
       type: object
       properties:
         address:
           type: string
-          nullable: true
           description: 정확한 주소 문자열
         location:
-          allOf:
-          - $ref: '#/components/schemas/Location'
-          nullable: true
+          $ref: '#/components/schemas/Location'
       required:
       - address
       - location
+    LocationSearchResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationResult'
+        count:
+          type: integer
+          description: 검색 결과 수
+      required:
+      - count
+      - results
     MediaBulkDeleteRequest:
       type: object
       description: 매체 벌크 삭제용 Serializer
@@ -7923,6 +7933,7 @@ components:
           maxLength: 255
         phone:
           type: string
+          nullable: true
           maxLength: 20
         role:
           $ref: '#/components/schemas/RoleEnum'
@@ -7931,7 +7942,6 @@ components:
       - email
       - id
       - name
-      - phone
     UserSignupRequest:
       type: object
       properties:
