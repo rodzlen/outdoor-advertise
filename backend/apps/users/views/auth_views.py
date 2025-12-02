@@ -55,7 +55,6 @@ class KakaoCallbackView(APIView):
                 "redirect_uri": settings.KAKAO_REDIRECT_URI,
                 "code": code,
                 "state": state,
-                "prompt": "login",
             }
 
             token_response = requests.post(token_url, data=token_data)
@@ -149,7 +148,6 @@ class NaverCallbackView(APIView):
                 "client_secret": settings.NAVER_CLIENT_SECRET,
                 "code": code,
                 "state": state,
-                "prompt": "login",
             }
 
             token_response = requests.post(token_url, data=token_data)
@@ -239,7 +237,6 @@ class GoogleCallbackView(APIView):
                 "redirect_uri": settings.GOOGLE_REDIRECT_URI,
                 "code": code,
                 "state": state,
-                "prompt": "login",
             }
 
             token_response = requests.post(token_url, data=token_data)
@@ -327,6 +324,7 @@ class KakaoLoginStartView(APIView):
                 "response_type": "code",
                 "state": state,
                 "scope": "account_email",
+                "prompt": "login",
             }
 
             auth_url = f"https://kauth.kakao.com/oauth/authorize?{urlencode(params)}"
@@ -379,6 +377,7 @@ class NaverLoginStartView(APIView):
                 "client_id": client_id,
                 "redirect_uri": redirect_uri,
                 "state": state,
+                "prompt": "login",
             }
 
             auth_url = f"https://nid.naver.com/oauth2.0/authorize?{urlencode(params)}"
@@ -431,6 +430,7 @@ class GoogleLoginStartView(APIView):
                 "response_type": "code",
                 "scope": "openid email profile",
                 "state": state,
+                "prompt": "login",
             }
 
             auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
