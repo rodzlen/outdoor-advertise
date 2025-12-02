@@ -131,7 +131,7 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ALLOWED_HOSTS
-ALLOWED_HOSTS = ["outsourcing.test-os.site", "43.201.255.255", "localhost", "127.0.0.1", "adrover.ai"]  # ✅ 도메인 추가
+ALLOWED_HOSTS = ["api.adrover.ai", "43.201.255.255", "localhost", "127.0.0.1", "adrover.ai"]  # ✅ 도메인 추가
 
 # CORS Settings
 CORS_ALLOW_CREDENTIALS = True
