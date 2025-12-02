@@ -149,13 +149,19 @@ class UserProfileView(generics.RetrieveAPIView):
     tags=["[User] User"],
     summary="프로필 정보 수정",
     description=(
-        "사용자의 프로필 정보를 수정합니다.\n\n"
-        "- 닉네임, 프로필 이미지 등 수정 가능\n"
+        "사용자의 프로필 정보를 부분 수정합니다.\n\n"
+        "- 회사명, 이름, 전화번호 수정 가능\n"
+        "- 원하는 필드만 선택적으로 수정 가능 (PATCH)\n"
         "- 본인 계정만 수정 가능\n"
         "- 인증 토큰 필요"
     ),
     request=UserUpdateSerializer,
-    responses={200: UserProfileSerializer, 401: "인증 필요", 403: "권한 없음"},
+    responses={
+        200: UserProfileSerializer, 
+        400: "입력 데이터 오류 (예: 이미 사용중인 번호)",
+        401: "인증 필요", 
+        403: "권한 없음"
+    },
 )
 class UserUpdateView(generics.UpdateAPIView):
     http_method_names = ["patch", "options", "head"]
@@ -165,10 +171,9 @@ class UserUpdateView(generics.UpdateAPIView):
     def get_object(self):
         return self.request.user
 
-    def update(self, request, *args, **kwargs):
-        partial = kwargs.pop("partial", False)
+    def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
 

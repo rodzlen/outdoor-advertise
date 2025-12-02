@@ -3138,9 +3138,10 @@ paths:
     patch:
       operationId: v1_users_me_update_partial_update
       description: |-
-        사용자의 프로필 정보를 수정합니다.
+        사용자의 프로필 정보를 부분 수정합니다.
 
-        - 닉네임, 프로필 이미지 등 수정 가능
+        - 회사명, 이름, 전화번호 수정 가능
+        - 원하는 필드만 선택적으로 수정 가능 (PATCH)
         - 본인 계정만 수정 가능
         - 인증 토큰 필요
       summary: 프로필 정보 수정
@@ -3169,6 +3170,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserProfile'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+                description: Unspecified response body
           description: ''
         '401':
           content:
@@ -7571,22 +7580,18 @@ components:
         phone:
           type: string
           minLength: 1
-          maxLength: 20
     PatchedUserUpdateRequest:
       type: object
       properties:
         company_name:
           type: string
           minLength: 1
-          maxLength: 255
         name:
           type: string
           minLength: 1
-          maxLength: 255
         phone:
           type: string
           minLength: 1
-          maxLength: 20
     PeriodTypeEnum:
       enum:
       - 개월
