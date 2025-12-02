@@ -67,23 +67,24 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
       // 백엔드 API 호출
       const result = await refetch()
 
-      if (!result.data || !result.data.address) {
+      if (!result.data || !result.data.results || result.data.results.length === 0) {
         setValidationError('검색 결과가 없습니다. 띄어쓰기 및 오타에 유의해 주세요.')
+        setSearchResults([])
+        setShowSearchResults(false)
         return
       }
 
-      // API 응답을 Address 형식으로 변환
-      const location = result.data.location
-      const addressResult: Address = {
-        id: `location-${Date.now()}`,
-        address: result.data.address,
-        city: location?.city || null,
-        district: location?.district || null,
-        town: location?.town || null,
-      }
+      // API 응답의 results 배열을 Address 형식으로 변환
+      const addressResults: Address[] = result.data.results.map((item, index) => ({
+        id: `location-${Date.now()}-${index}`,
+        address: item.address,
+        city: item.location?.city || null,
+        district: item.location?.district || null,
+        town: item.location?.town || null,
+      }))
 
-      // 단일 결과를 배열로 설정
-      setSearchResults([addressResult])
+      // 검색 결과 배열 설정
+      setSearchResults(addressResults)
       setShowSearchResults(true)
       setValidationError(null)
     } catch (error) {
@@ -178,6 +179,9 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
           {/* 지역 검색 결과 드롭다운 */}
           {showSearchResults && searchResults.length > 0 && !isLoading && (
             <div className="absolute right-0 left-0 z-10 mt-2 max-h-[320px] overflow-hidden overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-lg">
+              <div className="border-b border-neutral-100 bg-neutral-50 px-6 py-2">
+                <p className="text-sm text-neutral-600">검색 결과 {searchResults.length}개</p>
+              </div>
               {searchResults.map((result, index) => (
                 <button
                   key={`${result.id}-${index}`}
@@ -188,6 +192,11 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
                   <div className="text-[16px] font-medium tracking-[-0.4px] text-neutral-800">
                     {result.address}
                   </div>
+                  {(result.city || result.district || result.town) && (
+                    <div className="mt-1 text-[14px] text-neutral-500">
+                      {[result.city, result.district, result.town].filter(Boolean).join(' ')}
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
