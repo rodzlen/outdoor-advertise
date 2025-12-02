@@ -116,10 +116,17 @@ class PasswordChangeSerializer(serializers.Serializer):
 
 
 class UserProfileCompleteSerializer(serializers.ModelSerializer):
+    phone = serializers.CharField(validators=[])
+
     class Meta:
         model = User
         fields = ["company_name", "name", "phone"]
         read_only_fields = ["id", "email"]
+
+    def validate_phone(self, value):
+        if User.objects.filter(phone=value).exists():
+            raise serializers.ValidationError("이미 사용중인 번호입니다.")
+        return value
 
     def validate(self, attrs):
         if attrs["company_name"].strip() == "":
