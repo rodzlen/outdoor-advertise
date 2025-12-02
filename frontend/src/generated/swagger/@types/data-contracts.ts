@@ -156,7 +156,7 @@ export interface AdminUserType {
   /** @maxLength 255 */
   company_name: string
   /** @maxLength 20 */
-  phone: string
+  phone?: string | null
   /** @maxLength 255 */
   name: string
   /** @format date-time */
@@ -1988,10 +1988,17 @@ export interface LocationDropdownResponseType {
   locations: CityLocationDataType[]
 }
 
-export interface LocationValidationResponseType {
+export interface LocationResultType {
   /** 정확한 주소 문자열 */
-  address: string | null
-  location: LocationType | null
+  address: string
+  /** 지역 정보를 보여주는 공통 Serializer */
+  location: LocationType
+}
+
+export interface LocationSearchResponseType {
+  results: LocationResultType[]
+  /** 검색 결과 수 */
+  count: number
 }
 
 /**
@@ -3001,28 +3008,16 @@ export interface PatchedUserProfileCompleteRequestType {
    * @maxLength 255
    */
   name?: string
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
+  /** @minLength 1 */
   phone?: string
 }
 
 export interface PatchedUserUpdateRequestType {
-  /**
-   * @minLength 1
-   * @maxLength 255
-   */
+  /** @minLength 1 */
   company_name?: string
-  /**
-   * @minLength 1
-   * @maxLength 255
-   */
+  /** @minLength 1 */
   name?: string
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
+  /** @minLength 1 */
   phone?: string
 }
 
@@ -3240,7 +3235,7 @@ export interface UserProfileType {
   /** @maxLength 255 */
   name: string
   /** @maxLength 20 */
-  phone: string
+  phone?: string | null
   /**
    * * `user` - User
    * * `admin` - Admin

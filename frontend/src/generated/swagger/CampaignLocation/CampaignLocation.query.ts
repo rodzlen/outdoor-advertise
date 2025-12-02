@@ -33,11 +33,11 @@ export const QUERY_KEY_CAMPAIGN_LOCATION_API = {
 }
 
 /**
- * @description 입력된 주소를 파싱하여 실제 DB에 존재하는지 검증하고 정확한 주소를 반환합니다. 존재하지 않으면 null을 반환합니다.
+ * @description 입력된 키워드로 주소를 검색합니다. 정확한 일치뿐만 아니라 부분 포함 검색도 지원합니다.
  *
  * @tags [Campaign] Location
  * @name V1CampaignsLocaionSearchRetrieve
- * @summary 주소 검증 및 정확한 주소 반환
+ * @summary 주소 검색 API
  * @request GET:/api/v1/campaigns/locaion-search/
  * @secure    */
 

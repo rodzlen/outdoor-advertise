@@ -152,7 +152,7 @@ export class UserUserApi<SecurityDataType = unknown> extends HttpClient<Security
     })
 
   /**
-   * @description 사용자의 프로필 정보를 수정합니다. - 닉네임, 프로필 이미지 등 수정 가능 - 본인 계정만 수정 가능 - 인증 토큰 필요
+   * @description 사용자의 프로필 정보를 부분 수정합니다. - 회사명, 이름, 전화번호 수정 가능 - 원하는 필드만 선택적으로 수정 가능 (PATCH) - 본인 계정만 수정 가능 - 인증 토큰 필요
    *
    * @tags [User] User
    * @name V1UsersMeUpdatePartialUpdate
