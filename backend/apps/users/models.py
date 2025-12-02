@@ -42,7 +42,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="user")
     company_name = models.CharField(max_length=255)
     name = models.CharField(max_length=255)
-    phone = models.CharField(max_length=20, unique=True)
+    phone = models.CharField(max_length=20, unique=True, null=True)
     social_provider = models.CharField(max_length=10, choices=SOCIAL_PROVIDER_CHOICES, default="local")
     is_profile_completed = models.BooleanField(default=False)
     last_login = models.DateTimeField(null=True, blank=True)

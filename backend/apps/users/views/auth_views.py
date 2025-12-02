@@ -77,9 +77,8 @@ class KakaoCallbackView(APIView):
             user, created = User.objects.get_or_create(
                 email=kakao_account.get("email"),
                 defaults={
-                    #'name': profile.get('nickname'),  # 나중에 사업자 등록 후 추가 예정
                     "name": "",
-                    "phone": "",
+                    "phone": None,  # 추가 정보 입력에서 받음
                     "company_name": "",
                     "social_provider": "kakao",
                 },
@@ -174,7 +173,7 @@ class NaverCallbackView(APIView):
                 email=naver_info.get("email"),
                 defaults={
                     "name": naver_info.get("name", "네이버사용자"),
-                    "phone": naver_info.get("mobile", ""),
+                    "phone": None,  # 추가 정보에서 받음
                     "company_name": "",  # 소셜 로그인에서는 빈 값
                     "social_provider": "naver",
                 },
@@ -257,7 +256,7 @@ class GoogleCallbackView(APIView):
                 email=user_data.get("email"),
                 defaults={
                     "name": user_data.get("name", ""),
-                    "phone": user_data.get("mobile", ""),
+                    "phone": None,  # 추가 정보에서 받음
                     "company_name": "",  # 소셜 로그인에서는 빈 값
                     "social_provider": "google",
                 },
