@@ -34,7 +34,13 @@ interface LoginModalProps {
   onSuccess?: () => void
 }
 
-export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSwitchToPasswordReset, onSuccess }: LoginModalProps) {
+export function LoginModal({
+  isOpen,
+  onClose,
+  onSwitchToSignup,
+  onSwitchToPasswordReset,
+  onSuccess,
+}: LoginModalProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -124,10 +130,11 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSwitchToPasswo
         onSuccess()
       }
     } catch (error: any) {
-      const message = error?.response?.data?.non_field_errors?.[0] 
-        || error?.response?.data?.message 
-        || error?.message 
-        || '로그인에 실패했습니다.'
+      const message =
+        error?.response?.data?.non_field_errors?.[0] ||
+        error?.response?.data?.message ||
+        error?.message ||
+        '로그인에 실패했습니다.'
       setServerError(message)
     } finally {
       setIsSubmitting(false)
@@ -208,7 +215,7 @@ export function LoginModal({ isOpen, onClose, onSwitchToSignup, onSwitchToPasswo
               <button
                 type="button"
                 onClick={onSwitchToPasswordReset}
-                className="text-sm text-neutral-600 underline underline-offset-2"
+                className="cursor-pointer text-sm text-neutral-600 underline underline-offset-2"
               >
                 비밀번호를 잊어버리셨나요?
               </button>
