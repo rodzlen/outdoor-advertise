@@ -22,11 +22,12 @@ interface AddressInputProps {
 export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: AddressInputProps) {
   const [inputValue, setInputValue] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
+  const [isFocused, setIsFocused] = useState(false)
 
   // 주소 검색 결과 관련 상태
   const [searchResults, setSearchResults] = useState<Address[]>([])
   const [showSearchResults, setShowSearchResults] = useState(false)
-  
+
   // 드롭다운 ref
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -163,7 +164,11 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
         </h3>
         <div className="relative" ref={dropdownRef}>
           <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-neutral-400 sm:left-4 sm:h-6 sm:w-6" />
+            <Search
+              className={`absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 transition-colors sm:left-4 sm:h-6 sm:w-6 ${
+                isFocused ? 'text-neutral-900' : 'text-neutral-400'
+              }`}
+            />
             <input
               type="text"
               value={inputValue}
@@ -174,10 +179,14 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
                 setShowSearchResults(false)
               }}
               onFocus={() => {
+                setIsFocused(true)
                 // 입력창 클릭 시 기존 검색 결과가 있으면 다시 표시
                 if (searchResults.length > 0) {
                   setShowSearchResults(true)
                 }
+              }}
+              onBlur={() => {
+                setIsFocused(false)
               }}
               onKeyPress={handleKeyPress}
               placeholder={
@@ -185,10 +194,12 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
                   ? `최대 ${maxAddresses}개 지역까지 선택 가능합니다`
                   : '지역명을 입력하세요 (예: 서울특별시, 서울특별시 강남구, 강남구 삼성동)'
               }
-              className={`w-full rounded-[100px] border py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 sm:py-4 sm:pr-12 sm:pl-12 sm:text-base ${
+              className={`w-full rounded-[100px] border py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 hover:bg-neutral-50 sm:py-4 sm:pr-12 sm:pl-12 sm:text-base ${
                 validationError || error
-                  ? 'border-red-300 focus:border-transparent focus:ring-2 focus:ring-red-500'
-                  : 'border-neutral-200 focus:border-transparent focus:ring-2 focus:ring-[#111111]'
+                  ? 'border-red-300 focus:border-red-500'
+                  : isFocused
+                    ? 'border-neutral-900'
+                    : 'border-neutral-200'
               }`}
               disabled={isLoading || isMaxSelectionsReached}
             />
