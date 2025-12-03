@@ -24,15 +24,12 @@ interface AddressInputProps {
   error?: string
 }
 
-export function AddressInput({ 
-  value = [], 
-  onChange, 
-  error
-}: AddressInputProps) {
+export function AddressInput({ value = [], onChange, error }: AddressInputProps) {
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
-  
+  const [isFocused, setIsFocused] = useState(false)
+
   // 주소 검색 결과 관련 상태
   const [searchResults, setSearchResults] = useState<Address[]>([])
   const [showSearchResults, setShowSearchResults] = useState(false)
@@ -62,7 +59,7 @@ export function AddressInput({
     try {
       // 상세 주소 검색
       const results = await searchMultipleAddresses(inputValue)
-      
+
       if (!results || results.length === 0) {
         setValidationError('검색 결과가 없습니다. 다른 검색어를 입력해주세요.')
         return
@@ -76,7 +73,7 @@ export function AddressInput({
         lon: result.lon,
         legalCode: result.legalCode,
         adminCode: result.adminCode,
-        region: result.region
+        region: result.region,
       }))
 
       setSearchResults(formattedResults)
@@ -95,7 +92,7 @@ export function AddressInput({
     // 새 주소 추가 (로컬은 1개만)
     const newAddress: Address = {
       ...selectedAddress,
-      id: Date.now().toString()
+      id: Date.now().toString(),
     }
 
     onChange([newAddress])
@@ -123,7 +120,11 @@ export function AddressInput({
       <div>
         <div className="relative">
           <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-neutral-400 sm:left-4 sm:h-6 sm:w-6" />
+            <Search
+              className={`absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 transition-colors sm:left-4 sm:h-6 sm:w-6 ${
+                isFocused ? 'text-neutral-900' : 'text-neutral-400'
+              }`}
+            />
             <input
               type="text"
               value={inputValue}
@@ -133,20 +134,28 @@ export function AddressInput({
                 setShowSearchResults(false)
                 setSearchResults([])
               }}
+              onFocus={() => {
+                setIsFocused(true)
+              }}
+              onBlur={() => {
+                setIsFocused(false)
+              }}
               onKeyPress={handleKeyPress}
               placeholder={
-                hasAddress 
-                  ? "이미 주소가 선택되었습니다"
-                  : "정확한 주소를 입력하세요 (예: 서울시 강남구 테헤란로 152)"
+                hasAddress
+                  ? '이미 주소가 선택되었습니다'
+                  : '정확한 주소를 입력하세요 (예: 서울시 강남구 테헤란로 152)'
               }
-              className={`w-full rounded-[100px] border py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 sm:py-4 sm:pr-12 sm:pl-12 sm:text-base ${
-                (validationError || error) 
-                  ? 'border-red-300 focus:border-transparent focus:ring-2 focus:ring-red-500' 
-                  : 'border-neutral-200 focus:border-transparent focus:ring-2 focus:ring-[#111111]'
+              className={`w-full rounded-[100px] border py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 hover:bg-neutral-50 sm:py-4 sm:pr-12 sm:pl-12 sm:text-base ${
+                validationError || error
+                  ? 'border-red-300 focus:border-red-500'
+                  : isFocused
+                    ? 'border-neutral-900'
+                    : 'border-neutral-200'
               }`}
               disabled={isLoading || hasAddress}
             />
-            
+
             {/* Loading Spinner */}
             {isLoading && (
               <div className="absolute top-1/2 right-4 -translate-y-1/2">
@@ -154,7 +163,7 @@ export function AddressInput({
               </div>
             )}
           </div>
-          
+
           {/* 주소 검색 결과 드롭다운 */}
           {showSearchResults && searchResults.length > 0 && !isLoading && (
             <div className="absolute right-0 left-0 z-10 mt-2 max-h-[320px] overflow-hidden overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-lg">
@@ -169,19 +178,18 @@ export function AddressInput({
                     {result.address}
                   </div>
                   <div className="mt-1 text-sm text-neutral-500">
-                    {result.region.sido} {result.region.sigungu} {result.region.dong && `• ${result.region.dong}`}
+                    {result.region.sido} {result.region.sigungu}{' '}
+                    {result.region.dong && `• ${result.region.dong}`}
                   </div>
                 </button>
               ))}
             </div>
           )}
         </div>
-        
+
         {/* 에러 메시지 */}
         {(validationError || error) && (
-          <p className="mt-2 text-sm text-red-600 px-4">
-            {validationError || error}
-          </p>
+          <p className="mt-2 px-4 text-sm text-red-600">{validationError || error}</p>
         )}
       </div>
 

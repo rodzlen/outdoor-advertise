@@ -17,24 +17,28 @@ export default function HomePage() {
     if (isAuthenticated && user && !isLoading) {
       // 소셜 로그인 사용자인지 확인
       const socialLoginType = localStorage.getItem('socialLoginType')
-      
+
       // 소셜 로그인 사용자이고 필수 정보 중 하나라도 비어있으면 모달 표시
-      if (socialLoginType && (
-        !user.company || !user.name || !user.phone ||
-        user.company.trim() === '' || user.name.trim() === '' || user.phone.trim() === ''
-      )) {
+      if (
+        socialLoginType &&
+        (!user.company ||
+          !user.name ||
+          !user.phone ||
+          user.company.trim() === '' ||
+          user.name.trim() === '' ||
+          user.phone.trim() === '')
+      ) {
         openAdditionalInfoModal()
       }
     }
   }, [user, isAuthenticated, isLoading, openAdditionalInfoModal])
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
-
-      <section className="container mx-auto flex-1 flex flex-col justify-center">
-        <div className="max-w-6xl mx-auto w-full">
+    <div className="flex items-center justify-center" style={{ minHeight: 'calc(100vh - 80px - 68px)' }}>
+      <section className="container mx-auto">
+        <div className="mx-auto w-full max-w-6xl">
           <HeroSection />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-8">
+          <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
             <AdvertiserCard
               title={ADVERTISER_DATA.enterprise.title}
               description={ADVERTISER_DATA.enterprise.description}
@@ -54,7 +58,6 @@ export default function HomePage() {
           <AlternativeLink />
         </div>
       </section>
-
     </div>
   )
 }

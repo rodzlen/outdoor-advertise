@@ -184,7 +184,7 @@ const ModalRoot = forwardRef<HTMLDivElement, ModalProps>(
                   >
                     <div
                       className={cn(
-                        'pointer-events-auto relative w-full rounded-[40px] bg-white shadow-elevation-4',
+                        'shadow-elevation-4 pointer-events-auto relative h-full w-full rounded-[40px] bg-white',
                         sizeClasses[size],
                         'max-h-[90vh] overflow-hidden'
                       )}
@@ -280,7 +280,7 @@ interface ModalBodyProps {
 }
 
 export const ModalBody = ({ children, className }: ModalBodyProps) => {
-  return <div className={cn('max-h-[60vh] overflow-y-auto px-6 pb-10', className)}>{children}</div>
+  return <div className={cn('overflow-y-auto px-6 pb-10', className)}>{children}</div>
 }
 
 // Modal Footer Component
