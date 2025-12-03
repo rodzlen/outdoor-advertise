@@ -228,7 +228,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     const timer = setTimeout(() => {
       // 검색어가 변경되었을 때만 실행
       handleSearch()
-    }, 600) // 600ms 딜레이
+    }, 300) // 600ms 딜레이
 
     return () => clearTimeout(timer)
   }, [searchInput, searchQuery, isTabChanged, handleSearch])
