@@ -103,10 +103,14 @@ class CampaignDetailView(generics.RetrieveAPIView):
             ),
         )
 
-        # CampaignMedia 쿼리셋 최적화
-        campaign_media_queryset = CampaignMedia.objects.select_related(
-            "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
-        ).prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch, elevator_pkg_prefetch)
+        # CampaignMedia 쿼리셋 최적화 - campaign_media_id 순으로 정렬
+        campaign_media_queryset = (
+            CampaignMedia.objects.select_related(
+                "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
+            )
+            .prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch, elevator_pkg_prefetch)
+            .order_by("campaign_media_id")
+        )
 
         # 공유 기능을 위해 모든 캠페인 조회 (사용자 필터링 제거)
         queryset = Campaign.objects.all().prefetch_related(Prefetch("medias", queryset=campaign_media_queryset))
