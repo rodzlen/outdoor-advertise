@@ -468,10 +468,6 @@ export function NaverMap({
             onMarkerClick(regularMarker)
           }
 
-          // 마커 위치로 부드럽게 이동
-          const markerPosition = new naver.maps.LatLng(regularMarker.lat, regularMarker.lng)
-          localMapInstance.panTo(markerPosition)
-
           // 기존 InfoWindow가 열려있으면 항상 닫기 (즉시 교체를 위해)
           if (overlayRef.current && overlayRef.current.getMap()) {
             overlayRef.current.close()
@@ -482,11 +478,11 @@ export function NaverMap({
           overlayRef.current = new naver.maps.InfoWindow({
             content: overlayContent,
             borderWidth: 0,
-            disableAnchor: true,
+            disableAnchor: false,
             backgroundColor: 'transparent',
             pixelOffset: new naver.maps.Point(0, -10),
             maxWidth: 300,
-            disableAutoPan: true,
+            disableAutoPan: false,
           })
 
           // InfoWindow 즉시 열기
@@ -666,7 +662,7 @@ export function NaverMap({
           clusterInfoWindowRef.current = new naver.maps.InfoWindow({
             content: clusterContent,
             borderWidth: 0,
-            disableAnchor: true,
+            disableAnchor: false,
             backgroundColor: 'transparent',
             pixelOffset: new naver.maps.Point(0, -10),
             maxWidth: 340,
