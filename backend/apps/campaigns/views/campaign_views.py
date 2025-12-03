@@ -109,7 +109,7 @@ class CampaignDetailView(generics.RetrieveAPIView):
                 "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
             )
             .prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch, elevator_pkg_prefetch)
-            .order_by("campaign_media_id")
+            .order_by("campaign_item_id")
         )
 
         # 공유 기능을 위해 모든 캠페인 조회 (사용자 필터링 제거)
