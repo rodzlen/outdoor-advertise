@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Search, X } from 'lucide-react'
 import { useV1CampaignsLocaionSearchRetrieveQuery } from '@/generated/swagger/CampaignLocation/CampaignLocation.query'
 
@@ -26,8 +26,27 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
   // 주소 검색 결과 관련 상태
   const [searchResults, setSearchResults] = useState<Address[]>([])
   const [showSearchResults, setShowSearchResults] = useState(false)
+  
+  // 드롭다운 ref
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   const isMaxSelectionsReached = value.length >= maxAddresses
+
+  // 바깥 클릭 시 드롭다운 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowSearchResults(false)
+      }
+    }
+
+    if (showSearchResults) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside)
+      }
+    }
+  }, [showSearchResults])
 
   // 백엔드 지역 검색 API 사용
   const {
@@ -142,7 +161,7 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
         <h3 className="mb-4 text-sm font-semibold tracking-[-0.4px] text-neutral-800 sm:mb-6 sm:text-base">
           광고가 집행될 지역을 입력해주세요
         </h3>
-        <div className="relative">
+        <div className="relative" ref={dropdownRef}>
           <div className="relative">
             <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-neutral-400 sm:left-4 sm:h-6 sm:w-6" />
             <input
@@ -151,8 +170,14 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
               onChange={(e) => {
                 setInputValue(e.target.value)
                 setValidationError(null)
+                // 검색 결과를 초기화하지 않고 드롭다운만 닫음
                 setShowSearchResults(false)
-                setSearchResults([])
+              }}
+              onFocus={() => {
+                // 입력창 클릭 시 기존 검색 결과가 있으면 다시 표시
+                if (searchResults.length > 0) {
+                  setShowSearchResults(true)
+                }
               }}
               onKeyPress={handleKeyPress}
               placeholder={
