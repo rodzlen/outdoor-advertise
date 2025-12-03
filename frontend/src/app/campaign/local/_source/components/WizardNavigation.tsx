@@ -12,17 +12,12 @@ interface WizardNavigationProps {
 export function WizardNavigation({
   className,
   onSubmit,
-  isSubmitting = false
+  isSubmitting = false,
 }: WizardNavigationProps) {
   const router = useRouter()
-  const {
-    currentStep,
-    step1,
-    step2,
-    step3
-  } = useLocalCampaignStore()
+  const { currentStep, step1, step2, step3 } = useLocalCampaignStore()
 
-  const isLastStep = currentStep === 3  // Step 3 is the final step for local
+  const isLastStep = currentStep === 3 // Step 3 is the final step for local
 
   // Validation for each step
   const isStep1Completed = !!step1.selectedLocation
@@ -55,18 +50,18 @@ export function WizardNavigation({
   }
 
   return (
-    <div className={`fixed bottom-0 left-0 right-0 bg-white ${className || ''}`}>
+    <div className={`fixed right-0 bottom-0 left-0 bg-white ${className || ''}`}>
       <div className="container mx-auto px-4 py-8">
-        <div className="max-w-[800px] mx-auto flex items-center justify-between gap-6">
+        <div className="mx-auto flex max-w-[800px] items-center justify-between gap-6">
           {/* 이전 버튼 */}
           <button
             type="button"
             onClick={handlePrevious}
             disabled={isSubmitting}
-            className={`px-5 py-3.5 rounded-[100px] text-[14px] font-normal transition-all duration-200 tracking-[-0.35px] min-w-[121px] ${
+            className={`min-w-[121px] rounded-[100px] px-5 py-3.5 text-[14px] font-normal tracking-[-0.35px] transition-all duration-200 disabled:font-normal ${
               isSubmitting
-                ? 'bg-white text-neutral-400 border border-neutral-100 cursor-not-allowed'
-                : 'bg-white text-neutral-600 border border-neutral-100 hover:border-neutral-200'
+                ? 'cursor-not-allowed border border-neutral-100 bg-white text-neutral-400'
+                : 'border border-neutral-100 bg-white text-neutral-600 hover:border-neutral-200'
             }`}
           >
             이전
@@ -76,24 +71,20 @@ export function WizardNavigation({
           <button
             type="button"
             onClick={handleNext}
-            disabled={(!isCurrentStepCompleted && !isLastStep) ||
-                     (isLastStep && !allStepsCompleted) ||
-                     isSubmitting}
-            className={`px-5 py-3.5 rounded-[100px] text-[14px] font-semibold transition-all duration-200 tracking-[-0.35px] min-w-[121px] ${
+            disabled={
               (!isCurrentStepCompleted && !isLastStep) ||
               (isLastStep && !allStepsCompleted) ||
               isSubmitting
-                ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
+            }
+            className={`min-w-[121px] rounded-[100px] px-5 py-3.5 text-[14px] font-semibold tracking-[-0.35px] transition-all duration-200 ${
+              (!isCurrentStepCompleted && !isLastStep) ||
+              (isLastStep && !allStepsCompleted) ||
+              isSubmitting
+                ? 'cursor-not-allowed bg-neutral-200 text-neutral-400'
                 : 'bg-neutral-800 text-white hover:bg-gray-800'
             }`}
           >
-            {isSubmitting ? (
-              '제출 중...'
-            ) : isLastStep ? (
-              '캠페인 생성'
-            ) : (
-              '다음'
-            )}
+            {isSubmitting ? '제출 중...' : isLastStep ? '캠페인 생성' : '다음'}
           </button>
         </div>
       </div>
