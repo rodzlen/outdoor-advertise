@@ -10,6 +10,7 @@ import { AiPromptInput } from '@/app/campaign/enterprise/_source/components/step
 import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-wizard-store'
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal'
+import { PasswordResetModal } from '@/components/ui/modal-v2/variants/auth/password-reset-modal'
 import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
 import { LoadingOverlay } from '@/app/(admin)/admin/_components/loading'
 import { useRouter } from 'next/navigation'
@@ -95,6 +96,7 @@ export default function Step4Page() {
   const watchedAiPrompt = watch('aiPrompt')
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
+  const [isPasswordResetModalOpen, setIsPasswordResetModalOpen] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
 
   // 페이지 마운트 시 currentStep을 4로 설정 및 인증 상태 확인
@@ -190,6 +192,18 @@ export default function Step4Page() {
     setIsLoginModalOpen(true)
   }
 
+  // 로그인 모달에서 비밀번호 찾기로 전환
+  const handleSwitchToPasswordReset = () => {
+    setIsLoginModalOpen(false)
+    setIsPasswordResetModalOpen(true)
+  }
+
+  // 비밀번호 찾기에서 로그인으로 전환
+  const handleBackToLogin = () => {
+    setIsPasswordResetModalOpen(false)
+    setIsLoginModalOpen(true)
+  }
+
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
@@ -235,6 +249,7 @@ export default function Step4Page() {
         onClose={() => setIsLoginModalOpen(false)}
         onSuccess={handleLoginSuccess}
         onSwitchToSignup={handleSwitchToSignup}
+        onSwitchToPasswordReset={handleSwitchToPasswordReset}
       />
 
       {/* Signup Modal */}
@@ -243,6 +258,13 @@ export default function Step4Page() {
         onClose={() => setIsSignupModalOpen(false)}
         onSwitchToLogin={handleSwitchToLogin}
         onSuccess={handleSignupSuccess}
+      />
+
+      {/* Password Reset Modal */}
+      <PasswordResetModal
+        isOpen={isPasswordResetModalOpen}
+        onClose={() => setIsPasswordResetModalOpen(false)}
+        onSwitchToLogin={handleBackToLogin}
       />
 
       {/* AI 캠페인 생성 로딩 오버레이 */}

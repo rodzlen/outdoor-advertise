@@ -222,13 +222,16 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     // 탭 변경 시에는 자동 검색하지 않음
     if (isTabChanged) return
 
+    // searchInput이 실제로 변경되었을 때만 실행
+    if (searchInput === searchQuery) return
+
     const timer = setTimeout(() => {
       // 검색어가 변경되었을 때만 실행
       handleSearch()
-    }, 600) // 600ms 딜레이
+    }, 300) // 600ms 딜레이
 
     return () => clearTimeout(timer)
-  }, [searchInput, isTabChanged, handleSearch])
+  }, [searchInput, searchQuery, isTabChanged, handleSearch])
 
   // 패키지 탭 관련 로직 제거 (통합 API 사용)
 
@@ -304,12 +307,12 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                 key={category.key}
                 onClick={() => {
                   setActiveTab(category.key as MediaCategory)
-                  // URL도 함께 업데이트하되 즉시 네비게이션은 하지 않음
+                  // URL도 함께 업데이트하되 스크롤 유지
                   const params = new URLSearchParams()
                   params.set('type', category.key)
                   // 탭 변경시 페이지는 1로 리셋
                   params.set('page', '1')
-                  window.history.replaceState(null, '', `/media-list?${params.toString()}`)
+                  router.replace(`/media-list?${params.toString()}`)
                 }}
                 className={`cursor-pointer border-b-2 px-1 py-3 whitespace-nowrap transition-all ${
                   mediaType === category.key
