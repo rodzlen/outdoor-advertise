@@ -21,11 +21,11 @@ export default function Step1Page() {
       <WizardHeader />
 
       {/* Main Content */}
-      <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)] py-8 sm:py-12 md:py-16">
+      <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center py-8 sm:py-12 md:py-16">
         <div className="w-full max-w-[950px] px-2 sm:px-4 lg:px-8">
           {/* Step Title */}
-          <div className="mb-8 sm:mb-10 md:mb-12 text-center">
-            <h1 className="text-2xl sm:text-xl md:text-3xl font-semibold text-neutral-800 leading-[1.3] tracking-tight sm:tracking-[-0.5px] md:tracking-[-1px]">
+          <div className="mb-8 text-center sm:mb-10 md:mb-12">
+            <h1 className="text-2xl leading-[1.3] font-semibold tracking-tight text-neutral-800 sm:text-xl sm:tracking-[-0.5px] md:text-3xl md:tracking-[-1px]">
               광고할 범위를 알려주세요
             </h1>
           </div>
@@ -34,9 +34,8 @@ export default function Step1Page() {
           <LocationSelector />
         </div>
       </main>
-
-      {/* Navigation */}
       <WizardNavigation />
+      {/* Navigation */}
     </div>
   )
 }

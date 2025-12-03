@@ -69,27 +69,21 @@ export default function LocalCampaignStep1Page() {
       <WizardHeader />
 
       {/* Main Content */}
-      <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center py-8">
-        <div className="w-full max-w-[950px] px-4 sm:px-6 lg:px-8">
-          {/* 타이틀 */}
-          <h1 className="mb-6 text-center text-2xl leading-tight font-semibold tracking-tight text-neutral-800 sm:mb-8 sm:text-3xl sm:leading-snug sm:tracking-[-0.5px] md:mb-10 md:text-4xl lg:mb-12 lg:text-[40px] lg:leading-[1.3] lg:tracking-[-1px]">
-            광고할 주소를 알려주세요
-          </h1>
-
-          {/* 설명 텍스트 */}
-          <p className="mb-4 text-sm font-semibold text-neutral-800 sm:mb-5 sm:text-base lg:mb-6">
-            원하는 지역을 입력해 주세요.
-          </p>
-
-          {/* AddressInput 컴포넌트 사용 */}
-          <div>
-            <AddressInput value={step1.addresses || []} onChange={handleAddressChange} />
+      <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center py-8 sm:py-12 md:py-16">
+        <div className="w-full max-w-[950px] px-2 sm:px-4 lg:px-8">
+          {/* Step Title */}
+          <div className="mb-8 text-center sm:mb-10 md:mb-12">
+            <h1 className="text-2xl leading-[1.3] font-semibold tracking-tight text-neutral-800 sm:text-xl sm:tracking-[-0.5px] md:text-3xl md:tracking-[-1px]">
+              광고할 주소를 알려주세요
+            </h1>
           </div>
+
+          {/* Address Input Component */}
+          <AddressInput value={step1.addresses || []} onChange={handleAddressChange} />
         </div>
       </main>
-
-      {/* Navigation */}
       <WizardNavigation />
+      {/* Navigation */}
     </div>
   )
 }

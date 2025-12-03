@@ -21,16 +21,16 @@ export default function Step2Page() {
 
       {/* Main Content */}
       <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center px-4 py-8 sm:py-12 md:py-16">
-        {/* Title */}
-        <h1 className="text-2xl sm:text-3xl md:text-[40px] font-semibold text-neutral-800 text-center mb-12 sm:mb-16 md:mb-[88px] tracking-tight sm:tracking-[-0.5px] md:tracking-[-1px]">
-          광고 집행 기간을 알려주세요
-        </h1>
+        <div className="flex w-full max-w-[950px] flex-col items-center gap-20 px-2 sm:px-4 lg:px-8">
+          {/* Title */}
+          <h1 className="text-center text-2xl font-semibold tracking-tight text-neutral-800 sm:text-3xl sm:tracking-[-0.5px] md:text-[40px] md:tracking-[-1px]">
+            광고 집행 기간을 알려주세요
+          </h1>
 
-        {/* Duration Selector */}
-        <DurationSelector />
+          {/* Duration Selector */}
+          <DurationSelector />
+        </div>
       </main>
-
-      {/* Navigation */}
       <WizardNavigation />
     </div>
   )

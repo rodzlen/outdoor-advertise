@@ -50,7 +50,7 @@ export function WizardNavigation({
   }
 
   return (
-    <div className={`fixed right-0 bottom-0 left-0 bg-white ${className || ''}`}>
+    <div className={`bottom-0 left-0 border-gray-200 bg-white ${className || ''}`}>
       <div className="container mx-auto px-4 py-8">
         <div className="mx-auto flex max-w-[800px] items-center justify-between gap-6">
           {/* 이전 버튼 */}
