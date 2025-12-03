@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Search, X } from 'lucide-react'
 import { useV1CampaignsLocaionSearchRetrieveQuery } from '@/generated/swagger/CampaignLocation/CampaignLocation.query'
 
@@ -26,8 +26,27 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
   // 주소 검색 결과 관련 상태
   const [searchResults, setSearchResults] = useState<Address[]>([])
   const [showSearchResults, setShowSearchResults] = useState(false)
+  
+  // 드롭다운 ref
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   const isMaxSelectionsReached = value.length >= maxAddresses
+
+  // 바깥 클릭 시 드롭다운 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowSearchResults(false)
+      }
+    }
+
+    if (showSearchResults) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside)
+      }
+    }
+  }, [showSearchResults])
 
   // 백엔드 지역 검색 API 사용
   const {
@@ -67,23 +86,24 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
       // 백엔드 API 호출
       const result = await refetch()
 
-      if (!result.data || !result.data.address) {
+      if (!result.data || !result.data.results || result.data.results.length === 0) {
         setValidationError('검색 결과가 없습니다. 띄어쓰기 및 오타에 유의해 주세요.')
+        setSearchResults([])
+        setShowSearchResults(false)
         return
       }
 
-      // API 응답을 Address 형식으로 변환
-      const location = result.data.location
-      const addressResult: Address = {
-        id: `location-${Date.now()}`,
-        address: result.data.address,
-        city: location?.city || null,
-        district: location?.district || null,
-        town: location?.town || null,
-      }
+      // API 응답의 results 배열을 Address 형식으로 변환
+      const addressResults: Address[] = result.data.results.map((item, index) => ({
+        id: `location-${Date.now()}-${index}`,
+        address: item.address,
+        city: item.location?.city || null,
+        district: item.location?.district || null,
+        town: item.location?.town || null,
+      }))
 
-      // 단일 결과를 배열로 설정
-      setSearchResults([addressResult])
+      // 검색 결과 배열 설정
+      setSearchResults(addressResults)
       setShowSearchResults(true)
       setValidationError(null)
     } catch (error) {
@@ -141,7 +161,7 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
         <h3 className="mb-4 text-sm font-semibold tracking-[-0.4px] text-neutral-800 sm:mb-6 sm:text-base">
           광고가 집행될 지역을 입력해주세요
         </h3>
-        <div className="relative">
+        <div className="relative" ref={dropdownRef}>
           <div className="relative">
             <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-neutral-400 sm:left-4 sm:h-6 sm:w-6" />
             <input
@@ -150,14 +170,20 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
               onChange={(e) => {
                 setInputValue(e.target.value)
                 setValidationError(null)
+                // 검색 결과를 초기화하지 않고 드롭다운만 닫음
                 setShowSearchResults(false)
-                setSearchResults([])
+              }}
+              onFocus={() => {
+                // 입력창 클릭 시 기존 검색 결과가 있으면 다시 표시
+                if (searchResults.length > 0) {
+                  setShowSearchResults(true)
+                }
               }}
               onKeyPress={handleKeyPress}
               placeholder={
                 isMaxSelectionsReached
                   ? `최대 ${maxAddresses}개 지역까지 선택 가능합니다`
-                  : '지역명을 입력하세요 (예: 서울특별시, 서울특별시 강남구)'
+                  : '지역명을 입력하세요 (예: 서울특별시, 서울특별시 강남구, 강남구 삼성동)'
               }
               className={`w-full rounded-[100px] border py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 sm:py-4 sm:pr-12 sm:pl-12 sm:text-base ${
                 validationError || error
@@ -178,6 +204,16 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
           {/* 지역 검색 결과 드롭다운 */}
           {showSearchResults && searchResults.length > 0 && !isLoading && (
             <div className="absolute right-0 left-0 z-10 mt-2 max-h-[320px] overflow-hidden overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-lg">
+              <div className="border-b border-neutral-100 bg-neutral-50 px-6 py-2">
+                <p className="text-sm text-neutral-600">
+                  검색 결과 {searchResults.length}개
+                  {searchResults.length === 50 && (
+                    <span className="ml-2 text-xs text-orange-600">
+                      • 더 많은 결과가 있습니다. 상세한 주소로 검색해주세요
+                    </span>
+                  )}
+                </p>
+              </div>
               {searchResults.map((result, index) => (
                 <button
                   key={`${result.id}-${index}`}
@@ -188,6 +224,11 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
                   <div className="text-[16px] font-medium tracking-[-0.4px] text-neutral-800">
                     {result.address}
                   </div>
+                  {(result.city || result.district || result.town) && (
+                    <div className="mt-1 text-[14px] text-neutral-500">
+                      {[result.city, result.district, result.town].filter(Boolean).join(' ')}
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
