@@ -16,7 +16,7 @@ from apps.medias.models import ElevatorPKG
 @extend_schema(
     tags=["[Admins] Elevator Package"],
     summary="엘리베이터 패키지 생성",
-    description="새로운 엘리베이터 패키지 상품을 생성합니다. 여러 개의 엘리베이터를 하나의 패키지로 묶고 옵션을 추가할 수 있습니다.",
+    description="새로운 엘리베이터 패키지 상품을 생성합니다. 여러 개의 엘리베이터를 하나의 패키지로 묶고 옵션을 추가할 수 있습니다.\n\n**location_addresses**: 위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
     request=ElevatorPackageCreateRequestSerializer,
     responses={201: ElevatorPackageSerializer},
 )
@@ -67,7 +67,9 @@ class ElevatorPackageDetailView(generics.RetrieveAPIView):
 - 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다.
 - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요.
 - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요.
-- 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.""",
+- 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.
+
+**location_addresses**: 위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]""",
     parameters=[
         OpenApiParameter(
             name="media_id",

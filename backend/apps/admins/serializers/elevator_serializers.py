@@ -326,11 +326,6 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [{'id': 1}, {'id': 2}]",
     )
-    location_addresses = serializers.JSONField(
-        write_only=True,
-        required=False,
-        help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
-    )
     options = serializers.JSONField(
         write_only=True,
         required=False,
@@ -345,6 +340,15 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         # 생성 시에는 option_ids 필드 제거
         if not self.instance:
             self.fields.pop("option_ids", None)
+            
+        # location_addresses 필드를 동적으로 설정
+        # 생성/수정 시에만 write_only 필드 추가 (GET 요청에서는 SerializerMethodField 사용)
+        if self.context.get('request') and self.context['request'].method in ['POST', 'PATCH', 'PUT']:
+            self.fields["location_addresses"] = serializers.JSONField(
+                write_only=True,
+                required=False,
+                help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]"
+            )
 
     def validate_location_addresses(self, value):
         """location_addresses 검증 - 생성 시 필수"""
@@ -503,7 +507,6 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             "location_addresses",
             "options",
             "package_items",
-            "location_addresses",
             "option_ids",
             "media_options",
             "spec",
