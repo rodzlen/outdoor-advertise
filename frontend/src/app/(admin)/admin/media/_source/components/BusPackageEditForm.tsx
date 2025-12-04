@@ -429,7 +429,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
               />
 
               <TextField
-                label="제목"
+                label="SEO 타이틀"
                 name="title"
                 required
                 placeholder="SEO 메타 제목을 입력하세요"
@@ -481,9 +481,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                 />
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
-                    쉘터 타입
-                  </label>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">쉘터 타입</label>
                   <select
                     className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
                     value={watch('shelter_type') || ''}

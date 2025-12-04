@@ -202,7 +202,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
           code: item.bus_stop_code,
           name: item.bus_stop_name,
         }))
-        
+
         console.log('기존 정류소 초기화:', mappedBusStops)
         setSelectedBusStops(mappedBusStops)
 
@@ -517,7 +517,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               />
 
               <TextField
-                label="제목"
+                label="SEO 타이틀"
                 name="title"
                 required
                 placeholder="SEO 메타 제목을 입력하세요"
@@ -874,14 +874,17 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                         <div className="p-4 text-center">
                           <p className="text-sm text-gray-500">검색 중...</p>
                         </div>
-                      ) : busStopsSearchResponse?.results && busStopsSearchResponse.results.length > 0 ? (
+                      ) : busStopsSearchResponse?.results &&
+                        busStopsSearchResponse.results.length > 0 ? (
                         busStopsSearchResponse.results.map((busStop: any) => {
                           const isAlreadyAdded = selectedBusStops.some(
                             (selected) => selected.code.toString() === busStop.bus_stop_code
                           )
-                          
-                          console.log(`정류소 중복 체크 - ${busStop.bus_stop_name}: ${isAlreadyAdded}`)
-                          
+
+                          console.log(
+                            `정류소 중복 체크 - ${busStop.bus_stop_name}: ${isAlreadyAdded}`
+                          )
+
                           return (
                             <div
                               key={busStop.bus_stop_id}
@@ -891,7 +894,9 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                 <p className="text-sm font-medium text-gray-900">
                                   {busStop.bus_stop_name}
                                 </p>
-                                <p className="text-xs text-gray-500">코드: {busStop.bus_stop_code}</p>
+                                <p className="text-xs text-gray-500">
+                                  코드: {busStop.bus_stop_code}
+                                </p>
                               </div>
                               <Button
                                 variant="outline"
