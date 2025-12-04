@@ -509,10 +509,10 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                           {media.options.map((opt, idx) => (
                             <div key={idx}>
                               <p className="font-medium">
-                                ₩{(opt.price * opt.period_value).toLocaleString()}
+                                ₩{((opt.price / opt.origin_period_value) * opt.period_value).toLocaleString()}
                               </p>
                               <p className="text-muted-foreground text-sm">
-                                {opt.price.toLocaleString()}원 / {opt.period_value}
+                                {(opt.price / opt.origin_period_value).toLocaleString()}원 / 1
                                 {opt.period_type === '개월' ? '개월' : '주'}
                               </p>
                             </div>
@@ -561,7 +561,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                             (sum, m) =>
                               sum +
                               m.options.reduce(
-                                (optSum, opt) => optSum + opt.price * opt.period_value,
+                                (optSum, opt) => optSum + (opt.price / opt.origin_period_value) * opt.period_value,
                                 0
                               ),
                             0
