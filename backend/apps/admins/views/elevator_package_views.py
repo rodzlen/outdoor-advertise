@@ -29,7 +29,7 @@ class ElevatorPackageCreateView(generics.CreateAPIView):
 @extend_schema(
     tags=["[Admins] Elevator Package"],
     summary="엘리베이터 패키지 상세 조회",
-    description="특정 엘리베이터 패키지의 상세 정보를 조회합니다. location_addresses 필드는 [{\"address\": \"서울특별시 강남구\"}, {\"address\": \"경기도 성남시\"}] 형태로 응답됩니다.",
+    description='특정 엘리베이터 패키지의 상세 정보를 조회합니다. location_addresses 필드는 [{"address": "서울특별시 강남구"}, {"address": "경기도 성남시"}] 형태로 응답됩니다.',
     parameters=[
         OpenApiParameter(
             name="media_id",
@@ -48,10 +48,10 @@ class ElevatorPackageDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return ElevatorPKG.objects.prefetch_related(
-            "media_locations__location", 
+            "media_locations__location",
             "elevatorpkgitem_set__elevator_ad__media_locations__location",
             "elevatorpkgitem_set__elevator_ad__media_coordinates__coordinate",
-            "options__option"
+            "options__option",
         )
 
 

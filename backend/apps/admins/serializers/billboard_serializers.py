@@ -8,7 +8,10 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.admins.serializers.base_serializer import MediaBaseSerializer, CoordinateOutputSerializer
+from apps.admins.serializers.base_serializer import (
+    CoordinateOutputSerializer,
+    MediaBaseSerializer,
+)
 from apps.admins.serializers.input_serializers import (
     CoordinateInputSerializer,
     LocationInputSerializer,
@@ -16,8 +19,9 @@ from apps.admins.serializers.input_serializers import (
 )
 from apps.medias.models import BillboardAD, MediaCoordinate, MediaOption
 from apps.medias.serializers.common_serializer import (
+    AdminLocationSerializer,
     LocationSerializer,
-    OptionDetailSerializer, AdminLocationSerializer,
+    OptionDetailSerializer,
 )
 
 
@@ -63,10 +67,10 @@ class BillboardSerializer(MediaBaseSerializer):
         # 생성 시에는 option_ids 필드 제거
         if not self.instance:
             self.fields.pop("option_ids", None)
-        
+
         # coordinates 필드에 스키마 정보 추가 (출력용)
-        if hasattr(self, 'instance') and self.instance:
-            self.fields['coordinates']._spectacular_annotation = {'field': CoordinateOutputSerializer(many=True)}
+        if hasattr(self, "instance") and self.instance:
+            self.fields["coordinates"]._spectacular_annotation = {"field": CoordinateOutputSerializer(many=True)}
 
     class Meta(MediaBaseSerializer.Meta):
         model = BillboardAD
@@ -188,16 +192,13 @@ class BillboardSerializer(MediaBaseSerializer):
         # coordinates 필드를 DB에서 가져온 실제 데이터로 교체
         coordinates = getattr(instance, "media_coordinates", None)
         if coordinates:
-            data['coordinates'] = [
-                {
-                    "lat": coord.coordinate.lat,
-                    "lon": coord.coordinate.lon, 
-                    "address": coord.coordinate.address or ""
-                }
-                for coord in coordinates.all() if coord.coordinate
+            data["coordinates"] = [
+                {"lat": coord.coordinate.lat, "lon": coord.coordinate.lon, "address": coord.coordinate.address or ""}
+                for coord in coordinates.all()
+                if coord.coordinate
             ]
         else:
-            data['coordinates'] = []
+            data["coordinates"] = []
         return data
 
     @extend_schema_field(AdminLocationSerializer(many=True))

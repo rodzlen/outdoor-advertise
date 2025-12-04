@@ -8,7 +8,10 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.admins.serializers.base_serializer import MediaBaseSerializer, LocationAddressSerializer
+from apps.admins.serializers.base_serializer import (
+    LocationAddressSerializer,
+    MediaBaseSerializer,
+)
 from apps.admins.serializers.input_serializers import (
     BusStopOptionSerializer,
     OptionInputSerializer,
@@ -598,12 +601,12 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         try:
             locations = parse_addresses_to_locations(value)
-            
+
             # 중복 제거 - location_code 기준으로
             unique_locations = {}
             for location in locations:
                 unique_locations[location.location_code] = location
-            
+
             return list(unique_locations.values())
         except ValueError as e:
             raise serializers.ValidationError(str(e))
@@ -672,7 +675,7 @@ class BusPackageSerializer(MediaBaseSerializer):
                     address_parts.append(location.district)
                 if location.town:
                     address_parts.append(location.town)
-                
+
                 if address_parts:
                     addresses.append({"address": " ".join(address_parts)})
             return addresses

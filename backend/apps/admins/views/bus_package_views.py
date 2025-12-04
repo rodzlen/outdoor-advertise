@@ -29,7 +29,7 @@ class BusPackageCreateView(generics.CreateAPIView):
 @extend_schema(
     tags=["[Admins] Bus Package"],
     summary="버스 패키지 상세 조회",
-    description="특정 버스 패키지의 상세 정보를 조회합니다. location_addresses 필드는 [{\"address\": \"서울특별시 강남구\"}, {\"address\": \"경기도 성남시\"}] 형태로 응답됩니다.",
+    description='특정 버스 패키지의 상세 정보를 조회합니다. location_addresses 필드는 [{"address": "서울특별시 강남구"}, {"address": "경기도 성남시"}] 형태로 응답됩니다.',
     parameters=[
         OpenApiParameter(
             name="media_id",

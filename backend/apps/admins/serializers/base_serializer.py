@@ -26,11 +26,13 @@ logger = logging.getLogger(__name__)
 
 class LocationAddressSerializer(serializers.Serializer):
     """위치 주소 응답용 시리얼라이저"""
+
     address = serializers.CharField()
 
 
 class CoordinateOutputSerializer(serializers.Serializer):
     """좌표 응답용 시리얼라이저"""
+
     lat = serializers.FloatField()
     lon = serializers.FloatField()
     address = serializers.CharField()
