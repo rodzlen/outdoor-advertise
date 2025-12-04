@@ -66,7 +66,7 @@ export function MediaFilters({
     <div className={`flex flex-col gap-4 ${className}`}>
       {/* 카테고리 탭 */}
       {showCategories && (
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2">
           {categories.map((category) => {
             const isDisabled = availableCategories && !availableCategories.has(category.value)
 
@@ -75,12 +75,12 @@ export function MediaFilters({
                 key={category.value}
                 onClick={() => handleCategoryChange(category.value)}
                 disabled={isDisabled}
-                className={`px-4 py-2.5 h-10 rounded-[100px] border transition-all duration-200 text-[14px] tracking-[-0.35px] ${
+                className={`h-10 rounded-[100px] border px-4 py-2.5 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
                   selectedCategory === category.value
-                    ? 'border-neutral-800 border-[1.5px] bg-white text-neutral-800 font-normal'
+                    ? 'border-[1.5px] border-neutral-800 bg-white font-normal text-neutral-800'
                     : isDisabled
-                    ? 'border-neutral-100 bg-neutral-50 text-neutral-300 cursor-not-allowed'
-                    : 'border-neutral-200 bg-white text-neutral-600 hover:border-gray-400'
+                      ? 'cursor-not-allowed border-neutral-100 bg-neutral-50 text-neutral-300'
+                      : 'cursor-pointer border-neutral-200 bg-white text-neutral-600 hover:border-gray-400'
                 }`}
               >
                 {category.label}
@@ -98,14 +98,14 @@ export function MediaFilters({
             value={searchTerm}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="미디어명 또는 위치로 검색"
-            className="w-full px-4 py-3 pr-10 bg-neutral-50 rounded-lg text-[14px] text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#6040B0] focus:bg-white transition-colors"
+            className="w-full rounded-lg bg-neutral-50 px-4 py-3 pr-10 text-[14px] text-neutral-800 transition-colors placeholder:text-neutral-400 focus:bg-white focus:ring-2 focus:ring-[#6040B0] focus:outline-none"
           />
           <svg
             width="20"
             height="20"
             viewBox="0 0 20 20"
             fill="none"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="absolute top-1/2 right-3 -translate-y-1/2 text-neutral-400"
           >
             <path
               d="M9 17A8 8 0 109 1a8 8 0 000 16zM19 19l-4.35-4.35"
@@ -123,7 +123,7 @@ export function MediaFilters({
         <div className="flex items-center gap-2">
           <span className="text-[14px] text-neutral-600">가격 범위:</span>
           <select
-            className="px-3 py-2 border border-neutral-200 rounded-lg text-[14px] text-neutral-800 focus:outline-none focus:border-brand-primary"
+            className="focus:border-brand-primary rounded-lg border border-neutral-200 px-3 py-2 text-[14px] text-neutral-800 focus:outline-none"
             onChange={(e) => {
               const value = e.target.value
               if (value === 'all') {

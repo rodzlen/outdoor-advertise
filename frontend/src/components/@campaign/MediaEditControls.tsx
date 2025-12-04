@@ -6,7 +6,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
-import { useV1CampaignsPartialUpdateMutation, useV1CampaignsUpdatePartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
+import {
+  useV1CampaignsPartialUpdateMutation,
+  useV1CampaignsUpdatePartialUpdateMutation,
+} from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
 import { useV1CampaignsDeleteDestroyMutation } from '@/generated/swagger/CampaignsDelete/CampaignsDelete.query'
 import { QUERY_KEY_CAMPAIGNS_LIST_API } from '@/generated/swagger/CampaignsList/CampaignsList.query'
@@ -27,7 +30,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
   const queryClient = useQueryClient()
   const { addNotification } = useNotification()
   const campaignId = params?.id ? parseInt(params.id as string) : null
-  
+
   const {
     isEditMode,
     setEditMode,
@@ -40,7 +43,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
     mediaQuantities,
     deletedMediaIds,
   } = useAICampaignReportStore()
-  
+
   // 편집 권한 확인: planning 상태에서만 편집 가능
   const canEdit = report?.status === 'planning'
   const [tempCampaignName, setTempCampaignName] = useState('')
@@ -55,12 +58,12 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
     options: {
       onSuccess: () => {
         // 캠페인 삭제 성공 시 캠페인 리스트 쿼리 무효화
-        queryClient.invalidateQueries({ 
+        queryClient.invalidateQueries({
           queryKey: QUERY_KEY_CAMPAIGNS_LIST_API.V_1_CAMPAIGNS_LIST(),
-          exact: false 
+          exact: false,
         })
-      }
-    }
+      },
+    },
   })
 
   // Modal hooks
@@ -76,7 +79,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
 
   // Helper function to get campaign_item_id from media_id
   const getCampaignItemId = (mediaId: string): number | null => {
-    const media = campaignMedias.find(m => m.id === mediaId)
+    const media = campaignMedias.find((m) => m.id === mediaId)
     return media?.campaignItemId || null
   }
 
@@ -94,27 +97,27 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
 
         // 2. 변경사항을 API 형식으로 변환 (삭제된 미디어는 제외)
         const updateItems: CampaignMediaUpdateFormRequestType[] = []
-        
+
         // 옵션 변경된 미디어들 (존재하는 미디어만 처리)
         Object.entries(currentStore.changedOptions).forEach(([mediaId, optionData]) => {
           const campaignItemId = getCampaignItemId(mediaId)
           // 실제 존재하는 미디어인지 확인 (삭제된 미디어 제외)
-          if (!campaignItemId || !campaignMedias.find(m => m.id === mediaId)) return
-          
+          if (!campaignItemId || !campaignMedias.find((m) => m.id === mediaId)) return
+
           updateItems.push({
             campaign_item_id: campaignItemId,
             option_ids: optionData.optionIds,
             period_value: currentStore.mediaQuantities[mediaId] || 1,
           })
         })
-        
+
         // 수량만 변경된 미디어들 (옵션 변경 없고, 존재하는 미디어만)
         Object.entries(currentStore.mediaQuantities).forEach(([mediaId, quantity]) => {
           if (!currentStore.changedOptions[mediaId]) {
             const campaignItemId = getCampaignItemId(mediaId)
             // 실제 존재하는 미디어인지 확인 (삭제된 미디어 제외)
-            if (!campaignItemId || !campaignMedias.find(m => m.id === mediaId)) return
-            
+            if (!campaignItemId || !campaignMedias.find((m) => m.id === mediaId)) return
+
             updateItems.push({
               campaign_item_id: campaignItemId,
               period_value: quantity,
@@ -132,12 +135,12 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
 
         // 성공 처리
         setEditMode(false)
-        
+
         // 쿼리 무효화하여 데이터 새로고침 (await로 완료 대기)
-        await queryClient.invalidateQueries({ 
-          queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId })
+        await queryClient.invalidateQueries({
+          queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId }),
         })
-        
+
         // 데이터 새로고침 후 상태 초기화
         saveChanges()
         successModal.open()
@@ -165,7 +168,6 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
     cancelChanges()
     cancelModal.close()
   }
-
 
   // Menu items for more menu modal
   const menuItems = [
@@ -245,11 +247,11 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
             disabled={isProcessing}
             aria-pressed={isEditMode}
             aria-label={isEditMode ? '수정 완료하기' : '수정 모드 시작하기'}
-            className={`flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
-              isEditMode 
-                ? 'bg-neutral-800 text-white hover:bg-neutral-700' 
+            className={`flex h-10 cursor-pointer items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
+              isEditMode
+                ? 'bg-neutral-800 text-white hover:bg-neutral-700'
                 : 'bg-neutral-50 text-neutral-800 hover:bg-neutral-200'
-            } disabled:opacity-50 disabled:cursor-not-allowed`}
+            } disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {isProcessing ? '저장 중...' : isEditMode ? '수정 완료' : '수정하기'}
           </button>
@@ -257,7 +259,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
             <button
               onClick={handleCancel}
               disabled={isProcessing}
-              className="flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 bg-neutral-100 text-neutral-600 hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex h-10 cursor-pointer items-center gap-2 rounded-[100px] bg-neutral-100 px-4 py-2 text-[14px] tracking-[-0.35px] text-neutral-600 transition-all duration-200 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
               취소
             </button>
@@ -265,7 +267,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
           {!isEditMode && (
             <button
               onClick={moreMenuModal.open}
-              className="flex h-10 w-10 items-center justify-center rounded-[100px] bg-neutral-50 transition-colors hover:bg-neutral-200"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-[100px] bg-neutral-50 transition-colors hover:bg-neutral-200"
               aria-label="더보기 메뉴"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -309,7 +311,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
               <h2 className="text-[16px] font-semibold text-[#111111]">더보기</h2>
               <button
                 onClick={moreMenuModal.close}
-                className="absolute right-4 rounded-full p-2 transition-colors hover:bg-gray-100"
+                className="absolute right-4 cursor-pointer rounded-full p-2 transition-colors hover:bg-gray-100"
                 aria-label="닫기"
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -402,7 +404,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                       addNotification({
                         type: 'success',
                         title: '링크 복사 완료',
-                        message: '링크가 복사되었습니다!'
+                        message: '링크가 복사되었습니다!',
                       })
                       shareModal.close()
                     })
@@ -410,7 +412,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                       addNotification({
                         type: 'error',
                         title: '링크 복사 실패',
-                        message: '링크 복사에 실패했습니다.'
+                        message: '링크 복사에 실패했습니다.',
                       })
                     })
                 }}
@@ -489,24 +491,26 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                   if (!campaignId || !tempCampaignName.trim()) {
                     return
                   }
-                  
+
                   try {
                     setIsProcessing(true)
-                    
+
                     // 캠페인 이름(title) 업데이트
                     await campaignUpdateMutation.mutateAsync({
                       campaignId,
-                      data: { title: tempCampaignName.trim() }
+                      data: { title: tempCampaignName.trim() },
                     })
-                    
+
                     // 로컬 상태도 업데이트
                     setGlobalCampaignName(tempCampaignName)
                     renameModal.close()
                     renameCompleteModal.open()
-                    
+
                     // 쿼리 무효화하여 데이터 새로고침
-                    queryClient.invalidateQueries({ 
-                      queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({ campaignId })
+                    queryClient.invalidateQueries({
+                      queryKey: QUERY_KEY_CAMPAIGNS_DETAIL_API.V_1_CAMPAIGNS_RETRIEVE({
+                        campaignId,
+                      }),
                     })
                   } catch (error) {
                     console.error('Failed to update campaign name:', error)
@@ -517,7 +521,7 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
                   }
                 }}
                 disabled={!tempCampaignName.trim() || isProcessing}
-                className="min-w-[120px] rounded-full bg-[#111111] px-5 py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-w-[120px] rounded-full bg-[#111111] px-5 py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isProcessing ? '저장 중...' : '저장'}
               </button>
@@ -548,9 +552,9 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
             })
 
             // 캠페인 리스트 쿼리 invalidate (모든 상태의 리스트)
-            await queryClient.invalidateQueries({ 
+            await queryClient.invalidateQueries({
               queryKey: QUERY_KEY_CAMPAIGNS_LIST_API.V_1_CAMPAIGNS_LIST(),
-              exact: false
+              exact: false,
             })
 
             // 성공 시 모달 닫기 및 완료 모달 표시

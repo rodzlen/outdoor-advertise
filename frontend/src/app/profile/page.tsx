@@ -19,29 +19,36 @@ import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 // Zod 스키마 정의
 const profileSchema = z.object({
-  company: z.string().min(1, '회사명을 입력해주세요').max(100, '회사명은 100자 이내로 입력해주세요'),
+  company: z
+    .string()
+    .min(1, '회사명을 입력해주세요')
+    .max(100, '회사명은 100자 이내로 입력해주세요'),
   name: z.string().min(1, '이름을 입력해주세요').max(50, '이름은 50자 이내로 입력해주세요'),
-  phone: z.string()
+  phone: z
+    .string()
     .refine((phone) => {
       if (!phone) return true // 빈 값 허용
       const numbers = extractPhoneNumbers(phone)
       return /^01[0-9]{8,9}$/.test(numbers)
     }, '올바른 전화번호 형식이 아닙니다 (010-0000-0000)')
     .optional(),
-  email: z.string().email('올바른 이메일 형식이 아닙니다')
+  email: z.string().email('올바른 이메일 형식이 아닙니다'),
 })
 
-const passwordChangeSchema = z.object({
-  currentPassword: z.string().min(1, '현재 비밀번호를 입력해주세요'),
-  newPassword: z.string()
-    .min(1, '비밀번호를 입력해 주세요.')
-    .min(8, '비밀번호는 8자 이상 입력해 주세요.')
-    .regex(/^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*])/, '영문, 숫자, 특수문자를 포함해 주세요.'),
-  confirmPassword: z.string().min(1, '새 비밀번호를 다시 입력해주세요')
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: '새 비밀번호가 일치하지 않습니다',
-  path: ['confirmPassword'],
-})
+const passwordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1, '현재 비밀번호를 입력해주세요'),
+    newPassword: z
+      .string()
+      .min(1, '비밀번호를 입력해 주세요.')
+      .min(8, '비밀번호는 8자 이상 입력해 주세요.')
+      .regex(/^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*])/, '영문, 숫자, 특수문자를 포함해 주세요.'),
+    confirmPassword: z.string().min(1, '새 비밀번호를 다시 입력해주세요'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: '새 비밀번호가 일치하지 않습니다',
+    path: ['confirmPassword'],
+  })
 
 // TypeScript 타입 추론
 type ProfileFormData = z.infer<typeof profileSchema>
@@ -63,7 +70,7 @@ export default function ProfilePage() {
     register: registerProfile,
     handleSubmit: handleSubmitProfile,
     reset: resetProfile,
-    formState: { errors: profileErrors, isSubmitting: isSaving }
+    formState: { errors: profileErrors, isSubmitting: isSaving },
   } = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
     mode: 'onChange', // 실시간 유효성 검사 활성화
@@ -71,8 +78,8 @@ export default function ProfilePage() {
       company: '',
       name: '',
       phone: '',
-      email: ''
-    }
+      email: '',
+    },
   })
 
   // Password Form with React Hook Form
@@ -80,10 +87,10 @@ export default function ProfilePage() {
     register: registerPassword,
     handleSubmit: handleSubmitPassword,
     reset: resetPassword,
-    formState: { errors: passwordErrors, isSubmitting: isChangingPassword }
+    formState: { errors: passwordErrors, isSubmitting: isChangingPassword },
   } = useForm<PasswordChangeFormData>({
     resolver: zodResolver(passwordChangeSchema),
-    mode: 'onChange' // 실시간 유효성 검사 활성화
+    mode: 'onChange', // 실시간 유효성 검사 활성화
   })
 
   // 사용자 정보가 변경되면 form 업데이트
@@ -93,7 +100,7 @@ export default function ProfilePage() {
         company: user.company || '',
         name: user.name || '',
         phone: user.phone ? formatPhoneNumber(user.phone) : '', // 기존 전화번호도 포매팅
-        email: user.email || ''
+        email: user.email || '',
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -109,7 +116,7 @@ export default function ProfilePage() {
   // 로딩 중일 때 표시
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <div className="text-gray-500">로딩 중...</div>
       </div>
     )
@@ -126,11 +133,12 @@ export default function ProfilePage() {
     name: user.name,
     phone: user.phone || '',
     email: user.email,
-    password: '***********'
+    password: '***********',
   }
 
   // 소셜 로그인 타입 가져오기
-  const socialLoginType = typeof window !== 'undefined' ? localStorage.getItem('socialLoginType') : null
+  const socialLoginType =
+    typeof window !== 'undefined' ? localStorage.getItem('socialLoginType') : null
 
   // 수정 모드 토글
   const handleEditToggle = () => {
@@ -140,7 +148,7 @@ export default function ProfilePage() {
         company: user.company || '',
         name: user.name || '',
         phone: user.phone ? formatPhoneNumber(user.phone) : '',
-        email: user.email || ''
+        email: user.email || '',
       })
     }
     setIsEditing(!isEditing)
@@ -152,9 +160,9 @@ export default function ProfilePage() {
       // 전화번호는 숫자만 전송
       const updateData = {
         ...data,
-        phone: data.phone ? extractPhoneNumbers(data.phone) : ''
+        phone: data.phone ? extractPhoneNumbers(data.phone) : '',
       }
-      
+
       const result = await updateUser(updateData)
       if (result?.success) {
         setIsEditing(false)
@@ -162,14 +170,14 @@ export default function ProfilePage() {
         addNotification({
           type: 'success',
           title: '프로필 수정 완료',
-          message: '프로필 정보가 성공적으로 수정되었습니다.'
+          message: '프로필 정보가 성공적으로 수정되었습니다.',
         })
       } else {
         // 에러 처리
         addNotification({
           type: 'error',
           title: '프로필 수정 실패',
-          message: result?.error || '프로필 수정에 실패했습니다.'
+          message: result?.error || '프로필 수정에 실패했습니다.',
         })
       }
     } catch (error) {
@@ -177,7 +185,7 @@ export default function ProfilePage() {
       addNotification({
         type: 'error',
         title: '오류 발생',
-        message: '프로필 수정 중 오류가 발생했습니다.'
+        message: '프로필 수정 중 오류가 발생했습니다.',
       })
     }
   }
@@ -199,24 +207,24 @@ export default function ProfilePage() {
           addNotification({
             type: 'success',
             title: '비밀번호 변경 완료',
-            message: '비밀번호가 성공적으로 변경되었습니다.'
+            message: '비밀번호가 성공적으로 변경되었습니다.',
           })
         } else {
           // 에러 처리 - useAuth에서 이미 파싱된 에러 메시지 사용
           addNotification({
             type: 'error',
             title: '비밀번호 변경 실패',
-            message: result?.error || '비밀번호 변경에 실패했습니다.'
+            message: result?.error || '비밀번호 변경에 실패했습니다.',
           })
         }
       }
     } catch (error: any) {
       console.error('Password change error:', error)
-      
+
       addNotification({
         type: 'error',
         title: '비밀번호 변경 실패',
-        message: '비밀번호 변경 중 오류가 발생했습니다.'
+        message: '비밀번호 변경 중 오류가 발생했습니다.',
       })
     }
   }
@@ -224,14 +232,14 @@ export default function ProfilePage() {
   const handleLogout = async () => {
     try {
       await AuthService.logout()
-      
+
       // 로그아웃 성공 알림
       addNotification({
         type: 'success',
         title: '로그아웃 완료',
-        message: '로그아웃이 완료되었습니다.'
+        message: '로그아웃이 완료되었습니다.',
       })
-      
+
       // 약간의 딜레이 후 리다이렉트 (알림 표시 시간)
       setTimeout(() => {
         window.location.href = '/'
@@ -241,7 +249,7 @@ export default function ProfilePage() {
       addNotification({
         type: 'error',
         title: '로그아웃 실패',
-        message: '로그아웃 중 오류가 발생했습니다.'
+        message: '로그아웃 중 오류가 발생했습니다.',
       })
     }
   }
@@ -261,7 +269,7 @@ export default function ProfilePage() {
       addNotification({
         type: 'success',
         title: '회원 탈퇴 완료',
-        message: '회원 탈퇴가 완료되었습니다.'
+        message: '회원 탈퇴가 완료되었습니다.',
       })
 
       // 홈으로 리다이렉트 (약간의 딜레이 후)
@@ -274,7 +282,7 @@ export default function ProfilePage() {
       addNotification({
         type: 'error',
         title: '회원 탈퇴 실패',
-        message: errorMessage
+        message: errorMessage,
       })
       setShowDeleteDialog(false)
     }
@@ -282,18 +290,16 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-[1920px] mx-auto flex justify-center">
-        <div className="w-full max-w-[960px] px-4 sm:px-8 py-16 md:py-24 lg:py-36">
+      <div className="mx-auto flex max-w-[1920px] justify-center">
+        <div className="w-full max-w-[960px] px-4 py-16 sm:px-8 md:py-24 lg:py-36">
           {/* 내 프로필 관리 섹션 */}
           <section className="mb-12 md:mb-20">
-            <div className="flex items-center justify-between mb-8 md:mb-12">
-              <h2 className="text-xl md:text-2xl font-semibold text-neutral-800">
-                내 프로필 관리
-              </h2>
+            <div className="mb-8 flex items-center justify-between md:mb-12">
+              <h2 className="text-xl font-semibold text-neutral-800 md:text-2xl">내 프로필 관리</h2>
               {!isEditing ? (
                 <Button
                   onClick={handleEditToggle}
-                  className="h-10 px-4 bg-neutral-800 text-white text-sm font-medium rounded-lg"
+                  className="h-10 cursor-pointer rounded-lg bg-neutral-800 px-4 text-sm font-medium text-white"
                 >
                   수정하기
                 </Button>
@@ -302,14 +308,14 @@ export default function ProfilePage() {
                   <Button
                     onClick={handleEditToggle}
                     variant="outline"
-                    className="h-10 px-4 border-neutral-200 hover:bg-neutral-50 text-sm font-medium rounded-lg"
+                    className="h-10 rounded-lg border-neutral-200 px-4 text-sm font-medium hover:bg-neutral-50"
                     disabled={isSaving}
                   >
                     취소
                   </Button>
                   <Button
                     onClick={handleSubmitProfile(onSubmitProfile)}
-                    className="h-10 px-4 bg-neutral-800 text-white text-sm font-medium rounded-lg"
+                    className="h-10 rounded-lg bg-neutral-800 px-4 text-sm font-medium text-white"
                     disabled={isSaving}
                   >
                     {isSaving ? '저장 중...' : '저장'}
@@ -318,48 +324,46 @@ export default function ProfilePage() {
               )}
             </div>
 
-            <form className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-x-12 md:gap-y-8">
+            <form className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-12 md:gap-y-8">
               {/* 회사명 필드 */}
               <div className="space-y-2">
-                <Label className="text-base font-semibold text-neutral-800">
-                  회사명
-                </Label>
+                <Label className="text-base font-semibold text-neutral-800">회사명</Label>
                 <Input
                   type="text"
                   {...registerProfile('company')}
-                  className={`h-12 md:h-14 text-base text-neutral-800 focus:ring-[#111111]/20 ${
-                    isEditing ? 'bg-white border-neutral-800' : 'bg-neutral-50 border-neutral-200'
+                  className={`h-12 text-base text-[#999999] focus:ring-[#111111]/20 md:h-14 ${
+                    isEditing
+                      ? 'border-neutral-800 bg-white text-neutral-800'
+                      : 'border-neutral-200 bg-neutral-50'
                   } ${profileErrors.company ? 'border-red-500' : ''}`}
                   readOnly={!isEditing}
                 />
                 {profileErrors.company && isEditing && (
-                  <p className="text-sm text-red-500 mt-1">{profileErrors.company.message}</p>
+                  <p className="mt-1 text-sm text-red-500">{profileErrors.company.message}</p>
                 )}
               </div>
 
               {/* 이름 필드 */}
               <div className="space-y-2">
-                <Label className="text-base font-semibold text-neutral-800">
-                  이름
-                </Label>
+                <Label className="text-base font-semibold text-neutral-800">이름</Label>
                 <Input
                   type="text"
                   {...registerProfile('name')}
-                  className={`h-12 md:h-14 text-base text-neutral-800 focus:border-neutral-800 focus:ring-[#111111]/20 ${
-                    isEditing ? 'bg-white border-neutral-800' : 'bg-neutral-50 border-neutral-200'
+                  className={`h-12 text-base text-[#999999] focus:border-neutral-800 focus:ring-[#111111]/20 md:h-14 ${
+                    isEditing
+                      ? 'border-neutral-800 bg-white text-neutral-800'
+                      : 'border-neutral-200 bg-neutral-50'
                   } ${profileErrors.name ? 'border-red-500' : ''}`}
                   readOnly={!isEditing}
                 />
                 {profileErrors.name && isEditing && (
-                  <p className="text-sm text-red-500 mt-1">{profileErrors.name.message}</p>
+                  <p className="mt-1 text-sm text-red-500">{profileErrors.name.message}</p>
                 )}
               </div>
 
               {/* 전화번호 필드 */}
               <div className="space-y-2">
-                <Label className="text-base font-semibold text-neutral-800">
-                  전화번호
-                </Label>
+                <Label className="text-base font-semibold text-neutral-800">전화번호</Label>
                 <Input
                   type="tel"
                   {...registerProfile('phone')}
@@ -371,26 +375,26 @@ export default function ProfilePage() {
                     }
                   }}
                   maxLength={13}
-                  className={`h-12 md:h-14 text-base text-neutral-800 focus:border-success focus:ring-[#111111]/20 ${
-                    isEditing ? 'bg-white border-neutral-800' : 'bg-neutral-50 border-neutral-200'
+                  className={`focus:border-success h-12 text-base text-[#999999] focus:ring-[#111111]/20 md:h-14 ${
+                    isEditing
+                      ? 'border-neutral-800 bg-white text-neutral-800'
+                      : 'border-neutral-200 bg-neutral-50'
                   } ${profileErrors.phone ? 'border-red-500' : ''}`}
                   readOnly={!isEditing}
                   placeholder="010-0000-0000"
                 />
                 {profileErrors.phone && isEditing && (
-                  <p className="text-sm text-red-500 mt-1">{profileErrors.phone.message}</p>
+                  <p className="mt-1 text-sm text-red-500">{profileErrors.phone.message}</p>
                 )}
               </div>
 
               {/* 아이디(이메일) 필드 - 수정 불가 */}
               <div className="space-y-2">
-                <Label className="text-base font-semibold text-neutral-800">
-                  아이디(이메일)
-                </Label>
+                <Label className="text-base font-semibold text-neutral-800">아이디(이메일)</Label>
                 <Input
                   type="email"
                   value={userData.email}
-                  className="h-12 md:h-14 bg-neutral-50 border-neutral-200 text-base text-neutral-400 focus:border-neutral-800 focus:ring-[#111111]/20"
+                  className="h-12 border-neutral-200 bg-neutral-50 text-base text-neutral-400 focus:border-neutral-800 focus:ring-[#111111]/20 md:h-14"
                   readOnly
                   title="이메일은 수정할 수 없습니다"
                 />
@@ -399,20 +403,18 @@ export default function ProfilePage() {
               {/* 비밀번호 필드 - 소셜로그인 사용자에게는 숨김 */}
               {!socialLoginType && (
                 <div className="space-y-2 md:col-span-2">
-                  <Label className="text-base font-semibold text-neutral-800">
-                    비밀번호
-                  </Label>
-                  <div className="flex gap-3 items-center">
+                  <Label className="text-base font-semibold text-neutral-800">비밀번호</Label>
+                  <div className="flex items-center gap-3">
                     <Input
                       type="password"
                       value={userData.password}
-                      className="h-12 md:h-14 bg-neutral-50 border-neutral-200 text-base text-neutral-800 max-w-[324px] focus:border-success focus:ring-[#111111]/20"
+                      className="focus:border-success h-12 max-w-[324px] border-neutral-200 bg-neutral-50 text-base text-neutral-800 focus:ring-[#111111]/20 md:h-14"
                       readOnly
                     />
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-12 md:h-14 px-6 border-neutral-200 text-base text-neutral-600 hover:bg-neutral-50 hover:border-neutral-800 hover:text-neutral-800 transition-colors"
+                      className="h-12 rounded-[8px] border-neutral-200 px-6 text-base text-neutral-600 transition-colors hover:border-neutral-800 hover:bg-neutral-50 hover:text-neutral-800 md:h-14"
                       onClick={() => {
                         setShowPasswordDialog(true)
                         resetPassword()
@@ -427,11 +429,11 @@ export default function ProfilePage() {
           </section>
 
           {/* 구분선 */}
-          <div className="h-px bg-neutral-100 mb-8 md:mb-12" />
+          <div className="mb-8 h-px bg-neutral-100 md:mb-12" />
 
           {/* 계정 관리 섹션 */}
           <section>
-            <h2 className="text-xl md:text-2xl font-semibold text-neutral-800 mb-8 md:mb-12">
+            <h2 className="mb-8 text-xl font-semibold text-neutral-800 md:mb-12 md:text-2xl">
               계정 관리
             </h2>
 
@@ -439,23 +441,23 @@ export default function ProfilePage() {
               {/* 로그아웃 */}
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center justify-between py-4 px-4 group hover:bg-neutral-50 rounded-lg transition-all duration-200"
+                className="group flex w-full items-center justify-between rounded-lg px-4 py-4 transition-all duration-200 hover:bg-neutral-50"
               >
-                <span className="text-base text-neutral-800 group-hover:text-neutral-800 transition-colors">
+                <span className="text-base text-neutral-800 transition-colors group-hover:text-neutral-800">
                   로그아웃
                 </span>
-                <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-neutral-400 group-hover:text-success transition-all duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="group-hover:text-success h-5 w-5 text-neutral-400 transition-all duration-200 group-hover:translate-x-1 md:h-6 md:w-6" />
               </button>
 
               {/* 회원 탈퇴 */}
               <button
                 onClick={() => setShowDeleteDialog(true)}
-                className="w-full flex items-center justify-between py-4 px-4 group hover:bg-red-50 rounded-lg transition-all duration-200"
+                className="group flex w-full items-center justify-between rounded-lg px-4 py-4 transition-all duration-200 hover:bg-red-50"
               >
-                <span className="text-base text-neutral-800 group-hover:text-red-600 transition-colors">
+                <span className="text-base text-neutral-800 transition-colors group-hover:text-red-600">
                   회원 탈퇴
                 </span>
-                <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-neutral-400 group-hover:text-red-600 transition-all duration-200 group-hover:translate-x-1" />
+                <ChevronRight className="h-5 w-5 text-neutral-400 transition-all duration-200 group-hover:translate-x-1 group-hover:text-red-600 md:h-6 md:w-6" />
               </button>
             </div>
           </section>
@@ -474,7 +476,7 @@ export default function ProfilePage() {
         closeOnEsc={!isChangingPassword}
       >
         <Modal.Header>비밀번호 변경</Modal.Header>
-        <Modal.Description className="text-center mb-6 text-neutral-500">
+        <Modal.Description className="mb-6 text-center text-neutral-500">
           안전한 새 비밀번호를 입력해주세요
         </Modal.Description>
         <Modal.Body>
@@ -487,13 +489,15 @@ export default function ProfilePage() {
                 id="current-password"
                 type="password"
                 {...registerPassword('currentPassword')}
-                className={`h-12 bg-neutral-50 border-neutral-200 focus:border-success focus:ring-[#098200]/20 ${
+                className={`focus:border-success h-12 border-neutral-200 bg-neutral-50 focus:ring-[#098200]/20 ${
                   passwordErrors.currentPassword ? 'border-red-500' : ''
                 }`}
                 placeholder="현재 비밀번호를 입력하세요"
               />
               {passwordErrors.currentPassword && (
-                <p className="text-sm text-red-500 mt-1">{passwordErrors.currentPassword.message}</p>
+                <p className="mt-1 text-sm text-red-500">
+                  {passwordErrors.currentPassword.message}
+                </p>
               )}
             </div>
             <div className="space-y-2">
@@ -504,13 +508,13 @@ export default function ProfilePage() {
                 id="new-password"
                 type="password"
                 {...registerPassword('newPassword')}
-                className={`h-12 bg-neutral-50 border-neutral-200 focus:border-success focus:ring-[#098200]/20 ${
+                className={`focus:border-success h-12 border-neutral-200 bg-neutral-50 focus:ring-[#098200]/20 ${
                   passwordErrors.newPassword ? 'border-red-500' : ''
                 }`}
                 placeholder="새 비밀번호를 입력하세요"
               />
               {passwordErrors.newPassword && (
-                <p className="text-sm text-red-500 mt-1">{passwordErrors.newPassword.message}</p>
+                <p className="mt-1 text-sm text-red-500">{passwordErrors.newPassword.message}</p>
               )}
             </div>
             <div className="space-y-2">
@@ -521,13 +525,15 @@ export default function ProfilePage() {
                 id="confirm-password"
                 type="password"
                 {...registerPassword('confirmPassword')}
-                className={`h-12 bg-neutral-50 border-neutral-200 focus:border-success focus:ring-[#098200]/20 ${
+                className={`focus:border-success h-12 border-neutral-200 bg-neutral-50 focus:ring-[#098200]/20 ${
                   passwordErrors.confirmPassword ? 'border-red-500' : ''
                 }`}
                 placeholder="새 비밀번호를 다시 입력하세요"
               />
               {passwordErrors.confirmPassword && (
-                <p className="text-sm text-red-500 mt-1">{passwordErrors.confirmPassword.message}</p>
+                <p className="mt-1 text-sm text-red-500">
+                  {passwordErrors.confirmPassword.message}
+                </p>
               )}
             </div>
           </form>
@@ -540,14 +546,14 @@ export default function ProfilePage() {
               setShowPasswordDialog(false)
               resetPassword()
             }}
-            className="h-12 px-6 border-neutral-200 hover:bg-neutral-50"
+            className="h-12 cursor-pointer rounded-full border-neutral-200 px-6 hover:bg-neutral-50"
             disabled={isChangingPassword}
           >
             취소
           </Button>
           <Button
             onClick={handleSubmitPassword(onSubmitPasswordChange)}
-            className="h-12 px-6 bg-neutral-800 text-white"
+            className="h-12 cursor-pointer rounded-full bg-neutral-800 px-6 text-white"
             disabled={isChangingPassword}
           >
             {isChangingPassword ? '변경 중...' : '변경하기'}

@@ -250,7 +250,7 @@ export function FloatingActionBar({
               (report.status === 'planning' || report.status === 'inquiring') &&
               !isEditMode &&
               hasActiveMedia
-                ? 'bg-brand-primary hover:bg-brand-primary-light text-white'
+                ? 'bg-brand-primary hover:bg-brand-primary-light cursor-pointer text-white'
                 : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
             } disabled:opacity-50`}
           >

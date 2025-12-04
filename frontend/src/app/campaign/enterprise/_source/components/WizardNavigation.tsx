@@ -50,7 +50,7 @@ export function WizardNavigation({
           <button
             onClick={handlePrevious}
             disabled={isSubmitting}
-            className={`min-w-[121px] rounded-[100px] px-5 py-3.5 text-[14px] font-normal tracking-[-0.35px] transition-all duration-200 ${
+            className={`min-w-[121px] cursor-pointer rounded-[100px] px-5 py-3.5 text-[14px] font-normal tracking-[-0.35px] transition-all duration-200 ${
               isSubmitting
                 ? 'cursor-not-allowed border border-neutral-100 bg-white text-neutral-400'
                 : 'border border-neutral-100 bg-white text-neutral-600 hover:border-neutral-200'
@@ -72,7 +72,7 @@ export function WizardNavigation({
               (isLastStep && !allStepsCompleted) ||
               isSubmitting
                 ? 'cursor-not-allowed bg-neutral-200 text-neutral-400'
-                : 'bg-neutral-800 text-white hover:bg-gray-800'
+                : 'cursor-pointer bg-neutral-800 text-white hover:bg-gray-800'
             }`}
           >
             {isSubmitting ? '제출 중...' : isLastStep ? '캠페인 생성' : '다음'}

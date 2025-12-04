@@ -157,7 +157,7 @@ export function CampaignListContent() {
             </h1>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-2 rounded-full bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black sm:px-5 sm:py-2.5 sm:text-base"
+              className="flex cursor-pointer items-center gap-2 rounded-full bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black sm:px-5 sm:py-2.5 sm:text-base"
             >
               <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
               캠페인 생성
@@ -172,7 +172,7 @@ export function CampaignListContent() {
               key={status}
               onClick={() => handleStatusChange(status)}
               disabled={isLoading}
-              className={`flex h-9 items-center justify-center rounded-full px-3 py-2 text-xs tracking-tight transition-all sm:h-9 sm:px-3.5 sm:py-2.5 sm:text-sm md:h-10 md:px-4 md:text-sm ${
+              className={`flex h-9 cursor-pointer items-center justify-center rounded-full px-3 py-2 text-xs tracking-tight transition-all sm:h-9 sm:px-3.5 sm:py-2.5 sm:text-sm md:h-10 md:px-4 md:text-sm ${
                 selectedStatus === status
                   ? 'font-medium text-gray-900 ring-1 ring-gray-900'
                   : 'border border-gray-200 text-gray-600 hover:border-gray-300'
