@@ -497,14 +497,14 @@ class BusPackageSerializer(MediaBaseSerializer):
         # 생성 시에는 option_ids 필드 제거
         if not self.instance:
             self.fields.pop("option_ids", None)
-            
+
         # location_addresses 필드를 동적으로 설정
         # 생성/수정 시에만 write_only 필드 추가 (GET 요청에서는 SerializerMethodField 사용)
-        if self.context.get('request') and self.context['request'].method in ['POST', 'PATCH', 'PUT']:
+        if self.context.get("request") and self.context["request"].method in ["POST", "PATCH", "PUT"]:
             self.fields["location_addresses"] = serializers.JSONField(
                 write_only=True,
                 required=False,
-                help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]"
+                help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
             )
 
     # 출력용 필드
