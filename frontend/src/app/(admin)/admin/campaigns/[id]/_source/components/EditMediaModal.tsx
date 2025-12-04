@@ -114,8 +114,8 @@ export function EditMediaModal({
 
         if (matchingOption) {
           if (matchingOption.bus_stop_info?.code) {
-            // 버스 정류장 매체: 정류장 코드를 키로 사용
-            newMap.set(matchingOption.bus_stop_info.code, selectedOption.option_id)
+            // 버스 정류장 매체: option_id를 키로 사용
+            newMap.set(selectedOption.option_id, selectedOption.option_id)
           } else {
             // 다른 매체: 고정 키 0 사용
             newMap.set(0, selectedOption.option_id)
@@ -140,15 +140,13 @@ export function EditMediaModal({
     const newMap = new Map(selectedOptions)
 
     if (option.bus_stop_info?.code) {
-      // 버스 정류장 매체: 정류장별 선택
-      const busStopCode = option.bus_stop_info.code
-
-      // 이미 선택된 같은 옵션 클릭시 선택 해제
-      if (newMap.get(busStopCode) === option.option_id) {
-        newMap.delete(busStopCode)
+      // 버스 정류장 매체: 다중 선택 가능
+      if (newMap.has(option.option_id)) {
+        // 이미 선택된 옵션이면 제거
+        newMap.delete(option.option_id)
       } else {
-        // 같은 버스정류장의 다른 옵션 선택
-        newMap.set(busStopCode, option.option_id)
+        // 새 옵션 추가
+        newMap.set(option.option_id, option.option_id)
       }
     } else {
       // 다른 매체: 단일 선택
@@ -288,8 +286,9 @@ export function EditMediaModal({
           ) : (
             <div className="space-y-3">
               {options.map((option) => {
-                const isSelected =
-                  selectedOptions.get(option.bus_stop_info?.code || 0) === option.option_id
+                const isSelected = option.bus_stop_info?.code
+                  ? selectedOptions.has(option.option_id)
+                  : selectedOptions.get(0) === option.option_id
                 return (
                   <button
                     key={option.option_id}
