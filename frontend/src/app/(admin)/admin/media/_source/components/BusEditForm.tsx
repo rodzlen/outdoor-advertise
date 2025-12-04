@@ -347,12 +347,12 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
   }
 
   // 정류소 제거 함수
-  const handleRemoveBusStop = (busStopId: number) => {
-    const busStop = selectedBusStops.find((b) => b.bus_stop_id === busStopId)
+  const handleRemoveBusStop = (busStopCode: string) => {
+    const busStop = selectedBusStops.find((b) => b.code.toString() === busStopCode)
     if (!busStop) return
 
     // 정류소 제거
-    setSelectedBusStops(selectedBusStops.filter((b) => b.bus_stop_id !== busStopId))
+    setSelectedBusStops(selectedBusStops.filter((b) => b.code.toString() !== busStopCode))
 
     // busStopCodes 업데이트
     setBusStopCodes(busStopCodes.filter((code) => code !== busStop.code))
@@ -797,7 +797,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   <div className="grid gap-2">
                     {selectedBusStops.map((busStop) => (
                       <div
-                        key={busStop.bus_stop_id}
+                        key={busStop.code.toString()}
                         className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3"
                       >
                         <div>
@@ -808,7 +808,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => handleRemoveBusStop(busStop.bus_stop_id)}
+                          onClick={() => handleRemoveBusStop(busStop.code.toString())}
                           className="border-red-300 text-red-600 hover:bg-red-50"
                         >
                           <X className="mr-1 h-3 w-3" />
@@ -837,6 +837,15 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                       value={busStopSearchForm.search}
                       onChange={(e) => {
                         setBusStopSearchForm({ search: e.target.value })
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          if (busStopSearchForm.search.trim()) {
+                            setShowBusStopSearch(true)
+                            refetchBusStops()
+                          }
+                        }
                       }}
                       className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-purple-500 focus:ring-purple-500"
                     />
@@ -868,7 +877,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                       ) : busStopsSearchResponse?.results && busStopsSearchResponse.results.length > 0 ? (
                         busStopsSearchResponse.results.map((busStop: any) => {
                           const isAlreadyAdded = selectedBusStops.some(
-                            (selected) => selected.code === busStop.bus_stop_code
+                            (selected) => selected.code.toString() === busStop.bus_stop_code
                           )
                           
                           console.log(`정류소 중복 체크 - ${busStop.bus_stop_name}: ${isAlreadyAdded}`)

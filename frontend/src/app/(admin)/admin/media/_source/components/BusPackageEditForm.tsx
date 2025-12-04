@@ -741,7 +741,12 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                           setBusStopSearchForm((prev) => ({ ...prev, search: e.target.value }))
                         }
                         className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                        onKeyDown={(e) => e.key === 'Enter' && handleBusStopSearch()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            handleBusStopSearch()
+                          }
+                        }}
                       />
                     </div>
 

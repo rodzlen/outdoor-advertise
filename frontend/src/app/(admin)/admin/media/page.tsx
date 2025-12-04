@@ -119,6 +119,7 @@ export default function MediaListPage() {
       case 'billboard':
         return 'billboard'
       case 'bus':
+      case 'bus_pkg':
         return 'busStop'
       case 'elevator':
       case 'elevator_pkg':
