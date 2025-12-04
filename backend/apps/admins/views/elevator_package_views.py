@@ -47,8 +47,10 @@ class ElevatorPackageDetailView(generics.RetrieveAPIView):
     lookup_field = "media_id"
 
     def get_queryset(self):
-        return ElevatorPKG.objects.prefetch_related(
+        return ElevatorPKG.objects.select_related("media_ptr").prefetch_related(
             "media_locations__location",
+            "elevatorpkgitem_set__elevator_ad__media_ptr",
+            "elevatorpkgitem_set__elevator_ad__media_locations",
             "elevatorpkgitem_set__elevator_ad__media_locations__location",
             "elevatorpkgitem_set__elevator_ad__media_coordinates__coordinate",
             "options__option",
@@ -86,8 +88,13 @@ class ElevatorPackageUpdateView(generics.GenericAPIView):
     lookup_field = "media_id"
 
     def get_queryset(self):
-        return ElevatorPKG.objects.prefetch_related(
-            "media_locations__location", "elevatorpkgitem_set__elevator_ad", "options__option"
+        return ElevatorPKG.objects.select_related("media_ptr").prefetch_related(
+            "media_locations__location",
+            "elevatorpkgitem_set__elevator_ad__media_ptr",
+            "elevatorpkgitem_set__elevator_ad__media_locations",
+            "elevatorpkgitem_set__elevator_ad__media_locations__location",
+            "elevatorpkgitem_set__elevator_ad__media_coordinates__coordinate",
+            "options__option",
         )
 
     def patch(self, request, *args, **kwargs):
