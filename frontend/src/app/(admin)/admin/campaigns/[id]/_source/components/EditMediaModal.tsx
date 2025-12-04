@@ -105,13 +105,13 @@ export function EditMediaModal({
     if (open && mediaInfo.options.length > 0 && optionsData?.results) {
       const newMap = new Map<number, number>()
       const availableOptions = optionsData.results as unknown as Option[]
-      
+
       // 기존 선택된 옵션들을 찾아서 초기화
       mediaInfo.options.forEach((selectedOption) => {
         const matchingOption = availableOptions.find(
           (opt) => opt.option_id === selectedOption.option_id
         )
-        
+
         if (matchingOption) {
           if (matchingOption.bus_stop_info?.code) {
             // 버스 정류장 매체: 정류장 코드를 키로 사용
@@ -122,7 +122,7 @@ export function EditMediaModal({
           }
         }
       })
-      
+
       setSelectedOptions(newMap)
       setDuration(mediaInfo.options[0].period_value || 1)
     }
@@ -187,11 +187,13 @@ export function EditMediaModal({
     updateMediaMutation.mutate({
       campaignId: campaignId,
       data: {
-        media_updates: [{
-          media_id: mediaInfo.media_id,
-          options: selectedOptionIds,
-          period_value: duration,
-        }],
+        media_updates: [
+          {
+            media_id: mediaInfo.media_id,
+            options: selectedOptionIds,
+            period_value: duration,
+          },
+        ],
       },
     })
   }
@@ -234,7 +236,9 @@ export function EditMediaModal({
             {mediaInfo.options.map((option, idx) => (
               <div key={idx} className="mt-1">
                 <p className="text-xs text-gray-500">
-                  {option.description || '옵션'} • ₩{option.price.toLocaleString()} / {option.period_value}{option.period_type === '개월' ? '개월' : '주'}
+                  {option.description || '옵션'} • ₩{option.price.toLocaleString()} /{' '}
+                  {option.period_value}
+                  {option.period_type === '개월' ? '개월' : '주'}
                 </p>
               </div>
             ))}
@@ -254,7 +258,10 @@ export function EditMediaModal({
             </button>
 
             <div className="flex min-w-[100px] items-center justify-center rounded-lg border border-gray-200 bg-white px-6 py-2">
-              <span className="text-lg font-medium text-gray-900">{duration}개월</span>
+              <span className="text-lg font-medium text-gray-900">
+                {duration}
+                {mediaInfo.options[0]?.period_type || '개월'}
+              </span>
             </div>
 
             <button
@@ -317,8 +324,8 @@ export function EditMediaModal({
                         </div>
                       </div>
                       <div className="text-sm font-semibold text-gray-900">
-                        {(option.price / 10000).toLocaleString()}만원 / {option.period_value}
-                        {option.period_type}
+                        {(option.price / 10000).toLocaleString()}만원 /
+                        {mediaInfo.options[0]?.period_type || '개월'}
                       </div>
                     </div>
                   </button>
@@ -334,7 +341,8 @@ export function EditMediaModal({
             <div className="mb-4 flex items-center justify-between">
               <span className="text-sm text-gray-600">총 광고 비용</span>
               <span className="text-lg font-semibold text-gray-900">
-                {(totalPrice / 10000).toLocaleString()}만원 ({duration}개월)
+                {(totalPrice / 10000).toLocaleString()}만원 ({duration}
+                {mediaInfo.options[0]?.period_type || '개월'})
               </span>
             </div>
           )}
