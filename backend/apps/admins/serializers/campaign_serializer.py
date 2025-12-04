@@ -80,6 +80,7 @@ class UserInfoSerializer(serializers.Serializer):
 class MediaOptionSerializer(serializers.Serializer):
     option_id = serializers.IntegerField()
     price = serializers.IntegerField()
+    origin_period_value = serializers.IntegerField()
     period_value = serializers.IntegerField()
     period_type = serializers.CharField()
     description = serializers.CharField()

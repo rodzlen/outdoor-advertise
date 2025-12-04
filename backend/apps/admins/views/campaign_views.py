@@ -116,6 +116,7 @@ class AdminCampaignDetailView(APIView):
                     {
                         "option_id": campaign_option.option.option_id,
                         "price": price,
+                        "origin_period_value": campaign_media.media.period_value,
                         "period_value": campaign_media.period_value,
                         "period_type": campaign_media.period_type,
                         "description": campaign_option.option.description or "",
