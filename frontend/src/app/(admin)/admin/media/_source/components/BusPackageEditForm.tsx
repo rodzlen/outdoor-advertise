@@ -480,14 +480,23 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   error={errors.type?.message}
                 />
 
-                <TextField
-                  label="쉘터 타입"
-                  name="shelter_type"
-                  placeholder="예: 디지털쉘터"
-                  value={watch('shelter_type')}
-                  onChange={(value) => setValue('shelter_type', value)}
-                  error={errors.shelter_type?.message}
-                />
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                    쉘터 타입
+                  </label>
+                  <select
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                    value={watch('shelter_type') || ''}
+                    onChange={(e) => setValue('shelter_type', e.target.value)}
+                  >
+                    <option value="">선택하세요</option>
+                    <option value="디지털쉘터">디지털쉘터</option>
+                    <option value="스마트쉘터">스마트쉘터</option>
+                  </select>
+                  {errors.shelter_type && (
+                    <p className="mt-1 text-sm text-red-600">{errors.shelter_type.message}</p>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -512,7 +521,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="사양 (spec)"
+                  label="규격"
                   name="spec"
                   placeholder="예: 55"
                   value={watch('spec')}
@@ -650,7 +659,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
             </FormGroup>
           </FormSection>
         </Card>
-
 
         {/* 정류소 관리 */}
         <Card className="p-6">
