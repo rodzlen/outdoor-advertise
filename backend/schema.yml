@@ -6417,6 +6417,8 @@ components:
           type: integer
         price:
           type: integer
+        origin_period_value:
+          type: integer
         period_value:
           type: integer
         period_type:
@@ -6426,6 +6428,7 @@ components:
       required:
       - description
       - option_id
+      - origin_period_value
       - period_type
       - period_value
       - price
