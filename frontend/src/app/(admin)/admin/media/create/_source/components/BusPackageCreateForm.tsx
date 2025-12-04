@@ -15,7 +15,7 @@ import {
 } from '../../../../_components/form-fields'
 import { LoadingButton } from '../../../../_components/loading'
 import { Save, X } from 'lucide-react'
-import { AddressInput } from '@/components/AddressInput'
+import { AddressInput } from '@/app/campaign/enterprise/_source/components/steps/AddressInput'
 import { useV1AdminsBusStopsSearchListQuery } from '@/generated/swagger/AdminsBusStop/AdminsBusStop.query'
 
 import { busPackageSchema, type BusPackageFormData } from '../schemas/bus-package-schema'
@@ -35,15 +35,9 @@ export function BusPackageCreateForm() {
     Array<{
       id: string
       address: string
-      lat: string
-      lon: string
-      legalCode: string
-      adminCode: string
-      region: {
-        sido: string
-        sigungu: string
-        dong: string
-      }
+      city?: string | null
+      district?: string | null
+      town?: string | null
     }>
   >([])
   const [packageOptions, setPackageOptions] = useState<
@@ -316,7 +310,6 @@ export function BusPackageCreateForm() {
                 대표 주소 <span className="text-red-500">*</span>
               </label>
               <AddressInput
-                mode="address"
                 value={addresses}
                 onChange={(newAddresses) => {
                   setAddresses(newAddresses)
@@ -325,10 +318,8 @@ export function BusPackageCreateForm() {
                   if (newAddresses.length > 0) {
                     const firstAddress = newAddresses[0]
                     setValue('location.address', firstAddress.address)
-                    setValue('location.district', firstAddress.region.sigungu)
-                    setValue('location.city', firstAddress.region.sido)
-                    setValue('location.lat', Number(firstAddress.lat))
-                    setValue('location.lng', Number(firstAddress.lon))
+                    setValue('location.district', firstAddress.district || '')
+                    setValue('location.city', firstAddress.city || '')
                   } else {
                     setValue('location.address', '')
                     setValue('location.district', '')
@@ -340,14 +331,6 @@ export function BusPackageCreateForm() {
                   // locations 배열 업데이트 (주소 정보를 객체 형태로)
                   const newLocations = newAddresses.map((addr) => ({ address: addr.address }))
                   setValue('locations', newLocations)
-
-                  // coordinates 배열 업데이트
-                  const newCoordinates = newAddresses.map((addr) => ({
-                    lat: addr.lat,
-                    lon: addr.lon,
-                    address: addr.address,
-                  }))
-                  setValue('coordinates', newCoordinates)
                 }}
                 maxAddresses={3}
                 error={errors.locations?.message}
@@ -375,7 +358,9 @@ export function BusPackageCreateForm() {
                   value={watch('start_at') || ''}
                   onChange={(e) => setValue('start_at', e.target.value)}
                 />
-                {errors.start_at && <p className="text-sm text-red-500">{errors.start_at.message}</p>}
+                {errors.start_at && (
+                  <p className="text-sm text-red-500">{errors.start_at.message}</p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -737,7 +722,6 @@ export function BusPackageCreateForm() {
           </FormGroup>
         </FormSection>
       </Card>
-
 
       {/* 이미지 관리 */}
       <Card className="p-6">

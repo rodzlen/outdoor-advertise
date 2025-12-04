@@ -121,13 +121,14 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         campaignId: Number(resolvedParams.id),
       })
 
-      // 캠페인 상세 정보 및 목록 쿼리 무효화
+      // 캠페인 상세 정보 및 목록 쿼리 무효화 및 리페치
       await queryClient.invalidateQueries({
         queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
           campaignId: Number(resolvedParams.id),
         }),
       })
-      await queryClient.invalidateQueries({
+      // 목록 쿼리를 무효화하고 리페치 완료를 기다림
+      await queryClient.refetchQueries({
         queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_LIST(),
       })
 
@@ -170,13 +171,14 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
         campaignId: Number(resolvedParams.id),
       })
 
-      // 캠페인 상세 정보 및 목록 쿼리 무효화
+      // 캠페인 상세 정보 및 목록 쿼리 무효화 및 리페치
       await queryClient.invalidateQueries({
         queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
           campaignId: Number(resolvedParams.id),
         }),
       })
-      await queryClient.invalidateQueries({
+      // 목록 쿼리를 무효화하고 리페치 완료를 기다림
+      await queryClient.refetchQueries({
         queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_LIST(),
       })
 
@@ -631,11 +633,8 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                         })}
                       </p>
                       <p className="font-medium">
-                        {history.object} {history.predicate}
+                        {history.object} {history.adverb} {history.predicate}
                       </p>
-                      {history.adverb && (
-                        <p className="text-muted-foreground text-sm">{history.adverb}</p>
-                      )}
                     </div>
                   ))}
                 </div>

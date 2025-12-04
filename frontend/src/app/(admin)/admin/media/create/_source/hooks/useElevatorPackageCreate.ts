@@ -72,9 +72,6 @@ export function useElevatorPackageCreate() {
       // 노출 설정
       formData.append('is_visible', data.is_visible.toString())
 
-      // 위치 정보
-      formData.append('location_address', data.location_address)
-
       // 이미지 파일 추가
       imageFiles.forEach((file) => {
         formData.append('images', file)
@@ -82,7 +79,7 @@ export function useElevatorPackageCreate() {
 
       // 위치 정보 배열 (JSON으로 전송)
       if (data.locations && data.locations.length > 0) {
-        formData.append('locations', JSON.stringify(data.locations))
+        formData.append('location_addresses', JSON.stringify(data.locations))
       }
 
       // 엘리베이터 아이템 정보 (JSON으로 전송)

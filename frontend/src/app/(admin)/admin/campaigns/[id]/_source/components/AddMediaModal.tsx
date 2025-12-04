@@ -116,6 +116,7 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
   const handleMediaSelect = (media: MediaListType) => {
     setSelectedMedia(media)
     setSelectedOptions(new Map())
+    setDuration(media.period_value || 1) // 최소 계약 기간으로 초기화
   }
 
   const handleBackToMediaList = () => {
@@ -128,15 +129,13 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
     const newMap = new Map(selectedOptions)
 
     if (option.bus_stop_info?.code) {
-      // 버스 정류장 매체: 정류장별 선택
-      const busStopCode = option.bus_stop_info.code
-
-      // 이미 선택된 같은 옵션 클릭시 선택 해제
-      if (newMap.get(busStopCode) === option.option_id) {
-        newMap.delete(busStopCode)
+      // 버스 정류장 매체: 다중 선택 가능
+      if (newMap.has(option.option_id)) {
+        // 이미 선택된 옵션이면 제거
+        newMap.delete(option.option_id)
       } else {
-        // 같은 버스정류장의 다른 옵션 선택
-        newMap.set(busStopCode, option.option_id)
+        // 새 옵션 추가
+        newMap.set(option.option_id, option.option_id)
       }
     } else {
       // 다른 매체: 단일 선택
@@ -155,7 +154,9 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
   }
 
   const handleDurationChange = (newDuration: number) => {
-    if (newDuration >= 1 && newDuration <= 12) {
+    const minDuration = selectedMedia?.period_value || 1
+    const maxDuration = selectedMedia?.period_type === '주' ? 52 : 12
+    if (newDuration >= minDuration && newDuration <= maxDuration) {
       setDuration(newDuration)
     }
   }
@@ -174,7 +175,7 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
         media_id: selectedMedia.media_id,
         options: selectedOptionIds,
         period_value: duration, // 사용자가 선택한 기간
-        period_type: '개월' as PeriodTypeEnumType, // 개월 단위 고정
+        period_type: (selectedOption?.period_type || '개월') as PeriodTypeEnumType,
       },
     })
   }
@@ -184,7 +185,12 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
 
   const totalPrice = Array.from(selectedOptions.values()).reduce((sum, optionId) => {
     const option = options.find((o) => o.option_id === optionId)
-    return sum + (option?.price || 0) * duration // 기간을 곱해서 총 금액 계산
+    if (!option) return sum
+    
+    // 옵션에 period_value가 없으므로 selectedMedia의 값을 사용
+    const periodValue = selectedMedia?.period_value || 1
+    const unitPrice = option.price / periodValue // 단위 기간당 가격
+    return sum + unitPrice * duration // 단위 가격 × 선택한 기간
   }, 0)
 
   if (!open) return null
@@ -259,8 +265,8 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
                           • {media.media_category}
                         </p>
                         <p className="mt-1 text-sm font-semibold text-gray-900">
-                          {media.period_type === '개월' ? '개월' : '주'}{' '}
-                          {(media.min_price / 10000).toLocaleString()}만원부터
+                          {(media.min_price / 10000).toLocaleString()}만원부터 /{' '}
+                          {media.period_value}{media.period_type || '개월'}
                         </p>
                       </div>
                     </button>
@@ -297,8 +303,9 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
               ) : (
                 <div className="space-y-3">
                   {options.map((option) => {
-                    const isSelected =
-                      selectedOptions.get(option.bus_stop_info?.code || 0) === option.option_id
+                    const isSelected = option.bus_stop_info?.code
+                      ? selectedOptions.has(option.option_id)
+                      : selectedOptions.get(0) === option.option_id
                     return (
                       <button
                         key={option.option_id}
@@ -333,8 +340,10 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
                             </div>
                           </div>
                           <div className="text-sm font-semibold text-gray-900">
-                            {(option.price / 10000).toLocaleString()}만원 / {option.period_value}
-                            {option.period_type}
+                            {selectedMedia?.period_value 
+                              ? `${((option.price / selectedMedia.period_value) / 10000).toLocaleString()}만원 / 1${selectedMedia.period_type || ''}`
+                              : `${(option.price / 10000).toLocaleString()}만원`
+                            }
                           </div>
                         </div>
                       </button>
@@ -352,19 +361,22 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
                   <div className="flex items-center justify-center gap-4">
                     <button
                       onClick={() => handleDurationChange(duration - 1)}
-                      disabled={duration <= 1}
+                      disabled={duration <= (selectedMedia?.period_value || 1)}
                       className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
 
                     <div className="flex min-w-[100px] items-center justify-center rounded-lg border border-gray-200 bg-white px-6 py-2">
-                      <span className="text-lg font-medium text-gray-900">{duration}개월</span>
+                      <span className="text-lg font-medium text-gray-900">
+                        {duration}
+                        {options[0]?.period_type || selectedMedia?.period_type || '개월'}
+                      </span>
                     </div>
 
                     <button
                       onClick={() => handleDurationChange(duration + 1)}
-                      disabled={duration >= 12}
+                      disabled={duration >= (selectedMedia?.period_type === '주' ? 52 : 12)}
                       className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Plus className="h-4 w-4" />
@@ -380,7 +392,8 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
                 <div className="mb-4 flex items-center justify-between">
                   <span className="text-sm text-gray-600">총 광고 비용</span>
                   <span className="text-lg font-semibold text-gray-900">
-                    {(totalPrice / 10000).toLocaleString()}만원 ({duration}개월)
+                    {(totalPrice / 10000).toLocaleString()}만원 ({duration}
+                    {options[0]?.period_type || selectedMedia?.period_type || '개월'})
                   </span>
                 </div>
               )}
