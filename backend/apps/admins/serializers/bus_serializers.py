@@ -501,7 +501,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             self.fields.pop("option_ids", None)
 
     # 출력용 필드
-    media_locations = serializers.SerializerMethodField(read_only=True)
+    location_addresses = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
     bus_stop_items_info = serializers.SerializerMethodField(read_only=True)
 
@@ -534,7 +534,6 @@ class BusPackageSerializer(MediaBaseSerializer):
             "location_addresses",
             "options",
             "option_ids",
-            "media_locations",
             "media_options",
             "bus_stop_items_info",
         ]
@@ -599,7 +598,13 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         try:
             locations = parse_addresses_to_locations(value)
-            return locations
+            
+            # 중복 제거 - location_code 기준으로
+            unique_locations = {}
+            for location in locations:
+                unique_locations[location.location_code] = location
+            
+            return list(unique_locations.values())
         except ValueError as e:
             raise serializers.ValidationError(str(e))
 
@@ -651,12 +656,25 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         return option_ids
 
-    @extend_schema_field(LocationSerializer(many=True))
-    def get_media_locations(self, obj):
-        """위치 정보 반환"""
+    def get_location_addresses(self, obj):
+        """위치 주소 객체 배열 반환"""
         locations = getattr(obj, "media_locations", None)
         if locations:
-            return [LocationSerializer(loc.location).data for loc in locations.all()]
+            addresses = []
+            for media_location in locations.all():
+                location = media_location.location
+                # None 값 제외하고 주소 문자열 생성
+                address_parts = []
+                if location.city:
+                    address_parts.append(location.city)
+                if location.district:
+                    address_parts.append(location.district)
+                if location.town:
+                    address_parts.append(location.town)
+                
+                if address_parts:
+                    addresses.append({"address": " ".join(address_parts)})
+            return addresses
         return []
 
     @extend_schema_field(OptionDetailSerializer(many=True))

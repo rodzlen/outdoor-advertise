@@ -36,7 +36,8 @@ paths:
   /api/v1/admins/billboards/{media_id}/:
     get:
       operationId: v1_admins_billboards_retrieve
-      description: 특정 전광판의 상세 정보를 조회합니다.
+      description: '특정 전광판의 상세 정보를 조회합니다. coordinates 필드는 [{"lat": 37.5665, "lon":
+        126.9780, "address": "주소"}] 형태로 응답됩니다.'
       summary: 전광판 상세 조회
       parameters:
       - in: path
@@ -995,7 +996,8 @@ paths:
   /api/v1/admins/elevators/{media_id}/:
     get:
       operationId: v1_admins_elevators_retrieve
-      description: 특정 엘리베이터 개별의 상세 정보를 조회합니다.
+      description: '특정 엘리베이터 개별의 상세 정보를 조회합니다. coordinates 필드는 [{"lat": 37.5665, "lon":
+        126.9780, "address": "주소"}] 형태로 응답됩니다.'
       summary: 엘리베이터 개별 상세 조회
       parameters:
       - in: path
@@ -3517,6 +3519,30 @@ components:
       - message
       - status
       - updated_media_count
+    AdminLocation:
+      type: object
+      properties:
+        location_code:
+          type: string
+          description: 지역 코드
+          maxLength: 255
+        city:
+          type: string
+          nullable: true
+          description: 시/도
+          maxLength: 10
+        district:
+          type: string
+          nullable: true
+          description: 시/군/구
+          maxLength: 10
+        town:
+          type: string
+          nullable: true
+          description: 읍/면/동
+          maxLength: 10
+      required:
+      - location_code
     AdminOption:
       type: object
       description: 관리자용 옵션 정보 Serializer
@@ -3885,13 +3911,13 @@ components:
         pixel_height:
           type: integer
           nullable: true
-        addresses:
-          type: string
-          readOnly: true
+        coordinates:
+          description: '좌표 정보 목록 - JSON 형식: [{''lat'': 37.5665, ''lon'': 126.9780,
+            ''address'': ''서울특별시 중구 을지로''}]'
         media_locations:
           type: array
           items:
-            $ref: '#/components/schemas/Location'
+            $ref: '#/components/schemas/AdminLocation'
           readOnly: true
         media_options:
           type: array
@@ -3899,7 +3925,6 @@ components:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
       required:
-      - addresses
       - description
       - device_amount
       - end_at
@@ -4289,10 +4314,8 @@ components:
           maxLength: 50
         shelter_type:
           $ref: '#/components/schemas/ShelterTypeEnum'
-        media_locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/Location'
+        location_addresses:
+          type: string
           readOnly: true
         media_options:
           type: array
@@ -4307,8 +4330,8 @@ components:
       - description
       - device
       - end_at
+      - location_addresses
       - media_id
-      - media_locations
       - media_options
       - name
       - orientation
@@ -5526,13 +5549,13 @@ components:
           type: string
         placement:
           type: string
-        addresses:
-          type: string
-          readOnly: true
+        coordinates:
+          description: '좌표 정보 목록 - JSON 형식: [{''lat'': 37.5665, ''lon'': 126.9780,
+            ''address'': ''서울특별시 중구 을지로''}]'
         media_locations:
           type: array
           items:
-            $ref: '#/components/schemas/Location'
+            $ref: '#/components/schemas/AdminLocation'
           readOnly: true
         media_options:
           type: array
@@ -5540,7 +5563,6 @@ components:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
       required:
-      - addresses
       - brand
       - building_type
       - complex_name
@@ -6082,15 +6104,15 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        location_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationAddress'
+          readOnly: true
         package_items:
           type: array
           items:
             $ref: '#/components/schemas/MediaList'
-          readOnly: true
-        media_locations:
-          type: array
-          items:
-            $ref: '#/components/schemas/Location'
           readOnly: true
         media_options:
           type: array
@@ -6113,8 +6135,8 @@ components:
       - brand
       - description
       - end_at
+      - location_addresses
       - media_id
-      - media_locations
       - media_options
       - name
       - package_items
@@ -6269,6 +6291,14 @@ components:
           nullable: true
           description: 읍/면/동
           maxLength: 10
+    LocationAddress:
+      type: object
+      description: 위치 주소 응답용 시리얼라이저
+      properties:
+        address:
+          type: string
+      required:
+      - address
     LocationCodeInputRequest:
       type: object
       description: 위치 코드 입력용 Serializer

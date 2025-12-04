@@ -8,7 +8,7 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.admins.serializers.base_serializer import MediaBaseSerializer
+from apps.admins.serializers.base_serializer import MediaBaseSerializer, CoordinateOutputSerializer
 from apps.admins.serializers.input_serializers import (
     CoordinateInputSerializer,
     LocationInputSerializer,
@@ -17,7 +17,7 @@ from apps.admins.serializers.input_serializers import (
 from apps.medias.models import BillboardAD, MediaCoordinate, MediaOption
 from apps.medias.serializers.common_serializer import (
     LocationSerializer,
-    OptionDetailSerializer,
+    OptionDetailSerializer, AdminLocationSerializer,
 )
 
 
@@ -31,7 +31,6 @@ class BillboardSerializer(MediaBaseSerializer):
         help_text="위치 코드 목록 - JSON 형식: [{'location_code': 'LOC001'}, {'location_code': 'LOC002'}]",
     )
     coordinates = serializers.JSONField(
-        write_only=True,
         required=False,
         help_text="좌표 정보 목록 - JSON 형식: [{'lat': 37.5665, 'lon': 126.9780, 'address': '서울특별시 중구 을지로'}]",
     )
@@ -45,7 +44,6 @@ class BillboardSerializer(MediaBaseSerializer):
     )
 
     # 출력용 필드
-    addresses = serializers.SerializerMethodField(read_only=True)
     media_locations = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
 
@@ -65,6 +63,10 @@ class BillboardSerializer(MediaBaseSerializer):
         # 생성 시에는 option_ids 필드 제거
         if not self.instance:
             self.fields.pop("option_ids", None)
+        
+        # coordinates 필드에 스키마 정보 추가 (출력용)
+        if hasattr(self, 'instance') and self.instance:
+            self.fields['coordinates']._spectacular_annotation = {'field': CoordinateOutputSerializer(many=True)}
 
     class Meta(MediaBaseSerializer.Meta):
         model = BillboardAD
@@ -82,7 +84,6 @@ class BillboardSerializer(MediaBaseSerializer):
             "coordinates",
             "options",
             "option_ids",
-            "addresses",
             "media_locations",
             "media_options",
         ]
@@ -108,18 +109,21 @@ class BillboardSerializer(MediaBaseSerializer):
             else:
                 raise serializers.ValidationError("올바른 위치 코드 형태가 아닙니다.")
 
+        # 중복 제거 - set으로 중복 제거
+        unique_codes = list(set(location_codes))
+
         # location_code 존재 여부 검증
         from apps.medias.models import Location
 
-        existing_locations = Location.objects.filter(location_code__in=location_codes)
+        existing_locations = Location.objects.filter(location_code__in=unique_codes)
         existing_codes = set(existing_locations.values_list("location_code", flat=True))
-        requested_codes = set(location_codes)
+        requested_codes = set(unique_codes)
 
         missing_codes = requested_codes - existing_codes
         if missing_codes:
             raise serializers.ValidationError(f"존재하지 않는 위치 코드: {sorted(missing_codes)}")
 
-        return location_codes
+        return unique_codes
 
     def validate_coordinates(self, value):
         """coordinates 검증"""
@@ -178,19 +182,30 @@ class BillboardSerializer(MediaBaseSerializer):
 
         return option_ids
 
-    def get_addresses(self, obj):
-        """좌표의 주소 정보 반환"""
-        coordinates = getattr(obj, "media_coordinates", None)
+    def to_representation(self, instance):
+        """출력 시 coordinates 필드를 DB 데이터로 교체"""
+        data = super().to_representation(instance)
+        # coordinates 필드를 DB에서 가져온 실제 데이터로 교체
+        coordinates = getattr(instance, "media_coordinates", None)
         if coordinates:
-            return [coord.coordinate.address for coord in coordinates.all() if coord.coordinate.address]
-        return []
+            data['coordinates'] = [
+                {
+                    "lat": coord.coordinate.lat,
+                    "lon": coord.coordinate.lon, 
+                    "address": coord.coordinate.address or ""
+                }
+                for coord in coordinates.all() if coord.coordinate
+            ]
+        else:
+            data['coordinates'] = []
+        return data
 
-    @extend_schema_field(LocationSerializer(many=True))
+    @extend_schema_field(AdminLocationSerializer(many=True))
     def get_media_locations(self, obj):
         """위치 정보 반환"""
         locations = getattr(obj, "media_locations", None)
         if locations:
-            return [LocationSerializer(loc.location).data for loc in locations.all()]
+            return [AdminLocationSerializer(loc.location).data for loc in locations.all()]
         return []
 
     @extend_schema_field(OptionDetailSerializer(many=True))
