@@ -219,8 +219,8 @@ export default function LocalCampaignStep3Page() {
       <WizardHeader />
 
       {/* Main Content */}
-      <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)] py-8">
-        <div className="w-full max-w-[800px] px-4 sm:px-6 lg:px-8">
+      <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center py-8 sm:py-12 md:py-16">
+        <div className="w-full max-w-[950px] px-2 sm:px-4 lg:px-8">
           {/* 타이틀 */}
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-semibold text-neutral-800 text-center mb-2 sm:mb-3 leading-tight sm:leading-snug lg:leading-[1.3] tracking-tight sm:tracking-[-0.5px] lg:tracking-[-1px]">
             광고 목적에 대해 알려주세요
@@ -268,8 +268,6 @@ export default function LocalCampaignStep3Page() {
 
         </div>
       </main>
-
-      {/* Navigation */}
       <WizardNavigation 
         onSubmit={handleSubmit} 
         isSubmitting={createCampaignMutation.isPending}

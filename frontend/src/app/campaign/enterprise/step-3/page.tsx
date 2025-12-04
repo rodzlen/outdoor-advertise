@@ -43,44 +43,44 @@ export default function Step3Page() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="min-h-screen bg-white relative">
+    <div className="min-h-screen bg-white">
       {/* Header */}
       <WizardHeader />
 
       {/* Main Content - Centered Layout */}
-      <main className="flex flex-col items-center justify-center min-h-[calc(100vh-80px-120px)] px-4 py-8 sm:py-12 md:py-16">
-        {/* Step Title - Centered and Responsive */}
-        <h1 className="text-2xl sm:text-3xl md:text-[40px] font-semibold text-neutral-800 text-center mb-12 sm:mb-16 md:mb-[88px] tracking-tight sm:tracking-[-0.5px] md:tracking-[-1px]">
-          총 광고 예산을 알려주세요
-        </h1>
+      <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center px-4 py-8 sm:py-12 md:py-16">
+        <div className="w-full max-w-[950px] px-2 sm:px-4 lg:px-8">
+          {/* Step Title - Centered and Responsive */}
+          <h1 className="text-2xl sm:text-3xl md:text-[40px] font-semibold text-neutral-800 text-center mb-12 sm:mb-16 md:mb-[88px] tracking-tight sm:tracking-[-0.5px] md:tracking-[-1px]">
+            총 광고 예산을 알려주세요
+          </h1>
 
-        {/* Budget Input Component with Controller - Centered */}
-        <Controller
-          name="budget"
-          control={control}
-          rules={{
-            min: {
-              value: 10000000,
-              message: '최소 예산은 1천만원입니다'
-            },
-            max: {
-              value: 9900000000,
-              message: '최대 예산은 99억원입니다'
-            }
-          }}
-          render={({ field: { value, onChange }, fieldState: { error } }) => (
-            <BudgetInput
-              value={value}
-              onChange={onChange}
-              minValue={10000000} // 1천만원
-              maxValue={9900000000} // 99억원
-              error={error?.message}
-            />
-          )}
-        />
+          {/* Budget Input Component with Controller - Centered */}
+          <Controller
+            name="budget"
+            control={control}
+            rules={{
+              min: {
+                value: 10000000,
+                message: '최소 예산은 1천만원입니다'
+              },
+              max: {
+                value: 9900000000,
+                message: '최대 예산은 99억원입니다'
+              }
+            }}
+            render={({ field: { value, onChange }, fieldState: { error } }) => (
+              <BudgetInput
+                value={value}
+                onChange={onChange}
+                minValue={10000000} // 1천만원
+                maxValue={9900000000} // 99억원
+                error={error?.message}
+              />
+            )}
+          />
+        </div>
       </main>
-
-      {/* Navigation - Fixed at Bottom */}
       <WizardNavigation />
     </div>
   )

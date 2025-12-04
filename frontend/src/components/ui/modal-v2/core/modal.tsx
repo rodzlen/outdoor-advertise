@@ -184,7 +184,7 @@ const ModalRoot = forwardRef<HTMLDivElement, ModalProps>(
                   >
                     <div
                       className={cn(
-                        'shadow-elevation-4 pointer-events-auto relative h-full w-full rounded-[40px] bg-white',
+                        'shadow-elevation-4 pointer-events-auto relative w-full rounded-[40px] bg-white',
                         sizeClasses[size],
                         'max-h-[90vh] overflow-hidden'
                       )}

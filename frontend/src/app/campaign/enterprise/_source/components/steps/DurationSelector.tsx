@@ -10,19 +10,15 @@ type FormData = {
 }
 
 export function DurationSelector() {
-  const {
-    currentCampaign,
-    updateDuration,
-    setStepCompleted,
-  } = useEnterpriseCampaignWizardStore()
+  const { currentCampaign, updateDuration, setStepCompleted } = useEnterpriseCampaignWizardStore()
 
   const inputRef = useRef<HTMLInputElement>(null)
   const duration = currentCampaign.duration?.months || 3
 
   const { control, setValue, watch } = useForm<FormData>({
     defaultValues: {
-      duration: duration
-    }
+      duration: duration,
+    },
   })
 
   const watchedDuration = watch('duration')
@@ -75,18 +71,18 @@ export function DurationSelector() {
       <button
         onClick={handleDecrease}
         disabled={duration <= 1}
-        className={`w-12 h-12 sm:w-14 sm:h-14 md:w-[60px] md:h-[60px] rounded-full border flex items-center justify-center transition-all duration-fast ${
+        className={`duration-fast flex h-12 w-12 items-center justify-center rounded-full border transition-all sm:h-14 sm:w-14 md:h-[60px] md:w-[60px] ${
           duration > 1
-            ? 'bg-white border-neutral-200 hover:bg-neutral-50'
-            : 'bg-neutral-50 border-neutral-200 cursor-not-allowed opacity-50'
+            ? 'border-neutral-200 bg-white hover:bg-neutral-50'
+            : 'cursor-not-allowed border-neutral-200 bg-neutral-50 opacity-50'
         }`}
       >
-        <Minus className="w-5 h-5 sm:w-6 sm:h-6 text-neutral-800" />
+        <Minus className="h-5 w-5 text-neutral-800 sm:h-6 sm:w-6" />
       </button>
 
       {/* Duration Display */}
       <div
-        className="bg-white border-2 border-neutral-800 rounded-xl px-6 sm:px-8 md:px-10 py-4 sm:py-5 min-w-[150px] sm:min-w-[180px] md:min-w-[200px] cursor-text"
+        className="min-w-[150px] cursor-text rounded-xl border-2 border-neutral-800 bg-white px-6 py-4 sm:min-w-[180px] sm:px-8 sm:py-5 md:min-w-[200px] md:px-10"
         onClick={handleDurationClick}
       >
         <div className="flex items-end justify-center gap-1.5">
@@ -99,17 +95,17 @@ export function DurationSelector() {
               validate: (value) => {
                 const num = Number(value)
                 return (num >= 1 && num <= 12) || '1~12 사이의 숫자를 입력하세요'
-              }
+              },
             }}
             render={({ field }) => (
-              <>
+              <div className="text-center">
                 <input
                   {...field}
                   ref={inputRef}
                   type="number"
                   min="1"
                   max="12"
-                  className="w-16 sm:w-20 md:w-24 text-2xl sm:text-3xl md:text-[32px] font-semibold text-neutral-800 leading-none bg-transparent outline-none text-center appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  className="w-16 appearance-none bg-transparent text-center text-2xl leading-none font-semibold text-neutral-800 outline-none sm:w-20 sm:text-3xl md:w-24 md:text-[32px] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   onChange={(e) => {
                     const value = parseInt(e.target.value, 10)
                     if (!isNaN(value) && value >= 1 && value <= 12) {
@@ -124,10 +120,10 @@ export function DurationSelector() {
                     }
                   }}
                 />
-                <span className="text-xl sm:text-2xl md:text-[28px] font-light text-neutral-800 leading-none pb-[2px]">
+                <span className="pb-[2px] text-center text-xl leading-none font-light text-neutral-800 sm:text-2xl md:text-[28px]">
                   개월
                 </span>
-              </>
+              </div>
             )}
           />
         </div>
@@ -137,13 +133,13 @@ export function DurationSelector() {
       <button
         onClick={handleIncrease}
         disabled={duration >= 12}
-        className={`w-12 h-12 sm:w-14 sm:h-14 md:w-[60px] md:h-[60px] rounded-full border flex items-center justify-center transition-all duration-fast ${
+        className={`duration-fast flex h-12 w-12 items-center justify-center rounded-full border transition-all sm:h-14 sm:w-14 md:h-[60px] md:w-[60px] ${
           duration < 12
-            ? 'bg-white border-neutral-200 hover:bg-neutral-50'
-            : 'bg-neutral-50 border-neutral-200 cursor-not-allowed opacity-50'
+            ? 'border-neutral-200 bg-white hover:bg-neutral-50'
+            : 'cursor-not-allowed border-neutral-200 bg-neutral-50 opacity-50'
         }`}
       >
-        <Plus className="w-5 h-5 sm:w-6 sm:h-6 text-neutral-800" />
+        <Plus className="h-5 w-5 text-neutral-800 sm:h-6 sm:w-6" />
       </button>
     </div>
   )
