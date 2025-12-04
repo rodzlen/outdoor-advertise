@@ -8,7 +8,10 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.admins.serializers.base_serializer import MediaBaseSerializer
+from apps.admins.serializers.base_serializer import (
+    LocationAddressSerializer,
+    MediaBaseSerializer,
+)
 from apps.admins.serializers.input_serializers import (
     BusStopOptionSerializer,
     OptionInputSerializer,
@@ -480,11 +483,6 @@ class BusPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="버스 정류소 코드 목록 - JSON 형식: [{'code': 12345}] 또는 [12345, 67890]",
     )
-    location_addresses = serializers.JSONField(
-        write_only=True,
-        required=False,
-        help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
-    )
     options = serializers.JSONField(
         write_only=True,
         required=False,
@@ -500,8 +498,17 @@ class BusPackageSerializer(MediaBaseSerializer):
         if not self.instance:
             self.fields.pop("option_ids", None)
 
+        # location_addresses 필드를 동적으로 설정
+        # 생성/수정 시에만 write_only 필드 추가 (GET 요청에서는 SerializerMethodField 사용)
+        if self.context.get("request") and self.context["request"].method in ["POST", "PATCH", "PUT"]:
+            self.fields["location_addresses"] = serializers.JSONField(
+                write_only=True,
+                required=False,
+                help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
+            )
+
     # 출력용 필드
-    media_locations = serializers.SerializerMethodField(read_only=True)
+    location_addresses = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
     bus_stop_items_info = serializers.SerializerMethodField(read_only=True)
 
@@ -534,7 +541,6 @@ class BusPackageSerializer(MediaBaseSerializer):
             "location_addresses",
             "options",
             "option_ids",
-            "media_locations",
             "media_options",
             "bus_stop_items_info",
         ]
@@ -599,7 +605,13 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         try:
             locations = parse_addresses_to_locations(value)
-            return locations
+
+            # 중복 제거 - location_code 기준으로
+            unique_locations = {}
+            for location in locations:
+                unique_locations[location.location_code] = location
+
+            return list(unique_locations.values())
         except ValueError as e:
             raise serializers.ValidationError(str(e))
 
@@ -651,12 +663,26 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         return option_ids
 
-    @extend_schema_field(LocationSerializer(many=True))
-    def get_media_locations(self, obj):
-        """위치 정보 반환"""
+    @extend_schema_field(LocationAddressSerializer(many=True))
+    def get_location_addresses(self, obj):
+        """위치 주소 객체 배열 반환"""
         locations = getattr(obj, "media_locations", None)
         if locations:
-            return [LocationSerializer(loc.location).data for loc in locations.all()]
+            addresses = []
+            for media_location in locations.all():
+                location = media_location.location
+                # None 값 제외하고 주소 문자열 생성
+                address_parts = []
+                if location.city:
+                    address_parts.append(location.city)
+                if location.district:
+                    address_parts.append(location.district)
+                if location.town:
+                    address_parts.append(location.town)
+
+                if address_parts:
+                    addresses.append({"address": " ".join(address_parts)})
+            return addresses
         return []
 
     @extend_schema_field(OptionDetailSerializer(many=True))

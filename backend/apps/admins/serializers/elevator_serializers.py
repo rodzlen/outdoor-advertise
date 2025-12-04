@@ -8,7 +8,11 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.admins.serializers.base_serializer import MediaBaseSerializer
+from apps.admins.serializers.base_serializer import (
+    CoordinateOutputSerializer,
+    LocationAddressSerializer,
+    MediaBaseSerializer,
+)
 from apps.admins.serializers.input_serializers import (
     CoordinateInputSerializer,
     LocationInputSerializer,
@@ -23,6 +27,7 @@ from apps.medias.models import (
     MediaOption,
 )
 from apps.medias.serializers.common_serializer import (
+    AdminLocationSerializer,
     LocationSerializer,
     OptionDetailSerializer,
 )
@@ -38,7 +43,6 @@ class ElevatorSerializer(MediaBaseSerializer):
         help_text="위치 코드 목록 - JSON 형식: [{'location_code': 'LOC001'}, {'location_code': 'LOC002'}]",
     )
     coordinates = serializers.JSONField(
-        write_only=True,
         required=False,
         help_text="좌표 정보 목록 - JSON 형식: [{'lat': 37.5665, 'lon': 126.9780, 'address': '서울특별시 중구 을지로'}]",
     )
@@ -57,8 +61,11 @@ class ElevatorSerializer(MediaBaseSerializer):
         if not self.instance:
             self.fields.pop("option_ids", None)
 
+        # coordinates 필드에 스키마 정보 추가 (출력용)
+        if hasattr(self, "instance") and self.instance:
+            self.fields["coordinates"]._spectacular_annotation = {"field": CoordinateOutputSerializer(many=True)}
+
     # 출력용 필드
-    addresses = serializers.SerializerMethodField(read_only=True)
     media_locations = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
 
@@ -101,7 +108,6 @@ class ElevatorSerializer(MediaBaseSerializer):
             "coordinates",
             "options",
             "option_ids",
-            "addresses",
             "media_locations",
             "media_options",
         ]
@@ -127,18 +133,21 @@ class ElevatorSerializer(MediaBaseSerializer):
             else:
                 raise serializers.ValidationError("올바른 위치 코드 형태가 아닙니다.")
 
+        # 중복 제거 - set으로 중복 제거
+        unique_codes = list(set(location_codes))
+
         # location_code 존재 여부 검증
         from apps.medias.models import Location
 
-        existing_locations = Location.objects.filter(location_code__in=location_codes)
+        existing_locations = Location.objects.filter(location_code__in=unique_codes)
         existing_codes = set(existing_locations.values_list("location_code", flat=True))
-        requested_codes = set(location_codes)
+        requested_codes = set(unique_codes)
 
         missing_codes = requested_codes - existing_codes
         if missing_codes:
             raise serializers.ValidationError(f"존재하지 않는 위치 코드: {sorted(missing_codes)}")
 
-        return location_codes
+        return unique_codes
 
     def validate_coordinates(self, value):
         """coordinates 검증"""
@@ -197,19 +206,27 @@ class ElevatorSerializer(MediaBaseSerializer):
 
         return option_ids
 
-    def get_addresses(self, obj):
-        """좌표의 주소 정보 반환"""
-        coordinates = getattr(obj, "media_coordinates", None)
+    def to_representation(self, instance):
+        """출력 시 coordinates 필드를 DB 데이터로 교체"""
+        data = super().to_representation(instance)
+        # coordinates 필드를 DB에서 가져온 실제 데이터로 교체
+        coordinates = getattr(instance, "media_coordinates", None)
         if coordinates:
-            return [coord.coordinate.address for coord in coordinates.all() if coord.coordinate.address]
-        return []
+            data["coordinates"] = [
+                {"lat": coord.coordinate.lat, "lon": coord.coordinate.lon, "address": coord.coordinate.address or ""}
+                for coord in coordinates.all()
+                if coord.coordinate
+            ]
+        else:
+            data["coordinates"] = []
+        return data
 
-    @extend_schema_field(LocationSerializer(many=True))
+    @extend_schema_field(AdminLocationSerializer(many=True))
     def get_media_locations(self, obj):
         """위치 정보 반환"""
         locations = getattr(obj, "media_locations", None)
         if locations:
-            return [LocationSerializer(loc.location).data for loc in locations.all()]
+            return [AdminLocationSerializer(loc.location).data for loc in locations.all()]
         return []
 
     @extend_schema_field(OptionDetailSerializer(many=True))
@@ -309,11 +326,6 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="패키지에 포함할 엘리베이터 ID 목록 - JSON 형식: [{'id': 1}, {'id': 2}]",
     )
-    location_addresses = serializers.JSONField(
-        write_only=True,
-        required=False,
-        help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
-    )
     options = serializers.JSONField(
         write_only=True,
         required=False,
@@ -329,6 +341,15 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         if not self.instance:
             self.fields.pop("option_ids", None)
 
+        # location_addresses 필드를 동적으로 설정
+        # 생성/수정 시에만 write_only 필드 추가 (GET 요청에서는 SerializerMethodField 사용)
+        if self.context.get("request") and self.context["request"].method in ["POST", "PATCH", "PUT"]:
+            self.fields["location_addresses"] = serializers.JSONField(
+                write_only=True,
+                required=False,
+                help_text="위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]",
+            )
+
     def validate_location_addresses(self, value):
         """location_addresses 검증 - 생성 시 필수"""
         if not self.instance and not value:
@@ -341,7 +362,13 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
         try:
             locations = parse_addresses_to_locations(value)
-            return locations
+
+            # 중복 제거 - location_code 기준으로
+            unique_locations = {}
+            for location in locations:
+                unique_locations[location.location_code] = location
+
+            return list(unique_locations.values())
         except ValueError as e:
             raise serializers.ValidationError(str(e))
 
@@ -463,7 +490,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
     # 출력용 필드
     package_items = serializers.SerializerMethodField(read_only=True)
-    media_locations = serializers.SerializerMethodField(read_only=True)
+    location_addresses = serializers.SerializerMethodField(read_only=True)
     media_options = serializers.SerializerMethodField(read_only=True)
 
     # 엘리베이터 패키지 고유 필드
@@ -480,7 +507,6 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             "location_addresses",
             "options",
             "package_items",
-            "media_locations",
             "option_ids",
             "media_options",
             "spec",
@@ -498,12 +524,25 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             return [MediaListSerializer(item.elevator_ad).data for item in items.all()]
         return []
 
-    @extend_schema_field(LocationSerializer(many=True))
-    def get_media_locations(self, obj):
-        """위치 정보 반환"""
+    @extend_schema_field(LocationAddressSerializer(many=True))
+    def get_location_addresses(self, obj):
+        """위치 주소 객체 배열 반환"""
         locations = getattr(obj, "media_locations", None)
         if locations:
-            return [LocationSerializer(loc.location).data for loc in locations.all()]
+            addresses = []
+            for media_location in locations.all():
+                location = media_location.location
+                address_parts = []
+                if location.city:
+                    address_parts.append(location.city)
+                if location.district:
+                    address_parts.append(location.district)
+                if location.town:
+                    address_parts.append(location.town)
+
+                if address_parts:
+                    addresses.append({"address": " ".join(address_parts)})
+            return addresses
         return []
 
     @extend_schema_field(OptionDetailSerializer(many=True))

@@ -16,6 +16,13 @@ class LocationSerializer(serializers.ModelSerializer):
         fields = ["city", "district", "town"]
 
 
+class AdminLocationSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Location
+        fields = ["location_code", "city", "district", "town"]
+
+
 class BusStopSerializer(serializers.Serializer):
     code = serializers.CharField()
     name = serializers.CharField()
