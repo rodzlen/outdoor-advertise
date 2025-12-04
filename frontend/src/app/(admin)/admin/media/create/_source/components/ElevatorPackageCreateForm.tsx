@@ -15,7 +15,7 @@ import {
 } from '../../../../_components/form-fields'
 import { LoadingButton } from '../../../../_components/loading'
 import { Save, X, Plus, Trash2 } from 'lucide-react'
-import { AddressInput } from '@/components/AddressInput'
+import { AddressInput } from '@/app/campaign/enterprise/_source/components/steps/AddressInput'
 
 import {
   elevatorPackageSchema,
@@ -44,15 +44,9 @@ export function ElevatorPackageCreateForm() {
     Array<{
       id: string
       address: string
-      lat: string
-      lon: string
-      legalCode: string
-      adminCode: string
-      region: {
-        sido: string
-        sigungu: string
-        dong: string
-      }
+      city?: string | null
+      district?: string | null
+      town?: string | null
     }>
   >([])
   const [packageOptions, setPackageOptions] = useState<
@@ -272,7 +266,6 @@ export function ElevatorPackageCreateForm() {
               위치 주소 <span className="text-red-500">*</span>
             </label>
             <AddressInput
-              mode="address"
               value={addresses}
               onChange={(newAddresses) => {
                 setAddresses(newAddresses)
@@ -282,10 +275,11 @@ export function ElevatorPackageCreateForm() {
                   const firstAddress = newAddresses[0]
                   setValue('location_address', firstAddress.address) // API 요구사항
                   setValue('location.address', firstAddress.address)
-                  setValue('location.district', firstAddress.region.sigungu)
-                  setValue('location.city', firstAddress.region.sido)
-                  setValue('location.lat', Number(firstAddress.lat))
-                  setValue('location.lng', Number(firstAddress.lon))
+                  setValue('location.district', firstAddress.district || '')
+                  setValue('location.city', firstAddress.city || '')
+                  // Enterprise AddressInput은 좌표를 제공하지 않으므로 제거
+                  setValue('location.lat', undefined)
+                  setValue('location.lng', undefined)
                 } else {
                   setValue('location_address', '') // API 요구사항
                   setValue('location.address', '')
@@ -301,10 +295,10 @@ export function ElevatorPackageCreateForm() {
                 }))
                 setValue('locations', newLocations)
 
-                // coordinates 배열 업데이트
+                // coordinates 배열 업데이트 - 좌표 정보 없이 주소만
                 const newCoordinates = newAddresses.map((addr) => ({
-                  lat: addr.lat,
-                  lon: addr.lon,
+                  lat: '0', // 더미 값
+                  lon: '0', // 더미 값
                   address: addr.address,
                 }))
                 setValue('coordinates', newCoordinates)
