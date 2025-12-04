@@ -48,7 +48,10 @@ class ElevatorPackageDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return ElevatorPKG.objects.prefetch_related(
-            "media_locations__location", "elevatorpkgitem_set__elevator_ad", "options__option"
+            "media_locations__location", 
+            "elevatorpkgitem_set__elevator_ad__media_locations__location",
+            "elevatorpkgitem_set__elevator_ad__media_coordinates__coordinate",
+            "options__option"
         )
 
 

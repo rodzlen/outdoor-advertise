@@ -8,7 +8,7 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.admins.serializers.base_serializer import MediaBaseSerializer
+from apps.admins.serializers.base_serializer import MediaBaseSerializer, LocationAddressSerializer
 from apps.admins.serializers.input_serializers import (
     BusStopOptionSerializer,
     OptionInputSerializer,
@@ -656,6 +656,7 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         return option_ids
 
+    @extend_schema_field(LocationAddressSerializer(many=True))
     def get_location_addresses(self, obj):
         """위치 주소 객체 배열 반환"""
         locations = getattr(obj, "media_locations", None)
