@@ -631,11 +631,8 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                         })}
                       </p>
                       <p className="font-medium">
-                        {history.object} {history.predicate}
+                        {history.object} {history.adverb} {history.predicate}
                       </p>
-                      {history.adverb && (
-                        <p className="text-muted-foreground text-sm">{history.adverb}</p>
-                      )}
                     </div>
                   ))}
                 </div>
