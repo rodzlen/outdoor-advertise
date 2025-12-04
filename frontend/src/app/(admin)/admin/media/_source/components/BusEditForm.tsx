@@ -19,6 +19,7 @@ import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
 import { useV1AdminsBusSinglesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBusSingle/AdminsBusSingle.query'
 import { useV1AdminsMediasOptionsListQuery } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
+import { useV1AdminsBusStopsSearchListQuery } from '@/generated/swagger/AdminsBusStop/AdminsBusStop.query'
 import { useQueryClient } from '@tanstack/react-query'
 
 // 버스 단일 수정 스키마
@@ -42,14 +43,22 @@ const busEditSchema = z.object({
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
-  locations: z.array(z.object({ 
-    location_code: z.string() 
-  })).optional(),
-  coordinates: z.array(z.object({
-    lat: z.string(),
-    lon: z.string(),
-    address: z.string()
-  })).optional(),
+  locations: z
+    .array(
+      z.object({
+        location_code: z.string(),
+      })
+    )
+    .optional(),
+  coordinates: z
+    .array(
+      z.object({
+        lat: z.string(),
+        lon: z.string(),
+        address: z.string(),
+      })
+    )
+    .optional(),
 })
 
 type BusEditFormData = z.infer<typeof busEditSchema>
@@ -76,6 +85,14 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       description?: string
     }>
   }>({})
+  // 정류소 관리 상태 추가
+  const [selectedBusStops, setSelectedBusStops] = useState<
+    { bus_stop_id: number; code: number; name: string }[]
+  >([])
+  const [busStopSearchForm, setBusStopSearchForm] = useState({
+    search: '',
+  })
+  const [showBusStopSearch, setShowBusStopSearch] = useState(false)
 
   const {
     register,
@@ -97,6 +114,23 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     variables: { mediaId: parseInt(mediaId) },
     options: {
       enabled: !!mediaId,
+    },
+  })
+
+  // 버스 정류소 검색
+  const {
+    data: busStopsSearchResponse,
+    isLoading: busStopsLoading,
+    refetch: refetchBusStops,
+  } = useV1AdminsBusStopsSearchListQuery({
+    variables: {
+      query: {
+        search: busStopSearchForm.search || undefined,
+        size: 50,
+      },
+    },
+    options: {
+      enabled: showBusStopSearch && !!busStopSearchForm.search,
     },
   })
 
@@ -123,10 +157,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
   })
 
   useEffect(() => {
-    console.log('=== useEffect 디버깅 ===')
-    console.log('initialData:', initialData)
-    console.log('initialData.image_url:', initialData?.image_url)
-
     if (initialData) {
       reset({
         name: initialData.name || '',
@@ -148,30 +178,36 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         period_type: initialData.period_type || '개월',
         is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
         image_alt: initialData.image_alt || '',
-        locations: initialData.media_locations?.map((loc: any) => ({ 
-          location_code: loc.location_code 
-        })) || [],
+        locations:
+          initialData.media_locations?.map((loc: any) => ({
+            location_code: loc.location_code,
+          })) || [],
         coordinates: initialData.coordinates || [],
       })
 
       // 기존 이미지 설정
-      console.log('이미지 URL 체크:', initialData.image_url)
       if (initialData.image_url && initialData.image_url.length > 0) {
         const filteredImages = initialData.image_url.filter(
           (url: string | null) => url !== null
         ) as string[]
-        console.log('필터된 이미지들:', filteredImages)
         setExistingImages(filteredImages)
       } else {
-        console.log('기존 이미지 URL이 없거나 비어있음')
         setExistingImages([])
       }
 
-      // 새로운 API 스키마: bus_codes 배열 초기화
+      // 기존 정류소를 selectedBusStops에 설정
       if (initialData.bus_stop_items) {
-        const busCodesList = initialData.bus_stop_items.map((busStop: any) =>
-          busStop.bus_stop_code
-        )
+        const mappedBusStops = initialData.bus_stop_items.map((item: any) => ({
+          bus_stop_id: null, // 기존 데이터에는 bus_stop_id가 없음
+          code: item.bus_stop_code,
+          name: item.bus_stop_name,
+        }))
+        
+        console.log('기존 정류소 초기화:', mappedBusStops)
+        setSelectedBusStops(mappedBusStops)
+
+        // 새로운 API 스키마: bus_codes 배열 초기화
+        const busCodesList = initialData.bus_stop_items.map((busStop: any) => busStop.bus_stop_code)
         setBusStopCodes(busCodesList)
 
         // 정류소별 기본 설정 (새로운 API 스키마용)
@@ -197,9 +233,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
   // 옵션 데이터 로딩 시 정류소별 옵션 매핑 (새로운 API 스키마용)
   useEffect(() => {
     if (mediaOptionsResponse?.results && initialData?.bus_stop_items) {
-      console.log('=== 옵션 데이터 로딩 ===')
-      console.log('옵션 API 응답:', mediaOptionsResponse.results)
-
       const optionsMappingForUI: {
         [busStopCode: string]: Array<{
           transmission_second: number
@@ -239,7 +272,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         }
       })
 
-      console.log('정류소별 옵션 UI 매핑 (새 스키마):', optionsMappingForUI)
       setBusStopOptionsMapping(optionsMappingForUI)
     }
   }, [mediaOptionsResponse, initialData?.bus_stop_items])
@@ -268,6 +300,72 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       type: 'success',
       title: '새 옵션이 추가되었습니다.',
       message: '폼 제출 시 서버에 저장됩니다.',
+    })
+  }
+
+  // 정류소 추가 함수
+  const handleAddBusStop = (busStop: { bus_stop_id: number; code: number; name: string }) => {
+    // 이미 추가된 정류소인지 확인 (code로 비교)
+    const isAlreadyAdded = selectedBusStops.some(
+      (existingBusStop) => existingBusStop.code === busStop.code
+    )
+
+    if (isAlreadyAdded) {
+      addNotification({
+        type: 'warning',
+        title: '이미 추가된 정류소입니다.',
+        message: `"${busStop.name}"는 이미 선택되었습니다.`,
+      })
+      return
+    }
+
+    // 정류소 추가
+    setSelectedBusStops([...selectedBusStops, busStop])
+
+    // busStopCodes 업데이트
+    setBusStopCodes([...busStopCodes, busStop.code])
+
+    // 새 정류소에 기본 옵션 추가
+    const busStopCodeStr = busStop.code.toString()
+    setBusStopOptionsMapping({
+      ...busStopOptionsMapping,
+      [busStopCodeStr]: [
+        {
+          transmission_second: 10,
+          transmission_per_day: 100,
+          price: 0,
+          description: '',
+        },
+      ],
+    })
+
+    addNotification({
+      type: 'success',
+      title: '정류소가 추가되었습니다.',
+      message: `"${busStop.name}"가 성공적으로 추가되었습니다.`,
+    })
+  }
+
+  // 정류소 제거 함수
+  const handleRemoveBusStop = (busStopId: number) => {
+    const busStop = selectedBusStops.find((b) => b.bus_stop_id === busStopId)
+    if (!busStop) return
+
+    // 정류소 제거
+    setSelectedBusStops(selectedBusStops.filter((b) => b.bus_stop_id !== busStopId))
+
+    // busStopCodes 업데이트
+    setBusStopCodes(busStopCodes.filter((code) => code !== busStop.code))
+
+    // 해당 정류소의 옵션 제거
+    const newOptionsMapping = { ...busStopOptionsMapping }
+    delete newOptionsMapping[busStop.code.toString()]
+    setBusStopOptionsMapping(newOptionsMapping)
+
+    addNotification({
+      type: 'success',
+      title: '정류소가 제거되었습니다.',
+      message: `"${busStop.name}"가 성공적으로 제거되었습니다.`,
     })
   }
 
@@ -300,12 +398,12 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       if (data.image_alt) {
         formData.append('image_alt', data.image_alt)
       }
-      
+
       // 위치 정보 (기존 값 유지)
       if (data.locations && data.locations.length > 0) {
         formData.append('locations', JSON.stringify(data.locations))
       }
-      
+
       // 좌표 정보 (기존 값 유지)
       if (data.coordinates && data.coordinates.length > 0) {
         formData.append('coordinates', JSON.stringify(data.coordinates))
@@ -333,9 +431,9 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
       // 새로운 API 스키마: bus_codes와 options 분리
 
-      // 1. bus_codes 배열 생성
-      const busCodesArray = busStopCodes.map((busStopCode) => ({
-        bus_stop_code: busStopCode,
+      // 1. bus_codes 배열 생성 (selectedBusStops 기반)
+      const busCodesArray = selectedBusStops.map((busStop) => ({
+        bus_stop_code: busStop.code,
       }))
 
       if (busCodesArray.length > 0) {
@@ -578,7 +676,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">
                     운영 시작 시간
                   </label>
                   <input
@@ -600,7 +698,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">
                     운영 종료 시간
                   </label>
                   <input
@@ -683,8 +781,144 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
           </FormSection>
         </Card>
 
+        {/* 정류소 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="정류소 관리"
+            description="버스 단일 광고에 연결될 정류소를 관리할 수 있습니다."
+          >
+            <FormGroup>
+              {/* 현재 선택된 정류소 목록 */}
+              <div className="mb-6">
+                <p className="mb-3 text-sm font-medium text-gray-700">
+                  선택된 정류소 ({selectedBusStops.length}개)
+                </p>
+                {selectedBusStops.length > 0 ? (
+                  <div className="grid gap-2">
+                    {selectedBusStops.map((busStop) => (
+                      <div
+                        key={busStop.bus_stop_id}
+                        className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">{busStop.name}</p>
+                          <p className="text-xs text-gray-500">정류소 코드: {busStop.code}</p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleRemoveBusStop(busStop.bus_stop_id)}
+                          className="border-red-300 text-red-600 hover:bg-red-50"
+                        >
+                          <X className="mr-1 h-3 w-3" />
+                          제거
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-lg border-2 border-dashed border-gray-300 p-6 text-center">
+                    <p className="text-sm text-gray-500">선택된 정류소가 없습니다.</p>
+                    <p className="mt-1 text-xs text-gray-400">
+                      아래에서 정류소를 검색하여 추가하세요.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* 정류소 검색 및 추가 */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      placeholder="정류소명 또는 코드로 검색..."
+                      value={busStopSearchForm.search}
+                      onChange={(e) => {
+                        setBusStopSearchForm({ search: e.target.value })
+                      }}
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-purple-500 focus:ring-purple-500"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setShowBusStopSearch(true)
+                      refetchBusStops()
+                    }}
+                    disabled={!busStopSearchForm.search.trim()}
+                  >
+                    검색
+                  </Button>
+                </div>
+
+                {/* 검색 결과 */}
+                {showBusStopSearch && busStopSearchForm.search && (
+                  <div className="rounded-lg border border-gray-200 bg-white">
+                    <div className="border-b border-gray-200 px-4 py-2">
+                      <h4 className="text-sm font-medium text-gray-900">검색 결과</h4>
+                    </div>
+                    <div className="max-h-60 overflow-y-auto">
+                      {busStopsLoading ? (
+                        <div className="p-4 text-center">
+                          <p className="text-sm text-gray-500">검색 중...</p>
+                        </div>
+                      ) : busStopsSearchResponse?.results && busStopsSearchResponse.results.length > 0 ? (
+                        busStopsSearchResponse.results.map((busStop: any) => {
+                          const isAlreadyAdded = selectedBusStops.some(
+                            (selected) => selected.code === busStop.bus_stop_code
+                          )
+                          
+                          console.log(`정류소 중복 체크 - ${busStop.bus_stop_name}: ${isAlreadyAdded}`)
+                          
+                          return (
+                            <div
+                              key={busStop.bus_stop_id}
+                              className="flex items-center justify-between border-b border-gray-100 p-3 last:border-b-0"
+                            >
+                              <div>
+                                <p className="text-sm font-medium text-gray-900">
+                                  {busStop.bus_stop_name}
+                                </p>
+                                <p className="text-xs text-gray-500">코드: {busStop.bus_stop_code}</p>
+                              </div>
+                              <Button
+                                variant="outline"
+                                type="button"
+                                size="sm"
+                                onClick={() => {
+                                  handleAddBusStop({
+                                    bus_stop_id: busStop.bus_stop_id,
+                                    code: busStop.bus_stop_code,
+                                    name: busStop.bus_stop_name,
+                                  })
+                                  setBusStopSearchForm({ search: '' })
+                                  setShowBusStopSearch(false)
+                                }}
+                                disabled={isAlreadyAdded}
+                              >
+                                {isAlreadyAdded ? '추가됨' : '추가'}
+                              </Button>
+                            </div>
+                          )
+                        })
+                      ) : (
+                        <div className="p-4 text-center">
+                          <p className="text-sm text-gray-500">검색 결과가 없습니다.</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
         {/* 정류소별 옵션 관리 (새로운 API 스키마용) */}
-        {initialData?.bus_stop_items && initialData.bus_stop_items.length > 0 && (
+        {selectedBusStops.length > 0 && (
           <Card className="p-6">
             <FormSection
               title="버스 정류장별 옵션"
@@ -749,11 +983,11 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   </div>
                 )}
 
-                {initialData.bus_stop_items.map((busStop: any, busStopIndex: number) => {
+                {selectedBusStops.map((busStop, busStopIndex) => {
                   // 스마트쉘터는 첫 번째 정류장만 옵션 설정
                   const isSmartShelter = watch('shelter_type') === '스마트쉘터'
                   const shouldShowOptions = !isSmartShelter || busStopIndex === 0
-                  const busStopCode = busStop.bus_stop_code.toString()
+                  const busStopCode = busStop.code.toString()
 
                   return (
                     <div
@@ -765,7 +999,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                       <div className="mb-4 flex items-center justify-between">
                         <div className="flex-1">
                           <h4 className="font-medium text-gray-900">
-                            {busStop.bus_stop_name}
+                            {busStop.name}
                             {isSmartShelter && busStopIndex === 0 && (
                               <span className="ml-2 rounded bg-green-100 px-2 py-1 text-xs text-green-700">
                                 공통 옵션 설정
@@ -778,9 +1012,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                             )}
                           </h4>
                         </div>
-                        <span className="text-sm text-gray-500">
-                          정류장 코드: {busStop.bus_stop_code}
-                        </span>
+                        <span className="text-sm text-gray-500">정류장 코드: {busStop.code}</span>
                       </div>
 
                       {!shouldShowOptions && (
@@ -1051,7 +1283,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                 onChange={setImages}
                 hint={`추가로 업로드할 이미지를 선택하세요. 현재: 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개`}
               />
-              
+
               {/* 이미지 대체 텍스트 */}
               <TextField
                 label="이미지 대체 텍스트"
