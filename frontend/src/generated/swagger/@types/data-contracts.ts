@@ -2065,6 +2065,7 @@ export interface MediaListType {
 export interface MediaOptionType {
   option_id: number
   price: number
+  origin_period_value: number
   period_value: number
   period_type: string
   description: string
