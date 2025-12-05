@@ -55,13 +55,10 @@ class MediaBaseSerializer(serializers.ModelSerializer):
     )
 
     # 수정 시 유지할 기존 이미지 URL 목록
-    image_url = serializers.ListField(
-        child=serializers.CharField(),
+    image_url = serializers.JSONField(
         required=False,
         help_text="유지할 기존 이미지 URL 목록",
         allow_null=True,
-        allow_empty=True,
-        max_length=8,  # 업로드 가능한 이미지 수와 동일하게 제한
     )
 
     def validate_image_url(self, value):
@@ -88,7 +85,10 @@ class MediaBaseSerializer(serializers.ModelSerializer):
                 filtered_urls.append(url.strip())
 
         # 중복 제거(순서 보존)
-        return list(dict.fromkeys(filtered_urls))
+        final_urls = list(dict.fromkeys(filtered_urls))
+        
+        # 빈 배열이면 null 반환 (DB에 "[]" 문자열로 저장되는 것 방지)
+        return final_urls if final_urls else None
 
     class Meta:
         model = Media

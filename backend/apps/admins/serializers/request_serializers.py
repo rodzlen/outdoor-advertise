@@ -25,10 +25,10 @@ class BillboardCreateRequestSerializer(serializers.Serializer):
     """전광판 생성 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드
-    name = serializers.CharField(max_length=100, help_text="매체명")
-    title = serializers.CharField(max_length=100, help_text="제목")
-    description = serializers.CharField(max_length=255, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, help_text="매체명")
+    title = serializers.CharField(max_length=255, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
@@ -59,10 +59,10 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
     """전광판 수정 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드 (모두 선택사항)
-    name = serializers.CharField(max_length=100, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=100, required=False, help_text="제목")
-    description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, required=False, help_text="매체명")
+    title = serializers.CharField(max_length=255, required=False, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
@@ -101,10 +101,10 @@ class ElevatorCreateRequestSerializer(serializers.Serializer):
     """엘리베이터 생성 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드
-    name = serializers.CharField(max_length=100, help_text="매체명")
-    title = serializers.CharField(max_length=100, help_text="제목")
-    description = serializers.CharField(max_length=255, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, help_text="매체명")
+    title = serializers.CharField(max_length=255, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
@@ -143,10 +143,10 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
     """엘리베이터 수정 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드 (모두 선택사항)
-    name = serializers.CharField(max_length=100, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=100, required=False, help_text="제목")
-    description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, required=False, help_text="매체명")
+    title = serializers.CharField(max_length=255, required=False, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
@@ -193,10 +193,10 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     """버스 단일 생성 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드
-    name = serializers.CharField(max_length=100, help_text="매체명")
-    title = serializers.CharField(max_length=100, help_text="제목")
-    description = serializers.CharField(max_length=255, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, help_text="매체명")
+    title = serializers.CharField(max_length=255, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
@@ -235,10 +235,10 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     """버스 단일 수정 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드 (모두 선택사항)
-    name = serializers.CharField(max_length=100, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=100, required=False, help_text="제목")
-    description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, required=False, help_text="매체명")
+    title = serializers.CharField(max_length=255, required=False, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
@@ -290,10 +290,10 @@ class ElevatorPackageCreateRequestSerializer(serializers.Serializer):
     """엘리베이터 패키지 생성 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드
-    name = serializers.CharField(max_length=100, help_text="매체명")
-    title = serializers.CharField(max_length=100, help_text="제목")
-    description = serializers.CharField(max_length=255, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, help_text="매체명")
+    title = serializers.CharField(max_length=255, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
@@ -323,10 +323,10 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
     """엘리베이터 패키지 수정 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드 (모두 선택사항)
-    name = serializers.CharField(max_length=100, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=100, required=False, help_text="제목")
-    description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, required=False, help_text="매체명")
+    title = serializers.CharField(max_length=255, required=False, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
@@ -367,10 +367,10 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     """버스 패키지 생성 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드
-    name = serializers.CharField(max_length=100, help_text="매체명")
-    title = serializers.CharField(max_length=100, help_text="제목")
-    description = serializers.CharField(max_length=255, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, help_text="매체명")
+    title = serializers.CharField(max_length=255, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
@@ -407,10 +407,10 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     """버스 패키지 수정 Request Serializer (Swagger 표시용)"""
 
     # Media 공통 필드 (모두 선택사항)
-    name = serializers.CharField(max_length=100, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=100, required=False, help_text="제목")
-    description = serializers.CharField(max_length=255, required=False, help_text="설명")
-    image_alt = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
+    name = serializers.CharField(max_length=255, required=False, help_text="매체명")
+    title = serializers.CharField(max_length=255, required=False, help_text="제목")
+    description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
+    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
