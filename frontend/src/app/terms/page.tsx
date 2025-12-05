@@ -36,21 +36,21 @@ export default function TermsPage() {
 
   // API 응답을 UI 타입으로 변환
   const termsVersions = apiResponse ? mapApiTermsToVersions(apiResponse, TERMS_TYPES.TOS) : []
-  
+
   // 선택된 버전 또는 기본 활성 버전 결정
-  const activeTerms = selectedVersion 
-    ? termsVersions.find(t => t.version === selectedVersion)
+  const activeTerms = selectedVersion
+    ? termsVersions.find((t) => t.version === selectedVersion)
     : termsVersions.find((t) => t.isActive) || termsVersions[0]
 
   // 🐞 디버깅 로그
   console.log('🔍 [selectedVersion]:', selectedVersion)
   console.log('🔍 [activeTerms]:', activeTerms)
   console.log('🔍 [termsVersions]:', termsVersions)
-  
+
   // 첫 로딩 시 기본 버전 설정
   React.useEffect(() => {
     if (!selectedVersion && termsVersions.length > 0) {
-      const defaultVersion = termsVersions.find(t => t.isActive) || termsVersions[0]
+      const defaultVersion = termsVersions.find((t) => t.isActive) || termsVersions[0]
       if (defaultVersion) {
         setSelectedVersion(defaultVersion.version)
       }
@@ -76,18 +76,16 @@ export default function TermsPage() {
   // Terms 객체 구성 (API 응답에서 content 추출)
   const terms: Terms | null = React.useMemo(() => {
     console.log('🔍 [useMemo] activeTerms changed:', activeTerms)
-    
+
     if (!activeTerms || !apiResponse?.terms?.length) return null
-    
+
     const versionToFind = activeTerms.version.replace('v', '')
-    const selectedTermData = apiResponse.terms.find(
-      (t) => t.version === versionToFind
-    )
-    
+    const selectedTermData = apiResponse.terms.find((t) => t.version === versionToFind)
+
     console.log('🔍 [useMemo] versionToFind:', versionToFind)
     console.log('🔍 [useMemo] selectedTermData:', selectedTermData)
     console.log('🔍 [useMemo] selectedTermData content:', selectedTermData?.content)
-    
+
     return {
       id: activeTerms.id,
       version: activeTerms.version,
@@ -95,7 +93,8 @@ export default function TermsPage() {
       content: selectedTermData?.content || defaultTermsContent,
       isActive: activeTerms.isActive,
       createdAt: activeTerms.createdAt,
-      updatedAt: selectedTermData?.adjust_at || selectedTermData?.created_at || activeTerms.createdAt,
+      updatedAt:
+        selectedTermData?.adjust_at || selectedTermData?.created_at || activeTerms.createdAt,
       createdBy: activeTerms.createdBy,
     }
   }, [activeTerms, apiResponse, defaultTermsContent])
@@ -111,8 +110,8 @@ export default function TermsPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-[-20px] -mb-28 min-h-screen bg-gray-50 sm:mx-[-80px]">
-        <div className="container mx-auto px-4 py-8">
+      <div className="-mx-5 bg-gray-50 px-5 py-8 sm:-mx-20 sm:px-20">
+        <div className="container mx-auto px-4">
           <div className="flex min-h-[400px] items-center justify-center">
             <div className="text-center">
               <div className="border-brand-primary mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2"></div>
@@ -126,8 +125,8 @@ export default function TermsPage() {
 
   if (error) {
     return (
-      <div className="mx-[-20px] -mb-28 min-h-screen bg-gray-50 sm:mx-[-80px]">
-        <div className="container mx-auto px-4 py-8">
+      <div className="-mx-5 bg-gray-50 px-5 py-8 sm:-mx-20 sm:px-20">
+        <div className="container mx-auto px-4">
           <div className="flex min-h-[400px] items-center justify-center">
             <div className="text-center">
               <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-400" />
@@ -153,8 +152,8 @@ export default function TermsPage() {
 
   if (!terms) {
     return (
-      <div className="mx-[-20px] -mb-28 min-h-screen bg-gray-50 sm:mx-[-80px]">
-        <div className="container mx-auto px-4 py-8">
+      <div className="-mx-5 bg-gray-50 px-5 py-8 sm:-mx-20 sm:px-20">
+        <div className="container mx-auto px-4">
           <div className="flex min-h-[400px] items-center justify-center">
             <div className="text-center">
               <p className="mb-4 text-gray-500">이용약관을 찾을 수 없습니다.</p>
@@ -170,8 +169,8 @@ export default function TermsPage() {
   }
 
   return (
-    <div className="mx-[-20px] -mb-28 min-h-screen bg-gray-50 sm:mx-[-80px]">
-      <div className="container mx-auto px-4 py-8">
+    <div className="-mx-5 bg-gray-50 px-5 py-8 sm:-mx-20 sm:px-20">
+      <div className="container mx-auto px-4">
         <div className="mx-auto max-w-4xl">
           {/* 헤더 */}
           <div className="mb-8 text-center">
@@ -197,7 +196,9 @@ export default function TermsPage() {
                           <div className="flex items-center gap-2">
                             {version.version}
                             {version.isActive && (
-                              <Badge variant="default" className="text-xs">최신</Badge>
+                              <Badge variant="default" className="text-xs">
+                                최신
+                              </Badge>
                             )}
                           </div>
                         </SelectItem>
@@ -212,7 +213,9 @@ export default function TermsPage() {
                 <div className="flex items-center gap-1">
                   <Badge variant="secondary">{terms.version}</Badge>
                   {activeTerms?.isActive && (
-                    <Badge variant="default" className="ml-1 text-xs">최신</Badge>
+                    <Badge variant="default" className="ml-1 text-xs">
+                      최신
+                    </Badge>
                   )}
                 </div>
                 <div className="flex items-center gap-1">
@@ -224,20 +227,9 @@ export default function TermsPage() {
           </div>
 
           {/* 약관 내용 */}
-          <Card className="bg-white p-8 shadow-sm">
+          <Card className="bg-white p-8 shadow-sm mb-8">
             <TermsViewer content={terms.content} />
           </Card>
-
-          {/* 푸터 정보 */}
-          <div className="mt-8 text-center text-sm text-gray-500">
-            <p>
-              문의사항이 있으시면{' '}
-              <a href="mailto:contact@adrover.com" className="text-brand-primary hover:underline">
-                contact@adrover.com
-              </a>
-              으로 연락주세요.
-            </p>
-          </div>
         </div>
       </div>
     </div>
