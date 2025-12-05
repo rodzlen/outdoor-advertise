@@ -172,7 +172,12 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
   // 새 옵션 생성 mutation
   const createOptionMutation = useV1AdminsMediasOptionsCreateCreateMutation({
     options: {
-      onSuccess: () => {
+      onSuccess: (response) => {
+        // 새로 생성된 옵션을 selectedOptions에 자동 추가
+        if (response && response.option_id) {
+          setSelectedOptions(prev => [...prev, response.option_id])
+        }
+        
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         setShowNewOptionForm(false)
         setNewOptionForm({
@@ -345,16 +350,9 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         formData.append('option_ids', JSON.stringify(optionIds))
       }
 
-      // 기존 이미지 처리 - JSON 변환 없이 그대로 전송
+      // 기존 이미지 처리
       const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
-      if (validImages.length > 0) {
-        validImages.forEach((imageUrl) => {
-          formData.append('image_url', imageUrl)
-        })
-      } else {
-        // 빈 배열일 때도 JSON.stringify([])를 전송
-        formData.append('image_url', JSON.stringify([]))
-      }
+      formData.append('image_url', JSON.stringify(validImages))
       
       // 새로운 이미지 추가
       images.forEach((file) => formData.append('images', file))

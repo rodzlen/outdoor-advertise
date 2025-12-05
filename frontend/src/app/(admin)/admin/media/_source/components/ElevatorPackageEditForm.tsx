@@ -306,16 +306,9 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         formData.append('option_ids', JSON.stringify(optionIdsData))
       }
 
-      // 기존 이미지 처리 - JSON 변환 없이 그대로 전송
+      // 기존 이미지 처리
       const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
-      if (validImages.length > 0) {
-        validImages.forEach((imageUrl, index) => {
-          formData.append('image_url', imageUrl)
-        })
-      } else {
-        // 빈 배열일 때도 JSON.stringify([])를 전송
-        formData.append('image_url', JSON.stringify([]))
-      }
+      formData.append('image_url', JSON.stringify(validImages))
       
       images.forEach((file) => formData.append('images', file))
 
