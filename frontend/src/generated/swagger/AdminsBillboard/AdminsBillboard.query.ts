@@ -62,7 +62,7 @@ export const useV1AdminsBillboardsCreateMutation = (
 }
 
 /**
- * @description 특정 전광판의 상세 정보를 조회합니다.
+ * @description 특정 전광판의 상세 정보를 조회합니다. coordinates 필드는 [{"lat": 37.5665, "lon": 126.9780, "address": "주소"}] 형태로 응답됩니다.
  *
  * @tags [Admins] Billboard
  * @name V1AdminsBillboardsRetrieve

@@ -134,6 +134,29 @@ export interface AdminCampaignRegisterResponseType {
   updated_media_count: number
 }
 
+export interface AdminLocationType {
+  /**
+   * 지역 코드
+   * @maxLength 255
+   */
+  location_code: string
+  /**
+   * 시/도
+   * @maxLength 10
+   */
+  city?: string | null
+  /**
+   * 시/군/구
+   * @maxLength 10
+   */
+  district?: string | null
+  /**
+   * 읍/면/동
+   * @maxLength 10
+   */
+  town?: string | null
+}
+
 /**
  * 관리자용 옵션 정보 Serializer
  */
@@ -388,8 +411,9 @@ export interface BillboardType {
   surface_amount: number
   pixel_weight?: number | null
   pixel_height?: number | null
-  readonly addresses: string
-  readonly media_locations: LocationType[]
+  /** 좌표 정보 목록 - JSON 형식: [{'lat': 37.5665, 'lon': 126.9780, 'address': '서울특별시 중구 을지로'}] */
+  coordinates?: any
+  readonly media_locations: AdminLocationType[]
   readonly media_options: OptionDetailType[]
 }
 
@@ -656,7 +680,7 @@ export interface BusPackageType {
    * * `디지털쉘터` - 디지털쉘터
    */
   shelter_type: ShelterTypeEnumType
-  readonly media_locations: LocationType[]
+  readonly location_addresses: LocationAddressType[]
   readonly media_options: OptionDetailType[]
   readonly bus_stop_items_info: string
 }
@@ -1491,8 +1515,9 @@ export interface ElevatorType {
   type: string
   orientation: string
   placement: string
-  readonly addresses: string
-  readonly media_locations: LocationType[]
+  /** 좌표 정보 목록 - JSON 형식: [{'lat': 37.5665, 'lon': 126.9780, 'address': '서울특별시 중구 을지로'}] */
+  coordinates?: any
+  readonly media_locations: AdminLocationType[]
   readonly media_options: OptionDetailType[]
 }
 
@@ -1839,8 +1864,8 @@ export interface ElevatorPackageType {
   period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
+  readonly location_addresses: LocationAddressType[]
   readonly package_items: MediaListType[]
-  readonly media_locations: LocationType[]
   readonly media_options: OptionDetailType[]
   spec: number
   /** @maxLength 100 */
@@ -1970,6 +1995,13 @@ export interface LocationType {
    * @maxLength 10
    */
   town?: string | null
+}
+
+/**
+ * 위치 주소 응답용 시리얼라이저
+ */
+export interface LocationAddressType {
+  address: string
 }
 
 /**

@@ -15,7 +15,7 @@ import {
 
 export class AdminsBusPackageApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description 새로운 버스 패키지 상품을 생성합니다. 여러 개의 버스 광고를 하나의 패키지로 묶고 좌표와 옵션을 추가할 수 있습니다.
+   * @description 새로운 버스 패키지 상품을 생성합니다. 여러 개의 버스 광고를 하나의 패키지로 묶고 좌표와 옵션을 추가할 수 있습니다. **location_addresses**: 위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]
    *
    * @tags [Admins] Bus Package
    * @name V1AdminsBusPackagesCreate
@@ -38,7 +38,7 @@ export class AdminsBusPackageApi<SecurityDataType = unknown> extends HttpClient<
     })
 
   /**
-   * @description 특정 버스 패키지의 상세 정보를 조회합니다.
+   * @description 특정 버스 패키지의 상세 정보를 조회합니다. location_addresses 필드는 [{"address": "서울특별시 강남구"}, {"address": "경기도 성남시"}] 형태로 응답됩니다.
    *
    * @tags [Admins] Bus Package
    * @name V1AdminsBusPackagesRetrieve
@@ -56,7 +56,7 @@ export class AdminsBusPackageApi<SecurityDataType = unknown> extends HttpClient<
     })
 
   /**
-   * @description 특정 버스 패키지의 정보를 수정합니다. 패키지에 포함된 버스 광고, 위치, 옵션도 함께 수정됩니다. **옵션 관리 방법:** - `option_ids`: 기존에 생성된 옵션의 ID 목록을 전달합니다. - 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다. - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요. - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요. - 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.
+   * @description 특정 버스 패키지의 정보를 수정합니다. 패키지에 포함된 버스 광고, 위치, 옵션도 함께 수정됩니다. **옵션 관리 방법:** - `option_ids`: 기존에 생성된 옵션의 ID 목록을 전달합니다. - 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다. - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요. - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요. - 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요. **location_addresses**: 위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]
    *
    * @tags [Admins] Bus Package
    * @name V1AdminsBusPackagesUpdatePartialUpdate
