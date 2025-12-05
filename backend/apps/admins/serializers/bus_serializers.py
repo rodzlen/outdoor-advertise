@@ -375,7 +375,7 @@ class BusSingleSerializer(MediaBaseSerializer):
 
         # 이미지 업로드
         if images:
-            image_urls = self.upload_images_to_s3(bus_ad.media_id, "bus", images)
+            image_urls = self.upload_images_to_s3(bus_ad.media_id, "bus", images, bus_ad.name)
             bus_ad.image_url = image_urls
             bus_ad.save()
 
@@ -739,7 +739,7 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         # 이미지 업로드
         if images:
-            image_urls = self.upload_images_to_s3(bus_package.media_id, "bus", images)
+            image_urls = self.upload_images_to_s3(bus_package.media_id, "bus", images, bus_package.name)
             bus_package.image_url = image_urls
             bus_package.save()
 
