@@ -2,6 +2,7 @@
 매체 공통 Base Serializer
 """
 
+import json
 import logging
 import os
 from typing import List
@@ -64,8 +65,20 @@ class MediaBaseSerializer(serializers.ModelSerializer):
     )
 
     def validate_image_url(self, value):
-        """빈 문자열 값 제거"""
+        """빈 문자열 값 제거 및 JSON 문자열 파싱"""
         if not value:
+            return []
+
+        # JSON 문자열인 경우 파싱
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except (json.JSONDecodeError, ValueError):
+                # JSON이 아닌 경우 단일 문자열로 처리
+                value = [value] if value.strip() else []
+
+        # 리스트가 아닌 경우 빈 배열 반환
+        if not isinstance(value, list):
             return []
 
         # 빈 문자열, None, 공백만 있는 문자열 제거
