@@ -3664,6 +3664,7 @@ components:
           maxLength: 255
         description:
           type: string
+          nullable: true
           description: 매체 설명
         image_url:
           type: array
@@ -3750,7 +3751,6 @@ components:
       required:
       - coordinates
       - created_at
-      - description
       - device_amount
       - end_at
       - height
@@ -3859,14 +3859,11 @@ components:
           maxLength: 255
         description:
           type: string
+          nullable: true
           description: 매체 설명
         image_url:
-          type: array
-          items:
-            type: string
           nullable: true
           description: 유지할 기존 이미지 URL 목록
-          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -3935,7 +3932,6 @@ components:
             $ref: '#/components/schemas/OptionDetail'
           readOnly: true
       required:
-      - description
       - device_amount
       - end_at
       - height
@@ -3960,21 +3956,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -4056,7 +4050,6 @@ components:
             $ref: '#/components/schemas/OptionInputRequest'
           description: 옵션 정보 목록
       required:
-      - description
       - device_amount
       - end_at
       - height
@@ -4134,6 +4127,7 @@ components:
           readOnly: true
         description:
           type: string
+          nullable: true
           description: 매체 설명
         is_bookmarked:
           type: boolean
@@ -4210,7 +4204,6 @@ components:
       required:
       - address_description
       - bus_stop_items
-      - description
       - device
       - end_at
       - image_url
@@ -4262,14 +4255,8 @@ components:
           maxLength: 255
         description:
           type: string
-          description: 매체 설명
-        image_url:
-          type: array
-          items:
-            type: string
           nullable: true
-          description: 유지할 기존 이미지 URL 목록
-          maxItems: 8
+          description: 매체 설명
         image_alt:
           type: string
           nullable: true
@@ -4337,7 +4324,6 @@ components:
           readOnly: true
       required:
       - bus_stop_items_info
-      - description
       - device
       - end_at
       - location_addresses
@@ -4362,21 +4348,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -4469,7 +4453,6 @@ components:
           description: 옵션 정보 목록
       required:
       - bus_stop_items
-      - description
       - device
       - end_at
       - location_addresses
@@ -4500,6 +4483,7 @@ components:
           maxLength: 255
         description:
           type: string
+          nullable: true
           description: 매체 설명
         is_bookmarked:
           type: boolean
@@ -4570,7 +4554,6 @@ components:
       required:
       - address_description
       - bus_station_info
-      - description
       - device
       - end_at
       - image_url
@@ -4606,14 +4589,11 @@ components:
           maxLength: 255
         description:
           type: string
+          nullable: true
           description: 매체 설명
         image_url:
-          type: array
-          items:
-            type: string
           nullable: true
           description: 유지할 기존 이미지 URL 목록
-          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -4686,7 +4666,6 @@ components:
             \ 목록"
       required:
       - bus_stop_items
-      - description
       - device
       - end_at
       - media_id
@@ -4710,21 +4689,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -4813,7 +4790,6 @@ components:
             없음'
       required:
       - bus_codes
-      - description
       - device
       - end_at
       - name
@@ -5483,14 +5459,11 @@ components:
           maxLength: 255
         description:
           type: string
+          nullable: true
           description: 매체 설명
         image_url:
-          type: array
-          items:
-            type: string
           nullable: true
           description: 유지할 기존 이미지 URL 목록
-          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -5572,7 +5545,6 @@ components:
       - brand
       - building_type
       - complex_name
-      - description
       - end_at
       - households
       - media_id
@@ -5612,6 +5584,7 @@ components:
           maxLength: 255
         description:
           type: string
+          nullable: true
           description: 매체 설명
         image_url:
           type: array
@@ -5706,7 +5679,6 @@ components:
       - building_type
       - complex_name
       - coordinates
-      - description
       - end_at
       - ev_internal_monitor
       - households
@@ -5735,21 +5707,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -5855,7 +5825,6 @@ components:
       - brand
       - building_type
       - complex_name
-      - description
       - end_at
       - households
       - locations
@@ -5962,6 +5931,7 @@ components:
           maxLength: 255
         description:
           type: string
+          nullable: true
           description: 매체 설명
         image_url:
           type: array
@@ -6036,7 +6006,6 @@ components:
           readOnly: true
       required:
       - brand
-      - description
       - end_at
       - image_url
       - is_bookmarked
@@ -6071,14 +6040,11 @@ components:
           maxLength: 255
         description:
           type: string
+          nullable: true
           description: 매체 설명
         image_url:
-          type: array
-          items:
-            type: string
           nullable: true
           description: 유지할 기존 이미지 URL 목록
-          maxItems: 8
         image_alt:
           type: string
           nullable: true
@@ -6137,7 +6103,6 @@ components:
           type: integer
       required:
       - brand
-      - description
       - end_at
       - location_addresses
       - media_id
@@ -6159,21 +6124,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -6240,7 +6203,6 @@ components:
           description: 옵션 정보 목록
       required:
       - brand
-      - description
       - elevator_items
       - end_at
       - location_addresses
@@ -7008,21 +6970,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7116,21 +7076,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7234,21 +7192,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7373,21 +7329,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7465,21 +7419,19 @@ components:
           type: string
           minLength: 1
           description: 매체명
-          maxLength: 100
+          maxLength: 255
         title:
           type: string
           minLength: 1
           description: 제목
-          maxLength: 100
+          maxLength: 255
         description:
           type: string
-          minLength: 1
           description: 설명
-          maxLength: 255
         image_alt:
           type: string
           description: 이미지 alt 텍스트
-          maxLength: 100
+          maxLength: 255
         start_at:
           type: string
           format: time

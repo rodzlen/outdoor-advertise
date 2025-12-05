@@ -64,10 +64,17 @@ class BillboardSerializer(MediaBaseSerializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # 생성 시에는 option_ids, image_url 필드 제거
-        if not self.instance:
+
+        # HTTP 메소드 확인
+        request = self.context.get("request")
+
+        # 생성 시(POST)에는 option_ids, image_url 필드 제거
+        if request and request.method == "POST":
             self.fields.pop("option_ids", None)
             self.fields.pop("image_url", None)
+        # 상세조회(GET)에는 option_ids만 제거
+        elif request and request.method == "GET":
+            self.fields.pop("option_ids", None)
 
         # coordinates 필드에 스키마 정보 추가 (출력용)
         if hasattr(self, "instance") and self.instance:
