@@ -70,7 +70,7 @@ const elevatorEditSchema = z.object({
   option_ids: z
     .array(
       z.object({
-        option_id: z.number(),
+        id: z.number(),
       })
     )
     .optional(),
@@ -245,7 +245,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         })) || [],
         option_ids:
           initialData.media_options?.map((opt: any) => ({
-            option_id: opt.option_id,
+            id: opt.option_id,
           })) || [],
       })
 
@@ -340,7 +340,8 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
 
       // 옵션 ID 정보 (선택된 옵션들)
       if (selectedOptions.length > 0) {
-        const optionIds = selectedOptions.map((id) => ({ option_id: id }))
+        const optionIds = selectedOptions.map((id) => ({ id: id }))
+        console.log('📋 엘리베이터 option_ids 전송:', optionIds)
         formData.append('option_ids', JSON.stringify(optionIds))
       }
 
