@@ -223,7 +223,7 @@ export interface BillBoardType {
    */
   title: string
   /** 매체 설명 */
-  description: string
+  description?: string | null
   image_url?: (string | null)[]
   /**
    * 이미지 설명
@@ -361,12 +361,9 @@ export interface BillboardType {
    */
   title: string
   /** 매체 설명 */
-  description: string
-  /**
-   * 유지할 기존 이미지 URL 목록
-   * @maxItems 8
-   */
-  image_url?: string[] | null
+  description?: string | null
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: any
   /**
    * 이미지 설명
    * @maxLength 255
@@ -424,24 +421,20 @@ export interface BillboardCreateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
-  description: string
+  title: string
+  /** 설명 */
+  description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -549,7 +542,7 @@ export interface BusADDetailType {
   title: string
   readonly address_description: string
   /** 매체 설명 */
-  description: string
+  description?: string | null
   readonly is_bookmarked: boolean
   readonly bus_stop_items: BusStopOptionType[]
   /** 스마트 쉘터일 때 반환 */
@@ -627,12 +620,7 @@ export interface BusPackageType {
    */
   title: string
   /** 매체 설명 */
-  description: string
-  /**
-   * 유지할 기존 이미지 URL 목록
-   * @maxItems 8
-   */
-  image_url?: string[] | null
+  description?: string | null
   /**
    * 이미지 설명
    * @maxLength 255
@@ -692,24 +680,20 @@ export interface BusPackageCreateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
-  description: string
+  title: string
+  /** 설명 */
+  description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -808,7 +792,7 @@ export interface BusPackageDetailType {
    */
   title: string
   /** 매체 설명 */
-  description: string
+  description?: string | null
   readonly is_bookmarked: boolean
   readonly options: OptionDetailType[]
   /** 공통 이미지 + 개별 이미지 반환 */
@@ -858,12 +842,9 @@ export interface BusSingleType {
    */
   title: string
   /** 매체 설명 */
-  description: string
-  /**
-   * 유지할 기존 이미지 URL 목록
-   * @maxItems 8
-   */
-  image_url?: string[] | null
+  description?: string | null
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: any
   /**
    * 이미지 설명
    * @maxLength 255
@@ -939,24 +920,20 @@ export interface BusSingleCreateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
-  description: string
+  title: string
+  /** 설명 */
+  description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -1461,12 +1438,9 @@ export interface ElevatorType {
    */
   title: string
   /** 매체 설명 */
-  description: string
-  /**
-   * 유지할 기존 이미지 URL 목록
-   * @maxItems 8
-   */
-  image_url?: string[] | null
+  description?: string | null
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: any
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1539,7 +1513,7 @@ export interface ElevatorADDetailType {
    */
   title: string
   /** 매체 설명 */
-  description: string
+  description?: string | null
   /** 공통 이미지 + 개별 이미지 반환 */
   readonly image_url: any[]
   /**
@@ -1598,24 +1572,20 @@ export interface ElevatorCreateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
-  description: string
+  title: string
+  /** 설명 */
+  description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -1766,7 +1736,7 @@ export interface ElevatorPKGDetailType {
    */
   title: string
   /** 매체 설명 */
-  description: string
+  description?: string | null
   /** 공통 이미지 + 개별 이미지 반환 */
   readonly image_url: any[]
   /**
@@ -1828,12 +1798,9 @@ export interface ElevatorPackageType {
    */
   title: string
   /** 매체 설명 */
-  description: string
-  /**
-   * 유지할 기존 이미지 URL 목록
-   * @maxItems 8
-   */
-  image_url?: string[] | null
+  description?: string | null
+  /** 유지할 기존 이미지 URL 목록 */
+  image_url?: any
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1883,24 +1850,20 @@ export interface ElevatorPackageCreateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
-  description: string
+  title: string
+  /** 설명 */
+  description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -2495,24 +2458,20 @@ export interface PatchedBillboardUpdateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name?: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title?: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
+  title?: string
+  /** 설명 */
   description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -2592,24 +2551,20 @@ export interface PatchedBusPackageUpdateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name?: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title?: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
+  title?: string
+  /** 설명 */
   description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -2701,24 +2656,20 @@ export interface PatchedBusSingleUpdateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name?: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title?: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
+  title?: string
+  /** 설명 */
   description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -2826,24 +2777,20 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name?: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title?: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
+  title?: string
+  /** 설명 */
   description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
@@ -2906,24 +2853,20 @@ export interface PatchedElevatorUpdateRequestRequestType {
   /**
    * 매체명
    * @minLength 1
-   * @maxLength 100
+   * @maxLength 255
    */
   name?: string
   /**
    * 제목
    * @minLength 1
-   * @maxLength 100
-   */
-  title?: string
-  /**
-   * 설명
-   * @minLength 1
    * @maxLength 255
    */
+  title?: string
+  /** 설명 */
   description?: string
   /**
    * 이미지 alt 텍스트
-   * @maxLength 100
+   * @maxLength 255
    */
   image_alt?: string
   /**
