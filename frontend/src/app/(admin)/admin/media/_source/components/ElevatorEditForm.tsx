@@ -17,6 +17,7 @@ import {
 import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
+import { AddressInput } from '@/components/AddressInput'
 import { useV1AdminsElevatorsUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsElevator/AdminsElevator.query'
 import {
   useV1AdminsMediasOptionsListQuery,
@@ -97,6 +98,21 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
     price: 50000,
     description: '',
   })
+  const [addresses, setAddresses] = useState<
+    Array<{
+      id: string
+      address: string
+      lat: string
+      lon: string
+      legalCode: string
+      adminCode: string
+      region: {
+        sido: string
+        sigungu: string
+        dong: string
+      }
+    }>
+  >([])
 
   const {
     register,
@@ -222,7 +238,11 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
           initialData.media_locations?.map((loc: any) => ({
             location_code: loc.location_code,
           })) || [],
-        coordinates: initialData.coordinates || [],
+        coordinates: initialData.coordinates?.map((coord: any) => ({
+          lat: String(coord.lat),
+          lon: String(coord.lon),
+          address: coord.address
+        })) || [],
         option_ids:
           initialData.media_options?.map((opt: any) => ({
             option_id: opt.option_id,
@@ -234,6 +254,24 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         setExistingImages(
           initialData.image_url.filter((url: string | null) => url !== null) as string[]
         )
+      }
+      
+      // 기존 주소 데이터로 addresses 초기화
+      if (initialData.coordinates && initialData.coordinates.length > 0) {
+        const initialAddresses = initialData.coordinates.map((coord: any, index: number) => ({
+          id: `existing-${index}`,
+          address: coord.address || '',
+          lat: String(coord.lat || ''),
+          lon: String(coord.lon || ''),
+          legalCode: initialData.media_locations?.[index]?.location_code || '',
+          adminCode: '',
+          region: {
+            sido: initialData.location?.city || '',
+            sigungu: initialData.location?.district || '',
+            dong: ''
+          }
+        }))
+        setAddresses(initialAddresses)
       }
 
       // 기존 옵션 설정
@@ -282,14 +320,22 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         formData.append('image_alt', data.image_alt)
       }
 
-      // 위치 정보 (기존 값 유지)
-      if (data.locations && data.locations.length > 0) {
-        formData.append('locations', JSON.stringify(data.locations))
-      }
-
-      // 좌표 정보 (기존 값 유지)
-      if (data.coordinates && data.coordinates.length > 0) {
-        formData.append('coordinates', JSON.stringify(data.coordinates))
+      // 좌표 정보 (coordinates 배열)
+      if (addresses.length > 0) {
+        const coordinatesData = addresses.map(addr => ({
+          lat: String(addr.lat),
+          lon: String(addr.lon),
+          address: addr.address
+        }))
+        formData.append('coordinates', JSON.stringify(coordinatesData))
+        
+        // 위치 정보 (location_code 배열)
+        const locationsData = addresses
+          .filter(addr => addr.legalCode)
+          .map(addr => ({ location_code: addr.legalCode }))
+        if (locationsData.length > 0) {
+          formData.append('locations', JSON.stringify(locationsData))
+        }
       }
 
       // 옵션 ID 정보 (선택된 옵션들)
@@ -665,6 +711,109 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                     {watch('is_visible') ? '활성' : '비활성'}
                   </span>
                 </label>
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
+        {/* 위치 정보 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="위치 정보 관리"
+            description="엘리베이터의 위치 좌표 정보를 관리할 수 있습니다."
+          >
+            <FormGroup>
+              <div className="space-y-4">
+                {/* 현재 주소 목록 */}
+                <div>
+                  <p className="text-sm font-medium text-gray-700 mb-3">
+                    설정된 위치 ({addresses.length}개)
+                  </p>
+                  
+                  {addresses.length > 0 ? (
+                    <div className="space-y-2 mb-4">
+                      {addresses.map((addressItem, index) => (
+                        <div
+                          key={addressItem.id}
+                          className="flex items-start justify-between p-3 border border-gray-200 rounded-lg bg-gray-50"
+                        >
+                          <div className="flex-1">
+                            <p className="font-medium text-gray-900">{addressItem.address}</p>
+                            <p className="text-sm text-gray-500 mt-1">
+                              위도: {addressItem.lat}, 경도: {addressItem.lon}
+                            </p>
+                            {addressItem.region && (
+                              <p className="text-xs text-gray-400 mt-1">
+                                {addressItem.region.sido} {addressItem.region.sigungu} {addressItem.region.dong}
+                              </p>
+                            )}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const newAddresses = addresses.filter((_, i) => i !== index)
+                              setAddresses(newAddresses)
+                              // 폼 데이터도 업데이트
+                              const newCoordinates = newAddresses.map(addr => ({
+                                lat: String(addr.lat),
+                                lon: String(addr.lon),
+                                address: addr.address
+                              }))
+                              setValue('coordinates', newCoordinates)
+                            }}
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                      <p>설정된 위치가 없습니다.</p>
+                      <p className="text-sm mt-1">아래에서 새 주소를 추가해주세요.</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* 새 주소 추가 */}
+                <div className="pt-4 border-t border-gray-200">
+                  <AddressInput
+                    value={[]}
+                    onChange={(newAddresses) => {
+                      if (newAddresses.length > 0) {
+                        const latestAddress = newAddresses[newAddresses.length - 1]
+                        const allAddresses = [...addresses, latestAddress]
+                        setAddresses(allAddresses)
+                        
+                        // 폼 데이터도 업데이트
+                        const newCoordinates = allAddresses.map(addr => ({
+                          lat: String(addr.lat),
+                          lon: String(addr.lon),
+                          address: addr.address
+                        }))
+                        setValue('coordinates', newCoordinates)
+                        
+                        const newLocations = allAddresses
+                          .filter(addr => addr.legalCode)
+                          .map(addr => ({ location_code: addr.legalCode }))
+                        setValue('locations', newLocations)
+                      }
+                    }}
+                  />
+                  <p className="mt-1 text-sm text-gray-500">새 주소를 검색하여 추가하세요</p>
+                </div>
+
+                <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded border">
+                  <p><strong>안내:</strong></p>
+                  <ul className="mt-1 text-xs space-y-1">
+                    <li>• 주소를 검색하면 자동으로 위도/경도가 설정됩니다</li>
+                    <li>• 기존 위치를 삭제하려면 X 버튼을 클릭하세요</li>
+                    <li>• 수정 시 좌표 정보와 지역 코드가 함께 저장됩니다</li>
+                  </ul>
+                </div>
               </div>
             </FormGroup>
           </FormSection>
