@@ -140,6 +140,7 @@ export function useMediaData(
       periodType: billboard.period_type || '개월',
       periodValue: billboard.period_value || 1,
       imageUrl: billboard.image_url?.[0] || undefined,
+      imageAlt: billboard.image_alt || undefined,
       exposureInfo: `1일 ${typeof options[0]?.transmission_per_day === 'number' ? options[0].transmission_per_day : 0}회`,
       availability: 'available' as const,
       specifications: {
@@ -193,6 +194,7 @@ export function useMediaData(
       periodType: elevatorDetail.period_type || '개월',
       periodValue: elevatorDetail.period_value || 1,
       imageUrl: elevatorDetail.image_url?.find((url: any) => url !== null) || undefined,
+      imageAlt: elevatorDetail.image_alt || undefined,
       exposureInfo: `1일 ${elevatorDetail.option?.[0]?.transmission_per_day || 0}회`,
       availability: 'available' as const,
       specifications: {
@@ -292,6 +294,7 @@ export function useMediaData(
       periodType: busDetail.period_type || '개월',
       periodValue: busDetail.period_value || 1,
       imageUrl: busDetail.image_url?.find((url: any) => url !== null) || undefined,
+      imageAlt: busDetail.image_alt || undefined,
       // 노출 정보
       exposureInfo: isSmartShelter
         ? `1일 ${busDetail.options?.[0]?.transmission_per_day || 0}회`

@@ -7,6 +7,7 @@ interface ImageGalleryProps {
   onPrevious: () => void
   onNext: () => void
   mediaName: string
+  imageAlt?: string
 }
 
 export function ImageGallery({
@@ -15,6 +16,7 @@ export function ImageGallery({
   onPrevious,
   onNext,
   mediaName,
+  imageAlt,
 }: ImageGalleryProps) {
   const hasImages = images.length > 0
   const hasMultipleImages = images.length > 1
@@ -24,7 +26,7 @@ export function ImageGallery({
       {hasImages ? (
         <Image
           src={images[currentIndex]}
-          alt={`${mediaName} - Image ${currentIndex + 1}`}
+          alt={imageAlt || `${mediaName} - Image ${currentIndex + 1}`}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
           className="object-contain"

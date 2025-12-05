@@ -170,7 +170,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
                 <div className="aspect-video overflow-hidden rounded-lg bg-gray-100">
                   <img
                     src={(media as any).image_url[selectedImage]}
-                    alt={`${media.name} - ${selectedImage + 1}`}
+                    alt={(media as any).image_alt || `${media.name} - ${selectedImage + 1}`}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -186,7 +186,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
                       >
                         <img
                           src={img}
-                          alt={`${media.name} - ${idx + 1}`}
+                          alt={(media as any).image_alt || `${media.name} - ${idx + 1}`}
                           className="h-full w-full object-cover"
                         />
                       </button>

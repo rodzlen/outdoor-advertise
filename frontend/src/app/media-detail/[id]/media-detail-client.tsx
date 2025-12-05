@@ -491,6 +491,7 @@ export default function MediaDetailClient({
                 onPrevious={handlePrevious}
                 onNext={handleNext}
                 mediaName={media?.name ?? ''}
+                imageAlt={media?.imageAlt}
               />
 
               {/* Map Section */}
