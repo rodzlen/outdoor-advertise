@@ -15,7 +15,7 @@ export const ConfirmModal = ({
   onConfirm,
   onCancel,
   variant = 'info',
-  loading = false
+  loading = false,
 }: ConfirmModalProps) => {
   const [isLoading, setIsLoading] = useState(loading)
 
@@ -37,7 +37,6 @@ export const ConfirmModal = ({
     onClose()
   }
 
-
   return (
     <Modal
       open={open}
@@ -46,9 +45,7 @@ export const ConfirmModal = ({
       closeOnOverlayClick={!isLoading}
       closeOnEsc={!isLoading}
     >
-      <Modal.Header showCloseButton={false}>
-        {title}
-      </Modal.Header>
+      <Modal.Header showCloseButton={false}>{title}</Modal.Header>
       <Modal.Body className="text-center">
         <p className="text-[16px] text-neutral-600">{message}</p>
       </Modal.Body>
@@ -57,7 +54,7 @@ export const ConfirmModal = ({
           variant="secondary"
           onClick={handleCancel}
           disabled={isLoading}
-          className="w-[120px]"
+          className="w-[120px] rounded-full"
         >
           {cancelText}
         </Button>
@@ -65,7 +62,7 @@ export const ConfirmModal = ({
           variant={variant === 'danger' ? 'destructive' : 'primary'}
           onClick={handleConfirm}
           disabled={isLoading}
-          className="w-[120px]"
+          className="w-[120px] rounded-full"
         >
           {isLoading ? '처리중...' : confirmText}
         </Button>

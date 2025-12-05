@@ -9,7 +9,6 @@ interface DeliveryOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
-
 interface BusStopOption {
   option_id: number
   transmission_second: number
@@ -30,7 +29,7 @@ interface DeliveryOptionsProps {
   optionType: 'delivery' | 'busStop'
   deliveryOptions: DeliveryOption[]
   busStopGroups?: BusStopGroup[]
-  busStopItems?: Array<{ bus_stop_code: string; bus_stop_name: string }>  // 스마트쉘터용 정류장 정보
+  busStopItems?: Array<{ bus_stop_code: string; bus_stop_name: string }> // 스마트쉘터용 정류장 정보
   selectedOption: DeliveryOption | null
   selectedBusStopOptions?: Record<string, number[]>
   onSelectOption: (option: DeliveryOption) => void
@@ -39,8 +38,8 @@ interface DeliveryOptionsProps {
     option: BusStopOption,
     groupInfo: { code: string; name: string }
   ) => void
-  periodType?: '개월' | '주'  // 가격 단위 표시를 위한 기간 타입 추가
-  periodValue?: number  // 단위 가격 계산을 위한 기간 값 추가
+  periodType?: '개월' | '주' // 가격 단위 표시를 위한 기간 타입 추가
+  periodValue?: number // 단위 가격 계산을 위한 기간 값 추가
 }
 
 export function DeliveryOptions({
@@ -95,8 +94,10 @@ export function DeliveryOptions({
                 {/* 해당 정류장의 옵션들 */}
                 <div className="ml-4 space-y-2">
                   {group.options.map((option) => {
-                    const isSelected = selectedBusStopOptions[group.bus_stop_code]?.includes(option.option_id) || false
-                    
+                    const isSelected =
+                      selectedBusStopOptions[group.bus_stop_code]?.includes(option.option_id) ||
+                      false
+
                     return (
                       <button
                         key={option.option_id}
@@ -106,7 +107,7 @@ export function DeliveryOptions({
                             name: group.bus_stop_name,
                           })
                         }
-                        className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
+                        className={`h-auto min-h-[56px] w-full cursor-pointer rounded-full px-6 py-3 transition-all ${
                           isSelected
                             ? 'border border-neutral-800 bg-white hover:bg-neutral-50'
                             : 'border border-neutral-200 bg-white hover:bg-neutral-50'
@@ -119,7 +120,10 @@ export function DeliveryOptions({
                             {option.description ? `, ${option.description}` : ''}
                           </span>
                           <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
-                            {formatPrice(calculateUnitPrice(option.price, periodValue), { useComma: true })}원/{priceUnitLabel}
+                            {formatPrice(calculateUnitPrice(option.price, periodValue), {
+                              useComma: true,
+                            })}
+                            원/{priceUnitLabel}
                           </span>
                         </div>
                       </button>
@@ -137,7 +141,7 @@ export function DeliveryOptions({
                 <button
                   key={option.id}
                   onClick={() => onSelectOption(option)}
-                  className={`h-auto min-h-[56px] w-full rounded-full px-6 py-3 transition-all ${
+                  className={`h-auto min-h-[56px] w-full cursor-pointer rounded-full px-6 py-3 transition-all ${
                     selectedOption?.id === option.id
                       ? 'border border-neutral-800 bg-white'
                       : 'border border-neutral-200 bg-white hover:bg-neutral-50'
@@ -148,13 +152,15 @@ export function DeliveryOptions({
                       {option.name}, {option.description}
                     </span>
                     <span className="flex-shrink-0 text-right text-xs whitespace-nowrap text-neutral-800 sm:text-sm">
-                      {formatPrice(calculateUnitPrice(option.price, periodValue), { useComma: true })}원/{getPriceUnitLabel(option.priceUnit)}
+                      {formatPrice(calculateUnitPrice(option.price, periodValue), {
+                        useComma: true,
+                      })}
+                      원/{getPriceUnitLabel(option.priceUnit)}
                     </span>
                   </div>
                 </button>
               ))}
             </div>
-            
           </div>
         )}
       </div>

@@ -19,7 +19,10 @@ import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
 import { PackageItemsManager } from './PackageItemsManager'
 import { useV1AdminsElevatorPackagesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsElevatorPackage/AdminsElevatorPackage.query'
-import { useV1AdminsMediasOptionsListQuery, useV1AdminsMediasOptionsCreateCreateMutation } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
+import {
+  useV1AdminsMediasOptionsListQuery,
+  useV1AdminsMediasOptionsCreateCreateMutation,
+} from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 import { useQueryClient } from '@tanstack/react-query'
 
 // 엘리베이터 패키지 수정 스키마
@@ -37,6 +40,23 @@ const elevatorPackageEditSchema = z.object({
   period_value: z.number().min(1, '계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
+  image_alt: z.string().optional(),
+  locations: z
+    .array(
+      z.object({
+        location_code: z.string(),
+      })
+    )
+    .optional(),
+  coordinates: z
+    .array(
+      z.object({
+        lat: z.string(),
+        lon: z.string(),
+        address: z.string(),
+      })
+    )
+    .optional(),
 })
 
 type ElevatorPackageEditFormData = z.infer<typeof elevatorPackageEditSchema>
@@ -59,7 +79,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
     transmission_second: 10,
     transmission_per_day: 100,
     price: 50000,
-    description: ''
+    description: '',
   })
   const [packageItems, setPackageItems] = useState<any[]>([])
 
@@ -75,15 +95,15 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   })
 
   // 매체 옵션 조회
-  const { 
-    data: mediaOptionsResponse, 
+  const {
+    data: mediaOptionsResponse,
     isLoading: optionsLoading,
-    refetch: refetchOptions 
+    refetch: refetchOptions,
   } = useV1AdminsMediasOptionsListQuery({
     variables: { mediaId: parseInt(mediaId) },
     options: {
       enabled: !!mediaId,
-    }
+    },
   })
 
   // 새 옵션 생성
@@ -96,7 +116,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
           transmission_second: 10,
           transmission_per_day: 100,
           price: 50000,
-          description: ''
+          description: '',
         })
         addNotification({
           type: 'success',
@@ -152,12 +172,20 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         period_value: initialData.period_value || 1,
         period_type: initialData.period_type || '개월',
         is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
+        image_alt: initialData.image_alt || '',
+        locations:
+          initialData.media_locations?.map((loc: any) => ({
+            location_code: loc.location_code,
+          })) || [],
+        coordinates: initialData.coordinates || [],
       })
-      
+
       if (initialData.image_url && initialData.image_url.length > 0) {
-        setExistingImages(initialData.image_url.filter((url: string | null) => url !== null) as string[])
+        setExistingImages(
+          initialData.image_url.filter((url: string | null) => url !== null) as string[]
+        )
       }
-      
+
       // 패키지 아이템 설정
       if (initialData.package_items) {
         setPackageItems(initialData.package_items)
@@ -175,7 +203,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
   const handleCreateNewOption = async () => {
     if (createOptionMutation.isPending) return
-    
+
     createOptionMutation.mutate({
       mediaId: parseInt(mediaId),
       data: {
@@ -188,17 +216,15 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   }
 
   const handleOptionToggle = (optionId: number) => {
-    setSelectedOptions(prev => 
-      prev.includes(optionId) 
-        ? prev.filter(id => id !== optionId)
-        : [...prev, optionId]
+    setSelectedOptions((prev) =>
+      prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]
     )
   }
 
   const onSubmit = async (data: ElevatorPackageEditFormData) => {
     try {
       setLoading(true)
-      
+
       const formData = new FormData()
       formData.append('name', data.name)
       formData.append('title', data.title)
@@ -213,7 +239,22 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
       formData.append('period_value', data.period_value.toString())
       formData.append('period_type', data.period_type)
       formData.append('is_visible', data.is_visible.toString())
-      
+
+      // 선택적 필드들
+      if (data.image_alt) {
+        formData.append('image_alt', data.image_alt)
+      }
+
+      // 위치 정보 (기존 값 유지)
+      if (data.locations && data.locations.length > 0) {
+        formData.append('locations', JSON.stringify(data.locations))
+      }
+
+      // 좌표 정보 (기존 값 유지)
+      if (data.coordinates && data.coordinates.length > 0) {
+        formData.append('coordinates', JSON.stringify(data.coordinates))
+      }
+
       console.log('전송할 기존 이미지:', existingImages)
       if (existingImages.length > 0) {
         existingImages.forEach((url) => formData.append('image_url', url))
@@ -225,18 +266,18 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
       // 선택된 옵션 ID 추가 (object 형태로)
       const optionIdsData = selectedOptions
-        .filter(optionId => optionId != null)
-        .map(optionId => ({ id: optionId }))
-      
+        .filter((optionId) => optionId != null)
+        .map((optionId) => ({ id: optionId }))
+
       formData.append('option_ids', JSON.stringify(optionIdsData))
 
       // 패키지에 포함할 엘리베이터 ID 목록 추가
       const elevatorIds = packageItems
-        .filter(item => item?.media_id != null)
-        .map(item => item.media_id)
-      
+        .filter((item) => item?.media_id != null)
+        .map((item) => item.media_id)
+
       formData.append('elevator_ids', JSON.stringify(elevatorIds))
-      
+
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
         data: formData as any,
@@ -276,7 +317,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
               />
 
               <TextField
-                label="제목"
+                label="SEO 타이틀"
                 name="title"
                 required
                 placeholder="SEO 메타 제목을 입력하세요"
@@ -299,10 +340,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
         {/* 패키지 정보 */}
         <Card className="p-6">
-          <FormSection
-            title="패키지 정보"
-            description="엘리베이터 패키지의 특성을 입력해주세요."
-          >
+          <FormSection title="패키지 정보" description="엘리베이터 패키지의 특성을 입력해주세요.">
             <FormGroup>
               <TextField
                 label="브랜드"
@@ -339,10 +377,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
         {/* 기술 사양 */}
         <Card className="p-6">
-          <FormSection
-            title="기술 사양"
-            description="패키지 모니터의 기술적 사양을 입력해주세요."
-          >
+          <FormSection title="기술 사양" description="패키지 모니터의 기술적 사양을 입력해주세요.">
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
                 <TextField
@@ -380,7 +415,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">
                     운영 시작 시간
                   </label>
                   <input
@@ -402,7 +437,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">
                     운영 종료 시간
                   </label>
                   <input
@@ -437,7 +472,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                 />
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">
                     계약 단위 <span className="text-red-500">*</span>
                   </label>
                   <select
@@ -472,8 +507,8 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
           >
             <FormGroup>
               {optionsLoading ? (
-                <div className="text-center py-4">
-                  <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-purple-600"></div>
+                <div className="py-4 text-center">
+                  <div className="inline-block h-6 w-6 animate-spin rounded-full border-b-2 border-purple-600"></div>
                   <p className="mt-2 text-sm text-gray-500">옵션을 불러오는 중...</p>
                 </div>
               ) : (
@@ -481,31 +516,32 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                   {/* 기존 옵션 목록 */}
                   {mediaOptionsResponse?.results && mediaOptionsResponse.results.length > 0 && (
                     <div>
-                      <p className="text-sm font-medium text-gray-700 mb-3">
+                      <p className="mb-3 text-sm font-medium text-gray-700">
                         기존 옵션 ({mediaOptionsResponse.results.length}개)
                       </p>
                       <div className="grid gap-3">
                         {mediaOptionsResponse.results.map((option: any) => (
                           <div
                             key={option.id}
-                            className="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
+                            className="flex items-center justify-between rounded-lg border border-gray-200 p-4"
                           >
                             <div className="flex items-center space-x-3">
                               <input
                                 type="checkbox"
                                 checked={selectedOptions.includes(option.id)}
                                 onChange={() => handleOptionToggle(option.id)}
-                                className="h-4 w-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                                className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
                               />
                               <div>
                                 <p className="text-sm font-medium text-gray-900">
-                                  {option.transmission_second}초 / {option.transmission_per_day}회/일
+                                  {option.transmission_second}초 / {option.transmission_per_day}
+                                  회/일
                                 </p>
                                 <p className="text-sm text-gray-500">
                                   {new Intl.NumberFormat('ko-KR').format(option.price)}원
                                 </p>
                                 {option.description && (
-                                  <p className="text-sm text-gray-600 mt-1">{option.description}</p>
+                                  <p className="mt-1 text-sm text-gray-600">{option.description}</p>
                                 )}
                               </div>
                             </div>
@@ -516,81 +552,89 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                   )}
 
                   {/* 새 옵션 추가 버튼 */}
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="border-t border-gray-200 pt-4">
                     {!showNewOptionForm ? (
                       <Button
                         type="button"
                         variant="outline"
                         onClick={() => setShowNewOptionForm(true)}
-                        className="w-full bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+                        className="w-full border-green-200 bg-green-50 text-green-700 hover:bg-green-100"
                       >
                         + 새 옵션 추가
                       </Button>
                     ) : (
-                      <div className="space-y-4 p-4 border border-green-200 rounded-lg bg-green-50">
+                      <div className="space-y-4 rounded-lg border border-green-200 bg-green-50 p-4">
                         <h4 className="font-medium text-green-800">새 옵션 추가</h4>
-                        
+
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
                               송출 시간 (초)
                             </label>
                             <input
                               type="number"
                               min="1"
                               value={newOptionForm.transmission_second}
-                              onChange={(e) => setNewOptionForm(prev => ({
-                                ...prev,
-                                transmission_second: Number(e.target.value)
-                              }))}
+                              onChange={(e) =>
+                                setNewOptionForm((prev) => ({
+                                  ...prev,
+                                  transmission_second: Number(e.target.value),
+                                }))
+                              }
                               className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
                               일일 송출 횟수
                             </label>
                             <input
                               type="number"
                               min="1"
                               value={newOptionForm.transmission_per_day}
-                              onChange={(e) => setNewOptionForm(prev => ({
-                                ...prev,
-                                transmission_per_day: Number(e.target.value)
-                              }))}
+                              onChange={(e) =>
+                                setNewOptionForm((prev) => ({
+                                  ...prev,
+                                  transmission_per_day: Number(e.target.value),
+                                }))
+                              }
                               className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                          <label className="mb-1 block text-sm font-medium text-gray-700">
                             가격 (원)
                           </label>
                           <input
                             type="number"
                             min="0"
                             value={newOptionForm.price}
-                            onChange={(e) => setNewOptionForm(prev => ({
-                              ...prev,
-                              price: Number(e.target.value)
-                            }))}
+                            onChange={(e) =>
+                              setNewOptionForm((prev) => ({
+                                ...prev,
+                                price: Number(e.target.value),
+                              }))
+                            }
                             className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                          <label className="mb-1 block text-sm font-medium text-gray-700">
                             설명 (선택사항)
                           </label>
                           <textarea
                             rows={2}
                             value={newOptionForm.description}
-                            onChange={(e) => setNewOptionForm(prev => ({
-                              ...prev,
-                              description: e.target.value
-                            }))}
+                            onChange={(e) =>
+                              setNewOptionForm((prev) => ({
+                                ...prev,
+                                description: e.target.value,
+                              }))
+                            }
                             className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                             placeholder="옵션에 대한 추가 설명을 입력하세요"
                           />
@@ -606,7 +650,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                                 transmission_second: 10,
                                 transmission_per_day: 100,
                                 price: 50000,
-                                description: ''
+                                description: '',
                               })
                             }}
                           >
@@ -625,11 +669,13 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                     )}
                   </div>
 
-                  <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
-                    <p><strong>선택된 옵션:</strong> {selectedOptions.length}개</p>
+                  <div className="rounded bg-gray-50 p-3 text-sm text-gray-600">
+                    <p>
+                      <strong>선택된 옵션:</strong> {selectedOptions.length}개
+                    </p>
                     <p className="mt-1 text-xs">
-                      • 패키지 전체에 적용될 옵션들을 선택하세요
-                      • 기존 옵션은 자동으로 선택되며, 체크를 해제하면 연결이 해제됩니다
+                      • 패키지 전체에 적용될 옵션들을 선택하세요 • 기존 옵션은 자동으로 선택되며,
+                      체크를 해제하면 연결이 해제됩니다
                     </p>
                   </div>
                 </div>
@@ -640,28 +686,23 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
         {/* 노출 설정 */}
         <Card className="p-6">
-          <FormSection
-            title="노출 설정"
-            description="매체의 노출 상태를 설정할 수 있습니다."
-          >
+          <FormSection title="노출 설정" description="매체의 노출 상태를 설정할 수 있습니다.">
             <FormGroup>
               <div className="flex items-center justify-between">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    노출 상태
-                  </label>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">노출 상태</label>
                   <p className="text-sm text-gray-500">
                     활성화하면 사용자에게 노출되고, 비활성화하면 숨겨집니다.
                   </p>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
+                <label className="relative inline-flex cursor-pointer items-center">
                   <input
                     type="checkbox"
-                    className="sr-only peer"
+                    className="peer sr-only"
                     checked={watch('is_visible')}
                     onChange={(e) => setValue('is_visible', e.target.checked)}
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                  <div className="peer h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white dark:border-gray-600 dark:bg-gray-700 dark:peer-focus:ring-blue-800"></div>
                   <span className="ml-3 text-sm font-medium text-gray-900">
                     {watch('is_visible') ? '활성' : '비활성'}
                   </span>
@@ -680,28 +721,37 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
             <FormGroup>
               {existingImages.length > 0 && (
                 <div className="mb-6">
-                  <p className="text-sm font-medium text-gray-700 mb-3">
+                  <p className="mb-3 text-sm font-medium text-gray-700">
                     기존 이미지 ({existingImages.length}개)
                   </p>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                     {existingImages.map((imageUrl, index) => (
-                      <div key={index} className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden border group">
+                      <div
+                        key={index}
+                        className="group relative aspect-video overflow-hidden rounded-lg border bg-gray-100"
+                      >
                         <img
                           src={imageUrl}
                           alt={`기존 이미지 ${index + 1}`}
-                          className="w-full h-full object-cover"
-                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                          className="h-full w-full object-cover"
+                          onError={(e) => {
+                            ;(e.target as HTMLImageElement).style.display = 'none'
+                          }}
                         />
                         <button
                           type="button"
-                          onClick={() => setExistingImages(existingImages.filter((_, i) => i !== index))}
-                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-10"
+                          onClick={() =>
+                            setExistingImages(existingImages.filter((_, i) => i !== index))
+                          }
+                          className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600"
                           title="이미지 삭제"
                         >
-                          <X className="w-3 h-3" />
+                          <X className="h-3 w-3" />
                         </button>
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
-                          <span className="text-white text-xs font-medium drop-shadow-lg">이미지 {index + 1}</span>
+                        <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/20 to-transparent p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                          <span className="text-xs font-medium text-white drop-shadow-lg">
+                            이미지 {index + 1}
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -710,27 +760,32 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
               )}
               {images.length > 0 && (
                 <div className="mb-6">
-                  <p className="text-sm font-medium text-gray-700 mb-3">
+                  <p className="mb-3 text-sm font-medium text-gray-700">
                     새로 추가할 이미지 ({images.length}개)
                   </p>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                     {images.map((file, index) => (
-                      <div key={index} className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden border group">
+                      <div
+                        key={index}
+                        className="group relative aspect-video overflow-hidden rounded-lg border bg-gray-100"
+                      >
                         <img
                           src={URL.createObjectURL(file)}
                           alt={`새 이미지 ${index + 1}`}
-                          className="w-full h-full object-cover"
+                          className="h-full w-full object-cover"
                         />
                         <button
                           type="button"
                           onClick={() => setImages(images.filter((_, i) => i !== index))}
-                          className="absolute top-2 right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-10"
+                          className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 hover:bg-red-600"
                           title="이미지 제거"
                         >
-                          <X className="w-3 h-3" />
+                          <X className="h-3 w-3" />
                         </button>
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2 pointer-events-none">
-                          <span className="text-white text-xs font-medium drop-shadow-lg">{file.name}</span>
+                        <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/20 to-transparent p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                          <span className="text-xs font-medium text-white drop-shadow-lg">
+                            {file.name}
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -747,17 +802,22 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                 onChange={setImages}
                 hint={`추가로 업로드할 이미지를 선택하세요. 현재: 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개`}
               />
+
+              {/* 이미지 대체 텍스트 */}
+              <TextField
+                label="이미지 대체 텍스트"
+                name="image_alt"
+                placeholder="이미지 설명 (SEO용)"
+                value={watch('image_alt')}
+                onChange={(value) => setValue('image_alt', value)}
+                hint="이미지를 볼 수 없을 때 표시되는 텍스트입니다."
+              />
             </FormGroup>
           </FormSection>
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.back()}
-            disabled={loading}
-          >
+          <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading}>
             취소
           </Button>
           {loading ? (

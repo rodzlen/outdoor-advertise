@@ -23,7 +23,13 @@ import { useModalState } from './_source/hooks/use-modal-state'
 import { validateImageUrl } from '@/lib/utils/image'
 import { transformMediaToDetailData, extractAdditionalLocations } from '@/lib/utils/media'
 import { calculateUnitPrice } from '@/lib/utils/price'
-import { getPeriodLabel, getPeriodStep, getAdjustedMaxPeriodValue, getMinPeriodValue, type PeriodType } from '@/utils/period'
+import {
+  getPeriodLabel,
+  getPeriodStep,
+  getAdjustedMaxPeriodValue,
+  getMinPeriodValue,
+  type PeriodType,
+} from '@/utils/period'
 
 interface MediaDetailClientProps {
   mediaId: string
@@ -39,8 +45,11 @@ interface DeliveryOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
-
-export default function MediaDetailClient({ mediaId, category, productType = 'single' }: MediaDetailClientProps) {
+export default function MediaDetailClient({
+  mediaId,
+  category,
+  productType = 'single',
+}: MediaDetailClientProps) {
   // ⚠️ 모든 Hook은 조건문 이전에 선언해야 함
   const { toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
@@ -50,8 +59,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   const { media, rawMediaData, isLoading, error } = useMediaData(mediaId, category, productType)
 
   // 옵션 선택 관리
-  const { selectedOption, setSelectedOption } =
-    useOptionSelection(media?.deliveryOptions)
+  const { selectedOption, setSelectedOption } = useOptionSelection(media?.deliveryOptions)
 
   // 모달 상태 관리
   const { modalStates, openModal, closeModal } = useModalState()
@@ -90,16 +98,28 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
   // MediaDetailMap용 데이터 변환 - useMemo로 최적화
   const mediaDetailData = useMemo(() => {
     return media ? transformMediaToDetailData(media) : null
-  }, [media?.id, media?.name, media?.location?.address, media?.location?.lat, media?.location?.lng, media?.price, media?.exposureInfo, media?.images])
+  }, [
+    media?.id,
+    media?.name,
+    media?.location?.address,
+    media?.location?.lat,
+    media?.location?.lng,
+    media?.price,
+    media?.exposureInfo,
+    media?.images,
+  ])
 
   // 매체의 모든 위치 정보 수집 (단일/패키지 매체 통합 처리)
   const allLocations = useMemo(() => {
     if (!rawMediaData) return []
-    
+
     // 단일 매체: coordinates 배열에서 모든 좌표 추출
     if (productType === 'single') {
       // 전광판: billboardad.coordinates 배열
-      if (rawMediaData.billboardad?.coordinates && Array.isArray(rawMediaData.billboardad.coordinates)) {
+      if (
+        rawMediaData.billboardad?.coordinates &&
+        Array.isArray(rawMediaData.billboardad.coordinates)
+      ) {
         return rawMediaData.billboardad.coordinates.map((coord: any, index: number) => ({
           id: `coord-${index}`,
           name: coord.address || `위치 ${index + 1}`,
@@ -108,7 +128,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
           address: coord.address,
         }))
       }
-      
+
       // 아파트: coordinates 배열
       if (rawMediaData.coordinates && Array.isArray(rawMediaData.coordinates)) {
         return rawMediaData.coordinates.map((coord: any, index: number) => ({
@@ -119,7 +139,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
           address: coord.address,
         }))
       }
-      
+
       // 버스 정류장: bus_stop_items 배열
       if (rawMediaData.bus_stop_items && Array.isArray(rawMediaData.bus_stop_items)) {
         return rawMediaData.bus_stop_items.map((item: any) => ({
@@ -131,16 +151,17 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
         }))
       }
     }
-    
+
     // 패키지 매체: media.mediaOptions에서 위치 추출
     if (productType === 'package' && media?.mediaOptions) {
       return media.mediaOptions
-        .filter((option: any) => 
-          option.location && 
-          typeof option.location.lat === 'number' && 
-          typeof option.location.lng === 'number' &&
-          option.location.lat !== 0 && 
-          option.location.lng !== 0
+        .filter(
+          (option: any) =>
+            option.location &&
+            typeof option.location.lat === 'number' &&
+            typeof option.location.lng === 'number' &&
+            option.location.lat !== 0 &&
+            option.location.lng !== 0
         )
         .map((option: any) => ({
           id: option.id,
@@ -150,21 +171,21 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
           address: option.location.address || option.name,
         }))
     }
-    
+
     return []
   }, [rawMediaData, media?.mediaOptions, productType])
 
   // 버스정류장에서 선택된 옵션들 수집 (Hook이므로 조건문 이전에 위치)
   const selectedBusStopOptionsList = useMemo(() => {
     if (!media || category !== 'busStop' || productType !== 'single') return []
-    
+
     const selectedOptions: any[] = []
     Object.entries(selectedBusStopOptions).forEach(([busStopCode, optionIds]) => {
       // media.options에서 해당 정류장 찾기
       const group = (media.options as any[])?.find((g: any) => g.bus_stop_code === busStopCode)
       if (group) {
         // 각 선택된 옵션 ID에 대해 정보 추가
-        optionIds.forEach(optionId => {
+        optionIds.forEach((optionId) => {
           const option = group.options?.find((opt: any) => opt.option_id === optionId)
           if (option) {
             selectedOptions.push({
@@ -174,7 +195,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
               price: option.price,
               priceUnit: 'month' as const,
               busStopCode: group.bus_stop_code,
-              busStopName: group.bus_stop_name
+              busStopName: group.bus_stop_name,
             })
           }
         })
@@ -189,24 +210,24 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
       <div className="min-h-screen bg-white">
         {/* Main Content Skeleton */}
         <main className="mx-auto max-w-full py-4 sm:py-6 lg:py-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:gap-8 xl:gap-12 animate-pulse">
+          <div className="flex animate-pulse flex-col gap-6 lg:flex-row lg:gap-8 xl:gap-12">
             {/* Left Column - Image Gallery & Map Skeleton */}
-            <div className="w-full lg:w-1/2 space-y-6">
+            <div className="w-full space-y-6 lg:w-1/2">
               {/* Image Gallery Skeleton */}
               <div className="relative aspect-square w-full rounded-lg bg-gray-200 sm:rounded-xl lg:rounded-[24px]"></div>
-              
+
               {/* Map Skeleton */}
               <div className="relative h-[280px] w-full rounded-lg bg-gray-200 sm:h-[350px] sm:rounded-xl lg:h-[400px] lg:rounded-[24px] xl:h-[450px]"></div>
             </div>
 
             {/* Right Column - Media Info Skeleton */}
-            <div className="mb-10 w-full lg:w-1/2 lg:pl-8 xl:pl-12 space-y-6">
+            <div className="mb-10 w-full space-y-6 lg:w-1/2 lg:pl-8 xl:pl-12">
               {/* Header Info Skeleton */}
               <div className="space-y-4">
                 <div className="h-8 w-3/4 rounded bg-gray-200"></div>
                 <div className="h-5 w-1/2 rounded bg-gray-200"></div>
                 <div className="h-6 w-1/3 rounded bg-gray-200"></div>
-                
+
                 {/* Action Buttons Skeleton */}
                 <div className="flex items-center gap-3 pt-4">
                   <div className="h-10 w-20 rounded-full bg-gray-200"></div>
@@ -216,7 +237,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
               </div>
 
               {/* Delivery Options Skeleton */}
-              <div className="border-t-1 border-neutral-200 pt-7 space-y-4">
+              <div className="space-y-4 border-t-1 border-neutral-200 pt-7">
                 <div className="h-5 w-32 rounded bg-gray-200"></div>
                 <div className="space-y-3">
                   {[...Array(3)].map((_, i) => (
@@ -239,8 +260,8 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
         </main>
 
         {/* Floating CTA Skeleton */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 p-4">
-          <div className="mx-auto max-w-screen-xl flex items-center justify-between">
+        <div className="fixed right-0 bottom-0 left-0 border-t border-neutral-200 bg-white p-4">
+          <div className="mx-auto flex max-w-screen-xl items-center justify-between">
             <div className="space-y-1">
               <div className="h-4 w-16 rounded bg-gray-200"></div>
               <div className="h-6 w-24 rounded bg-gray-200"></div>
@@ -291,18 +312,18 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
   // API에서 받은 데이터 사용
   const deliveryOptions = media.deliveryOptions ?? []
-  
+
   // 옵션 타입 결정 (버스정류장 단일 매체인지 확인)
   const isBusStopSingle = category === 'busStop' && productType === 'single'
   const isSmartShelter = media?.shelterType === '스마트쉘터'
   const isDigitalShelter = media?.shelterType === '디지털쉘터'
-  
+
   // 옵션 타입: 스마트쉘터는 delivery 방식, 디지털쉘터는 busStop 방식
-  const optionType = (isBusStopSingle && isDigitalShelter) ? 'busStop' : 'delivery'
-  
+  const optionType = isBusStopSingle && isDigitalShelter ? 'busStop' : 'delivery'
+
   // 버스정류장 데이터 변환
-  const busStopGroups = (isBusStopSingle && isDigitalShelter && media?.options) ? media.options : []
-  
+  const busStopGroups = isBusStopSingle && isDigitalShelter && media?.options ? media.options : []
+
   // 디버깅: 버스정류장 데이터 확인
   console.log('버스정류장 디버깅:', {
     isBusStopSingle,
@@ -314,23 +335,24 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
     optionType,
     mediaOptions: (media as any).options,
     busStopGroups,
-    mediaData: media
+    mediaData: media,
   })
 
-  // 총 가격 계산 
+  // 총 가격 계산
   // 디지털쉘터: 정류장별 선택된 옵션들의 단위 가격 합계 * duration
   // 스마트쉘터/기타: 선택된 단일 옵션의 단위 가격 * duration
-  const totalPrice = (isBusStopSingle && isDigitalShelter)
-    ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => {
-        const unitPrice = calculateUnitPrice(opt.price, media?.periodValue ?? 1)
-        return sum + unitPrice
-      }, 0) * duration
-    : calculateUnitPrice(currentOption?.price ?? 0, media?.periodValue ?? 1) * duration
+  const totalPrice =
+    isBusStopSingle && isDigitalShelter
+      ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => {
+          const unitPrice = calculateUnitPrice(opt.price, media?.periodValue ?? 1)
+          return sum + unitPrice
+        }, 0) * duration
+      : calculateUnitPrice(currentOption?.price ?? 0, media?.periodValue ?? 1) * duration
 
   // 매체의 기간 설정값들
   const periodStep = media?.periodType ? getPeriodStep(media.periodType as PeriodType) : 1
-  const maxDuration = media?.periodType 
-    ? getAdjustedMaxPeriodValue(media.periodType as PeriodType) 
+  const maxDuration = media?.periodType
+    ? getAdjustedMaxPeriodValue(media.periodType as PeriodType)
     : 12
   const periodLabel = media?.periodType ? getPeriodLabel(media.periodType as PeriodType) : '개월'
   const minDuration = media?.periodValue ? getMinPeriodValue(media.periodValue) : 1
@@ -355,29 +377,33 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
   const handleToggleBookmark = () => {
     if (!media) return
-    
+
     // 즉시 UI 업데이트
     setIsBookmarked(!isBookmarked)
-    
+
     // API 호출
     toggleBookmark(media)
   }
 
   // 버스정류장 옵션 다중 선택 핸들러 (정류장별 다중 선택/해제)
-  const handleSelectBusStopOption = (optionId: number, option: any, groupInfo: { code: string, name: string }) => {
-    setSelectedBusStopOptions(prev => {
+  const handleSelectBusStopOption = (
+    optionId: number,
+    option: any,
+    groupInfo: { code: string; name: string }
+  ) => {
+    setSelectedBusStopOptions((prev) => {
       const currentSelected = prev[groupInfo.code] || []
-      
+
       if (currentSelected.includes(optionId)) {
         // 이미 선택된 옵션 → 선택 해제
-        const newSelected = currentSelected.filter(id => id !== optionId)
-        console.log('버스정류장 옵션 해제:', { 
-          busStopCode: groupInfo.code, 
-          optionId, 
+        const newSelected = currentSelected.filter((id) => id !== optionId)
+        console.log('버스정류장 옵션 해제:', {
+          busStopCode: groupInfo.code,
+          optionId,
           groupInfo,
-          remainingOptions: newSelected
+          remainingOptions: newSelected,
         })
-        
+
         if (newSelected.length === 0) {
           // 해당 정류장의 모든 옵션이 해제되면 키 자체를 삭제
           const newState = { ...prev }
@@ -386,22 +412,22 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
         } else {
           return {
             ...prev,
-            [groupInfo.code]: newSelected
+            [groupInfo.code]: newSelected,
           }
         }
       } else {
         // 새 옵션 추가 → 기존 선택에 추가
         const newSelected = [...currentSelected, optionId]
-        console.log('버스정류장 옵션 선택:', { 
-          busStopCode: groupInfo.code, 
-          optionId, 
-          option, 
+        console.log('버스정류장 옵션 선택:', {
+          busStopCode: groupInfo.code,
+          optionId,
+          option,
           groupInfo,
-          allSelectedOptions: newSelected
+          allSelectedOptions: newSelected,
         })
         return {
           ...prev,
-          [groupInfo.code]: newSelected
+          [groupInfo.code]: newSelected,
         }
       }
     })
@@ -413,18 +439,18 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
       addNotification({
         type: 'warning',
         title: '옵션 선택 필요',
-        message: '최소 하나 이상의 정류장 옵션을 선택해주세요.'
+        message: '최소 하나 이상의 정류장 옵션을 선택해주세요.',
       })
       return
     }
-    
+
     // 스마트쉘터/일반 매체 체크 (단일 옵션 선택 필요)
-    if ((isBusStopSingle && isSmartShelter) || (!isBusStopSingle)) {
+    if ((isBusStopSingle && isSmartShelter) || !isBusStopSingle) {
       if (!currentOption) {
         addNotification({
           type: 'warning',
           title: '옵션 선택 필요',
-          message: '옵션을 선택해주세요.'
+          message: '옵션을 선택해주세요.',
         })
         return
       }
@@ -480,7 +506,7 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                 </div>
               ) : (
                 // Fallback when no map data
-                <div className="h-[280px] w-full sm:h-[350px] lg:h-[400px] xl:h-[450px] bg-gray-100 rounded-lg flex items-center justify-center">
+                <div className="flex h-[280px] w-full items-center justify-center rounded-lg bg-gray-100 sm:h-[350px] lg:h-[400px] xl:h-[450px]">
                   <span className="text-gray-500">지도 정보를 불러올 수 없습니다</span>
                 </div>
               )}
@@ -518,15 +544,18 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
                   <button
                     onClick={handleDecreaseDuration}
                     disabled={duration <= minDuration}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
-                  <span className="text-sm text-neutral-800">{duration}{periodLabel}</span>
+                  <span className="text-sm text-neutral-800">
+                    {duration}
+                    {periodLabel}
+                  </span>
                   <button
                     onClick={handleIncreaseDuration}
                     disabled={duration >= maxDuration}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -539,9 +568,9 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
 
       <FloatingCTA totalPrice={totalPrice} onAddToCampaign={handleAddToCampaign} />
 
-      <DetailModal 
-        isOpen={modalStates.detail} 
-        onClose={() => closeModal('detail')} 
+      <DetailModal
+        isOpen={modalStates.detail}
+        onClose={() => closeModal('detail')}
         media={rawMediaData}
         category={category}
         isPackage={productType === 'package'}
@@ -566,16 +595,18 @@ export default function MediaDetailClient({ mediaId, category, productType = 'si
         mediaData={{
           mediaId: media?.id ?? '',
           mediaName: media?.name ?? '',
-          optionIds: (isBusStopSingle && isDigitalShelter)
-            ? selectedBusStopOptionsList.map((o) => o.id)
-            : currentOption
-              ? [currentOption.id]
-              : [],
-          options: (isBusStopSingle && isDigitalShelter)
-            ? selectedBusStopOptionsList
-            : currentOption 
-              ? [currentOption] 
-              : [],
+          optionIds:
+            isBusStopSingle && isDigitalShelter
+              ? selectedBusStopOptionsList.map((o) => o.id)
+              : currentOption
+                ? [currentOption.id]
+                : [],
+          options:
+            isBusStopSingle && isDigitalShelter
+              ? selectedBusStopOptionsList
+              : currentOption
+                ? [currentOption]
+                : [],
           duration,
           totalPrice,
           periodType: media?.periodType,

@@ -26,7 +26,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   const { openLoginModal, openSignupModal } = useAuthModal()
   const { addNotification } = useNotification()
   const pathname = usePathname()
-  
+
   // Admin 여부 체크
   const isAdmin = typeof window !== 'undefined' && localStorage.getItem('isAdmin') === 'true'
 
@@ -34,14 +34,14 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   const handleLogout = async () => {
     try {
       await AuthService.logout()
-      
+
       // 로그아웃 성공 알림
       addNotification({
         type: 'success',
         title: '로그아웃 완료',
-        message: '로그아웃이 완료되었습니다.'
+        message: '로그아웃이 완료되었습니다.',
       })
-      
+
       // 약간의 딜레이 후 리다이렉트 (알림 표시 시간)
       setTimeout(() => {
         window.location.href = '/'
@@ -51,7 +51,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
       addNotification({
         type: 'error',
         title: '로그아웃 실패',
-        message: '로그아웃 중 오류가 발생했습니다.'
+        message: '로그아웃 중 오류가 발생했습니다.',
       })
     }
   }
@@ -80,7 +80,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
       <div className="mx-auto w-full max-w-full">
         <div className="relative flex h-20 items-center justify-between px-2 sm:px-10 md:px-10 lg:px-20">
           {/* 로고 */}
-          <Link href={isAdmin ? "/admin" : "/"} className="flex items-center">
+          <Link href={isAdmin ? '/admin' : '/'} className="flex items-center">
             <span className="text-2xl font-bold text-neutral-800">adrover</span>
           </Link>
 
@@ -177,7 +177,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
             ) : (
               <Button
                 variant="ghost"
-                className="text-base font-semibold text-neutral-500 hover:text-neutral-800"
+                className="cursor-pointer rounded-full text-base font-semibold text-neutral-500 hover:text-neutral-800"
                 onClick={openLoginModal}
               >
                 로그인/회원가입
@@ -283,16 +283,15 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                     </Button>
                   </>
                 ) : (
-                  <Button
-                    variant="ghost"
-                    className="w-full text-base font-semibold text-neutral-500 hover:text-neutral-800"
+                  <button
+                    className="w-full rounded-full text-base font-semibold text-neutral-500 hover:text-neutral-800"
                     onClick={() => {
                       setIsMobileMenuOpen(false)
                       openLoginModal()
                     }}
                   >
                     로그인/회원가입
-                  </Button>
+                  </button>
                 )}
               </div>
             </nav>
