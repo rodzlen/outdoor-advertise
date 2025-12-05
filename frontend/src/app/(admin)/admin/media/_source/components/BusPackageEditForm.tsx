@@ -422,9 +422,14 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
 
       // 기존 이미지 처리 - JSON 변환 없이 그대로 전송
       const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
-      validImages.forEach((imageUrl, index) => {
-        formData.append('image_url', imageUrl)
-      })
+      if (validImages.length > 0) {
+        validImages.forEach((imageUrl, index) => {
+          formData.append('image_url', imageUrl)
+        })
+      } else {
+        // 빈 배열일 때도 JSON.stringify([])를 전송
+        formData.append('image_url', JSON.stringify([]))
+      }
       
       // 새로운 이미지 추가
       images.forEach((file) => {
