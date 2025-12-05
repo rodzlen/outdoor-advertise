@@ -244,7 +244,7 @@ class BillboardSerializer(MediaBaseSerializer):
 
         # 이미지 업로드
         if images:
-            image_urls = self.upload_images_to_s3(billboard.media_id, "billboard", images)
+            image_urls = self.upload_images_to_s3(billboard.media_id, "billboard", images, billboard.name)
             billboard.image_url = image_urls
             billboard.save()
 

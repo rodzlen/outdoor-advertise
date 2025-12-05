@@ -264,7 +264,7 @@ class ElevatorSerializer(MediaBaseSerializer):
 
         # 이미지 업로드
         if images:
-            image_urls = self.upload_images_to_s3(elevator.media_id, "elevator", images)
+            image_urls = self.upload_images_to_s3(elevator.media_id, "elevator", images, elevator.name)
             elevator.image_url = image_urls
             elevator.save()
 
@@ -596,7 +596,7 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
         # 이미지 업로드
         if images:
-            image_urls = self.upload_images_to_s3(elevator_pkg.media_id, "elevator_pkg", images)
+            image_urls = self.upload_images_to_s3(elevator_pkg.media_id, "elevator_pkg", images, elevator_pkg.name)
             elevator_pkg.image_url = image_urls
             elevator_pkg.save()
 

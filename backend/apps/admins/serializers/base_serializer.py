@@ -181,7 +181,9 @@ class MediaBaseSerializer(serializers.ModelSerializer):
 
         return value
 
-    def upload_images_to_s3(self, media_id: int, media_category: str, images: List[InMemoryUploadedFile]) -> List[str]:
+    def upload_images_to_s3(
+        self, media_id: int, media_category: str, images: List[InMemoryUploadedFile], media_name: str = None
+    ) -> List[str]:
         """S3에 이미지 업로드 후 URL 반환"""
         s3_client = boto3.client(
             "s3",
@@ -191,14 +193,35 @@ class MediaBaseSerializer(serializers.ModelSerializer):
         )
 
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        prefix = f"media/{media_category}/{media_id}/"
+
+        # 기존 파일들의 sequence 번호 확인
+        existing_sequences = []
+        response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
+
+        if "Contents" in response:
+            for obj in response["Contents"]:
+                # 파일명에서 sequence 번호 추출
+                filename = obj["Key"].split("/")[-1]  # 마지막 부분이 파일명
+                if " - " in filename:
+                    try:
+                        # "매체명 - 00.png" 형식에서 번호 추출
+                        seq_part = filename.split(" - ")[-1].split(".")[0]
+                        existing_sequences.append(int(seq_part))
+                    except (ValueError, IndexError):
+                        continue
+
+        # 다음 시작 번호 결정
+        next_seq = max(existing_sequences) + 1 if existing_sequences else 0
+
         image_urls = []
 
         for idx, image in enumerate(images):
-            # 파일명에 sequence prefix 추가
-            original_name = image.name
-            ext = os.path.splitext(original_name)[1]
-            base_name = os.path.splitext(original_name)[0]
-            new_name = f"{idx + 1}_{base_name}{ext}"
+            # 파일명을 media.name으로 설정하고 sequence 추가
+            ext = os.path.splitext(image.name)[1]
+            # media_name이 전달되지 않으면 기본값 사용
+            base_name = media_name if media_name else f"media_{media_id}"
+            new_name = f"{base_name} - {(next_seq + idx):02d}{ext}"  # 매체명 - 00.png 형식
 
             # S3 경로 생성
             s3_key = f"media/{media_category}/{media_id}/{new_name}"
@@ -306,7 +329,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
         # 새 이미지가 있으면 업로드
         new_image_urls = []
         if new_images:
-            new_image_urls = self.upload_images_to_s3(instance.media_id, media_category, new_images)
+            new_image_urls = self.upload_images_to_s3(instance.media_id, media_category, new_images, instance.name)
 
         # 최종 이미지 URL 목록 = 기존 유지 + 새로 업로드
         final_image_urls = existing_image_urls + new_image_urls
