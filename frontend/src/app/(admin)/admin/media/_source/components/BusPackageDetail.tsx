@@ -50,6 +50,19 @@ export function BusPackageDetail({ media }: BusPackageDetailProps) {
           </div>
         )}
 
+        {media.location_addresses && media.location_addresses.length > 0 && (
+          <div className="space-y-2">
+            <p className="font-medium">패키지 위치:</p>
+            <div className="space-y-1">
+              {media.location_addresses.map((locationAddr: any, idx: number) => (
+                <p key={idx} className="rounded bg-gray-50 p-2 text-sm">
+                  {locationAddr.address}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+
         <MediaOptions options={media.media_options || []} />
       </div>
     </div>

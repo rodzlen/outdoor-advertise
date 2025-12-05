@@ -29,14 +29,17 @@ export function BillboardDetail({ media }: BillboardDetailProps) {
 
         <MediaSpecGrid specs={specs} />
 
-        {media.addresses && media.addresses.length > 0 && (
+        {media.coordinates && media.coordinates.length > 0 && (
           <div className="space-y-2">
-            <p className="font-medium">주소:</p>
+            <p className="font-medium">위치 좌표:</p>
             <div className="space-y-1">
-              {media.addresses.map((address: string, idx: number) => (
-                <p key={idx} className="rounded bg-gray-50 p-2 text-sm">
-                  {address}
-                </p>
+              {media.coordinates.map((coordinate: any, idx: number) => (
+                <div key={idx} className="rounded bg-gray-50 p-2 text-sm space-y-1">
+                  <p className="font-medium">{coordinate.address}</p>
+                  <p className="text-xs text-gray-500">
+                    위도: {coordinate.lat}, 경도: {coordinate.lon}
+                  </p>
+                </div>
               ))}
             </div>
           </div>
