@@ -291,6 +291,13 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   }
 
   const onSubmit = async (data: BillboardEditFormData) => {
+    console.log('=== 전광판 수정 폼 제출 시작 ===')
+    console.log('📝 폼 데이터:', data)
+    console.log('📍 주소 배열:', addresses)
+    console.log('🖼️ 기존 이미지:', existingImages)
+    console.log('📷 새 이미지:', images)
+    console.log('⚙️ 선택된 옵션:', selectedOptions)
+    
     try {
       setLoading(true)
       
@@ -363,6 +370,15 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       images.forEach((file) => {
         formData.append('images', file)
       })
+      
+      console.log('📤 최종 전송 데이터:')
+      for (const [key, value] of formData.entries()) {
+        if (value instanceof File) {
+          console.log(`  ${key}: [File] ${value.name} (${value.size} bytes)`)
+        } else {
+          console.log(`  ${key}: ${value}`)
+        }
+      }
       
       updateMutation.mutate({
         mediaId: parseInt(mediaId),

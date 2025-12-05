@@ -255,13 +255,9 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         formData.append('coordinates', JSON.stringify(data.coordinates))
       }
 
-      console.log('전송할 기존 이미지:', existingImages)
-      if (existingImages.length > 0) {
-        existingImages.forEach((url) => formData.append('image_url', url))
-      } else {
-        // 빈 배열인 경우 명시적으로 빈 문자열 전송
-        formData.append('image_url', '')
-      }
+      // 기존 이미지 처리 - 리스트로 한 번에 전송
+      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
+      formData.append('image_url', JSON.stringify(validImages))
       images.forEach((file) => formData.append('images', file))
 
       // 선택된 옵션 ID 추가 (object 형태로)
