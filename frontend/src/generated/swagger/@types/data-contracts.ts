@@ -366,7 +366,7 @@ export interface BillboardType {
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
-  image_url?: (string | null)[]
+  image_url?: string[] | null
   /**
    * 이미지 설명
    * @maxLength 255
@@ -632,7 +632,7 @@ export interface BusPackageType {
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
-  image_url?: (string | null)[]
+  image_url?: string[] | null
   /**
    * 이미지 설명
    * @maxLength 255
@@ -863,7 +863,7 @@ export interface BusSingleType {
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
-  image_url?: (string | null)[]
+  image_url?: string[] | null
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1466,7 +1466,7 @@ export interface ElevatorType {
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
-  image_url?: (string | null)[]
+  image_url?: string[] | null
   /**
    * 이미지 설명
    * @maxLength 255
@@ -1833,7 +1833,7 @@ export interface ElevatorPackageType {
    * 유지할 기존 이미지 URL 목록
    * @maxItems 8
    */
-  image_url?: (string | null)[]
+  image_url?: string[] | null
   /**
    * 이미지 설명
    * @maxLength 255
