@@ -414,9 +414,11 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       console.log('existingImages:', existingImages)
       console.log('new images:', images)
 
-      // 기존 이미지 처리 - 리스트로 한 번에 전송
+      // 기존 이미지 처리 - JSON 변환 없이 그대로 전송
       const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
-      formData.append('image_url', JSON.stringify(validImages))
+      validImages.forEach((imageUrl) => {
+        formData.append('image_url', imageUrl)
+      })
 
       // 새로운 이미지 추가
       images.forEach((file) => {

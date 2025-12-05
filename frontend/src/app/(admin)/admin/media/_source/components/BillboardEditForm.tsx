@@ -362,9 +362,11 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         .map(optionId => ({ id: optionId }))
       formData.append('option_ids', JSON.stringify(optionIdsData))
       
-      // 기존 이미지 처리
+      // 기존 이미지 처리 - JSON 변환 없이 그대로 전송
       const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
-      formData.append('image_url', JSON.stringify(validImages))
+      validImages.forEach((imageUrl) => {
+        formData.append('image_url', imageUrl)
+      })
       
       // 새로운 이미지 추가
       images.forEach((file) => {

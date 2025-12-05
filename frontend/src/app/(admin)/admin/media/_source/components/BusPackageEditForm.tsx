@@ -17,6 +17,7 @@ import {
 import { LoadingButton } from '../../../_components/loading'
 import { useNotification } from '../../../_components/notification'
 import { ArrowLeft, Save, X } from 'lucide-react'
+import { AddressInput } from '@/app/campaign/enterprise/_source/components/steps/AddressInput'
 import { useV1AdminsBusPackagesUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBusPackage/AdminsBusPackage.query'
 import {
   useV1AdminsMediasOptionsListQuery,
@@ -93,6 +94,13 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
     search: '',
   })
   const [showBusStopSearch, setShowBusStopSearch] = useState(false)
+  const [addresses, setAddresses] = useState<Array<{
+    id: string
+    address: string
+    city?: string | null
+    district?: string | null
+    town?: string | null
+  }>>([]);
 
   const {
     register,
@@ -236,11 +244,16 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         coordinates: initialData.coordinates || [],
       })
 
-      // 기존 이미지 설정
-      if (initialData.image_url && initialData.image_url.length > 0) {
-        setExistingImages(
-          initialData.image_url.filter((url: string | null) => url !== null) as string[]
-        )
+      // 기존 이미지 설정 (BillboardEditForm과 동일한 방식)
+      if (initialData.image_url) {
+        if (Array.isArray(initialData.image_url) && initialData.image_url.length > 0) {
+          const filteredImages = initialData.image_url
+            .filter((url: string | null) => url !== null && url !== undefined && url !== '')
+            .map((url: string | null) => String(url))
+          setExistingImages(filteredImages)
+        } else if (typeof initialData.image_url === 'string' && initialData.image_url.trim() !== '') {
+          setExistingImages([initialData.image_url])
+        }
       }
 
       // 기존 버스 정류소 설정
@@ -254,13 +267,29 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         console.log('BusPackageEditForm - 기존 버스 정류소:', mappedBusStops)
         setSelectedBusStops(mappedBusStops)
       }
+
+      // 기존 서비스 지역 설정
+      if (initialData.location_addresses && initialData.location_addresses.length > 0) {
+        const initialAddresses = initialData.location_addresses.map((addr: any, index: number) => ({
+          id: `existing-${index}`,
+          address: addr.address,
+          city: addr.city || null,
+          district: addr.district || null,
+          town: addr.town || null,
+        }))
+        console.log('BusPackageEditForm - 기존 서비스 지역:', initialAddresses)
+        setAddresses(initialAddresses)
+      }
     }
   }, [initialData, reset])
 
   // 기존 옵션 설정
   useEffect(() => {
     if (mediaOptionsResponse?.results) {
-      const existingOptionIds = mediaOptionsResponse.results.map((option: any) => option.id)
+      const existingOptionIds = mediaOptionsResponse.results.map((option: any) => 
+        option.id || option.option_id || option.pk || option.mediaOptionId
+      ).filter(Boolean)
+      
       setSelectedOptions(existingOptionIds)
     }
   }, [mediaOptionsResponse])
@@ -280,9 +309,13 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   }
 
   const handleOptionToggle = (optionId: number) => {
-    setSelectedOptions((prev) =>
-      prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]
-    )
+    setSelectedOptions(prev => {
+      const newSelection = prev.includes(optionId) 
+        ? prev.filter(id => id !== optionId)
+        : [...prev, optionId]
+      
+      return newSelection
+    })
   }
 
   const handleBusStopAdd = (busStop: { bus_stop_id: number; code: number; name: string }) => {
@@ -349,42 +382,54 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         formData.append('image_alt', data.image_alt)
       }
 
-      // 위치 정보 (기존 값 유지)
-      if (data.locations && data.locations.length > 0) {
-        formData.append('locations', JSON.stringify(data.locations))
+      // 서비스 지역 정보 (패키지용)
+      if (addresses.length > 0) {
+        const addressesData = addresses.map(addr => ({
+          address: addr.address,
+          city: addr.city,
+          district: addr.district,
+          town: addr.town
+        }))
+        console.log('📍 버스 패키지 서비스 지역 전송:', addressesData)
+        formData.append('location_addresses', JSON.stringify(addressesData))
       }
 
-      // 좌표 정보 (기존 값 유지)
-      if (data.coordinates && data.coordinates.length > 0) {
-        formData.append('coordinates', JSON.stringify(data.coordinates))
-      }
-
-      // 기존 이미지 처리 - 리스트로 한 번에 전송
-      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
-      formData.append('image_url', JSON.stringify(validImages))
-
-      // 새로운 이미지 추가
-      images.forEach((file) => {
-        formData.append('images', file)
-      })
-
-      // 선택된 옵션 ID 추가 (OptionIdInputRequestType[] 형식)
+      // 선택된 옵션 ID 디버깅 및 추가
+      console.log('🔧 버스 패키지 옵션 상태 확인:')
+      console.log('- selectedOptions:', selectedOptions)
+      console.log('- mediaOptionsResponse:', mediaOptionsResponse?.results)
+      
       const optionIds = selectedOptions
         .filter((id) => id != null)
         .map((optionId) => ({ id: optionId }))
+      
+      console.log('- 전송할 optionIds:', optionIds)
+      
+      if (optionIds.length > 0) {
+        formData.append('option_ids', JSON.stringify(optionIds))
+      }
 
-      // 선택된 버스 정류소 추가 (BusStopCodeInputRequestType[] 형식)
+      // 선택된 버스 정류소 추가
       const busStopItems = selectedBusStops
         .filter((busStop) => busStop && busStop.code != null)
         .map((busStop) => ({ code: busStop.code }))
 
-      // 옵션과 버스 정류소를 FormData에 추가
-      if (optionIds.length > 0) {
-        formData.append('option_ids', JSON.stringify(optionIds))
-      }
+      console.log('🚌 버스 정류소:', busStopItems)
+      
       if (busStopItems.length > 0) {
         formData.append('bus_stop_items', JSON.stringify(busStopItems))
       }
+
+      // 기존 이미지 처리 - JSON 변환 없이 그대로 전송
+      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
+      validImages.forEach((imageUrl, index) => {
+        formData.append('image_url', imageUrl)
+      })
+      
+      // 새로운 이미지 추가
+      images.forEach((file) => {
+        formData.append('images', file)
+      })
 
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -814,6 +859,79 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
           </FormSection>
         </Card>
 
+        {/* 서비스 지역 관리 */}
+        <Card className="p-6">
+          <FormSection
+            title="서비스 지역 관리"
+            description="버스 패키지가 서비스될 지역을 관리할 수 있습니다."
+          >
+            <FormGroup>
+              {/* 기존 서비스 지역 목록 */}
+              {addresses.length > 0 && (
+                <div className="mb-6">
+                  <p className="mb-3 text-sm font-medium text-gray-700">
+                    현재 서비스 지역 ({addresses.length}개)
+                  </p>
+                  <div className="space-y-2">
+                    {addresses.map((addr, index) => (
+                      <div
+                        key={addr.id}
+                        className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">{addr.address}</p>
+                          {(addr.city || addr.district || addr.town) && (
+                            <p className="text-xs text-gray-500">
+                              {[addr.city, addr.district, addr.town].filter(Boolean).join(' ')}
+                            </p>
+                          )}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setAddresses(addresses.filter((_, i) => i !== index))
+                          }}
+                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 지역 추가 */}
+              <div className="border-t border-gray-200 pt-4">
+                <AddressInput
+                  value={[]}
+                  onChange={(newAddresses) => {
+                    if (newAddresses.length > 0) {
+                      const latestAddress = newAddresses[newAddresses.length - 1]
+                      setAddresses([...addresses, latestAddress])
+                    }
+                  }}
+                  maxAddresses={20}
+                />
+                <p className="mt-2 text-sm text-gray-500">
+                  새 서비스 지역을 추가하세요. 버스 패키지가 서비스될 전체 지역을 의미합니다.
+                </p>
+              </div>
+
+              <div className="mt-4 rounded bg-blue-50 p-3 text-sm text-blue-700">
+                <p><strong>참고:</strong></p>
+                <ul className="mt-1 text-xs space-y-1">
+                  <li>• 개별 정류소 위치와는 별개로 패키지의 전체 서비스 지역을 설정합니다</li>
+                  <li>• 지역을 검색하면 자동으로 추가되며, X 버튼으로 삭제할 수 있습니다</li>
+                  <li>• 최대 20개까지 지역을 추가할 수 있습니다</li>
+                </ul>
+              </div>
+            </FormGroup>
+          </FormSection>
+        </Card>
+
         {/* 패키지 옵션 관리 */}
         <Card className="p-6">
           <FormSection
@@ -835,18 +953,22 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                         기존 옵션 ({mediaOptionsResponse.results.length}개)
                       </p>
                       <div className="grid gap-3">
-                        {mediaOptionsResponse.results.map((option: any, index: number) => (
-                          <div
-                            key={`option-${option.id || index}`}
-                            className="flex items-center justify-between rounded-lg border border-gray-200 p-4"
-                          >
-                            <div className="flex items-center space-x-3">
-                              <input
-                                type="checkbox"
-                                checked={selectedOptions.includes(option.id)}
-                                onChange={() => handleOptionToggle(option.id)}
-                                className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                              />
+                        {mediaOptionsResponse.results.map((option: any, index: number) => {
+                          const optionId = option.id || option.option_id || option.pk || option.mediaOptionId
+                          const isChecked = selectedOptions.includes(optionId)
+                          
+                          return (
+                            <div
+                              key={`option-${optionId || index}`}
+                              className="flex items-center justify-between rounded-lg border border-gray-200 p-4"
+                            >
+                              <div className="flex items-center space-x-3">
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => handleOptionToggle(optionId)}
+                                  className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                                />
                               <div>
                                 <p className="text-sm font-medium text-gray-900">
                                   {option.transmission_second}초 / {option.transmission_per_day}
@@ -861,7 +983,8 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                               </div>
                             </div>
                           </div>
-                        ))}
+                        )
+                        })}
                       </div>
                     </div>
                   )}
