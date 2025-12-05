@@ -1286,12 +1286,14 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               <FileUploadField
                 label="새 이미지 추가"
                 name="images"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/jpg,image/webp"
                 multiple={true}
                 maxSize={10} // 10MB
+                maxFiles={8} // 최대 8개
+                currentTotal={existingImages.length}
                 value={images}
                 onChange={setImages}
-                hint={`추가로 업로드할 이미지를 선택하세요. 현재: 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개`}
+                hint={`추가로 업로드할 이미지를 선택하세요. 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개 (최대 8개)`}
               />
 
               {/* 이미지 대체 텍스트 */}
