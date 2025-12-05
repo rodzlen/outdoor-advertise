@@ -223,18 +223,13 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       })
       
       // 기존 이미지 설정
-      console.log('🖼️ initialData.image_url:', initialData.image_url)
-      console.log('🖼️ initialData.image_url 타입:', typeof initialData.image_url)
       if (initialData.image_url) {
-        console.log('🖼️ initialData.image_url 배열인지:', Array.isArray(initialData.image_url))
         if (Array.isArray(initialData.image_url) && initialData.image_url.length > 0) {
           const filteredImages = initialData.image_url
             .filter((url: string | null) => url !== null && url !== undefined && url !== '')
             .map((url: string | null) => String(url))
-          console.log('🖼️ 필터링된 이미지:', filteredImages)
           setExistingImages(filteredImages)
         } else if (typeof initialData.image_url === 'string' && initialData.image_url.trim() !== '') {
-          console.log('🖼️ 단일 이미지 문자열:', initialData.image_url)
           setExistingImages([initialData.image_url])
         }
       }
@@ -262,29 +257,11 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   // 기존 옵션 설정
   useEffect(() => {
     if (mediaOptionsResponse?.results) {
-      console.log('🔍 API 응답 전체 분석:', {
-        전체응답: mediaOptionsResponse,
-        results배열: mediaOptionsResponse.results,
-        첫번째옵션상세: mediaOptionsResponse.results[0],
-        첫번째옵션의모든키: Object.keys(mediaOptionsResponse.results[0] || {}),
-        각옵션의ID필드들: mediaOptionsResponse.results.map((option: any) => ({
-          option,
-          id: option.id,
-          option_id: option.option_id,
-          모든키: Object.keys(option)
-        }))
-      })
-      
       // 여러 가능한 ID 필드 시도
       const existingOptionIds = mediaOptionsResponse.results.map((option: any) => 
         option.id || option.option_id || option.pk || option.mediaOptionId
       ).filter(Boolean) // undefined 제거
       
-      console.log('⚙️ 기존 옵션 설정:', {
-        옵션응답: mediaOptionsResponse.results,
-        추출된ID들: existingOptionIds,
-        ID타입들: existingOptionIds.map(id => typeof id)
-      })
       setSelectedOptions(existingOptionIds)
     }
   }, [mediaOptionsResponse])
@@ -304,41 +281,20 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   }
 
   const handleOptionToggle = (optionId: number) => {
-    console.log('🔄 옵션 토글 시작:', {
-      클릭한옵션ID: optionId,
-      현재선택된옵션들: selectedOptions,
-      포함여부: selectedOptions.includes(optionId),
-      ID타입: typeof optionId,
-      선택된ID타입들: selectedOptions.map(id => typeof id)
-    })
-    
     setSelectedOptions(prev => {
       const newSelection = prev.includes(optionId) 
         ? prev.filter(id => id !== optionId)
         : [...prev, optionId]
-      
-      console.log('🔄 옵션 토글 완료:', {
-        이전: prev,
-        새선택: newSelection,
-        변경사항: prev.includes(optionId) ? '제거' : '추가'
-      })
       
       return newSelection
     })
   }
 
   const onSubmit = async (data: BillboardEditFormData) => {
-    console.log('=== 전광판 수정 폼 제출 데이터 ===')
-    console.log('📝 폼 데이터:', data)
-    console.log('📍 주소 배열:', addresses)
-    console.log('🖼️ 기존 이미지:', existingImages)
-    console.log('📷 새 이미지:', images)
-    console.log('⚙️ 선택된 옵션:', selectedOptions)
-    
     try {
       setLoading(true)
       
-      // FormData 생성 (multipart/form-data 지원)
+      // FormData 생성
       const formData = new FormData()
       
       // 기본 정보
@@ -365,31 +321,17 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       // 노출 설정
       formData.append('is_visible', data.is_visible.toString())
       
-      console.log('📋 전송될 기본 필드들:', {
-        name: data.name,
-        type: data.type,
-        orientation: data.orientation,
-        placement: data.placement,
-        description: data.description,
-        width: data.width,
-        height: data.height,
-        pixel_weight: data.pixel_weight,
-        pixel_height: data.pixel_height,
-        device_amount: data.device_amount,
-        surface_amount: data.surface_amount,
-        start_at: data.start_at,
-        end_at: data.end_at,
-        period_value: data.period_value,
-        period_type: data.period_type,
-        is_visible: data.is_visible
+      // 이미지 대체 텍스트
+      console.log('🏷️ 이미지 대체 텍스트:', {
+        입력값: data.image_alt,
+        전송여부: !!(data.image_alt && data.image_alt.trim())
       })
       
-      // 선택적 필드들
-      if (data.image_alt) {
-        formData.append('image_alt', data.image_alt)
+      if (data.image_alt && data.image_alt.trim()) {
+        formData.append('image_alt', data.image_alt.trim())
       }
       
-      // 좌표 정보 (coordinates 배열)
+      // 좌표 정보
       if (addresses.length > 0) {
         const coordinatesData = addresses.map(addr => ({
           lat: String(addr.lat),
@@ -398,7 +340,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         }))
         formData.append('coordinates', JSON.stringify(coordinatesData))
         
-        // 위치 정보 (location_code 배열)
+        // 위치 정보
         const locationsData = addresses
           .filter(addr => addr.legalCode)
           .map(addr => ({ location_code: addr.legalCode }))
@@ -407,49 +349,24 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         }
       }
       
-      // 선택된 옵션 ID 추가
+      // 선택된 옵션 ID
       const optionIdsData = selectedOptions
         .filter(optionId => optionId != null)
         .map(optionId => ({ id: optionId }))
-      
       formData.append('option_ids', JSON.stringify(optionIdsData))
       
-      // 기존 이미지 URL 유지 (삭제되지 않은 것들)
-      console.log('🖼️ 전송할 기존 이미지:', existingImages)
-      console.log('🖼️ 기존 이미지 타입 확인:', existingImages.map(img => typeof img))
-      console.log('🖼️ 기존 이미지 상세:', existingImages.map(img => ({ url: img, length: img?.length, valid: !!img })))
-      
-      // 기존 이미지 처리 (있든 없든 항상 image_url 필드 전송)
+      // 기존 이미지 처리
       const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
-      console.log('🖼️ 처리할 기존 이미지:', validImages.length > 0 ? validImages : '모두 삭제됨')
-      
-      if (validImages.length > 0) {
-        // 유지할 기존 이미지들 전송
-        validImages.forEach((url, index) => {
-          formData.append('image_url', url)
-          console.log(`🖼️ 기존 이미지 유지 [${index}]:`, url)
-        })
-      } else {
-        // 기존 이미지가 없어도 빈 배열임을 명시 (모든 기존 이미지 삭제)
-        console.log('🖼️ 기존 이미지 모두 삭제 - 빈 배열 전송')
-        formData.append('image_url', JSON.stringify([]))
-      }
+      formData.append('image_url', JSON.stringify(validImages))
       
       // 새로운 이미지 추가
-      console.log('📷 새로 추가할 이미지:', images)
-      images.forEach((file, index) => {
+      images.forEach((file) => {
         formData.append('images', file)
-        console.log(`📷 새 이미지 추가 [${index}]:`, file.name)
       })
-      
-      console.log('🔄 최종 전송 요약:')
-      console.log(`  - 기존 이미지 유지: ${validImages.length}개`)
-      console.log(`  - 새 이미지 추가: ${formData.getAll('images').length}개`)
-      console.log(`  - image_url 필드 전송: ${validImages.length > 0 ? '개별 URL들' : '빈 배열 JSON'}`)
       
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
-        data: formData as any, // FormData를 any로 캐스팅
+        data: formData as any,
       })
     } finally {
       setLoading(false)
@@ -728,13 +645,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                         {mediaOptionsResponse.results.map((option: any, index: number) => {
                           const optionId = option.id || option.option_id || option.pk || option.mediaOptionId
                           const isChecked = selectedOptions.includes(optionId)
-                          console.log(`☑️ 옵션 ${optionId} 렌더링:`, {
-                            원본옵션: option,
-                            옵션ID: optionId,
-                            ID타입: typeof optionId,
-                            현재선택됨: isChecked,
-                            전체선택된옵션: selectedOptions
-                          })
                           
                           return (
                             <div
@@ -1130,29 +1040,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
             <Button 
               type="submit" 
               className="bg-purple-600 hover:bg-purple-700"
-              onClick={() => {
-                console.log('🔍 폼 검증 오류:', errors)
-                console.log('📊 현재 watch 값들:', {
-                  name: watch('name'),
-                  type: watch('type'),
-                  description: watch('description'),
-                  orientation: watch('orientation'),
-                  placement: watch('placement'),
-                  width: watch('width'),
-                  height: watch('height'),
-                  pixel_weight: watch('pixel_weight'),
-                  pixel_height: watch('pixel_height'),
-                  device_amount: watch('device_amount'),
-                  surface_amount: watch('surface_amount'),
-                  period_value: watch('period_value'),
-                  period_type: watch('period_type'),
-                  start_at: watch('start_at'),
-                  end_at: watch('end_at'),
-                  is_visible: watch('is_visible'),
-                  coordinates: watch('coordinates'),
-                  locations: watch('locations')
-                })
-              }}
             >
               <Save className="mr-2 h-4 w-4" />
               전광판 수정

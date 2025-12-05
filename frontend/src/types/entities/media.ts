@@ -37,6 +37,7 @@ export interface Media {
   priceUnit: 'day' | 'week' | 'month'
   availability: 'available' | 'booked' | 'maintenance'
   imageUrl?: string
+  imageAlt?: string  // 이미지 대체 텍스트
   // 기간 정보 추가
   periodType?: '개월' | '주'
   periodValue?: number
