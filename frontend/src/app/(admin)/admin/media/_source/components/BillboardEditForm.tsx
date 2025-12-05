@@ -291,6 +291,13 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   }
 
   const onSubmit = async (data: BillboardEditFormData) => {
+    console.log('=== 전광판 수정 폼 제출 시작 ===')
+    console.log('📝 폼 데이터:', data)
+    console.log('📍 주소 배열:', addresses)
+    console.log('🖼️ 기존 이미지:', existingImages)
+    console.log('📷 새 이미지:', images)
+    console.log('⚙️ 선택된 옵션:', selectedOptions)
+    
     try {
       setLoading(true)
       
@@ -355,14 +362,25 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         .map(optionId => ({ id: optionId }))
       formData.append('option_ids', JSON.stringify(optionIdsData))
       
-      // 기존 이미지 처리
+      // 기존 이미지 처리 - JSON 변환 없이 그대로 전송
       const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
-      formData.append('image_url', JSON.stringify(validImages))
+      validImages.forEach((imageUrl) => {
+        formData.append('image_url', imageUrl)
+      })
       
       // 새로운 이미지 추가
       images.forEach((file) => {
         formData.append('images', file)
       })
+      
+      console.log('📤 최종 전송 데이터:')
+      for (const [key, value] of formData.entries()) {
+        if (value instanceof File) {
+          console.log(`  ${key}: [File] ${value.name} (${value.size} bytes)`)
+        } else {
+          console.log(`  ${key}: ${value}`)
+        }
+      }
       
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -1004,12 +1022,14 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
               <FileUploadField
                 label="새 이미지 추가"
                 name="images"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/jpg,image/webp"
                 multiple={true}
                 maxSize={10} // 10MB
+                maxFiles={8} // 최대 8개
+                currentTotal={existingImages.length}
                 value={images}
                 onChange={setImages}
-                hint={`추가로 업로드할 이미지를 선택하세요. 현재: 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개`}
+                hint={`추가로 업로드할 이미지를 선택하세요. 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개 (최대 8개)`}
               />
               
               {/* 이미지 대체 텍스트 */}

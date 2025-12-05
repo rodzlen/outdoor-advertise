@@ -414,15 +414,11 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       console.log('existingImages:', existingImages)
       console.log('new images:', images)
 
-      console.log('전송할 기존 이미지:', existingImages)
-      if (existingImages.length > 0) {
-        existingImages.forEach((url) => {
-          formData.append('image_url', url)
-        })
-      } else {
-        // 빈 배열인 경우 명시적으로 빈 문자열 전송
-        formData.append('image_url', '')
-      }
+      // 기존 이미지 처리 - JSON 변환 없이 그대로 전송
+      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
+      validImages.forEach((imageUrl) => {
+        formData.append('image_url', imageUrl)
+      })
 
       // 새로운 이미지 추가
       images.forEach((file) => {
@@ -1290,12 +1286,14 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               <FileUploadField
                 label="새 이미지 추가"
                 name="images"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/jpg,image/webp"
                 multiple={true}
                 maxSize={10} // 10MB
+                maxFiles={8} // 최대 8개
+                currentTotal={existingImages.length}
                 value={images}
                 onChange={setImages}
-                hint={`추가로 업로드할 이미지를 선택하세요. 현재: 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개`}
+                hint={`추가로 업로드할 이미지를 선택하세요. 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개 (최대 8개)`}
               />
 
               {/* 이미지 대체 텍스트 */}

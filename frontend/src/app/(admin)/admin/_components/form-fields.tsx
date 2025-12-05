@@ -56,7 +56,7 @@ export function TextField({
     <div className={cn('space-y-2', className)}>
       <Label htmlFor={name} className="text-sm font-medium">
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="ml-1 text-red-500">*</span>}
       </Label>
       <Input
         id={name}
@@ -67,16 +67,10 @@ export function TextField({
         onChange={(e) => onChange?.(e.target.value)}
         disabled={disabled}
         onWheel={handleWheel}
-        className={cn(
-          error && 'border-red-500 focus:border-red-500 focus:ring-red-500'
-        )}
+        className={cn(error && 'border-red-500 focus:border-red-500 focus:ring-red-500')}
       />
-      {hint && !error && (
-        <p className="text-sm text-gray-500">{hint}</p>
-      )}
-      {error && (
-        <p className="text-sm text-red-500">{error}</p>
-      )}
+      {hint && !error && <p className="text-sm text-gray-500">{hint}</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
     </div>
   )
 }
@@ -109,7 +103,7 @@ export function TextAreaField({
       <div className="flex items-center justify-between">
         <Label htmlFor={name} className="text-sm font-medium">
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="ml-1 text-red-500">*</span>}
         </Label>
         {maxLength && (
           <span className="text-sm text-gray-500">
@@ -126,16 +120,10 @@ export function TextAreaField({
         rows={rows}
         disabled={disabled}
         maxLength={maxLength}
-        className={cn(
-          error && 'border-red-500 focus:border-red-500 focus:ring-red-500'
-        )}
+        className={cn(error && 'border-red-500 focus:border-red-500 focus:ring-red-500')}
       />
-      {hint && !error && (
-        <p className="text-sm text-gray-500">{hint}</p>
-      )}
-      {error && (
-        <p className="text-sm text-red-500">{error}</p>
-      )}
+      {hint && !error && <p className="text-sm text-gray-500">{hint}</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
     </div>
   )
 }
@@ -165,14 +153,12 @@ export function SelectField({
     <div className={cn('space-y-2', className)}>
       <Label htmlFor={name} className="text-sm font-medium">
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="ml-1 text-red-500">*</span>}
       </Label>
       <Select value={value} onValueChange={onChange} disabled={disabled}>
         <SelectTrigger
           id={name}
-          className={cn(
-            error && 'border-red-500 focus:border-red-500 focus:ring-red-500'
-          )}
+          className={cn(error && 'border-red-500 focus:border-red-500 focus:ring-red-500')}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
@@ -184,12 +170,8 @@ export function SelectField({
           ))}
         </SelectContent>
       </Select>
-      {hint && !error && (
-        <p className="text-sm text-gray-500">{hint}</p>
-      )}
-      {error && (
-        <p className="text-sm text-red-500">{error}</p>
-      )}
+      {hint && !error && <p className="text-sm text-gray-500">{hint}</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
     </div>
   )
 }
@@ -198,6 +180,8 @@ interface FileUploadFieldProps extends FieldProps {
   accept?: string
   multiple?: boolean
   maxSize?: number // in MB
+  maxFiles?: number // 최대 파일 개수
+  currentTotal?: number // 기존 이미지 개수
   value?: File[]
   onChange?: (files: File[]) => void
   preview?: boolean
@@ -209,6 +193,8 @@ export function FileUploadField({
   accept,
   multiple = false,
   maxSize = 10,
+  maxFiles,
+  currentTotal = 0,
   value = [],
   onChange,
   required,
@@ -240,7 +226,7 @@ export function FileUploadField({
   }
 
   const handleFiles = (files: File[]) => {
-    const validFiles = files.filter(file => {
+    const validFiles = files.filter((file) => {
       if (maxSize && file.size > maxSize * 1024 * 1024) {
         alert(`${file.name}은(는) ${maxSize}MB를 초과합니다.`)
         return false
@@ -249,6 +235,21 @@ export function FileUploadField({
     })
 
     if (multiple) {
+      // 총 파일 개수 제한 검사
+      if (maxFiles) {
+        const totalFiles = currentTotal + value.length + validFiles.length
+        if (totalFiles > maxFiles) {
+          const allowedCount = maxFiles - currentTotal - value.length
+          if (allowedCount <= 0) {
+            alert(`최대 ${maxFiles}개의 이미지만 업로드할 수 있습니다.`)
+            return
+          }
+          const limitedFiles = validFiles.slice(0, allowedCount)
+          alert(`최대 ${maxFiles}개까지만 선택 가능합니다. ${allowedCount}개만 추가됩니다.`)
+          onChange?.([...value, ...limitedFiles])
+          return
+        }
+      }
       onChange?.([...value, ...validFiles])
     } else {
       onChange?.(validFiles.slice(0, 1))
@@ -268,12 +269,12 @@ export function FileUploadField({
     <div className={cn('space-y-2', className)}>
       <Label className="text-sm font-medium">
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="ml-1 text-red-500">*</span>}
       </Label>
 
       <div
         className={cn(
-          'border-2 border-dashed rounded-lg p-6 text-center transition-colors',
+          'rounded-lg border-2 border-dashed p-6 text-center transition-colors',
           dragActive ? 'border-purple-500 bg-purple-50' : 'border-gray-300',
           error && 'border-red-500'
         )}
@@ -294,65 +295,59 @@ export function FileUploadField({
           className="hidden"
         />
 
-        <Upload className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-        <p className="text-sm text-gray-600 mb-2">
-          파일을 드래그하거나 클릭하여 업로드
-        </p>
+        <Upload className="mx-auto mb-3 h-12 w-12 text-gray-400" />
+        <p className="mb-2 text-sm text-gray-600">파일을 드래그하거나 클릭하여 업로드</p>
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={() => fileInputRef.current?.click()}
+          disabled={!!(maxFiles && currentTotal + value.length >= maxFiles)}
         >
           파일 선택
         </Button>
-        <p className="text-xs text-gray-500 mt-2">
-          {accept && `지원 형식: ${accept}`}
-          {maxSize && ` (최대 ${maxSize}MB)`}
+        <p className="mt-2 text-xs text-gray-500">
+          {accept && accept.includes('image/png,image/jpeg,image/jpg,image/webp') 
+            ? '지원 형식: PNG, JPEG, JPG, WEBP' 
+            : accept && `지원 형식: ${accept}`}
+          {maxSize && ` | 최대 ${maxSize}MB`}
+          {maxFiles && (
+            <span
+              className={`ml-2 ${currentTotal + value.length >= maxFiles ? 'font-medium text-red-500' : ''}`}
+            >
+              ({currentTotal + value.length}/{maxFiles}개)
+            </span>
+          )}
         </p>
       </div>
 
       {value.length > 0 && (
         <div className="space-y-2">
           {value.map((file, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
-            >
+            <div key={index} className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
               {preview && isImageFile(file) ? (
                 <img
                   src={URL.createObjectURL(file)}
                   alt={file.name}
-                  className="w-10 h-10 object-cover rounded"
+                  className="h-10 w-10 rounded object-cover"
                 />
               ) : (
-                <ImageIcon className="w-10 h-10 text-gray-400" />
+                <ImageIcon className="h-10 w-10 text-gray-400" />
               )}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{file.name}</p>
-                <p className="text-xs text-gray-500">
-                  {(file.size / 1024 / 1024).toFixed(2)} MB
-                </p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{file.name}</p>
+                <p className="text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => removeFile(index)}
-              >
-                <X className="w-4 h-4" />
+              <Button type="button" variant="ghost" size="sm" onClick={() => removeFile(index)}>
+                <X className="h-4 w-4" />
               </Button>
             </div>
           ))}
         </div>
       )}
 
-      {hint && !error && (
-        <p className="text-sm text-gray-500">{hint}</p>
-      )}
-      {error && (
-        <p className="text-sm text-red-500">{error}</p>
-      )}
+      {hint && !error && <p className="text-sm text-gray-500">{hint}</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
     </div>
   )
 }
@@ -363,11 +358,7 @@ interface FormGroupProps {
 }
 
 export function FormGroup({ children, className }: FormGroupProps) {
-  return (
-    <div className={cn('space-y-4', className)}>
-      {children}
-    </div>
-  )
+  return <div className={cn('space-y-4', className)}>{children}</div>
 }
 
 interface FormSectionProps {
@@ -377,20 +368,13 @@ interface FormSectionProps {
   className?: string
 }
 
-export function FormSection({
-  title,
-  description,
-  children,
-  className,
-}: FormSectionProps) {
+export function FormSection({ title, description, children, className }: FormSectionProps) {
   return (
     <div className={cn('space-y-4', className)}>
       {(title || description) && (
-        <div className="pb-4 border-b">
+        <div className="border-b pb-4">
           {title && <h3 className="text-lg font-semibold">{title}</h3>}
-          {description && (
-            <p className="text-sm text-gray-500 mt-1">{description}</p>
-          )}
+          {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
         </div>
       )}
       {children}

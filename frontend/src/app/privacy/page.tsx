@@ -99,8 +99,8 @@ export default function PrivacyPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-[-20px] min-h-screen bg-gray-50 sm:mx-[-80px]">
-        <div className="container mx-auto px-4 py-8">
+      <div className="-mx-5 bg-gray-50 px-5 py-8 sm:-mx-20 sm:px-20">
+        <div className="container mx-auto px-4">
           <div className="flex min-h-[400px] items-center justify-center">
             <div className="text-center">
               <div className="border-brand-primary mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2"></div>
@@ -114,8 +114,8 @@ export default function PrivacyPage() {
 
   if (error) {
     return (
-      <div className="mx-[-20px] min-h-screen bg-gray-50 sm:mx-[-80px]">
-        <div className="container mx-auto px-4 py-8">
+      <div className="-mx-5 bg-gray-50 px-5 py-8 sm:-mx-20 sm:px-20">
+        <div className="container mx-auto px-4">
           <div className="flex min-h-[400px] items-center justify-center">
             <div className="text-center">
               <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-400" />
@@ -141,8 +141,8 @@ export default function PrivacyPage() {
 
   if (!terms) {
     return (
-      <div className="mx-[-20px] min-h-screen bg-gray-50 sm:mx-[-80px]">
-        <div className="container mx-auto px-4 py-8">
+      <div className="-mx-5 bg-gray-50 px-5 py-8 sm:-mx-20 sm:px-20">
+        <div className="container mx-auto px-4">
           <div className="flex min-h-[400px] items-center justify-center">
             <div className="text-center">
               <p className="mb-4 text-gray-500">개인정보처리방침을 찾을 수 없습니다.</p>
@@ -158,7 +158,7 @@ export default function PrivacyPage() {
   }
 
   return (
-    <div className="mx-[-20px] -mb-28 min-h-screen bg-gray-50 sm:mx-[-80px]">
+    <div className="-mx-5 bg-gray-50 px-5 py-8 sm:-mx-20 sm:px-20">
       <div className="container mx-auto px-4 py-8">
         <div className="mx-auto max-w-4xl">
           {/* 헤더 */}
@@ -212,20 +212,10 @@ export default function PrivacyPage() {
           </div>
 
           {/* 개인정보처리방침 내용 */}
-          <Card className="bg-white p-8 shadow-sm">
+          <Card className="bg-white p-8 shadow-sm mb-8">
             <TermsViewer content={terms.content} />
           </Card>
 
-          {/* 푸터 정보 */}
-          <div className="mt-8 text-center text-sm text-gray-500">
-            <p>
-              문의사항이 있으시면{' '}
-              <a href="mailto:contact@adrover.com" className="text-brand-primary hover:underline">
-                contact@adrover.com
-              </a>
-              으로 연락주세요.
-            </p>
-          </div>
         </div>
       </div>
     </div>

@@ -613,12 +613,14 @@ export function ApartmentCreateForm() {
           <FileUploadField
             label="아파트 이미지"
             name="images"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/jpg,image/webp"
             multiple
             maxSize={10}
+            maxFiles={8} // 최대 8개
+            currentTotal={0} // 생성시에는 기존 이미지 없음
             value={imageFiles}
             onChange={setImageFiles}
-            hint="최대 10MB, 여러 장 업로드 가능"
+            hint="PNG, JPEG, JPG, WEBP 형식 / 최대 10MB, 최대 8장 업로드 가능"
           />
         </FormSection>
       </Card>
