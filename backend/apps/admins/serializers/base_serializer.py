@@ -86,7 +86,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
 
         # 중복 제거(순서 보존)
         final_urls = list(dict.fromkeys(filtered_urls))
-        
+
         # 빈 배열이면 null 반환 (DB에 "[]" 문자열로 저장되는 것 방지)
         return final_urls if final_urls else None
 

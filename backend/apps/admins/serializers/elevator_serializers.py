@@ -57,16 +57,16 @@ class ElevatorSerializer(MediaBaseSerializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        
+
         # HTTP 메소드 확인
-        request = self.context.get('request')
-        
+        request = self.context.get("request")
+
         # 생성 시(POST)에는 option_ids, image_url 필드 제거
-        if request and request.method == 'POST':
+        if request and request.method == "POST":
             self.fields.pop("option_ids", None)
             self.fields.pop("image_url", None)
-        # 상세조회(GET)에는 option_ids만 제거  
-        elif request and request.method == 'GET':
+        # 상세조회(GET)에는 option_ids만 제거
+        elif request and request.method == "GET":
             self.fields.pop("option_ids", None)
 
         # coordinates 필드에 스키마 정보 추가 (출력용)
@@ -345,16 +345,16 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        
+
         # HTTP 메소드 확인
-        request = self.context.get('request')
-        
+        request = self.context.get("request")
+
         # 생성 시(POST)에는 option_ids, image_url 필드 제거
-        if request and request.method == 'POST':
+        if request and request.method == "POST":
             self.fields.pop("option_ids", None)
             self.fields.pop("image_url", None)
-        # 상세조회(GET)에는 option_ids만 제거  
-        elif request and request.method == 'GET':
+        # 상세조회(GET)에는 option_ids만 제거
+        elif request and request.method == "GET":
             self.fields.pop("option_ids", None)
 
         # location_addresses 필드를 동적으로 설정
