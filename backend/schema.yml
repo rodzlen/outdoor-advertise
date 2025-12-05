@@ -3864,8 +3864,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
-            nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
           maxItems: 8
@@ -4269,8 +4267,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
-            nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
           maxItems: 8
@@ -4615,8 +4611,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
-            nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
           maxItems: 8
@@ -5494,8 +5488,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
-            nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
           maxItems: 8
@@ -6084,8 +6076,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
-            nullable: true
           nullable: true
           description: 유지할 기존 이미지 URL 목록
           maxItems: 8
@@ -7066,7 +7056,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
         type:
@@ -7175,7 +7164,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
         shelter_type:
@@ -7294,7 +7282,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
         shelter_type:
@@ -7434,7 +7421,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
         spec:
@@ -7527,7 +7513,6 @@ components:
           type: array
           items:
             type: string
-            format: uri
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
         complex_name:
