@@ -148,7 +148,7 @@ export function useMediaData(
         height: billboard.height,
       },
       images: billboard.image_url?.filter((url): url is string => url !== null && url !== '') || [],
-      description: billboard.description,
+      description: billboard.description || undefined,
       deliveryOptions: options.map((opt) => ({
         id: String(opt.option_id),
         name: `${opt.transmission_second}초`,
