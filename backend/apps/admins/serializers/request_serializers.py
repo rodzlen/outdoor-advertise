@@ -74,7 +74,7 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
     image_url = serializers.ListField(
-        child=serializers.URLField(allow_blank=True), required=False, help_text="유지할 기존 이미지 URL 목록"
+        child=serializers.CharField(), required=False, allow_empty=True, help_text="유지할 기존 이미지 URL 목록"
     )
 
     # 전광판 고유 필드
@@ -158,7 +158,7 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
     image_url = serializers.ListField(
-        child=serializers.URLField(allow_blank=True), required=False, help_text="유지할 기존 이미지 URL 목록"
+        child=serializers.CharField(), required=False, allow_empty=True, help_text="유지할 기존 이미지 URL 목록"
     )
 
     # 엘리베이터 고유 필드
@@ -250,7 +250,7 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
     image_url = serializers.ListField(
-        child=serializers.URLField(allow_blank=True), required=False, help_text="유지할 기존 이미지 URL 목록"
+        child=serializers.CharField(), required=False, allow_empty=True, help_text="유지할 기존 이미지 URL 목록"
     )
 
     # 버스 고유 필드 (수정 시에도 모델 제약에 따라 required 유지)
@@ -338,7 +338,7 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
     image_url = serializers.ListField(
-        child=serializers.URLField(allow_blank=True), required=False, help_text="유지할 기존 이미지 URL 목록"
+        child=serializers.CharField(), required=False, allow_empty=True, help_text="유지할 기존 이미지 URL 목록"
     )
 
     # 엘리베이터 패키지 고유 필드
@@ -422,7 +422,7 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
         child=serializers.ImageField(), max_length=8, required=False, help_text="이미지 파일들 (최대 8개)"
     )
     image_url = serializers.ListField(
-        child=serializers.URLField(allow_blank=True), required=False, help_text="유지할 기존 이미지 URL 목록"
+        child=serializers.CharField(), required=False, allow_empty=True, help_text="유지할 기존 이미지 URL 목록"
     )
 
     # 버스 고유 필드

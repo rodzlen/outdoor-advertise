@@ -55,7 +55,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
 
     # 수정 시 유지할 기존 이미지 URL 목록
     image_url = serializers.ListField(
-        child=serializers.URLField(allow_null=True, allow_blank=True),
+        child=serializers.CharField(),
         required=False,
         help_text="유지할 기존 이미지 URL 목록",
         allow_null=True,
