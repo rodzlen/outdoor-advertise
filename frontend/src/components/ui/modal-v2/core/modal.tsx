@@ -280,7 +280,7 @@ interface ModalBodyProps {
 }
 
 export const ModalBody = ({ children, className }: ModalBodyProps) => {
-  return <div className={cn('overflow-y-auto px-6 pb-10', className)}>{children}</div>
+  return <div className={cn('max-h-[70vh] overflow-y-auto px-6 pb-10', className)}>{children}</div>
 }
 
 // Modal Footer Component
