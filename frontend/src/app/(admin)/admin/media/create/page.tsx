@@ -14,12 +14,12 @@ import { ApartmentCreateForm } from './_source/components/ApartmentCreateForm'
 import { BusPackageCreateForm } from './_source/components/BusPackageCreateForm'
 import { ElevatorPackageCreateForm } from './_source/components/ElevatorPackageCreateForm'
 
-type MediaCategory = 'billboard' | 'busStop' | 'apartment' | 'busPackage' | 'elevatorPackage' | ''
+type MediaCategory = 'billboard' | 'busStop' | 'elevator' | 'busPackage' | 'elevatorPackage' | ''
 
 const MEDIA_OPTIONS = [
   { value: 'billboard', label: '전광판' },
   { value: 'busStop', label: '버스정류장' },
-  { value: 'apartment', label: '아파트' },
+  { value: 'elevator', label: '엘리베이터' },
   { value: 'busPackage', label: '버스 패키지' },
   { value: 'elevatorPackage', label: '엘리베이터 패키지' },
 ]
@@ -38,7 +38,7 @@ export default function MediaCreatePage() {
         return <BillboardCreateForm />
       case 'busStop':
         return <BusStopCreateForm />
-      case 'apartment':
+      case 'elevator':
         return <ApartmentCreateForm />
       case 'busPackage':
         return <BusPackageCreateForm />
@@ -61,7 +61,7 @@ export default function MediaCreatePage() {
       </div>
 
       {/* 카테고리 선택기를 항상 표시 */}
-      <Card className="p-6 mb-6">
+      <Card className="mb-6 p-6">
         <FormSection title="매체 카테고리 선택" description="생성할 매체의 종류를 선택해주세요.">
           <FormGroup>
             <SelectField
