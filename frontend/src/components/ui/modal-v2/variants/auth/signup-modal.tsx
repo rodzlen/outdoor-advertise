@@ -147,25 +147,23 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
       const responseData = error?.response?.data
       const emailErrorMsg = responseData?.email?.[0]
       const phoneErrorMsg = responseData?.phone?.[0]
-      
+
       // 전화번호 에러가 있으면 별도로 설정
       if (phoneErrorMsg) {
         setPhoneError(phoneErrorMsg)
       }
-      
+
       // 이메일 에러가 있으면 별도로 설정
       if (emailErrorMsg) {
         setEmailError(emailErrorMsg)
       }
-      
+
       // 필드별 에러가 없는 경우에만 일반 에러 메시지 설정
       if (!emailErrorMsg && !phoneErrorMsg) {
-        const errorMessage = responseData?.message 
-          || error?.message 
-          || '회원가입에 실패했습니다.'
+        const errorMessage = responseData?.message || error?.message || '회원가입에 실패했습니다.'
         setServerError(errorMessage)
       }
-      
+
       console.error('회원가입 실패:', error)
     }
   }
@@ -240,7 +238,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 onChange: (e) => {
                   const formatted = formatPhoneNumber(e.target.value)
                   setValue('phone', formatted, { shouldValidate: true })
-                }
+                },
               })}
               className={`h-14 rounded-lg px-4 text-base placeholder:text-neutral-400 ${
                 errors.phone
@@ -251,9 +249,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
             {errors.phone && (
               <p className="text-error mt-2 px-1 text-[13px]">{errors.phone.message}</p>
             )}
-            {phoneError && (
-              <p className="text-error mt-2 px-1 text-[13px]">{phoneError}</p>
-            )}
+            {phoneError && <p className="text-error mt-2 px-1 text-[13px]">{phoneError}</p>}
           </div>
 
           {/* 아이디(이메일) */}
@@ -275,9 +271,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
             {errors.email && (
               <p className="text-error mt-2 px-1 text-[13px]">{errors.email.message}</p>
             )}
-            {emailError && (
-              <p className="text-error mt-2 px-1 text-[13px]">{emailError}</p>
-            )}
+            {emailError && <p className="text-error mt-2 px-1 text-[13px]">{emailError}</p>}
           </div>
 
           {/* 비밀번호 */}
@@ -370,14 +364,14 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 }
                 className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
-              <div className="flex-1 flex items-center justify-between">
+              <div className="flex flex-1 items-center justify-between">
                 <label htmlFor="terms" className="cursor-pointer text-[14px] text-neutral-800">
                   이용약관 동의 (필수)
                 </label>
                 <button
                   type="button"
                   onClick={() => window.open('/terms', '_blank')}
-                  className="flex items-center text-neutral-400 hover:text-neutral-600 transition-colors cursor-pointer"
+                  className="flex cursor-pointer items-center text-neutral-400 transition-colors hover:text-neutral-600"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -396,14 +390,14 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
                 }
                 className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
               />
-              <div className="flex-1 flex items-center justify-between">
+              <div className="flex flex-1 items-center justify-between">
                 <label htmlFor="privacy" className="cursor-pointer text-[14px] text-neutral-800">
                   개인정보 수집 및 이용동의 (필수)
                 </label>
                 <button
                   type="button"
                   onClick={() => window.open('/privacy', '_blank')}
-                  className="flex items-center text-neutral-400 hover:text-neutral-600 transition-colors cursor-pointer"
+                  className="flex cursor-pointer items-center text-neutral-400 transition-colors hover:text-neutral-600"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -412,20 +406,6 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
             {errors.privacyPolicy && (
               <p className="text-error ml-8 text-[12px]">{errors.privacyPolicy.message}</p>
             )}
-
-            <div className="flex items-center space-x-2.5">
-              <Checkbox
-                id="marketing"
-                checked={watch('marketing')}
-                onCheckedChange={(checked) =>
-                  setValue('marketing', checked as boolean, { shouldValidate: true })
-                }
-                className="h-6 w-6 rounded border-neutral-200 data-[state=checked]:border-neutral-800 data-[state=checked]:bg-neutral-800"
-              />
-              <label htmlFor="marketing" className="cursor-pointer text-[14px] text-neutral-800">
-                홍보 및 마케팅 정보 수신 동의 (선택)
-              </label>
-            </div>
           </div>
 
           {serverError && (
