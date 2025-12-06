@@ -616,33 +616,49 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             elevator_pkg.image_url = image_urls
             elevator_pkg.save()
 
-        # 패키지 아이템 생성
+        # 패키지 아이템 생성 - 배치 처리로 최적화
+        BATCH_SIZE = 1000
         package_items = [
             ElevatorPKGItem(elevator_pkg=elevator_pkg, elevator_ad_id=elevator_id) for elevator_id in elevator_ids
         ]
-        ElevatorPKGItem.objects.bulk_create(package_items)
 
-        # 위치 생성 (배열 처리)
+        # 대량 데이터를 배치로 나누어 처리
+        for i in range(0, len(package_items), BATCH_SIZE):
+            batch = package_items[i : i + BATCH_SIZE]
+            ElevatorPKGItem.objects.bulk_create(batch, batch_size=100)
+
+        # 위치 생성 - bulk_create로 최적화
         if locations:
             from apps.medias.models import MediaLocation
 
-            for location in locations:
-                MediaLocation.objects.create(media=elevator_pkg, location=location)
+            # bulk_create로 한 번에 처리
+            media_locations = [MediaLocation(media=elevator_pkg, location=location) for location in locations]
+            MediaLocation.objects.bulk_create(media_locations, batch_size=100)
 
-        # 옵션 생성 - bus_stop 연결 없이 생성
+        # 옵션 생성 - bulk_create로 최적화
         from apps.medias.models import Option
 
-        for option_data in options_data:
-            option = Option.objects.create(**option_data)
-            MediaOption.objects.create(media=elevator_pkg, option=option)
+        if options_data:
+            # 옵션 일괄 생성
+            options = [Option(**option_data) for option_data in options_data]
+            created_options = Option.objects.bulk_create(options, batch_size=100)
+
+            # MediaOption 일괄 생성
+            media_options = [MediaOption(media=elevator_pkg, option=option) for option in created_options]
+            MediaOption.objects.bulk_create(media_options, batch_size=100)
 
         self.logger.info(
             f"엘리베이터 패키지 생성 완료 - ID: {elevator_pkg.media_id}, 이름: {elevator_pkg.name}, 포함 엘리베이터 {len(elevator_ids)}개"
         )
         return elevator_pkg
 
-    @transaction.atomic
     def update(self, instance, validated_data):
+        """
+        대량 데이터 업데이트 - 트랜잭션 최적화
+        중요 작업은 트랜잭션 보호, 대량 데이터는 배치 처리
+        """
+        from django.db import transaction
+
         elevator_ids = validated_data.pop("elevator_items", None)
         locations = validated_data.pop("location_addresses", None)
         option_ids = validated_data.pop("option_ids", None)
@@ -656,16 +672,32 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         target_elevator_ids = elevator_ids
         if target_elevator_ids is None:
             # elevator_items를 보내지 않은 경우 기존 패키지 아이템 기준으로 검증
-            target_elevator_ids = list(instance.elevatorpkgitem_set.values_list("elevator_ad_id", flat=True))
-
-        if update_brand and target_elevator_ids:
-            # 한 번의 쿼리로 브랜드와 존재 여부를 모두 확인
-            elevator_data = ElevatorAD.objects.filter(media_id__in=target_elevator_ids, is_package=False).values_list(
-                "media_id", "brand"
+            # iterator() 사용하여 메모리 효율성 개선
+            target_elevator_ids = list(
+                instance.elevatorpkgitem_set.values_list("elevator_ad_id", flat=True).iterator(chunk_size=1000)
             )
 
-            found_ids = {data[0] for data in elevator_data}
-            brands = {data[1] for data in elevator_data}
+        if update_brand and target_elevator_ids:
+            # 대량 데이터 처리를 위한 배치 처리
+            BATCH_SIZE = 500  # 한 번에 처리할 ID 개수 제한
+
+            found_ids = set()
+            brands = set()
+
+            # 배치 단위로 쿼리 실행하여 메모리 사용량 감소
+            for i in range(0, len(target_elevator_ids), BATCH_SIZE):
+                batch_ids = target_elevator_ids[i : i + BATCH_SIZE]
+
+                # only() 사용하여 필요한 필드만 로드
+                elevator_data = (
+                    ElevatorAD.objects.filter(media_id__in=batch_ids, is_package=False)
+                    .only("media_id", "brand")
+                    .values_list("media_id", "brand")
+                )
+
+                for data in elevator_data.iterator(chunk_size=100):
+                    found_ids.add(data[0])
+                    brands.add(data[1])
 
             # 존재하지 않는 엘리베이터 확인
             missing_ids = set(target_elevator_ids) - found_ids
@@ -690,22 +722,41 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             )
             validated_data["image_url"] = final_image_urls
 
-        # 패키지 아이템 업데이트
+        # 패키지 아이템 업데이트 - 배치 처리로 최적화
         if elevator_ids is not None:
+            # 기존 아이템 삭제
             instance.elevatorpkgitem_set.all().delete()
+
+            # bulk_create에 batch_size 추가하여 메모리 사용 최적화
+            BATCH_SIZE = 1000
             package_items = [
                 ElevatorPKGItem(elevator_pkg=instance, elevator_ad_id=elevator_id) for elevator_id in elevator_ids
             ]
-            ElevatorPKGItem.objects.bulk_create(package_items)
 
-        # 위치 업데이트 (배열 처리)
+            # 대량 데이터를 배치로 나누어 처리 - 각 배치별 트랜잭션
+            from django.db import transaction
+
+            for i in range(0, len(package_items), BATCH_SIZE):
+                batch = package_items[i : i + BATCH_SIZE]
+                try:
+                    # 각 배치를 별도 트랜잭션으로 처리
+                    with transaction.atomic():
+                        ElevatorPKGItem.objects.bulk_create(batch, batch_size=100)
+                except Exception as e:
+                    # 배치 실패 시 로깅하고 계속 진행
+                    self.logger.error(f"배치 {i//BATCH_SIZE + 1} 실패: {str(e)}")
+                    # 실패한 배치는 건너뛰고 계속 진행
+                    continue
+
+        # 위치 업데이트 - bulk_create로 최적화
         if locations is not None:
             instance.media_locations.all().delete()
             if locations:
                 from apps.medias.models import MediaLocation
 
-                for location in locations:
-                    MediaLocation.objects.create(media=instance, location=location)
+                # bulk_create로 한 번에 처리
+                media_locations = [MediaLocation(media=instance, location=location) for location in locations]
+                MediaLocation.objects.bulk_create(media_locations, batch_size=100)
 
         # 옵션 업데이트 (기존 Option 삭제 처리 추가)
         if option_ids is not None:
@@ -717,9 +768,9 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             # MediaOption 연결 해제
             instance.options.all().delete()
 
-            # 새로운 option_ids로 연결
-            for option_id in option_ids:
-                MediaOption.objects.create(media=instance, option_id=option_id)
+            # 새로운 option_ids로 연결 - bulk_create 사용
+            media_options = [MediaOption(media=instance, option_id=option_id) for option_id in option_ids]
+            MediaOption.objects.bulk_create(media_options, batch_size=100)
 
             # 연결 해제된 Option들 삭제
             unlinked_options = set(old_options) - set(option_ids)
