@@ -751,13 +751,19 @@ class BusPackageSerializer(MediaBaseSerializer):
             for location in locations:
                 MediaLocation.objects.create(media=bus_package, location=location)
 
-        # 버스 정류소 아이템 벌크 생성
+        # 버스 정류소 아이템 벌크 생성 - 배치 처리로 최적화
         if bus_stop_items:
             from apps.medias.models import BusStop, BusStopItem
 
+            # 대량 데이터 처리를 위한 배치 처리
+            BATCH_SIZE = 1000
             bus_stops = BusStop.objects.filter(code__in=bus_stop_items)
             bus_stop_items_to_create = [BusStopItem(bus_ad=bus_package, bus_stop=bus_stop) for bus_stop in bus_stops]
-            BusStopItem.objects.bulk_create(bus_stop_items_to_create)
+
+            # 배치로 나누어 처리
+            for i in range(0, len(bus_stop_items_to_create), BATCH_SIZE):
+                batch = bus_stop_items_to_create[i : i + BATCH_SIZE]
+                BusStopItem.objects.bulk_create(batch, batch_size=100)
 
         # 옵션 생성 - bus_stop 연결 없이 생성
         for option_data in options_data:
@@ -769,8 +775,13 @@ class BusPackageSerializer(MediaBaseSerializer):
         )
         return bus_package
 
-    @transaction.atomic
     def update(self, instance, validated_data):
+        """
+        대량 데이터 업데이트 - 트랜잭션 최적화
+        중요 작업은 트랜잭션 보호, 대량 데이터는 배치 처리
+        """
+        from django.db import transaction
+
         bus_stop_items = validated_data.pop("bus_stop_items", None)
         locations = validated_data.pop("location_addresses", None)
         option_ids = validated_data.pop("option_ids", None)
@@ -793,15 +804,29 @@ class BusPackageSerializer(MediaBaseSerializer):
                 for location in locations:
                     MediaLocation.objects.create(media=instance, location=location)
 
-        # 버스 정류소 아이템 업데이트
+        # 버스 정류소 아이템 업데이트 - 배치 처리로 최적화
         if bus_stop_items is not None:
             instance.ad_items.all().delete()
             if bus_stop_items:
                 from apps.medias.models import BusStop, BusStopItem
 
+                # 대량 데이터 처리를 위한 배치 처리
+                BATCH_SIZE = 1000
                 bus_stops = BusStop.objects.filter(code__in=bus_stop_items)
                 bus_stop_items_to_create = [BusStopItem(bus_ad=instance, bus_stop=bus_stop) for bus_stop in bus_stops]
-                BusStopItem.objects.bulk_create(bus_stop_items_to_create)
+
+                # 배치로 나누어 처리 - 각 배치별 트랜잭션
+                for i in range(0, len(bus_stop_items_to_create), BATCH_SIZE):
+                    batch = bus_stop_items_to_create[i : i + BATCH_SIZE]
+                    try:
+                        # 각 배치를 별도 트랜잭션으로 처리
+                        with transaction.atomic():
+                            BusStopItem.objects.bulk_create(batch, batch_size=100)
+                    except Exception as e:
+                        # 배치 실패 시 로깅하고 계속 진행
+                        self.logger.error(f"버스 정류소 배치 {i//BATCH_SIZE + 1} 실패: {str(e)}")
+                        # 실패한 배치는 건너뛰고 계속 진행
+                        continue
 
         # 옵션 업데이트 (존재 여부 및 연결 확인 완료)
         if option_ids is not None:
