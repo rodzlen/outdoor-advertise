@@ -699,7 +699,11 @@ export function BusStopCreateForm() {
         {isLoading ? (
           <LoadingButton>등록 중...</LoadingButton>
         ) : (
-          <Button type="submit" className="bg-purple-600 hover:bg-purple-700">
+          <Button 
+            type="submit" 
+            className="bg-purple-600 hover:bg-purple-700"
+            disabled={isLoading}
+          >
             <Save className="mr-2 h-4 w-4" />
             버스정류장 등록
           </Button>

@@ -518,7 +518,10 @@ export function ElevatorPackageCreateForm() {
             패키지 생성 중...
           </LoadingButton>
         ) : (
-          <Button type="submit" disabled={selectedElevatorItems.length === 0}>
+          <Button 
+            type="submit" 
+            disabled={selectedElevatorItems.length === 0 || isLoading}
+          >
             <Save className="mr-2 h-4 w-4" />
             패키지 생성
           </Button>

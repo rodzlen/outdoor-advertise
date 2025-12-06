@@ -1259,13 +1259,17 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading}>
+          <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading || updateMutation.isPending}>
             취소
           </Button>
-          {loading ? (
+          {loading || updateMutation.isPending ? (
             <LoadingButton>수정 중...</LoadingButton>
           ) : (
-            <Button type="submit" className="bg-purple-600 hover:bg-purple-700">
+            <Button 
+              type="submit" 
+              className="bg-purple-600 hover:bg-purple-700"
+              disabled={loading || updateMutation.isPending}
+            >
               <Save className="mr-2 h-4 w-4" />
               버스 패키지 수정
             </Button>

@@ -1048,16 +1048,17 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
             type="button"
             variant="outline"
             onClick={() => router.back()}
-            disabled={loading}
+            disabled={loading || updateMutation.isPending}
           >
             취소
           </Button>
-          {loading ? (
+          {loading || updateMutation.isPending ? (
             <LoadingButton>수정 중...</LoadingButton>
           ) : (
             <Button 
               type="submit" 
               className="bg-purple-600 hover:bg-purple-700"
+              disabled={loading || updateMutation.isPending}
             >
               <Save className="mr-2 h-4 w-4" />
               전광판 수정
