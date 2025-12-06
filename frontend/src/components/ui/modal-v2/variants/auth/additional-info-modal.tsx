@@ -9,6 +9,7 @@ import { Modal } from '../../core/modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ChevronRight } from 'lucide-react'
 import {
   QUERY_KEY_USER_USER_API,
   useV1UsersMeRegisterPartialUpdateMutation,
@@ -201,6 +202,37 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
                 <p className="text-error mt-2 px-1 text-[13px]">{errors.phone.message}</p>
               )}
             </div>
+
+            {/* 약관 동의 섹션 */}
+            <div className="mt-6 border-t border-gray-100 pt-6">
+              <p className="mb-4 text-sm text-gray-600">
+                서비스 이용을 위해 다음 약관을 확인해주세요
+              </p>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between py-2">
+                  <span className="text-sm text-gray-700">이용약관 (필수)</span>
+                  <button
+                    type="button"
+                    onClick={() => window.open('/terms', '_blank')}
+                    className="text-brand-primary hover:text-brand-primary-dark flex cursor-pointer items-center transition-colors"
+                  >
+                    <span className="text-sm">보기</span>
+                    <ChevronRight className="ml-1 h-4 w-4" />
+                  </button>
+                </div>
+                <div className="flex items-center justify-between py-2">
+                  <span className="text-sm text-gray-700">개인정보처리방침 (필수)</span>
+                  <button
+                    type="button"
+                    onClick={() => window.open('/privacy', '_blank')}
+                    className="text-brand-primary hover:text-brand-primary-dark flex cursor-pointer items-center transition-colors"
+                  >
+                    <span className="text-sm">보기</span>
+                    <ChevronRight className="ml-1 h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           {serverError && (
@@ -218,7 +250,7 @@ export function AdditionalInfoModal({ onSuccess }: AdditionalInfoModalProps) {
                 : 'cursor-not-allowed bg-neutral-100 text-neutral-400'
             }`}
           >
-            {isSubmitting ? '저장 중...' : '완료'}
+            {isSubmitting ? '저장 중...' : '위 내용에 동의하고 완료'}
           </Button>
         </form>
       </Modal.Body>
