@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
@@ -16,12 +16,14 @@ import {
 import { LoadingButton } from '../../../../_components/loading'
 import { Save } from 'lucide-react'
 import { AddressInput } from '@/components/AddressInput'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 import { billboardSchema, type BillboardFormData } from '../schemas/billboard-schema'
 import { useBillboardCreate } from '../hooks/useBillboardCreate'
 
 export function BillboardCreateForm() {
   const { createBillboard, isLoading } = useBillboardCreate()
+  const { addNotification } = useNotification()
   const [imageFiles, setImageFiles] = useState<File[]>([])
   const [addresses, setAddresses] = useState<
     Array<{
@@ -45,39 +47,165 @@ export function BillboardCreateForm() {
     formState: { errors },
     setValue,
     watch,
+    setFocus,
   } = useForm<BillboardFormData>({
     resolver: zodResolver(billboardSchema),
     defaultValues: {
+      name: '',
+      title: '',
       category: 'billboard',
+      type: '',
+      orientation: '',
+      placement: '',
+      pixel_weight: 0,
+      pixel_height: 0,
+      device_amount: 0,
+      surface_amount: 0,
+      start_at: '',
+      end_at: '',
       priceUnit: 'month',
       periodValue: 1,
-      title: '',
       location: {},
       locations: [],
       coordinates: [],
-      options: [
-        {
-          transmission_second: 1,
-          transmission_per_day: 1,
-          price: 0,
-          description: '',
-        },
-      ],
-      specifications: {},
+      options: [],
+      specifications: {
+        width: 0,
+        height: 0,
+      },
+      description: '',
     },
   })
+
+  // 첫 번째 에러 필드 찾기 (중첩 객체 지원)
+  const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
+    for (const key in errors) {
+      const currentPath = parentPath ? `${parentPath}.${key}` : key
+      
+      if (errors[key]?.message) {
+        return currentPath
+      }
+      
+      // 배열이나 객체인 경우 재귀 탐색
+      if (typeof errors[key] === 'object' && errors[key] !== null) {
+        if (Array.isArray(errors[key])) {
+          // 배열의 경우 첫 번째 에러 찾기
+          for (let i = 0; i < errors[key].length; i++) {
+            if (errors[key][i] && typeof errors[key][i] === 'object') {
+              const nestedError = getFirstErrorField(errors[key][i], `${currentPath}.${i}`)
+              if (nestedError) return nestedError
+            }
+          }
+        } else {
+          // 객체의 경우 재귀 탐색
+          const nestedError = getFirstErrorField(errors[key], currentPath)
+          if (nestedError) return nestedError
+        }
+      }
+    }
+    return null
+  }, [])
+
+  // 에러 필드로 스크롤
+  const scrollToError = useCallback(() => {
+    const firstErrorField = getFirstErrorField(errors)
+    if (firstErrorField) {
+      let selector: string = `form [name="${firstErrorField}"]`
+      
+      if (firstErrorField === 'options') {
+        // 옵션이 없을 때는 옵션 추가 버튼으로 스크롤
+        selector = `[data-scroll-target="options"]`
+      } else if (firstErrorField.includes('options.')) {
+        // 배열 필드: options.0.transmission_second -> transmission_second_0
+        const parts = firstErrorField.split('.')
+        if (parts.length >= 3) {
+          const index = parts[1]
+          const field = parts[2]
+          // 옵션 필드명 매핑
+          if (field === 'transmission_second') {
+            selector = `form [name="transmission_second_${index}"]`
+          } else if (field === 'transmission_per_day') {
+            selector = `form [name="transmission_per_day_${index}"]`
+          } else if (field === 'price') {
+            selector = `form [name="option_price_${index}"]`
+          } else if (field === 'description') {
+            selector = `form [name="option_description_${index}"]`
+          } else {
+            selector = `form [name="${field}_${index}"]`
+          }
+        }
+      } else if (firstErrorField.startsWith('location.')) {
+        // location 관련 에러는 AddressInput 필드로 연결
+        selector = `form [name="locations"]`
+      } else if (firstErrorField === 'locations') {
+        // 위치 정보 필드는 AddressInput 내부 input 찾기
+        selector = `form [name="locations"]`
+      } else if (firstErrorField === 'description') {
+        // description은 textarea이므로 구체적으로 찾기
+        selector = `form textarea[name="description"]`
+      } else if (firstErrorField.includes('.')) {
+        // 중첩 객체: specifications.width -> name="specifications.width"
+        selector = `form [name="${firstErrorField}"]`
+      } else {
+        // 기본 필드는 form 내부에서 찾기
+        selector = `form [name="${firstErrorField}"]`
+      }
+      
+      const element = document.querySelector(selector) as HTMLElement
+      
+      if (element) {
+        // 부드러운 스크롤
+        element.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center',
+          inline: 'nearest'
+        })
+        
+        // 포커스 (약간의 딜레이 후)
+        setTimeout(() => {
+          element.focus()
+        }, 300)
+      }
+    }
+  }, [errors, getFirstErrorField])
+
+  // 에러 발생 시 자동 스크롤
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      scrollToError()
+    }
+  }, [errors, scrollToError])
 
   const onSubmit = async (data: BillboardFormData) => {
     try {
       // 위치 정보 확인
       if (!data.locations || data.locations.length === 0) {
-        alert('최소 1개의 위치 정보가 필요합니다.')
+        addNotification({
+          type: 'error',
+          title: '위치 정보 필요',
+          message: '최소 1개의 위치 정보가 필요합니다.',
+        })
+        return
+      }
+
+      // 옵션 정보 확인
+      if (!data.options || data.options.length === 0) {
+        addNotification({
+          type: 'error',
+          title: '옵션 정보 필요',
+          message: '최소 1개의 옵션이 필요합니다.',
+        })
         return
       }
 
       await createBillboard(data, imageFiles)
     } catch (error) {
       console.error('전광판 등록 오류:', error)
+      addNotification({
+        type: 'error',
+        title: '등록 실패',
+        message: '전광판 등록 중 오류가 발생했습니다.',
+      })
     }
   }
 
@@ -117,6 +245,7 @@ export function BillboardCreateForm() {
             <TextField
               label="타입"
               name="type"
+              required
               placeholder="예: 디지털"
               value={watch('type')}
               onChange={(value) => setValue('type', value)}
@@ -125,6 +254,7 @@ export function BillboardCreateForm() {
 
             <TextField
               label="방향"
+              required
               name="orientation"
               placeholder="예: 가로형, 세로형 등"
               value={watch('orientation')}
@@ -134,6 +264,7 @@ export function BillboardCreateForm() {
 
             <TextField
               label="설치위치"
+              required
               name="placement"
               placeholder="예: 실외"
               value={watch('placement')}
@@ -178,6 +309,7 @@ export function BillboardCreateForm() {
             <div className="grid grid-cols-2 gap-4">
               <TextField
                 label="기기 수"
+                required
                 name="device_amount"
                 type="number"
                 placeholder="예: 1"
@@ -189,6 +321,7 @@ export function BillboardCreateForm() {
 
               <TextField
                 label="면 수"
+                required
                 name="surface_amount"
                 type="number"
                 placeholder="예: 2"
@@ -208,20 +341,28 @@ export function BillboardCreateForm() {
           <FormGroup>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium">운영 시작 시간</label>
+                <label className="text-sm font-medium">
+                  운영 시작 시간 <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="time"
+                  name="start_at"
                   className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                   value={watch('start_at') || ''}
                   onChange={(e) => setValue('start_at', e.target.value)}
                 />
-                {errors.start_at && <p className="text-sm text-red-500">{errors.start_at.message}</p>}
+                {errors.start_at && (
+                  <p className="text-sm text-red-500">{errors.start_at.message}</p>
+                )}
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">운영 종료 시간</label>
+                <label className="text-sm font-medium">
+                  운영 종료 시간 <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="time"
+                  name="end_at"
                   className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                   value={watch('end_at') || ''}
                   onChange={(e) => setValue('end_at', e.target.value)}
@@ -243,6 +384,7 @@ export function BillboardCreateForm() {
               </label>
               <AddressInput
                 mode="address"
+                name="locations"
                 value={addresses}
                 onChange={(newAddresses) => {
                   setAddresses(newAddresses)
@@ -357,6 +499,12 @@ export function BillboardCreateForm() {
           description="전광판의 송출 및 가격 정보를 설정해주세요. 여러 옵션을 추가할 수 있습니다."
         >
           <FormGroup>
+            {/* 전체 옵션 배열 에러 표시 */}
+            {errors.options?.message && (
+              <div className="mb-4 text-sm text-red-500">
+                {errors.options.message}
+              </div>
+            )}
             {/* 옵션 목록 */}
             {(watch('options') || []).map((option, index) => (
               <div key={index} className="mb-4 rounded-lg border border-gray-200 p-4">
@@ -481,11 +629,12 @@ export function BillboardCreateForm() {
               <Button
                 type="button"
                 variant="outline"
+                data-scroll-target="options"
                 onClick={() => {
                   const currentOptions = watch('options') || []
                   const newOption = {
-                    transmission_second: 1,
-                    transmission_per_day: 1,
+                    transmission_second: 0,
+                    transmission_per_day: 0,
                     price: 0,
                     description: '',
                   }
@@ -508,48 +657,35 @@ export function BillboardCreateForm() {
               <TextField
                 label="가로 크기 (mm)"
                 name="specifications.width"
+                required
                 type="number"
                 placeholder="예: 1200"
                 value={watch('specifications.width')?.toString()}
                 onChange={(value) => setValue('specifications.width', Number(value))}
+                error={errors.specifications?.width?.message}
               />
 
               <TextField
                 label="세로 크기 (mm)"
+                required
                 name="specifications.height"
                 type="number"
                 placeholder="예: 800"
                 value={watch('specifications.height')?.toString()}
                 onChange={(value) => setValue('specifications.height', Number(value))}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <TextField
-                label="해상도"
-                name="specifications.resolution"
-                placeholder="예: 1920x1080"
-                value={watch('specifications.resolution')}
-                onChange={(value) => setValue('specifications.resolution', value)}
+                error={errors.specifications?.height?.message}
               />
             </div>
 
             <TextAreaField
               label="상세 설명"
+              required
               name="description"
               placeholder="전광판에 대한 상세한 설명을 입력하세요"
               value={watch('description')}
               onChange={(value) => setValue('description', value)}
               rows={4}
-            />
-
-            <TextAreaField
-              label="추가 정보"
-              name="detailInfo"
-              placeholder="기타 상세 정보를 입력하세요"
-              value={watch('detailInfo')}
-              onChange={(value) => setValue('detailInfo', value)}
-              rows={3}
+              error={errors.description?.message}
             />
           </FormGroup>
         </FormSection>
@@ -585,11 +721,7 @@ export function BillboardCreateForm() {
         {isLoading ? (
           <LoadingButton>등록 중...</LoadingButton>
         ) : (
-          <Button 
-            type="submit" 
-            className="bg-purple-600 hover:bg-purple-700"
-            disabled={isLoading}
-          >
+          <Button type="submit" className="bg-purple-600 hover:bg-purple-700" disabled={isLoading}>
             <Save className="mr-2 h-4 w-4" />
             전광판 등록
           </Button>

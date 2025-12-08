@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
@@ -16,12 +16,14 @@ import {
 import { LoadingButton } from '../../../../_components/loading'
 import { Save } from 'lucide-react'
 import { AddressInput } from '@/components/AddressInput'
+import { useNotification } from '@/app/(admin)/admin/_components/notification'
 
 import { apartmentSchema, type ApartmentFormData } from '../schemas/apartment-schema'
 import { useApartmentCreate } from '../hooks/useApartmentCreate'
 
 export function ApartmentCreateForm() {
   const { createApartment, isLoading } = useApartmentCreate()
+  const { addNotification } = useNotification()
   const [imageFiles, setImageFiles] = useState<File[]>([])
   const [addresses, setAddresses] = useState<
     Array<{
@@ -45,6 +47,7 @@ export function ApartmentCreateForm() {
     formState: { errors },
     setValue,
     watch,
+    setFocus,
   } = useForm<ApartmentFormData>({
     resolver: zodResolver(apartmentSchema),
     defaultValues: {
@@ -67,17 +70,120 @@ export function ApartmentCreateForm() {
     },
   })
 
+  // 첫 번째 에러 필드 찾기 (중첩 객체 지원)
+  const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
+    for (const key in errors) {
+      const currentPath = parentPath ? `${parentPath}.${key}` : key
+      
+      if (errors[key]?.message) {
+        return currentPath
+      }
+      
+      // 배열이나 객체인 경우 재귀 탐색
+      if (typeof errors[key] === 'object' && errors[key] !== null) {
+        if (Array.isArray(errors[key])) {
+          // 배열의 경우 첫 번째 에러 찾기
+          for (let i = 0; i < errors[key].length; i++) {
+            if (errors[key][i] && typeof errors[key][i] === 'object') {
+              const nestedError = getFirstErrorField(errors[key][i], `${currentPath}.${i}`)
+              if (nestedError) return nestedError
+            }
+          }
+        } else {
+          // 객체의 경우 재귀 탐색
+          const nestedError = getFirstErrorField(errors[key], currentPath)
+          if (nestedError) return nestedError
+        }
+      }
+    }
+    return null
+  }, [])
+
+  // 에러 필드로 스크롤
+  const scrollToError = useCallback(() => {
+    const firstErrorField = getFirstErrorField(errors)
+    if (firstErrorField) {
+      // 다양한 필드명 패턴 처리
+      let selector = `[name="${firstErrorField}"]`
+      
+      // 다양한 필드 패턴 처리
+      if (firstErrorField.includes('options.')) {
+        // 배열 필드: options.0.transmission_second -> transmission_second_0
+        const parts = firstErrorField.split('.')
+        if (parts.length >= 3) {
+          const index = parts[1]
+          const field = parts[2]
+          selector = `[name="${field}_${index}"]`
+        }
+      } else if (firstErrorField.startsWith('location.')) {
+        // location 관련 에러는 AddressInput 필드로 연결
+        selector = '[name="locations"]'
+      } else if (firstErrorField === 'locations') {
+        // 위치 정보 필드는 AddressInput 내부 input 찾기
+        selector = '[name="locations"]'
+      } else if (firstErrorField.includes('.')) {
+        // 중첩 객체: specifications.width -> name="specifications.width"
+        selector = `[name="${firstErrorField}"]`
+      }
+      
+      let element = document.querySelector(selector) as HTMLElement
+      
+      if (element) {
+        // 부드러운 스크롤
+        element.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center',
+          inline: 'nearest'
+        })
+        
+        // 포커스 (약간의 딜레이 후)
+        setTimeout(() => {
+          element.focus()
+        }, 300)
+      } else {
+        // 요소를 찾지 못한 경우 디버깅 로그
+        console.log('Element not found for selector:', selector, 'firstErrorField:', firstErrorField)
+      }
+    }
+  }, [errors, getFirstErrorField])
+
+  // 에러 발생 시 자동 스크롤
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      scrollToError()
+    }
+  }, [errors, scrollToError])
+
   const onSubmit = async (data: ApartmentFormData) => {
     try {
       // 위치 정보 확인
       if (!data.locations || data.locations.length === 0) {
-        alert('최소 1개의 위치 정보가 필요합니다.')
+        addNotification({
+          type: 'error',
+          title: '위치 정보 필요',
+          message: '최소 1개의 위치 정보가 필요합니다.',
+        })
+        return
+      }
+
+      // 옵션 정보 확인
+      if (!data.options || data.options.length === 0) {
+        addNotification({
+          type: 'error',
+          title: '옵션 정보 필요',
+          message: '최소 1개의 옵션이 필요합니다.',
+        })
         return
       }
 
       await createApartment(data, imageFiles)
     } catch (error) {
       console.error('아파트 등록 오류:', error)
+      addNotification({
+        type: 'error',
+        title: '등록 실패',
+        message: '아파트 등록 중 오류가 발생했습니다.',
+      })
     }
   }
 
@@ -264,6 +370,7 @@ export function ApartmentCreateForm() {
                 <label className="text-sm font-medium">운영 시작 시간</label>
                 <input
                   type="time"
+                  name="start_at"
                   className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                   value={watch('start_at') || ''}
                   onChange={(e) => setValue('start_at', e.target.value)}
@@ -275,6 +382,7 @@ export function ApartmentCreateForm() {
                 <label className="text-sm font-medium">운영 종료 시간</label>
                 <input
                   type="time"
+                  name="end_at"
                   className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                   value={watch('end_at') || ''}
                   onChange={(e) => setValue('end_at', e.target.value)}
@@ -296,6 +404,7 @@ export function ApartmentCreateForm() {
               </label>
               <AddressInput
                 mode="address"
+                name="locations"
                 value={addresses}
                 onChange={(newAddresses) => {
                   setAddresses(newAddresses)

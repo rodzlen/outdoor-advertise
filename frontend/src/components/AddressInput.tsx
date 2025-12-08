@@ -27,6 +27,7 @@ interface AddressInputProps {
   maxAddresses?: number
   error?: string
   mode?: 'address' | 'busStop'  // 모드 추가
+  name?: string  // auto-scroll을 위한 name 속성
 }
 
 export function AddressInput({ 
@@ -34,7 +35,8 @@ export function AddressInput({
   onChange, 
   maxAddresses = 5,
   error,
-  mode = 'address'
+  mode = 'address',
+  name
 }: AddressInputProps) {
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -197,6 +199,7 @@ export function AddressInput({
             )}
             <input
               type="text"
+              name={name}
               value={inputValue}
               onChange={(e) => {
                 setInputValue(e.target.value)
