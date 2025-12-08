@@ -7,18 +7,18 @@ export const busStopSchema = z
     category: z.literal('busStop'),
 
     // 버스 전용 필드
-    shelter_type: z.enum(['스마트쉘터', '디지털쉘터']),
-    type: z.string().optional(),
-    orientation: z.string().optional(),
-    placement: z.string().optional(),
+    shelter_type: z.enum(['스마트쉘터', '디지털쉘터'], '쉘터 타입을 입력해 주세요'),
+    type: z.string().min(1, '타입을 입력해주세요'),
+    orientation: z.string().min(1, '방향을 입력해주세요'),
+    placement: z.string().min(1, '설치위치를 입력해주세요'),
     address_description: z.string().optional(),
-    device: z.number().min(1, '기기 수를 입력해주세요').optional(),
-    surface: z.number().min(1, '면 수를 입력해주세요').optional(),
-    total_structure_count: z.number().min(1, '총 구좌 수를 입력해주세요').optional(),
+    device: z.number().min(1, '기기 수를 입력해주세요'),
+    surface: z.number().min(1, '면 수를 입력해주세요'),
+    total_structure_count: z.number().min(1, '총 구좌 수를 입력해주세요'),
 
     // 운영 시간
-    start_at: z.string().optional(),
-    end_at: z.string().optional(),
+    start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
+    end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
 
     // 위치 정보
     location: z.object({
@@ -36,7 +36,7 @@ export const busStopSchema = z
           bus_stop_code: z.string().min(1, '정류장 코드가 필요합니다'),
         })
       )
-      .optional(),
+      .min(1, '최소 1개의 버스 정류장을 선택해주세요'),
 
     // 버스 옵션 배열
     bus_options: z
@@ -49,9 +49,9 @@ export const busStopSchema = z
           bus_stop_code: z.string().optional(), // 디지털쉘터용
         })
       )
-      .optional(),
+      .min(1, '최소 1개의 옵션을 추가해주세요'),
 
-    priceUnit: z.enum(['week', 'month']),
+    priceUnit: z.enum(['week', 'month'], '가격 단위를 선택해주세요'),
     periodValue: z.number().min(1, '최소 계약기간을 입력해주세요'),
     specifications: z.object({
       spec: z.string().optional(),
@@ -59,7 +59,6 @@ export const busStopSchema = z
     }),
     exposureInfo: z.string().optional(),
     description: z.string().optional(),
-    detailInfo: z.string().optional(),
     tags: z.array(z.string()).optional(),
   })
   .refine(

@@ -11,10 +11,10 @@ export const billboardSchema = z.object({
   placement: z.string().min(1, '설치위치를 입력해 주세요'),
 
   // 전광판 전용 사양 필드
-  pixel_weight: z.number().min(1, '픽셀 가로를 입력해 주세요').optional(),
-  pixel_height: z.number().min(1, '픽셀 세로를 입력해 주세요').optional(),
-  device_amount: z.number().min(1, '기기 수를 입력해 주세요').optional(),
-  surface_amount: z.number().min(1, '면 수를 입력해 주세요').optional(),
+  pixel_weight: z.number().min(1, '픽셀 가로를 입력해 주세요'),
+  pixel_height: z.number().min(1, '픽셀 세로를 입력해 주세요'),
+  device_amount: z.number().min(1, '기기 수를 입력해 주세요'),
+  surface_amount: z.number().min(1, '면 수를 입력해 주세요'),
 
   // 운영 시간
   start_at: z.string().min(1, '운영 시작 시간을 입력해 주세요.'),

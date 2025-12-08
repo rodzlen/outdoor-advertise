@@ -81,11 +81,11 @@ export function BillboardCreateForm() {
   const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
     for (const key in errors) {
       const currentPath = parentPath ? `${parentPath}.${key}` : key
-      
+
       if (errors[key]?.message) {
         return currentPath
       }
-      
+
       // 배열이나 객체인 경우 재귀 탐색
       if (typeof errors[key] === 'object' && errors[key] !== null) {
         if (Array.isArray(errors[key])) {
@@ -111,7 +111,7 @@ export function BillboardCreateForm() {
     const firstErrorField = getFirstErrorField(errors)
     if (firstErrorField) {
       let selector: string = `form [name="${firstErrorField}"]`
-      
+
       if (firstErrorField === 'options') {
         // 옵션이 없을 때는 옵션 추가 버튼으로 스크롤
         selector = `[data-scroll-target="options"]`
@@ -150,17 +150,17 @@ export function BillboardCreateForm() {
         // 기본 필드는 form 내부에서 찾기
         selector = `form [name="${firstErrorField}"]`
       }
-      
+
       const element = document.querySelector(selector) as HTMLElement
-      
+
       if (element) {
         // 부드러운 스크롤
-        element.scrollIntoView({ 
-          behavior: 'smooth', 
+        element.scrollIntoView({
+          behavior: 'smooth',
           block: 'center',
-          inline: 'nearest'
+          inline: 'nearest',
         })
-        
+
         // 포커스 (약간의 딜레이 후)
         setTimeout(() => {
           element.focus()
@@ -286,6 +286,7 @@ export function BillboardCreateForm() {
               <TextField
                 label="픽셀 가로"
                 name="pixel_weight"
+                required
                 type="number"
                 placeholder="예: 1920"
                 value={watch('pixel_weight')?.toString() || ''}
@@ -296,6 +297,7 @@ export function BillboardCreateForm() {
 
               <TextField
                 label="픽셀 세로"
+                required
                 name="pixel_height"
                 type="number"
                 placeholder="예: 1080"
@@ -501,9 +503,7 @@ export function BillboardCreateForm() {
           <FormGroup>
             {/* 전체 옵션 배열 에러 표시 */}
             {errors.options?.message && (
-              <div className="mb-4 text-sm text-red-500">
-                {errors.options.message}
-              </div>
+              <div className="mb-4 text-sm text-red-500">{errors.options.message}</div>
             )}
             {/* 옵션 목록 */}
             {(watch('options') || []).map((option, index) => (
