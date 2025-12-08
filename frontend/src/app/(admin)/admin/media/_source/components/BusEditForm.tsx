@@ -613,8 +613,8 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   type="number"
                   required
                   placeholder="예: 2"
-                  value={watch('device')?.toString()}
-                  onChange={(value) => setValue('device', Number(value))}
+                  value={watch('device')?.toString() || ''}
+                  onChange={(value) => setValue('device', value === '' ? ('' as any) : Number(value))}
                   error={errors.device?.message}
                 />
 
@@ -624,8 +624,8 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   type="number"
                   required
                   placeholder="예: 2"
-                  value={watch('surface')?.toString()}
-                  onChange={(value) => setValue('surface', Number(value))}
+                  value={watch('surface')?.toString() || ''}
+                  onChange={(value) => setValue('surface', value === '' ? ('' as any) : Number(value))}
                   error={errors.surface?.message}
                 />
 
@@ -635,8 +635,8 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   type="number"
                   required
                   placeholder="예: 1"
-                  value={watch('total_structure_count')?.toString()}
-                  onChange={(value) => setValue('total_structure_count', Number(value))}
+                  value={watch('total_structure_count')?.toString() || ''}
+                  onChange={(value) => setValue('total_structure_count', value === '' ? ('' as any) : Number(value))}
                   error={errors.total_structure_count?.message}
                 />
               </div>
@@ -729,8 +729,8 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   type="number"
                   required
                   placeholder="예: 1"
-                  value={watch('period_value')?.toString()}
-                  onChange={(value) => setValue('period_value', Number(value))}
+                  value={watch('period_value')?.toString() || ''}
+                  onChange={(value) => setValue('period_value', value === '' ? ('' as any) : Number(value))}
                   error={errors.period_value?.message}
                 />
 
@@ -1076,12 +1076,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                 <input
                                   type="number"
                                   min="1"
-                                  value={option.transmission_second}
+                                  value={option.transmission_second?.toString() || ''}
                                   onChange={(e) => {
                                     const newOptions = [...busStopOptionsMapping[busStopCode]]
-                                    newOptions[optionIndex].transmission_second = Number(
-                                      e.target.value
-                                    )
+                                    newOptions[optionIndex].transmission_second = e.target.value === '' ? ('' as any) : Number(e.target.value)
                                     setBusStopOptionsMapping({
                                       ...busStopOptionsMapping,
                                       [busStopCode]: newOptions,
@@ -1098,12 +1096,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                 <input
                                   type="number"
                                   min="1"
-                                  value={option.transmission_per_day}
+                                  value={option.transmission_per_day?.toString() || ''}
                                   onChange={(e) => {
                                     const newOptions = [...busStopOptionsMapping[busStopCode]]
-                                    newOptions[optionIndex].transmission_per_day = Number(
-                                      e.target.value
-                                    )
+                                    newOptions[optionIndex].transmission_per_day = e.target.value === '' ? ('' as any) : Number(e.target.value)
                                     setBusStopOptionsMapping({
                                       ...busStopOptionsMapping,
                                       [busStopCode]: newOptions,
@@ -1122,10 +1118,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                 <input
                                   type="number"
                                   min="0"
-                                  value={option.price}
+                                  value={option.price?.toString() || ''}
                                   onChange={(e) => {
                                     const newOptions = [...busStopOptionsMapping[busStopCode]]
-                                    newOptions[optionIndex].price = Number(e.target.value)
+                                    newOptions[optionIndex].price = e.target.value === '' ? ('' as any) : Number(e.target.value)
                                     setBusStopOptionsMapping({
                                       ...busStopOptionsMapping,
                                       [busStopCode]: newOptions,
