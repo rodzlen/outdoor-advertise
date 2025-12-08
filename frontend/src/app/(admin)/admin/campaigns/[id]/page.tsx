@@ -114,6 +114,11 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
     }
   }
 
+  // 매체 편집 가능 여부를 확인하는 헬퍼 함수
+  const isMediaEditable = (status?: StatusEnumType): boolean => {
+    return status === '문의중'
+  }
+
   const handleApprove = async () => {
     if (!data) return
     setIsApproving(true)
@@ -492,10 +497,12 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>선택된 매체 ({data.media_info?.length || 0}개)</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => setIsAddMediaModalOpen(true)}>
-                <Plus className="mr-1 h-3 w-3" />
-                매체 추가
-              </Button>
+              {isMediaEditable(data.campaign_info.status as StatusEnumType) && (
+                <Button size="sm" variant="outline" onClick={() => setIsAddMediaModalOpen(true)}>
+                  <Plus className="mr-1 h-3 w-3" />
+                  매체 추가
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               {data.media_info && data.media_info.length > 0 ? (
@@ -526,36 +533,38 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                             </div>
                           ))}
                         </div>
-                        <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                          <Button size="sm" variant="ghost" onClick={() => handleEditMedia(media)}>
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button size="sm" variant="ghost">
-                                <Trash2 className="h-3 w-3" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>매체를 삭제하시겠습니까?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  "{media.name}" 매체를 이 캠페인에서 제거합니다. 이 작업은 되돌릴
-                                  수 없습니다.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>취소</AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => handleDeleteMedia(media.media_id)}
-                                  className="bg-red-600 hover:bg-red-700"
-                                >
-                                  삭제
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        </div>
+                        {isMediaEditable(data.campaign_info.status as StatusEnumType) && (
+                          <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                            <Button size="sm" variant="ghost" onClick={() => handleEditMedia(media)}>
+                              <Edit className="h-3 w-3" />
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button size="sm" variant="ghost">
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>매체를 삭제하시겠습니까?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    "{media.name}" 매체를 이 캠페인에서 제거합니다. 이 작업은 되돌릴
+                                    수 없습니다.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>취소</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => handleDeleteMedia(media.media_id)}
+                                    className="bg-red-600 hover:bg-red-700"
+                                  >
+                                    삭제
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
