@@ -816,6 +816,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   </label>
                   <input
                     type="time"
+                    name="start_at"
                     value={watch('start_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -838,6 +839,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   </label>
                   <input
                     type="time"
+                    name="end_at"
                     value={watch('end_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
