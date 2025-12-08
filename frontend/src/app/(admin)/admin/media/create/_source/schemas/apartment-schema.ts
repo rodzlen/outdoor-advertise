@@ -56,9 +56,9 @@ export const apartmentSchema = z.object({
   options: z
     .array(
       z.object({
-        transmission_second: z.number().min(1, '송출 시간을 입력해주세요'),
-        transmission_per_day: z.number().min(1, '하루 송출 횟수를 입력해주세요'),
-        price: z.number().min(1, '가격을 입력해주세요'),
+        transmission_second: z.coerce.number().min(1, '송출 시간을 입력해주세요'),
+        transmission_per_day: z.coerce.number().min(1, '하루 송출 횟수를 입력해주세요'),
+        price: z.coerce.number().min(1, '가격을 입력해주세요'),
         description: z.string().optional(),
       })
     )

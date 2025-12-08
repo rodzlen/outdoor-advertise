@@ -67,7 +67,7 @@ export const billboardSchema = z.object({
     width: z.coerce.number().min(1, '가로 크기를 입력해 주세요'),
     height: z.coerce.number().min(1, '세로 크기를 입력해 주세요'),
   }),
-  description: z.string().min(1, '상세 설명을 입력해 주세요'),
+  description: z.string().optional(),
 })
 
 export type BillboardFormData = z.infer<typeof billboardSchema>

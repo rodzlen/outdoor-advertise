@@ -126,7 +126,12 @@ export function ApartmentCreateForm() {
         if (parts.length >= 3) {
           const index = parts[1]
           const field = parts[2]
-          selector = `[name="${field}_${index}"]`
+          // price 필드는 option_price_로 시작함
+          if (field === 'price') {
+            selector = `[name="option_price_${index}"]`
+          } else {
+            selector = `[name="${field}_${index}"]`
+          }
         }
       } else if (firstErrorField.startsWith('location.')) {
         // location 관련 에러는 AddressInput 필드로 연결

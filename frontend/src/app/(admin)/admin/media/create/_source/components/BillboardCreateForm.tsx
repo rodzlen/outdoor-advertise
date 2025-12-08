@@ -290,7 +290,9 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 1920"
                 value={watch('pixel_weight')?.toString() || ''}
-                onChange={(value) => setValue('pixel_weight', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('pixel_weight', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.pixel_weight?.message}
                 hint="픽셀 단위"
               />
@@ -302,7 +304,9 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 1080"
                 value={watch('pixel_height')?.toString() || ''}
-                onChange={(value) => setValue('pixel_height', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('pixel_height', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.pixel_height?.message}
                 hint="픽셀 단위"
               />
@@ -316,7 +320,9 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 1"
                 value={watch('device_amount')?.toString() || ''}
-                onChange={(value) => setValue('device_amount', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('device_amount', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.device_amount?.message}
                 hint="설치된 기기의 개수"
               />
@@ -328,7 +334,9 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 2"
                 value={watch('surface_amount')?.toString() || ''}
-                onChange={(value) => setValue('surface_amount', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('surface_amount', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.surface_amount?.message}
                 hint="전광판 면의 개수"
               />
@@ -485,7 +493,9 @@ export function BillboardCreateForm() {
                 required
                 placeholder="1"
                 value={watch('periodValue')?.toString() || ''}
-                onChange={(value) => setValue('periodValue', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('periodValue', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.periodValue?.message}
                 hint={`${watch('priceUnit') === 'week' ? '주' : '개월'} 단위`}
               />
@@ -545,7 +555,8 @@ export function BillboardCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].transmission_second = value === '' ? '' as any : Number(value)
+                      updatedOptions[index].transmission_second =
+                        value === '' ? ('' as any) : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.transmission_second?.message}
@@ -568,7 +579,8 @@ export function BillboardCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].transmission_per_day = value === '' ? '' as any : Number(value)
+                      updatedOptions[index].transmission_per_day =
+                        value === '' ? ('' as any) : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.transmission_per_day?.message}
@@ -593,7 +605,7 @@ export function BillboardCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].price = value === '' ? '' as any : Number(value)
+                      updatedOptions[index].price = value === '' ? ('' as any) : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.price?.message}
@@ -661,7 +673,9 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 1200"
                 value={watch('specifications.width')?.toString()}
-                onChange={(value) => setValue('specifications.width', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('specifications.width', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.specifications?.width?.message}
               />
 
@@ -672,14 +686,15 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 800"
                 value={watch('specifications.height')?.toString()}
-                onChange={(value) => setValue('specifications.height', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('specifications.height', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.specifications?.height?.message}
               />
             </div>
 
             <TextAreaField
               label="상세 설명"
-              required
               name="description"
               placeholder="전광판에 대한 상세한 설명을 입력하세요"
               value={watch('description')}

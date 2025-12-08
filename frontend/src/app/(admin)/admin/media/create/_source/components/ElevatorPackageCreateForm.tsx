@@ -78,8 +78,8 @@ export function ElevatorPackageCreateForm() {
       spec: 0,
       resolution_width: 0,
       resolution_height: 0,
-      start_at: '06:00:00',
-      end_at: '23:00:00',
+      start_at: '',
+      end_at: '',
       period_value: 1,
       period_type: '개월',
       is_visible: true,
@@ -96,11 +96,11 @@ export function ElevatorPackageCreateForm() {
   const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
     for (const key in errors) {
       const currentPath = parentPath ? `${parentPath}.${key}` : key
-      
+
       if (errors[key]?.message) {
         return currentPath
       }
-      
+
       // 배열이나 객체인 경우 재귀 탐색
       if (typeof errors[key] === 'object' && errors[key] !== null) {
         if (Array.isArray(errors[key])) {
@@ -127,7 +127,7 @@ export function ElevatorPackageCreateForm() {
     if (firstErrorField) {
       // 다양한 필드명 패턴 처리
       let selector = `[name="${firstErrorField}"]`
-      
+
       // 다양한 필드 패턴 처리
       if (firstErrorField.includes('options.')) {
         // 배열 필드: options.0.transmission_second -> transmission_second_0
@@ -147,24 +147,29 @@ export function ElevatorPackageCreateForm() {
         // 중첩 객체: specifications.width -> name="specifications.width"
         selector = `[name="${firstErrorField}"]`
       }
-      
+
       let element = document.querySelector(selector) as HTMLElement
-      
+
       if (element) {
         // 부드러운 스크롤
-        element.scrollIntoView({ 
-          behavior: 'smooth', 
+        element.scrollIntoView({
+          behavior: 'smooth',
           block: 'center',
-          inline: 'nearest'
+          inline: 'nearest',
         })
-        
+
         // 포커스 (약간의 딜레이 후)
         setTimeout(() => {
           element.focus()
         }, 300)
       } else {
         // 요소를 찾지 못한 경우 디버깅 로그
-        console.log('Element not found for selector:', selector, 'firstErrorField:', firstErrorField)
+        console.log(
+          'Element not found for selector:',
+          selector,
+          'firstErrorField:',
+          firstErrorField
+        )
       }
     }
   }, [errors, getFirstErrorField])
@@ -221,34 +226,40 @@ export function ElevatorPackageCreateForm() {
   }
 
   const handleAddOption = () => {
-    setPackageOptions((prev) => [
-      ...prev,
+    const newOptions = [
+      ...packageOptions,
       {
         transmission_second: 0,
         transmission_per_day: 0,
         price: 0,
         description: '',
       },
-    ])
+    ]
+    setPackageOptions(newOptions)
+    setValue('options', newOptions) // React Hook Form에도 동기화
   }
 
   const handleRemoveOption = (index: number) => {
-    setPackageOptions((prev) => prev.filter((_, i) => i !== index))
+    const newOptions = packageOptions.filter((_, i) => i !== index)
+    setPackageOptions(newOptions)
+    setValue('options', newOptions) // React Hook Form에도 동기화
   }
 
   const handleOptionChange = (index: number, field: string, value: string | number) => {
-    setPackageOptions((prev) =>
-      prev.map((option, i) => (i === index ? { ...option, [field]: value } : option))
+    const newOptions = packageOptions.map((option, i) => 
+      i === index ? { ...option, [field]: value } : option
     )
+    setPackageOptions(newOptions)
+    setValue('options', newOptions) // React Hook Form에도 동기화
   }
 
   const handleElevatorItemsSelected = (items: ElevatorItem[]) => {
     // 기존 ID 목록
-    const existingIds = new Set(selectedElevatorItems.map(item => item.id))
-    
+    const existingIds = new Set(selectedElevatorItems.map((item) => item.id))
+
     // 새로 추가될 아이템들 (중복 제거)
-    const newItems = items.filter(item => !existingIds.has(item.id))
-    
+    const newItems = items.filter((item) => !existingIds.has(item.id))
+
     // 기존 + 새로운 아이템
     setSelectedElevatorItems([...selectedElevatorItems, ...newItems])
     setShowElevatorSelector(false)
@@ -284,9 +295,8 @@ export function ElevatorPackageCreateForm() {
             />
           </FormGroup>
           <TextAreaField
-            label="설명"
+            label="상세 설명"
             name="description"
-            required
             placeholder="패키지 설명을 입력해주세요"
             value={watch('description')}
             onChange={(value) => setValue('description', value)}
@@ -573,6 +583,7 @@ export function ElevatorPackageCreateForm() {
                     onChange={(value) =>
                       handleOptionChange(index, 'transmission_second', parseInt(value) || 0)
                     }
+                    error={errors.options?.[index]?.transmission_second?.message}
                   />
                   <TextField
                     label="하루 송출 횟수"
@@ -582,6 +593,7 @@ export function ElevatorPackageCreateForm() {
                     onChange={(value) =>
                       handleOptionChange(index, 'transmission_per_day', parseInt(value) || 0)
                     }
+                    error={errors.options?.[index]?.transmission_per_day?.message}
                   />
                   <TextField
                     label="가격 (원)"
@@ -589,6 +601,7 @@ export function ElevatorPackageCreateForm() {
                     type="number"
                     value={option.price.toString()}
                     onChange={(value) => handleOptionChange(index, 'price', parseInt(value) || 0)}
+                    error={errors.options?.[index]?.price?.message}
                   />
                 </FormGroup>
                 <TextField
@@ -625,10 +638,7 @@ export function ElevatorPackageCreateForm() {
             패키지 생성 중...
           </LoadingButton>
         ) : (
-          <Button 
-            type="submit" 
-            disabled={selectedElevatorItems.length === 0 || isLoading}
-          >
+          <Button type="submit" disabled={selectedElevatorItems.length === 0 || isLoading}>
             <Save className="mr-2 h-4 w-4" />
             패키지 생성
           </Button>
