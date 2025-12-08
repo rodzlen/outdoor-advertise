@@ -19,7 +19,9 @@ export function useMobileMenu() {
     subscribers.add(callback)
     // 즉시 현재 상태 전달
     callback(globalMobileMenuState)
-    return () => subscribers.delete(callback)
+    return () => {
+      subscribers.delete(callback)
+    }
   }, [])
 
   // 상태 변경 함수
