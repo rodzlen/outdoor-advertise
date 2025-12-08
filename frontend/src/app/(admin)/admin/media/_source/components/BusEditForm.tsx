@@ -28,17 +28,20 @@ const busEditSchema = z.object({
   title: z.string().min(1, '제목을 입력해주세요'),
   description: z.string().optional(),
   shelter_type: z.enum(['스마트쉘터', '디지털쉘터']),
-  type: z.string().optional(),
-  orientation: z.string().max(20, '방향은 20자 이내로 입력해주세요').optional(),
-  placement: z.string().max(20, '설치위치는 20자 이내로 입력해주세요').optional(),
+  type: z.string().min(1, '타입을 입력해 주세요'),
+  orientation: z.string().max(20, '방향은 20자 이내로 입력해주세요').min(1, '방향을 입력해주세요'),
+  placement: z
+    .string()
+    .max(20, '설치위치는 20자 이내로 입력해주세요')
+    .min(1, '설치 위치를 입력해주세요'),
   address_description: z.string().optional(),
   device: z.number().min(1, '기기 수를 입력해주세요'),
   surface: z.number().min(1, '면 수를 입력해주세요'),
   total_structure_count: z.number().min(1, '총 구좌 수를 입력해주세요'),
   spec: z.string().optional(),
   resolution: z.string().optional(),
-  start_at: z.string().optional(),
-  end_at: z.string().optional(),
+  start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
+  end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
   period_value: z.number().min(1, '계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
@@ -415,7 +418,9 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       console.log('new images:', images)
 
       // 기존 이미지 처리 - JSON으로 변환하여 전송
-      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
+      const validImages = existingImages.filter(
+        (url) => url && typeof url === 'string' && url.trim() !== ''
+      )
       formData.append('image_url', JSON.stringify(validImages))
 
       // 새로운 이미지 추가
@@ -558,6 +563,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               <TextField
                 label="타입"
                 name="type"
+                required
                 placeholder="예: 디지털, LED"
                 value={watch('type')}
                 onChange={(value) => setValue('type', value)}
@@ -566,6 +572,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
               <TextField
                 label="방향"
+                required
                 name="orientation"
                 placeholder="예: 북향, 남향, 동향, 서향"
                 value={watch('orientation')}
@@ -575,6 +582,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
               <TextField
                 label="설치위치"
+                required
                 name="placement"
                 placeholder="예: 정류장 앞, 승강장 내부"
                 value={watch('placement')}
@@ -671,7 +679,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 시작 시간
+                    운영 시작 시간 <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
@@ -693,7 +701,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 종료 시간
+                    운영 종료 시간 <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
@@ -1308,14 +1316,19 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading || updateMutation.isPending}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading || updateMutation.isPending}
+          >
             취소
           </Button>
           {loading || updateMutation.isPending ? (
             <LoadingButton>수정 중...</LoadingButton>
           ) : (
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="bg-purple-600 hover:bg-purple-700"
               disabled={loading || updateMutation.isPending}
             >
