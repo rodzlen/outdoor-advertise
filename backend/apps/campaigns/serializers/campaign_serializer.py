@@ -24,10 +24,18 @@ class CampaignListSerializer(serializers.ModelSerializer):
         total = 0
         for media_obj in obj.medias.all():
             if media_obj.price is not None:
-                total += media_obj.price
+                # period_type에 따른 가격 계산
+                if media_obj.period_type == "주":
+                    total += (media_obj.price // 4) * media_obj.period_value
+                else:
+                    total += media_obj.price
             else:
                 option_total = sum(option.option.price for option in media_obj.campaign_medias.all() if option.option)
-                total += option_total * media_obj.period_value
+                # period_type에 따른 옵션 가격 계산
+                if media_obj.period_type == "주":
+                    total += (option_total // 4) * media_obj.period_value
+                else:
+                    total += option_total * media_obj.period_value
         return total
 
     def get_image(self, obj):
