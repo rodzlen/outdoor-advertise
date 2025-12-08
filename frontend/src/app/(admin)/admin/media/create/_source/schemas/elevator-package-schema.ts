@@ -18,7 +18,7 @@ export const elevatorPackageSchema = z.object({
   end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
 
   // 계약 정보
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_value: z.coerce.number().min(1, '계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
 
   // 노출 설정
@@ -61,7 +61,7 @@ export const elevatorPackageSchema = z.object({
   elevator_items: z
     .array(
       z.object({
-        id: z.number().min(1, '엘리베이터 ID가 필요합니다'),
+        id: z.coerce.number().min(1, '엘리베이터 ID가 필요합니다'),
       })
     )
     .min(1, '최소 1개의 엘리베이터가 필요합니다'),

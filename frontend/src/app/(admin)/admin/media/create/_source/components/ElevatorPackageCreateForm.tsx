@@ -68,19 +68,19 @@ export function ElevatorPackageCreateForm() {
     watch,
     setFocus,
   } = useForm({
-    resolver: zodResolver(elevatorPackageSchema),
+    resolver: zodResolver(elevatorPackageSchema) as any,
     defaultValues: {
       name: '',
       title: '',
       description: '',
       brand: '',
       region_description: '',
-      spec: 0,
-      resolution_width: 0,
-      resolution_height: 0,
+      spec: '' as any,
+      resolution_width: '' as any,
+      resolution_height: '' as any,
       start_at: '',
       end_at: '',
-      period_value: 1,
+      period_value: '' as any,
       period_type: '개월',
       is_visible: true,
       location_address: '',
@@ -186,12 +186,12 @@ export function ElevatorPackageCreateForm() {
   // 선택된 엘리베이터 아이템이 변경될 때 폼 데이터 업데이트
   useEffect(() => {
     const elevatorItemsForForm = selectedElevatorItems.map((item) => ({ id: item.id }))
-    setValue('elevator_items', elevatorItemsForForm)
+    setValue('elevator_items', elevatorItemsForForm as any)
   }, [selectedElevatorItems, setValue])
 
   // 옵션이 변경될 때 폼 데이터 업데이트
   useEffect(() => {
-    setValue('options', packageOptions)
+    setValue('options', packageOptions as any)
   }, [packageOptions, setValue])
 
   const onSubmit = async (data: any) => {
@@ -229,20 +229,20 @@ export function ElevatorPackageCreateForm() {
     const newOptions = [
       ...packageOptions,
       {
-        transmission_second: 0,
-        transmission_per_day: 0,
-        price: 0,
+        transmission_second: '' as any,
+        transmission_per_day: '' as any,
+        price: '' as any,
         description: '',
       },
     ]
     setPackageOptions(newOptions)
-    setValue('options', newOptions) // React Hook Form에도 동기화
+    setValue('options', newOptions as any) // React Hook Form에도 동기화
   }
 
   const handleRemoveOption = (index: number) => {
     const newOptions = packageOptions.filter((_, i) => i !== index)
     setPackageOptions(newOptions)
-    setValue('options', newOptions) // React Hook Form에도 동기화
+    setValue('options', newOptions as any) // React Hook Form에도 동기화
   }
 
   const handleOptionChange = (index: number, field: string, value: string | number) => {
@@ -250,7 +250,7 @@ export function ElevatorPackageCreateForm() {
       i === index ? { ...option, [field]: value } : option
     )
     setPackageOptions(newOptions)
-    setValue('options', newOptions) // React Hook Form에도 동기화
+    setValue('options', newOptions as any) // React Hook Form에도 동기화
   }
 
   const handleElevatorItemsSelected = (items: ElevatorItem[]) => {
@@ -270,7 +270,7 @@ export function ElevatorPackageCreateForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-6">
       {/* 기본 정보 섹션 */}
       <Card className="p-6">
         <FormSection title="기본 정보">
@@ -307,9 +307,9 @@ export function ElevatorPackageCreateForm() {
             label="이미지 Alt 텍스트"
             name="image_alt"
             placeholder="이미지 설명을 입력해주세요 (선택사항)"
-            value={watch('image_alt') || ''}
-            onChange={(value) => setValue('image_alt', value)}
-            error={errors.image_alt?.message}
+            value={(watch as any)('image_alt') || ''}
+            onChange={(value) => setValue('image_alt' as any, value)}
+            error={(errors as any).image_alt?.message}
           />
           <FileUploadField
             label="이미지 업로드"
@@ -354,9 +354,9 @@ export function ElevatorPackageCreateForm() {
               name="spec"
               type="number"
               required
-              value={watch('spec').toString()}
-              onChange={(value) => setValue('spec', parseInt(value))}
-              error={errors.spec?.message}
+              value={watch('spec')?.toString() || ''}
+              onChange={(value) => setValue('spec', value === '' ? '' as any : Number(value))}
+              error={(errors as any).spec?.message}
             />
             <TextField
               label="가로 해상도"
@@ -364,9 +364,9 @@ export function ElevatorPackageCreateForm() {
               type="number"
               required
               placeholder="1080"
-              value={watch('resolution_width').toString()}
-              onChange={(value) => setValue('resolution_width', parseInt(value))}
-              error={errors.resolution_width?.message}
+              value={watch('resolution_width')?.toString() || ''}
+              onChange={(value) => setValue('resolution_width', value === '' ? '' as any : Number(value))}
+              error={(errors as any).resolution_width?.message}
             />
             <TextField
               label="세로 해상도"
@@ -375,8 +375,8 @@ export function ElevatorPackageCreateForm() {
               required
               placeholder="1920"
               value={watch('resolution_height').toString()}
-              onChange={(value) => setValue('resolution_height', parseInt(value) || 1920)}
-              error={errors.resolution_height?.message}
+              onChange={(value) => setValue('resolution_height', value === '' ? '' as any : Number(value))}
+              error={(errors as any).resolution_height?.message}
             />
           </FormGroup>
           <div>
@@ -393,26 +393,26 @@ export function ElevatorPackageCreateForm() {
                 if (newAddresses.length > 0) {
                   const firstAddress = newAddresses[0]
                   setValue('location_address', firstAddress.address) // API 요구사항
-                  setValue('location.address', firstAddress.address)
-                  setValue('location.district', firstAddress.district || '')
-                  setValue('location.city', firstAddress.city || '')
+                  setValue('location.address' as any, firstAddress.address)
+                  setValue('location.district' as any, firstAddress.district || '')
+                  setValue('location.city' as any, firstAddress.city || '')
                   // Enterprise AddressInput은 좌표를 제공하지 않으므로 제거
-                  setValue('location.lat', undefined)
-                  setValue('location.lng', undefined)
+                  setValue('location.lat' as any, undefined)
+                  setValue('location.lng' as any, undefined)
                 } else {
                   setValue('location_address', '') // API 요구사항
-                  setValue('location.address', '')
-                  setValue('location.district', '')
-                  setValue('location.city', '')
-                  setValue('location.lat', undefined)
-                  setValue('location.lng', undefined)
+                  setValue('location.address' as any, '')
+                  setValue('location.district' as any, '')
+                  setValue('location.city' as any, '')
+                  setValue('location.lat' as any, undefined)
+                  setValue('location.lng' as any, undefined)
                 }
 
                 // locations 배열 업데이트 (주소 정보를 객체 형태로)
                 const newLocations = newAddresses.map((addr) => ({
                   address: addr.address,
                 }))
-                setValue('locations', newLocations)
+                setValue('locations', newLocations as any)
 
                 // coordinates 배열 업데이트 - 좌표 정보 없이 주소만
                 const newCoordinates = newAddresses.map((addr) => ({
@@ -420,7 +420,7 @@ export function ElevatorPackageCreateForm() {
                   lon: '0', // 더미 값
                   address: addr.address,
                 }))
-                setValue('coordinates', newCoordinates)
+                setValue('coordinates', newCoordinates as any)
               }}
               maxAddresses={3} // 엘리베이터 패키지는 최대 3개 주소
               error={errors.location_address?.message}
@@ -469,9 +469,9 @@ export function ElevatorPackageCreateForm() {
               type="number"
               required
               placeholder="1"
-              value={watch('period_value').toString()}
-              onChange={(value) => setValue('period_value', parseInt(value) || 1)}
-              error={errors.period_value?.message}
+              value={watch('period_value')?.toString() || ''}
+              onChange={(value) => setValue('period_value', value === '' ? '' as any : Number(value))}
+              error={(errors as any).period_value?.message}
             />
             <SelectField
               label="기간 단위"
@@ -581,9 +581,9 @@ export function ElevatorPackageCreateForm() {
                     type="number"
                     value={option.transmission_second.toString()}
                     onChange={(value) =>
-                      handleOptionChange(index, 'transmission_second', parseInt(value) || 0)
+                      handleOptionChange(index, 'transmission_second', value === '' ? '' as any : Number(value))
                     }
-                    error={errors.options?.[index]?.transmission_second?.message}
+                    error={(errors as any).options?.[index]?.transmission_second?.message}
                   />
                   <TextField
                     label="하루 송출 횟수"
@@ -591,17 +591,17 @@ export function ElevatorPackageCreateForm() {
                     type="number"
                     value={option.transmission_per_day.toString()}
                     onChange={(value) =>
-                      handleOptionChange(index, 'transmission_per_day', parseInt(value) || 0)
+                      handleOptionChange(index, 'transmission_per_day', value === '' ? '' as any : Number(value))
                     }
-                    error={errors.options?.[index]?.transmission_per_day?.message}
+                    error={(errors as any).options?.[index]?.transmission_per_day?.message}
                   />
                   <TextField
                     label="가격 (원)"
                     name={`option_${index}_price`}
                     type="number"
                     value={option.price.toString()}
-                    onChange={(value) => handleOptionChange(index, 'price', parseInt(value) || 0)}
-                    error={errors.options?.[index]?.price?.message}
+                    onChange={(value) => handleOptionChange(index, 'price', value === '' ? '' as any : Number(value))}
+                    error={(errors as any).options?.[index]?.price?.message}
                   />
                 </FormGroup>
                 <TextField
