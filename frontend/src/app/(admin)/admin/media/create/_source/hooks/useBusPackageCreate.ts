@@ -45,7 +45,9 @@ export function useBusPackageCreate() {
       // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
       formData.append('title', data.title)
-      formData.append('description', data.description)
+      if (data.description) {
+        formData.append('description', data.description)
+      }
       formData.append('address_description', data.address_description || '')
 
       // 운영 시간 (필수)

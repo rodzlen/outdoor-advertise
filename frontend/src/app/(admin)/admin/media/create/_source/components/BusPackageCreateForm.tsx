@@ -60,24 +60,24 @@ export function BusPackageCreateForm() {
     watch,
     setFocus,
   } = useForm<BusPackageFormData>({
-    resolver: zodResolver(busPackageSchema),
+    resolver: zodResolver(busPackageSchema) as any,
     defaultValues: {
       name: '',
       title: '',
       description: '',
       address_description: '',
-      start_at: '06:00:00',
-      end_at: '22:00:00',
-      period_value: 1,
+      start_at: '',
+      end_at: '',
+      period_value: '' as any,
       period_type: '개월',
       is_visible: true,
       shelter_type: '디지털쉘터',
-      type: '디지털',
-      orientation: '세로형',
-      placement: '실외',
-      device: 1,
-      surface: 1,
-      total_structure_count: 1,
+      type: '',
+      orientation: '',
+      placement: '',
+      device: '' as any,
+      surface: '' as any,
+      total_structure_count: '' as any,
       location: {},
       locations: [],
       coordinates: [],
@@ -90,11 +90,11 @@ export function BusPackageCreateForm() {
   const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
     for (const key in errors) {
       const currentPath = parentPath ? `${parentPath}.${key}` : key
-      
+
       if (errors[key]?.message) {
         return currentPath
       }
-      
+
       // 배열이나 객체인 경우 재귀 탐색
       if (typeof errors[key] === 'object' && errors[key] !== null) {
         if (Array.isArray(errors[key])) {
@@ -121,7 +121,7 @@ export function BusPackageCreateForm() {
     if (firstErrorField) {
       // 다양한 필드명 패턴 처리
       let selector = `[name="${firstErrorField}"]`
-      
+
       // 다양한 필드 패턴 처리
       if (firstErrorField.includes('options.')) {
         // 배열 필드: options.0.transmission_second -> transmission_second_0
@@ -141,24 +141,29 @@ export function BusPackageCreateForm() {
         // 중첩 객체: specifications.width -> name="specifications.width"
         selector = `[name="${firstErrorField}"]`
       }
-      
+
       let element = document.querySelector(selector) as HTMLElement
-      
+
       if (element) {
         // 부드러운 스크롤
-        element.scrollIntoView({ 
-          behavior: 'smooth', 
+        element.scrollIntoView({
+          behavior: 'smooth',
           block: 'center',
-          inline: 'nearest'
+          inline: 'nearest',
         })
-        
+
         // 포커스 (약간의 딜레이 후)
         setTimeout(() => {
           element.focus()
         }, 300)
       } else {
         // 요소를 찾지 못한 경우 디버깅 로그
-        console.log('Element not found for selector:', selector, 'firstErrorField:', firstErrorField)
+        console.log(
+          'Element not found for selector:',
+          selector,
+          'firstErrorField:',
+          firstErrorField
+        )
       }
     }
   }, [errors, getFirstErrorField])
@@ -197,7 +202,7 @@ export function BusPackageCreateForm() {
 
   // 옵션이 변경될 때 폼 데이터 업데이트
   useEffect(() => {
-    setValue('options', packageOptions)
+    setValue('options', packageOptions as any)
   }, [packageOptions, setValue])
 
   const handleBusStopAdd = (busStop: { bus_stop_id: number; code: string; name: string }) => {
@@ -246,7 +251,7 @@ export function BusPackageCreateForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-6">
       {/* 기본 정보 */}
       <Card className="p-6">
         <FormSection title="기본 정보" description="버스 패키지의 기본 정보를 입력해주세요.">
@@ -369,7 +374,7 @@ export function BusPackageCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('device')?.toString() || ''}
-                onChange={(value) => setValue('device', Number(value))}
+                onChange={(value) => setValue('device', value === '' ? ('' as any) : Number(value))}
                 error={errors.device?.message}
                 hint="설치된 기기의 개수"
               />
@@ -381,7 +386,9 @@ export function BusPackageCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('surface')?.toString() || ''}
-                onChange={(value) => setValue('surface', Number(value))}
+                onChange={(value) =>
+                  setValue('surface', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.surface?.message}
                 hint="버스 패키지 면의 개수"
               />
@@ -393,7 +400,9 @@ export function BusPackageCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('total_structure_count')?.toString() || ''}
-                onChange={(value) => setValue('total_structure_count', Number(value))}
+                onChange={(value) =>
+                  setValue('total_structure_count', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.total_structure_count?.message}
                 hint="총 구조물 개수"
               />
@@ -422,20 +431,20 @@ export function BusPackageCreateForm() {
                   // 첫 번째 주소로 기본 폼 필드 업데이트
                   if (newAddresses.length > 0) {
                     const firstAddress = newAddresses[0]
-                    setValue('location.address', firstAddress.address)
-                    setValue('location.district', firstAddress.district || '')
-                    setValue('location.city', firstAddress.city || '')
+                    setValue('location.address' as any, firstAddress.address)
+                    setValue('location.district' as any, firstAddress.district || '')
+                    setValue('location.city' as any, firstAddress.city || '')
                   } else {
-                    setValue('location.address', '')
-                    setValue('location.district', '')
-                    setValue('location.city', '')
-                    setValue('location.lat', undefined)
-                    setValue('location.lng', undefined)
+                    setValue('location.address' as any, '')
+                    setValue('location.district' as any, '')
+                    setValue('location.city' as any, '')
+                    setValue('location.lat' as any, undefined)
+                    setValue('location.lng' as any, undefined)
                   }
 
                   // locations 배열 업데이트 (주소 정보를 객체 형태로)
                   const newLocations = newAddresses.map((addr) => ({ address: addr.address }))
-                  setValue('locations', newLocations)
+                  setValue('locations', newLocations as any)
                 }}
                 maxAddresses={3}
                 error={errors.locations?.message}
@@ -486,13 +495,15 @@ export function BusPackageCreateForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <TextField
-                label="계약 기간"
+                label="최소 계약 기간"
                 name="period_value"
                 type="number"
                 required
                 placeholder="예: 1"
-                value={watch('period_value')?.toString()}
-                onChange={(value) => setValue('period_value', Number(value))}
+                value={watch('period_value')?.toString() || ''}
+                onChange={(value) =>
+                  setValue('period_value', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.period_value?.message}
               />
 
@@ -752,10 +763,11 @@ export function BusPackageCreateForm() {
                     type="number"
                     required
                     placeholder="예: 20"
-                    value={option.transmission_second.toString()}
+                    value={option.transmission_second?.toString() || ''}
                     onChange={(value) => {
                       const updatedOptions = [...packageOptions]
-                      updatedOptions[index].transmission_second = Number(value)
+                      updatedOptions[index].transmission_second =
+                        value === '' ? ('' as any) : Number(value)
                       setPackageOptions(updatedOptions)
                     }}
                   />
@@ -766,10 +778,11 @@ export function BusPackageCreateForm() {
                     type="number"
                     required
                     placeholder="예: 100"
-                    value={option.transmission_per_day.toString()}
+                    value={option.transmission_per_day?.toString() || ''}
                     onChange={(value) => {
                       const updatedOptions = [...packageOptions]
-                      updatedOptions[index].transmission_per_day = Number(value)
+                      updatedOptions[index].transmission_per_day =
+                        value === '' ? ('' as any) : Number(value)
                       setPackageOptions(updatedOptions)
                     }}
                   />
@@ -782,10 +795,10 @@ export function BusPackageCreateForm() {
                     type="number"
                     required
                     placeholder="0"
-                    value={option.price.toString()}
+                    value={option.price?.toString() || ''}
                     onChange={(value) => {
                       const updatedOptions = [...packageOptions]
-                      updatedOptions[index].price = Number(value)
+                      updatedOptions[index].price = value === '' ? ('' as any) : Number(value)
                       setPackageOptions(updatedOptions)
                     }}
                   />
@@ -814,9 +827,9 @@ export function BusPackageCreateForm() {
                   setPackageOptions([
                     ...packageOptions,
                     {
-                      transmission_second: 0,
-                      transmission_per_day: 0,
-                      price: 0,
+                      transmission_second: '' as any,
+                      transmission_per_day: '' as any,
+                      price: '' as any,
                       description: '',
                     },
                   ])
@@ -862,11 +875,7 @@ export function BusPackageCreateForm() {
         {isLoading ? (
           <LoadingButton>등록 중...</LoadingButton>
         ) : (
-          <Button 
-            type="submit" 
-            className="bg-purple-600 hover:bg-purple-700"
-            disabled={isLoading}
-          >
+          <Button type="submit" className="bg-purple-600 hover:bg-purple-700" disabled={isLoading}>
             <Save className="mr-2 h-4 w-4" />
             버스 패키지 등록
           </Button>

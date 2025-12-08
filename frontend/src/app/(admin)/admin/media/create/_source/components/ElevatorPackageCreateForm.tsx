@@ -246,7 +246,7 @@ export function ElevatorPackageCreateForm() {
   }
 
   const handleOptionChange = (index: number, field: string, value: string | number) => {
-    const newOptions = packageOptions.map((option, i) => 
+    const newOptions = packageOptions.map((option, i) =>
       i === index ? { ...option, [field]: value } : option
     )
     setPackageOptions(newOptions)
@@ -355,7 +355,7 @@ export function ElevatorPackageCreateForm() {
               type="number"
               required
               value={watch('spec')?.toString() || ''}
-              onChange={(value) => setValue('spec', value === '' ? '' as any : Number(value))}
+              onChange={(value) => setValue('spec', value === '' ? ('' as any) : Number(value))}
               error={(errors as any).spec?.message}
             />
             <TextField
@@ -365,7 +365,9 @@ export function ElevatorPackageCreateForm() {
               required
               placeholder="1080"
               value={watch('resolution_width')?.toString() || ''}
-              onChange={(value) => setValue('resolution_width', value === '' ? '' as any : Number(value))}
+              onChange={(value) =>
+                setValue('resolution_width', value === '' ? ('' as any) : Number(value))
+              }
               error={(errors as any).resolution_width?.message}
             />
             <TextField
@@ -375,7 +377,9 @@ export function ElevatorPackageCreateForm() {
               required
               placeholder="1920"
               value={watch('resolution_height').toString()}
-              onChange={(value) => setValue('resolution_height', value === '' ? '' as any : Number(value))}
+              onChange={(value) =>
+                setValue('resolution_height', value === '' ? ('' as any) : Number(value))
+              }
               error={(errors as any).resolution_height?.message}
             />
           </FormGroup>
@@ -464,13 +468,15 @@ export function ElevatorPackageCreateForm() {
         <FormSection title="계약 정보">
           <FormGroup>
             <TextField
-              label="계약 기간"
+              label="최소 계약 기간"
               name="period_value"
               type="number"
               required
               placeholder="1"
               value={watch('period_value')?.toString() || ''}
-              onChange={(value) => setValue('period_value', value === '' ? '' as any : Number(value))}
+              onChange={(value) =>
+                setValue('period_value', value === '' ? ('' as any) : Number(value))
+              }
               error={(errors as any).period_value?.message}
             />
             <SelectField
@@ -581,7 +587,11 @@ export function ElevatorPackageCreateForm() {
                     type="number"
                     value={option.transmission_second.toString()}
                     onChange={(value) =>
-                      handleOptionChange(index, 'transmission_second', value === '' ? '' as any : Number(value))
+                      handleOptionChange(
+                        index,
+                        'transmission_second',
+                        value === '' ? ('' as any) : Number(value)
+                      )
                     }
                     error={(errors as any).options?.[index]?.transmission_second?.message}
                   />
@@ -591,7 +601,11 @@ export function ElevatorPackageCreateForm() {
                     type="number"
                     value={option.transmission_per_day.toString()}
                     onChange={(value) =>
-                      handleOptionChange(index, 'transmission_per_day', value === '' ? '' as any : Number(value))
+                      handleOptionChange(
+                        index,
+                        'transmission_per_day',
+                        value === '' ? ('' as any) : Number(value)
+                      )
                     }
                     error={(errors as any).options?.[index]?.transmission_per_day?.message}
                   />
@@ -600,7 +614,9 @@ export function ElevatorPackageCreateForm() {
                     name={`option_${index}_price`}
                     type="number"
                     value={option.price.toString()}
-                    onChange={(value) => handleOptionChange(index, 'price', value === '' ? '' as any : Number(value))}
+                    onChange={(value) =>
+                      handleOptionChange(index, 'price', value === '' ? ('' as any) : Number(value))
+                    }
                     error={(errors as any).options?.[index]?.price?.message}
                   />
                 </FormGroup>
