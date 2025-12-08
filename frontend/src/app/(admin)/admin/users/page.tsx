@@ -45,7 +45,6 @@ export default function UsersPage() {
             onSearchChange={setSearchKeyword}
             orderBy={orderBy}
             onOrderChange={setOrderBy}
-            onRefresh={refetch}
           />
         </Card>
 

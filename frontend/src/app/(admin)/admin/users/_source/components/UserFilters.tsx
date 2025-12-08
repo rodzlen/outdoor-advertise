@@ -1,8 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Button } from '@/components/ui/button'
-import { Search, RefreshCw } from 'lucide-react'
+import { Search } from 'lucide-react'
 import type { UserOrderBy } from '../types/user'
 
 interface UserFiltersProps {
@@ -10,7 +9,6 @@ interface UserFiltersProps {
   onSearchChange: (keyword: string) => void
   orderBy: UserOrderBy
   onOrderChange: (orderBy: UserOrderBy) => void
-  onRefresh: () => void
 }
 
 export function UserFilters({
@@ -18,7 +16,6 @@ export function UserFilters({
   onSearchChange,
   orderBy,
   onOrderChange,
-  onRefresh,
 }: UserFiltersProps) {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -43,32 +40,17 @@ export function UserFilters({
           </div>
         </form>
 
-        {/* 정렬 및 새로고침 */}
-        <div className="flex items-center gap-3">
-          {/* 정렬 선택 */}
-          <div className="flex items-center gap-2">
-            <label className="text-sm font-medium text-gray-700">정렬:</label>
-            <select
-              value={orderBy}
-              onChange={(e) => onOrderChange(e.target.value as UserOrderBy)}
-              className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none"
-            >
-              <option value="-created_at">최신 가입순</option>
-              <option value="created_at">오래된 가입순</option>
-            </select>
-          </div>
-
-          {/* 새로고침 버튼 */}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onRefresh}
-            className="flex items-center gap-2"
+        {/* 정렬 */}
+        <div className="flex items-center gap-2">
+          <label className="text-sm font-medium text-gray-700">정렬:</label>
+          <select
+            value={orderBy}
+            onChange={(e) => onOrderChange(e.target.value as UserOrderBy)}
+            className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none"
           >
-            <RefreshCw className="h-4 w-4" />
-            새로고침
-          </Button>
+            <option value="desc">최신 가입순</option>
+            <option value="asc">오래된 가입순</option>
+          </select>
         </div>
       </div>
 

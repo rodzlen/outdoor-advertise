@@ -14,7 +14,7 @@ export function useUserManagement() {
   const [state, setState] = useState<UserManagementState>({
     selectedUsers: new Set(),
     searchKeyword: '',
-    orderBy: '-created_at',
+    orderBy: 'desc', // desc: 최신 가입순 (내림차순), asc: 오래된 가입순 (오름차순)
     currentPage: 1,
   })
 
