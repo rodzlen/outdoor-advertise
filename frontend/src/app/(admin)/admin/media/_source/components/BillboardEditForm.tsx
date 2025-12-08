@@ -22,36 +22,37 @@ import { AddressInput } from '@/components/AddressInput'
 import { useV1AdminsBillboardsUpdatePartialUpdateMutation } from '@/generated/swagger/AdminsBillboard/AdminsBillboard.query'
 import { useV1AdminsMediasOptionsListQuery, useV1AdminsMediasOptionsCreateCreateMutation } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 
-// 전광판 수정 스키마
+// 전광판 수정 스키마 (생성폼과 일치하도록 수정)
 const billboardEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
+  title: z.string().min(1, 'SEO 타이틀을 입력해주세요'),
   type: z.string().min(1, '타입을 입력해주세요'),
-  orientation: z.string().optional(),
-  placement: z.string().optional(),
-  width: z.number().min(0, '가로 크기를 입력해주세요'),
-  height: z.number().min(0, '세로 크기를 입력해주세요'),
-  pixel_weight: z.number().min(1, '해상도(가로)를 입력해주세요'),
-  pixel_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
-  device_amount: z.number().min(1, '기기 수를 입력해주세요'),
-  surface_amount: z.number().min(1, '면 수를 입력해주세요'),
+  orientation: z.string().min(1, '방향을 입력해주세요'),
+  placement: z.string().min(1, '설치위치를 입력해주세요'),
+  width: z.coerce.number().min(1, '가로 크기를 입력해주세요'),
+  height: z.coerce.number().min(1, '세로 크기를 입력해주세요'),
+  pixel_weight: z.coerce.number().min(1, '해상도(가로)를 입력해주세요'),
+  pixel_height: z.coerce.number().min(1, '해상도(세로)를 입력해주세요'),
+  device_amount: z.coerce.number().min(1, '기기 수를 입력해주세요'),
+  surface_amount: z.coerce.number().min(1, '면 수를 입력해주세요'),
   description: z.string().optional(),
-  start_at: z.string().optional(),
-  end_at: z.string().optional(),
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
+  end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
+  period_value: z.coerce.number().min(1, '계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
   locations: z.array(z.object({ 
-    location_code: z.string() 
-  })).optional(),
+    location_code: z.string().min(1, '위치 코드가 필요합니다')
+  })).min(1, '최소 1개의 위치 정보가 필요합니다'),
   coordinates: z.array(z.object({
     lat: z.string(),
     lon: z.string(),
-    address: z.string()
+    address: z.string().optional()
   })).optional(),
   option_ids: z.array(z.object({ 
     option_id: z.number() 
-  })).optional(),
+  })).min(1, '최소 1개의 옵션을 선택해주세요'),
 })
 
 type BillboardEditFormData = z.infer<typeof billboardEditSchema>
@@ -86,9 +87,9 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   const [selectedOptions, setSelectedOptions] = useState<number[]>([])
   const [showNewOptionForm, setShowNewOptionForm] = useState(false)
   const [newOptionForm, setNewOptionForm] = useState({
-    transmission_second: 10,
-    transmission_per_day: 100,
-    price: 50000,
+    transmission_second: '' as any,
+    transmission_per_day: '' as any,
+    price: '' as any,
     description: ''
   })
 
@@ -103,19 +104,20 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     resolver: zodResolver(billboardEditSchema) as any,
     defaultValues: {
       name: '',
+      title: '',
       type: '',
       orientation: '',
       placement: '',
-      width: 0,
-      height: 0,
-      pixel_weight: 0,
-      pixel_height: 0,
-      device_amount: 0,
-      surface_amount: 0,
+      width: '' as any,
+      height: '' as any,
+      pixel_weight: '' as any,
+      pixel_height: '' as any,
+      device_amount: '' as any,
+      surface_amount: '' as any,
       description: '',
       start_at: '',
       end_at: '',
-      period_value: 1,
+      period_value: '' as any,
       period_type: '개월',
       is_visible: true,
       image_alt: '',
@@ -144,9 +146,9 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         refetchOptions()
         setShowNewOptionForm(false)
         setNewOptionForm({
-          transmission_second: 10,
-          transmission_per_day: 100,
-          price: 50000,
+          transmission_second: '' as any,
+          transmission_per_day: '' as any,
+          price: '' as any,
           description: ''
         })
         addNotification({
@@ -193,19 +195,20 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     if (initialData) {
       reset({
         name: initialData.name || '',
+        title: initialData.title || '',
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
-        width: initialData.width || 0,
-        height: initialData.height || 0,
-        pixel_weight: initialData.pixel_weight || 0,
-        pixel_height: initialData.pixel_height || 0,
-        device_amount: initialData.device_amount || 0,
-        surface_amount: initialData.surface_amount || 0,
+        width: initialData.width || ('' as any),
+        height: initialData.height || ('' as any),
+        pixel_weight: initialData.pixel_weight || ('' as any),
+        pixel_height: initialData.pixel_height || ('' as any),
+        device_amount: initialData.device_amount || ('' as any),
+        surface_amount: initialData.surface_amount || ('' as any),
         description: initialData.description || '',
         start_at: initialData.start_at || '',
         end_at: initialData.end_at || '',
-        period_value: initialData.period_value || 1,
+        period_value: initialData.period_value || ('' as any),
         period_type: initialData.period_type || '개월',
         is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
         image_alt: initialData.image_alt || '',
@@ -419,6 +422,16 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
               />
 
               <TextField
+                label="SEO 타이틀"
+                name="title"
+                required
+                placeholder="예: 매체이름 | 애드로버 AI"
+                value={watch('title')}
+                onChange={(value) => setValue('title', value)}
+                error={errors.title?.message}
+              />
+
+              <TextField
                 label="타입"
                 name="type"
                 required
@@ -431,6 +444,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
               <TextField
                 label="방향"
                 name="orientation"
+                required
                 placeholder="예: 북향, 남향, 동향, 서향"
                 value={watch('orientation')}
                 onChange={(value) => setValue('orientation', value)}
@@ -440,6 +454,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
               <TextField
                 label="설치위치"
                 name="placement"
+                required
                 placeholder="예: 건물 외벽, 옥상, 지면"
                 value={watch('placement')}
                 onChange={(value) => setValue('placement', value)}
@@ -472,8 +487,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   type="number"
                   required
                   placeholder="예: 13.0"
-                  value={watch('width')?.toString()}
-                  onChange={(value) => setValue('width', Number(value))}
+                  value={watch('width')?.toString() || ''}
+                  onChange={(value) => setValue('width', value === '' ? '' as any : Number(value))}
                   error={errors.width?.message}
                 />
 
@@ -483,8 +498,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   type="number"
                   required
                   placeholder="예: 17.3"
-                  value={watch('height')?.toString()}
-                  onChange={(value) => setValue('height', Number(value))}
+                  value={watch('height')?.toString() || ''}
+                  onChange={(value) => setValue('height', value === '' ? '' as any : Number(value))}
                   error={errors.height?.message}
                 />
               </div>
@@ -496,8 +511,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   type="number"
                   required
                   placeholder="예: 1280"
-                  value={watch('pixel_weight')?.toString()}
-                  onChange={(value) => setValue('pixel_weight', Number(value))}
+                  value={watch('pixel_weight')?.toString() || ''}
+                  onChange={(value) => setValue('pixel_weight', value === '' ? '' as any : Number(value))}
                   error={errors.pixel_weight?.message}
                 />
 
@@ -507,8 +522,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   type="number"
                   required
                   placeholder="예: 1696"
-                  value={watch('pixel_height')?.toString()}
-                  onChange={(value) => setValue('pixel_height', Number(value))}
+                  value={watch('pixel_height')?.toString() || ''}
+                  onChange={(value) => setValue('pixel_height', value === '' ? '' as any : Number(value))}
                   error={errors.pixel_height?.message}
                 />
               </div>
@@ -520,8 +535,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   type="number"
                   required
                   placeholder="예: 1"
-                  value={watch('device_amount')?.toString()}
-                  onChange={(value) => setValue('device_amount', Number(value))}
+                  value={watch('device_amount')?.toString() || ''}
+                  onChange={(value) => setValue('device_amount', value === '' ? '' as any : Number(value))}
                   error={errors.device_amount?.message}
                 />
 
@@ -531,8 +546,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   type="number"
                   required
                   placeholder="예: 1"
-                  value={watch('surface_amount')?.toString()}
-                  onChange={(value) => setValue('surface_amount', Number(value))}
+                  value={watch('surface_amount')?.toString() || ''}
+                  onChange={(value) => setValue('surface_amount', value === '' ? '' as any : Number(value))}
                   error={errors.surface_amount?.message}
                 />
               </div>
@@ -549,7 +564,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">운영 시작 시간</label>
+                  <label className="text-sm font-medium">운영 시작 시간 <span className="text-red-500">*</span></label>
                   <input
                     type="time"
                     className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
@@ -560,7 +575,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">운영 종료 시간</label>
+                  <label className="text-sm font-medium">운영 종료 시간 <span className="text-red-500">*</span></label>
                   <input
                     type="time"
                     className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
@@ -578,8 +593,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   type="number"
                   required
                   placeholder="예: 1"
-                  value={watch('period_value')?.toString()}
-                  onChange={(value) => setValue('period_value', Number(value))}
+                  value={watch('period_value')?.toString() || ''}
+                  onChange={(value) => setValue('period_value', value === '' ? ('' as any) : Number(value))}
                   error={errors.period_value?.message}
                 />
 
@@ -716,10 +731,10 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                             <input
                               type="number"
                               min="1"
-                              value={newOptionForm.transmission_second}
+                              value={newOptionForm.transmission_second?.toString() || ''}
                               onChange={(e) => setNewOptionForm(prev => ({
                                 ...prev,
-                                transmission_second: Number(e.target.value)
+                                transmission_second: e.target.value === '' ? ('' as any) : Number(e.target.value)
                               }))}
                               className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                             />
@@ -732,10 +747,10 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                             <input
                               type="number"
                               min="1"
-                              value={newOptionForm.transmission_per_day}
+                              value={newOptionForm.transmission_per_day?.toString() || ''}
                               onChange={(e) => setNewOptionForm(prev => ({
                                 ...prev,
-                                transmission_per_day: Number(e.target.value)
+                                transmission_per_day: e.target.value === '' ? ('' as any) : Number(e.target.value)
                               }))}
                               className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                             />
@@ -749,10 +764,10 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                           <input
                             type="number"
                             min="0"
-                            value={newOptionForm.price}
+                            value={newOptionForm.price?.toString() || ''}
                             onChange={(e) => setNewOptionForm(prev => ({
                               ...prev,
-                              price: Number(e.target.value)
+                              price: e.target.value === '' ? ('' as any) : Number(e.target.value)
                             }))}
                             className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                           />
@@ -781,9 +796,9 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                             onClick={() => {
                               setShowNewOptionForm(false)
                               setNewOptionForm({
-                                transmission_second: 10,
-                                transmission_per_day: 100,
-                                price: 50000,
+                                transmission_second: '' as any,
+                                transmission_per_day: '' as any,
+                                price: '' as any,
                                 description: ''
                               })
                             }}
