@@ -14,6 +14,7 @@ import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
 import { useMediaList } from '@/hooks/use-media-list'
 import { useV1MediasLocationsRetrieveQuery } from '@/generated/swagger/MediaLocation/MediaLocation.query'
 import type { V1MediasLocationsRetrieveParamsEnumType } from '@/generated/swagger/@types/data-contracts'
+import { useMobileMenu } from '@/hooks/use-mobile-menu'
 
 interface MediaListClientProps {
   searchParams: {
@@ -32,6 +33,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const { toggleBookmark } = useBookmarks()
   const { isAuthenticated } = useAuth()
   const { openLoginModal } = useAuthModal()
+  const { isMobileMenuOpen, subscribe } = useMobileMenu()
 
   // 탭 상태 관리 - 로컬 상태 사용
   const [activeTab, setActiveTab] = useState<MediaCategory>(searchParams.type || 'billboard')
@@ -50,6 +52,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
   const [currentDongs, setCurrentDongs] = useState<Location[]>([])
   const [searchInput, setSearchInput] = useState(searchQuery)
+  const [mobileMenuState, setMobileMenuState] = useState(isMobileMenuOpen)
 
   // 페이지당 아이템 수 상수
   const ITEMS_PER_PAGE = 30
@@ -279,6 +282,14 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
   // handleProductTypeChange 제거 (통합 API 사용으로 불필요)
 
+  // 모바일 메뉴 상태 구독
+  useEffect(() => {
+    const unsubscribe = subscribe((isOpen) => {
+      setMobileMenuState(isOpen)
+    })
+    return unsubscribe
+  }, [subscribe])
+
   // JSON-LD를 위한 데이터 준비
   const jsonLdItems = transformedData.map((item) => ({
     id: String(item.id),
@@ -297,8 +308,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
         items={jsonLdItems}
       />
 
-      {/* Header - Sticky */}
-      <div className="sticky top-20 isolate z-50 bg-white pt-5">
+      {/* Header - Sticky (모바일에서 메뉴 열림 시 완전 숨김) */}
+      {!mobileMenuState && (
+        <div className="sticky top-20 isolate z-50 bg-white pt-5 transition-all duration-300 ease-out">
         {/* Category Tabs */}
         <div className="container mx-auto max-w-full">
           <div className="scrollbar-hide flex items-center gap-4 overflow-x-auto">
@@ -416,7 +428,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
         {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
         <div className="-mx-5 border-b border-gray-200 sm:-mx-20"></div>
-      </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <main

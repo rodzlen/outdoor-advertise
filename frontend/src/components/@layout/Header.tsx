@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useAuthModal } from '@/components/ui/modal-v2/hooks/use-auth-modal'
 import { AuthService } from '@/services/auth.service'
 import { useNotification } from '@/app/(admin)/admin/_components/notification'
+import { useMobileMenu } from '@/hooks/use-mobile-menu'
 
 interface HeaderProps {
   isAuthenticated?: boolean
@@ -22,7 +23,7 @@ interface HeaderProps {
 }
 
 export default function Header({ isAuthenticated = false, userName }: HeaderProps) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const { isMobileMenuOpen, toggleMobileMenu, setMobileMenuOpen } = useMobileMenu()
   const { openLoginModal, openSignupModal } = useAuthModal()
   const { addNotification } = useNotification()
   const pathname = usePathname()
@@ -71,12 +72,9 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
   // 루트 페이지 (캠페인 생성)인지 확인
   const isRootPage = pathname === '/'
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen)
-  }
 
   return (
-    <header className="sticky top-0 z-50 max-w-full bg-white">
+    <header className="sticky top-0 z-[101] max-w-full bg-white">
       <div className="mx-auto w-full max-w-full">
         <div className="relative flex h-20 items-center justify-between px-2 sm:px-10 md:px-10 lg:px-20">
           {/* 로고 */}
@@ -206,7 +204,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                     ? 'font-bold text-neutral-800'
                     : 'font-normal text-neutral-500 hover:text-neutral-800'
                 }`}
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => setMobileMenuOpen(false)}
               >
                 캠페인 생성
               </Link>
@@ -217,7 +215,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                     ? 'font-bold text-neutral-800'
                     : 'font-normal text-neutral-500 hover:text-neutral-800'
                 }`}
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => setMobileMenuOpen(false)}
               >
                 매체 찾기
               </Link>
@@ -230,7 +228,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                         ? 'font-bold text-neutral-800'
                         : 'font-normal text-neutral-500 hover:text-neutral-800'
                     }`}
-                    onClick={() => setIsMobileMenuOpen(false)}
+                    onClick={() => setMobileMenuOpen(false)}
                   >
                     캠페인
                   </Link>
@@ -241,7 +239,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                         ? 'font-bold text-neutral-800'
                         : 'font-normal text-neutral-500 hover:text-neutral-800'
                     }`}
-                    onClick={() => setIsMobileMenuOpen(false)}
+                    onClick={() => setMobileMenuOpen(false)}
                   >
                     관심 매체
                   </Link>
@@ -265,7 +263,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                       className="w-full justify-start text-neutral-800"
                       asChild
                     >
-                      <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)}>
+                      <Link href="/profile" onClick={() => setMobileMenuOpen(false)}>
                         <User className="mr-2 h-4 w-4" />
                         프로필
                       </Link>
@@ -274,7 +272,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                       variant="ghost"
                       className="text-error hover:text-error w-full justify-start hover:bg-red-50"
                       onClick={() => {
-                        setIsMobileMenuOpen(false)
+                        setMobileMenuOpen(false)
                         handleLogout()
                       }}
                     >
@@ -286,7 +284,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
                   <button
                     className="w-full rounded-full text-base font-semibold text-neutral-500 hover:text-neutral-800"
                     onClick={() => {
-                      setIsMobileMenuOpen(false)
+                      setMobileMenuOpen(false)
                       openLoginModal()
                     }}
                   >
