@@ -49,7 +49,7 @@ export function BillboardCreateForm() {
     watch,
     setFocus,
   } = useForm<BillboardFormData>({
-    resolver: zodResolver(billboardSchema),
+    resolver: zodResolver(billboardSchema) as any,
     defaultValues: {
       name: '',
       title: '',
@@ -57,21 +57,21 @@ export function BillboardCreateForm() {
       type: '',
       orientation: '',
       placement: '',
-      pixel_weight: 0,
-      pixel_height: 0,
-      device_amount: 0,
-      surface_amount: 0,
+      pixel_weight: '' as any,
+      pixel_height: '' as any,
+      device_amount: '' as any,
+      surface_amount: '' as any,
       start_at: '',
       end_at: '',
       priceUnit: 'month',
-      periodValue: 1,
+      periodValue: '' as any,
       location: {},
       locations: [],
       coordinates: [],
       options: [],
       specifications: {
-        width: 0,
-        height: 0,
+        width: '' as any,
+        height: '' as any,
       },
       description: '',
     },
@@ -210,7 +210,7 @@ export function BillboardCreateForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-6">
       {/* 기본 정보 */}
       <Card className="p-6">
         <FormSection title="기본 정보" description="전광판의 기본 정보를 입력해주세요.">
@@ -290,7 +290,7 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 1920"
                 value={watch('pixel_weight')?.toString() || ''}
-                onChange={(value) => setValue('pixel_weight', Number(value))}
+                onChange={(value) => setValue('pixel_weight', value === '' ? '' as any : Number(value))}
                 error={errors.pixel_weight?.message}
                 hint="픽셀 단위"
               />
@@ -302,7 +302,7 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 1080"
                 value={watch('pixel_height')?.toString() || ''}
-                onChange={(value) => setValue('pixel_height', Number(value))}
+                onChange={(value) => setValue('pixel_height', value === '' ? '' as any : Number(value))}
                 error={errors.pixel_height?.message}
                 hint="픽셀 단위"
               />
@@ -316,7 +316,7 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 1"
                 value={watch('device_amount')?.toString() || ''}
-                onChange={(value) => setValue('device_amount', Number(value))}
+                onChange={(value) => setValue('device_amount', value === '' ? '' as any : Number(value))}
                 error={errors.device_amount?.message}
                 hint="설치된 기기의 개수"
               />
@@ -328,7 +328,7 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 2"
                 value={watch('surface_amount')?.toString() || ''}
-                onChange={(value) => setValue('surface_amount', Number(value))}
+                onChange={(value) => setValue('surface_amount', value === '' ? '' as any : Number(value))}
                 error={errors.surface_amount?.message}
                 hint="전광판 면의 개수"
               />
@@ -485,7 +485,7 @@ export function BillboardCreateForm() {
                 required
                 placeholder="1"
                 value={watch('periodValue')?.toString() || ''}
-                onChange={(value) => setValue('periodValue', Number(value))}
+                onChange={(value) => setValue('periodValue', value === '' ? '' as any : Number(value))}
                 error={errors.periodValue?.message}
                 hint={`${watch('priceUnit') === 'week' ? '주' : '개월'} 단위`}
               />
@@ -545,7 +545,7 @@ export function BillboardCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].transmission_second = Number(value)
+                      updatedOptions[index].transmission_second = value === '' ? '' as any : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.transmission_second?.message}
@@ -568,7 +568,7 @@ export function BillboardCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].transmission_per_day = Number(value)
+                      updatedOptions[index].transmission_per_day = value === '' ? '' as any : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.transmission_per_day?.message}
@@ -593,7 +593,7 @@ export function BillboardCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].price = Number(value)
+                      updatedOptions[index].price = value === '' ? '' as any : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.price?.message}
@@ -661,7 +661,7 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 1200"
                 value={watch('specifications.width')?.toString()}
-                onChange={(value) => setValue('specifications.width', Number(value))}
+                onChange={(value) => setValue('specifications.width', value === '' ? '' as any : Number(value))}
                 error={errors.specifications?.width?.message}
               />
 
@@ -672,7 +672,7 @@ export function BillboardCreateForm() {
                 type="number"
                 placeholder="예: 800"
                 value={watch('specifications.height')?.toString()}
-                onChange={(value) => setValue('specifications.height', Number(value))}
+                onChange={(value) => setValue('specifications.height', value === '' ? '' as any : Number(value))}
                 error={errors.specifications?.height?.message}
               />
             </div>

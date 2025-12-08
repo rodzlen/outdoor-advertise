@@ -49,11 +49,11 @@ export function ApartmentCreateForm() {
     watch,
     setFocus,
   } = useForm<ApartmentFormData>({
-    resolver: zodResolver(apartmentSchema),
+    resolver: zodResolver(apartmentSchema) as any,
     defaultValues: {
       category: 'apartment',
       priceUnit: 'month',
-      periodValue: 1,
+      periodValue: '' as any,
       name: '',
       title: '',
       brand: '',
@@ -62,12 +62,12 @@ export function ApartmentCreateForm() {
       placement: '',
       complex_name: '',
       building_type: '',
-      occupancy_year: '',
-      households: '',
-      total_structure: '',
-      ev_internal_monitor: '',
-      waiting_area_monitor: '',
-      unit_price: '',
+      occupancy_year: '' as any,
+      households: '' as any,
+      total_structure: '' as any,
+      ev_internal_monitor: '' as any,
+      waiting_area_monitor: '' as any,
+      unit_price: '' as any,
       start_at: '',
       end_at: '',
       location: {},
@@ -75,9 +75,9 @@ export function ApartmentCreateForm() {
       coordinates: [],
       options: [],
       specifications: {
-        spec: 0,
-        resolution_width: 0,
-        resolution_height: 0,
+        spec: '' as any,
+        resolution_width: '' as any,
+        resolution_height: '' as any,
       },
       description: '',
     },
@@ -234,7 +234,7 @@ export function ApartmentCreateForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-6">
       {/* 기본 정보 */}
       <Card className="p-6">
         <FormSection title="기본 정보" description="아파트의 기본 정보를 입력해주세요.">
@@ -341,7 +341,7 @@ export function ApartmentCreateForm() {
                 required
                 placeholder="예: 2020"
                 value={watch('occupancy_year')?.toString()}
-                onChange={(value) => setValue('occupancy_year', value === '' ? '' : Number(value))}
+                onChange={(value) => setValue('occupancy_year', value === '' ? '' as any : Number(value))}
                 error={errors.occupancy_year?.message}
               />
             </div>
@@ -354,7 +354,7 @@ export function ApartmentCreateForm() {
                 required
                 placeholder="예: 500"
                 value={watch('households')?.toString()}
-                onChange={(value) => setValue('households', value === '' ? '' : Number(value))}
+                onChange={(value) => setValue('households', value === '' ? '' as any : Number(value))}
                 error={errors.households?.message}
               />
 
@@ -365,7 +365,7 @@ export function ApartmentCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('total_structure')?.toString()}
-                onChange={(value) => setValue('total_structure', value === '' ? '' : Number(value))}
+                onChange={(value) => setValue('total_structure', value === '' ? '' as any : Number(value))}
                 error={errors.total_structure?.message}
               />
             </div>
@@ -377,7 +377,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 2"
                 value={watch('ev_internal_monitor')?.toString()}
-                onChange={(value) => setValue('ev_internal_monitor', value === '' ? '' : Number(value))}
+                onChange={(value) => setValue('ev_internal_monitor', value === '' ? '' as any : Number(value))}
                 error={errors.ev_internal_monitor?.message}
                 hint="대"
               />
@@ -388,7 +388,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 1"
                 value={watch('waiting_area_monitor')?.toString()}
-                onChange={(value) => setValue('waiting_area_monitor', value === '' ? '' : Number(value))}
+                onChange={(value) => setValue('waiting_area_monitor', value === '' ? '' as any : Number(value))}
                 error={errors.waiting_area_monitor?.message}
                 hint="대"
               />
@@ -401,7 +401,7 @@ export function ApartmentCreateForm() {
               required
               placeholder="예: 50000"
               value={watch('unit_price')?.toString()}
-              onChange={(value) => setValue('unit_price', value === '' ? '' : Number(value))}
+              onChange={(value) => setValue('unit_price', value === '' ? '' as any : Number(value))}
               error={errors.unit_price?.message}
               hint="원 단위로 입력"
             />
@@ -551,7 +551,7 @@ export function ApartmentCreateForm() {
                 required
                 placeholder="1"
                 value={watch('periodValue')?.toString() || ''}
-                onChange={(value) => setValue('periodValue', Number(value))}
+                onChange={(value) => setValue('periodValue', value === '' ? '' as any : Number(value))}
                 error={errors.periodValue?.message}
                 hint={`${watch('priceUnit') === 'week' ? '주' : '개월'} 단위`}
               />
@@ -612,7 +612,7 @@ export function ApartmentCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].transmission_second = Number(value)
+                      updatedOptions[index].transmission_second = value === '' ? '' as any : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.transmission_second?.message}
@@ -635,7 +635,7 @@ export function ApartmentCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].transmission_per_day = Number(value)
+                      updatedOptions[index].transmission_per_day = value === '' ? '' as any : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.transmission_per_day?.message}
@@ -660,7 +660,7 @@ export function ApartmentCreateForm() {
                           price: 0,
                         }
                       }
-                      updatedOptions[index].price = Number(value)
+                      updatedOptions[index].price = value === '' ? '' as any : Number(value)
                       setValue('options', updatedOptions)
                     }}
                     error={errors.options?.[index]?.price?.message}
@@ -726,7 +726,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 55"
                 value={watch('specifications.spec')?.toString()}
-                onChange={(value) => setValue('specifications.spec', value === '' ? '' : Number(value))}
+                onChange={(value) => setValue('specifications.spec', value === '' ? '' as any : Number(value))}
               />
 
               <TextField
@@ -735,7 +735,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 1920"
                 value={watch('specifications.resolution_width')?.toString()}
-                onChange={(value) => setValue('specifications.resolution_width', value === '' ? '' : Number(value))}
+                onChange={(value) => setValue('specifications.resolution_width', value === '' ? '' as any : Number(value))}
               />
 
               <TextField
@@ -744,7 +744,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 1080"
                 value={watch('specifications.resolution_height')?.toString()}
-                onChange={(value) => setValue('specifications.resolution_height', value === '' ? '' : Number(value))}
+                onChange={(value) => setValue('specifications.resolution_height', value === '' ? '' as any : Number(value))}
               />
             </div>
 

@@ -59,11 +59,11 @@ export function BusStopCreateForm() {
     watch,
     setFocus,
   } = useForm<BusStopFormData>({
-    resolver: zodResolver(busStopSchema),
+    resolver: zodResolver(busStopSchema) as any,
     defaultValues: {
       category: 'busStop',
       priceUnit: 'month',
-      periodValue: 1,
+      periodValue: '' as any,
       name: '',
       title: '',
       type: '',
@@ -71,9 +71,9 @@ export function BusStopCreateForm() {
       placement: '',
       start_at: '',
       end_at: '',
-      device: 0,
-      surface: 0,
-      total_structure_count: 0,
+      device: '' as any,
+      surface: '' as any,
+      total_structure_count: '' as any,
       location: {},
       bus_codes: [],
       bus_options: [],
@@ -241,7 +241,7 @@ export function BusStopCreateForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-6">
       {/* 기본 정보 */}
       <Card className="p-6">
         <FormSection title="기본 정보" description="버스정류장의 기본 정보를 입력해주세요.">
@@ -370,7 +370,7 @@ export function BusStopCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('device')?.toString() || ''}
-                onChange={(value) => setValue('device', Number(value))}
+                onChange={(value) => setValue('device', value === '' ? '' as any : Number(value))}
                 error={errors.device?.message}
               />
 
@@ -381,7 +381,7 @@ export function BusStopCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('surface')?.toString() || ''}
-                onChange={(value) => setValue('surface', Number(value))}
+                onChange={(value) => setValue('surface', value === '' ? '' as any : Number(value))}
                 error={errors.surface?.message}
               />
 
@@ -392,7 +392,7 @@ export function BusStopCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('total_structure_count')?.toString() || ''}
-                onChange={(value) => setValue('total_structure_count', Number(value))}
+                onChange={(value) => setValue('total_structure_count', value === '' ? '' as any : Number(value))}
                 error={errors.total_structure_count?.message}
               />
             </div>
@@ -534,7 +534,7 @@ export function BusStopCreateForm() {
                 required
                 placeholder="1"
                 value={watch('periodValue')?.toString() || ''}
-                onChange={(value) => setValue('periodValue', Number(value))}
+                onChange={(value) => setValue('periodValue', value === '' ? '' as any : Number(value))}
                 error={errors.periodValue?.message}
                 hint={`${watch('priceUnit') === 'week' ? '주' : '개월'} 단위`}
               />
@@ -689,7 +689,7 @@ export function BusStopCreateForm() {
                               value={option.transmission_second.toString()}
                               onChange={(value) => {
                                 const newOptions = [...busStopOptionsMapping[address.id]]
-                                newOptions[optionIndex].transmission_second = Number(value)
+                                newOptions[optionIndex].transmission_second = value === '' ? '' as any : Number(value)
                                 updateBusStopOptions({
                                   ...busStopOptionsMapping,
                                   [address.id]: newOptions,
@@ -706,7 +706,7 @@ export function BusStopCreateForm() {
                               value={option.transmission_per_day.toString()}
                               onChange={(value) => {
                                 const newOptions = [...busStopOptionsMapping[address.id]]
-                                newOptions[optionIndex].transmission_per_day = Number(value)
+                                newOptions[optionIndex].transmission_per_day = value === '' ? '' as any : Number(value)
                                 updateBusStopOptions({
                                   ...busStopOptionsMapping,
                                   [address.id]: newOptions,
@@ -725,7 +725,7 @@ export function BusStopCreateForm() {
                               value={option.price.toString()}
                               onChange={(value) => {
                                 const newOptions = [...busStopOptionsMapping[address.id]]
-                                newOptions[optionIndex].price = Number(value)
+                                newOptions[optionIndex].price = value === '' ? '' as any : Number(value)
                                 updateBusStopOptions({
                                   ...busStopOptionsMapping,
                                   [address.id]: newOptions,

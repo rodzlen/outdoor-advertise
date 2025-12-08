@@ -11,10 +11,10 @@ export const billboardSchema = z.object({
   placement: z.string().min(1, '설치위치를 입력해 주세요'),
 
   // 전광판 전용 사양 필드
-  pixel_weight: z.number().min(1, '픽셀 가로를 입력해 주세요'),
-  pixel_height: z.number().min(1, '픽셀 세로를 입력해 주세요'),
-  device_amount: z.number().min(1, '기기 수를 입력해 주세요'),
-  surface_amount: z.number().min(1, '면 수를 입력해 주세요'),
+  pixel_weight: z.coerce.number().min(1, '픽셀 가로를 입력해 주세요'),
+  pixel_height: z.coerce.number().min(1, '픽셀 세로를 입력해 주세요'),
+  device_amount: z.coerce.number().min(1, '기기 수를 입력해 주세요'),
+  surface_amount: z.coerce.number().min(1, '면 수를 입력해 주세요'),
 
   // 운영 시간
   start_at: z.string().min(1, '운영 시작 시간을 입력해 주세요.'),
@@ -53,19 +53,19 @@ export const billboardSchema = z.object({
   options: z
     .array(
       z.object({
-        transmission_second: z.number().min(1, '송출 시간을 입력해 주세요'),
-        transmission_per_day: z.number().min(1, '하루 송출 횟수를 입력해 주세요'),
-        price: z.number().min(1, '가격을 입력해주세요'),
+        transmission_second: z.coerce.number().min(1, '송출 시간을 입력해 주세요'),
+        transmission_per_day: z.coerce.number().min(1, '하루 송출 횟수를 입력해 주세요'),
+        price: z.coerce.number().min(1, '가격을 입력해주세요'),
         description: z.string().optional(),
       })
     )
     .min(1, '옵션을 추가해 주세요'),
 
   priceUnit: z.enum(['week', 'month']),
-  periodValue: z.number().min(1, '최소 계약기간을 입력해 주세요'),
+  periodValue: z.coerce.number().min(1, '최소 계약기간을 입력해 주세요'),
   specifications: z.object({
-    width: z.number().min(1, '가로 크기를 입력해 주세요'),
-    height: z.number().min(1, '세로 크기를 입력해 주세요'),
+    width: z.coerce.number().min(1, '가로 크기를 입력해 주세요'),
+    height: z.coerce.number().min(1, '세로 크기를 입력해 주세요'),
   }),
   description: z.string().min(1, '상세 설명을 입력해 주세요'),
 })

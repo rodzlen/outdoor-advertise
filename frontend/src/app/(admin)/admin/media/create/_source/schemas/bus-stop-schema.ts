@@ -12,9 +12,9 @@ export const busStopSchema = z
     orientation: z.string().min(1, '방향을 입력해주세요'),
     placement: z.string().min(1, '설치위치를 입력해주세요'),
     address_description: z.string().optional(),
-    device: z.number().min(1, '기기 수를 입력해주세요'),
-    surface: z.number().min(1, '면 수를 입력해주세요'),
-    total_structure_count: z.number().min(1, '총 구좌 수를 입력해주세요'),
+    device: z.coerce.number().min(1, '기기 수를 입력해주세요'),
+    surface: z.coerce.number().min(1, '면 수를 입력해주세요'),
+    total_structure_count: z.coerce.number().min(1, '총 구좌 수를 입력해주세요'),
 
     // 운영 시간
     start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
@@ -42,9 +42,9 @@ export const busStopSchema = z
     bus_options: z
       .array(
         z.object({
-          transmission_second: z.number().min(0, '송출 시간을 입력해주세요'),
-          transmission_per_day: z.number().min(0, '하루 송출 횟수를 입력해주세요'),
-          price: z.number().min(0, '가격을 입력해주세요'),
+          transmission_second: z.coerce.number().min(0, '송출 시간을 입력해주세요'),
+          transmission_per_day: z.coerce.number().min(0, '하루 송출 횟수를 입력해주세요'),
+          price: z.coerce.number().min(0, '가격을 입력해주세요'),
           description: z.string().optional(),
           bus_stop_code: z.string().optional(), // 디지털쉘터용
         })
@@ -52,7 +52,7 @@ export const busStopSchema = z
       .min(1, '최소 1개의 옵션을 추가해주세요'),
 
     priceUnit: z.enum(['week', 'month'], '가격 단위를 선택해주세요'),
-    periodValue: z.number().min(1, '최소 계약기간을 입력해주세요'),
+    periodValue: z.coerce.number().min(1, '최소 계약기간을 입력해주세요'),
     specifications: z.object({
       spec: z.string().optional(),
       resolution: z.string().optional(),
