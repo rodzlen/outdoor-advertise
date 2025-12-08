@@ -54,19 +54,32 @@ export function ApartmentCreateForm() {
       category: 'apartment',
       priceUnit: 'month',
       periodValue: 1,
+      name: '',
       title: '',
+      brand: '',
+      type: '',
+      orientation: '',
+      placement: '',
+      complex_name: '',
+      building_type: '',
+      occupancy_year: '',
+      households: '',
+      total_structure: '',
+      ev_internal_monitor: '',
+      waiting_area_monitor: '',
+      unit_price: '',
+      start_at: '',
+      end_at: '',
       location: {},
       locations: [],
       coordinates: [],
-      options: [
-        {
-          transmission_second: 1,
-          transmission_per_day: 1,
-          price: 0,
-          description: '',
-        },
-      ],
-      specifications: {},
+      options: [],
+      specifications: {
+        spec: 0,
+        resolution_width: 0,
+        resolution_height: 0,
+      },
+      description: '',
     },
   })
 
@@ -127,6 +140,39 @@ export function ApartmentCreateForm() {
       }
       
       let element = document.querySelector(selector) as HTMLElement
+      
+      // 첫 번째 selector로 찾지 못했을 경우 대체 방법들 시도
+      if (!element) {
+        // 라벨 텍스트로 찾기 (SelectField 등)
+        const labelMap: Record<string, string[]> = {
+          'building_type': ['건물유형'],
+          'priceUnit': ['가격 단위'],
+          'complex_name': ['단지명'],
+          'brand': ['브랜드'],
+          'type': ['타입'],
+          'orientation': ['방향'],
+          'placement': ['설치위치'],
+          'options': ['옵션 정보'],
+        }
+        
+        if (labelMap[firstErrorField]) {
+          for (const labelText of labelMap[firstErrorField]) {
+            const labelElement = Array.from(document.querySelectorAll('label')).find(
+              label => label.textContent?.includes(labelText)
+            )
+            if (labelElement) {
+              // 라벨의 부모나 다음 요소에서 input/select 찾기
+              element = labelElement.closest('.space-y-2, .mb-2, .grid')?.querySelector('input, select, button[role="combobox"]') as HTMLElement
+              if (element) break
+            }
+          }
+        }
+        
+        // 여전히 찾지 못했다면 data-field-name 속성으로 찾기
+        if (!element) {
+          element = document.querySelector(`[data-field-name="${firstErrorField}"]`) as HTMLElement
+        }
+      }
       
       if (element) {
         // 부드러운 스크롤
@@ -271,20 +317,22 @@ export function ApartmentCreateForm() {
             />
 
             <div className="grid grid-cols-2 gap-4">
-              <SelectField
-                label="건물유형"
-                name="building_type"
-                required
-                options={[
-                  { value: '아파트', label: '아파트' },
-                  { value: '오피스텔', label: '오피스텔' },
-                  { value: '상가', label: '상가' },
-                  { value: '빌딩', label: '빌딩' },
-                ]}
-                value={watch('building_type')}
-                onChange={(value) => setValue('building_type', value)}
-                error={errors.building_type?.message}
-              />
+              <div data-field-name="building_type">
+                <SelectField
+                  label="건물유형"
+                  name="building_type"
+                  required
+                  options={[
+                    { value: '아파트', label: '아파트' },
+                    { value: '오피스텔', label: '오피스텔' },
+                    { value: '상가', label: '상가' },
+                    { value: '빌딩', label: '빌딩' },
+                  ]}
+                  value={watch('building_type')}
+                  onChange={(value) => setValue('building_type', value)}
+                  error={errors.building_type?.message}
+                />
+              </div>
 
               <TextField
                 label="입주년도"
@@ -293,7 +341,7 @@ export function ApartmentCreateForm() {
                 required
                 placeholder="예: 2020"
                 value={watch('occupancy_year')?.toString()}
-                onChange={(value) => setValue('occupancy_year', Number(value))}
+                onChange={(value) => setValue('occupancy_year', value === '' ? '' : Number(value))}
                 error={errors.occupancy_year?.message}
               />
             </div>
@@ -306,7 +354,7 @@ export function ApartmentCreateForm() {
                 required
                 placeholder="예: 500"
                 value={watch('households')?.toString()}
-                onChange={(value) => setValue('households', Number(value))}
+                onChange={(value) => setValue('households', value === '' ? '' : Number(value))}
                 error={errors.households?.message}
               />
 
@@ -317,7 +365,7 @@ export function ApartmentCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('total_structure')?.toString()}
-                onChange={(value) => setValue('total_structure', Number(value))}
+                onChange={(value) => setValue('total_structure', value === '' ? '' : Number(value))}
                 error={errors.total_structure?.message}
               />
             </div>
@@ -329,7 +377,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 2"
                 value={watch('ev_internal_monitor')?.toString()}
-                onChange={(value) => setValue('ev_internal_monitor', Number(value))}
+                onChange={(value) => setValue('ev_internal_monitor', value === '' ? '' : Number(value))}
                 error={errors.ev_internal_monitor?.message}
                 hint="대"
               />
@@ -340,7 +388,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 1"
                 value={watch('waiting_area_monitor')?.toString()}
-                onChange={(value) => setValue('waiting_area_monitor', Number(value))}
+                onChange={(value) => setValue('waiting_area_monitor', value === '' ? '' : Number(value))}
                 error={errors.waiting_area_monitor?.message}
                 hint="대"
               />
@@ -353,7 +401,7 @@ export function ApartmentCreateForm() {
               required
               placeholder="예: 50000"
               value={watch('unit_price')?.toString()}
-              onChange={(value) => setValue('unit_price', Number(value))}
+              onChange={(value) => setValue('unit_price', value === '' ? '' : Number(value))}
               error={errors.unit_price?.message}
               hint="원 단위로 입력"
             />
@@ -519,6 +567,11 @@ export function ApartmentCreateForm() {
           description="아파트의 송출 및 가격 정보를 설정해주세요. 여러 옵션을 추가할 수 있습니다."
         >
           <FormGroup>
+            {errors.options && (!watch('options') || watch('options')?.length === 0) && (
+              <div className="mb-4 rounded-md border border-red-300 bg-red-50 p-3" data-field-name="options">
+                <p className="text-sm text-red-600">{errors.options.message}</p>
+              </div>
+            )}
             {/* 옵션 목록 */}
             {(watch('options') || []).map((option, index) => (
               <div key={index} className="mb-4 rounded-lg border border-gray-200 p-4">
@@ -646,8 +699,8 @@ export function ApartmentCreateForm() {
                 onClick={() => {
                   const currentOptions = watch('options') || []
                   const newOption = {
-                    transmission_second: 1,
-                    transmission_per_day: 1,
+                    transmission_second: 0,
+                    transmission_per_day: 0,
                     price: 0,
                     description: '',
                   }
@@ -673,7 +726,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 55"
                 value={watch('specifications.spec')?.toString()}
-                onChange={(value) => setValue('specifications.spec', Number(value))}
+                onChange={(value) => setValue('specifications.spec', value === '' ? '' : Number(value))}
               />
 
               <TextField
@@ -682,7 +735,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 1920"
                 value={watch('specifications.resolution_width')?.toString()}
-                onChange={(value) => setValue('specifications.resolution_width', Number(value))}
+                onChange={(value) => setValue('specifications.resolution_width', value === '' ? '' : Number(value))}
               />
 
               <TextField
@@ -691,7 +744,7 @@ export function ApartmentCreateForm() {
                 type="number"
                 placeholder="예: 1080"
                 value={watch('specifications.resolution_height')?.toString()}
-                onChange={(value) => setValue('specifications.resolution_height', Number(value))}
+                onChange={(value) => setValue('specifications.resolution_height', value === '' ? '' : Number(value))}
               />
             </div>
 
@@ -704,14 +757,6 @@ export function ApartmentCreateForm() {
               rows={4}
             />
 
-            <TextAreaField
-              label="추가 정보"
-              name="detailInfo"
-              placeholder="기타 상세 정보를 입력하세요"
-              value={watch('detailInfo')}
-              onChange={(value) => setValue('detailInfo', value)}
-              rows={3}
-            />
           </FormGroup>
         </FormSection>
       </Card>
