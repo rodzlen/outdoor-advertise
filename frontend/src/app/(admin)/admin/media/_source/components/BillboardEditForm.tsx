@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -141,6 +141,92 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       option_ids: [],
     },
   })
+
+  // 첫 번째 에러 필드 찾기 (중첩 객체 지원)
+  const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
+    for (const key in errors) {
+      const currentPath = parentPath ? `${parentPath}.${key}` : key
+
+      if (errors[key]?.message) {
+        return currentPath
+      }
+
+      // 배열이나 객체인 경우 재귀 탐색
+      if (typeof errors[key] === 'object' && errors[key] !== null) {
+        if (Array.isArray(errors[key])) {
+          // 배열의 경우 첫 번째 에러 찾기
+          for (let i = 0; i < errors[key].length; i++) {
+            if (errors[key][i] && typeof errors[key][i] === 'object') {
+              const nestedError = getFirstErrorField(errors[key][i], `${currentPath}.${i}`)
+              if (nestedError) return nestedError
+            }
+          }
+        } else {
+          // 객체의 경우 재귀 탐색
+          const nestedError = getFirstErrorField(errors[key], currentPath)
+          if (nestedError) return nestedError
+        }
+      }
+    }
+    return null
+  }, [])
+
+  // 에러 필드로 스크롤
+  const scrollToError = useCallback(() => {
+    const firstErrorField = getFirstErrorField(errors)
+    console.log('🔍 첫 번째 에러 필드:', firstErrorField)
+    console.log('📋 전체 에러 객체:', errors)
+    
+    if (firstErrorField) {
+      let selector: string = `form [name="${firstErrorField}"]`
+
+      // 수정 폼에 맞는 selector 매핑
+      if (firstErrorField === 'option_ids') {
+        // 옵션 관리 섹션으로 스크롤
+        selector = `#option-section`
+      } else if (firstErrorField === 'locations') {
+        // 위치 정보 관리 섹션으로 스크롤
+        selector = `#location-section`
+      } else if (firstErrorField === 'description') {
+        // description은 textarea이므로 구체적으로 찾기
+        selector = `form textarea[name="description"]`
+      } else if (firstErrorField.includes('.')) {
+        // 중첩 객체 처리
+        selector = `form [name="${firstErrorField}"]`
+      } else {
+        // 기본 필드는 form 내부에서 찾기
+        selector = `form [name="${firstErrorField}"]`
+      }
+
+      console.log('🎯 사용할 selector:', selector)
+      const element = document.querySelector(selector) as HTMLElement
+      console.log('📌 찾은 element:', element)
+
+      if (element) {
+        // 부드러운 스크롤
+        element.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+          inline: 'nearest',
+        })
+
+        // 포커스 (약간의 딜레이 후)
+        setTimeout(() => {
+          // 에러 박스는 포커스하지 않음
+          if (!selector.includes('data-error-field')) {
+            element.focus()
+          }
+        }, 300)
+      }
+    }
+  }, [errors, getFirstErrorField])
+
+  // 에러 발생 시 자동 스크롤
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      scrollToError()
+    }
+  }, [errors, scrollToError])
 
   // 매체 옵션 조회
   const {
@@ -626,6 +712,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   </label>
                   <input
                     type="time"
+                    name="start_at"
                     className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                     value={watch('start_at') || ''}
                     onChange={(e) => setValue('start_at', e.target.value)}
@@ -641,6 +728,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   </label>
                   <input
                     type="time"
+                    name="end_at"
                     className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                     value={watch('end_at') || ''}
                     onChange={(e) => setValue('end_at', e.target.value)}
@@ -713,11 +801,11 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         </Card>
 
         {/* 옵션 관리 */}
-        <Card className="p-6">
+        <Card id="option-section" className="p-6">
           <FormSection title="옵션 관리" description="전광판에 적용할 옵션을 관리할 수 있습니다.">
             <FormGroup>
               {errors.option_ids && (
-                <div className="mb-4 rounded-md border border-red-300 bg-red-50 p-3">
+                <div data-error-field="option_ids" className="mb-4 rounded-md border border-red-300 bg-red-50 p-3">
                   <p className="text-sm text-red-600">{errors.option_ids.message}</p>
                 </div>
               )}
@@ -910,14 +998,14 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         </Card>
 
         {/* 위치 정보 관리 */}
-        <Card className="p-6">
+        <Card id="location-section" className="p-6">
           <FormSection
             title="위치 정보 관리"
             description="전광판의 위치 좌표 정보를 관리할 수 있습니다."
           >
             <FormGroup>
               {errors.locations && (
-                <div className="mb-4 rounded-md border border-red-300 bg-red-50 p-3">
+                <div data-error-field="locations" className="mb-4 rounded-md border border-red-300 bg-red-50 p-3">
                   <p className="text-sm text-red-600">{errors.locations.message}</p>
                 </div>
               )}
