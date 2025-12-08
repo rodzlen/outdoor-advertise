@@ -21,6 +21,7 @@ import { useV1AdminsBusSinglesUpdatePartialUpdateMutation } from '@/generated/sw
 import { useV1AdminsMediasOptionsListQuery } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 import { useV1AdminsBusStopsSearchListQuery } from '@/generated/swagger/AdminsBusStop/AdminsBusStop.query'
 import { useQueryClient } from '@tanstack/react-query'
+import { Input } from '@/components/ui/input'
 
 // 버스 단일 수정 스키마
 const busEditSchema = z.object({
@@ -35,14 +36,14 @@ const busEditSchema = z.object({
     .max(20, '설치위치는 20자 이내로 입력해주세요')
     .min(1, '설치 위치를 입력해주세요'),
   address_description: z.string().optional(),
-  device: z.number().min(1, '기기 수를 입력해주세요'),
-  surface: z.number().min(1, '면 수를 입력해주세요'),
-  total_structure_count: z.number().min(1, '총 구좌 수를 입력해주세요'),
+  device: z.coerce.number().min(1, '기기 수를 입력해주세요'),
+  surface: z.coerce.number().min(1, '면 수를 입력해주세요'),
+  total_structure_count: z.coerce.number().min(1, '총 구좌 수를 입력해주세요'),
   spec: z.string().optional(),
   resolution: z.string().optional(),
   start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
   end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_value: z.coerce.number().min(1, '계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
@@ -66,7 +67,7 @@ const busEditSchema = z.object({
   bus_codes: z
     .array(
       z.object({
-        bus_stop_code: z.number(),
+        bus_stop_code: z.coerce.number(),
       })
     )
     .min(1, '최소 1개의 버스 정류장을 선택해주세요'),
@@ -113,7 +114,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     watch,
     reset,
   } = useForm<BusEditFormData>({
-    resolver: zodResolver(busEditSchema),
+    resolver: zodResolver(busEditSchema) as any,
   })
 
   // 매체 옵션 조회
@@ -627,7 +628,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         <p className="mt-1 text-gray-500">버스 단일 광고 정보를 수정할 수 있습니다.</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-6">
         {/* 기본 정보 */}
         <Card className="p-6">
           <FormSection title="기본 정보" description="버스 단일 광고의 기본 정보를 입력해주세요.">
@@ -930,12 +931,11 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               {/* bus_codes 에러 메시지 */}
               {errors.bus_codes && (
                 <div className="mb-4 text-sm text-red-600">
-                  {typeof errors.bus_codes === 'string' 
-                    ? errors.bus_codes 
+                  {typeof errors.bus_codes === 'string'
+                    ? errors.bus_codes
                     : errors.bus_codes.message || '최소 1개의 버스 정류장을 선택해주세요'}
                 </div>
               )}
-              
 
               {/* 현재 선택된 정류소 목록 */}
               <div className="mb-6">
@@ -1233,6 +1233,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                       [busStopCode]: newOptions,
                                     })
                                   }}
+                                  onWheel={(e) => e.currentTarget.blur()}
                                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                 />
                               </div>
@@ -1254,6 +1255,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                       [busStopCode]: newOptions,
                                     })
                                   }}
+                                  onWheel={(e) => e.currentTarget.blur()}
                                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                 />
                               </div>
@@ -1277,6 +1279,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                       [busStopCode]: newOptions,
                                     })
                                   }}
+                                  onWheel={(e) => e.currentTarget.blur()}
                                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                 />
                               </div>
@@ -1285,7 +1288,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                 <label className="mb-1 block text-sm font-medium text-gray-700">
                                   옵션 설명
                                 </label>
-                                <input
+                                <Input
                                   type="text"
                                   maxLength={50}
                                   value={option.description || ''}
