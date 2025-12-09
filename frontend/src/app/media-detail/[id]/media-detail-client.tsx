@@ -578,16 +578,76 @@ export default function MediaDetailClient({
       />
 
       {/* Share Modal */}
-      <AlertModal
-        open={modalStates.share}
-        onClose={() => closeModal('share')}
-        title="공유하기"
-        message="URL이 클립보드에 복사되었습니다."
-        buttonText="확인"
-        onConfirm={() => {
-          navigator.clipboard.writeText(window.location.href)
-        }}
-      />
+      {modalStates.share && (
+        <>
+          {/* 배경 딤 처리 */}
+          <div
+            className="fixed inset-0 z-[102]"
+            style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+            onClick={() => closeModal('share')}
+          />
+
+          {/* 모달 */}
+          <div
+            className="fixed top-1/2 left-1/2 z-[103] w-[360px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* 헤더 */}
+            <div className="relative flex h-[60px] items-center justify-center px-2">
+              <h2 className="text-[16px] font-semibold text-[#111111]">공유하기</h2>
+              <button
+                onClick={() => closeModal('share')}
+                className="absolute left-4 rounded-full p-2 transition-colors hover:bg-gray-100"
+                aria-label="뒤로가기"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M15 18L9 12L15 6"
+                    stroke="#111111"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            {/* 링크복사 버튼 */}
+            <div className="flex flex-col items-center gap-3 py-10">
+              <button
+                onClick={() => {
+                  const currentUrl = window.location.href
+                  navigator.clipboard
+                    .writeText(currentUrl)
+                    .then(() => {
+                      addNotification({
+                        type: 'success',
+                        title: '링크 복사 완료',
+                        message: '링크가 복사되었습니다!',
+                      })
+                      closeModal('share')
+                    })
+                    .catch(() => {
+                      addNotification({
+                        type: 'error',
+                        title: '링크 복사 실패',
+                        message: '링크 복사에 실패했습니다.',
+                      })
+                    })
+                }}
+                className="flex flex-col items-center gap-3 rounded-lg p-4 transition-colors hover:bg-[#F7F7FB]"
+              >
+                {/* 링크 아이콘 */}
+                <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#CCCCCC]">
+                  <div className="absolute top-[18px] left-[13px] h-[18px] w-[14px] rounded-sm border border-[#CCCCCC] bg-white"></div>
+                  <div className="absolute top-[12px] left-[20px] h-[18px] w-[14px] rounded-sm border border-[#CCCCCC] bg-white"></div>
+                </div>
+                <span className="text-[16px] text-[#111111]">링크복사</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Add Campaign Modal */}
       <AddCampaignModal
