@@ -41,7 +41,7 @@ const billboardEditSchema = z.object({
   description: z.string().optional(),
   start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
   end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
-  period_value: z.coerce.number().min(1, '계약 기간을 입력해주세요'),
+  period_value: z.coerce.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
@@ -176,7 +176,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     const firstErrorField = getFirstErrorField(errors)
     console.log('🔍 첫 번째 에러 필드:', firstErrorField)
     console.log('📋 전체 에러 객체:', errors)
-    
+
     if (firstErrorField) {
       let selector: string = `form [name="${firstErrorField}"]`
 
@@ -373,7 +373,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         .filter(Boolean) // undefined 제거
 
       setSelectedOptions(existingOptionIds)
-      
+
       // option_ids 필드도 동기화
       const optionIds = existingOptionIds.map((id: number) => ({ option_id: id }))
       setValue('option_ids', optionIds)
@@ -739,7 +739,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="계약 기간"
+                  label="최소 계약 기간"
                   name="period_value"
                   type="number"
                   required
@@ -805,7 +805,10 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
           <FormSection title="옵션 관리" description="전광판에 적용할 옵션을 관리할 수 있습니다.">
             <FormGroup>
               {errors.option_ids && (
-                <div data-error-field="option_ids" className="mb-4 rounded-md border border-red-300 bg-red-50 p-3">
+                <div
+                  data-error-field="option_ids"
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                >
                   <p className="text-sm text-red-600">{errors.option_ids.message}</p>
                 </div>
               )}
@@ -1005,7 +1008,10 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
           >
             <FormGroup>
               {errors.locations && (
-                <div data-error-field="locations" className="mb-4 rounded-md border border-red-300 bg-red-50 p-3">
+                <div
+                  data-error-field="locations"
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                >
                   <p className="text-sm text-red-600">{errors.locations.message}</p>
                 </div>
               )}
@@ -1049,7 +1055,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                                 address: addr.address,
                               }))
                               setValue('coordinates', newCoordinates)
-                              
+
                               // locations 필드도 업데이트 (중요!)
                               const newLocations = newAddresses
                                 .filter((addr) => addr.legalCode)

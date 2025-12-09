@@ -272,7 +272,7 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
                 <div className="space-y-1 text-gray-600">
                   {(media as any).period_value && (media as any).period_type && (
                     <p>
-                      계약 기간: {(media as any).period_value} {(media as any).period_type}
+                      최소 계약 기간: {(media as any).period_value} {(media as any).period_type}
                     </p>
                   )}
                   {(media as any).is_visible !== undefined && (

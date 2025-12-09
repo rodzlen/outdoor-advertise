@@ -617,7 +617,9 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                   required
                   placeholder="예: 1920"
                   value={watch('resolution_width')?.toString() || ''}
-                  onChange={(value) => setValue('resolution_width', value === '' ? ('' as any) : Number(value))}
+                  onChange={(value) =>
+                    setValue('resolution_width', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.resolution_width?.message}
                 />
 
@@ -628,7 +630,9 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                   required
                   placeholder="예: 1080"
                   value={watch('resolution_height')?.toString() || ''}
-                  onChange={(value) => setValue('resolution_height', value === '' ? ('' as any) : Number(value))}
+                  onChange={(value) =>
+                    setValue('resolution_height', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.resolution_height?.message}
                 />
               </div>
@@ -693,13 +697,15 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="계약 기간"
+                  label="최소 계약 기간"
                   name="period_value"
                   type="number"
                   required
                   placeholder="예: 1"
                   value={watch('period_value')?.toString() || ''}
-                  onChange={(value) => setValue('period_value', value === '' ? ('' as any) : Number(value))}
+                  onChange={(value) =>
+                    setValue('period_value', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.period_value?.message}
                 />
 
@@ -740,7 +746,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                   <p className="text-sm text-red-600">{packageItemsError}</p>
                 </div>
               )}
-              
+
               <PackageItemsManager
                 packageItems={packageItems}
                 packageBrand={initialData.brand || ''}
@@ -939,7 +945,8 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                               onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_second: e.target.value === '' ? ('' as any) : Number(e.target.value),
+                                  transmission_second:
+                                    e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
                                 // 입력 시 에러 클리어
                                 setNewOptionErrors((prev) => ({ ...prev, transmission_second: '' }))
@@ -966,7 +973,8 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                               onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_per_day: e.target.value === '' ? ('' as any) : Number(e.target.value),
+                                  transmission_per_day:
+                                    e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
                                 // 입력 시 에러 클리어
                                 setNewOptionErrors((prev) => ({

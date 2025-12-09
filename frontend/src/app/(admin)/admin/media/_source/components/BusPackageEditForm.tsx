@@ -34,7 +34,7 @@ const busPackageEditSchema = z.object({
   address_description: z.string().optional(),
   start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
   end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_value: z.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
@@ -796,7 +796,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   type="number"
                   placeholder="예: 13"
                   value={watch('device')?.toString() || ''}
-                  onChange={(value) => setValue('device', value === '' ? ('' as any) : Number(value))}
+                  onChange={(value) =>
+                    setValue('device', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.device?.message}
                 />
 
@@ -807,7 +809,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   type="number"
                   placeholder="예: 13"
                   value={watch('surface')?.toString() || ''}
-                  onChange={(value) => setValue('surface', value === '' ? ('' as any) : Number(value))}
+                  onChange={(value) =>
+                    setValue('surface', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.surface?.message}
                 />
 
@@ -818,7 +822,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   type="number"
                   placeholder="예: 13"
                   value={watch('total_structure_count')?.toString() || ''}
-                  onChange={(value) => setValue('total_structure_count', value === '' ? ('' as any) : Number(value))}
+                  onChange={(value) =>
+                    setValue('total_structure_count', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.total_structure_count?.message}
                 />
               </div>
@@ -883,7 +889,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="계약 기간"
+                  label="최소 계약 기간"
                   name="period_value"
                   type="number"
                   required
@@ -1273,7 +1279,8 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                               onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_second: e.target.value === '' ? ('' as any) : Number(e.target.value),
+                                  transmission_second:
+                                    e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
                                 // 입력 시 에러 클리어
                                 setNewOptionErrors((prev) => ({ ...prev, transmission_second: '' }))
@@ -1300,7 +1307,8 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                               onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_per_day: e.target.value === '' ? ('' as any) : Number(e.target.value),
+                                  transmission_per_day:
+                                    e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
                                 // 입력 시 에러 클리어
                                 setNewOptionErrors((prev) => ({
