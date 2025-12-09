@@ -76,9 +76,9 @@ export function useBusStopCreate() {
       formData.append('orientation', data.orientation)
       formData.append('placement', data.placement)
       formData.append('shelter_type', data.shelter_type)
-      formData.append('device', data.device.toString())
-      formData.append('surface', data.surface.toString())
-      formData.append('total_structure_count', data.total_structure_count.toString())
+      formData.append('device', (data.device ?? 0).toString())
+      formData.append('surface', (data.surface ?? 0).toString())
+      formData.append('total_structure_count', (data.total_structure_count ?? 0).toString())
       formData.append('spec', data.specifications.spec || '')
       formData.append('resolution', data.specifications.resolution || '')
       
