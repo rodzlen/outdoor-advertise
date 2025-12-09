@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -38,7 +38,7 @@ const busPackageEditSchema = z.object({
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
-  type: z.string().min(1, '타입을 입력해주세여ㅛ'),
+  type: z.string().min(1, '타입을 입력해주세요'),
   orientation: z.string().min(1, '방향을 입력해주세요'),
   placement: z.string().min(1, '설치 위치를 입력해주세요'),
   device: z.number().min(1, '기기 수를 입력해주세요'),
@@ -63,6 +63,13 @@ const busPackageEditSchema = z.object({
       })
     )
     .optional(),
+  option_ids: z
+    .array(
+      z.object({
+        option_id: z.number(),
+      })
+    )
+    .min(1, '최소 1개의 옵션을 선택해주세요'),
 })
 
 type BusPackageEditFormData = z.infer<typeof busPackageEditSchema>
@@ -90,6 +97,12 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   // 유효성 검증 에러 상태
   const [busStopError, setBusStopError] = useState<string>('')
   const [addressError, setAddressError] = useState<string>('')
+  const [optionError, setOptionError] = useState<string>('')
+  const [newOptionErrors, setNewOptionErrors] = useState({
+    transmission_second: '',
+    transmission_per_day: '',
+    price: '',
+  })
   const [selectedBusStops, setSelectedBusStops] = useState<
     { bus_stop_id: number; code: number; name: string }[]
   >([])
@@ -138,8 +151,107 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       shelter_type: '',
       locations: [],
       coordinates: [],
+      option_ids: [],
     },
   })
+
+  // 첫 번째 에러 필드 찾기 (중첩 객체 지원)
+  const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
+    for (const key in errors) {
+      const currentPath = parentPath ? `${parentPath}.${key}` : key
+
+      if (errors[key]?.message) {
+        return currentPath
+      }
+
+      // 배열이나 객체인 경우 재귀 탐색
+      if (typeof errors[key] === 'object' && errors[key] !== null) {
+        if (Array.isArray(errors[key])) {
+          // 배열의 경우 첫 번째 에러 찾기
+          for (let i = 0; i < errors[key].length; i++) {
+            if (errors[key][i] && typeof errors[key][i] === 'object') {
+              const nestedError = getFirstErrorField(errors[key][i], `${currentPath}.${i}`)
+              if (nestedError) return nestedError
+            }
+          }
+        } else {
+          // 객체의 경우 재귀 탐색
+          const nestedError = getFirstErrorField(errors[key], currentPath)
+          if (nestedError) return nestedError
+        }
+      }
+    }
+    return null
+  }, [])
+
+  // 에러 필드로 스크롤
+  const scrollToError = useCallback(() => {
+    // 먼저 커스텀 에러들 확인 (우선순위: 정류소 > 주소 > 옵션)
+    if (busStopError) {
+      const element = document.querySelector('[data-error-field="busStops"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    if (addressError) {
+      const element = document.querySelector('[data-error-field="addresses"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    if (optionError) {
+      const element = document.querySelector('[data-error-field="options"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    // Zod 스키마 에러 확인
+    const firstErrorField = getFirstErrorField(errors)
+    if (firstErrorField) {
+      let selector: string = `form [name="${firstErrorField}"]`
+
+      if (firstErrorField === 'option_ids') {
+        // 옵션 에러는 옵션 섹션 에러 박스로
+        selector = '[data-error-field="options"]'
+      } else if (firstErrorField === 'locations') {
+        // 위치 정보 필드는 서비스 지역 관리 섹션으로
+        selector = '[data-error-field="addresses"]'
+      } else if (firstErrorField === 'description') {
+        // description은 textarea
+        selector = `form textarea[name="description"]`
+      } else if (firstErrorField === 'address_description') {
+        // address_description도 textarea
+        selector = `form textarea[name="address_description"]`
+      } else if (firstErrorField.includes('.')) {
+        // 중첩 객체 처리
+        selector = `form [name="${firstErrorField}"]`
+      }
+
+      const element = document.querySelector(selector) as HTMLElement
+
+      if (element) {
+        element.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+          inline: 'nearest',
+        })
+
+        // 포커스 (약간의 딜레이 후)
+        setTimeout(() => {
+          // 에러 박스는 포커스하지 않음
+          if (!selector.includes('data-error-field')) {
+            element.focus()
+          }
+        }, 300)
+      }
+    }
+  }, [errors, getFirstErrorField, busStopError, addressError, optionError])
 
   // 매체 옵션 조회
   const {
@@ -299,11 +411,57 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         .filter(Boolean)
 
       setSelectedOptions(existingOptionIds)
+
+      // option_ids 필드도 동기화 (BillboardEditForm과 동일)
+      const optionIds = existingOptionIds.map((id: number) => ({ option_id: id }))
+      setValue('option_ids', optionIds)
     }
-  }, [mediaOptionsResponse])
+  }, [mediaOptionsResponse, setValue])
+
+  // 에러 발생 시 자동 스크롤
+  useEffect(() => {
+    if (Object.keys(errors).length > 0 || busStopError || addressError || optionError) {
+      const timer = setTimeout(() => {
+        scrollToError()
+      }, 100) // 약간의 딜레이 후 스크롤
+
+      return () => clearTimeout(timer)
+    }
+  }, [errors, busStopError, addressError, optionError, scrollToError])
 
   const handleCreateNewOption = async () => {
     if (createOptionMutation.isPending) return
+
+    // 새 옵션 필드 검증
+    const errors = {
+      transmission_second: '',
+      transmission_per_day: '',
+      price: '',
+    }
+
+    if (!newOptionForm.transmission_second || newOptionForm.transmission_second < 1) {
+      errors.transmission_second = '송출 시간은 1 이상이어야 합니다.'
+    }
+
+    if (!newOptionForm.transmission_per_day || newOptionForm.transmission_per_day < 1) {
+      errors.transmission_per_day = '송출 횟수는 1 이상이어야 합니다.'
+    }
+
+    if (!newOptionForm.price || newOptionForm.price < 0) {
+      errors.price = '가격은 0 이상이어야 합니다.'
+    }
+
+    setNewOptionErrors(errors)
+
+    // 에러가 있으면 제출 중단
+    if (errors.transmission_second || errors.transmission_per_day || errors.price) {
+      addNotification({
+        type: 'error',
+        title: '옵션 정보 오류',
+        message: '송출 시간, 송출 횟수, 가격을 올바르게 입력해주세요.',
+      })
+      return
+    }
 
     createOptionMutation.mutate({
       mediaId: parseInt(mediaId),
@@ -321,6 +479,15 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       const newSelection = prev.includes(optionId)
         ? prev.filter((id) => id !== optionId)
         : [...prev, optionId]
+
+      // option_ids 필드도 업데이트 (BillboardEditForm과 동일)
+      const newOptionIds = newSelection.map((id) => ({ option_id: id }))
+      setValue('option_ids', newOptionIds)
+
+      // 옵션 선택 시 에러 클리어
+      if (newSelection.length > 0) {
+        setOptionError('')
+      }
 
       return newSelection
     })
@@ -362,12 +529,19 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         setAddressError('')
       }
 
+      if (selectedOptions.length === 0) {
+        setOptionError('최소 1개의 옵션을 선택해주세요.')
+        hasValidationError = true
+      } else {
+        setOptionError('')
+      }
+
       if (hasValidationError) {
         setLoading(false)
         addNotification({
           type: 'error',
           title: '필수 정보 누락',
-          message: '정류소와 서비스 지역을 모두 추가해주세요.',
+          message: '정류소, 서비스 지역, 옵션을 모두 추가해주세요.',
         })
         return
       }
@@ -666,6 +840,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   </label>
                   <input
                     type="time"
+                    name="start_at"
                     value={watch('start_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -688,6 +863,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   </label>
                   <input
                     type="time"
+                    name="end_at"
                     value={watch('end_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -747,7 +923,10 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
             <FormGroup>
               {/* 정류소 에러 메시지 */}
               {busStopError && (
-                <div className="mb-4 rounded-md border border-red-300 bg-red-50 p-3">
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="busStops"
+                >
                   <p className="text-sm text-red-600">{busStopError}</p>
                 </div>
               )}
@@ -917,7 +1096,10 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
             <FormGroup>
               {/* 서비스 지역 에러 메시지 */}
               {addressError && (
-                <div className="mb-4 rounded-md border border-red-300 bg-red-50 p-3">
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="addresses"
+                >
                   <p className="text-sm text-red-600">{addressError}</p>
                 </div>
               )}
@@ -999,6 +1181,18 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
             description="버스 패키지에 적용할 옵션을 관리할 수 있습니다."
           >
             <FormGroup>
+              {/* 옵션 에러 메시지 */}
+              {(optionError || errors.option_ids?.message) && (
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="options"
+                >
+                  <p className="text-sm text-red-600">
+                    {optionError || errors.option_ids?.message}
+                  </p>
+                </div>
+              )}
+
               {optionsLoading ? (
                 <div className="py-4 text-center">
                   <div className="inline-block h-6 w-6 animate-spin rounded-full border-b-2 border-purple-600"></div>
@@ -1076,14 +1270,23 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                               type="number"
                               min="1"
                               value={newOptionForm.transmission_second}
-                              onChange={(e) =>
+                              onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
                                   transmission_second: Number(e.target.value),
                                 }))
-                              }
-                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                                // 입력 시 에러 클리어
+                                setNewOptionErrors((prev) => ({ ...prev, transmission_second: '' }))
+                              }}
+                              className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                                newOptionErrors.transmission_second ? 'border-red-300' : ''
+                              }`}
                             />
+                            {newOptionErrors.transmission_second && (
+                              <p className="mt-1 text-sm text-red-600">
+                                {newOptionErrors.transmission_second}
+                              </p>
+                            )}
                           </div>
 
                           <div>
@@ -1094,14 +1297,26 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                               type="number"
                               min="1"
                               value={newOptionForm.transmission_per_day}
-                              onChange={(e) =>
+                              onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
                                   transmission_per_day: Number(e.target.value),
                                 }))
-                              }
-                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                                // 입력 시 에러 클리어
+                                setNewOptionErrors((prev) => ({
+                                  ...prev,
+                                  transmission_per_day: '',
+                                }))
+                              }}
+                              className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                                newOptionErrors.transmission_per_day ? 'border-red-300' : ''
+                              }`}
                             />
+                            {newOptionErrors.transmission_per_day && (
+                              <p className="mt-1 text-sm text-red-600">
+                                {newOptionErrors.transmission_per_day}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -1113,14 +1328,21 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                             type="number"
                             min="0"
                             value={newOptionForm.price}
-                            onChange={(e) =>
+                            onChange={(e) => {
                               setNewOptionForm((prev) => ({
                                 ...prev,
                                 price: Number(e.target.value),
                               }))
-                            }
-                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                              // 입력 시 에러 클리어
+                              setNewOptionErrors((prev) => ({ ...prev, price: '' }))
+                            }}
+                            className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                              newOptionErrors.price ? 'border-red-300' : ''
+                            }`}
                           />
+                          {newOptionErrors.price && (
+                            <p className="mt-1 text-sm text-red-600">{newOptionErrors.price}</p>
+                          )}
                         </div>
 
                         <div>
