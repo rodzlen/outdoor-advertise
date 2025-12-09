@@ -311,123 +311,123 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
       {/* Header - Sticky (모바일에서 메뉴 열림 시 완전 숨김) */}
       {!mobileMenuState && (
         <div className="sticky top-20 isolate z-50 bg-white pt-5 transition-all duration-300 ease-out">
-        {/* Category Tabs */}
-        <div className="container mx-auto max-w-full">
-          <div className="scrollbar-hide flex items-center gap-4 overflow-x-auto">
-            {mediaCategories.map((category) => (
-              <button
-                key={category.key}
-                onClick={() => {
-                  setActiveTab(category.key as MediaCategory)
-                  // URL도 함께 업데이트하되 스크롤 유지
-                  const params = new URLSearchParams()
-                  params.set('type', category.key)
-                  // 탭 변경시 페이지는 1로 리셋
-                  params.set('page', '1')
-                  router.replace(`/media-list?${params.toString()}`)
-                }}
-                className={`cursor-pointer border-b-2 px-1 py-3 whitespace-nowrap transition-all ${
-                  mediaType === category.key
-                    ? 'border-gray-900 font-semibold text-gray-900'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                {category.label}
-              </button>
-            ))}
+          {/* Category Tabs */}
+          <div className="container mx-auto max-w-full">
+            <div className="scrollbar-hide flex items-center gap-4 overflow-x-auto">
+              {mediaCategories.map((category) => (
+                <button
+                  key={category.key}
+                  onClick={() => {
+                    setActiveTab(category.key as MediaCategory)
+                    // URL도 함께 업데이트하되 스크롤 유지
+                    const params = new URLSearchParams()
+                    params.set('type', category.key)
+                    // 탭 변경시 페이지는 1로 리셋
+                    params.set('page', '1')
+                    router.replace(`/media-list?${params.toString()}`)
+                  }}
+                  className={`cursor-pointer border-b-2 px-1 py-3 whitespace-nowrap transition-all ${
+                    mediaType === category.key
+                      ? 'border-gray-900 font-semibold text-gray-900'
+                      : 'border-transparent text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  {category.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
-        <div className="-mx-5 border-b border-gray-200 sm:-mx-20"></div>
+          {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
+          <div className="-mx-5 border-b border-gray-200 sm:-mx-20"></div>
 
-        {/* Filter Bar */}
-        <div className="container mx-auto max-w-full">
-          <div className="flex items-center justify-between gap-4 py-4">
-            {/* Location Filters - 3개의 독립적인 드롭다운 */}
-            <div className="flex items-center gap-3">
-              {/* 첫 번째 드롭다운: 대한민국 전 지역 또는 시/도 선택 */}
-              <LocationFilter
-                locations={[
-                  {
-                    id: 'all',
-                    name: '대한민국 전 지역',
-                    type: 'country' as const,
-                    displayOrder: 0,
-                  },
-                  ...dynamicLocations.filter((loc) => loc.type === 'city'),
-                ]}
-                selectedLocation={selectedCity || 'all'}
-                onChange={(id) => {
-                  if (id === 'all') {
-                    handleLocationChange('all', null)
-                  } else {
-                    handleLocationChange('city', id)
-                  }
-                }}
-                placeholder="대한민국 전 지역"
-              />
-
-              {/* 두 번째 드롭다운: 구/군 선택 - 시/도 선택 시에만 표시 */}
-              {selectedCity && (
+          {/* Filter Bar */}
+          <div className="container mx-auto max-w-full">
+            <div className="flex items-center justify-between gap-4 py-4">
+              {/* Location Filters - 3개의 독립적인 드롭다운 */}
+              <div className="flex items-center gap-3">
+                {/* 첫 번째 드롭다운: 대한민국 전 지역 또는 시/도 선택 */}
                 <LocationFilter
                   locations={[
                     {
                       id: 'all',
-                      name: '전체',
-                      type: 'district' as const,
+                      name: '대한민국 전 지역',
+                      type: 'country' as const,
                       displayOrder: 0,
                     },
-                    ...currentDistricts,
+                    ...dynamicLocations.filter((loc) => loc.type === 'city'),
                   ]}
-                  selectedLocation={selectedDistrict || 'all'}
-                  onChange={(id) => handleLocationChange('district', id)}
-                  placeholder="구/군 선택"
+                  selectedLocation={selectedCity || 'all'}
+                  onChange={(id) => {
+                    if (id === 'all') {
+                      handleLocationChange('all', null)
+                    } else {
+                      handleLocationChange('city', id)
+                    }
+                  }}
+                  placeholder="대한민국 전 지역"
                 />
-              )}
 
-              {/* 세 번째 드롭다운: 동 선택 - 구/군 선택 시에만 표시 */}
-              {selectedDistrict && (
-                <LocationFilter
-                  locations={[
-                    {
-                      id: 'all',
-                      name: '전체',
-                      type: 'dong' as const,
-                      displayOrder: 0,
-                    },
-                    ...currentDongs,
-                  ]}
-                  selectedLocation={selectedDong || 'all'}
-                  onChange={(id) => handleLocationChange('dong', id)}
-                  placeholder="동 선택"
+                {/* 두 번째 드롭다운: 구/군 선택 - 시/도 선택 시에만 표시 */}
+                {selectedCity && (
+                  <LocationFilter
+                    locations={[
+                      {
+                        id: 'all',
+                        name: '전체',
+                        type: 'district' as const,
+                        displayOrder: 0,
+                      },
+                      ...currentDistricts,
+                    ]}
+                    selectedLocation={selectedDistrict || 'all'}
+                    onChange={(id) => handleLocationChange('district', id)}
+                    placeholder="구/군 선택"
+                  />
+                )}
+
+                {/* 세 번째 드롭다운: 동 선택 - 구/군 선택 시에만 표시 */}
+                {selectedDistrict && (
+                  <LocationFilter
+                    locations={[
+                      {
+                        id: 'all',
+                        name: '전체',
+                        type: 'dong' as const,
+                        displayOrder: 0,
+                      },
+                      ...currentDongs,
+                    ]}
+                    selectedLocation={selectedDong || 'all'}
+                    onChange={(id) => handleLocationChange('dong', id)}
+                    placeholder="동 선택"
+                  />
+                )}
+
+                {/* 단일/패키지 필터 제거 (통합 API 사용) */}
+              </div>
+
+              {/* Search Bar */}
+              <div className="hidden min-w-[360px] items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 lg:flex">
+                <Search className="h-5 w-5 text-gray-400" />
+                <input
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleSearch()
+                    }
+                  }}
+                  placeholder={`${getMediaTitle()} 광고 검색`}
+                  className="flex-1 text-gray-700 placeholder-gray-400 outline-none"
                 />
-              )}
-
-              {/* 단일/패키지 필터 제거 (통합 API 사용) */}
-            </div>
-
-            {/* Search Bar */}
-            <div className="hidden min-w-[360px] items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 lg:flex">
-              <Search className="h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    handleSearch()
-                  }
-                }}
-                placeholder={`${getMediaTitle()} 광고 검색`}
-                className="flex-1 text-gray-700 placeholder-gray-400 outline-none"
-              />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
-        <div className="-mx-5 border-b border-gray-200 sm:-mx-20"></div>
+          {/* 구분선 - 화면 전체 너비 (layout의 padding 무시) */}
+          <div className="-mx-5 border-b border-gray-200 sm:-mx-20"></div>
         </div>
       )}
 
@@ -506,7 +506,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
               {!showMap && (
                 <section aria-label="매체 목록">
                   <h2 className="sr-only">매체 목록</h2>
-                  <div className="relative z-0 mb-20 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                  <div className="relative z-0 grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                     {transformedData.map((item) => (
                       <MediaCard
                         key={item.id}
@@ -571,7 +571,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             {/* Pagination */}
             {pagination.totalCount > 0 &&
               Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) >= 1 && (
-                <div className="flex items-center justify-center gap-2 pb-20">
+                <div className="flex items-center justify-center gap-2 py-20">
                   <button
                     className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-gray-100 disabled:opacity-50"
                     onClick={() => handlePageChange(currentPage - 1)}
