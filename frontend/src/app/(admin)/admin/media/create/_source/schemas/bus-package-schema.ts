@@ -5,7 +5,7 @@ export const busPackageSchema = z.object({
   title: z.string().min(1, 'SEO 타이틀을 입력해주세요').max(100),
 
   // 패키지 전용 필드
-  description: z.string().min(1, '설명을 입력해주세요').max(255),
+  description: z.string().max(255).optional(),
   address_description: z.string().max(100).optional(),
 
   // 운영 시간 (필수로 변경)
@@ -13,22 +13,20 @@ export const busPackageSchema = z.object({
   end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
 
   // 계약 정보
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_value: z.coerce.number().min(1, '계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
 
   // 노출 설정
   is_visible: z.boolean(),
 
   // 🆕 버스 패키지 필수 필드들
-  shelter_type: z.enum(['스마트쉘터', '디지털쉘터'], {
-    message: '쉘터 타입을 선택해주세요',
-  }),
+  shelter_type: z.enum(['스마트쉘터', '디지털쉘터'], '쉘터 타입을 선택해 주세요'),
   type: z.string().min(1, '매체 타입을 입력해주세요').max(20),
   orientation: z.string().min(1, '방향을 선택해주세요').max(20),
   placement: z.string().min(1, '위치를 선택해주세요').max(20),
-  device: z.number().min(1, '기기 수를 입력해주세요'),
-  surface: z.number().min(1, '면 수를 입력해주세요'),
-  total_structure_count: z.number().min(1, '총 구조물 수를 입력해주세요'),
+  device: z.coerce.number().min(1, '기기 수를 입력해주세요'),
+  surface: z.coerce.number().min(1, '면 수를 입력해주세요'),
+  total_structure_count: z.coerce.number().min(1, '총 구조물 수를 입력해주세요'),
 
   // 🆕 선택적 필드들
   image_alt: z.string().max(100).optional(),
@@ -51,7 +49,7 @@ export const busPackageSchema = z.object({
         address: z.string().min(1, '주소를 입력해주세요'),
       })
     )
-    .optional(),
+    .min(1, '최소 1개의 지역 정보가 필요합니다'),
   coordinates: z
     .array(
       z.object({
@@ -75,9 +73,9 @@ export const busPackageSchema = z.object({
   options: z
     .array(
       z.object({
-        transmission_second: z.number().min(1, '송출 시간을 입력해주세요'),
-        transmission_per_day: z.number().min(1, '하루 송출 횟수를 입력해주세요'),
-        price: z.number().min(0, '가격을 입력해주세요'),
+        transmission_second: z.coerce.number().min(1, '송출 시간을 입력해주세요'),
+        transmission_per_day: z.coerce.number().min(1, '하루 송출 횟수를 입력해주세요'),
+        price: z.coerce.number().min(1, '가격을 입력해주세요'),
         description: z.string().max(50).optional(),
         bus_stop_code: z.string().optional(), // 버스 패키지의 경우 선택적
       })

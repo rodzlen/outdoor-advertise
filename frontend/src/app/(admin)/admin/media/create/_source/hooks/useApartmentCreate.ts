@@ -56,8 +56,8 @@ export function useApartmentCreate() {
       formData.append('building_type', data.building_type)
       formData.append('occupancy_year', data.occupancy_year.toString())
       formData.append('households', data.households.toString())
-      formData.append('ev_internal_monitor', data.ev_internal_monitor.toString())
-      formData.append('waiting_area_monitor', data.waiting_area_monitor.toString())
+      formData.append('ev_internal_monitor', (data.ev_internal_monitor ?? 0).toString())
+      formData.append('waiting_area_monitor', (data.waiting_area_monitor ?? 0).toString())
       formData.append('total_structure', data.total_structure.toString())
       formData.append('unit_price', data.unit_price.toString())
       formData.append('spec', data.specifications.spec?.toString() || '55')
@@ -92,10 +92,8 @@ export function useApartmentCreate() {
         formData.append('coordinates', JSON.stringify(data.coordinates))
       }
 
-      // 옵션 정보 (JSON으로 전송)
-      if (data.options && data.options.length > 0) {
-        formData.append('options', JSON.stringify(data.options))
-      }
+      // 옵션 정보 (JSON으로 전송) - 필수
+      formData.append('options', JSON.stringify(data.options))
 
       elevatorCreateMutation.mutate({ data: formData as any })
     } catch (error) {

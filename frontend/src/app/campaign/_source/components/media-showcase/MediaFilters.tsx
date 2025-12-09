@@ -75,7 +75,7 @@ export function MediaFilters({
                 key={category.value}
                 onClick={() => handleCategoryChange(category.value)}
                 disabled={isDisabled}
-                className={`h-10 rounded-[100px] border px-4 py-2.5 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
+                className={`flex h-10 items-center rounded-[100px] border px-4 py-[9.5px] text-[14px] tracking-[-0.35px] transition-all duration-200 ${
                   selectedCategory === category.value
                     ? 'border-[1.5px] border-neutral-800 bg-white font-normal text-neutral-800'
                     : isDisabled

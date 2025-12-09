@@ -47,7 +47,7 @@ const elevatorEditSchema = z.object({
   resolution_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
   start_at: z.string().optional(),
   end_at: z.string().optional(),
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  period_value: z.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
@@ -175,9 +175,9 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       onSuccess: (response) => {
         // 새로 생성된 옵션을 selectedOptions에 자동 추가
         if (response && response.option_id) {
-          setSelectedOptions(prev => [...prev, response.option_id])
+          setSelectedOptions((prev) => [...prev, response.option_id])
         }
-        
+
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         setShowNewOptionForm(false)
         setNewOptionForm({
@@ -243,11 +243,12 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
           initialData.media_locations?.map((loc: any) => ({
             location_code: loc.location_code,
           })) || [],
-        coordinates: initialData.coordinates?.map((coord: any) => ({
-          lat: String(coord.lat),
-          lon: String(coord.lon),
-          address: coord.address
-        })) || [],
+        coordinates:
+          initialData.coordinates?.map((coord: any) => ({
+            lat: String(coord.lat),
+            lon: String(coord.lon),
+            address: coord.address,
+          })) || [],
         option_ids:
           initialData.media_options?.map((opt: any) => ({
             id: opt.option_id,
@@ -260,7 +261,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
           initialData.image_url.filter((url: string | null) => url !== null) as string[]
         )
       }
-      
+
       // 기존 주소 데이터로 addresses 초기화
       if (initialData.coordinates && initialData.coordinates.length > 0) {
         const initialAddresses = initialData.coordinates.map((coord: any, index: number) => ({
@@ -273,8 +274,8 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
           region: {
             sido: initialData.location?.city || '',
             sigungu: initialData.location?.district || '',
-            dong: ''
-          }
+            dong: '',
+          },
         }))
         setAddresses(initialAddresses)
       }
@@ -327,17 +328,17 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
 
       // 좌표 정보 (coordinates 배열)
       if (addresses.length > 0) {
-        const coordinatesData = addresses.map(addr => ({
+        const coordinatesData = addresses.map((addr) => ({
           lat: String(addr.lat),
           lon: String(addr.lon),
-          address: addr.address
+          address: addr.address,
         }))
         formData.append('coordinates', JSON.stringify(coordinatesData))
-        
+
         // 위치 정보 (location_code 배열)
         const locationsData = addresses
-          .filter(addr => addr.legalCode)
-          .map(addr => ({ location_code: addr.legalCode }))
+          .filter((addr) => addr.legalCode)
+          .map((addr) => ({ location_code: addr.legalCode }))
         if (locationsData.length > 0) {
           formData.append('locations', JSON.stringify(locationsData))
         }
@@ -351,9 +352,11 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       }
 
       // 기존 이미지 처리
-      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
+      const validImages = existingImages.filter(
+        (url) => url && typeof url === 'string' && url.trim() !== ''
+      )
       formData.append('image_url', JSON.stringify(validImages))
-      
+
       // 새로운 이미지 추가
       images.forEach((file) => formData.append('images', file))
 
@@ -377,9 +380,12 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         <p className="mt-1 text-gray-500">엘리베이터 정보를 수정할 수 있습니다.</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit, (errors) => {
-        console.log('폼 유효성 검사 에러:', errors)
-      })} className="space-y-6">
+      <form
+        onSubmit={handleSubmit(onSubmit, (errors) => {
+          console.log('폼 유효성 검사 에러:', errors)
+        })}
+        className="space-y-6"
+      >
         {/* 기본 정보 */}
         <Card className="p-6">
           <FormSection title="기본 정보" description="엘리베이터의 기본 정보를 입력해주세요.">
@@ -660,7 +666,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="계약 기간"
+                  label="최소 계약 기간"
                   name="period_value"
                   type="number"
                   required
@@ -729,25 +735,26 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
               <div className="space-y-4">
                 {/* 현재 주소 목록 */}
                 <div>
-                  <p className="text-sm font-medium text-gray-700 mb-3">
+                  <p className="mb-3 text-sm font-medium text-gray-700">
                     설정된 위치 ({addresses.length}개)
                   </p>
-                  
+
                   {addresses.length > 0 ? (
-                    <div className="space-y-2 mb-4">
+                    <div className="mb-4 space-y-2">
                       {addresses.map((addressItem, index) => (
                         <div
                           key={addressItem.id}
-                          className="flex items-start justify-between p-3 border border-gray-200 rounded-lg bg-gray-50"
+                          className="flex items-start justify-between rounded-lg border border-gray-200 bg-gray-50 p-3"
                         >
                           <div className="flex-1">
                             <p className="font-medium text-gray-900">{addressItem.address}</p>
-                            <p className="text-sm text-gray-500 mt-1">
+                            <p className="mt-1 text-sm text-gray-500">
                               위도: {addressItem.lat}, 경도: {addressItem.lon}
                             </p>
                             {addressItem.region && (
-                              <p className="text-xs text-gray-400 mt-1">
-                                {addressItem.region.sido} {addressItem.region.sigungu} {addressItem.region.dong}
+                              <p className="mt-1 text-xs text-gray-400">
+                                {addressItem.region.sido} {addressItem.region.sigungu}{' '}
+                                {addressItem.region.dong}
                               </p>
                             )}
                           </div>
@@ -759,30 +766,30 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                               const newAddresses = addresses.filter((_, i) => i !== index)
                               setAddresses(newAddresses)
                               // 폼 데이터도 업데이트
-                              const newCoordinates = newAddresses.map(addr => ({
+                              const newCoordinates = newAddresses.map((addr) => ({
                                 lat: String(addr.lat),
                                 lon: String(addr.lon),
-                                address: addr.address
+                                address: addr.address,
                               }))
                               setValue('coordinates', newCoordinates)
                             }}
-                            className="text-red-600 border-red-200 hover:bg-red-50"
+                            className="border-red-200 text-red-600 hover:bg-red-50"
                           >
-                            <X className="w-4 h-4" />
+                            <X className="h-4 w-4" />
                           </Button>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                    <div className="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 py-8 text-center text-gray-500">
                       <p>설정된 위치가 없습니다.</p>
-                      <p className="text-sm mt-1">아래에서 새 주소를 추가해주세요.</p>
+                      <p className="mt-1 text-sm">아래에서 새 주소를 추가해주세요.</p>
                     </div>
                   )}
                 </div>
 
                 {/* 새 주소 추가 */}
-                <div className="pt-4 border-t border-gray-200">
+                <div className="border-t border-gray-200 pt-4">
                   <AddressInput
                     value={[]}
                     onChange={(newAddresses) => {
@@ -790,18 +797,18 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                         const latestAddress = newAddresses[newAddresses.length - 1]
                         const allAddresses = [...addresses, latestAddress]
                         setAddresses(allAddresses)
-                        
+
                         // 폼 데이터도 업데이트
-                        const newCoordinates = allAddresses.map(addr => ({
+                        const newCoordinates = allAddresses.map((addr) => ({
                           lat: String(addr.lat),
                           lon: String(addr.lon),
-                          address: addr.address
+                          address: addr.address,
                         }))
                         setValue('coordinates', newCoordinates)
-                        
+
                         const newLocations = allAddresses
-                          .filter(addr => addr.legalCode)
-                          .map(addr => ({ location_code: addr.legalCode }))
+                          .filter((addr) => addr.legalCode)
+                          .map((addr) => ({ location_code: addr.legalCode }))
                         setValue('locations', newLocations)
                       }
                     }}
@@ -809,9 +816,11 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                   <p className="mt-1 text-sm text-gray-500">새 주소를 검색하여 추가하세요</p>
                 </div>
 
-                <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded border">
-                  <p><strong>안내:</strong></p>
-                  <ul className="mt-1 text-xs space-y-1">
+                <div className="rounded border bg-blue-50 p-3 text-sm text-gray-600">
+                  <p>
+                    <strong>안내:</strong>
+                  </p>
+                  <ul className="mt-1 space-y-1 text-xs">
                     <li>• 주소를 검색하면 자동으로 위도/경도가 설정됩니다</li>
                     <li>• 기존 위치를 삭제하려면 X 버튼을 클릭하세요</li>
                     <li>• 수정 시 좌표 정보와 지역 코드가 함께 저장됩니다</li>
@@ -1112,14 +1121,19 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading || updateMutation.isPending}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading || updateMutation.isPending}
+          >
             취소
           </Button>
           {loading || updateMutation.isPending ? (
             <LoadingButton>수정 중...</LoadingButton>
           ) : (
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="bg-purple-600 hover:bg-purple-700"
               disabled={loading || updateMutation.isPending}
             >

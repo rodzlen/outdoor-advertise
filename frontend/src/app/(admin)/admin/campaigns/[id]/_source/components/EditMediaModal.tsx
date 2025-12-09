@@ -129,18 +129,18 @@ export function EditMediaModal({
       // period_value로 초기화하되, origin_period_value 이상이어야 함
       const initialDuration = Math.max(
         mediaInfo.options[0].period_value || 1,
-        ...mediaInfo.options.map(opt => opt.origin_period_value || 1)
+        ...mediaInfo.options.map((opt) => opt.origin_period_value || 1)
       )
       setDuration(initialDuration)
     }
   }, [open, mediaInfo, optionsData])
 
   // API 응답에 origin_period_value를 추가
-  const options: Option[] = ((optionsData?.results as unknown as Option[]) || []).map(opt => {
-    const mediaOption = mediaInfo.options.find(mo => mo.option_id === opt.option_id)
+  const options: Option[] = ((optionsData?.results as unknown as Option[]) || []).map((opt) => {
+    const mediaOption = mediaInfo.options.find((mo) => mo.option_id === opt.option_id)
     return {
       ...opt,
-      origin_period_value: mediaOption?.origin_period_value || opt.origin_period_value || 1
+      origin_period_value: mediaOption?.origin_period_value || opt.origin_period_value || 1,
     }
   })
 
@@ -180,8 +180,8 @@ export function EditMediaModal({
 
   // 최소 기간 계산 (선택된 옵션들 중 가장 큰 origin_period_value)
   const minDuration = Math.max(
-    ...Array.from(selectedOptions.values()).map(optionId => {
-      const option = options.find(o => o.option_id === optionId)
+    ...Array.from(selectedOptions.values()).map((optionId) => {
+      const option = options.find((o) => o.option_id === optionId)
       return option?.origin_period_value || 1
     }),
     1 // 최소 1
@@ -223,13 +223,13 @@ export function EditMediaModal({
   const totalPrice = Array.from(selectedOptions.values()).reduce((sum, optionId) => {
     const option = options.find((o) => o.option_id === optionId)
     if (!option) return sum
-    
+
     // origin_period_value가 있으면 비율 계산, 없으면 price를 그대로 사용
-    const unitPrice = option.origin_period_value 
-      ? option.price / option.origin_period_value 
+    const unitPrice = option.origin_period_value
+      ? option.price / option.origin_period_value
       : option.price
-    
-    return sum + (unitPrice * duration)
+
+    return sum + unitPrice * duration
   }, 0)
 
   if (!open) return null
@@ -264,7 +264,8 @@ export function EditMediaModal({
             {mediaInfo.options.map((option, idx) => (
               <div key={idx} className="mt-1">
                 <p className="text-xs text-gray-500">
-                  {option.description || '옵션'} • ₩{option.price.toLocaleString()} /{' '}
+                  {option.description || '옵션'} • ₩
+                  {(option.price / option.origin_period_value).toLocaleString()} /{' '}
                   {option.period_value}
                   {option.period_type === '개월' ? '개월' : '주'}
                 </p>
@@ -276,10 +277,11 @@ export function EditMediaModal({
         {/* 기간 선택 */}
         <div className="border-b border-gray-100 px-6 py-4">
           <h3 className="mb-3 text-sm font-medium text-gray-900">
-            광고 진행 기간 
+            광고 진행 기간
             {minDuration > 1 && (
-              <span className="text-xs text-gray-500 ml-1">
-                (최소 {minDuration}{mediaInfo.options[0]?.period_type || '개월'})
+              <span className="ml-1 text-xs text-gray-500">
+                (최소 {minDuration}
+                {mediaInfo.options[0]?.period_type || '개월'})
               </span>
             )}
           </h3>
@@ -360,11 +362,10 @@ export function EditMediaModal({
                         </div>
                       </div>
                       <div className="text-sm font-semibold text-gray-900">
-                        {option.origin_period_value 
-                          ? (option.price / option.origin_period_value / 10000).toLocaleString() 
-                          : (option.price / 10000).toLocaleString()
-                        }만원 /
-                        1{option.period_type === '개월' ? '개월' : '주'}
+                        {option.origin_period_value
+                          ? (option.price / option.origin_period_value).toLocaleString()
+                          : option.price.toLocaleString()}
+                        원 / 1{option.period_type === '개월' ? '개월' : '주'}
                       </div>
                     </div>
                   </button>
@@ -380,7 +381,7 @@ export function EditMediaModal({
             <div className="mb-4 flex items-center justify-between">
               <span className="text-sm text-gray-600">총 광고 비용</span>
               <span className="text-lg font-semibold text-gray-900">
-                {(totalPrice / 10000).toLocaleString()}만원 ({duration}
+                {totalPrice.toLocaleString()}원 ({duration}
                 {mediaInfo.options[0]?.period_type || '개월'})
               </span>
             </div>

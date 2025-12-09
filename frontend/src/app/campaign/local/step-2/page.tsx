@@ -17,55 +17,68 @@ export default function LocalCampaignStep2Page() {
     setCurrentStep(2)
   }, [setCurrentStep])
 
-  // 예산을 한글 단위로 표시하는 함수
-  const formatBudgetKorean = (value: number): { number: string; unit: string } => {
+  // 예산을 한글 단위로 표시하는 함수 - 숫자와 단위 분리
+  const formatBudgetKorean = (
+    value: number
+  ): { parts: Array<{ type: 'number' | 'unit'; value: string }> } => {
+    const parts: Array<{ type: 'number' | 'unit'; value: string }> = []
+
     if (value >= 100000000) {
       // 1억 이상
       const billion = Math.floor(value / 100000000)
       const remainder = value % 100000000
-      if (remainder === 0) {
-        return { number: billion.toString(), unit: '억원' }
-      } else if (remainder % 10000000 === 0) {
-        const tenMillion = remainder / 10000000
-        return { number: `${billion}억 ${tenMillion}천만`, unit: '원' }
-      } else if (remainder % 1000000 === 0) {
-        const million = remainder / 1000000
-        return { number: `${billion}억 ${million}백만`, unit: '원' }
+
+      parts.push({ type: 'number', value: billion.toString() })
+      parts.push({ type: 'unit', value: '억' })
+
+      if (remainder >= 10000000) {
+        const tenMillion = Math.floor(remainder / 10000000)
+        parts.push({ type: 'number', value: tenMillion.toString() })
+        parts.push({ type: 'unit', value: '천만' })
       }
+
+      parts.push({ type: 'unit', value: '원' })
+      return { parts }
     }
 
     if (value >= 10000000) {
       // 천만 이상
       const tenMillion = Math.floor(value / 10000000)
-      const remainder = value % 10000000
-      if (remainder === 0) {
-        return { number: tenMillion.toString(), unit: '천만원' }
-      } else if (remainder % 1000000 === 0) {
-        const million = remainder / 1000000
-        return { number: `${tenMillion}천 ${million}백만`, unit: '원' }
-      }
+      parts.push({ type: 'number', value: tenMillion.toString() })
+      parts.push({ type: 'unit', value: '천만원' })
+      return { parts }
     }
 
     if (value >= 1000000) {
       // 백만 이상
       const million = Math.floor(value / 1000000)
       const remainder = value % 1000000
-      if (remainder === 0) {
-        return { number: million.toString(), unit: '백만원' }
-      } else if (remainder % 100000 === 0) {
-        const hundredThousand = remainder / 100000
-        return { number: `${million}백 ${hundredThousand}십만`, unit: '원' }
+
+      parts.push({ type: 'number', value: million.toString() })
+
+      if (remainder >= 100000) {
+        const hundredThousand = Math.floor(remainder / 100000)
+        parts.push({ type: 'unit', value: '백' })
+        parts.push({ type: 'number', value: hundredThousand.toString() })
+        parts.push({ type: 'unit', value: '십만원' })
+      } else {
+        parts.push({ type: 'unit', value: '백만원' })
       }
+      return { parts }
     }
 
     if (value >= 100000) {
       // 십만 이상
       const tenThousand = Math.floor(value / 100000)
-      return { number: tenThousand.toString(), unit: '십만원' }
+      parts.push({ type: 'number', value: tenThousand.toString() })
+      parts.push({ type: 'unit', value: '십만원' })
+      return { parts }
     }
 
     // 기본값
-    return { number: '1', unit: '백만원' }
+    parts.push({ type: 'number', value: '1' })
+    parts.push({ type: 'unit', value: '백만원' })
+    return { parts }
   }
 
   const handleDecrease = (amount: number) => {
@@ -118,11 +131,7 @@ export default function LocalCampaignStep2Page() {
     }
   }
 
-  const { number, unit } = formatBudgetKorean(budget)
-
-  // 단위를 분리하여 표시
-  const displayUnit = unit.replace('원', '')
-  const showWon = unit.includes('원') && !unit.endsWith('만원') && !unit.endsWith('억원')
+  const { parts } = formatBudgetKorean(budget)
 
   return (
     <div className="min-h-screen bg-white">
@@ -133,34 +142,34 @@ export default function LocalCampaignStep2Page() {
       <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center py-8 sm:py-12 md:py-16">
         <div className="w-full max-w-[950px] px-2 sm:px-4 lg:px-8">
           {/* 타이틀 */}
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-semibold text-neutral-800 text-center mb-10 sm:mb-14 md:mb-16 lg:mb-20 leading-tight sm:leading-snug lg:leading-[1.3] tracking-tight sm:tracking-[-0.5px] lg:tracking-[-1px]">
+          <h1 className="mb-10 text-center text-2xl leading-tight font-semibold tracking-tight text-neutral-800 sm:mb-14 sm:text-3xl sm:leading-snug sm:tracking-[-0.5px] md:mb-16 md:text-4xl lg:mb-20 lg:text-[40px] lg:leading-[1.3] lg:tracking-[-1px]">
             월 광고 예산을 알려주세요
           </h1>
 
           {/* 예산 입력 컨트롤 */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 lg:gap-6">
+          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5 lg:gap-6">
             {/* 감소 버튼 그룹 */}
             <div className="flex gap-2 sm:gap-3">
               <button
                 onClick={() => handleDecrease(10000000)}
-                className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 px-3 sm:px-4 lg:px-[18px] py-2.5 sm:py-3 lg:py-[18px] bg-white border border-neutral-200 rounded-full hover:border-gray-300 transition-colors"
+                className="flex items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-3 py-2.5 transition-colors hover:border-gray-400 hover:shadow-md sm:gap-2 sm:px-4 sm:py-3 lg:gap-2.5 lg:px-[18px] lg:py-[18px]"
               >
-                <Minus className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-neutral-800" />
-                <span className="text-neutral-800 text-sm sm:text-base">1천</span>
+                <Minus className="h-4 w-4 text-neutral-800 sm:h-5 sm:w-5 lg:h-6 lg:w-6" />
+                <span className="text-sm text-neutral-800 sm:text-base">1천</span>
               </button>
               <button
                 onClick={() => handleDecrease(1000000)}
-                className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 px-3 sm:px-4 lg:px-[18px] py-2.5 sm:py-3 lg:py-[18px] bg-white border border-neutral-200 rounded-full hover:border-gray-300 transition-colors"
+                className="flex items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-3 py-2.5 transition-colors hover:border-gray-400 hover:shadow-md sm:gap-2 sm:px-4 sm:py-3 lg:gap-2.5 lg:px-[18px] lg:py-[18px]"
               >
-                <Minus className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-neutral-800" />
-                <span className="text-neutral-800 text-sm sm:text-base">1백</span>
+                <Minus className="h-4 w-4 text-neutral-800 sm:h-5 sm:w-5 lg:h-6 lg:w-6" />
+                <span className="text-sm text-neutral-800 sm:text-base">1백</span>
               </button>
             </div>
 
             {/* 현재 예산 표시 - 클릭하여 직접 입력 가능 */}
             <div className="relative">
               <div
-                className="px-4 sm:px-6 md:px-8 lg:px-10 py-3 sm:py-4 md:py-5 bg-white border-[1.5px] border-neutral-800 rounded-[12px] min-w-[140px] sm:min-w-[180px] md:min-w-[220px] lg:min-w-[280px] cursor-pointer hover:shadow-md transition-all"
+                className="min-w-[140px] cursor-pointer rounded-[12px] border-[2px] border-neutral-800 bg-white px-4 py-3 transition-all hover:shadow-md sm:min-w-[180px] sm:px-6 sm:py-4 md:min-w-[220px] md:px-8 md:py-5 lg:min-w-[280px] lg:px-10"
                 onClick={() => !isEditing && handleStartEdit()}
               >
                 {isEditing ? (
@@ -172,28 +181,31 @@ export default function LocalCampaignStep2Page() {
                       onChange={handleInputChange}
                       onBlur={handleEndEdit}
                       onKeyDown={handleKeyDown}
-                      className="text-center outline-none bg-transparent text-base sm:text-xl md:text-2xl lg:text-[28px] font-semibold w-20 sm:w-24 md:w-28 lg:w-32"
+                      className="w-20 bg-transparent text-center text-base font-semibold outline-none sm:w-24 sm:text-xl md:w-28 md:text-2xl lg:w-32 lg:text-[28px]"
                       autoFocus
                     />
-                    <span className="text-base sm:text-xl md:text-2xl lg:text-[28px] font-light text-gray-600">백만 원</span>
+                    <span className="text-base font-light text-gray-600 sm:text-xl md:text-2xl lg:text-[28px]">
+                      백만 원
+                    </span>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center">
                     <div className="flex items-end justify-center gap-1">
-                      <span className="text-lg sm:text-xl md:text-2xl lg:text-[32px] font-semibold text-neutral-800 leading-[1.3]">
-                        {number}
-                      </span>
-                      <span className="text-base sm:text-lg md:text-xl lg:text-[28px] font-light text-neutral-800 leading-[1.4]">
-                        {displayUnit}
-                      </span>
-                      {showWon && (
-                        <span className="text-base sm:text-lg md:text-xl lg:text-[28px] font-light text-neutral-800 leading-[1.4]">
-                          원
+                      {parts.map((part, index) => (
+                        <span
+                          key={index}
+                          className={`${
+                            part.type === 'number'
+                              ? 'text-lg leading-[1.3] font-semibold text-neutral-800 sm:text-xl md:text-2xl lg:text-[32px]'
+                              : 'text-base leading-[1.4] font-light text-gray-600 sm:text-lg md:text-xl lg:text-[28px]'
+                          }`}
+                        >
+                          {part.value}
                         </span>
-                      )}
+                      ))}
                     </div>
                     {/* 클릭 가이드 */}
-                    <div className="text-[10px] sm:text-xs text-gray-400 mt-1">
+                    <div className="mt-1 text-[10px] text-gray-400 sm:text-xs">
                       클릭하여 직접 입력
                     </div>
                   </div>
@@ -202,8 +214,9 @@ export default function LocalCampaignStep2Page() {
 
               {/* 계산된 값 표시 - input 박스 하단에 위치 */}
               {isEditing && inputValue && parseInt(inputValue) >= 10 && (
-                <div className="absolute left-1/2 transform -translate-x-1/2 mt-2 text-xs text-gray-500 whitespace-nowrap">
-                  = {(() => {
+                <div className="absolute left-1/2 mt-2 -translate-x-1/2 transform text-xs whitespace-nowrap text-gray-500">
+                  ={' '}
+                  {(() => {
                     const value = parseInt(inputValue)
                     if (value >= 100) {
                       // 1억 이상 (100백만원 이상)
@@ -228,21 +241,20 @@ export default function LocalCampaignStep2Page() {
             <div className="flex gap-2 sm:gap-3">
               <button
                 onClick={() => handleIncrease(1000000)}
-                className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 px-3 sm:px-4 lg:px-[18px] py-2.5 sm:py-3 lg:py-[18px] bg-white border border-neutral-200 rounded-full hover:border-gray-300 transition-colors"
+                className="flex items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-3 py-2.5 transition-colors hover:border-gray-400 hover:shadow-md sm:gap-2 sm:px-4 sm:py-3 lg:gap-2.5 lg:px-[18px] lg:py-[18px]"
               >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-neutral-800" />
-                <span className="text-neutral-800 text-sm sm:text-base">1백</span>
+                <Plus className="h-4 w-4 text-neutral-800 sm:h-5 sm:w-5 lg:h-6 lg:w-6" />
+                <span className="text-sm text-neutral-800 sm:text-base">1백</span>
               </button>
               <button
                 onClick={() => handleIncrease(10000000)}
-                className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 px-3 sm:px-4 lg:px-[18px] py-2.5 sm:py-3 lg:py-[18px] bg-white border border-neutral-200 rounded-full hover:border-gray-300 transition-colors"
+                className="flex items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-3 py-2.5 transition-colors hover:border-gray-400 hover:shadow-md sm:gap-2 sm:px-4 sm:py-3 lg:gap-2.5 lg:px-[18px] lg:py-[18px]"
               >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-neutral-800" />
-                <span className="text-neutral-800 text-sm sm:text-base">1천</span>
+                <Plus className="h-4 w-4 text-neutral-800 sm:h-5 sm:w-5 lg:h-6 lg:w-6" />
+                <span className="text-sm text-neutral-800 sm:text-base">1천</span>
               </button>
             </div>
           </div>
-
         </div>
       </main>
       <WizardNavigation />

@@ -45,7 +45,9 @@ export function useElevatorPackageCreate() {
       // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
       formData.append('title', data.title)
-      formData.append('description', data.description)
+      if (data.description) {
+        formData.append('description', data.description)
+      }
 
       // 엘리베이터 패키지 전용 필드들
       formData.append('brand', data.brand)

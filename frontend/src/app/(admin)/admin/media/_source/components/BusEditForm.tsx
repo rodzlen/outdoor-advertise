@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -21,6 +21,7 @@ import { useV1AdminsBusSinglesUpdatePartialUpdateMutation } from '@/generated/sw
 import { useV1AdminsMediasOptionsListQuery } from '@/generated/swagger/AdminsMediaOptions/AdminsMediaOptions.query'
 import { useV1AdminsBusStopsSearchListQuery } from '@/generated/swagger/AdminsBusStop/AdminsBusStop.query'
 import { useQueryClient } from '@tanstack/react-query'
+import { Input } from '@/components/ui/input'
 
 // 버스 단일 수정 스키마
 const busEditSchema = z.object({
@@ -28,18 +29,21 @@ const busEditSchema = z.object({
   title: z.string().min(1, '제목을 입력해주세요'),
   description: z.string().optional(),
   shelter_type: z.enum(['스마트쉘터', '디지털쉘터']),
-  type: z.string().optional(),
-  orientation: z.string().max(20, '방향은 20자 이내로 입력해주세요').optional(),
-  placement: z.string().max(20, '설치위치는 20자 이내로 입력해주세요').optional(),
+  type: z.string().min(1, '타입을 입력해 주세요'),
+  orientation: z.string().max(20, '방향은 20자 이내로 입력해주세요').min(1, '방향을 입력해주세요'),
+  placement: z
+    .string()
+    .max(20, '설치위치는 20자 이내로 입력해주세요')
+    .min(1, '설치 위치를 입력해주세요'),
   address_description: z.string().optional(),
-  device: z.number().min(1, '기기 수를 입력해주세요'),
-  surface: z.number().min(1, '면 수를 입력해주세요'),
-  total_structure_count: z.number().min(1, '총 구좌 수를 입력해주세요'),
+  device: z.coerce.number().min(1, '기기 수를 입력해주세요'),
+  surface: z.coerce.number().min(1, '면 수를 입력해주세요'),
+  total_structure_count: z.coerce.number().min(1, '총 구좌 수를 입력해주세요'),
   spec: z.string().optional(),
   resolution: z.string().optional(),
-  start_at: z.string().optional(),
-  end_at: z.string().optional(),
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
+  end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
+  period_value: z.coerce.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
@@ -59,6 +63,14 @@ const busEditSchema = z.object({
       })
     )
     .optional(),
+  // 버스 정류소 코드 배열 (필수)
+  bus_codes: z
+    .array(
+      z.object({
+        bus_stop_code: z.coerce.number(),
+      })
+    )
+    .min(1, '최소 1개의 버스 정류장을 선택해주세요'),
 })
 
 type BusEditFormData = z.infer<typeof busEditSchema>
@@ -75,6 +87,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
   const queryClient = useQueryClient()
   const [images, setImages] = useState<File[]>([])
   const [existingImages, setExistingImages] = useState<string[]>([])
+  const [serverErrors, setServerErrors] = useState<any>(null)
   // 새로운 API 스키마를 위한 상태
   const [busStopCodes, setBusStopCodes] = useState<number[]>([])
   const [busStopOptionsMapping, setBusStopOptionsMapping] = useState<{
@@ -102,7 +115,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     watch,
     reset,
   } = useForm<BusEditFormData>({
-    resolver: zodResolver(busEditSchema),
+    resolver: zodResolver(busEditSchema) as any,
   })
 
   // 매체 옵션 조회
@@ -134,6 +147,110 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     },
   })
 
+  // 첫 번째 에러 필드 찾기 (중첩 객체 지원)
+  const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
+    for (const key in errors) {
+      const currentPath = parentPath ? `${parentPath}.${key}` : key
+
+      if (errors[key]?.message) {
+        return currentPath
+      }
+
+      // 배열이나 객체인 경우 재귀 탐색
+      if (typeof errors[key] === 'object' && errors[key] !== null) {
+        if (Array.isArray(errors[key])) {
+          // 배열의 경우 첫 번째 에러 찾기
+          for (let i = 0; i < errors[key].length; i++) {
+            if (errors[key][i] && typeof errors[key][i] === 'object') {
+              const nestedError = getFirstErrorField(errors[key][i], `${currentPath}.${i}`)
+              if (nestedError) return nestedError
+            }
+          }
+        } else {
+          // 객체의 경우 재귀 탐색
+          const nestedError = getFirstErrorField(errors[key], currentPath)
+          if (nestedError) return nestedError
+        }
+      }
+    }
+    return null
+  }, [])
+
+  // 에러 필드로 스크롤
+  const scrollToError = useCallback(() => {
+    const firstErrorField = getFirstErrorField(errors)
+
+    if (firstErrorField) {
+      let selector: string = ''
+      let element: HTMLElement | null = null
+
+      // bus_codes 관련 에러 처리
+      if (firstErrorField.startsWith('bus_codes')) {
+        selector = '#bus-stop-management'
+        element = document.querySelector(selector)
+      } else if (firstErrorField === 'start_at' || firstErrorField === 'end_at') {
+        selector = `[name="${firstErrorField}"]`
+        element = document.querySelector(selector)
+      } else {
+        // 기본적인 필드 선택
+        selector = `[name="${firstErrorField}"]`
+        element = document.querySelector(selector)
+
+        // 요소를 찾지 못하면 id로 섹션 찾기
+        if (!element) {
+          const sectionMapping: { [key: string]: string } = {
+            name: '#basic-info',
+            title: '#basic-info',
+            description: '#basic-info',
+            shelter_type: '#shelter-info',
+            type: '#shelter-info',
+            orientation: '#shelter-info',
+            placement: '#shelter-info',
+            device: '#installation-info',
+            surface: '#installation-info',
+            total_structure_count: '#installation-info',
+            spec: '#tech-spec',
+            resolution: '#tech-spec',
+            period_value: '#operation-info',
+            period_type: '#operation-info',
+          }
+
+          const sectionId = sectionMapping[firstErrorField]
+          if (sectionId) {
+            selector = sectionId
+            element = document.querySelector(selector)
+          }
+        }
+      }
+
+      if (element) {
+        element.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+          inline: 'nearest',
+        })
+
+        // 포커스가 가능한 요소면 포커스
+        if (
+          element.tagName === 'INPUT' ||
+          element.tagName === 'TEXTAREA' ||
+          element.tagName === 'SELECT'
+        ) {
+          setTimeout(() => {
+            element.focus()
+          }, 300)
+        }
+      }
+    }
+  }, [errors, getFirstErrorField])
+
+  // 에러 발생 시 자동 스크롤
+  useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      scrollToError()
+    }
+  }, [errors, scrollToError])
+
   const updateMutation = useV1AdminsBusSinglesUpdatePartialUpdateMutation({
     options: {
       onSuccess: () => {
@@ -146,7 +263,14 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         })
         router.push(`/admin/media/${mediaId}/view?category=bus`)
       },
-      onError: (error) => {
+      onError: (error: any) => {
+        console.log('에러 응답:', error.response?.data)
+
+        // 서버 에러를 상태에 저장
+        if (error.response?.data) {
+          setServerErrors(error.response.data)
+        }
+
         addNotification({
           type: 'error',
           title: '수정 실패',
@@ -183,6 +307,11 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
             location_code: loc.location_code,
           })) || [],
         coordinates: initialData.coordinates || [],
+        // bus_codes 초기화 - 기존 정류소 데이터로 설정 (숫자로 변환)
+        bus_codes:
+          initialData.bus_stop_items?.map((item: any) => ({
+            bus_stop_code: Number(item.bus_stop_code),
+          })) || [],
       })
 
       // 기존 이미지 설정
@@ -320,10 +449,15 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     }
 
     // 정류소 추가
-    setSelectedBusStops([...selectedBusStops, busStop])
+    const newSelectedBusStops = [...selectedBusStops, busStop]
+    setSelectedBusStops(newSelectedBusStops)
 
     // busStopCodes 업데이트
     setBusStopCodes([...busStopCodes, busStop.code])
+
+    // react-hook-form과 동기화 - bus_codes 필드 업데이트 (숫자로 변환)
+    const newBusCodes = newSelectedBusStops.map((b) => ({ bus_stop_code: Number(b.code) }))
+    setValue('bus_codes', newBusCodes, { shouldValidate: true })
 
     // 새 정류소에 기본 옵션 추가
     const busStopCodeStr = busStop.code.toString()
@@ -352,10 +486,15 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     if (!busStop) return
 
     // 정류소 제거
-    setSelectedBusStops(selectedBusStops.filter((b) => b.code.toString() !== busStopCode))
+    const newSelectedBusStops = selectedBusStops.filter((b) => b.code.toString() !== busStopCode)
+    setSelectedBusStops(newSelectedBusStops)
 
     // busStopCodes 업데이트
     setBusStopCodes(busStopCodes.filter((code) => code !== busStop.code))
+
+    // react-hook-form과 동기화 - bus_codes 필드 업데이트 (숫자로 변환)
+    const newBusCodes = newSelectedBusStops.map((b) => ({ bus_stop_code: Number(b.code) }))
+    setValue('bus_codes', newBusCodes, { shouldValidate: true })
 
     // 해당 정류소의 옵션 제거
     const newOptionsMapping = { ...busStopOptionsMapping }
@@ -415,7 +554,9 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       console.log('new images:', images)
 
       // 기존 이미지 처리 - JSON으로 변환하여 전송
-      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
+      const validImages = existingImages.filter(
+        (url) => url && typeof url === 'string' && url.trim() !== ''
+      )
       formData.append('image_url', JSON.stringify(validImages))
 
       // 새로운 이미지 추가
@@ -495,7 +636,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         <p className="mt-1 text-gray-500">버스 단일 광고 정보를 수정할 수 있습니다.</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit as any)} className="space-y-6">
         {/* 기본 정보 */}
         <Card className="p-6">
           <FormSection title="기본 정보" description="버스 단일 광고의 기본 정보를 입력해주세요.">
@@ -558,6 +699,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               <TextField
                 label="타입"
                 name="type"
+                required
                 placeholder="예: 디지털, LED"
                 value={watch('type')}
                 onChange={(value) => setValue('type', value)}
@@ -566,6 +708,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
               <TextField
                 label="방향"
+                required
                 name="orientation"
                 placeholder="예: 북향, 남향, 동향, 서향"
                 value={watch('orientation')}
@@ -575,6 +718,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
               <TextField
                 label="설치위치"
+                required
                 name="placement"
                 placeholder="예: 정류장 앞, 승강장 내부"
                 value={watch('placement')}
@@ -605,8 +749,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   type="number"
                   required
                   placeholder="예: 2"
-                  value={watch('device')?.toString()}
-                  onChange={(value) => setValue('device', Number(value))}
+                  value={watch('device')?.toString() || ''}
+                  onChange={(value) =>
+                    setValue('device', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.device?.message}
                 />
 
@@ -616,8 +762,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   type="number"
                   required
                   placeholder="예: 2"
-                  value={watch('surface')?.toString()}
-                  onChange={(value) => setValue('surface', Number(value))}
+                  value={watch('surface')?.toString() || ''}
+                  onChange={(value) =>
+                    setValue('surface', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.surface?.message}
                 />
 
@@ -627,8 +775,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                   type="number"
                   required
                   placeholder="예: 1"
-                  value={watch('total_structure_count')?.toString()}
-                  onChange={(value) => setValue('total_structure_count', Number(value))}
+                  value={watch('total_structure_count')?.toString() || ''}
+                  onChange={(value) =>
+                    setValue('total_structure_count', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.total_structure_count?.message}
                 />
               </div>
@@ -671,10 +821,11 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 시작 시간
+                    운영 시작 시간 <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
+                    name="start_at"
                     value={watch('start_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -693,10 +844,11 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 종료 시간
+                    운영 종료 시간 <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
+                    name="end_at"
                     value={watch('end_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -716,13 +868,15 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="계약 기간"
+                  label="최소 계약 기간"
                   name="period_value"
                   type="number"
                   required
                   placeholder="예: 1"
-                  value={watch('period_value')?.toString()}
-                  onChange={(value) => setValue('period_value', Number(value))}
+                  value={watch('period_value')?.toString() || ''}
+                  onChange={(value) =>
+                    setValue('period_value', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.period_value?.message}
                 />
 
@@ -776,12 +930,21 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         </Card>
 
         {/* 정류소 관리 */}
-        <Card className="p-6">
+        <Card id="bus-stop-management" className="p-6">
           <FormSection
             title="정류소 관리"
             description="버스 단일 광고에 연결될 정류소를 관리할 수 있습니다."
           >
             <FormGroup>
+              {/* bus_codes 에러 메시지 */}
+              {errors.bus_codes && (
+                <div className="mb-4 text-sm text-red-600">
+                  {typeof errors.bus_codes === 'string'
+                    ? errors.bus_codes
+                    : errors.bus_codes.message || '최소 1개의 버스 정류장을 선택해주세요'}
+                </div>
+              )}
+
               {/* 현재 선택된 정류소 목록 */}
               <div className="mb-6">
                 <p className="mb-3 text-sm font-medium text-gray-700">
@@ -1068,19 +1231,26 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                 <input
                                   type="number"
                                   min="1"
-                                  value={option.transmission_second}
+                                  value={option.transmission_second?.toString() || ''}
                                   onChange={(e) => {
                                     const newOptions = [...busStopOptionsMapping[busStopCode]]
-                                    newOptions[optionIndex].transmission_second = Number(
-                                      e.target.value
-                                    )
+                                    newOptions[optionIndex].transmission_second =
+                                      e.target.value === '' ? ('' as any) : Number(e.target.value)
                                     setBusStopOptionsMapping({
                                       ...busStopOptionsMapping,
                                       [busStopCode]: newOptions,
                                     })
+                                    // 입력 시 에러 초기화
+                                    setServerErrors(null)
                                   }}
+                                  onWheel={(e) => e.currentTarget.blur()}
                                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                 />
+                                {serverErrors?.options?.[0]?.transmission_second?.[0] && (
+                                  <p className="mt-1 text-sm text-red-600">
+                                    {serverErrors.options[0].transmission_second[0]}
+                                  </p>
+                                )}
                               </div>
 
                               <div>
@@ -1090,19 +1260,26 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                 <input
                                   type="number"
                                   min="1"
-                                  value={option.transmission_per_day}
+                                  value={option.transmission_per_day?.toString() || ''}
                                   onChange={(e) => {
                                     const newOptions = [...busStopOptionsMapping[busStopCode]]
-                                    newOptions[optionIndex].transmission_per_day = Number(
-                                      e.target.value
-                                    )
+                                    newOptions[optionIndex].transmission_per_day =
+                                      e.target.value === '' ? ('' as any) : Number(e.target.value)
                                     setBusStopOptionsMapping({
                                       ...busStopOptionsMapping,
                                       [busStopCode]: newOptions,
                                     })
+                                    // 입력 시 에러 초기화
+                                    setServerErrors(null)
                                   }}
+                                  onWheel={(e) => e.currentTarget.blur()}
                                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                 />
+                                {serverErrors?.options?.[0]?.transmission_per_day?.[0] && (
+                                  <p className="mt-1 text-sm text-red-600">
+                                    {serverErrors.options[0].transmission_per_day[0]}
+                                  </p>
+                                )}
                               </div>
                             </div>
 
@@ -1113,25 +1290,34 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                                 </label>
                                 <input
                                   type="number"
-                                  min="0"
-                                  value={option.price}
+                                  min="1"
+                                  value={option.price?.toString() || ''}
                                   onChange={(e) => {
                                     const newOptions = [...busStopOptionsMapping[busStopCode]]
-                                    newOptions[optionIndex].price = Number(e.target.value)
+                                    newOptions[optionIndex].price =
+                                      e.target.value === '' ? ('' as any) : Number(e.target.value)
                                     setBusStopOptionsMapping({
                                       ...busStopOptionsMapping,
                                       [busStopCode]: newOptions,
                                     })
+                                    // 입력 시 에러 초기화
+                                    setServerErrors(null)
                                   }}
+                                  onWheel={(e) => e.currentTarget.blur()}
                                   className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                 />
+                                {serverErrors?.options?.[0]?.price?.[0] && (
+                                  <p className="mt-1 text-sm text-red-600">
+                                    {serverErrors.options[0].price[0]}
+                                  </p>
+                                )}
                               </div>
 
                               <div>
                                 <label className="mb-1 block text-sm font-medium text-gray-700">
                                   옵션 설명
                                 </label>
-                                <input
+                                <Input
                                   type="text"
                                   maxLength={50}
                                   value={option.description || ''}
@@ -1308,14 +1494,19 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading || updateMutation.isPending}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading || updateMutation.isPending}
+          >
             취소
           </Button>
           {loading || updateMutation.isPending ? (
             <LoadingButton>수정 중...</LoadingButton>
           ) : (
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="bg-purple-600 hover:bg-purple-700"
               disabled={loading || updateMutation.isPending}
             >

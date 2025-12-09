@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -33,12 +33,12 @@ const elevatorPackageEditSchema = z.object({
   description: z.string().optional(),
   brand: z.string().min(1, '브랜드를 입력해주세요'),
   region_description: z.string().optional(),
-  spec: z.number().min(0, '스펙을 입력해주세요'),
+  spec: z.number().min(1, '스펙을 입력해주세요'),
   resolution_width: z.number().min(1, '해상도(가로)를 입력해주세요'),
   resolution_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
-  start_at: z.string().optional(),
-  end_at: z.string().optional(),
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
+  end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
+  period_value: z.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
@@ -77,19 +77,30 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   const [selectedOptions, setSelectedOptions] = useState<number[]>([])
   const [showNewOptionForm, setShowNewOptionForm] = useState(false)
   const [newOptionForm, setNewOptionForm] = useState({
-    transmission_second: 10,
-    transmission_per_day: 100,
-    price: 50000,
+    transmission_second: '' as any,
+    transmission_per_day: '' as any,
+    price: '' as any,
     description: '',
   })
+  // 유효성 검증 에러 상태
+  const [packageItemsError, setPackageItemsError] = useState<string>('')
+  const [addressError, setAddressError] = useState<string>('')
+  const [optionError, setOptionError] = useState<string>('')
+  const [newOptionErrors, setNewOptionErrors] = useState({
+    transmission_second: '',
+    transmission_per_day: '',
+    price: '',
+  })
   const [packageItems, setPackageItems] = useState<any[]>([])
-  const [addresses, setAddresses] = useState<Array<{
-    id: string
-    address: string
-    city?: string | null
-    district?: string | null
-    town?: string | null
-  }>>([]);
+  const [addresses, setAddresses] = useState<
+    Array<{
+      id: string
+      address: string
+      city?: string | null
+      district?: string | null
+      town?: string | null
+    }>
+  >([])
 
   const {
     register,
@@ -101,6 +112,109 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   } = useForm<ElevatorPackageEditFormData>({
     resolver: zodResolver(elevatorPackageEditSchema),
   })
+
+  // 첫 번째 에러 필드 찾기 (중첩 객체 지원)
+  const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
+    for (const key in errors) {
+      const currentPath = parentPath ? `${parentPath}.${key}` : key
+
+      if (errors[key]?.message) {
+        return currentPath
+      }
+
+      // 배열이나 객체인 경우 재귀 탐색
+      if (typeof errors[key] === 'object' && errors[key] !== null) {
+        if (Array.isArray(errors[key])) {
+          // 배열의 경우 첫 번째 에러 찾기
+          for (let i = 0; i < errors[key].length; i++) {
+            if (errors[key][i] && typeof errors[key][i] === 'object') {
+              const nestedError = getFirstErrorField(errors[key][i], `${currentPath}.${i}`)
+              if (nestedError) return nestedError
+            }
+          }
+        } else {
+          // 객체의 경우 재귀 탐색
+          const nestedError = getFirstErrorField(errors[key], currentPath)
+          if (nestedError) return nestedError
+        }
+      }
+    }
+    return null
+  }, [])
+
+  // 에러 필드로 스크롤
+  const scrollToError = useCallback(() => {
+    // 먼저 커스텀 에러들 확인 (우선순위: 패키지 아이템 > 서비스 지역 > 옵션)
+    if (packageItemsError) {
+      const element = document.querySelector('[data-error-field="packageItems"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    if (addressError) {
+      const element = document.querySelector('[data-error-field="addresses"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    if (optionError) {
+      const element = document.querySelector('[data-error-field="options"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    // Zod 스키마 에러 확인
+    const firstErrorField = getFirstErrorField(errors)
+    if (firstErrorField) {
+      let selector: string = `form [name="${firstErrorField}"]`
+
+      if (firstErrorField === 'description') {
+        // description은 textarea
+        selector = `form textarea[name="description"]`
+      } else if (firstErrorField === 'region_description') {
+        // region_description도 textarea
+        selector = `form textarea[name="region_description"]`
+      } else if (firstErrorField.includes('.')) {
+        // 중첩 객체 처리
+        selector = `form [name="${firstErrorField}"]`
+      }
+
+      const element = document.querySelector(selector) as HTMLElement
+
+      if (element) {
+        element.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+          inline: 'nearest',
+        })
+
+        // 포커스 (약간의 딜레이 후)
+        setTimeout(() => {
+          // 에러 박스는 포커스하지 않음
+          if (!selector.includes('data-error-field')) {
+            element.focus()
+          }
+        }, 300)
+      }
+    }
+  }, [errors, getFirstErrorField, packageItemsError, addressError, optionError])
+
+  // 에러 발생 시 자동 스크롤
+  useEffect(() => {
+    if (Object.keys(errors).length > 0 || packageItemsError || addressError || optionError) {
+      const timer = setTimeout(() => {
+        scrollToError()
+      }, 100) // 약간의 딜레이 후 스크롤
+
+      return () => clearTimeout(timer)
+    }
+  }, [errors, packageItemsError, addressError, optionError, scrollToError])
 
   // 매체 옵션 조회
   const {
@@ -121,9 +235,9 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         refetchOptions()
         setShowNewOptionForm(false)
         setNewOptionForm({
-          transmission_second: 10,
-          transmission_per_day: 100,
-          price: 50000,
+          transmission_second: '' as any,
+          transmission_per_day: '' as any,
+          price: '' as any,
           description: '',
         })
         addNotification({
@@ -172,9 +286,9 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         description: initialData.description || '',
         brand: initialData.brand || '',
         region_description: initialData.region_description || '',
-        spec: initialData.spec || 0,
-        resolution_width: initialData.resolution_width || 0,
-        resolution_height: initialData.resolution_height || 0,
+        spec: initialData.spec || ('' as any),
+        resolution_width: initialData.resolution_width || ('' as any),
+        resolution_height: initialData.resolution_height || ('' as any),
         start_at: initialData.start_at || '',
         end_at: initialData.end_at || '',
         period_value: initialData.period_value || 1,
@@ -195,7 +309,10 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
             .filter((url: string | null) => url !== null && url !== undefined && url !== '')
             .map((url: string | null) => String(url))
           setExistingImages(filteredImages)
-        } else if (typeof initialData.image_url === 'string' && initialData.image_url.trim() !== '') {
+        } else if (
+          typeof initialData.image_url === 'string' &&
+          initialData.image_url.trim() !== ''
+        ) {
           setExistingImages([initialData.image_url])
         }
       }
@@ -223,16 +340,47 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   // 기존 옵션 설정
   useEffect(() => {
     if (mediaOptionsResponse?.results) {
-      const existingOptionIds = mediaOptionsResponse.results.map((option: any) => 
-        option.id || option.option_id || option.pk || option.mediaOptionId
-      ).filter(Boolean)
-      
+      const existingOptionIds = mediaOptionsResponse.results
+        .map((option: any) => option.id || option.option_id || option.pk || option.mediaOptionId)
+        .filter(Boolean)
+
       setSelectedOptions(existingOptionIds)
     }
   }, [mediaOptionsResponse])
 
   const handleCreateNewOption = async () => {
     if (createOptionMutation.isPending) return
+
+    // 새 옵션 필드 검증
+    const errors = {
+      transmission_second: '',
+      transmission_per_day: '',
+      price: '',
+    }
+
+    if (!newOptionForm.transmission_second || newOptionForm.transmission_second < 1) {
+      errors.transmission_second = '송출 시간은 1 이상이어야 합니다.'
+    }
+
+    if (!newOptionForm.transmission_per_day || newOptionForm.transmission_per_day < 1) {
+      errors.transmission_per_day = '송출 횟수는 1 이상이어야 합니다.'
+    }
+
+    if (!newOptionForm.price || newOptionForm.price < 0) {
+      errors.price = '가격은 0 이상이어야 합니다.'
+    }
+
+    setNewOptionErrors(errors)
+
+    // 에러가 있으면 제출 중단
+    if (errors.transmission_second || errors.transmission_per_day || errors.price) {
+      addNotification({
+        type: 'error',
+        title: '옵션 정보 오류',
+        message: '송출 시간, 송출 횟수, 가격을 올바르게 입력해주세요.',
+      })
+      return
+    }
 
     createOptionMutation.mutate({
       mediaId: parseInt(mediaId),
@@ -246,11 +394,16 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   }
 
   const handleOptionToggle = (optionId: number) => {
-    setSelectedOptions(prev => {
-      const newSelection = prev.includes(optionId) 
-        ? prev.filter(id => id !== optionId)
+    setSelectedOptions((prev) => {
+      const newSelection = prev.includes(optionId)
+        ? prev.filter((id) => id !== optionId)
         : [...prev, optionId]
-      
+
+      // 옵션 선택 시 에러 클리어
+      if (newSelection.length > 0) {
+        setOptionError('')
+      }
+
       return newSelection
     })
   }
@@ -258,6 +411,40 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   const onSubmit = async (data: ElevatorPackageEditFormData) => {
     try {
       setLoading(true)
+
+      // 필수 검증: 패키지 아이템, 서비스 지역, 옵션
+      let hasValidationError = false
+
+      if (packageItems.length === 0) {
+        setPackageItemsError('최소 1개의 엘리베이터를 선택해주세요.')
+        hasValidationError = true
+      } else {
+        setPackageItemsError('')
+      }
+
+      if (addresses.length === 0) {
+        setAddressError('최소 1개의 서비스 지역을 추가해주세요.')
+        hasValidationError = true
+      } else {
+        setAddressError('')
+      }
+
+      if (selectedOptions.length === 0) {
+        setOptionError('최소 1개의 옵션을 선택해주세요.')
+        hasValidationError = true
+      } else {
+        setOptionError('')
+      }
+
+      if (hasValidationError) {
+        setLoading(false)
+        addNotification({
+          type: 'error',
+          title: '필수 정보 누락',
+          message: '엘리베이터, 서비스 지역, 옵션을 모두 추가해주세요.',
+        })
+        return
+      }
 
       const formData = new FormData()
       formData.append('name', data.name)
@@ -281,11 +468,11 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
       // 서비스 지역 정보 (패키지용)
       if (addresses.length > 0) {
-        const addressesData = addresses.map(addr => ({
+        const addressesData = addresses.map((addr) => ({
           address: addr.address,
           city: addr.city,
           district: addr.district,
-          town: addr.town
+          town: addr.town,
         }))
         console.log('📍 엘리베이터 패키지 서비스 지역 전송:', addressesData)
         formData.append('location_addresses', JSON.stringify(addressesData))
@@ -295,21 +482,23 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
       console.log('🔧 엘리베이터 패키지 옵션 상태 확인:')
       console.log('- selectedOptions:', selectedOptions)
       console.log('- mediaOptionsResponse:', mediaOptionsResponse?.results)
-      
+
       const optionIdsData = selectedOptions
         .filter((optionId) => optionId != null)
         .map((optionId) => ({ id: optionId }))
-      
+
       console.log('- 전송할 optionIdsData:', optionIdsData)
-      
+
       if (optionIdsData.length > 0) {
         formData.append('option_ids', JSON.stringify(optionIdsData))
       }
 
       // 기존 이미지 처리
-      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
+      const validImages = existingImages.filter(
+        (url) => url && typeof url === 'string' && url.trim() !== ''
+      )
       formData.append('image_url', JSON.stringify(validImages))
-      
+
       images.forEach((file) => formData.append('images', file))
 
       // 패키지에 포함할 엘리베이터 ID 목록 추가
@@ -408,8 +597,8 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                 type="number"
                 required
                 placeholder="예: 55"
-                value={watch('spec')?.toString()}
-                onChange={(value) => setValue('spec', Number(value))}
+                value={watch('spec')?.toString() || ''}
+                onChange={(value) => setValue('spec', value === '' ? ('' as any) : Number(value))}
                 error={errors.spec?.message}
               />
             </FormGroup>
@@ -427,8 +616,10 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                   type="number"
                   required
                   placeholder="예: 1920"
-                  value={watch('resolution_width')?.toString()}
-                  onChange={(value) => setValue('resolution_width', Number(value))}
+                  value={watch('resolution_width')?.toString() || ''}
+                  onChange={(value) =>
+                    setValue('resolution_width', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.resolution_width?.message}
                 />
 
@@ -438,8 +629,10 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                   type="number"
                   required
                   placeholder="예: 1080"
-                  value={watch('resolution_height')?.toString()}
-                  onChange={(value) => setValue('resolution_height', Number(value))}
+                  value={watch('resolution_height')?.toString() || ''}
+                  onChange={(value) =>
+                    setValue('resolution_height', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.resolution_height?.message}
                 />
               </div>
@@ -457,10 +650,11 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 시작 시간
+                    운영 시작 시간 <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
+                    name="start_at"
                     value={watch('start_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -479,10 +673,11 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 종료 시간
+                    운영 종료 시간 <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
+                    name="end_at"
                     value={watch('end_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -502,13 +697,15 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="계약 기간"
+                  label="최소 계약 기간"
                   name="period_value"
                   type="number"
                   required
                   placeholder="예: 1"
-                  value={watch('period_value')?.toString()}
-                  onChange={(value) => setValue('period_value', Number(value))}
+                  value={watch('period_value')?.toString() || ''}
+                  onChange={(value) =>
+                    setValue('period_value', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.period_value?.message}
                 />
 
@@ -534,11 +731,36 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         </Card>
 
         {/* 패키지 아이템 관리 */}
-        <PackageItemsManager
-          packageItems={packageItems}
-          packageBrand={initialData.brand || ''}
-          onItemsUpdate={setPackageItems}
-        />
+        <Card className="p-6">
+          <FormSection
+            title="패키지 아이템 관리"
+            description="엘리베이터 패키지에 포함될 엘리베이터를 관리할 수 있습니다."
+          >
+            <FormGroup>
+              {/* 패키지 아이템 에러 메시지 */}
+              {packageItemsError && (
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="packageItems"
+                >
+                  <p className="text-sm text-red-600">{packageItemsError}</p>
+                </div>
+              )}
+
+              <PackageItemsManager
+                packageItems={packageItems}
+                packageBrand={initialData.brand || ''}
+                onItemsUpdate={(items) => {
+                  setPackageItems(items)
+                  // 아이템이 추가되면 에러 클리어
+                  if (items.length > 0) {
+                    setPackageItemsError('')
+                  }
+                }}
+              />
+            </FormGroup>
+          </FormSection>
+        </Card>
 
         {/* 서비스 지역 관리 */}
         <Card className="p-6">
@@ -547,6 +769,16 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
             description="엘리베이터 패키지가 서비스될 지역을 관리할 수 있습니다."
           >
             <FormGroup>
+              {/* 서비스 지역 에러 메시지 */}
+              {addressError && (
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="addresses"
+                >
+                  <p className="text-sm text-red-600">{addressError}</p>
+                </div>
+              )}
+
               {/* 기존 서비스 지역 목록 */}
               {addresses.length > 0 && (
                 <div className="mb-6">
@@ -592,6 +824,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                     if (newAddresses.length > 0) {
                       const latestAddress = newAddresses[newAddresses.length - 1]
                       setAddresses([...addresses, latestAddress])
+                      setAddressError('') // 지역 추가 시 에러 클리어
                     }
                   }}
                   maxAddresses={20}
@@ -602,8 +835,10 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
               </div>
 
               <div className="mt-4 rounded bg-blue-50 p-3 text-sm text-blue-700">
-                <p><strong>참고:</strong></p>
-                <ul className="mt-1 text-xs space-y-1">
+                <p>
+                  <strong>참고:</strong>
+                </p>
+                <ul className="mt-1 space-y-1 text-xs">
                   <li>• 개별 엘리베이터 위치와는 별개로 패키지의 전체 서비스 지역을 설정합니다</li>
                   <li>• 지역을 검색하면 자동으로 추가되며, X 버튼으로 삭제할 수 있습니다</li>
                   <li>• 최대 20개까지 지역을 추가할 수 있습니다</li>
@@ -620,6 +855,16 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
             description="엘리베이터 패키지에 적용할 옵션을 관리할 수 있습니다."
           >
             <FormGroup>
+              {/* 옵션 에러 메시지 */}
+              {optionError && (
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="options"
+                >
+                  <p className="text-sm text-red-600">{optionError}</p>
+                </div>
+              )}
+
               {optionsLoading ? (
                 <div className="py-4 text-center">
                   <div className="inline-block h-6 w-6 animate-spin rounded-full border-b-2 border-purple-600"></div>
@@ -635,9 +880,10 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                       </p>
                       <div className="grid gap-3">
                         {mediaOptionsResponse.results.map((option: any, index: number) => {
-                          const optionId = option.id || option.option_id || option.pk || option.mediaOptionId
+                          const optionId =
+                            option.id || option.option_id || option.pk || option.mediaOptionId
                           const isChecked = selectedOptions.includes(optionId)
-                          
+
                           return (
                             <div
                               key={`option-${optionId || index}`}
@@ -650,21 +896,23 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                                   onChange={() => handleOptionToggle(optionId)}
                                   className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
                                 />
-                              <div>
-                                <p className="text-sm font-medium text-gray-900">
-                                  {option.transmission_second}초 / {option.transmission_per_day}
-                                  회/일
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                  {new Intl.NumberFormat('ko-KR').format(option.price)}원
-                                </p>
-                                {option.description && (
-                                  <p className="mt-1 text-sm text-gray-600">{option.description}</p>
-                                )}
+                                <div>
+                                  <p className="text-sm font-medium text-gray-900">
+                                    {option.transmission_second}초 / {option.transmission_per_day}
+                                    회/일
+                                  </p>
+                                  <p className="text-sm text-gray-500">
+                                    {new Intl.NumberFormat('ko-KR').format(option.price)}원
+                                  </p>
+                                  {option.description && (
+                                    <p className="mt-1 text-sm text-gray-600">
+                                      {option.description}
+                                    </p>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        )
+                          )
                         })}
                       </div>
                     </div>
@@ -693,15 +941,25 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                             <input
                               type="number"
                               min="1"
-                              value={newOptionForm.transmission_second}
-                              onChange={(e) =>
+                              value={newOptionForm.transmission_second?.toString() || ''}
+                              onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_second: Number(e.target.value),
+                                  transmission_second:
+                                    e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
-                              }
-                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                                // 입력 시 에러 클리어
+                                setNewOptionErrors((prev) => ({ ...prev, transmission_second: '' }))
+                              }}
+                              className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                                newOptionErrors.transmission_second ? 'border-red-300' : ''
+                              }`}
                             />
+                            {newOptionErrors.transmission_second && (
+                              <p className="mt-1 text-sm text-red-600">
+                                {newOptionErrors.transmission_second}
+                              </p>
+                            )}
                           </div>
 
                           <div>
@@ -711,15 +969,28 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                             <input
                               type="number"
                               min="1"
-                              value={newOptionForm.transmission_per_day}
-                              onChange={(e) =>
+                              value={newOptionForm.transmission_per_day?.toString() || ''}
+                              onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_per_day: Number(e.target.value),
+                                  transmission_per_day:
+                                    e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
-                              }
-                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                                // 입력 시 에러 클리어
+                                setNewOptionErrors((prev) => ({
+                                  ...prev,
+                                  transmission_per_day: '',
+                                }))
+                              }}
+                              className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                                newOptionErrors.transmission_per_day ? 'border-red-300' : ''
+                              }`}
                             />
+                            {newOptionErrors.transmission_per_day && (
+                              <p className="mt-1 text-sm text-red-600">
+                                {newOptionErrors.transmission_per_day}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -730,15 +1001,22 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                           <input
                             type="number"
                             min="0"
-                            value={newOptionForm.price}
-                            onChange={(e) =>
+                            value={newOptionForm.price?.toString() || ''}
+                            onChange={(e) => {
                               setNewOptionForm((prev) => ({
                                 ...prev,
-                                price: Number(e.target.value),
+                                price: e.target.value === '' ? ('' as any) : Number(e.target.value),
                               }))
-                            }
-                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                              // 입력 시 에러 클리어
+                              setNewOptionErrors((prev) => ({ ...prev, price: '' }))
+                            }}
+                            className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                              newOptionErrors.price ? 'border-red-300' : ''
+                            }`}
                           />
+                          {newOptionErrors.price && (
+                            <p className="mt-1 text-sm text-red-600">{newOptionErrors.price}</p>
+                          )}
                         </div>
 
                         <div>
@@ -766,10 +1044,15 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                             onClick={() => {
                               setShowNewOptionForm(false)
                               setNewOptionForm({
-                                transmission_second: 10,
-                                transmission_per_day: 100,
-                                price: 50000,
+                                transmission_second: '' as any,
+                                transmission_per_day: '' as any,
+                                price: '' as any,
                                 description: '',
+                              })
+                              setNewOptionErrors({
+                                transmission_second: '',
+                                transmission_per_day: '',
+                                price: '',
                               })
                             }}
                           >
@@ -938,14 +1221,19 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading || updateMutation.isPending}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading || updateMutation.isPending}
+          >
             취소
           </Button>
           {loading || updateMutation.isPending ? (
             <LoadingButton>수정 중...</LoadingButton>
           ) : (
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="bg-purple-600 hover:bg-purple-700"
               disabled={loading || updateMutation.isPending}
             >

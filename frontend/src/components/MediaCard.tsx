@@ -167,8 +167,8 @@ export function MediaCard({
 
   // media.quantity 변경 시 localQuantity 동기화 (취소 기능 지원)
   useEffect(() => {
-    setLocalQuantity(media.quantity ?? 1)
-  }, [media.quantity])
+    setLocalQuantity(media.quantity ?? media.periodValue ?? 1)
+  }, [media.quantity, media.periodValue])
 
   const unit = priceUnitOverride ?? media.priceUnit ?? '1월'
   // 새로운 형태 (예: "4주", "1개월")를 직접 사용
@@ -235,6 +235,7 @@ export function MediaCard({
   const unitPrice = calculateUnitPrice(media.price, minPeriodForCalculation ?? 1)
   const priceValueKorean = formatKoreanValue(unitPrice)
   const totalValueKorean = formatKoreanValue(unitPrice * (localQuantity || 1))
+
 
   // 위치 문자열 조합
   const locationText = typeof media.location === 'string'

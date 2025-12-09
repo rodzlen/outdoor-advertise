@@ -72,13 +72,13 @@ export function useBusStopCreate() {
       formData.append('description', data.description || '')
 
       // 버스 필수 필드 추가
-      formData.append('type', data.type || '디지털')
-      formData.append('orientation', data.orientation || '세로형')
-      formData.append('placement', data.placement || '실외')
-      formData.append('shelter_type', data.shelter_type || '')
-      formData.append('device', data.device?.toString() || '1')
-      formData.append('surface', data.surface?.toString() || '1')
-      formData.append('total_structure_count', data.total_structure_count?.toString() || '1')
+      formData.append('type', data.type)
+      formData.append('orientation', data.orientation)
+      formData.append('placement', data.placement)
+      formData.append('shelter_type', data.shelter_type)
+      formData.append('device', (data.device ?? 0).toString())
+      formData.append('surface', (data.surface ?? 0).toString())
+      formData.append('total_structure_count', (data.total_structure_count ?? 0).toString())
       formData.append('spec', data.specifications.spec || '')
       formData.append('resolution', data.specifications.resolution || '')
       
@@ -88,9 +88,9 @@ export function useBusStopCreate() {
       }
       formData.append('image_alt', `${data.name} 이미지`)
 
-      // 운영 시간 (필수) - 사용자 입력값 또는 기본값
-      formData.append('start_at', data.start_at || '06:00:00')
-      formData.append('end_at', data.end_at || '22:00:00')
+      // 운영 시간 (필수)
+      formData.append('start_at', data.start_at)
+      formData.append('end_at', data.end_at)
 
       // 기간 정보 (필수)
       formData.append('period_value', data.periodValue?.toString() || '1')

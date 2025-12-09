@@ -17,9 +17,10 @@ interface AddressInputProps {
   onChange: (addresses: Address[]) => void
   maxAddresses?: number
   error?: string
+  name?: string  // auto-scroll을 위한 name 속성
 }
 
-export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: AddressInputProps) {
+export function AddressInput({ value = [], onChange, maxAddresses = 5, error, name }: AddressInputProps) {
   const [inputValue, setInputValue] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
   const [isFocused, setIsFocused] = useState(false)
@@ -171,6 +172,7 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error }: 
             />
             <input
               type="text"
+              name={name}
               value={inputValue}
               onChange={(e) => {
                 setInputValue(e.target.value)

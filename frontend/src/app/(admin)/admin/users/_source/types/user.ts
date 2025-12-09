@@ -4,8 +4,8 @@ import type { AdminUserType, PaginatedAdminUserListType } from '@/generated/swag
 export type User = AdminUserType
 export type UserListResponse = PaginatedAdminUserListType
 
-// 정렬 옵션
-export type UserOrderBy = 'created_at' | '-created_at'
+// 정렬 옵션 (백엔드 API 스펙에 맞춤: asc=오름차순, desc=내림차순)
+export type UserOrderBy = 'asc' | 'desc'
 
 // 필터 상태
 export interface UserFilters {

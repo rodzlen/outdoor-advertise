@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -32,18 +32,18 @@ const busPackageEditSchema = z.object({
   title: z.string().min(1, '제목을 입력해주세요'),
   description: z.string().optional(),
   address_description: z.string().optional(),
-  start_at: z.string().optional(),
-  end_at: z.string().optional(),
-  period_value: z.number().min(1, '계약 기간을 입력해주세요'),
+  start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
+  end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
+  period_value: z.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
   image_alt: z.string().optional(),
-  type: z.string().optional(),
-  orientation: z.string().optional(),
-  placement: z.string().optional(),
-  device: z.number().optional(),
-  surface: z.number().optional(),
-  total_structure_count: z.number().optional(),
+  type: z.string().min(1, '타입을 입력해주세요'),
+  orientation: z.string().min(1, '방향을 입력해주세요'),
+  placement: z.string().min(1, '설치 위치를 입력해주세요'),
+  device: z.number().min(1, '기기 수를 입력해주세요'),
+  surface: z.number().min(1, '면 수를 입력해주세요'),
+  total_structure_count: z.number().min(1, '총 구조물 수를 입력해주세요'),
   spec: z.string().optional(),
   resolution: z.string().optional(),
   shelter_type: z.string().optional(),
@@ -63,6 +63,13 @@ const busPackageEditSchema = z.object({
       })
     )
     .optional(),
+  option_ids: z
+    .array(
+      z.object({
+        option_id: z.number(),
+      })
+    )
+    .min(1, '최소 1개의 옵션을 선택해주세요'),
 })
 
 type BusPackageEditFormData = z.infer<typeof busPackageEditSchema>
@@ -82,10 +89,19 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   const [selectedOptions, setSelectedOptions] = useState<number[]>([])
   const [showNewOptionForm, setShowNewOptionForm] = useState(false)
   const [newOptionForm, setNewOptionForm] = useState({
-    transmission_second: 10,
-    transmission_per_day: 100,
-    price: 50000,
+    transmission_second: '' as any,
+    transmission_per_day: '' as any,
+    price: '' as any,
     description: '',
+  })
+  // 유효성 검증 에러 상태
+  const [busStopError, setBusStopError] = useState<string>('')
+  const [addressError, setAddressError] = useState<string>('')
+  const [optionError, setOptionError] = useState<string>('')
+  const [newOptionErrors, setNewOptionErrors] = useState({
+    transmission_second: '',
+    transmission_per_day: '',
+    price: '',
   })
   const [selectedBusStops, setSelectedBusStops] = useState<
     { bus_stop_id: number; code: number; name: string }[]
@@ -94,13 +110,15 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
     search: '',
   })
   const [showBusStopSearch, setShowBusStopSearch] = useState(false)
-  const [addresses, setAddresses] = useState<Array<{
-    id: string
-    address: string
-    city?: string | null
-    district?: string | null
-    town?: string | null
-  }>>([]);
+  const [addresses, setAddresses] = useState<
+    Array<{
+      id: string
+      address: string
+      city?: string | null
+      district?: string | null
+      town?: string | null
+    }>
+  >([])
 
   const {
     register,
@@ -125,16 +143,115 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       type: '',
       orientation: '',
       placement: '',
-      device: 0,
-      surface: 0,
-      total_structure_count: 0,
+      device: '' as any,
+      surface: '' as any,
+      total_structure_count: '' as any,
       spec: '',
       resolution: '',
       shelter_type: '',
       locations: [],
       coordinates: [],
+      option_ids: [],
     },
   })
+
+  // 첫 번째 에러 필드 찾기 (중첩 객체 지원)
+  const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
+    for (const key in errors) {
+      const currentPath = parentPath ? `${parentPath}.${key}` : key
+
+      if (errors[key]?.message) {
+        return currentPath
+      }
+
+      // 배열이나 객체인 경우 재귀 탐색
+      if (typeof errors[key] === 'object' && errors[key] !== null) {
+        if (Array.isArray(errors[key])) {
+          // 배열의 경우 첫 번째 에러 찾기
+          for (let i = 0; i < errors[key].length; i++) {
+            if (errors[key][i] && typeof errors[key][i] === 'object') {
+              const nestedError = getFirstErrorField(errors[key][i], `${currentPath}.${i}`)
+              if (nestedError) return nestedError
+            }
+          }
+        } else {
+          // 객체의 경우 재귀 탐색
+          const nestedError = getFirstErrorField(errors[key], currentPath)
+          if (nestedError) return nestedError
+        }
+      }
+    }
+    return null
+  }, [])
+
+  // 에러 필드로 스크롤
+  const scrollToError = useCallback(() => {
+    // 먼저 커스텀 에러들 확인 (우선순위: 정류소 > 주소 > 옵션)
+    if (busStopError) {
+      const element = document.querySelector('[data-error-field="busStops"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    if (addressError) {
+      const element = document.querySelector('[data-error-field="addresses"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    if (optionError) {
+      const element = document.querySelector('[data-error-field="options"]')
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
+    }
+
+    // Zod 스키마 에러 확인
+    const firstErrorField = getFirstErrorField(errors)
+    if (firstErrorField) {
+      let selector: string = `form [name="${firstErrorField}"]`
+
+      if (firstErrorField === 'option_ids') {
+        // 옵션 에러는 옵션 섹션 에러 박스로
+        selector = '[data-error-field="options"]'
+      } else if (firstErrorField === 'locations') {
+        // 위치 정보 필드는 서비스 지역 관리 섹션으로
+        selector = '[data-error-field="addresses"]'
+      } else if (firstErrorField === 'description') {
+        // description은 textarea
+        selector = `form textarea[name="description"]`
+      } else if (firstErrorField === 'address_description') {
+        // address_description도 textarea
+        selector = `form textarea[name="address_description"]`
+      } else if (firstErrorField.includes('.')) {
+        // 중첩 객체 처리
+        selector = `form [name="${firstErrorField}"]`
+      }
+
+      const element = document.querySelector(selector) as HTMLElement
+
+      if (element) {
+        element.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+          inline: 'nearest',
+        })
+
+        // 포커스 (약간의 딜레이 후)
+        setTimeout(() => {
+          // 에러 박스는 포커스하지 않음
+          if (!selector.includes('data-error-field')) {
+            element.focus()
+          }
+        }, 300)
+      }
+    }
+  }, [errors, getFirstErrorField, busStopError, addressError, optionError])
 
   // 매체 옵션 조회
   const {
@@ -155,9 +272,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         refetchOptions()
         setShowNewOptionForm(false)
         setNewOptionForm({
-          transmission_second: 10,
-          transmission_per_day: 100,
-          price: 50000,
+          transmission_second: '' as any,
+          transmission_per_day: '' as any,
+          price: '' as any,
           description: '',
         })
         addNotification({
@@ -231,9 +348,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
-        device: initialData.device || 0,
-        surface: initialData.surface || 0,
-        total_structure_count: initialData.total_structure_count || 0,
+        device: initialData.device || ('' as any),
+        surface: initialData.surface || ('' as any),
+        total_structure_count: initialData.total_structure_count || ('' as any),
         spec: initialData.spec || '',
         resolution: initialData.resolution || '',
         shelter_type: initialData.shelter_type || '',
@@ -251,7 +368,10 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
             .filter((url: string | null) => url !== null && url !== undefined && url !== '')
             .map((url: string | null) => String(url))
           setExistingImages(filteredImages)
-        } else if (typeof initialData.image_url === 'string' && initialData.image_url.trim() !== '') {
+        } else if (
+          typeof initialData.image_url === 'string' &&
+          initialData.image_url.trim() !== ''
+        ) {
           setExistingImages([initialData.image_url])
         }
       }
@@ -286,16 +406,62 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   // 기존 옵션 설정
   useEffect(() => {
     if (mediaOptionsResponse?.results) {
-      const existingOptionIds = mediaOptionsResponse.results.map((option: any) => 
-        option.id || option.option_id || option.pk || option.mediaOptionId
-      ).filter(Boolean)
-      
+      const existingOptionIds = mediaOptionsResponse.results
+        .map((option: any) => option.id || option.option_id || option.pk || option.mediaOptionId)
+        .filter(Boolean)
+
       setSelectedOptions(existingOptionIds)
+
+      // option_ids 필드도 동기화 (BillboardEditForm과 동일)
+      const optionIds = existingOptionIds.map((id: number) => ({ option_id: id }))
+      setValue('option_ids', optionIds)
     }
-  }, [mediaOptionsResponse])
+  }, [mediaOptionsResponse, setValue])
+
+  // 에러 발생 시 자동 스크롤
+  useEffect(() => {
+    if (Object.keys(errors).length > 0 || busStopError || addressError || optionError) {
+      const timer = setTimeout(() => {
+        scrollToError()
+      }, 100) // 약간의 딜레이 후 스크롤
+
+      return () => clearTimeout(timer)
+    }
+  }, [errors, busStopError, addressError, optionError, scrollToError])
 
   const handleCreateNewOption = async () => {
     if (createOptionMutation.isPending) return
+
+    // 새 옵션 필드 검증
+    const errors = {
+      transmission_second: '',
+      transmission_per_day: '',
+      price: '',
+    }
+
+    if (!newOptionForm.transmission_second || newOptionForm.transmission_second < 1) {
+      errors.transmission_second = '송출 시간은 1 이상이어야 합니다.'
+    }
+
+    if (!newOptionForm.transmission_per_day || newOptionForm.transmission_per_day < 1) {
+      errors.transmission_per_day = '송출 횟수는 1 이상이어야 합니다.'
+    }
+
+    if (!newOptionForm.price || newOptionForm.price < 0) {
+      errors.price = '가격은 0 이상이어야 합니다.'
+    }
+
+    setNewOptionErrors(errors)
+
+    // 에러가 있으면 제출 중단
+    if (errors.transmission_second || errors.transmission_per_day || errors.price) {
+      addNotification({
+        type: 'error',
+        title: '옵션 정보 오류',
+        message: '송출 시간, 송출 횟수, 가격을 올바르게 입력해주세요.',
+      })
+      return
+    }
 
     createOptionMutation.mutate({
       mediaId: parseInt(mediaId),
@@ -309,11 +475,20 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   }
 
   const handleOptionToggle = (optionId: number) => {
-    setSelectedOptions(prev => {
-      const newSelection = prev.includes(optionId) 
-        ? prev.filter(id => id !== optionId)
+    setSelectedOptions((prev) => {
+      const newSelection = prev.includes(optionId)
+        ? prev.filter((id) => id !== optionId)
         : [...prev, optionId]
-      
+
+      // option_ids 필드도 업데이트 (BillboardEditForm과 동일)
+      const newOptionIds = newSelection.map((id) => ({ option_id: id }))
+      setValue('option_ids', newOptionIds)
+
+      // 옵션 선택 시 에러 클리어
+      if (newSelection.length > 0) {
+        setOptionError('')
+      }
+
       return newSelection
     })
   }
@@ -321,6 +496,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   const handleBusStopAdd = (busStop: { bus_stop_id: number; code: number; name: string }) => {
     if (!selectedBusStops.find((stop) => stop.bus_stop_id === busStop.bus_stop_id)) {
       setSelectedBusStops((prev) => [...prev, busStop])
+      setBusStopError('') // 정류소 추가 시 에러 클리어
     }
   }
 
@@ -335,6 +511,40 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   const onSubmit = async (data: BusPackageEditFormData) => {
     try {
       setLoading(true)
+
+      // 필수 검증: 정류소와 서비스 지역
+      let hasValidationError = false
+
+      if (selectedBusStops.length === 0) {
+        setBusStopError('최소 1개의 정류소를 선택해주세요.')
+        hasValidationError = true
+      } else {
+        setBusStopError('')
+      }
+
+      if (addresses.length === 0) {
+        setAddressError('최소 1개의 서비스 지역을 추가해주세요.')
+        hasValidationError = true
+      } else {
+        setAddressError('')
+      }
+
+      if (selectedOptions.length === 0) {
+        setOptionError('최소 1개의 옵션을 선택해주세요.')
+        hasValidationError = true
+      } else {
+        setOptionError('')
+      }
+
+      if (hasValidationError) {
+        setLoading(false)
+        addNotification({
+          type: 'error',
+          title: '필수 정보 누락',
+          message: '정류소, 서비스 지역, 옵션을 모두 추가해주세요.',
+        })
+        return
+      }
 
       // FormData 생성 (multipart/form-data 지원)
       const formData = new FormData()
@@ -384,11 +594,11 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
 
       // 서비스 지역 정보 (패키지용)
       if (addresses.length > 0) {
-        const addressesData = addresses.map(addr => ({
+        const addressesData = addresses.map((addr) => ({
           address: addr.address,
           city: addr.city,
           district: addr.district,
-          town: addr.town
+          town: addr.town,
         }))
         console.log('📍 버스 패키지 서비스 지역 전송:', addressesData)
         formData.append('location_addresses', JSON.stringify(addressesData))
@@ -398,13 +608,13 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       console.log('🔧 버스 패키지 옵션 상태 확인:')
       console.log('- selectedOptions:', selectedOptions)
       console.log('- mediaOptionsResponse:', mediaOptionsResponse?.results)
-      
+
       const optionIds = selectedOptions
         .filter((id) => id != null)
         .map((optionId) => ({ id: optionId }))
-      
+
       console.log('- 전송할 optionIds:', optionIds)
-      
+
       if (optionIds.length > 0) {
         formData.append('option_ids', JSON.stringify(optionIds))
       }
@@ -415,15 +625,17 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         .map((busStop) => ({ code: busStop.code }))
 
       console.log('🚌 버스 정류소:', busStopItems)
-      
+
       if (busStopItems.length > 0) {
         formData.append('bus_stop_items', JSON.stringify(busStopItems))
       }
 
       // 기존 이미지 처리
-      const validImages = existingImages.filter(url => url && typeof url === 'string' && url.trim() !== '')
+      const validImages = existingImages.filter(
+        (url) => url && typeof url === 'string' && url.trim() !== ''
+      )
       formData.append('image_url', JSON.stringify(validImages))
-      
+
       // 새로운 이미지 추가
       images.forEach((file) => {
         formData.append('images', file)
@@ -509,6 +721,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
               <div className="grid grid-cols-2 gap-4">
                 <TextField
                   label="타입"
+                  required
                   name="type"
                   placeholder="예: 디지털"
                   value={watch('type')}
@@ -536,6 +749,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
               <div className="grid grid-cols-2 gap-4">
                 <TextField
                   label="방향"
+                  required
                   name="orientation"
                   placeholder="예: 세로형"
                   value={watch('orientation')}
@@ -545,6 +759,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
 
                 <TextField
                   label="설치위치"
+                  required
                   name="placement"
                   placeholder="예: 실외"
                   value={watch('placement')}
@@ -576,31 +791,40 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
               <div className="grid grid-cols-3 gap-4">
                 <TextField
                   label="기기 수"
+                  required
                   name="device"
                   type="number"
                   placeholder="예: 13"
                   value={watch('device')?.toString() || ''}
-                  onChange={(value) => setValue('device', Number(value) || 0)}
+                  onChange={(value) =>
+                    setValue('device', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.device?.message}
                 />
 
                 <TextField
                   label="면 수"
                   name="surface"
+                  required
                   type="number"
                   placeholder="예: 13"
                   value={watch('surface')?.toString() || ''}
-                  onChange={(value) => setValue('surface', Number(value) || 0)}
+                  onChange={(value) =>
+                    setValue('surface', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.surface?.message}
                 />
 
                 <TextField
                   label="총 구조물 수"
+                  required
                   name="total_structure_count"
                   type="number"
                   placeholder="예: 13"
                   value={watch('total_structure_count')?.toString() || ''}
-                  onChange={(value) => setValue('total_structure_count', Number(value) || 0)}
+                  onChange={(value) =>
+                    setValue('total_structure_count', value === '' ? ('' as any) : Number(value))
+                  }
                   error={errors.total_structure_count?.message}
                 />
               </div>
@@ -618,10 +842,11 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 시작 시간
+                    운영 시작 시간 <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
+                    name="start_at"
                     value={watch('start_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -640,10 +865,11 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 종료 시간
+                    운영 종료 시간 <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
+                    name="end_at"
                     value={watch('end_at') || ''}
                     onChange={(e) => {
                       const timeValue = e.target.value
@@ -663,7 +889,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="계약 기간"
+                  label="최소 계약 기간"
                   name="period_value"
                   type="number"
                   required
@@ -701,6 +927,16 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
             description="패키지에 포함될 버스 정류소를 관리할 수 있습니다."
           >
             <FormGroup>
+              {/* 정류소 에러 메시지 */}
+              {busStopError && (
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="busStops"
+                >
+                  <p className="text-sm text-red-600">{busStopError}</p>
+                </div>
+              )}
+
               {/* 현재 선택된 정류소 목록 */}
               <div className="mb-6">
                 <p className="mb-3 text-sm font-medium text-gray-700">
@@ -864,6 +1100,16 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
             description="버스 패키지가 서비스될 지역을 관리할 수 있습니다."
           >
             <FormGroup>
+              {/* 서비스 지역 에러 메시지 */}
+              {addressError && (
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="addresses"
+                >
+                  <p className="text-sm text-red-600">{addressError}</p>
+                </div>
+              )}
+
               {/* 기존 서비스 지역 목록 */}
               {addresses.length > 0 && (
                 <div className="mb-6">
@@ -890,6 +1136,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                           size="sm"
                           onClick={() => {
                             setAddresses(addresses.filter((_, i) => i !== index))
+                            setAddressError('') // 지역 삭제 시 에러 클리어 (다른 지역이 남아있을 수 있으므로)
                           }}
                           className="text-red-600 hover:bg-red-50 hover:text-red-700"
                         >
@@ -909,6 +1156,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                     if (newAddresses.length > 0) {
                       const latestAddress = newAddresses[newAddresses.length - 1]
                       setAddresses([...addresses, latestAddress])
+                      setAddressError('') // 지역 추가 시 에러 클리어
                     }
                   }}
                   maxAddresses={20}
@@ -919,8 +1167,10 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
               </div>
 
               <div className="mt-4 rounded bg-blue-50 p-3 text-sm text-blue-700">
-                <p><strong>참고:</strong></p>
-                <ul className="mt-1 text-xs space-y-1">
+                <p>
+                  <strong>참고:</strong>
+                </p>
+                <ul className="mt-1 space-y-1 text-xs">
                   <li>• 개별 정류소 위치와는 별개로 패키지의 전체 서비스 지역을 설정합니다</li>
                   <li>• 지역을 검색하면 자동으로 추가되며, X 버튼으로 삭제할 수 있습니다</li>
                   <li>• 최대 20개까지 지역을 추가할 수 있습니다</li>
@@ -937,6 +1187,18 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
             description="버스 패키지에 적용할 옵션을 관리할 수 있습니다."
           >
             <FormGroup>
+              {/* 옵션 에러 메시지 */}
+              {(optionError || errors.option_ids?.message) && (
+                <div
+                  className="mb-4 rounded-md border border-red-300 bg-red-50 p-3"
+                  data-error-field="options"
+                >
+                  <p className="text-sm text-red-600">
+                    {optionError || errors.option_ids?.message}
+                  </p>
+                </div>
+              )}
+
               {optionsLoading ? (
                 <div className="py-4 text-center">
                   <div className="inline-block h-6 w-6 animate-spin rounded-full border-b-2 border-purple-600"></div>
@@ -952,9 +1214,10 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                       </p>
                       <div className="grid gap-3">
                         {mediaOptionsResponse.results.map((option: any, index: number) => {
-                          const optionId = option.id || option.option_id || option.pk || option.mediaOptionId
+                          const optionId =
+                            option.id || option.option_id || option.pk || option.mediaOptionId
                           const isChecked = selectedOptions.includes(optionId)
-                          
+
                           return (
                             <div
                               key={`option-${optionId || index}`}
@@ -967,21 +1230,23 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                                   onChange={() => handleOptionToggle(optionId)}
                                   className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
                                 />
-                              <div>
-                                <p className="text-sm font-medium text-gray-900">
-                                  {option.transmission_second}초 / {option.transmission_per_day}
-                                  회/일
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                  {new Intl.NumberFormat('ko-KR').format(option.price)}원
-                                </p>
-                                {option.description && (
-                                  <p className="mt-1 text-sm text-gray-600">{option.description}</p>
-                                )}
+                                <div>
+                                  <p className="text-sm font-medium text-gray-900">
+                                    {option.transmission_second}초 / {option.transmission_per_day}
+                                    회/일
+                                  </p>
+                                  <p className="text-sm text-gray-500">
+                                    {new Intl.NumberFormat('ko-KR').format(option.price)}원
+                                  </p>
+                                  {option.description && (
+                                    <p className="mt-1 text-sm text-gray-600">
+                                      {option.description}
+                                    </p>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        )
+                          )
                         })}
                       </div>
                     </div>
@@ -1010,15 +1275,25 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                             <input
                               type="number"
                               min="1"
-                              value={newOptionForm.transmission_second}
-                              onChange={(e) =>
+                              value={newOptionForm.transmission_second?.toString() || ''}
+                              onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_second: Number(e.target.value),
+                                  transmission_second:
+                                    e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
-                              }
-                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                                // 입력 시 에러 클리어
+                                setNewOptionErrors((prev) => ({ ...prev, transmission_second: '' }))
+                              }}
+                              className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                                newOptionErrors.transmission_second ? 'border-red-300' : ''
+                              }`}
                             />
+                            {newOptionErrors.transmission_second && (
+                              <p className="mt-1 text-sm text-red-600">
+                                {newOptionErrors.transmission_second}
+                              </p>
+                            )}
                           </div>
 
                           <div>
@@ -1028,15 +1303,28 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                             <input
                               type="number"
                               min="1"
-                              value={newOptionForm.transmission_per_day}
-                              onChange={(e) =>
+                              value={newOptionForm.transmission_per_day?.toString() || ''}
+                              onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_per_day: Number(e.target.value),
+                                  transmission_per_day:
+                                    e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
-                              }
-                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                                // 입력 시 에러 클리어
+                                setNewOptionErrors((prev) => ({
+                                  ...prev,
+                                  transmission_per_day: '',
+                                }))
+                              }}
+                              className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                                newOptionErrors.transmission_per_day ? 'border-red-300' : ''
+                              }`}
                             />
+                            {newOptionErrors.transmission_per_day && (
+                              <p className="mt-1 text-sm text-red-600">
+                                {newOptionErrors.transmission_per_day}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -1047,15 +1335,22 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                           <input
                             type="number"
                             min="0"
-                            value={newOptionForm.price}
-                            onChange={(e) =>
+                            value={newOptionForm.price?.toString() || ''}
+                            onChange={(e) => {
                               setNewOptionForm((prev) => ({
                                 ...prev,
-                                price: Number(e.target.value),
+                                price: e.target.value === '' ? ('' as any) : Number(e.target.value),
                               }))
-                            }
-                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                              // 입력 시 에러 클리어
+                              setNewOptionErrors((prev) => ({ ...prev, price: '' }))
+                            }}
+                            className={`block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 ${
+                              newOptionErrors.price ? 'border-red-300' : ''
+                            }`}
                           />
+                          {newOptionErrors.price && (
+                            <p className="mt-1 text-sm text-red-600">{newOptionErrors.price}</p>
+                          )}
                         </div>
 
                         <div>
@@ -1083,9 +1378,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                             onClick={() => {
                               setShowNewOptionForm(false)
                               setNewOptionForm({
-                                transmission_second: 10,
-                                transmission_per_day: 100,
-                                price: 50000,
+                                transmission_second: '' as any,
+                                transmission_per_day: '' as any,
+                                price: '' as any,
                                 description: '',
                               })
                             }}
@@ -1259,14 +1554,19 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading || updateMutation.isPending}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={loading || updateMutation.isPending}
+          >
             취소
           </Button>
           {loading || updateMutation.isPending ? (
             <LoadingButton>수정 중...</LoadingButton>
           ) : (
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="bg-purple-600 hover:bg-purple-700"
               disabled={loading || updateMutation.isPending}
             >

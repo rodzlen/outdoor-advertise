@@ -14,8 +14,6 @@ interface Option {
   transmission_second: number
   transmission_per_day: number
   description?: string
-  period_value: number
-  period_type: string
   bus_stop_info?: {
     bus_stop_id: number
     code: number
@@ -175,7 +173,7 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
         media_id: selectedMedia.media_id,
         options: selectedOptionIds,
         period_value: duration, // 사용자가 선택한 기간
-        period_type: (selectedOption?.period_type || '개월') as PeriodTypeEnumType,
+        period_type: (selectedMedia?.period_type || '개월') as PeriodTypeEnumType,
       },
     })
   }
@@ -370,7 +368,7 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
                     <div className="flex min-w-[100px] items-center justify-center rounded-lg border border-gray-200 bg-white px-6 py-2">
                       <span className="text-lg font-medium text-gray-900">
                         {duration}
-                        {options[0]?.period_type || selectedMedia?.period_type || '개월'}
+                        {selectedMedia?.period_type || '개월'}
                       </span>
                     </div>
 
@@ -393,7 +391,7 @@ export function AddMediaModal({ open, onClose, campaignId, onSuccess }: AddMedia
                   <span className="text-sm text-gray-600">총 광고 비용</span>
                   <span className="text-lg font-semibold text-gray-900">
                     {(totalPrice / 10000).toLocaleString()}만원 ({duration}
-                    {options[0]?.period_type || selectedMedia?.period_type || '개월'})
+                    {selectedMedia?.period_type || '개월'})
                   </span>
                 </div>
               )}

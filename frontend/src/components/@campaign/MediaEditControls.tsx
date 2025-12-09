@@ -296,14 +296,14 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         <>
           {/* 배경 딤 처리 */}
           <div
-            className="fixed inset-0 z-[60]"
+            className="fixed inset-0 z-[101]"
             style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
             onClick={moreMenuModal.close}
           />
 
           {/* 모달 */}
           <div
-            className="fixed top-1/2 left-1/2 z-[61] w-[360px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
+            className="fixed top-1/2 left-1/2 z-[102] w-[360px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
             onClick={(e) => e.stopPropagation()}
           >
             {/* 헤더 */}
@@ -363,14 +363,14 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         <>
           {/* 배경 딤 처리 */}
           <div
-            className="fixed inset-0 z-[60]"
+            className="fixed inset-0 z-[101]"
             style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
             onClick={shareModal.close}
           />
 
           {/* 모달 */}
           <div
-            className="fixed top-1/2 left-1/2 z-[61] w-[360px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
+            className="fixed top-1/2 left-1/2 z-[102] w-[360px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
             onClick={(e) => e.stopPropagation()}
           >
             {/* 헤더 */}
@@ -435,14 +435,14 @@ export function MediaEditControls({ campaignMedias = [] }: MediaEditControlsProp
         <>
           {/* 배경 딤 처리 */}
           <div
-            className="fixed inset-0 z-[60]"
+            className="fixed inset-0 z-[101]"
             style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
             onClick={renameModal.close}
           />
 
           {/* 모달 */}
           <div
-            className="fixed top-1/2 left-1/2 z-[61] w-[360px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
+            className="fixed top-1/2 left-1/2 z-[102] w-[360px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white"
             onClick={(e) => e.stopPropagation()}
           >
             {/* 헤더 */}
