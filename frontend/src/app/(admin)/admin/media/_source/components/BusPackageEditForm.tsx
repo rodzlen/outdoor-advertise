@@ -89,9 +89,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   const [selectedOptions, setSelectedOptions] = useState<number[]>([])
   const [showNewOptionForm, setShowNewOptionForm] = useState(false)
   const [newOptionForm, setNewOptionForm] = useState({
-    transmission_second: 10,
-    transmission_per_day: 100,
-    price: 50000,
+    transmission_second: '' as any,
+    transmission_per_day: '' as any,
+    price: '' as any,
     description: '',
   })
   // 유효성 검증 에러 상태
@@ -143,9 +143,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       type: '',
       orientation: '',
       placement: '',
-      device: 0,
-      surface: 0,
-      total_structure_count: 0,
+      device: '' as any,
+      surface: '' as any,
+      total_structure_count: '' as any,
       spec: '',
       resolution: '',
       shelter_type: '',
@@ -272,9 +272,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         refetchOptions()
         setShowNewOptionForm(false)
         setNewOptionForm({
-          transmission_second: 10,
-          transmission_per_day: 100,
-          price: 50000,
+          transmission_second: '' as any,
+          transmission_per_day: '' as any,
+          price: '' as any,
           description: '',
         })
         addNotification({
@@ -348,9 +348,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
-        device: initialData.device || 0,
-        surface: initialData.surface || 0,
-        total_structure_count: initialData.total_structure_count || 0,
+        device: initialData.device || ('' as any),
+        surface: initialData.surface || ('' as any),
+        total_structure_count: initialData.total_structure_count || ('' as any),
         spec: initialData.spec || '',
         resolution: initialData.resolution || '',
         shelter_type: initialData.shelter_type || '',
@@ -796,7 +796,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   type="number"
                   placeholder="예: 13"
                   value={watch('device')?.toString() || ''}
-                  onChange={(value) => setValue('device', Number(value) || 0)}
+                  onChange={(value) => setValue('device', value === '' ? ('' as any) : Number(value))}
                   error={errors.device?.message}
                 />
 
@@ -807,7 +807,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   type="number"
                   placeholder="예: 13"
                   value={watch('surface')?.toString() || ''}
-                  onChange={(value) => setValue('surface', Number(value) || 0)}
+                  onChange={(value) => setValue('surface', value === '' ? ('' as any) : Number(value))}
                   error={errors.surface?.message}
                 />
 
@@ -818,7 +818,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   type="number"
                   placeholder="예: 13"
                   value={watch('total_structure_count')?.toString() || ''}
-                  onChange={(value) => setValue('total_structure_count', Number(value) || 0)}
+                  onChange={(value) => setValue('total_structure_count', value === '' ? ('' as any) : Number(value))}
                   error={errors.total_structure_count?.message}
                 />
               </div>
@@ -1269,11 +1269,11 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                             <input
                               type="number"
                               min="1"
-                              value={newOptionForm.transmission_second}
+                              value={newOptionForm.transmission_second?.toString() || ''}
                               onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_second: Number(e.target.value),
+                                  transmission_second: e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
                                 // 입력 시 에러 클리어
                                 setNewOptionErrors((prev) => ({ ...prev, transmission_second: '' }))
@@ -1296,11 +1296,11 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                             <input
                               type="number"
                               min="1"
-                              value={newOptionForm.transmission_per_day}
+                              value={newOptionForm.transmission_per_day?.toString() || ''}
                               onChange={(e) => {
                                 setNewOptionForm((prev) => ({
                                   ...prev,
-                                  transmission_per_day: Number(e.target.value),
+                                  transmission_per_day: e.target.value === '' ? ('' as any) : Number(e.target.value),
                                 }))
                                 // 입력 시 에러 클리어
                                 setNewOptionErrors((prev) => ({
@@ -1327,11 +1327,11 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                           <input
                             type="number"
                             min="0"
-                            value={newOptionForm.price}
+                            value={newOptionForm.price?.toString() || ''}
                             onChange={(e) => {
                               setNewOptionForm((prev) => ({
                                 ...prev,
-                                price: Number(e.target.value),
+                                price: e.target.value === '' ? ('' as any) : Number(e.target.value),
                               }))
                               // 입력 시 에러 클리어
                               setNewOptionErrors((prev) => ({ ...prev, price: '' }))
@@ -1370,9 +1370,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                             onClick={() => {
                               setShowNewOptionForm(false)
                               setNewOptionForm({
-                                transmission_second: 10,
-                                transmission_per_day: 100,
-                                price: 50000,
+                                transmission_second: '' as any,
+                                transmission_per_day: '' as any,
+                                price: '' as any,
                                 description: '',
                               })
                             }}
