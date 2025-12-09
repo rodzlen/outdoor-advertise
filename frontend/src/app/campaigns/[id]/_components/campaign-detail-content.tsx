@@ -231,6 +231,27 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
     setEditMode(false)
   }, [campaign.id, setEditMode])
 
+  // 편집 모드 진입 시 현재 매체들의 period_value를 mediaQuantities에 초기화
+  useEffect(() => {
+    if (isEditMode && mediaList.length > 0) {
+      const newQuantities: Record<string, number> = {}
+      
+      mediaList.forEach((media) => {
+        // 현재 mediaQuantities에 값이 없으면 매체의 periodValue로 초기화
+        if (mediaQuantities[media.id] === undefined) {
+          newQuantities[media.id] = media.periodValue || 1
+        }
+      })
+
+      // 새로 초기화할 값들이 있으면 업데이트
+      if (Object.keys(newQuantities).length > 0) {
+        Object.entries(newQuantities).forEach(([mediaId, value]) => {
+          updateMediaQuantity(mediaId, value)
+        })
+      }
+    }
+  }, [isEditMode, mediaList, mediaQuantities, updateMediaQuantity])
+
   // 매체 상세페이지 URL 생성 함수
   const generateMediaDetailUrl = (media: any) => {
     const params = new URLSearchParams()
@@ -590,15 +611,17 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                   ) : (
                     <div className="grid grid-cols-1 gap-4 transition-all duration-300 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
                       {filteredMedia.map((media) => {
-                        const quantity = mediaQuantities[media.id] || 1
+                        const quantity = mediaQuantities[media.id] || media.periodValue || 1
 
                         // 변경된 옵션이 있는지 확인
                         const changedOption = changedOptions[media.id]
+                        
+                        // MediaCard가 자체적으로 계산하도록 원본 가격만 전달
                         let displayPrice = media.price
                         let displayExposureInfo = media.exposureInfo
 
                         if (changedOption && changedOption.options.length > 0) {
-                          // 총 가격 계산
+                          // 옵션 변경된 경우: 옵션 총 가격 전달 (MediaCard가 계산)
                           displayPrice = changedOption.options.reduce(
                             (sum, opt) => sum + opt.price,
                             0
