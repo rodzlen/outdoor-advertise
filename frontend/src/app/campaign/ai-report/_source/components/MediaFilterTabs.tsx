@@ -24,7 +24,7 @@ export function MediaFilterTabs() {
     cancelChanges,
     campaignName: globalCampaignName,
     setCampaignName: setGlobalCampaignName,
-    report
+    report,
   } = useAICampaignReportStore()
   const [tempCampaignName, setTempCampaignName] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
@@ -80,20 +80,38 @@ export function MediaFilterTabs() {
       label: '공유하기',
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path
+            d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+            stroke="#111111"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       ),
       onClick: () => {
         moreMenuModal.close()
         shareModal.open()
-      }
+      },
     },
     {
       label: '이름 변경',
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path
+            d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"
+            stroke="#111111"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"
+            stroke="#111111"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       ),
       onClick: () => {
@@ -101,21 +119,27 @@ export function MediaFilterTabs() {
         setTempCampaignName(globalCampaignName)
         renameModal.open()
       },
-      divider: true
+      divider: true,
     },
     {
       label: '삭제',
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M3 6H21M8 6V4C8 3.44772 8.44772 3 9 3H15C15.5523 3 16 3.44772 16 4V6M19 6V20C19 20.5523 18.5523 21 18 21H6C5.44772 21 5 20.5523 5 20V6H19Z" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path
+            d="M3 6H21M8 6V4C8 3.44772 8.44772 3 9 3H15C15.5523 3 16 3.44772 16 4V6M19 6V20C19 20.5523 18.5523 21 18 21H6C5.44772 21 5 20.5523 5 20V6H19Z"
+            stroke="#111111"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       ),
       onClick: () => {
         moreMenuModal.close()
         deleteModal.open()
       },
-      divider: true
-    }
+      divider: true,
+    },
   ]
 
   return (
@@ -125,9 +149,9 @@ export function MediaFilterTabs() {
           <button
             key={category.value}
             onClick={() => setSelectedCategory(category.value)}
-            className={`px-4 py-2.5 h-10 rounded-[100px] border transition-all duration-200 text-[14px] tracking-[-0.35px] ${
+            className={`flex h-10 items-center rounded-[100px] border px-4 py-[9.5px] text-[14px] tracking-[-0.35px] transition-all duration-200 ${
               selectedCategory === category.value
-                ? 'border-neutral-800 border-[1.5px] bg-white text-neutral-800 font-normal'
+                ? 'border-[1.5px] border-neutral-800 bg-white font-normal text-neutral-800'
                 : 'border-neutral-200 bg-white text-neutral-600 hover:border-gray-400'
             }`}
           >
@@ -141,10 +165,8 @@ export function MediaFilterTabs() {
             onClick={handleEditToggle}
             aria-pressed={isEditMode}
             aria-label={isEditMode ? '수정 완료하기' : '수정 모드 시작하기'}
-            className={`flex items-center gap-2 px-4 py-2 h-10 rounded-[100px] text-[14px] tracking-[-0.35px] transition-all duration-200 ${
-              isEditMode
-                ? 'bg-neutral-800 text-white'
-                : 'bg-neutral-50 text-neutral-800'
+            className={`flex h-10 items-center gap-2 rounded-[100px] px-4 py-2 text-[14px] tracking-[-0.35px] transition-all duration-200 ${
+              isEditMode ? 'bg-neutral-800 text-white' : 'bg-neutral-50 text-neutral-800'
             }`}
           >
             {isEditMode ? '수정 완료' : '수정하기'}
@@ -152,13 +174,13 @@ export function MediaFilterTabs() {
           {!isEditMode && (
             <button
               onClick={moreMenuModal.open}
-              className="flex items-center justify-center w-10 h-10 bg-neutral-50 rounded-[100px] hover:bg-neutral-200 transition-colors"
+              className="flex h-10 w-10 items-center justify-center rounded-[100px] bg-neutral-50 transition-colors hover:bg-neutral-200"
               aria-label="더보기 메뉴"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="5" r="1.5" fill="#111111"/>
-                <circle cx="12" cy="12" r="1.5" fill="#111111"/>
-                <circle cx="12" cy="19" r="1.5" fill="#111111"/>
+                <circle cx="12" cy="5" r="1.5" fill="#111111" />
+                <circle cx="12" cy="12" r="1.5" fill="#111111" />
+                <circle cx="12" cy="19" r="1.5" fill="#111111" />
               </svg>
             </button>
           )}
@@ -184,7 +206,7 @@ export function MediaFilterTabs() {
         onClose={deleteModal.close}
         title="이 캠페인을 삭제하시겠어요?"
         message="캠페인이 영구적으로 삭제됩니다."
-        confirmText={isDeleting ? "삭제 중..." : "삭제"}
+        confirmText={isDeleting ? '삭제 중...' : '삭제'}
         cancelText="취소"
         onConfirm={async () => {
           setIsDeleting(true)

@@ -186,7 +186,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
       >
         <Modal.Header>캠페인 추가</Modal.Header>
 
-        <Modal.Body className="px-6 py-6 max-h-[70vh] overflow-y-auto">
+        <Modal.Body className="px-6 py-6 max-h-[60vh] overflow-y-auto">
           {loading ? (
             <div className="flex h-96 items-center justify-center">
               <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-gray-900"></div>
@@ -250,7 +250,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
           )}
         </Modal.Body>
 
-        <Modal.Footer className="px-6 pb-6">
+        <Modal.Footer className="px-6 pb-8 pt-4">
           <button
             onClick={handleCreateNewCampaign}
             className="w-full rounded-full bg-gray-900 px-5 py-3 transition-colors hover:bg-black"
