@@ -49,7 +49,9 @@ class AdminCampaignNotificationView(APIView):
     description=(
         "유저들이 생성한 캠페인 목록을 조회합니다\n"
         "캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다\n"
-        "title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)"
+        "title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)\n"
+        "status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료)\n"
+        "응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)"
     ),
     parameters=[
         OpenApiParameter(
@@ -58,8 +60,35 @@ class AdminCampaignNotificationView(APIView):
             required=False,
             type=str,
         ),
+        OpenApiParameter(
+            name="status",
+            description="캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료)",
+            required=False,
+            type=str,
+            enum=["계획중", "문의중", "진행중", "종료"],
+        ),
     ],
-    responses=AdminCampaignSerializer,
+    responses={
+        200: inline_serializer(
+            name="AdminCampaignListResponse",
+            fields={
+                "count": serializers.IntegerField(help_text="전체 결과 수"),
+                "next": serializers.CharField(help_text="다음 페이지 URL", allow_null=True),
+                "previous": serializers.CharField(help_text="이전 페이지 URL", allow_null=True),
+                "results": AdminCampaignSerializer(many=True),
+                "campaign_count": inline_serializer(
+                    name="CampaignCountResponse",
+                    fields={
+                        "total": serializers.IntegerField(help_text="전체 캠페인 수"),
+                        "pending": serializers.IntegerField(help_text="계획중 캠페인 수"),
+                        "inquiring": serializers.IntegerField(help_text="문의중 캠페인 수"),
+                        "in_progress": serializers.IntegerField(help_text="진행중 캠페인 수"),
+                        "finished": serializers.IntegerField(help_text="종료 캠페인 수"),
+                    },
+                ),
+            },
+        )
+    },
 )
 class AdminCampaignListView(generics.ListAPIView):
     permission_classes = [IsAdmin]
@@ -73,7 +102,43 @@ class AdminCampaignListView(generics.ListAPIView):
         if title:
             qs = qs.filter(title__icontains=title)
 
+        # status 필터
+        status = self.request.GET.get("status")
+        if status and status in ["계획중", "문의중", "진행중", "종료"]:
+            qs = qs.filter(status=status)
+
         return qs
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+
+        # 상태별 카운트 계산
+        title = self.request.GET.get("title")
+        status = self.request.GET.get("status")
+        base_qs = Campaign.objects.all()
+        if title:
+            base_qs = base_qs.filter(title__icontains=title)
+        if status:
+            base_qs = base_qs.filter(status=status)
+
+        campaign_count = {
+            "total": base_qs.count(),
+            "pending": base_qs.filter(status="계획중").count(),
+            "inquiring": base_qs.filter(status="문의중").count(),
+            "in_progress": base_qs.filter(status="진행중").count(),
+            "finished": base_qs.filter(status="종료").count(),
+        }
+
+        # 페이지네이션 적용
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            response = self.get_paginated_response(serializer.data)
+            response.data["campaign_count"] = campaign_count
+            return response
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response({"results": serializer.data, "campaign_count": campaign_count})
 
 
 @extend_schema(
