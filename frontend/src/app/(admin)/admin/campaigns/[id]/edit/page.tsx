@@ -198,6 +198,7 @@ export default function CampaignEditPage({ params }: { params: Promise<{ id: str
                 type="number"
                 value={formData.budget}
                 onChange={(e) => handleChange('budget', e.target.value)}
+                onWheel={(e) => e.currentTarget.blur()}
                 required
               />
             </div>
