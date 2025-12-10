@@ -114,9 +114,12 @@ class AdminCampaignListView(generics.ListAPIView):
 
         # 상태별 카운트 계산
         title = self.request.GET.get("title")
+        status = self.request.GET.get("status")
         base_qs = Campaign.objects.all()
         if title:
             base_qs = base_qs.filter(title__icontains=title)
+        if status:
+            base_qs = base_qs.filter(status=status)
 
         campaign_count = {
             "total": base_qs.count(),
