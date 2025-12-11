@@ -18,8 +18,8 @@ import Link from 'next/link'
 import { DataTable, type ColumnDef, type TableAction } from '../../_components/data-table'
 import { LoadingTable } from '../../_components/loading'
 import { ErrorMessage } from '../../_components/error'
-import { useV1AdminsCampaignsListQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
-import type { AdminCampaignType, StatusEnumType } from '@/generated/swagger/@types/data-contracts'
+import { useV1AdminsCampaignsRetrieveQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
+import type { AdminCampaignItemType, StatusEnumType } from '@/generated/swagger/@types/data-contracts'
 import { CampaignFilters } from './_source/components/CampaignFilters'
 
 
@@ -28,17 +28,30 @@ export default function CampaignsListPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const [advertiserType, setAdvertiserType] = useState<string>('all')
   const [dateFilter, setDateFilter] = useState<string>('all')
+  const [selectedTab, setSelectedTab] = useState<string>('all')
 
   // 검색 상태 추가
   const [searchTerm, setSearchTerm] = useState('')
 
-  // API 호출 - 검색 파라미터 추가
-  const { data, isLoading, error, refetch } = useV1AdminsCampaignsListQuery({
+  // 탭에 따른 상태 매핑
+  const getStatusParam = (tab: string) => {
+    switch (tab) {
+      case 'planning': return '계획중'
+      case 'inquiring': return '문의중'
+      case 'in_progress': return '진행중'
+      case 'completed': return '종료'
+      default: return undefined // 전체
+    }
+  }
+
+  // API 호출 - 검색 및 상태 파라미터 추가
+  const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
     variables: {
       query: {
-        page: currentPage,
-        size: 25, // 페이지당 25개
         ...(searchTerm && { title: searchTerm }),
+        ...(getStatusParam(selectedTab) && { status: getStatusParam(selectedTab) as any }),
+        page: currentPage,
+        size: 25,
       }
     }
   })
@@ -79,19 +92,19 @@ export default function CampaignsListPage() {
   }
 
   // API 응답을 테이블에서 사용할 수 있는 형태로 변환
-  const campaigns: AdminCampaignType[] = data?.results || []
-
-  // 상태별로 캠페인 필터링
-  const campaignsByStatus = {
-    all: campaigns,
-    planning: campaigns.filter((c) => c.status === '계획중'),
-    inquiring: campaigns.filter((c) => c.status === '문의중'),
-    in_progress: campaigns.filter((c) => c.status === '진행중'),
-    completed: campaigns.filter((c) => c.status === '종료'),
+  const campaigns: AdminCampaignItemType[] = data?.results || []
+  
+  // 상태별 전체 개수 (API에서 제공)
+  const statusCounts = data?.campaign_count || {
+    total: 0,
+    pending: 0,
+    inquiring: 0,
+    in_progress: 0,
+    finished: 0
   }
 
   // DataTable 컬럼 정의
-  const columns: ColumnDef<AdminCampaignType>[] = [
+  const columns: ColumnDef<AdminCampaignItemType>[] = [
     {
       key: 'title',
       label: '캠페인명',
@@ -152,7 +165,7 @@ export default function CampaignsListPage() {
   ]
 
   // DataTable 액션 정의
-  const actions: TableAction<AdminCampaignType>[] = [
+  const actions: TableAction<AdminCampaignItemType>[] = [
     {
       label: '보기',
       icon: <Eye className="w-4 h-4" />,
@@ -161,8 +174,8 @@ export default function CampaignsListPage() {
     },
   ]
 
-  const CampaignDataTable = ({ campaigns }: { campaigns: AdminCampaignType[] }) => (
-    <DataTable<AdminCampaignType>
+  const CampaignDataTable = ({ campaigns }: { campaigns: AdminCampaignItemType[] }) => (
+    <DataTable<AdminCampaignItemType>
       columns={columns}
       data={campaigns as any}
       actions={actions}
@@ -199,39 +212,42 @@ export default function CampaignsListPage() {
       ) : error ? (
         <ErrorMessage title="오류 발생" message="캠페인 목록을 불러오는데 실패했습니다." onRetry={() => refetch()} />
       ) : (
-        <Tabs defaultValue="all" className="space-y-4">
+        <Tabs defaultValue="all" value={selectedTab} onValueChange={(value) => {
+          setSelectedTab(value)
+          setCurrentPage(1) // 탭 변경시 1페이지로 리셋
+        }} className="space-y-4">
           <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="all">
-              전체 ({campaignsByStatus.all.length})
+              전체 ({statusCounts.total})
             </TabsTrigger>
             <TabsTrigger value="planning" className="data-[state=active]:bg-gray-100">
-              계획중 ({campaignsByStatus.planning.length})
+              계획중 ({statusCounts.pending})
             </TabsTrigger>
             <TabsTrigger value="inquiring" className="data-[state=active]:bg-yellow-100">
-              문의중 ({campaignsByStatus.inquiring.length})
+              문의중 ({statusCounts.inquiring})
             </TabsTrigger>
             <TabsTrigger value="in_progress" className="data-[state=active]:bg-blue-100">
-              진행중 ({campaignsByStatus.in_progress.length})
+              진행중 ({statusCounts.in_progress})
             </TabsTrigger>
             <TabsTrigger value="completed" className="data-[state=active]:bg-green-100">
-              종료 ({campaignsByStatus.completed.length})
+              종료 ({statusCounts.finished})
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="all" className="mt-0">
-            <CampaignDataTable campaigns={campaignsByStatus.all} />
+            <CampaignDataTable campaigns={campaigns} />
           </TabsContent>
           <TabsContent value="planning" className="mt-0">
-            <CampaignDataTable campaigns={campaignsByStatus.planning} />
+            <CampaignDataTable campaigns={campaigns} />
           </TabsContent>
           <TabsContent value="inquiring" className="mt-0">
-            <CampaignDataTable campaigns={campaignsByStatus.inquiring} />
+            <CampaignDataTable campaigns={campaigns} />
           </TabsContent>
           <TabsContent value="in_progress" className="mt-0">
-            <CampaignDataTable campaigns={campaignsByStatus.in_progress} />
+            <CampaignDataTable campaigns={campaigns} />
           </TabsContent>
           <TabsContent value="completed" className="mt-0">
-            <CampaignDataTable campaigns={campaignsByStatus.completed} />
+            <CampaignDataTable campaigns={campaigns} />
           </TabsContent>
         </Tabs>
       )}

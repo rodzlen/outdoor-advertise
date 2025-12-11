@@ -41,7 +41,7 @@ import { useNotification } from '@/app/(admin)/admin/_components/notification'
 import { AddMediaModal } from './_source/components/AddMediaModal'
 import { EditMediaModal } from './_source/components/EditMediaModal'
 import {
-  useV1AdminsCampaignsRetrieveQuery,
+  useV1AdminsCampaignsRetrieve2Query,
   useV1AdminsCampaignsRegisterCreateMutation,
   useV1AdminsCampaignsFinishCreateMutation,
   useV1AdminsCampaignsMediaDeleteCreateMutation,
@@ -87,7 +87,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   })
 
   // API 호출
-  const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
+  const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieve2Query({
     variables: {
       campaignId: Number(resolvedParams.id),
     },
@@ -129,13 +129,13 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
 
       // 캠페인 상세 정보 및 목록 쿼리 무효화 및 리페치
       await queryClient.invalidateQueries({
-        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE_2({
           campaignId: Number(resolvedParams.id),
         }),
       })
       // 목록 쿼리를 무효화하고 리페치 완료를 기다림
       await queryClient.refetchQueries({
-        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_LIST(),
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE(),
       })
 
       addNotification({
@@ -179,13 +179,13 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
 
       // 캠페인 상세 정보 및 목록 쿼리 무효화 및 리페치
       await queryClient.invalidateQueries({
-        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE_2({
           campaignId: Number(resolvedParams.id),
         }),
       })
       // 목록 쿼리를 무효화하고 리페치 완료를 기다림
       await queryClient.refetchQueries({
-        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_LIST(),
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE(),
       })
 
       addNotification({
@@ -209,7 +209,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   const handleAddMediaSuccess = async () => {
     // 캠페인 상세 정보 새로고침
     await queryClient.invalidateQueries({
-      queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+      queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE_2({
         campaignId: Number(resolvedParams.id),
       }),
     })
@@ -242,7 +242,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   const handleEditMediaSuccess = async () => {
     // 캠페인 상세 정보 새로고침
     await queryClient.invalidateQueries({
-      queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+      queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE_2({
         campaignId: Number(resolvedParams.id),
       }),
     })
@@ -261,7 +261,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
 
       // 캠페인 상세 정보 새로고침
       await queryClient.invalidateQueries({
-        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE_2({
           campaignId: Number(resolvedParams.id),
         }),
       })

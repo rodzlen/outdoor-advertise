@@ -14,7 +14,7 @@ import { useNotification } from '../../../_components/notification'
 import { LoadingTable } from '../../../_components/loading'
 import { ErrorMessage } from '../../../_components/error'
 import {
-  useV1AdminsCampaignsRetrieveQuery,
+  useV1AdminsCampaignsRetrieve2Query,
   useV1AdminsCampaignsUpdatePartialUpdateMutation,
   useV1AdminsCampaignsMemoPartialUpdateMutation,
   QUERY_KEY_ADMINS_CAMPAIGN_API,
@@ -29,7 +29,7 @@ export default function CampaignEditPage({ params }: { params: Promise<{ id: str
   const campaignId = Number(resolvedParams.id)
 
   // API 호출
-  const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
+  const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieve2Query({
     variables: {
       campaignId,
     },
@@ -91,7 +91,7 @@ export default function CampaignEditPage({ params }: { params: Promise<{ id: str
 
       // 캠페인 상세 정보 쿼리 무효화
       await queryClient.invalidateQueries({
-        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE({
+        queryKey: QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE_2({
           campaignId,
         }),
       })
@@ -198,6 +198,7 @@ export default function CampaignEditPage({ params }: { params: Promise<{ id: str
                 type="number"
                 value={formData.budget}
                 onChange={(e) => handleChange('budget', e.target.value)}
+                onWheel={(e) => e.currentTarget.blur()}
                 required
               />
             </div>

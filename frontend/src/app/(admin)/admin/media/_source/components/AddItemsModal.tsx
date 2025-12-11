@@ -204,6 +204,12 @@ export function AddItemsModal({ isOpen, onClose, existingItemIds, packageBrand, 
                 placeholder={`${packageBrand} 브랜드 매체명으로 검색... (예: 강남, 롯데)`}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                  }
+                }}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
               />
             </div>

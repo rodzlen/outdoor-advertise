@@ -319,11 +319,14 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                   key={category.key}
                   onClick={() => {
                     setActiveTab(category.key as MediaCategory)
+                    // 탭 변경시 검색어 초기화
+                    setSearchInput('')
                     // URL도 함께 업데이트하되 스크롤 유지
                     const params = new URLSearchParams()
                     params.set('type', category.key)
                     // 탭 변경시 페이지는 1로 리셋
                     params.set('page', '1')
+                    // 검색어는 URL에서 제거 (q 파라미터 제거)
                     router.replace(`/media-list?${params.toString()}`)
                   }}
                   className={`cursor-pointer border-b-2 px-1 py-3 whitespace-nowrap transition-all ${
