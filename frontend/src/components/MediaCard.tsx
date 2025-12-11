@@ -150,7 +150,7 @@ export function MediaCard({
   canDelete = true,
   quantityDisabled,
   minQuantity = 1,
-  maxQuantity = 12,
+  maxQuantity,
   onQuantityChange,
   onDelete,
   onSelect,
@@ -189,7 +189,7 @@ export function MediaCard({
   const adjustedMinQuantity = minPeriodForCalculation ? getMinPeriodValue(minPeriodForCalculation) : minQuantity
   const adjustedMaxQuantity = media.periodType 
     ? getAdjustedMaxPeriodValue(media.periodType as PeriodType)
-    : maxQuantity
+    : (maxQuantity || 12)
 
   // 수량 변경 (1단위로)
   const changeQuantity = (delta: number) => {

@@ -16,7 +16,7 @@ import type { CampaignFeatures, MediaCategory } from '@/types/campaign'
 import type { Media, AICampaignReport } from '@/types/entities'
 import { DEFAULT_LOCATIONS } from '@/lib/constants/location'
 import { parseKoreanPrice } from '@/lib/utils/price'
-import { getPriceUnit, type PeriodType } from '@/utils/period'
+import { getPriceUnit, getAdjustedMaxPeriodValue, type PeriodType } from '@/utils/period'
 import { useV1CampaignsDeleteDestroy2Mutation } from '@/generated/swagger/CampaignsMediaDelete/CampaignsMediaDelete.query'
 import { QUERY_KEY_CAMPAIGNS_DETAIL_API } from '@/generated/swagger/CampaignsDetail/CampaignsDetail.query'
 import { useQueryClient } from '@tanstack/react-query'
@@ -670,7 +670,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             showPrice={true}
                             showQuantity={isEditMode}
                             minQuantity={1}
-                            maxQuantity={12}
+                            maxQuantity={media.periodType === '주' ? 52 : 12}
                             onQuantityChange={updateMediaQuantity}
                             onOptionChange={handleOptionChange}
                             onClick={undefined}

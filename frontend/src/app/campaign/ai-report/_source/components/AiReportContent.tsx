@@ -272,7 +272,7 @@ export function AIReportContent() {
                               showPrice={true}
                               showQuantity={true}
                               minQuantity={1}
-                              maxQuantity={12}
+                              maxQuantity={media.periodType === '주' ? 52 : 12}
                               quantityDisabled={report.status !== 'planning'}
                               onQuantityChange={updateMediaQuantity}
                               onImageClick={(mediaId) => {
