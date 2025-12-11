@@ -473,6 +473,8 @@ paths:
         유저들이 생성한 캠페인 목록을 조회합니다
         캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다
         title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)
+        status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료)
+        응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
       summary: 캠페인 리스트 조회
       parameters:
       - name: page
@@ -487,6 +489,16 @@ paths:
         description: 페이지당 반환할 결과 수.
         schema:
           type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - 계획중
+          - 문의중
+          - 종료
+          - 진행중
+        description: 캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료)
       - in: query
         name: title
         schema:
@@ -505,7 +517,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedAdminCampaignList'
+                $ref: '#/components/schemas/PaginatedAdminCampaignListResponseList'
           description: ''
   /api/v1/admins/campaigns/{campaign_id}/:
     get:
@@ -3429,6 +3441,32 @@ components:
       - hope_start_date
       - message
       - updated_fields
+    AdminCampaignListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: 전체 결과 수
+        next:
+          type: string
+          nullable: true
+          description: 다음 페이지 URL
+        previous:
+          type: string
+          nullable: true
+          description: 이전 페이지 URL
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCampaign'
+        campaign_count:
+          $ref: '#/components/schemas/CampaignCountResponse'
+      required:
+      - campaign_count
+      - count
+      - next
+      - previous
+      - results
     AdminCampaignMediaAddRequest:
       type: object
       properties:
@@ -4986,6 +5024,30 @@ components:
       - name
       - period_type
       - period_value
+    CampaignCountResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: 전체 캠페인 수
+        pending:
+          type: integer
+          description: 계획중 캠페인 수
+        inquiring:
+          type: integer
+          description: 문의중 캠페인 수
+        in_progress:
+          type: integer
+          description: 진행중 캠페인 수
+        finished:
+          type: integer
+          description: 종료 캠페인 수
+      required:
+      - finished
+      - in_progress
+      - inquiring
+      - pending
+      - total
     CampaignCreate:
       type: object
       description: 새로운 캠페인 생성 Serializer
@@ -6632,7 +6694,7 @@ components:
       - price
       - transmission_per_day
       - transmission_second
-    PaginatedAdminCampaignList:
+    PaginatedAdminCampaignListResponseList:
       type: object
       required:
       - count
@@ -6654,7 +6716,7 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/AdminCampaign'
+            $ref: '#/components/schemas/AdminCampaignListResponse'
     PaginatedAdminUserList:
       type: object
       required:
