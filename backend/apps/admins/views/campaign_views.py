@@ -75,7 +75,20 @@ class AdminCampaignNotificationView(APIView):
                 "count": serializers.IntegerField(help_text="전체 결과 수"),
                 "next": serializers.CharField(help_text="다음 페이지 URL", allow_null=True),
                 "previous": serializers.CharField(help_text="이전 페이지 URL", allow_null=True),
-                "results": AdminCampaignSerializer(many=True),
+                "results": serializers.ListField(
+                    child=inline_serializer(
+                        name="AdminCampaignItem",
+                        fields={
+                            "campaign_id": serializers.IntegerField(help_text="캠페인 ID"),
+                            "title": serializers.CharField(help_text="캠페인명"),
+                            "registered_at": serializers.DateTimeField(help_text="등록일"),
+                            "status": serializers.CharField(help_text="상태"),
+                            "media_count": serializers.IntegerField(help_text="매체 수"),
+                            "company_name": serializers.CharField(help_text="회사명"),
+                            "budget": serializers.IntegerField(help_text="예산", allow_null=True),
+                        },
+                    )
+                ),
                 "campaign_count": inline_serializer(
                     name="CampaignCountResponse",
                     fields={
@@ -90,34 +103,31 @@ class AdminCampaignNotificationView(APIView):
         )
     },
 )
-class AdminCampaignListView(generics.ListAPIView):
+class AdminCampaignListView(APIView):
     permission_classes = [IsAdmin]
-    serializer_class = AdminCampaignSerializer
 
-    def get_queryset(self):
+    def get(self, request):
+        # 쿼리셋 생성
         qs = Campaign.objects.select_related("user").prefetch_related("medias").annotate(media_count=Count("medias"))
 
         # title 검색 필터
-        title = self.request.GET.get("title")
+        title = request.GET.get("title")
         if title:
             qs = qs.filter(title__icontains=title)
 
         # status 필터
-        status = self.request.GET.get("status")
-        if status and status in ["계획중", "문의중", "진행중", "종료"]:
-            qs = qs.filter(status=status)
+        status_param = request.GET.get("status")
+        if status_param and status_param in ["계획중", "문의중", "진행중", "종료"]:
+            qs = qs.filter(status=status_param)
 
-        return qs
-
-    def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-
-        # 상태별 카운트 계산
-        title = self.request.GET.get("title")
+        # 직렬화
+        serializer = AdminCampaignSerializer(qs, many=True)
+        
+        # 상태별 카운트 계산 (필터 적용된 전체 데이터 기준)
         base_qs = Campaign.objects.all()
         if title:
             base_qs = base_qs.filter(title__icontains=title)
-
+        
         campaign_count = {
             "total": base_qs.count(),
             "pending": base_qs.filter(status="계획중").count(),
@@ -125,17 +135,14 @@ class AdminCampaignListView(generics.ListAPIView):
             "in_progress": base_qs.filter(status="진행중").count(),
             "finished": base_qs.filter(status="종료").count(),
         }
-
-        # 페이지네이션 적용
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            response = self.get_paginated_response(serializer.data)
-            response.data["campaign_count"] = campaign_count
-            return response
-
-        serializer = self.get_serializer(queryset, many=True)
-        return Response({"results": serializer.data, "campaign_count": campaign_count})
+        
+        return Response({
+            "count": len(serializer.data),
+            "next": None,
+            "previous": None,
+            "results": serializer.data,
+            "campaign_count": campaign_count
+        })
 
 
 @extend_schema(
