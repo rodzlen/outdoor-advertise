@@ -122,12 +122,12 @@ class AdminCampaignListView(APIView):
 
         # 직렬화
         serializer = AdminCampaignSerializer(qs, many=True)
-        
+
         # 상태별 카운트 계산 (필터 적용된 전체 데이터 기준)
         base_qs = Campaign.objects.all()
         if title:
             base_qs = base_qs.filter(title__icontains=title)
-        
+
         campaign_count = {
             "total": base_qs.count(),
             "pending": base_qs.filter(status="계획중").count(),
@@ -135,14 +135,16 @@ class AdminCampaignListView(APIView):
             "in_progress": base_qs.filter(status="진행중").count(),
             "finished": base_qs.filter(status="종료").count(),
         }
-        
-        return Response({
-            "count": len(serializer.data),
-            "next": None,
-            "previous": None,
-            "results": serializer.data,
-            "campaign_count": campaign_count
-        })
+
+        return Response(
+            {
+                "count": len(serializer.data),
+                "next": None,
+                "previous": None,
+                "results": serializer.data,
+                "campaign_count": campaign_count,
+            }
+        )
 
 
 @extend_schema(
