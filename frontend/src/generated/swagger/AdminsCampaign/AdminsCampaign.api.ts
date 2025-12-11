@@ -5,6 +5,7 @@ import {
   AdminCampaignDetailType,
   AdminCampaignFinishResponseType,
   AdminCampaignInfoUpdateResponseType,
+  AdminCampaignListResponseType,
   AdminCampaignMediaAddRequestType,
   AdminCampaignMediaAddResponseType,
   AdminCampaignMediaBulkDeleteRequestType,
@@ -13,11 +14,10 @@ import {
   AdminCampaignNoticeListType,
   AdminCampaignRegisterResponseType,
   MemoType,
-  PaginatedAdminCampaignListResponseListType,
   PatchedAdminCampaignInfoUpdateRequestType,
   PatchedAdminCampaignMediaBulkUpdateRequestType,
   PatchedMemoRequestType,
-  V1AdminsCampaignsListParamsStatusEnumType,
+  V1AdminsCampaignsRetrieveParamsStatusEnumType,
 } from '../@types/data-contracts'
 
 /**
@@ -31,25 +31,21 @@ export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<Se
    * @description 유저들이 생성한 캠페인 목록을 조회합니다 캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다 title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치) status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료) 응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
    *
    * @tags [Admins] Campaign
-   * @name V1AdminsCampaignsList
+   * @name V1AdminsCampaignsRetrieve
    * @summary 캠페인 리스트 조회
    * @request GET:/api/v1/admins/campaigns/
    * @secure
    */
-  v1AdminsCampaignsList = (variables?: {
+  v1AdminsCampaignsRetrieve = (variables?: {
     query?: {
-      /** 페이지네이션된 결과 집합 내의 페이지 번호. */
-      page?: number
-      /** 페이지당 반환할 결과 수. */
-      size?: number
       /** 캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료) */
-      status?: V1AdminsCampaignsListParamsStatusEnumType
+      status?: V1AdminsCampaignsRetrieveParamsStatusEnumType
       /** 캠페인명으로 검색 (부분 일치) */
       title?: string
     }
     params?: RequestParams
   }) =>
-    this.request<PaginatedAdminCampaignListResponseListType, any>({
+    this.request<AdminCampaignListResponseType, any>({
       path: `/api/v1/admins/campaigns/`,
       method: 'GET',
       query: variables?.query,
@@ -62,12 +58,12 @@ export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<Se
    * @description 관리자용 캠페인 상세 정보를 조회합니다.
    *
    * @tags [Admins] Campaign
-   * @name V1AdminsCampaignsRetrieve
+   * @name V1AdminsCampaignsRetrieve2
    * @summary 캠페인 상세 조회
    * @request GET:/api/v1/admins/campaigns/{campaign_id}/
    * @secure
    */
-  v1AdminsCampaignsRetrieve = (variables: { campaignId: number; params?: RequestParams }) =>
+  v1AdminsCampaignsRetrieve2 = (variables: { campaignId: number; params?: RequestParams }) =>
     this.request<AdminCampaignDetailType, any>({
       path: `/api/v1/admins/campaigns/${variables.campaignId}/`,
       method: 'GET',
