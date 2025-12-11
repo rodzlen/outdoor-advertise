@@ -16,25 +16,26 @@ User = get_user_model()
 
 def create_users():
     new_user = User.objects.create_user(
-        email="test@test.com",
-        password="test123!@#",
+        email="rex@helloooh.co.kr",
+        password="helloAdrover!",
         company_name="테스트회사",
-        name="테스트이름",
+        is_staff=True,
+        name="관리자",
         phone="11000000000",
         social_provider="local",
         is_profile_completed=True,
     )
 
     new_admin_user = User.objects.create_superuser(
-        email="admin@admin.com",
+        email="choroc@helloooh.co.kr",
         is_staff=True,
-        password="test123!@#",
+        password="helloAdrover!",
         name="관리자",
-        phone="01000000000",
+        phone="01100000000",
         social_provider="local",
         is_profile_completed=True,
     )
-    print("유저가 생성되었습니다.")
+    print("관리자가 생성되었습니다.")
 
     return new_user, new_admin_user
 
