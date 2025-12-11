@@ -18,8 +18,8 @@ import Link from 'next/link'
 import { DataTable, type ColumnDef, type TableAction } from '../../_components/data-table'
 import { LoadingTable } from '../../_components/loading'
 import { ErrorMessage } from '../../_components/error'
-import { useV1AdminsCampaignsListQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
-import type { AdminCampaignType, StatusEnumType } from '@/generated/swagger/@types/data-contracts'
+import { useV1AdminsCampaignsRetrieveQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
+import type { AdminCampaignItemType, StatusEnumType } from '@/generated/swagger/@types/data-contracts'
 import { CampaignFilters } from './_source/components/CampaignFilters'
 
 
@@ -45,13 +45,13 @@ export default function CampaignsListPage() {
   }
 
   // API 호출 - 검색 및 상태 파라미터 추가
-  const { data, isLoading, error, refetch } = useV1AdminsCampaignsListQuery({
+  const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
     variables: {
       query: {
-        page: currentPage,
-        size: 25, // 페이지당 25개
         ...(searchTerm && { title: searchTerm }),
         ...(getStatusParam(selectedTab) && { status: getStatusParam(selectedTab) as any }),
+        page: currentPage,
+        size: 25,
       }
     }
   })
@@ -92,7 +92,7 @@ export default function CampaignsListPage() {
   }
 
   // API 응답을 테이블에서 사용할 수 있는 형태로 변환
-  const campaigns: AdminCampaignType[] = data?.results || []
+  const campaigns: AdminCampaignItemType[] = data?.results || []
   
   // 상태별 전체 개수 (API에서 제공)
   const statusCounts = data?.campaign_count || {
@@ -104,7 +104,7 @@ export default function CampaignsListPage() {
   }
 
   // DataTable 컬럼 정의
-  const columns: ColumnDef<AdminCampaignType>[] = [
+  const columns: ColumnDef<AdminCampaignItemType>[] = [
     {
       key: 'title',
       label: '캠페인명',
@@ -165,7 +165,7 @@ export default function CampaignsListPage() {
   ]
 
   // DataTable 액션 정의
-  const actions: TableAction<AdminCampaignType>[] = [
+  const actions: TableAction<AdminCampaignItemType>[] = [
     {
       label: '보기',
       icon: <Eye className="w-4 h-4" />,
@@ -174,8 +174,8 @@ export default function CampaignsListPage() {
     },
   ]
 
-  const CampaignDataTable = ({ campaigns }: { campaigns: AdminCampaignType[] }) => (
-    <DataTable<AdminCampaignType>
+  const CampaignDataTable = ({ campaigns }: { campaigns: AdminCampaignItemType[] }) => (
+    <DataTable<AdminCampaignItemType>
       columns={columns}
       data={campaigns as any}
       actions={actions}
