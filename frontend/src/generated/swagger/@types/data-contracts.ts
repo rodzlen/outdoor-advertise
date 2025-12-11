@@ -77,6 +77,17 @@ export interface AdminCampaignInfoUpdateResponseType {
   updated_fields: string[]
 }
 
+export interface AdminCampaignListResponseType {
+  /** 전체 결과 수 */
+  count: number
+  /** 다음 페이지 URL */
+  next: string | null
+  /** 이전 페이지 URL */
+  previous: string | null
+  results: AdminCampaignType[]
+  campaign_count: CampaignCountResponseType
+}
+
 export interface AdminCampaignMediaAddRequestType {
   media_id: number
   /**
@@ -1139,6 +1150,19 @@ export interface BusUnifiedListType {
   readonly bus_stop_locations: BusStopLocationType[]
   readonly is_bookmarked: boolean
   readonly coordinates: BusCoordinateType[]
+}
+
+export interface CampaignCountResponseType {
+  /** 전체 캠페인 수 */
+  total: number
+  /** 계획중 캠페인 수 */
+  pending: number
+  /** 문의중 캠페인 수 */
+  inquiring: number
+  /** 진행중 캠페인 수 */
+  in_progress: number
+  /** 종료 캠페인 수 */
+  finished: number
 }
 
 /**
@@ -2210,7 +2234,7 @@ export interface OptionInputRequestType {
   bus_stop_code?: string
 }
 
-export interface PaginatedAdminCampaignListType {
+export interface PaginatedAdminCampaignListResponseListType {
   /** @example 123 */
   count: number
   /**
@@ -2223,7 +2247,7 @@ export interface PaginatedAdminCampaignListType {
    * @example "http://api.example.org/accounts/?page=2"
    */
   previous?: string | null
-  results: AdminCampaignType[]
+  results: AdminCampaignListResponseType[]
 }
 
 export interface PaginatedAdminUserListType {
@@ -3261,6 +3285,11 @@ export interface VerifyCodeRequestType {
    */
   code: string
 }
+
+/**
+ * 캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료)
+ */
+export type V1AdminsCampaignsListParamsStatusEnumType = '계획중' | '문의중' | '종료' | '진행중' // X-enumName Values Missing
 
 /**
  * 매체 카테고리 필터 (elevator는 단일/패키지 모두 포함)

@@ -13,10 +13,11 @@ import {
   AdminCampaignNoticeListType,
   AdminCampaignRegisterResponseType,
   MemoType,
-  PaginatedAdminCampaignListType,
+  PaginatedAdminCampaignListResponseListType,
   PatchedAdminCampaignInfoUpdateRequestType,
   PatchedAdminCampaignMediaBulkUpdateRequestType,
   PatchedMemoRequestType,
+  V1AdminsCampaignsListParamsStatusEnumType,
 } from '../@types/data-contracts'
 
 /**
@@ -27,7 +28,7 @@ import {
 
 export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description 유저들이 생성한 캠페인 목록을 조회합니다 캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다 title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)
+   * @description 유저들이 생성한 캠페인 목록을 조회합니다 캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다 title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치) status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료) 응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
    *
    * @tags [Admins] Campaign
    * @name V1AdminsCampaignsList
@@ -41,12 +42,14 @@ export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<Se
       page?: number
       /** 페이지당 반환할 결과 수. */
       size?: number
+      /** 캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료) */
+      status?: V1AdminsCampaignsListParamsStatusEnumType
       /** 캠페인명으로 검색 (부분 일치) */
       title?: string
     }
     params?: RequestParams
   }) =>
-    this.request<PaginatedAdminCampaignListType, any>({
+    this.request<PaginatedAdminCampaignListResponseListType, any>({
       path: `/api/v1/admins/campaigns/`,
       method: 'GET',
       query: variables?.query,
