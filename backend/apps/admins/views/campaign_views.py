@@ -67,6 +67,18 @@ class AdminCampaignNotificationView(APIView):
             type=str,
             enum=["계획중", "문의중", "진행중", "종료"],
         ),
+        OpenApiParameter(
+            name="page",
+            description="페이지 번호 (기본값: 1)",
+            required=False,
+            type=int,
+        ),
+        OpenApiParameter(
+            name="size",
+            description="페이지 크기 (기본값: 25, 최대: 100)",
+            required=False,
+            type=int,
+        ),
     ],
     responses={
         200: inline_serializer(
@@ -107,6 +119,23 @@ class AdminCampaignListView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
+        # 페이지네이션 파라미터 검증 및 기본값 설정
+        try:
+            page = int(request.GET.get("page", 1))
+            if page < 1:
+                page = 1
+        except (ValueError, TypeError):
+            page = 1
+
+        try:
+            size = int(request.GET.get("size", 25))
+            if size < 1:
+                size = 25
+            elif size > 100:
+                size = 100
+        except (ValueError, TypeError):
+            size = 25
+
         # 쿼리셋 생성
         qs = Campaign.objects.select_related("user").prefetch_related("medias").annotate(media_count=Count("medias"))
 
@@ -120,8 +149,33 @@ class AdminCampaignListView(APIView):
         if status_param and status_param in ["계획중", "문의중", "진행중", "종료"]:
             qs = qs.filter(status=status_param)
 
+        # 전체 개수 계산 (페이지네이션 전)
+        total_count = qs.count()
+
+        # 페이지네이션 적용
+        offset = (page - 1) * size
+        limit = offset + size
+        paginated_qs = qs[offset:limit]
+
         # 직렬화
-        serializer = AdminCampaignSerializer(qs, many=True)
+        serializer = AdminCampaignSerializer(paginated_qs, many=True)
+
+        # 다음/이전 페이지 URL 생성
+        has_next = limit < total_count
+        has_previous = page > 1
+
+        base_url = request.build_absolute_uri().split("?")[0]
+        query_params = request.GET.copy()
+
+        next_url = None
+        if has_next:
+            query_params["page"] = page + 1
+            next_url = f"{base_url}?{query_params.urlencode()}"
+
+        previous_url = None
+        if has_previous:
+            query_params["page"] = page - 1
+            previous_url = f"{base_url}?{query_params.urlencode()}"
 
         # 상태별 카운트 계산 (필터 적용된 전체 데이터 기준)
         base_qs = Campaign.objects.all()
@@ -138,9 +192,9 @@ class AdminCampaignListView(APIView):
 
         return Response(
             {
-                "count": len(serializer.data),
-                "next": None,
-                "previous": None,
+                "count": total_count,
+                "next": next_url,
+                "previous": previous_url,
                 "results": serializer.data,
                 "campaign_count": campaign_count,
             }
