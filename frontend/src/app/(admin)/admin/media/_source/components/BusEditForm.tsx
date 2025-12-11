@@ -256,6 +256,10 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BUS_SINGLES_RETRIEVE'] })
+        // 특정 매체의 상세 데이터 캐시 무효화
+        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BUS_SINGLES_RETRIEVE_2', { mediaId: parseInt(mediaId) }] })
+        // 옵션 데이터 캐시도 무효화
+        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         addNotification({
           type: 'success',
           title: '버스 단일 광고가 수정되었습니다.',
