@@ -38,6 +38,10 @@ export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<Se
    */
   v1AdminsCampaignsRetrieve = (variables?: {
     query?: {
+      /** 페이지 번호 (기본값: 1) */
+      page?: number
+      /** 페이지 크기 (기본값: 25, 최대: 100) */
+      size?: number
       /** 캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료) */
       status?: V1AdminsCampaignsRetrieveParamsStatusEnumType
       /** 캠페인명으로 검색 (부분 일치) */
