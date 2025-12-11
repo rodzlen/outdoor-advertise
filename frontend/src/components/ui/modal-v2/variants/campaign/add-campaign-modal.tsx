@@ -48,21 +48,21 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
   const [isNewCampaign, setIsNewCampaign] = useState(false)
 
   // 캠페인 목록 조회 (계획중 상태만)
-  const { 
-    data: campaignsData, 
-    isLoading: loading, 
+  const {
+    data: campaignsData,
+    isLoading: loading,
     error: queryError,
-    refetch: refetchCampaigns 
+    refetch: refetchCampaigns,
   } = useV1CampaignsListQuery({
     variables: {
       query: {
         size: 100, // 캠페인 목록을 충분히 많이 가져오기
         status: '계획중', // 계획중 상태의 캠페인만 조회
-      }
+      },
     },
     options: {
       enabled: open,
-    }
+    },
   })
 
   // 캠페인에 매체 추가
@@ -79,13 +79,13 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
         addNotification({
           type: 'error',
           title: '매체 추가 실패',
-          message: '매체 추가에 실패했습니다. 다시 시도해주세요.'
+          message: '매체 추가에 실패했습니다. 다시 시도해주세요.',
         })
       },
       onSettled: () => {
         setAddingToCampaign(null)
-      }
-    }
+      },
+    },
   })
 
   // 새 캠페인 생성
@@ -96,17 +96,17 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
         setNewCampaignId(newCampaignId)
         setIsNewCampaign(true)
         setShowCreateModal(false)
-        
+
         // 새 캠페인에 매체 자동 추가
         handleAddToCampaign(newCampaignId, true)
-        
+
         onClose()
         // 캠페인 목록 새로고침
         refetchCampaigns()
-        
+
         // 모든 탭의 캠페인 리스트 캐시 무효화 (크로스탭 동기화)
         queryClient.invalidateQueries({
-          queryKey: ['V_1_CAMPAIGNS_LIST']
+          queryKey: ['V_1_CAMPAIGNS_LIST'],
         })
       },
       onError: (error) => {
@@ -114,44 +114,45 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
         addNotification({
           type: 'error',
           title: '캠페인 생성 실패',
-          message: '캠페인 생성에 실패했습니다. 다시 시도해주세요.'
+          message: '캠페인 생성에 실패했습니다. 다시 시도해주세요.',
         })
-      }
-    }
+      },
+    },
   })
 
   // 캠페인 데이터 변환
-  const campaigns = campaignsData?.results?.map(campaign => ({
-    id: campaign.campaign_id.toString(),
-    name: campaign.title || '제목 없음',
-    thumbnail: undefined,
-    status: campaign.status || 'planning',
-    createdAt: new Date().toISOString()
-  })) || []
+  const campaigns =
+    campaignsData?.results?.map((campaign) => ({
+      id: campaign.campaign_id.toString(),
+      name: campaign.title || '제목 없음',
+      thumbnail: campaign.image,
+      status: campaign.status || 'planning',
+      createdAt: new Date().toISOString(),
+    })) || []
 
   const error = queryError?.message || null
 
   const handleAddToCampaign = async (campaignId: string, isFromNewCampaign = false) => {
     setAddingToCampaign(campaignId)
-    
+
     // 기존 캠페인에 추가하는 경우에만 isNewCampaign을 false로 설정
     if (!isFromNewCampaign) {
       setIsNewCampaign(false)
     }
-    
+
     // API 요청 데이터 구성
     const requestData = {
       media_id: parseInt(mediaData.mediaId),
-      options: mediaData.optionIds.map(id => parseInt(id)),
+      options: mediaData.optionIds.map((id) => parseInt(id)),
       campaign_id: parseInt(campaignId),
       period_value: mediaData.duration,
       period_type: mediaData.periodType || '개월',
-      price: mediaData.totalPrice
+      price: mediaData.totalPrice,
     }
 
     addMediaMutation.mutate({
       campaignId: parseInt(campaignId),
-      data: requestData
+      data: requestData,
     })
   }
 
@@ -162,8 +163,8 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
   const handleConfirmCreate = async (campaignName: string) => {
     createCampaignMutation.mutate({
       data: {
-        title: campaignName
-      }
+        title: campaignName,
+      },
     })
   }
 
@@ -186,7 +187,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
       >
         <Modal.Header>캠페인 추가</Modal.Header>
 
-        <Modal.Body className="px-6 py-6 max-h-[60vh] overflow-y-auto">
+        <Modal.Body className="max-h-[60vh] overflow-y-auto px-6 py-6">
           {loading ? (
             <div className="flex h-96 items-center justify-center">
               <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-gray-900"></div>
@@ -250,7 +251,7 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
           )}
         </Modal.Body>
 
-        <Modal.Footer className="px-6 pb-8 pt-4">
+        <Modal.Footer className="px-6 pt-4 pb-8">
           <button
             onClick={handleCreateNewCampaign}
             className="w-full rounded-full bg-gray-900 px-5 py-3 transition-colors hover:bg-black"
