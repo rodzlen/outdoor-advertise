@@ -150,7 +150,7 @@ export function MediaCard({
   canDelete = true,
   quantityDisabled,
   minQuantity = 1,
-  maxQuantity = 12,
+  maxQuantity,
   onQuantityChange,
   onDelete,
   onSelect,
@@ -189,7 +189,7 @@ export function MediaCard({
   const adjustedMinQuantity = minPeriodForCalculation ? getMinPeriodValue(minPeriodForCalculation) : minQuantity
   const adjustedMaxQuantity = media.periodType 
     ? getAdjustedMaxPeriodValue(media.periodType as PeriodType)
-    : maxQuantity
+    : (maxQuantity || 12)
 
   // 수량 변경 (1단위로)
   const changeQuantity = (delta: number) => {
@@ -423,7 +423,7 @@ export function MediaCard({
                       onClick={(e) => { e.stopPropagation(); changeQuantity(1) }}
                       className="flex h-8 w-8 items-center justify-center rounded-r-lg border border-l-0 border-neutral-200 text-neutral-400 transition-colors hover:bg-gray-100"
                       aria-label={ariaLabels.increase || '수량 증가'}
-                      disabled={!!quantityDisabled || isEditMode || localQuantity >= maxQuantity}
+                      disabled={!!quantityDisabled || isEditMode || localQuantity >= adjustedMaxQuantity}
                     >
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                         <path d="M6 1V11M1 6H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
