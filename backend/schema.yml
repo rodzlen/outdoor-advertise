@@ -468,7 +468,7 @@ paths:
           description: ''
   /api/v1/admins/campaigns/:
     get:
-      operationId: v1_admins_campaigns_list
+      operationId: v1_admins_campaigns_retrieve
       description: |-
         유저들이 생성한 캠페인 목록을 조회합니다
         캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다
@@ -477,18 +477,6 @@ paths:
         응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
       summary: 캠페인 리스트 조회
       parameters:
-      - name: page
-        required: false
-        in: query
-        description: 페이지네이션된 결과 집합 내의 페이지 번호.
-        schema:
-          type: integer
-      - name: size
-        required: false
-        in: query
-        description: 페이지당 반환할 결과 수.
-        schema:
-          type: integer
       - in: query
         name: status
         schema:
@@ -517,11 +505,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedAdminCampaignListResponseList'
+                $ref: '#/components/schemas/AdminCampaignListResponse'
           description: ''
   /api/v1/admins/campaigns/{campaign_id}/:
     get:
-      operationId: v1_admins_campaigns_retrieve
+      operationId: v1_admins_campaigns_retrieve_2
       description: 관리자용 캠페인 상세 정보를 조회합니다.
       summary: 캠페인 상세 조회
       parameters:
@@ -3335,53 +3323,6 @@ components:
           maxLength: 50
       required:
       - address
-    AdminCampaign:
-      type: object
-      description: 캠페인 리스트 Serializer
-      properties:
-        campaign_id:
-          type: integer
-          readOnly: true
-        title:
-          type: string
-          maxLength: 30
-        registered_at:
-          type: string
-          format: date-time
-          nullable: true
-          description: 문의 시점
-        status:
-          allOf:
-          - $ref: '#/components/schemas/StatusEnum'
-          description: |-
-            진행 상태
-
-            * `계획중` - 계획중
-            * `문의중` - 문의중
-            * `진행중` - 진행중
-            * `종료` - 종료
-        media_count:
-          type: integer
-          default: 0
-        company_name:
-          type: string
-          readOnly: true
-        budget:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
-          nullable: true
-          description: 예산
-        hope_start_date:
-          type: string
-          format: date-time
-          nullable: true
-          description: 희망 시작 일자
-      required:
-      - campaign_id
-      - company_name
-      - title
     AdminCampaignDetail:
       type: object
       properties:
@@ -3441,6 +3382,40 @@ components:
       - hope_start_date
       - message
       - updated_fields
+    AdminCampaignItem:
+      type: object
+      properties:
+        campaign_id:
+          type: integer
+          description: 캠페인 ID
+        title:
+          type: string
+          description: 캠페인명
+        registered_at:
+          type: string
+          format: date-time
+          description: 등록일
+        status:
+          type: string
+          description: 상태
+        media_count:
+          type: integer
+          description: 매체 수
+        company_name:
+          type: string
+          description: 회사명
+        budget:
+          type: integer
+          nullable: true
+          description: 예산
+      required:
+      - budget
+      - campaign_id
+      - company_name
+      - media_count
+      - registered_at
+      - status
+      - title
     AdminCampaignListResponse:
       type: object
       properties:
@@ -3458,7 +3433,7 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/AdminCampaign'
+            $ref: '#/components/schemas/AdminCampaignItem'
         campaign_count:
           $ref: '#/components/schemas/CampaignCountResponse'
       required:
@@ -6694,29 +6669,6 @@ components:
       - price
       - transmission_per_day
       - transmission_second
-    PaginatedAdminCampaignListResponseList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/AdminCampaignListResponse'
     PaginatedAdminUserList:
       type: object
       required:

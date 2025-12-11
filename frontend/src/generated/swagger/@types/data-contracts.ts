@@ -16,44 +16,6 @@ export interface AddressInputRequestType {
   address: string
 }
 
-/**
- * 캠페인 리스트 Serializer
- */
-export interface AdminCampaignType {
-  readonly campaign_id: number
-  /** @maxLength 30 */
-  title: string
-  /**
-   * 문의 시점
-   * @format date-time
-   */
-  registered_at?: string | null
-  /**
-   * 진행 상태
-   *
-   * * `계획중` - 계획중
-   * * `문의중` - 문의중
-   * * `진행중` - 진행중
-   * * `종료` - 종료
-   */
-  status?: StatusEnumType
-  /** @default 0 */
-  media_count?: number
-  readonly company_name: string
-  /**
-   * 예산
-   * @format int64
-   * @min -9223372036854776000
-   * @max 9223372036854776000
-   */
-  budget?: number | null
-  /**
-   * 희망 시작 일자
-   * @format date-time
-   */
-  hope_start_date?: string | null
-}
-
 export interface AdminCampaignDetailType {
   campaign_info: CampaignInfoType
   campaign_history: CampaignHistoryType[]
@@ -77,6 +39,26 @@ export interface AdminCampaignInfoUpdateResponseType {
   updated_fields: string[]
 }
 
+export interface AdminCampaignItemType {
+  /** 캠페인 ID */
+  campaign_id: number
+  /** 캠페인명 */
+  title: string
+  /**
+   * 등록일
+   * @format date-time
+   */
+  registered_at: string
+  /** 상태 */
+  status: string
+  /** 매체 수 */
+  media_count: number
+  /** 회사명 */
+  company_name: string
+  /** 예산 */
+  budget: number | null
+}
+
 export interface AdminCampaignListResponseType {
   /** 전체 결과 수 */
   count: number
@@ -84,7 +66,7 @@ export interface AdminCampaignListResponseType {
   next: string | null
   /** 이전 페이지 URL */
   previous: string | null
-  results: AdminCampaignType[]
+  results: AdminCampaignItemType[]
   campaign_count: CampaignCountResponseType
 }
 
@@ -2234,22 +2216,6 @@ export interface OptionInputRequestType {
   bus_stop_code?: string
 }
 
-export interface PaginatedAdminCampaignListResponseListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: AdminCampaignListResponseType[]
-}
-
 export interface PaginatedAdminUserListType {
   /** @example 123 */
   count: number
@@ -3289,7 +3255,7 @@ export interface VerifyCodeRequestType {
 /**
  * 캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료)
  */
-export type V1AdminsCampaignsListParamsStatusEnumType = '계획중' | '문의중' | '종료' | '진행중' // X-enumName Values Missing
+export type V1AdminsCampaignsRetrieveParamsStatusEnumType = '계획중' | '문의중' | '종료' | '진행중' // X-enumName Values Missing
 
 /**
  * 매체 카테고리 필터 (elevator는 단일/패키지 모두 포함)

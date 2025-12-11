@@ -30,12 +30,12 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
  * query-keys
  */
 export const QUERY_KEY_ADMINS_CAMPAIGN_API = {
-  V_1_ADMINS_CAMPAIGNS_LIST: (
-    variables?: Parameter<typeof adminsCampaignApi.v1AdminsCampaignsList>
-  ) => ['V_1_ADMINS_CAMPAIGNS_LIST', variables].filter(isDefined),
   V_1_ADMINS_CAMPAIGNS_RETRIEVE: (
     variables?: Parameter<typeof adminsCampaignApi.v1AdminsCampaignsRetrieve>
   ) => ['V_1_ADMINS_CAMPAIGNS_RETRIEVE', variables].filter(isDefined),
+  V_1_ADMINS_CAMPAIGNS_RETRIEVE_2: (
+    variables?: Parameter<typeof adminsCampaignApi.v1AdminsCampaignsRetrieve2>
+  ) => ['V_1_ADMINS_CAMPAIGNS_RETRIEVE_2', variables].filter(isDefined),
   V_1_ADMINS_CAMPAIGNS_FINISH_CREATE: () => ['V_1_ADMINS_CAMPAIGNS_FINISH_CREATE'],
   V_1_ADMINS_CAMPAIGNS_MEDIA_CREATE: () => ['V_1_ADMINS_CAMPAIGNS_MEDIA_CREATE'],
   V_1_ADMINS_CAMPAIGNS_MEDIA_DELETE_CREATE: () => ['V_1_ADMINS_CAMPAIGNS_MEDIA_DELETE_CREATE'],
@@ -54,20 +54,24 @@ export const QUERY_KEY_ADMINS_CAMPAIGN_API = {
  * @description 유저들이 생성한 캠페인 목록을 조회합니다 캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다 title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치) status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료) 응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
  *
  * @tags [Admins] Campaign
- * @name V1AdminsCampaignsList
+ * @name V1AdminsCampaignsRetrieve
  * @summary 캠페인 리스트 조회
  * @request GET:/api/v1/admins/campaigns/
  * @secure    */
 
-export const useV1AdminsCampaignsListQuery = <
-  TData = RequestFnReturn<typeof adminsCampaignApi.v1AdminsCampaignsList>,
+export const useV1AdminsCampaignsRetrieveQuery = <
+  TData = RequestFnReturn<typeof adminsCampaignApi.v1AdminsCampaignsRetrieve>,
 >(
-  params?: QueryHookParams<typeof adminsCampaignApi.v1AdminsCampaignsList, AxiosError<any>, TData>
+  params?: QueryHookParams<
+    typeof adminsCampaignApi.v1AdminsCampaignsRetrieve,
+    AxiosError<any>,
+    TData
+  >
 ) => {
-  const queryKey = QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_LIST(params?.variables)
+  const queryKey = QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE(params?.variables)
   return useQuery({
     queryKey,
-    queryFn: () => adminsCampaignApi.v1AdminsCampaignsList(params?.variables),
+    queryFn: () => adminsCampaignApi.v1AdminsCampaignsRetrieve(params?.variables),
     ...params?.options,
   })
 }
@@ -76,24 +80,24 @@ export const useV1AdminsCampaignsListQuery = <
  * @description 관리자용 캠페인 상세 정보를 조회합니다.
  *
  * @tags [Admins] Campaign
- * @name V1AdminsCampaignsRetrieve
+ * @name V1AdminsCampaignsRetrieve2
  * @summary 캠페인 상세 조회
  * @request GET:/api/v1/admins/campaigns/{campaign_id}/
  * @secure    */
 
-export const useV1AdminsCampaignsRetrieveQuery = <
-  TData = RequestFnReturn<typeof adminsCampaignApi.v1AdminsCampaignsRetrieve>,
+export const useV1AdminsCampaignsRetrieve2Query = <
+  TData = RequestFnReturn<typeof adminsCampaignApi.v1AdminsCampaignsRetrieve2>,
 >(
   params: QueryHookParams<
-    typeof adminsCampaignApi.v1AdminsCampaignsRetrieve,
+    typeof adminsCampaignApi.v1AdminsCampaignsRetrieve2,
     AxiosError<any>,
     TData
   >
 ) => {
-  const queryKey = QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE(params.variables)
+  const queryKey = QUERY_KEY_ADMINS_CAMPAIGN_API.V_1_ADMINS_CAMPAIGNS_RETRIEVE_2(params.variables)
   return useQuery({
     queryKey,
-    queryFn: () => adminsCampaignApi.v1AdminsCampaignsRetrieve(params.variables),
+    queryFn: () => adminsCampaignApi.v1AdminsCampaignsRetrieve2(params.variables),
     ...params?.options,
   })
 }
