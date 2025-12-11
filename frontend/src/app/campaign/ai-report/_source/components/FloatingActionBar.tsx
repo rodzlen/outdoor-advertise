@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import type { AICampaignReport, Media } from '@/types/entities'
-import { calculateUnitPrice } from '@/lib/utils/price'
+import { calculateUnitPrice, calculateMediaPrice } from '@/lib/utils/price'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
 import {
   useV1CampaignsRegisterCreateMutation,
@@ -143,14 +143,12 @@ export function FloatingActionBar({
         let price = media.price
 
         if (changedOption && changedOption.options.length > 0) {
-          // 변경된 옵션: 원래 기간으로 단위가격 계산 후, 사용자 설정 기간 적용
+          // 변경된 옵션: 정확한 매체 가격 계산
           const optionTotalPrice = changedOption.options.reduce((sum, opt) => sum + opt.price, 0)
-          const unitPrice = calculateUnitPrice(optionTotalPrice, originPeriodValue)
-          price = unitPrice * userPeriodValue
+          price = calculateMediaPrice(optionTotalPrice, originPeriodValue, userPeriodValue)
         } else {
-          // 기본 가격: 원래 기간으로 단위가격 계산 후, 사용자 설정 기간 적용
-          const unitPrice = calculateUnitPrice(price, originPeriodValue)
-          price = unitPrice * userPeriodValue
+          // 기본 가격: 정확한 매체 가격 계산
+          price = calculateMediaPrice(price, originPeriodValue, userPeriodValue)
         }
 
         total += price * quantity

@@ -17,7 +17,7 @@ export function FloatingCTA({ totalPrice, onAddToCampaign }: FloatingCTAProps) {
       >
         <div className="mb-1.5 flex h-10 flex-col justify-center sm:mb-0 sm:h-11 md:h-12">
           <div className="text-sm leading-tight font-semibold tracking-tight text-neutral-700 sm:text-base sm:tracking-[-0.3px] md:text-lg md:tracking-[-0.45px]">
-            {formatPrice(totalPrice, { useComma: true, includeWon: true })}
+            {totalPrice.toLocaleString()}원
           </div>
           <div className="text-[10px] leading-tight font-light tracking-[-0.2px] text-neutral-500 sm:text-[11px] sm:tracking-[-0.3px] md:text-xs">
             부가세 별도

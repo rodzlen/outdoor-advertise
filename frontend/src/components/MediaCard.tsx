@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { formatKoreanValue, formatPriceParts, formatSubtotal, getPriceUnitText, calculateUnitPrice } from '@/lib/utils/price'
+import { formatKoreanValue, formatPriceParts, formatSubtotal, getPriceUnitText, calculateUnitPrice, calculateMediaPrice } from '@/lib/utils/price'
 import { getPeriodLabel, getPeriodStep, getAdjustedMaxPeriodValue, getMinPeriodValue, type PeriodType } from '@/utils/period'
 
 export type PriceUnit = 'month' | 'week' | 'day' | string
@@ -231,10 +231,12 @@ export function MediaCard({
 
   const classes = getVariantClasses(variant)
 
-  // 공통 값 포맷 - 캠페인에서는 originPeriodValue, 매체 상세에서는 periodValue 사용
-  const unitPrice = calculateUnitPrice(media.price, minPeriodForCalculation ?? 1)
+  // 공통 값 포맷 - 반올림 오차 방지
+  // localQuantity는 기간을 의미하므로 calculateMediaPrice 사용
+  const mediaPrice = calculateMediaPrice(media.price, minPeriodForCalculation ?? 1, localQuantity || 1)
+  const unitPrice = calculateUnitPrice(media.price, minPeriodForCalculation ?? 1) // 기존 호환성
   const priceValueKorean = formatKoreanValue(unitPrice)
-  const totalValueKorean = formatKoreanValue(unitPrice * (localQuantity || 1))
+  const totalValueKorean = formatKoreanValue(mediaPrice) // 정확한 총 가격
 
 
   // 위치 문자열 조합
@@ -327,7 +329,7 @@ export function MediaCard({
               )
             })()}
             <div className="flex items-center justify-between gap-2">
-              <div className={classes.priceValueClass}>{formatSubtotal(unitPrice, (localQuantity || 1), { style: 'comma', includeWon: true })}</div>
+              <div className={classes.priceValueClass}>{mediaPrice.toLocaleString()}원</div>
               {isEditMode && onOptionChange && (
                 <button
                   onClick={(e) => {
