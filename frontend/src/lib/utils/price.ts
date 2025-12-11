@@ -305,3 +305,31 @@ export const calculateUnitPrice = (totalPrice: number, periodValue: number): num
   if (!periodValue || periodValue <= 0) return totalPrice
   return Math.floor(totalPrice / periodValue)
 }
+
+/**
+ * 매체 가격 계산 (반올림 오차 방지)
+ * 최소 계약기간일 때는 원래 가격 그대로, 추가 기간만 단위가격으로 계산
+ * @param originalPrice - 원래 가격 (API에서 받은 price 값)
+ * @param originalPeriod - 원래 계약 기간 (최소 계약 기간)
+ * @param currentPeriod - 현재 선택한 기간
+ * @returns 정확한 매체 가격
+ * @example
+ * calculateMediaPrice(100000000, 1, 1) // 100000000 (1개월일 때 원가 그대로)
+ * calculateMediaPrice(100000000, 1, 2) // 199999996 (1개월 원가 + 1개월 추가분)
+ */
+export const calculateMediaPrice = (
+  originalPrice: number,
+  originalPeriod: number,
+  currentPeriod: number
+): number => {
+  // 최소 계약기간일 때는 원래 가격 그대로
+  if (currentPeriod <= originalPeriod) {
+    return originalPrice
+  }
+  
+  // 추가 기간이 있을 때만 계산
+  const unitPrice = Math.floor(originalPrice / originalPeriod)
+  const additionalPeriod = currentPeriod - originalPeriod
+  
+  return originalPrice + (unitPrice * additionalPeriod)
+}
