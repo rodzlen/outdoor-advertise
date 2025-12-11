@@ -240,16 +240,23 @@ class LocationSearchView(APIView):
         # 부분 검색을 위한 쿼리 구성
         parts = keyword.split()
 
-        # 기본 검색 쿼리
-        query = Q(city__icontains=keyword) | Q(district__icontains=keyword) | Q(town__icontains=keyword)
+        # 기본 검색 쿼리 - n이 NULL인 데이터만 검색
+        query = (Q(city__icontains=keyword) | Q(district__icontains=keyword) | Q(town__icontains=keyword)) & Q(
+            n__isnull=True
+        )
 
         # 공백으로 분리된 키워드들로 추가 검색
         if len(parts) > 1:
             # 조합 검색 (예: "서울 강남" -> city="서울특별시" AND district="강남구")
             if len(parts) == 2:
-                query |= Q(city__icontains=parts[0]) & Q(district__icontains=parts[1])
+                query |= Q(city__icontains=parts[0]) & Q(district__icontains=parts[1]) & Q(n__isnull=True)
             elif len(parts) >= 3:
-                query |= Q(city__icontains=parts[0]) & Q(district__icontains=parts[1]) & Q(town__icontains=parts[2])
+                query |= (
+                    Q(city__icontains=parts[0])
+                    & Q(district__icontains=parts[1])
+                    & Q(town__icontains=parts[2])
+                    & Q(n__isnull=True)
+                )
 
         # 정렬 우선순위를 DB 레벨에서 처리
         locations = (
