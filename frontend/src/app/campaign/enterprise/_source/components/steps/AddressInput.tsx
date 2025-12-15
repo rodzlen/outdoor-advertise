@@ -17,10 +17,16 @@ interface AddressInputProps {
   onChange: (addresses: Address[]) => void
   maxAddresses?: number
   error?: string
-  name?: string  // auto-scroll을 위한 name 속성
+  name?: string // auto-scroll을 위한 name 속성
 }
 
-export function AddressInput({ value = [], onChange, maxAddresses = 5, error, name }: AddressInputProps) {
+export function AddressInput({
+  value = [],
+  onChange,
+  maxAddresses = 5,
+  error,
+  name,
+}: AddressInputProps) {
   const [inputValue, setInputValue] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
   const [isFocused, setIsFocused] = useState(false)
@@ -32,13 +38,23 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
   // 드롭다운 ref
   const dropdownRef = useRef<HTMLDivElement>(null)
 
+  // 디바운스를 위한 타이머 ref
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+  // 인풋 ref
+  const inputRef = useRef<HTMLInputElement>(null)
+
   const isMaxSelectionsReached = value.length >= maxAddresses
 
-  // 바깥 클릭 시 드롭다운 닫기
+  // 바깥 클릭 시 드롭다운 닫기 (입력 필드는 제외)
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowSearchResults(false)
+        // 클릭한 요소가 입력 필드인지 확인
+        const isInputClick = (event.target as Element)?.closest('input')
+        if (!isInputClick) {
+          setShowSearchResults(false)
+        }
       }
     }
 
@@ -48,7 +64,16 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
         document.removeEventListener('mousedown', handleClickOutside)
       }
     }
-  }, [showSearchResults])
+  }, [showSearchResults, inputValue])
+
+  // 컴포넌트 언마운트 시 타이머 클리어
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+    }
+  }, [])
 
   // 백엔드 지역 검색 API 사용
   const {
@@ -58,7 +83,7 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
   } = useV1CampaignsLocaionSearchRetrieveQuery({
     variables: {
       query: {
-        keyword: inputValue.trim(), // searchTerm 대신 inputValue 직접 사용
+        keyword: inputValue.trim(),
       },
     },
     options: {
@@ -92,6 +117,11 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
         setValidationError('검색 결과가 없습니다. 띄어쓰기 및 오타에 유의해 주세요.')
         setSearchResults([])
         setShowSearchResults(false)
+
+        // 에러가 나와도 인풋에 포커스 유지
+        setTimeout(() => {
+          inputRef.current?.focus()
+        }, 0)
         return
       }
 
@@ -108,9 +138,19 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
       setSearchResults(addressResults)
       setShowSearchResults(true)
       setValidationError(null)
+
+      // 검색 후 인풋에 포커스 유지
+      setTimeout(() => {
+        inputRef.current?.focus()
+      }, 0)
     } catch (error) {
       console.error('검색 실패:', error)
       setValidationError('검색 중 오류가 발생했습니다.')
+
+      // 에러가 나와도 인풋에 포커스 유지
+      setTimeout(() => {
+        inputRef.current?.focus()
+      }, 0)
     }
   }
 
@@ -171,14 +211,27 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
               }`}
             />
             <input
+              ref={inputRef}
               type="text"
               name={name}
               value={inputValue}
               onChange={(e) => {
-                setInputValue(e.target.value)
+                const newValue = e.target.value
+                setInputValue(newValue)
                 setValidationError(null)
-                // 검색 결과를 초기화하지 않고 드롭다운만 닫음
                 setShowSearchResults(false)
+
+                // 기존 타이머 클리어
+                if (debounceTimerRef.current) {
+                  clearTimeout(debounceTimerRef.current)
+                }
+
+                // 300ms 후 자동 검색
+                if (newValue.trim().length >= 2) {
+                  debounceTimerRef.current = setTimeout(() => {
+                    handleSearch()
+                  }, 300)
+                }
               }}
               onFocus={() => {
                 setIsFocused(true)
@@ -186,9 +239,6 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
                 if (searchResults.length > 0) {
                   setShowSearchResults(true)
                 }
-              }}
-              onBlur={() => {
-                setIsFocused(false)
               }}
               onKeyPress={handleKeyPress}
               placeholder={
@@ -231,7 +281,17 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
                 <button
                   key={`${result.id}-${index}`}
                   type="button"
-                  onClick={() => handleSelectLocation(result)}
+                  onMouseDown={(e) => {
+                    // mousedown 이벤트에서 preventDefault로 input blur 방지
+                    e.preventDefault()
+                  }}
+                  onClick={() => {
+                    handleSelectLocation(result)
+                    // 선택 후 인풋으로 포커스 복귀
+                    setTimeout(() => {
+                      inputRef.current?.focus()
+                    }, 0)
+                  }}
                   className="w-full border-b border-neutral-100 px-6 py-3 text-left transition-colors duration-150 last:border-b-0 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
                 >
                   <div className="text-[16px] font-medium tracking-[-0.4px] text-neutral-800">
