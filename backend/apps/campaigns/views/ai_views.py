@@ -247,16 +247,43 @@ class LocationSearchView(APIView):
 
         # 공백으로 분리된 키워드들로 추가 검색
         if len(parts) > 1:
-            # 조합 검색 (예: "서울 강남" -> city="서울특별시" AND district="강남구")
+            # 2개 키워드 조합
             if len(parts) == 2:
+                # city + district 조합
                 query |= Q(city__icontains=parts[0]) & Q(district__icontains=parts[1]) & Q(n__isnull=True)
-            elif len(parts) >= 3:
+                # district + town 조합 - 정확한 매칭과 포함 매칭 모두 처리
+                query |= Q(district__iexact=parts[0]) & Q(town__icontains=parts[1]) & Q(n__isnull=True)
+                query |= Q(district__icontains=parts[0]) & Q(town__icontains=parts[1]) & Q(n__isnull=True)
+
+            # 3개 키워드 조합
+            elif len(parts) == 3:
+                # city + district + town (district가 한 단어)
                 query |= (
                     Q(city__icontains=parts[0])
                     & Q(district__icontains=parts[1])
                     & Q(town__icontains=parts[2])
                     & Q(n__isnull=True)
                 )
+                # city + "district 두 단어" (예: 경기도 + "성남시 분당구")
+                district_combined = f"{parts[1]} {parts[2]}"
+                query |= Q(city__icontains=parts[0]) & Q(district__icontains=district_combined) & Q(n__isnull=True)
+                # "district 두 단어" + town (예: "성남시 분당구" + 수지동)
+                district_combined = f"{parts[0]} {parts[1]}"
+                query |= Q(district__icontains=district_combined) & Q(town__icontains=parts[2]) & Q(n__isnull=True)
+
+            # 4개 이상 키워드 조합
+            elif len(parts) >= 4:
+                # city + "district 두 단어" + town
+                district_combined = f"{parts[1]} {parts[2]}"
+                query |= (
+                    Q(city__icontains=parts[0])
+                    & Q(district__icontains=district_combined)
+                    & Q(town__icontains=parts[3])
+                    & Q(n__isnull=True)
+                )
+                # "district 두 단어" + town (마지막 3개로도 시도)
+                district_combined = f"{parts[-3]} {parts[-2]}"
+                query |= Q(district__icontains=district_combined) & Q(town__icontains=parts[-1]) & Q(n__isnull=True)
 
         # 정렬 우선순위를 DB 레벨에서 처리
         locations = (
