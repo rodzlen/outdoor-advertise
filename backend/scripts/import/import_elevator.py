@@ -127,7 +127,7 @@ def migrate_elevator():
                         media_category="elevator",
                         name=row.get("name(H1)"),
                         title=row.get("meta_title") or "",
-                        description=row.get("desc(H2)") or "",
+                        description=row.get("desc") or "",
                         image_url=[],
                         image_alt=row.get("img_alt"),
                         start_at=start_at,
