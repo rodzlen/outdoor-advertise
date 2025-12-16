@@ -19,8 +19,10 @@ from apps.medias.common_filters import AD_FILTERS
 from apps.medias.models import (
     Bookmark,
     ElevatorPKGItem,
+    Location,
     Media,
     MediaCoordinate,
+    MediaLocation,
     MediaOption,
 )
 from apps.medias.serializers.elevator_serializer import (
@@ -53,13 +55,21 @@ class ElevatorListView(generics.ListAPIView):
 
     permission_classes = [AllowAny]
     serializer_class = ElevatorListSerializer
+    pagination_class = None
+
+    def list(self, request, *args, **kwargs):
+        """페이지네이션 없이 전체 데이터 반환"""
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
+        from rest_framework.response import Response
+        return Response(serializer.data)
 
     def get_queryset(self):
         user = self.request.user
         query_params = self.request.query_params
 
         # 기본 필터링 조건
-        filter_kwargs = {}
+        filter_kwargs = {"is_visible": True}
         if name := query_params.get("name"):
             filter_kwargs["name__icontains"] = name
 
@@ -68,37 +78,68 @@ class ElevatorListView(generics.ListAPIView):
         if is_package is not None:
             filter_kwargs["is_package"] = is_package.lower() == "true"
 
-        # 지역 필터링 (단일/패키지 모두 media_locations 사용)
-        location_q = Q()
+        # 서브쿼리로 location 필터링 (join 대신)
+        location_filter = Q()
         if city := query_params.get("city"):
-            location_q &= Q(media_locations__location__city__iexact=city) | Q(media_locations__location__city="전국")
+            location_filter &= Q(location__city__iexact=city) | Q(location__city="전국")
         if district := query_params.get("district"):
-            location_q &= Q(media_locations__location__district__iexact=district) | Q(
-                media_locations__location__city="전국"
-            )
+            location_filter &= Q(location__district__iexact=district) | Q(location__city="전국")
         if town := query_params.get("town"):
-            location_q &= Q(media_locations__location__town__iexact=town) | Q(media_locations__location__city="전국")
+            location_filter &= Q(location__town__iexact=town) | Q(location__city="전국")
 
-        base_qs = (
-            Media.objects.filter(
-                Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False), is_visible=True, **filter_kwargs
+        # location 필터를 서브쿼리로
+        if location_filter:
+            media_ids = MediaLocation.objects.filter(
+                location_filter
+            ).values_list('media_id', flat=True)
+            filter_kwargs["id__in"] = media_ids  # list() 제거로 메모리 절약
+
+        # 조건부 prefetch 적용
+        base_filter = Q(elevatorad__isnull=False) | Q(elevatorpkg__isnull=False)
+        
+        # is_package 필터에 따라 다른 최적화 적용
+        if filter_kwargs.get("is_package") == True:
+            # 패키지 상품: coordinates 불필요, locations 필요
+            base_qs = (
+                Media.objects.filter(base_filter, **filter_kwargs)
+                .select_related("elevatorpkg")  # elevatorad 제외
+                .prefetch_related(
+                    Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                    "media_locations__location",  # coordinates 제외
+                )
+                .order_by("created_at")
             )
-            .filter(location_q)
-            .select_related("elevatorad", "elevatorpkg")
-            .prefetch_related(
-                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
-                "media_bookmarks",
-                Prefetch("media_coordinates", queryset=MediaCoordinate.objects.select_related("coordinate")),
-                Prefetch("media_locations__location"),
+        elif filter_kwargs.get("is_package") == False:
+            # 단일 상품: coordinates 필요, locations 단순
+            base_qs = (
+                Media.objects.filter(base_filter, **filter_kwargs)
+                .select_related("elevatorad")  # elevatorpkg 제외
+                .prefetch_related(
+                    Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                    "media_coordinates__coordinate",
+                    "media_locations__location",
+                )
+                .order_by("created_at")
             )
-            .distinct()
-            .order_by("created_at")
-        )
+        else:
+            # 혼합 (필터 없음): 모든 관계 필요하지만 최소한으로
+            base_qs = (
+                Media.objects.filter(base_filter, **filter_kwargs)
+                .select_related("elevatorad", "elevatorpkg")
+                .prefetch_related(
+                    Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                    "media_locations__location",  # 항상 필요
+                    # coordinates는 serializer에서 조건부로 처리
+                    "media_coordinates__coordinate",
+                )
+                .order_by("created_at")
+            )
 
         if user and not user.is_anonymous:
-            return base_qs.annotate(is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk"))))
-        else:
-            return base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
+            return base_qs.annotate(
+                is_bookmarked=Exists(Bookmark.objects.filter(user=user, media_id=OuterRef("pk")))
+            )
+        return base_qs.annotate(is_bookmarked=Value(False, output_field=BooleanField()))
 
 
 @extend_schema(

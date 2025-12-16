@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import boto3
 from django.conf import settings
+from django.core.cache import cache
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -19,10 +20,15 @@ logger = logging.getLogger(__name__)
 
 def get_common_elevator_images(brand: str) -> list:
     """
-    S3에서 엘리베이터 브랜드별 공통 이미지를 가져옴
+    S3에서 엘리베이터 브랜드별 공통 이미지를 가져옴 (캐싱 적용)
     """
     if not brand:
         return []
+    
+    cache_key = f"elevator_images_{brand}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached  # 캐시에서 바로 반환
 
     try:
         s3_client = boto3.client(
@@ -46,6 +52,7 @@ def get_common_elevator_images(brand: str) -> list:
                     image_url = f"https://{cloudfront_domain}/{obj['Key']}"
                     image_urls.append(image_url)
 
+        cache.set(cache_key, image_urls, 60 * 60 * 24)  # 24시간 캐싱
         return image_urls
     except Exception as e:
         logger.warning(f"엘리베이터 공통 이미지 조회 실패 - brand: {brand}, error: {e}")
@@ -83,19 +90,26 @@ class ElevatorListSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(MinOptionSerializer)
     def get_min_option(self, obj: Media):
-        """최저가 옵션 객체 반환"""
-        if hasattr(obj, "options") and obj.options.exists():
-            cheapest_media_option = obj.options.select_related("option").order_by("option__price").first()
-            if cheapest_media_option and cheapest_media_option.option:
-                option = cheapest_media_option.option
-                data = {
-                    "transmission_second": option.transmission_second,
-                    "transmission_per_day": option.transmission_per_day,
-                    "price": option.price,
-                }
-                serializer = MinOptionSerializer(data=data)
-                serializer.is_valid()
-                return serializer.validated_data
+        """prefetch된 데이터에서 최저가 옵션 반환"""
+        # prefetch된 options를 리스트로 가져옴
+        options = list(obj.options.all())  # prefetch 사용
+        
+        if not options:
+            return None
+        
+        # Python에서 정렬
+        cheapest = min(
+            (mo for mo in options if mo.option),
+            key=lambda mo: mo.option.price,
+            default=None
+        )
+        
+        if cheapest and cheapest.option:
+            return {
+                "transmission_second": cheapest.option.transmission_second,
+                "transmission_per_day": cheapest.option.transmission_per_day,
+                "price": cheapest.option.price,
+            }
         return None
 
     def get_image(self, obj: Media) -> str | None:
@@ -124,28 +138,48 @@ class ElevatorListSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(LocationSerializer(many=True))
     def get_location(self, obj: Media):
-        # 패키지는 여러 location 반환, 단일은 하나의 location 반환
-        # location_code 순으로 정렬
-        media_locations = sorted(
-            obj.media_locations.all(), key=lambda ml: ml.location.location_code if ml.location else ""
-        )
+        # prefetch된 데이터 사용
+        media_locations = list(obj.media_locations.all())
+        if not media_locations:
+            return []
+            
+        # Python에서 정렬 (DB 정렬 대신)
+        media_locations.sort(key=lambda ml: ml.location.location_code if ml.location else "")
         locations = [ml.location for ml in media_locations if ml.location]
-        serialized_locations = LocationSerializer(locations, many=True).data
+        
+        if not locations:
+            return []
+            
+        # 직렬화 최적화
+        location_data = []
+        for location in locations:
+            location_data.append({
+                "location_code": location.location_code,
+                "city": location.city,
+                "district": location.district,
+                "town": location.town,
+                "n": location.n,
+            })
 
         if obj.is_package:
-            return serialized_locations
-        return serialized_locations[:1]
+            return location_data
+        return location_data[:1]
 
     @extend_schema_field(CoordinateSerializer(many=True))
     def get_coordinates(self, obj):
-        # 패키지는 coordinates가 없음 (개별 광고들이 각각 coordinates를 가짐)
+        # 패키지는 coordinates가 없음
         if obj.is_package:
             return []
 
+        # prefetch된 데이터 사용하여 직접 직렬화
         coords = []
         for media_coord in obj.media_coordinates.all():
             if media_coord.coordinate:
-                coords.append(CoordinateSerializer(media_coord.coordinate).data)
+                coords.append({
+                    "lon": str(media_coord.coordinate.lon),
+                    "lat": str(media_coord.coordinate.lat),
+                    "address": media_coord.coordinate.address,
+                })
         return coords
 
 
