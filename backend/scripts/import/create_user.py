@@ -15,7 +15,7 @@ User = get_user_model()
 
 
 def create_users():
-    new_user = User.objects.create_user(
+    new_user = User.objects.create_superuser(
         email="rex@helloooh.co.kr",
         password="helloAdrover!",
         company_name="테스트회사",

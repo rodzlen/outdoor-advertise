@@ -59,7 +59,7 @@ class BusStopSearchView(generics.ListAPIView):
         town = self.request.query_params.get("town", None)
 
         if search:
-            queryset = queryset.filter(name__icontains=search)
+            queryset = queryset.filter(Q(name__icontains=search) | Q(code__icontains=search))
 
         if city:
             queryset = queryset.filter(location__city__icontains=city)
