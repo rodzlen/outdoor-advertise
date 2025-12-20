@@ -125,18 +125,18 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     return result
   }, [locationData, locations])
 
-  // 🚀 통합 미디어 훅으로 타입별 데이터 가져오기
+  // 🚀 통합 미디어 훅으로 타입별 데이터 가져오기 - 전체 데이터
   const {
-    data: transformedData,
+    data: allTransformedData,
     mapData: mediaListData,
     isLoading,
     error,
     refetch,
-    pagination,
+    pagination: serverPagination,
   } = useMediaList(mediaType, {
     query: {
-      page: currentPage, // URL의 page 파라미터 사용
-      size: ITEMS_PER_PAGE, // 페이지당 30개 표시 (6줄 × 5개)
+      // page 파라미터 제거하여 전체 데이터 가져오기
+      // size: ITEMS_PER_PAGE, // size도 제거하여 전체 데이터 가져오기
       // 지역 필터 파라미터 추가 (API는 town으로 받음)
       ...(selectedCity && selectedCity !== 'all' && { city: selectedCity }),
       ...(selectedDistrict && { district: selectedDistrict }),
@@ -146,6 +146,20 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     },
     productType: undefined, // 통합 API 사용으로 productType 제거
   })
+
+  // 클라이언트 사이드 페이지네이션 로직
+  const totalCount = allTransformedData.length
+  const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE)
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
+  const endIndex = startIndex + ITEMS_PER_PAGE
+  const transformedData = allTransformedData.slice(startIndex, endIndex)
+
+  // 페이지네이션 객체 업데이트
+  const pagination = {
+    totalCount,
+    hasNextPage: currentPage < totalPages,
+    hasPreviousPage: currentPage > 1,
+  }
 
   const getMediaTitle = () => {
     switch (mediaType) {
