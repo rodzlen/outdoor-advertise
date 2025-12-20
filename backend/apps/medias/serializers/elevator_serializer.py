@@ -24,7 +24,7 @@ def get_common_elevator_images(brand: str) -> list:
     """
     if not brand:
         return []
-    
+
     cache_key = f"elevator_images_{brand}"
     cached = cache.get(cache_key)
     if cached is not None:
@@ -91,19 +91,15 @@ class ElevatorListSerializer(serializers.ModelSerializer):
     @extend_schema_field(MinOptionSerializer)
     def get_min_option(self, obj: Media):
         """prefetch된 데이터에서 최저가 옵션 반환"""
-        # prefetch된 options를 리스트로 가져옴
-        options = list(obj.options.all())  # prefetch 사용
-        
-        if not options:
-            return None
-        
-        # Python에서 정렬
-        cheapest = min(
-            (mo for mo in options if mo.option),
-            key=lambda mo: mo.option.price,
-            default=None
-        )
-        
+        # prefetch된 options에서 직접 최저가 찾기 (list 변환 없이)
+        cheapest = None
+        min_price = float("inf")
+
+        for mo in obj.options.all():  # prefetch 사용, list() 없이
+            if mo.option and mo.option.price < min_price:
+                cheapest = mo
+                min_price = mo.option.price
+
         if cheapest and cheapest.option:
             return {
                 "transmission_second": cheapest.option.transmission_second,
@@ -138,28 +134,26 @@ class ElevatorListSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(LocationSerializer(many=True))
     def get_location(self, obj: Media):
-        # prefetch된 데이터 사용
-        media_locations = list(obj.media_locations.all())
-        if not media_locations:
-            return []
-            
-        # Python에서 정렬 (DB 정렬 대신)
-        media_locations.sort(key=lambda ml: ml.location.location_code if ml.location else "")
-        locations = [ml.location for ml in media_locations if ml.location]
-        
-        if not locations:
-            return []
-            
-        # 직렬화 최적화
+        # prefetch된 데이터 사용 (list 변환 없이 직접 처리)
         location_data = []
-        for location in locations:
-            location_data.append({
-                "location_code": location.location_code,
-                "city": location.city,
-                "district": location.district,
-                "town": location.town,
-                "n": location.n,
-            })
+
+        for ml in obj.media_locations.all():  # list() 없이 직접 iteration
+            if ml.location:
+                location_data.append(
+                    {
+                        "location_code": ml.location.location_code,
+                        "city": ml.location.city,
+                        "district": ml.location.district,
+                        "town": ml.location.town,
+                        "n": ml.location.n,
+                    }
+                )
+
+        if not location_data:
+            return []
+
+        # 정렬 (필요시)
+        location_data.sort(key=lambda x: x["location_code"])
 
         if obj.is_package:
             return location_data
@@ -171,16 +165,16 @@ class ElevatorListSerializer(serializers.ModelSerializer):
         if obj.is_package:
             return []
 
-        # prefetch된 데이터 사용하여 직접 직렬화
-        coords = []
-        for media_coord in obj.media_coordinates.all():
-            if media_coord.coordinate:
-                coords.append({
-                    "lon": str(media_coord.coordinate.lon),
-                    "lat": str(media_coord.coordinate.lat),
-                    "address": media_coord.coordinate.address,
-                })
-        return coords
+        # prefetch된 데이터 직접 직렬화 (리스트 컴프리헨션 사용)
+        return [
+            {
+                "lon": str(media_coord.coordinate.lon),
+                "lat": str(media_coord.coordinate.lat),
+                "address": media_coord.coordinate.address,
+            }
+            for media_coord in obj.media_coordinates.all()
+            if media_coord.coordinate
+        ]
 
 
 # ----------------------------------------------------

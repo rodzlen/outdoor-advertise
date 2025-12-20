@@ -22,6 +22,15 @@ from apps.medias.serializers.billboard_serializer import (
 class BillboardListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = BillBoardListSerializer
+    pagination_class = None
+
+    def list(self, request, *args, **kwargs):
+        """페이지네이션 없이 전체 데이터 반환"""
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
+        from rest_framework.response import Response
+
+        return Response(serializer.data)
 
     def get_queryset(self):
         user = self.request.user
