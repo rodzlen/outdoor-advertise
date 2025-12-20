@@ -472,11 +472,16 @@ paths:
       description: |-
         유저들이 생성한 캠페인 목록을 조회합니다
         캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다
-        title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)
+        keyword 파라미터로 캠페인명 및 회사명 검색이 가능합니다 (부분 일치)
         status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료)
         응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
       summary: 캠페인 리스트 조회
       parameters:
+      - in: query
+        name: keyword
+        schema:
+          type: string
+        description: 캠페인명 및 회사명으로 검색 (부분 일치)
       - in: query
         name: page
         schema:
@@ -497,11 +502,6 @@ paths:
           - 종료
           - 진행중
         description: 캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료)
-      - in: query
-        name: title
-        schema:
-          type: string
-        description: 캠페인명으로 검색 (부분 일치)
       tags:
       - '[Admins] Campaign'
       security:

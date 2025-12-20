@@ -49,14 +49,14 @@ class AdminCampaignNotificationView(APIView):
     description=(
         "유저들이 생성한 캠페인 목록을 조회합니다\n"
         "캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다\n"
-        "title 파라미터로 캠페인명 검색이 가능합니다 (부분 일치)\n"
+        "keyword 파라미터로 캠페인명 및 회사명 검색이 가능합니다 (부분 일치)\n"
         "status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료)\n"
         "응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)"
     ),
     parameters=[
         OpenApiParameter(
-            name="title",
-            description="캠페인명으로 검색 (부분 일치)",
+            name="keyword",
+            description="캠페인명 및 회사명으로 검색 (부분 일치)",
             required=False,
             type=str,
         ),
@@ -139,10 +139,12 @@ class AdminCampaignListView(APIView):
         # 쿼리셋 생성
         qs = Campaign.objects.select_related("user").prefetch_related("medias").annotate(media_count=Count("medias"))
 
-        # title 검색 필터
-        title = request.GET.get("title")
-        if title:
-            qs = qs.filter(title__icontains=title)
+        # keyword 검색 필터 (제목 + 회사명)
+        keyword = request.GET.get("keyword")
+        if keyword:
+            from django.db.models import Q
+
+            qs = qs.filter(Q(title__icontains=keyword) | Q(user__company_name__icontains=keyword))
 
         # status 필터
         status_param = request.GET.get("status")
@@ -178,9 +180,11 @@ class AdminCampaignListView(APIView):
             previous_url = f"{base_url}?{query_params.urlencode()}"
 
         # 상태별 카운트 계산 (필터 적용된 전체 데이터 기준)
-        base_qs = Campaign.objects.all()
-        if title:
-            base_qs = base_qs.filter(title__icontains=title)
+        base_qs = Campaign.objects.select_related("user")
+        if keyword:
+            from django.db.models import Q
+
+            base_qs = base_qs.filter(Q(title__icontains=keyword) | Q(user__company_name__icontains=keyword))
 
         campaign_count = {
             "total": base_qs.count(),
