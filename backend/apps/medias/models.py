@@ -59,7 +59,7 @@ class Media(TimeStampedModel):
     )
     is_package = models.BooleanField(default=False, help_text="패키지 상품 여부", db_index=True)
     is_visible = models.BooleanField(default=True, help_text="노출 여부", db_index=True)
-    keyword = models.CharField(max_length=255, null=True, blank=True)
+    media_classification = models.CharField(max_length=255, null=True, blank=True, help_text="매체 구분")
 
     class Meta:
         db_table = "medias"

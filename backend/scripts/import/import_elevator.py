@@ -129,7 +129,7 @@ def migrate_elevator():
                         title=row.get("meta_title") or "",
                         description=row.get("desc") or "",
                         image_url=[],
-                        image_alt=row.get("img_alt"),
+                        image_alt="엘리베이터 광고 사진",
                         start_at=start_at,
                         end_at=end_at,
                         type=row.get("type"),

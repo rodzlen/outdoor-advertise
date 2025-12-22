@@ -365,7 +365,7 @@ class BusSingleSerializer(MediaBaseSerializer):
             "period_type": validated_data.pop("period_type"),
             "is_visible": validated_data.pop("is_visible", True),
             "is_package": False,
-            "keyword": validated_data.pop("keyword", None),
+            "media_classification": validated_data.pop("media_classification", None),
             "media_category": "bus",
         }
 
@@ -741,7 +741,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
             "is_visible": validated_data.pop("is_visible", True),
-            "keyword": validated_data.pop("keyword", None),
+            "media_classification": validated_data.pop("media_classification", None),
             "is_package": True,
             "media_category": "bus_pkg",
         }

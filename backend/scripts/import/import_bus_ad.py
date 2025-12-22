@@ -248,7 +248,7 @@ def migrate_bus_ad():
                         title=row.get("title") or "",
                         description=row.get("description(H2)") or "",
                         image_url=[],
-                        image_alt=row.get("img alt") or None,
+                        image_alt="버스정류장 광고 사진",
                         start_at=start_at,
                         end_at=end_at,
                         period_value=1,
