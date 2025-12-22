@@ -3729,6 +3729,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        keyword:
+          type: string
+          nullable: true
+          maxLength: 255
         orientation:
           type: string
           description: 가로형, 세로형 등
@@ -3916,6 +3920,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        keyword:
+          type: string
+          nullable: true
+          maxLength: 255
         type:
           type: string
           maxLength: 20
@@ -3980,18 +3988,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -4057,6 +4056,10 @@ components:
           type: integer
           nullable: true
           description: 픽셀 세로
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         locations:
           type: array
           items:
@@ -4084,7 +4087,6 @@ components:
       - placement
       - start_at
       - surface_amount
-      - title
       - type
       - width
     BookmarkMediaList:
@@ -4309,6 +4311,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        keyword:
+          type: string
+          nullable: true
+          maxLength: 255
         type:
           type: string
         orientation:
@@ -4372,18 +4378,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -4392,6 +4389,10 @@ components:
           type: string
           format: time
           description: 종료 시간
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         period_value:
           type: integer
           description: 기간 값
@@ -4487,7 +4488,6 @@ components:
       - shelter_type
       - start_at
       - surface
-      - title
       - total_structure_count
       - type
     BusPackageDetail:
@@ -4646,6 +4646,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        keyword:
+          type: string
+          nullable: true
+          maxLength: 255
         shelter_type:
           $ref: '#/components/schemas/ShelterTypeEnum'
         orientation:
@@ -4713,18 +4717,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -4788,6 +4783,10 @@ components:
         surface:
           type: integer
           description: 면 수
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         total_structure_count:
           type: integer
           description: 총 구조물 수
@@ -4823,7 +4822,6 @@ components:
       - shelter_type
       - start_at
       - surface
-      - title
       - total_structure_count
       - type
     BusStationInfo:
@@ -5540,6 +5538,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        keyword:
+          type: string
+          nullable: true
+          maxLength: 255
         complex_name:
           type: string
           maxLength: 30
@@ -5755,18 +5757,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -5843,6 +5836,10 @@ components:
           type: string
           minLength: 1
           maxLength: 20
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         placement:
           type: string
           minLength: 1
@@ -5885,7 +5882,6 @@ components:
       - resolution_width
       - spec
       - start_at
-      - title
       - total_structure
       - type
       - unit_price
@@ -6121,6 +6117,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
+        keyword:
+          type: string
+          nullable: true
+          maxLength: 255
         location_addresses:
           type: array
           items:
@@ -6172,18 +6172,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -6195,6 +6186,10 @@ components:
         period_value:
           type: integer
           description: 기간 값
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
@@ -6260,7 +6255,6 @@ components:
       - resolution_width
       - spec
       - start_at
-      - title
     EmailVerificationRequest:
       type: object
       description: 이메일 중복 확인 및 인증번호 발송 요청 Serializer
@@ -6995,18 +6989,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7077,6 +7062,10 @@ components:
           type: integer
           nullable: true
           description: 픽셀 세로
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         locations:
           type: array
           items:
@@ -7101,18 +7090,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7121,6 +7101,10 @@ components:
           type: string
           format: time
           description: 종료 시간
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         period_value:
           type: integer
           description: 기간 값
@@ -7217,18 +7201,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7237,6 +7212,10 @@ components:
           type: string
           format: time
           description: 종료 시간
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         period_value:
           type: integer
           description: 기간 값
@@ -7354,18 +7333,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7374,6 +7344,10 @@ components:
           type: string
           format: time
           description: 종료 시간
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         period_value:
           type: integer
           description: 기간 값
@@ -7444,18 +7418,9 @@ components:
           minLength: 1
           description: 매체명
           maxLength: 255
-        title:
-          type: string
-          minLength: 1
-          description: 제목
-          maxLength: 255
         description:
           type: string
           description: 설명
-        image_alt:
-          type: string
-          description: 이미지 alt 텍스트
-          maxLength: 255
         start_at:
           type: string
           format: time
@@ -7537,6 +7502,10 @@ components:
           type: string
           minLength: 1
           maxLength: 20
+        keyword:
+          type: string
+          minLength: 1
+          description: 매체 특정 키워드
         placement:
           type: string
           minLength: 1
