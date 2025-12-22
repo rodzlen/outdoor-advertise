@@ -105,6 +105,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             "period_type",
             "is_visible",
             "images",
+            "keyword",
         ]
 
     @property
