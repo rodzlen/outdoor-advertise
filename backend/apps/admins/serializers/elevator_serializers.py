@@ -253,9 +253,10 @@ class ElevatorSerializer(MediaBaseSerializer):
         images = validated_data.pop("images", [])
 
         # Media 공통 필드 분리
+        name = validated_data.pop("name")
         media_fields = {
-            "name": validated_data["name"],
-            "title": validated_data["name"] + " 애드로버|AI",
+            "name": name,
+            "title": name + " 애드로버|AI",
             "description": validated_data.pop("description"),
             "image_alt": "엘리베이터 광고",
             "start_at": validated_data.pop("start_at"),
@@ -601,9 +602,10 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
                 )
 
         # Media 공통 필드 분리
+        name = validated_data.pop("name")
         media_fields = {
-            "name": validated_data["name"],
-            "title": validated_data["name"] + " 애드로버|AI",
+            "name": name,
+            "title": name + " 애드로버|AI",
             "description": validated_data.pop("description"),
             "image_alt": "엘리베이터 광고",
             "start_at": validated_data.pop("start_at"),
