@@ -173,16 +173,16 @@ def stations_key(station_list):
 
 
 def parse_type_and_name(full_name: str):
-    """Name(H1) like '[스마트쉘터] 홍대...' -> (type, name)"""
+    """Name(H1) like '[디지털쉘터] 홍대...' -> (type, name)"""
     if not full_name:
         return None, full_name
     m = re.match(r"\s*\[([^\]]+)\]\s*(.*)$", full_name)
     if m:
         type_raw = m.group(1).strip()
-        # normalize to model choices
-        type_val = "스마트쉘터" if "스마트쉘터" in type_raw else "디지털쉘터"
+        # normalize to model choices - [디지털쉘터]이면 type A, 아니면 type B
+        type_val = "type A" if "디지털쉘터" in type_raw else "type B"
         return type_val, full_name
-    return "스마트쉘터", full_name  # default
+    return "type B", full_name  # default (스마트쉘터)
 
 
 def migrate_bus_ad():
@@ -256,7 +256,7 @@ def migrate_bus_ad():
                         orientation=row.get("orientation"),
                         type=row.get("type"),
                         placement=row.get("placement"),
-                        shelter_type=ad_type,
+                        option_type=ad_type,
                         is_package=is_package,
                         address_description=row.get("address") or None,
                         device=to_int_maybe(row.get("Devices")),
@@ -311,7 +311,7 @@ def migrate_bus_ad():
                         stats["created_stopitems"] += 1
 
                 # MediaOption 생성
-                if is_package or ad_type == "스마트쉘터":
+                if is_package or ad_type == "type B":
                     # 패키지의 경우: 노출 수에서 옵션 생성
                     exposure_str = row.get("노출 수") or ""
                     transmission_second, transmission_per_day = parse_exposure(exposure_str)

@@ -169,7 +169,7 @@ class BookmarkListView(generics.ListAPIView):
 
             elif media.media_category in ["bus", "bus_pkg"]:
                 # 버스에서 디지털쉘터인 경우 공통 이미지 추가
-                if hasattr(media, "busad") and media.busad.shelter_type == "디지털쉘터":
+                if hasattr(media, "busad") and media.name.startswith("[디지털쉘터]"):
                     common_images = get_common_bus_images()
                     all_images.extend(common_images)
 

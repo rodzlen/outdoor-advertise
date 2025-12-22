@@ -201,8 +201,9 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+    option_type = serializers.ChoiceField(
+        choices=[("type A", "type A"), ("type B", "type B")],
+        help_text="옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)",
     )
     type = serializers.CharField(max_length=20, help_text="디지털 등")
     orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
@@ -222,7 +223,7 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     options = OptionInputSerializer(
         many=True,
         required=False,
-        help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음",
+        help_text="새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음",
     )
 
 
@@ -248,8 +249,8 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드 (수정 시에도 모델 제약에 따라 required 유지)
-    shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
+    option_type = serializers.ChoiceField(
+        choices=[("type A", "type A"), ("type B", "type B")], required=False, help_text="버스 옵션 타입"
     )
     type = serializers.CharField(max_length=20, required=False, help_text="디지털 등")
     orientation = serializers.CharField(max_length=20, required=False, help_text="세로형, 가로형 등")
@@ -270,7 +271,7 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     options = OptionInputSerializer(
         many=True,
         required=False,
-        help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음",
+        help_text="새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음",
     )
     option_ids = OptionIdInputSerializer(
         many=True, required=False, help_text="연결할 기존 옵션 ID 목록 - 예: [{'id': 9216}, {'id': 9217}]"
@@ -372,8 +373,9 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+    option_type = serializers.ChoiceField(
+        choices=[("type A", "type A"), ("type B", "type B")],
+        help_text="옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)",
     )
     type = serializers.CharField(max_length=20, help_text="디지털 등")
     orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
@@ -416,8 +418,9 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+    option_type = serializers.ChoiceField(
+        choices=[("type A", "type A"), ("type B", "type B")],
+        help_text="옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)",
     )
     type = serializers.CharField(max_length=20, help_text="디지털 등")
     orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")

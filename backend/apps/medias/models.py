@@ -148,8 +148,8 @@ class BusAd(Media):
     미디어와 1대1로 media_id를 pk/fk 상속
     """
 
-    TYPE_CHOICES = [("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "다지털쉘터")]
-    shelter_type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="쉘터 타입")
+    TYPE_CHOICES = [("type A", "type A"), ("type B", "type B")]
+    option_type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="옵션 타입")
     orientation = models.CharField(max_length=20, help_text="가로형, 세로형 등")
     type = models.CharField(max_length=20, help_text="디지털 등")
     placement = models.CharField(max_length=20, help_text="실내, 실외 구분")
