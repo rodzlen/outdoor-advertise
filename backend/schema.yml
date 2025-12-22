@@ -3729,9 +3729,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         orientation:
           type: string
@@ -3920,9 +3921,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         type:
           type: string
@@ -4056,10 +4058,11 @@ components:
           type: integer
           nullable: true
           description: 픽셀 세로
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         locations:
           type: array
           items:
@@ -4311,9 +4314,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         type:
           type: string
@@ -4389,10 +4393,11 @@ components:
           type: string
           format: time
           description: 종료 시간
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_value:
           type: integer
           description: 기간 값
@@ -4646,9 +4651,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         shelter_type:
           $ref: '#/components/schemas/ShelterTypeEnum'
@@ -4783,10 +4789,11 @@ components:
         surface:
           type: integer
           description: 면 수
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         total_structure_count:
           type: integer
           description: 총 구조물 수
@@ -5538,9 +5545,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         complex_name:
           type: string
@@ -5836,10 +5844,11 @@ components:
           type: string
           minLength: 1
           maxLength: 20
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         placement:
           type: string
           minLength: 1
@@ -6117,9 +6126,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         location_addresses:
           type: array
@@ -6186,10 +6196,11 @@ components:
         period_value:
           type: integer
           description: 기간 값
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
@@ -7062,10 +7073,11 @@ components:
           type: integer
           nullable: true
           description: 픽셀 세로
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         locations:
           type: array
           items:
@@ -7101,10 +7113,11 @@ components:
           type: string
           format: time
           description: 종료 시간
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_value:
           type: integer
           description: 기간 값
@@ -7212,10 +7225,11 @@ components:
           type: string
           format: time
           description: 종료 시간
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_value:
           type: integer
           description: 기간 값
@@ -7344,10 +7358,11 @@ components:
           type: string
           format: time
           description: 종료 시간
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_value:
           type: integer
           description: 기간 값
@@ -7502,10 +7517,11 @@ components:
           type: string
           minLength: 1
           maxLength: 20
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         placement:
           type: string
           minLength: 1
