@@ -91,10 +91,15 @@ class BusSingleSerializer(MediaBaseSerializer):
 - bus_stop_code 필드 없이 전송
 - 예: [{"transmission_second": 10, "transmission_per_day": 100, "price": 50000, "description": "공통옵션"}]""",
     )
-    option_ids = serializers.JSONField(
+
+    # 개별 수정/삭제 필드
+    update_options = serializers.JSONField(
         write_only=True,
         required=False,
-        help_text="🔗 기존 옵션 ID 목록 (수정 시 기존 옵션과 연결할 때 사용) - JSON 형식: [1, 2, 3, 4] - 이미 생성된 옵션의 ID를 입력",
+        help_text="수정할 옵션 목록 - type A: bus_stop_code 필수, type B: bus_stop_code 없음 - JSON 형식: [{'option_id': 1, 'bus_stop_code': '14013', 'price': 60000}]",
+    )
+    delete_options = serializers.JSONField(
+        write_only=True, required=False, help_text="삭제할 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
     )
 
     # 출력용 필드 (스마트쉘터와 일반 버스에 따라 다르게 응답)
@@ -136,6 +141,19 @@ class BusSingleSerializer(MediaBaseSerializer):
         if "coordinates" in self.fields:
             del self.fields["coordinates"]
 
+        # HTTP 메소드 확인
+        request = self.context.get("request")
+
+        # 생성 시(POST)에는 수정 관련 필드들과 image_url 필드 제거
+        if request and request.method == "POST":
+            self.fields.pop("update_options", None)
+            self.fields.pop("delete_options", None)
+            self.fields.pop("image_url", None)
+        # 상세조회(GET)에는 수정 관련 필드들만 제거
+        elif request and request.method == "GET":
+            self.fields.pop("update_options", None)
+            self.fields.pop("delete_options", None)
+
     class Meta(MediaBaseSerializer.Meta):
         model = BusAd
         fields = MediaBaseSerializer.Meta.fields + [
@@ -151,7 +169,8 @@ class BusSingleSerializer(MediaBaseSerializer):
             "resolution",
             "bus_codes",
             "options",
-            "option_ids",
+            "update_options",
+            "delete_options",
             "bus_stop_items",
             "response_options",
         ]
@@ -216,88 +235,69 @@ class BusSingleSerializer(MediaBaseSerializer):
 
         return validated_data
 
-    def validate_option_ids(self, value):
-        """기존 옵션 ID 목록 검증 (수정 시)"""
+    def validate_update_options(self, value):
+        """수정할 옵션 검증"""
         if not value:
             return []
 
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
 
-        # object 형태 [{"id": 9216}] 또는 int 배열 [9216] 처리
-        option_ids = []
+        # 각 항목이 dict인지 확인
         for item in value:
-            if isinstance(item, dict) and "id" in item:
-                option_ids.append(item["id"])
-            elif isinstance(item, int):
-                option_ids.append(item)
-            else:
-                raise serializers.ValidationError(
-                    "올바른 옵션 ID 형태가 아닙니다. {'id': 9216} 또는 9216 형태여야 합니다."
-                )
+            if not isinstance(item, dict):
+                raise serializers.ValidationError("각 항목은 객체 형태여야 합니다.")
 
-        # 옵션 존재 여부 검증
-        existing_options = Option.objects.filter(option_id__in=option_ids)
-        existing_option_ids = set(existing_options.values_list("option_id", flat=True))
-        requested_option_ids = set(option_ids)
+        # 옵션 존재 여부 확인 (option_id가 있는 경우만)
+        option_ids = [item["option_id"] for item in value if item.get("option_id")]
+        if option_ids:
+            existing_options = Option.objects.filter(option_id__in=option_ids)
+            existing_option_ids = set(existing_options.values_list("option_id", flat=True))
+            invalid_ids = set(option_ids) - existing_option_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
 
-        missing_option_ids = requested_option_ids - existing_option_ids
-        if missing_option_ids:
-            raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(missing_option_ids)}")
+        # Type A인 경우 bus_stop_code 검증
+        if self.instance and self.instance.option_type == "type A":
+            from apps.medias.models import BusStop
 
-        # option_type에 따른 검증
-        option_type = self.initial_data.get("option_type")
-        bus_codes_raw = self.initial_data.get("bus_codes", [])
+            for item in value:
+                option_id = item.get("option_id")
+                bus_stop_code = item.get("bus_stop_code")
 
-        # bus_codes에서 실제 코드 추출 (object 형태 처리)
-        bus_codes = []
-        if bus_codes_raw:
-            # JSONField가 파싱한 경우와 원시 문자열인 경우 모두 처리
-            if isinstance(bus_codes_raw, str):
-                try:
-                    import json
+                if not bus_stop_code:
+                    raise serializers.ValidationError(f"type A에서는 bus_stop_code가 필수입니다.")
 
-                    bus_codes_raw = json.loads(bus_codes_raw)
-                except (json.JSONDecodeError, TypeError):
-                    pass  # 파싱 실패 시 빈 배열로 처리
+                # 기존 옵션 수정인 경우 bus_stop과 일치하는지 확인
+                if option_id:
+                    try:
+                        existing_option = Option.objects.get(option_id=option_id)
+                        if existing_option.bus_stop and existing_option.bus_stop.code != bus_stop_code:
+                            raise serializers.ValidationError(
+                                f"옵션 ID {option_id}는 정류장 {existing_option.bus_stop.code}에 속합니다. "
+                                f"다른 정류장({bus_stop_code})으로 변경할 수 없습니다."
+                            )
+                    except Option.DoesNotExist:
+                        pass  # 이미 위에서 검증됨
 
-            if isinstance(bus_codes_raw, list):
-                for item in bus_codes_raw:
-                    if isinstance(item, dict) and "bus_stop_code" in item:
-                        bus_codes.append(str(item["bus_stop_code"]))
-                    elif isinstance(item, str):
-                        bus_codes.append(item)
+                # 버스 정류장 존재 여부 확인
+                if not BusStop.objects.filter(code=bus_stop_code).exists():
+                    raise serializers.ValidationError(f"존재하지 않는 버스 정류장 코드: {bus_stop_code}")
 
-        if option_type == "type A":
-            # 디지털쉘터: 모든 옵션이 bus_stop을 가져야 하고, bus_codes에 포함되어야 함
-            options_without_bus_stop = existing_options.filter(bus_stop__isnull=True)
-            if options_without_bus_stop.exists():
-                invalid_ids = list(options_without_bus_stop.values_list("option_id", flat=True))
-                raise serializers.ValidationError(
-                    f"type A (디지털쉘터)에서는 모든 옵션이 버스 정류장과 연결되어야 합니다. 연결되지 않은 옵션 ID: {invalid_ids}"
-                )
+        return value
 
-            # bus_codes에 있는 정류장과 매칭 검증
-            option_bus_codes = set(existing_options.values_list("bus_stop__code", flat=True))
-            requested_bus_codes = set(bus_codes)
+    def validate_delete_options(self, value):
+        """삭제할 옵션 ID 검증"""
+        if not value:
+            return []
 
-            # 옵션의 bus_stop이 bus_codes에 없는 경우
-            invalid_bus_codes = option_bus_codes - requested_bus_codes
-            if invalid_bus_codes:
-                raise serializers.ValidationError(
-                    f"옵션의 버스 정류장이 bus_codes에 포함되지 않음: {sorted(invalid_bus_codes)}"
-                )
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
 
-        elif option_type == "type B":
-            # 스마트쉘터: 모든 옵션이 bus_stop을 가지면 안됨
-            options_with_bus_stop = existing_options.filter(bus_stop__isnull=False)
-            if options_with_bus_stop.exists():
-                invalid_ids = list(options_with_bus_stop.values_list("option_id", flat=True))
-                raise serializers.ValidationError(
-                    f"type B (스마트쉘터)에서는 모든 옵션이 버스 정류장과 연결되면 안됩니다. 연결된 옵션 ID: {invalid_ids}"
-                )
+        if not all(isinstance(x, int) for x in value):
+            raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
 
-        return option_ids
+        return value
 
     @extend_schema_field(BusStationWithOptionsSerializer(many=True))
     def get_bus_stop_items(self, obj):
@@ -414,7 +414,8 @@ class BusSingleSerializer(MediaBaseSerializer):
     def update(self, instance, validated_data):
         bus_codes = validated_data.pop("bus_codes", None)
         options_data = validated_data.pop("options", None)
-        option_ids = validated_data.pop("option_ids", None)
+        update_options = validated_data.pop("update_options", None)
+        delete_option_ids = validated_data.pop("delete_options", None)
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
 
@@ -440,39 +441,44 @@ class BusSingleSerializer(MediaBaseSerializer):
                 for bus_stop in bus_stops:
                     BusStopItem.objects.create(bus_ad=instance, bus_stop=bus_stop)
 
-        # 옵션 업데이트 - options 데이터 또는 option_ids 사용
-        if options_data is not None or option_ids is not None:
-            # 기존 옵션 연결 해제
-            instance.options.all().delete()
+        # 옵션 개별 수정/삭제
+        if delete_option_ids:
+            # MediaOption 연결 삭제
+            instance.options.filter(option_id__in=delete_option_ids).delete()
+            # Option 자체도 삭제
+            Option.objects.filter(option_id__in=delete_option_ids).delete()
 
-            # 새 옵션 생성 (options 데이터 사용)
-            if options_data:
-                from apps.medias.models import BusStop
+        if update_options:
+            from apps.medias.models import BusStop
 
-                option_type = instance.option_type
-                for option_data in options_data:
-                    option_data_copy = option_data.copy()
-                    option_bus_stop_code = option_data_copy.pop("bus_stop_code", None)
+            for option_data in update_options:
+                option_id = option_data.pop("option_id", None)
 
-                    if option_type == "type A" and option_bus_stop_code:
-                        # type A (디지털쉘터): bus_stop과 연결된 옵션
-                        option_bus_stop = BusStop.objects.get(code=option_bus_stop_code)
-                        option = Option.objects.create(bus_stop=option_bus_stop, **option_data_copy)
+                if option_id:
+                    # 기존 옵션 수정
+                    try:
+                        option = Option.objects.get(option_id=option_id)
+                        # 기존 옵션 수정 (bus_stop_code는 수정하지 않음)
+                        for field, value in option_data.items():
+                            if field != "bus_stop_code":  # bus_stop_code는 수정하지 않음
+                                setattr(option, field, value)
+                        option.save()
+                    except Option.DoesNotExist:
+                        self.logger.warning(f"옵션 ID {option_id} 없음")
+                else:
+                    # 새 옵션 생성
+                    bus_stop_code = option_data.pop("bus_stop_code", None)
+
+                    if instance.option_type == "type A" and bus_stop_code:
+                        # Type A: bus_stop과 연결된 옵션 생성
+                        bus_stop = BusStop.objects.get(code=bus_stop_code)
+                        new_option = Option.objects.create(bus_stop=bus_stop, **option_data)
                     else:
-                        # 스마트쉘터: bus_stop 없는 옵션
-                        option = Option.objects.create(**option_data_copy)
+                        # Type B: bus_stop 없는 옵션 생성
+                        new_option = Option.objects.create(**option_data)
 
-                    # MediaOption으로 매체와 옵션 연결
-                    MediaOption.objects.create(media=instance, option=option)
-
-            # 기존 옵션 연결 (option_ids 사용)
-            if option_ids:
-                for option_id in option_ids:
-                    MediaOption.objects.create(media=instance, option_id=option_id)
-
-            self.logger.info(
-                f"옵션 업데이트 완료 - 새 옵션 {len(options_data) if options_data else 0}개, 연결 옵션 {len(option_ids) if option_ids else 0}개"
-            )
+                    # 매체와 연결
+                    MediaOption.objects.create(media=instance, option=new_option)
 
         # 나머지 필드 업데이트
         for attr, value in validated_data.items():
@@ -497,15 +503,20 @@ class BusPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="옵션 정보 목록 - JSON 형식: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000, 'description': '설명'}]",
     )
-    option_ids = serializers.JSONField(
-        write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
+    # 수정 시 사용하는 옵션 필드들
+    update_options = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="수정할 옵션 목록 - JSON 형식: [{'option_id': 1, 'price': 60000}, {'option_id': 2, 'transmission_second': 15}]",
+    )
+    delete_options = serializers.JSONField(
+        write_only=True, required=False, help_text="삭제할 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # 생성 시에는 option_ids, image_url 필드 제거
+        # 생성 시에는 image_url 필드 제거
         if not self.instance:
-            self.fields.pop("option_ids", None)
             self.fields.pop("image_url", None)
 
         # location_addresses 필드를 동적으로 설정
@@ -550,7 +561,8 @@ class BusPackageSerializer(MediaBaseSerializer):
             "option_type",
             "location_addresses",
             "options",
-            "option_ids",
+            "update_options",
+            "delete_options",
             "media_options",
             "bus_stop_items_info",
         ]
@@ -634,44 +646,40 @@ class BusPackageSerializer(MediaBaseSerializer):
         option_serializer.is_valid(raise_exception=True)
         return option_serializer.validated_data
 
-    def validate_option_ids(self, value):
-        """option_ids 검증"""
+    def validate_update_options(self, value):
+        """수정할 옵션 검증"""
         if not value:
             return []
 
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
 
-        # object 형태 [{id: 1}, {id: 2}]에서 id 값들 추출
-        option_ids = []
+        # 각 옵션에 option_id가 있는지 확인
         for item in value:
-            if isinstance(item, dict) and "id" in item:
-                option_ids.append(item["id"])
-            elif isinstance(item, int):
-                option_ids.append(item)
-            else:
-                raise serializers.ValidationError("올바른 옵션 ID 형태가 아닙니다.")
+            if not isinstance(item, dict) or "option_id" not in item:
+                raise serializers.ValidationError("각 항목에는 option_id가 필수입니다.")
 
-        if not all(isinstance(x, int) for x in option_ids):
-            raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
+        # 옵션 존재 여부 확인
+        option_ids = [item["option_id"] for item in value]
+        existing_ids = set(Option.objects.filter(option_id__in=option_ids).values_list("option_id", flat=True))
+        invalid_ids = set(option_ids) - existing_ids
+        if invalid_ids:
+            raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
 
-        # 옵션 존재 여부 및 media 연결 확인
-        if self.instance and option_ids:
-            # 수정 시에는 해당 media와 연결된 옵션인지 확인
-            from apps.medias.models import MediaOption
+        return value
 
-            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
-                "option_id", flat=True
-            )
+    def validate_delete_options(self, value):
+        """삭제할 옵션 ID 검증"""
+        if not value:
+            return []
 
-            invalid_option_ids = set(option_ids) - set(media_option_ids)
-            if invalid_option_ids:
-                raise serializers.ValidationError(
-                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
-                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
-                )
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
 
-        return option_ids
+        if not all(isinstance(x, int) for x in value):
+            raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
+
+        return value
 
     @extend_schema_field(LocationAddressSerializer(many=True))
     def get_location_addresses(self, obj):
@@ -795,7 +803,8 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         bus_stop_items = validated_data.pop("bus_stop_items", None)
         locations = validated_data.pop("location_addresses", None)
-        option_ids = validated_data.pop("option_ids", None)
+        update_options = validated_data.pop("update_options", None)
+        delete_option_ids = validated_data.pop("delete_options", None)
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
 
@@ -846,23 +855,26 @@ class BusPackageSerializer(MediaBaseSerializer):
                         # 실패한 배치는 건너뛰고 계속 진행
                         continue
 
-        # 옵션 업데이트 (존재 여부 및 연결 확인 완료)
-        if option_ids is not None:
-            # 기존 MediaOption과 연결된 Option들 저장
-            old_options = list(instance.options.values_list("option_id", flat=True))
+        # 옵션 개별 수정/삭제
+        if delete_option_ids:
+            # MediaOption 연결 삭제
+            instance.options.filter(option_id__in=delete_option_ids).delete()
+            # Option 자체도 삭제
+            Option.objects.filter(option_id__in=delete_option_ids).delete()
 
-            # MediaOption 연결 해제
-            instance.options.all().delete()
-
-            # 새로운 option_ids로 연결
-            for option_id in option_ids:
-                MediaOption.objects.create(media=instance, option_id=option_id)
-
-            # 연결 해제된 Option들 삭제
-            unlinked_options = set(old_options) - set(option_ids)
-            if unlinked_options:
-                Option.objects.filter(option_id__in=unlinked_options).delete()
-                self.logger.info(f"연결 해제된 옵션 {len(unlinked_options)}개 삭제")
+        if update_options:
+            for option_data in update_options:
+                option_id = option_data.get("option_id")
+                if option_id:
+                    # 기존 옵션 수정
+                    try:
+                        option = Option.objects.get(option_id=option_id)
+                        for field, value in option_data.items():
+                            if field != "option_id":  # option_id는 수정하지 않음
+                                setattr(option, field, value)
+                        option.save()
+                    except Option.DoesNotExist:
+                        self.logger.warning(f"옵션 ID {option_id} 없음")
 
         # 나머지 필드 업데이트
         for attr, value in validated_data.items():

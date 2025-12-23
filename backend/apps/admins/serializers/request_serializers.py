@@ -10,12 +10,15 @@ from apps.admins.serializers.input_serializers import (
     AddressInputSerializer,
     BusStopCodeInputSerializer,
     BusStopOptionSerializer,
+    BusUpdateOptionSerializer,
     CoordinateInputSerializer,
     ElevatorIdInputSerializer,
     LocationCodeInputSerializer,
     LocationInputSerializer,
     OptionIdInputSerializer,
     OptionInputSerializer,
+    UpdateCoordinateSerializer,
+    UpdateOptionSerializer,
 )
 
 # ============= Billboard Request Serializers =============
@@ -88,8 +91,18 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
 
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
-    coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
+    update_options = UpdateOptionSerializer(
+        many=True, required=False, help_text="수정할 옵션 목록 - [{option_id(필수), price, ...}]"
+    )
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록 - [1, 2, 3]"
+    )
+    update_coordinates = UpdateCoordinateSerializer(
+        many=True, required=False, help_text="수정할 좌표 목록 - [{coordinate_id(필수), lat, lon, address}]"
+    )
+    delete_coordinates = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 좌표 ID 목록 - [1, 2, 3]"
+    )
 
 
 # ============= Elevator Request Serializers =============
@@ -179,7 +192,16 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
     coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
+
+    # 개별 수정/삭제 필드
+    update_options = UpdateOptionSerializer(many=True, required=False, help_text="수정할 옵션 목록")
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록"
+    )
+    update_coordinates = UpdateCoordinateSerializer(many=True, required=False, help_text="수정할 좌표 목록")
+    delete_coordinates = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 좌표 ID 목록"
+    )
 
 
 # ============= Bus Request Serializers =============
@@ -273,8 +295,23 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
         required=False,
         help_text="새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음",
     )
-    option_ids = OptionIdInputSerializer(
-        many=True, required=False, help_text="연결할 기존 옵션 ID 목록 - 예: [{'id': 9216}, {'id': 9217}]"
+
+    # 개별 수정/삭제 필드
+    update_options = BusUpdateOptionSerializer(
+        many=True,
+        required=False,
+        help_text="""옵션 수정/추가 목록:
+
+🔧 기존 옵션 수정: option_id 포함
+- type A: [{'option_id': 1, 'bus_stop_code': '14013', 'price': 60000}]
+- type B: [{'option_id': 2, 'price': 50000, 'transmission_second': 15}]
+
+➕ 새 옵션 추가: option_id 없음  
+- type A: [{'bus_stop_code': '14013', 'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}]
+- type B: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}]""",
+    )
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록 - 예: [1, 2, 3]"
     )
 
 
@@ -350,7 +387,12 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
         required=False,
         help_text="위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}]",
     )
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
+
+    # 개별 수정/삭제 필드
+    update_options = UpdateOptionSerializer(many=True, required=False, help_text="수정할 옵션 목록")
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록"
+    )
 
 
 # ============= BusPackage Request Serializers =============
@@ -439,4 +481,9 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
         required=False,
         help_text="위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}]",
     )
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
+
+    # 개별 수정/삭제 필드
+    update_options = UpdateOptionSerializer(many=True, required=False, help_text="수정할 옵션 목록")
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록"
+    )
