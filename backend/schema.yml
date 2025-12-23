@@ -1913,9 +1913,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignCreate'
           description: ''
-  /api/v1/campaigns/locaion-search/:
+  /api/v1/campaigns/location-search/:
     get:
-      operationId: v1_campaigns_locaion_search_retrieve
+      operationId: v1_campaigns_location_search_retrieve
       description: 입력된 키워드로 주소를 검색합니다. 정확한 일치뿐만 아니라 부분 포함 검색도 지원합니다.
       summary: 주소 검색 API
       parameters:
