@@ -156,20 +156,31 @@ class BusSingleDetailView(generics.RetrieveAPIView):
 }
 ```
 
-### 🔗 기존 옵션 연결 (`option_ids` 사용)
-이미 생성된 옵션을 연결할 때 사용:
+### 🔧 기존 옵션 개별 관리
+기존 옵션을 개별적으로 수정하거나 삭제할 때 사용:
+
+**🔄 개별 수정 (`update_options`):**
 ```json
 {
-  "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
-  "option_ids": [1, 2, 3, 4]
+  "update_options": [
+    {"option_id": 1, "price": 60000, "bus_stop_code": "14013"},
+    {"option_id": 2, "transmission_second": 20}
+  ]
 }
 ```
 
-## ⚠️ 주의사항
-- **기존 연결 해제**: 수정 시 기존 옵션 연결이 모두 해제됩니다
-- **type A (디지털쉘터)**: 옵션에 `bus_stop_code` 필수 ✅
+**🗑️ 개별 삭제 (`delete_options`):**
+```json
+{
+  "delete_options": [3, 4, 5]
+}
+```
+
+## ⚠️ 주요 특징
+- **안전한 부분 수정**: 언급되지 않은 옵션은 변경되지 않음
+- **type A (디지털쉘터)**: 옵션 수정/생성 시 `bus_stop_code` 필수 ✅
 - **type B (스마트쉘터)**: 옵션에 `bus_stop_code` 없음 ❌
-- **검증**: `option_ids`의 옵션들이 `option_type`과 일치하는지 확인""",
+- **소유권 검증**: 해당 매체가 소유한 옵션만 수정/삭제 가능""",
     parameters=[
         OpenApiParameter(
             name="media_id",

@@ -19,12 +19,14 @@ from apps.admins.serializers.input_serializers import (
     OptionInputSerializer,
 )
 from apps.admins.serializers.medias_serializer import MediaListSerializer
+from apps.admins.utils.cache_utils import refresh_media_cache_on_change
 from apps.medias.models import (
     ElevatorAD,
     ElevatorPKG,
     ElevatorPKGItem,
     MediaCoordinate,
     MediaOption,
+    Option,
 )
 from apps.medias.serializers.common_serializer import (
     AdminLocationSerializer,
@@ -51,8 +53,22 @@ class ElevatorSerializer(MediaBaseSerializer):
         required=False,
         help_text="옵션 정보 목록 - JSON 형식: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000, 'description': '설명'}]",
     )
-    option_ids = serializers.JSONField(
-        write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
+    # 수정 시 사용하는 필드들
+    update_options = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="수정할 옵션 목록 - JSON 형식: [{'option_id': 1, 'price': 60000}, {'option_id': 2, 'transmission_second': 15}]",
+    )
+    delete_options = serializers.JSONField(
+        write_only=True, required=False, help_text="삭제할 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
+    )
+    update_coordinates = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="수정할 좌표 목록 - JSON 형식: [{'coordinate_id': 1, 'lat': '37.5665', 'lon': '126.9780'}, {'coordinate_id': 2, 'address': '새 주소'}]",
+    )
+    delete_coordinates = serializers.JSONField(
+        write_only=True, required=False, help_text="삭제할 좌표 ID 목록 - JSON 형식: [1, 2, 3]"
     )
 
     def __init__(self, *args, **kwargs):
@@ -61,13 +77,19 @@ class ElevatorSerializer(MediaBaseSerializer):
         # HTTP 메소드 확인
         request = self.context.get("request")
 
-        # 생성 시(POST)에는 option_ids, image_url 필드 제거
+        # 생성 시(POST)에는 수정 관련 필드들과 image_url 필드 제거
         if request and request.method == "POST":
-            self.fields.pop("option_ids", None)
+            self.fields.pop("update_options", None)
+            self.fields.pop("delete_options", None)
+            self.fields.pop("update_coordinates", None)
+            self.fields.pop("delete_coordinates", None)
             self.fields.pop("image_url", None)
-        # 상세조회(GET)에는 option_ids만 제거
+        # 상세조회(GET)에는 수정 관련 필드들만 제거
         elif request and request.method == "GET":
-            self.fields.pop("option_ids", None)
+            self.fields.pop("update_options", None)
+            self.fields.pop("delete_options", None)
+            self.fields.pop("update_coordinates", None)
+            self.fields.pop("delete_coordinates", None)
 
         # coordinates 필드에 스키마 정보 추가 (출력용)
         if hasattr(self, "instance") and self.instance:
@@ -115,7 +137,10 @@ class ElevatorSerializer(MediaBaseSerializer):
             "locations",
             "coordinates",
             "options",
-            "option_ids",
+            "update_options",
+            "delete_options",
+            "update_coordinates",
+            "delete_coordinates",
             "media_locations",
             "media_options",
         ]
@@ -175,53 +200,93 @@ class ElevatorSerializer(MediaBaseSerializer):
         option_serializer.is_valid(raise_exception=True)
         return option_serializer.validated_data
 
-    def validate_option_ids(self, value):
-        """option_ids 검증"""
+    def validate_update_options(self, value):
+        """수정할 옵션 검증"""
         if not value:
             return []
 
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
 
-        # object 형태 [{id: 1}, {id: 2}]에서 id 값들 추출
-        option_ids = []
+        # 각 옵션에 option_id가 있는지 확인
         for item in value:
-            if isinstance(item, dict) and "id" in item:
-                option_ids.append(item["id"])
-            elif isinstance(item, int):
-                option_ids.append(item)
-            else:
-                raise serializers.ValidationError("올바른 옵션 ID 형태가 아닙니다.")
+            if not isinstance(item, dict) or "option_id" not in item:
+                raise serializers.ValidationError("각 항목에는 option_id가 필수입니다.")
 
-        if not all(isinstance(x, int) for x in option_ids):
-            raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
+        # 옵션 존재 여부 확인
+        option_ids = [item["option_id"] for item in value]
+        existing_ids = set(Option.objects.filter(option_id__in=option_ids).values_list("option_id", flat=True))
+        invalid_ids = set(option_ids) - existing_ids
+        if invalid_ids:
+            raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
 
-        # 옵션 존재 여부 및 media 연결 확인
-        if self.instance and option_ids:
-            # 수정 시에는 해당 media와 연결된 옵션인지 확인
-            from apps.medias.models import MediaOption
+        return value
 
-            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
-                "option_id", flat=True
-            )
+    def validate_delete_options(self, value):
+        """삭제할 옵션 ID 검증"""
+        if not value:
+            return []
 
-            invalid_option_ids = set(option_ids) - set(media_option_ids)
-            if invalid_option_ids:
-                raise serializers.ValidationError(
-                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
-                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
-                )
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
 
-        return option_ids
+        if not all(isinstance(x, int) for x in value):
+            raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
+
+        return value
+
+    def validate_update_coordinates(self, value):
+        """수정할 좌표 검증"""
+        if not value:
+            return []
+
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
+
+        # 각 좌표에 coordinate_id가 있는지 확인
+        for item in value:
+            if not isinstance(item, dict) or "coordinate_id" not in item:
+                raise serializers.ValidationError("각 항목에는 coordinate_id가 필수입니다.")
+
+        # 좌표 존재 여부 확인
+        coordinate_ids = [item["coordinate_id"] for item in value]
+        from apps.medias.models import Coordinate
+
+        existing_ids = set(
+            Coordinate.objects.filter(coordinate_id__in=coordinate_ids).values_list("coordinate_id", flat=True)
+        )
+        invalid_ids = set(coordinate_ids) - existing_ids
+        if invalid_ids:
+            raise serializers.ValidationError(f"존재하지 않는 좌표 ID: {sorted(invalid_ids)}")
+
+        return value
+
+    def validate_delete_coordinates(self, value):
+        """삭제할 좌표 ID 검증"""
+        if not value:
+            return []
+
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
+
+        if not all(isinstance(x, int) for x in value):
+            raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
+
+        return value
 
     def to_representation(self, instance):
         """출력 시 coordinates 필드를 DB 데이터로 교체"""
         data = super().to_representation(instance)
-        # coordinates 필드를 DB에서 가져온 실제 데이터로 교체
+        # coordinates 필드를 DB에서 가져온 실제 데이터로 교체 (coordinate_id 포함)
         coordinates = getattr(instance, "media_coordinates", None)
         if coordinates:
             data["coordinates"] = [
-                {"lat": coord.coordinate.lat, "lon": coord.coordinate.lon, "address": coord.coordinate.address or ""}
+                {
+                    "coordinate_id": coord.coordinate.coordinate_id,
+                    "lat": str(coord.coordinate.lat),  # Decimal을 string으로 변환
+                    "lon": str(coord.coordinate.lon),  # Decimal을 string으로 변환
+                    "address": coord.coordinate.address or "",
+                }
                 for coord in coordinates.all()
                 if coord.coordinate
             ]
@@ -283,14 +348,24 @@ class ElevatorSerializer(MediaBaseSerializer):
         self.create_options(elevator, options_data)
         self.create_coordinates(elevator, coordinates_data)
 
+        # 캐시 갱신
+        refresh_media_cache_on_change(elevator)
+
         self.logger.info(f"엘리베이터 개별 생성 완료 - ID: {elevator.media_id}, 이름: {elevator.name}")
         return elevator
 
     @transaction.atomic
     def update(self, instance, validated_data):
         location_codes = validated_data.pop("locations", None)
-        option_ids = validated_data.pop("option_ids", None)
+        # options 필드는 생성 시에만 사용하고 수정 시에는 개별 수정/삭제 방식 사용
+        # pop()으로 제거하지 않으면 하단의 `for attr, value in validated_data.items():`에서
+        # instance.options = value 형태로 잘못 설정될 위험이 있음
+        options_data = validated_data.pop("options", None)  # 사용하지 않지만 제거 필요
         coordinates_data = validated_data.pop("coordinates", None)
+        update_options = validated_data.pop("update_options", None)
+        delete_option_ids = validated_data.pop("delete_options", None)
+        update_coordinates = validated_data.pop("update_coordinates", None)
+        delete_coordinate_ids = validated_data.pop("delete_coordinates", None)
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
 
@@ -313,22 +388,66 @@ class ElevatorSerializer(MediaBaseSerializer):
             instance.media_locations.all().delete()
             self.create_locations_by_codes(instance, location_codes)
 
-        # 좌표 처리
-        if coordinates_data is not None:
-            # 기존 좌표 삭제
-            MediaCoordinate.objects.filter(media=instance).delete()
-            self.create_coordinates(instance, coordinates_data)
+        # 좌표 개별 수정/삭제
+        if delete_coordinate_ids:
+            from apps.medias.models import Coordinate
 
-        # 옵션 ID로 매체-옵션 연결 업데이트
-        if option_ids is not None:
-            instance.options.all().delete()
-            for option_id in option_ids:
-                MediaOption.objects.create(media=instance, option_id=option_id)
+            # MediaCoordinate를 통해 연결된 좌표 삭제
+            MediaCoordinate.objects.filter(media=instance, coordinate_id__in=delete_coordinate_ids).delete()
+            # Coordinate 자체도 삭제
+            Coordinate.objects.filter(coordinate_id__in=delete_coordinate_ids).delete()
+
+        if update_coordinates:
+            from decimal import Decimal
+
+            from apps.medias.models import Coordinate
+
+            for coord_data in update_coordinates:
+                coordinate_id = coord_data.get("coordinate_id")
+                if coordinate_id:
+                    try:
+                        coordinate = Coordinate.objects.get(coordinate_id=coordinate_id)
+                        # 변경할 필드만 업데이트
+                        if "lat" in coord_data:
+                            coordinate.lat = Decimal(str(coord_data["lat"]))
+                        if "lon" in coord_data:
+                            coordinate.lon = Decimal(str(coord_data["lon"]))
+                        if "address" in coord_data:
+                            coordinate.address = coord_data["address"]
+                        coordinate.save()
+                    except Coordinate.DoesNotExist:
+                        self.logger.warning(f"좌표 ID {coordinate_id} 없음")
+
+        # 옵션 개별 수정/삭제
+        if delete_option_ids:
+            # MediaOption 연결 삭제
+            instance.options.filter(option_id__in=delete_option_ids).delete()
+            # Option 자체도 삭제
+            Option.objects.filter(option_id__in=delete_option_ids).delete()
+
+        if update_options:
+            for option_data in update_options:
+                option_id = option_data.pop("option_id", None)
+                if option_id:
+                    try:
+                        option = Option.objects.get(option_id=option_id)
+                        # 변경할 필드만 업데이트
+                        for field, value in option_data.items():
+                            setattr(option, field, value)
+                        option.save()
+                    except Option.DoesNotExist:
+                        self.logger.warning(f"옵션 ID {option_id} 없음")
+
+        # 전체 교체 방식 제거: 이제 개별 수정/삭제만 사용
+        # option_ids, options_data는 validated_data에서 제거만 하고 사용하지 않음
 
         # 나머지 필드 업데이트
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+
+        # 캐시 갱신
+        refresh_media_cache_on_change(instance)
 
         self.logger.info(f"엘리베이터 개별 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
         return instance
@@ -348,8 +467,14 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         required=False,
         help_text="옵션 정보 목록 - JSON 형식: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000, 'description': '설명'}]",
     )
-    option_ids = serializers.JSONField(
-        write_only=True, required=False, help_text="수정 시 연결할 기존 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
+    # 수정 시 사용하는 옵션 필드들
+    update_options = serializers.JSONField(
+        write_only=True,
+        required=False,
+        help_text="수정할 옵션 목록 - JSON 형식: [{'option_id': 1, 'price': 60000}, {'option_id': 2, 'transmission_second': 15}]",
+    )
+    delete_options = serializers.JSONField(
+        write_only=True, required=False, help_text="삭제할 옵션 ID 목록 - JSON 형식: [1, 2, 3]"
     )
 
     def __init__(self, *args, **kwargs):
@@ -358,13 +483,15 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         # HTTP 메소드 확인
         request = self.context.get("request")
 
-        # 생성 시(POST)에는 option_ids, image_url 필드 제거
+        # 생성 시(POST)에는 수정 관련 필드들과 image_url 필드 제거
         if request and request.method == "POST":
-            self.fields.pop("option_ids", None)
+            self.fields.pop("update_options", None)
+            self.fields.pop("delete_options", None)
             self.fields.pop("image_url", None)
-        # 상세조회(GET)에는 option_ids만 제거
+        # 상세조회(GET)에는 수정 관련 필드들만 제거
         elif request and request.method == "GET":
-            self.fields.pop("option_ids", None)
+            self.fields.pop("update_options", None)
+            self.fields.pop("delete_options", None)
 
         # location_addresses 필드를 동적으로 설정
         # 생성/수정 시에만 write_only 필드 추가 (GET 요청에서는 SerializerMethodField 사용)
@@ -406,44 +533,40 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         option_serializer.is_valid(raise_exception=True)
         return option_serializer.validated_data
 
-    def validate_option_ids(self, value):
-        """option_ids 검증"""
+    def validate_update_options(self, value):
+        """수정할 옵션 검증"""
         if not value:
             return []
 
         if not isinstance(value, list):
             raise serializers.ValidationError("배열이어야 합니다.")
 
-        # object 형태 [{id: 1}, {id: 2}]에서 id 값들 추출
-        option_ids = []
+        # 각 옵션에 option_id가 있는지 확인
         for item in value:
-            if isinstance(item, dict) and "id" in item:
-                option_ids.append(item["id"])
-            elif isinstance(item, int):
-                option_ids.append(item)
-            else:
-                raise serializers.ValidationError("올바른 옵션 ID 형태가 아닙니다.")
+            if not isinstance(item, dict) or "option_id" not in item:
+                raise serializers.ValidationError("각 항목에는 option_id가 필수입니다.")
 
-        if not all(isinstance(x, int) for x in option_ids):
-            raise serializers.ValidationError("모든 옵션 ID는 정수여야 합니다.")
+        # 옵션 존재 여부 확인
+        option_ids = [item["option_id"] for item in value]
+        existing_ids = set(Option.objects.filter(option_id__in=option_ids).values_list("option_id", flat=True))
+        invalid_ids = set(option_ids) - existing_ids
+        if invalid_ids:
+            raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
 
-        # 옵션 존재 여부 및 media 연결 확인
-        if self.instance and option_ids:
-            # 수정 시에는 해당 media와 연결된 옵션인지 확인
-            from apps.medias.models import MediaOption
+        return value
 
-            media_option_ids = MediaOption.objects.filter(media=self.instance, option_id__in=option_ids).values_list(
-                "option_id", flat=True
-            )
+    def validate_delete_options(self, value):
+        """삭제할 옵션 ID 검증"""
+        if not value:
+            return []
 
-            invalid_option_ids = set(option_ids) - set(media_option_ids)
-            if invalid_option_ids:
-                raise serializers.ValidationError(
-                    f"해당 매체와 연결되지 않은 옵션 ID: {sorted(invalid_option_ids)}. "
-                    f"먼저 /medias/{self.instance.media_id}/options/create/ API로 옵션을 생성하세요."
-                )
+        if not isinstance(value, list):
+            raise serializers.ValidationError("배열이어야 합니다.")
 
-        return option_ids
+        if not all(isinstance(x, int) for x in value):
+            raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
+
+        return value
 
     def validate_elevator_items(self, value):
         """elevator_items 검증"""
@@ -532,8 +655,9 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             "location_addresses",
             "options",
             "package_items",
-            "option_ids",
             "media_options",
+            "update_options",
+            "delete_options",
             "spec",
             "region_description",
             "brand",
@@ -658,6 +782,9 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             media_options = [MediaOption(media=elevator_pkg, option=option) for option in created_options]
             MediaOption.objects.bulk_create(media_options, batch_size=100)
 
+        # 캐시 갱신
+        refresh_media_cache_on_change(elevator_pkg)
+
         self.logger.info(
             f"엘리베이터 패키지 생성 완료 - ID: {elevator_pkg.media_id}, 이름: {elevator_pkg.name}, 포함 엘리베이터 {len(elevator_ids)}개"
         )
@@ -672,7 +799,12 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
 
         elevator_ids = validated_data.pop("elevator_items", None)
         locations = validated_data.pop("location_addresses", None)
-        option_ids = validated_data.pop("option_ids", None)
+        # options 필드는 생성 시에만 사용하고 수정 시에는 개별 수정/삭제 방식 사용
+        # pop()으로 제거하지 않으면 하단의 `for attr, value in validated_data.items():`에서
+        # instance.options = value 형태로 잘못 설정될 위험이 있음
+        options_data = validated_data.pop("options", None)  # 사용하지 않지만 제거 필요
+        update_options = validated_data.pop("update_options", None)
+        delete_option_ids = validated_data.pop("delete_options", None)
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
 
@@ -776,30 +908,37 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
                 media_locations = [MediaLocation(media=instance, location=location) for location in locations]
                 MediaLocation.objects.bulk_create(media_locations, batch_size=100)
 
-        # 옵션 업데이트 (기존 Option 삭제 처리 추가)
-        if option_ids is not None:
-            # 기존 MediaOption과 연결된 Option들 저장
-            from apps.medias.models import Option
+        # 옵션 개별 수정/삭제
+        if delete_option_ids:
+            # MediaOption 연결 삭제
+            instance.options.filter(option_id__in=delete_option_ids).delete()
+            # Option 자체도 삭제
+            Option.objects.filter(option_id__in=delete_option_ids).delete()
 
-            old_options = list(instance.options.values_list("option_id", flat=True))
+        if update_options:
+            for option_data in update_options:
+                option_id = option_data.pop("option_id", None)
+                if option_id:
+                    try:
+                        option = Option.objects.get(option_id=option_id)
+                        # 변경할 필드만 업데이트
+                        for field, value in option_data.items():
+                            setattr(option, field, value)
+                        option.save()
+                    except Option.DoesNotExist:
+                        self.logger.warning(f"옵션 ID {option_id} 없음")
 
-            # MediaOption 연결 해제
-            instance.options.all().delete()
-
-            # 새로운 option_ids로 연결 - bulk_create 사용
-            media_options = [MediaOption(media=instance, option_id=option_id) for option_id in option_ids]
-            MediaOption.objects.bulk_create(media_options, batch_size=100)
-
-            # 연결 해제된 Option들 삭제
-            unlinked_options = set(old_options) - set(option_ids)
-            if unlinked_options:
-                Option.objects.filter(option_id__in=unlinked_options).delete()
-                self.logger.info(f"연결 해제된 옵션 {len(unlinked_options)}개 삭제")
+        # 전체 교체 방식 제거: 이제 개별 수정/삭제만 사용
+        # option_ids는 validated_data에서 제거만 하고 사용하지 않음
+        # 개별 수정은 update_options 필드 사용, 개별 삭제는 delete_options 필드 사용
 
         # 나머지 필드 업데이트
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+
+        # 캐시 갱신
+        refresh_media_cache_on_change(instance)
 
         self.logger.info(f"엘리베이터 패키지 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
         return instance
