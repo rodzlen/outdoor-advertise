@@ -103,3 +103,35 @@ class UpdateCoordinateSerializer(serializers.Serializer):
     lat = serializers.CharField(required=False, help_text="위도 (string으로 받아서 Decimal로 변환)")
     lon = serializers.CharField(required=False, help_text="경도 (string으로 받아서 Decimal로 변환)")
     address = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="주소")
+
+    def validate_lat(self, value):
+        """위도 값 유효성 검증 및 Decimal 변환 가능성 확인"""
+        if value is None:
+            return value
+
+        try:
+            from decimal import Decimal, InvalidOperation
+
+            decimal_value = Decimal(str(value))
+            # 위도 범위 검증 (-90 ~ 90)
+            if not (-90 <= decimal_value <= 90):
+                raise serializers.ValidationError("위도는 -90에서 90 사이의 값이어야 합니다.")
+            return value
+        except (InvalidOperation, ValueError, TypeError):
+            raise serializers.ValidationError("위도는 유효한 숫자 형태여야 합니다.")
+
+    def validate_lon(self, value):
+        """경도 값 유효성 검증 및 Decimal 변환 가능성 확인"""
+        if value is None:
+            return value
+
+        try:
+            from decimal import Decimal, InvalidOperation
+
+            decimal_value = Decimal(str(value))
+            # 경도 범위 검증 (-180 ~ 180)
+            if not (-180 <= decimal_value <= 180):
+                raise serializers.ValidationError("경도는 -180에서 180 사이의 값이어야 합니다.")
+            return value
+        except (InvalidOperation, ValueError, TypeError):
+            raise serializers.ValidationError("경도는 유효한 숫자 형태여야 합니다.")

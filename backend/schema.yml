@@ -64,15 +64,15 @@ paths:
   /api/v1/admins/billboards/{media_id}/update/:
     patch:
       operationId: v1_admins_billboards_update_partial_update
-      description: |-
-        특정 전광판의 정보를 수정합니다. 위치와 옵션도 함께 수정됩니다.
-
-        **옵션 관리 방법:**
-        - `option_ids`: 기존에 생성된 옵션의 ID 목록을 전달합니다.
-        - 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다.
-        - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요.
-        - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요.
-        - 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.
+      description: "특정 전광판의 정보를 수정합니다. 위치와 옵션도 함께 수정됩니다.\n\n**\U0001F527 옵션 개별 관리\
+        \ 방법:**\n- `update_options`: 기존 옵션을 개별적으로 수정\n  - `[{\"option_id\": 1, \"\
+        price\": 60000}, {\"option_id\": 2, \"transmission_second\": 15}]`\n  - 지정한\
+        \ 필드만 수정되며, 언급되지 않은 옵션은 그대로 유지\n- `delete_options`: 특정 옵션들을 삭제\n  - `[1, 2,\
+        \ 3]` - 해당 option_id들만 삭제\n  - 언급되지 않은 옵션은 그대로 유지\n\n**\U0001F4CD 좌표 개별 관리\
+        \ 방법:**\n- `update_coordinates`: 기존 좌표를 개별적으로 수정  \n  - `[{\"coordinate_id\"\
+        : 1, \"lat\": \"37.123\", \"lon\": \"126.456\"}]`\n- `delete_coordinates`:\
+        \ 특정 좌표들을 삭제\n  - `[1, 2, 3]` - 해당 coordinate_id들만 삭제\n\n**✨ 장점:** 언급되지 않은\
+        \ 옵션/좌표는 변경되지 않아 안전하게 부분 수정 가능"
       summary: 전광판 수정
       parameters:
       - in: path
@@ -170,14 +170,18 @@ paths:
       description: |-
         특정 버스 패키지의 정보를 수정합니다. 패키지에 포함된 버스 광고, 위치, 옵션도 함께 수정됩니다.
 
-        **옵션 관리 방법:**
-        - `option_ids`: 기존에 생성된 옵션의 ID 목록을 전달합니다.
-        - 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다.
-        - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요.
-        - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요.
-        - 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.
+        **🔧 옵션 개별 관리 방법:**
+        - `update_options`: 기존 옵션을 개별적으로 수정
+          - `[{"option_id": 1, "price": 60000}, {"option_id": 2, "transmission_second": 15}]`
+          - 지정한 필드만 수정되며, 언급되지 않은 옵션은 그대로 유지
+        - `delete_options`: 특정 옵션들을 삭제
+          - `[1, 2, 3]` - 해당 option_id들만 삭제
+          - 언급되지 않은 옵션은 그대로 유지
 
-        **location_addresses**: 위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]
+        **📍 위치 관리:**
+        - `location_addresses`: 위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]
+
+        **✨ 장점:** 언급되지 않은 옵션은 변경되지 않아 안전하게 부분 수정 가능
       summary: 버스 패키지 수정
       parameters:
       - in: path
@@ -368,20 +372,31 @@ paths:
         }
         ```
 
-        ### 🔗 기존 옵션 연결 (`option_ids` 사용)
-        이미 생성된 옵션을 연결할 때 사용:
+        ### 🔧 기존 옵션 개별 관리
+        기존 옵션을 개별적으로 수정하거나 삭제할 때 사용:
+
+        **🔄 개별 수정 (`update_options`):**
         ```json
         {
-          "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
-          "option_ids": [1, 2, 3, 4]
+          "update_options": [
+            {"option_id": 1, "price": 60000, "bus_stop_code": "14013"},
+            {"option_id": 2, "transmission_second": 20}
+          ]
         }
         ```
 
-        ## ⚠️ 주의사항
-        - **기존 연결 해제**: 수정 시 기존 옵션 연결이 모두 해제됩니다
-        - **type A (디지털쉘터)**: 옵션에 `bus_stop_code` 필수 ✅
+        **🗑️ 개별 삭제 (`delete_options`):**
+        ```json
+        {
+          "delete_options": [3, 4, 5]
+        }
+        ```
+
+        ## ⚠️ 주요 특징
+        - **안전한 부분 수정**: 언급되지 않은 옵션은 변경되지 않음
+        - **type A (디지털쉘터)**: 옵션 수정/생성 시 `bus_stop_code` 필수 ✅
         - **type B (스마트쉘터)**: 옵션에 `bus_stop_code` 없음 ❌
-        - **검증**: `option_ids`의 옵션들이 `option_type`과 일치하는지 확인
+        - **소유권 검증**: 해당 매체가 소유한 옵션만 수정/삭제 가능
       summary: ✏️ 버스 단일 광고 수정
       parameters:
       - in: path
@@ -947,14 +962,18 @@ paths:
       description: |-
         특정 엘리베이터 패키지의 정보를 수정합니다. 패키지에 포함된 엘리베이터, 위치, 옵션도 함께 수정됩니다.
 
-        **옵션 관리 방법:**
-        - `option_ids`: 기존에 생성된 옵션의 ID 목록을 전달합니다.
-        - 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다.
-        - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요.
-        - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요.
-        - 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.
+        **🔧 옵션 개별 관리 방법:**
+        - `update_options`: 기존 옵션을 개별적으로 수정
+          - `[{"option_id": 1, "price": 60000}, {"option_id": 2, "transmission_second": 15}]`
+          - 지정한 필드만 수정되며, 언급되지 않은 옵션은 그대로 유지
+        - `delete_options`: 특정 옵션들을 삭제
+          - `[1, 2, 3]` - 해당 option_id들만 삭제
+          - 언급되지 않은 옵션은 그대로 유지
 
-        **location_addresses**: 위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]
+        **📍 위치 관리:**
+        - `location_addresses`: 위치 주소 목록 - JSON 형식: [{'address': '경기도 성남시 분당구'}, {'address': '서울특별시 종로구'}]
+
+        **✨ 장점:** 언급되지 않은 옵션은 변경되지 않아 안전하게 부분 수정 가능
       summary: 엘리베이터 패키지 수정
       parameters:
       - in: path
@@ -1046,15 +1065,15 @@ paths:
   /api/v1/admins/elevators/{media_id}/update/:
     patch:
       operationId: v1_admins_elevators_update_partial_update
-      description: |-
-        특정 엘리베이터 개별의 정보를 수정합니다. 위치와 옵션도 함께 수정됩니다.
-
-        **옵션 관리 방법:**
-        - `option_ids`: 기존에 생성된 옵션의 ID 목록을 전달합니다.
-        - 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다.
-        - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요.
-        - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요.
-        - 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.
+      description: "특정 엘리베이터 개별의 정보를 수정합니다. 위치와 옵션도 함께 수정됩니다.\n\n**\U0001F527 옵션 개별\
+        \ 관리 방법:**\n- `update_options`: 기존 옵션을 개별적으로 수정\n  - `[{\"option_id\": 1,\
+        \ \"price\": 60000}, {\"option_id\": 2, \"transmission_second\": 15}]`\n \
+        \ - 지정한 필드만 수정되며, 언급되지 않은 옵션은 그대로 유지\n- `delete_options`: 특정 옵션들을 삭제\n  -\
+        \ `[1, 2, 3]` - 해당 option_id들만 삭제\n  - 언급되지 않은 옵션은 그대로 유지\n\n**\U0001F4CD\
+        \ 좌표 개별 관리 방법:**\n- `update_coordinates`: 기존 좌표를 개별적으로 수정  \n  - `[{\"coordinate_id\"\
+        : 1, \"lat\": \"37.123\", \"lon\": \"126.456\"}]`\n- `delete_coordinates`:\
+        \ 특정 좌표들을 삭제\n  - `[1, 2, 3]` - 해당 coordinate_id들만 삭제\n\n**✨ 장점:** 언급되지 않은\
+        \ 옵션/좌표는 변경되지 않아 안전하게 부분 수정 가능"
       summary: 엘리베이터 개별 수정
       parameters:
       - in: path

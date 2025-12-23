@@ -17,6 +17,7 @@ from apps.admins.serializers.input_serializers import (
     LocationInputSerializer,
     OptionInputSerializer,
 )
+from apps.admins.utils.cache_utils import refresh_media_cache_on_change
 from apps.medias.models import BillboardAD, MediaCoordinate, MediaOption, Option
 from apps.medias.serializers.common_serializer import (
     AdminLocationSerializer,
@@ -191,14 +192,23 @@ class BillboardSerializer(MediaBaseSerializer):
             if not isinstance(item, dict) or "option_id" not in item:
                 raise serializers.ValidationError("각 항목에는 option_id가 필수입니다.")
 
-        # 옵션 존재 여부 확인
+        # 옵션 존재 여부 및 소유권 확인
         option_ids = [item["option_id"] for item in value]
-        from apps.medias.models import Option
 
-        existing_ids = set(Option.objects.filter(option_id__in=option_ids).values_list("option_id", flat=True))
-        invalid_ids = set(option_ids) - existing_ids
-        if invalid_ids:
-            raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
+        if self.instance:
+            # 해당 매체가 소유한 옵션인지 확인
+            media_option_ids = set(self.instance.options.values_list("option_id", flat=True))
+            invalid_ids = set(option_ids) - media_option_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"이 매체가 소유하지 않은 옵션 ID: {sorted(invalid_ids)}")
+        else:
+            # 일반적인 옵션 존재 여부 확인 (생성 시)
+            from apps.medias.models import Option
+
+            existing_ids = set(Option.objects.filter(option_id__in=option_ids).values_list("option_id", flat=True))
+            invalid_ids = set(option_ids) - existing_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
 
         return value
 
@@ -212,6 +222,13 @@ class BillboardSerializer(MediaBaseSerializer):
 
         if not all(isinstance(x, int) for x in value):
             raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
+
+        # 해당 매체가 소유한 옵션인지 확인
+        if self.instance:
+            media_option_ids = set(self.instance.options.values_list("option_id", flat=True))
+            invalid_ids = set(value) - media_option_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"이 매체가 소유하지 않은 옵션 ID: {sorted(invalid_ids)}")
 
         return value
 
@@ -228,16 +245,25 @@ class BillboardSerializer(MediaBaseSerializer):
             if not isinstance(item, dict) or "coordinate_id" not in item:
                 raise serializers.ValidationError("각 항목에는 coordinate_id가 필수입니다.")
 
-        # 좌표 존재 여부 확인
+        # 좌표 존재 여부 및 소유권 확인
         coordinate_ids = [item["coordinate_id"] for item in value]
-        from apps.medias.models import Coordinate
 
-        existing_ids = set(
-            Coordinate.objects.filter(coordinate_id__in=coordinate_ids).values_list("coordinate_id", flat=True)
-        )
-        invalid_ids = set(coordinate_ids) - existing_ids
-        if invalid_ids:
-            raise serializers.ValidationError(f"존재하지 않는 좌표 ID: {sorted(invalid_ids)}")
+        if self.instance:
+            # 해당 매체가 소유한 좌표인지 확인
+            media_coordinate_ids = set(self.instance.media_coordinates.values_list("coordinate_id", flat=True))
+            invalid_ids = set(coordinate_ids) - media_coordinate_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"이 매체가 소유하지 않은 좌표 ID: {sorted(invalid_ids)}")
+        else:
+            # 일반적인 좌표 존재 여부 확인 (생성 시)
+            from apps.medias.models import Coordinate
+
+            existing_ids = set(
+                Coordinate.objects.filter(coordinate_id__in=coordinate_ids).values_list("coordinate_id", flat=True)
+            )
+            invalid_ids = set(coordinate_ids) - existing_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"존재하지 않는 좌표 ID: {sorted(invalid_ids)}")
 
         return value
 
@@ -251,6 +277,13 @@ class BillboardSerializer(MediaBaseSerializer):
 
         if not all(isinstance(x, int) for x in value):
             raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
+
+        # 해당 매체가 소유한 좌표인지 확인
+        if self.instance:
+            media_coordinate_ids = set(self.instance.media_coordinates.values_list("coordinate_id", flat=True))
+            invalid_ids = set(value) - media_coordinate_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"이 매체가 소유하지 않은 좌표 ID: {sorted(invalid_ids)}")
 
         return value
 
@@ -327,6 +360,9 @@ class BillboardSerializer(MediaBaseSerializer):
         self.create_locations_by_codes(billboard, location_codes)
         self.create_options(billboard, options_data)
         self.create_coordinates(billboard, coordinates_data)
+
+        # 캐시 갱신
+        refresh_media_cache_on_change(billboard)
 
         self.logger.info(f"전광판 생성 완료 - ID: {billboard.media_id}, 이름: {billboard.name}")
         return billboard
@@ -418,6 +454,9 @@ class BillboardSerializer(MediaBaseSerializer):
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+
+        # 캐시 갱신
+        refresh_media_cache_on_change(instance)
 
         self.logger.info(f"전광판 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
         return instance

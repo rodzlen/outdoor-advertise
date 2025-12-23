@@ -19,6 +19,7 @@ from apps.admins.serializers.input_serializers import (
     OptionInputSerializer,
 )
 from apps.admins.serializers.medias_serializer import MediaListSerializer
+from apps.admins.utils.cache_utils import refresh_media_cache_on_change
 from apps.medias.models import (
     ElevatorAD,
     ElevatorPKG,
@@ -347,6 +348,9 @@ class ElevatorSerializer(MediaBaseSerializer):
         self.create_options(elevator, options_data)
         self.create_coordinates(elevator, coordinates_data)
 
+        # 캐시 갱신
+        refresh_media_cache_on_change(elevator)
+
         self.logger.info(f"엘리베이터 개별 생성 완료 - ID: {elevator.media_id}, 이름: {elevator.name}")
         return elevator
 
@@ -441,6 +445,9 @@ class ElevatorSerializer(MediaBaseSerializer):
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+
+        # 캐시 갱신
+        refresh_media_cache_on_change(instance)
 
         self.logger.info(f"엘리베이터 개별 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
         return instance
@@ -775,6 +782,9 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
             media_options = [MediaOption(media=elevator_pkg, option=option) for option in created_options]
             MediaOption.objects.bulk_create(media_options, batch_size=100)
 
+        # 캐시 갱신
+        refresh_media_cache_on_change(elevator_pkg)
+
         self.logger.info(
             f"엘리베이터 패키지 생성 완료 - ID: {elevator_pkg.media_id}, 이름: {elevator_pkg.name}, 포함 엘리베이터 {len(elevator_ids)}개"
         )
@@ -926,6 +936,9 @@ class ElevatorPackageSerializer(MediaBaseSerializer):
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+
+        # 캐시 갱신
+        refresh_media_cache_on_change(instance)
 
         self.logger.info(f"엘리베이터 패키지 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
         return instance

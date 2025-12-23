@@ -16,6 +16,7 @@ from apps.admins.serializers.input_serializers import (
     BusStopOptionSerializer,
     OptionInputSerializer,
 )
+from apps.admins.utils.cache_utils import refresh_media_cache_on_change
 from apps.medias.models import BusAd, BusStopItem, MediaOption, Option
 from apps.medias.serializers.common_serializer import (
     LocationSerializer,
@@ -248,14 +249,22 @@ class BusSingleSerializer(MediaBaseSerializer):
             if not isinstance(item, dict):
                 raise serializers.ValidationError("각 항목은 객체 형태여야 합니다.")
 
-        # 옵션 존재 여부 확인 (option_id가 있는 경우만)
+        # 옵션 존재 여부 및 소유권 확인 (option_id가 있는 경우만)
         option_ids = [item["option_id"] for item in value if item.get("option_id")]
         if option_ids:
-            existing_options = Option.objects.filter(option_id__in=option_ids)
-            existing_option_ids = set(existing_options.values_list("option_id", flat=True))
-            invalid_ids = set(option_ids) - existing_option_ids
-            if invalid_ids:
-                raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
+            if self.instance:
+                # 해당 매체가 소유한 옵션인지 확인
+                media_option_ids = set(self.instance.options.values_list("option_id", flat=True))
+                invalid_ids = set(option_ids) - media_option_ids
+                if invalid_ids:
+                    raise serializers.ValidationError(f"이 매체가 소유하지 않은 옵션 ID: {sorted(invalid_ids)}")
+            else:
+                # 일반적인 옵션 존재 여부 확인 (생성 시)
+                existing_options = Option.objects.filter(option_id__in=option_ids)
+                existing_option_ids = set(existing_options.values_list("option_id", flat=True))
+                invalid_ids = set(option_ids) - existing_option_ids
+                if invalid_ids:
+                    raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
 
         # Type A인 경우 bus_stop_code 검증
         if self.instance and self.instance.option_type == "type A":
@@ -287,7 +296,7 @@ class BusSingleSerializer(MediaBaseSerializer):
         return value
 
     def validate_delete_options(self, value):
-        """삭제할 옵션 ID 검증"""
+        """삭제할 옵션 ID 검증 및 소유권 확인"""
         if not value:
             return []
 
@@ -296,6 +305,13 @@ class BusSingleSerializer(MediaBaseSerializer):
 
         if not all(isinstance(x, int) for x in value):
             raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
+
+        # 소유권 검증: 해당 매체의 옵션인지 확인
+        if hasattr(self, "instance") and self.instance:
+            media_option_ids = set(self.instance.options.values_list("option_id", flat=True))
+            invalid_ids = set(value) - media_option_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"이 매체가 소유하지 않은 옵션 ID: {sorted(invalid_ids)}")
 
         return value
 
@@ -405,6 +421,9 @@ class BusSingleSerializer(MediaBaseSerializer):
             # MediaOption으로 매체와 옵션 연결
             MediaOption.objects.create(media=bus_ad, option=option)
 
+        # 캐시 갱신
+        refresh_media_cache_on_change(bus_ad)
+
         self.logger.info(
             f"버스 단일 생성 완료 - ID: {bus_ad.media_id}, 이름: {bus_ad.name}, 정류소 {len(bus_codes)}개, 옵션 {len(options_data)}개"
         )
@@ -484,6 +503,9 @@ class BusSingleSerializer(MediaBaseSerializer):
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+
+        # 캐시 갱신
+        refresh_media_cache_on_change(instance)
 
         self.logger.info(f"버스 단일 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
         return instance
@@ -659,17 +681,26 @@ class BusPackageSerializer(MediaBaseSerializer):
             if not isinstance(item, dict) or "option_id" not in item:
                 raise serializers.ValidationError("각 항목에는 option_id가 필수입니다.")
 
-        # 옵션 존재 여부 확인
+        # 옵션 존재 여부 및 소유권 확인
         option_ids = [item["option_id"] for item in value]
-        existing_ids = set(Option.objects.filter(option_id__in=option_ids).values_list("option_id", flat=True))
-        invalid_ids = set(option_ids) - existing_ids
-        if invalid_ids:
-            raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
+
+        if self.instance:
+            # 해당 매체가 소유한 옵션인지 확인
+            media_option_ids = set(self.instance.options.values_list("option_id", flat=True))
+            invalid_ids = set(option_ids) - media_option_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"이 매체가 소유하지 않은 옵션 ID: {sorted(invalid_ids)}")
+        else:
+            # 일반적인 옵션 존재 여부 확인 (생성 시)
+            existing_ids = set(Option.objects.filter(option_id__in=option_ids).values_list("option_id", flat=True))
+            invalid_ids = set(option_ids) - existing_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
 
         return value
 
     def validate_delete_options(self, value):
-        """삭제할 옵션 ID 검증"""
+        """삭제할 옵션 ID 검증 및 소유권 확인"""
         if not value:
             return []
 
@@ -678,6 +709,13 @@ class BusPackageSerializer(MediaBaseSerializer):
 
         if not all(isinstance(x, int) for x in value):
             raise serializers.ValidationError("모든 ID는 정수여야 합니다.")
+
+        # 소유권 검증: 해당 매체의 옵션인지 확인
+        if hasattr(self, "instance") and self.instance:
+            media_option_ids = set(self.instance.options.values_list("option_id", flat=True))
+            invalid_ids = set(value) - media_option_ids
+            if invalid_ids:
+                raise serializers.ValidationError(f"이 매체가 소유하지 않은 옵션 ID: {sorted(invalid_ids)}")
 
         return value
 
@@ -789,6 +827,9 @@ class BusPackageSerializer(MediaBaseSerializer):
             option = Option.objects.create(**option_data)
             MediaOption.objects.create(media=bus_package, option=option)
 
+        # 캐시 갱신
+        refresh_media_cache_on_change(bus_package)
+
         self.logger.info(
             f"버스 패키지 생성 완료 - ID: {bus_package.media_id}, 이름: {bus_package.name}, 정류소 {len(bus_stop_items) if bus_stop_items else 0}개, 옵션 {len(options_data)}개"
         )
@@ -880,6 +921,9 @@ class BusPackageSerializer(MediaBaseSerializer):
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+
+        # 캐시 갱신
+        refresh_media_cache_on_change(instance)
 
         self.logger.info(f"버스 패키지 수정 완료 - ID: {instance.media_id}, 이름: {instance.name}")
         return instance
