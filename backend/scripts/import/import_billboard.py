@@ -196,7 +196,7 @@ def migrate_billboard():
                     title=row.get("title"),
                     description=row.get("desc"),
                     image_url=[],
-                    image_alt=row.get("img alt"),
+                    image_alt="전광판 광고 사진",
                     start_at=start_at,
                     end_at=end_at,
                     period_value=period_value,

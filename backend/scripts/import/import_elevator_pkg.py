@@ -185,7 +185,7 @@ def migrate_elevator_pkg():
                         region_description=row.get("region"),
                         description=row.get("description(H2)"),
                         image_url=[],
-                        image_alt=row.get("img alt"),
+                        image_alt="엘리베이터 광고 사진",
                         start_at=start_at,
                         end_at=end_at,
                         period_value=period_value,

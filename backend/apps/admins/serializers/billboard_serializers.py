@@ -243,7 +243,7 @@ class BillboardSerializer(MediaBaseSerializer):
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
-            "keyword": validated_data.pop("keyword", None),
+            "media_classification": validated_data.pop("media_classification", None),
             "is_visible": validated_data.pop("is_visible", True),
             "is_package": False,
             "media_category": "billboard",

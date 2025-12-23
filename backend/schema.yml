@@ -215,14 +215,14 @@ paths:
       description: |-
         새로운 버스 단일 광고를 생성합니다.
 
-        ## 🔧 쉘터 타입별 동작 방식
+        ## 🔧 옵션 타입별 동작 방식
 
-        ### 🟦 디지털쉘터 (일반 버스 광고)
+        ### 🟦 type A (디지털쉘터 - 일반 버스 광고)
         - **특징**: 정류장마다 다른 광고 옵션을 설정할 수 있습니다
         - **Request 구조**:
           ```json
           {
-            "shelter_type": "디지털쉘터",
+            "option_type": "type A",
             "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
             "options": [
               {"transmission_second": 10, "price": 50000, "bus_stop_code": 14013},
@@ -232,12 +232,12 @@ paths:
           ```
         - **Response**: 정류소별로 옵션이 분리되어 나옴
 
-        ### 🟨 스마트쉘터 (통합 관리)
+        ### 🟨 type B (스마트쉘터 - 통합 관리)
         - **특징**: 모든 정류장이 동일한 광고 옵션을 공유합니다
         - **Request 구조**:
           ```json
           {
-            "shelter_type": "스마트쉘터",
+            "option_type": "type B",
             "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
             "options": [
               {"transmission_second": 10, "price": 50000}
@@ -247,8 +247,8 @@ paths:
         - **Response**: 정류소 목록과 공통 옵션이 분리되어 나옴
 
         ## 📝 주요 차이점
-        - **디지털쉘터**: 옵션에 `bus_stop_code` 포함 ✅
-        - **스마트쉘터**: 옵션에 `bus_stop_code` 없음 ❌
+        - **type A (디지털쉘터)**: 옵션에 `bus_stop_code` 포함 ✅
+        - **type B (스마트쉘터)**: 옵션에 `bus_stop_code` 없음 ❌
       summary: 🚌 버스 단일 광고 생성
       tags:
       - '[Admins] Bus Single'
@@ -282,7 +282,7 @@ paths:
 
         ## 📋 응답 데이터 구조
 
-        ### 🟦 디지털쉘터 응답 예시:
+        ### 🟦 type A (디지털쉘터) 응답 예시:
         ```json
         {
           "bus_stop_items": [
@@ -298,7 +298,7 @@ paths:
         }
         ```
 
-        ### 🟨 스마트쉘터 응답 예시:
+        ### 🟨 type B (스마트쉘터) 응답 예시:
         ```json
         {
           "bus_stop_items": [
@@ -311,8 +311,8 @@ paths:
         ```
 
         ## 🎯 핵심 차이점
-        - **디지털쉘터**: 정류소별로 다른 옵션 → `bus_stop_items` 안에 `options` 포함
-        - **스마트쉘터**: 모든 정류소가 동일한 옵션 → `response_options`에 공통 옵션 분리
+        - **type A (디지털쉘터)**: 정류소별로 다른 옵션 → `bus_stop_items` 안에 `options` 포함
+        - **type B (스마트쉘터)**: 모든 정류소가 동일한 옵션 → `response_options`에 공통 옵션 분리
       summary: 🔍 버스 단일 광고 상세 조회
       parameters:
       - in: path
@@ -347,7 +347,7 @@ paths:
         ### 📝 새 옵션 추가 (`options` 사용)
         새로운 옵션을 생성하여 연결할 때 사용:
 
-        **🟦 디지털쉘터:**
+        **🟦 type A (디지털쉘터):**
         ```json
         {
           "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
@@ -358,7 +358,7 @@ paths:
         }
         ```
 
-        **🟨 스마트쉘터:**
+        **🟨 type B (스마트쉘터):**
         ```json
         {
           "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
@@ -379,9 +379,9 @@ paths:
 
         ## ⚠️ 주의사항
         - **기존 연결 해제**: 수정 시 기존 옵션 연결이 모두 해제됩니다
-        - **디지털쉘터**: 옵션에 `bus_stop_code` 필수 ✅
-        - **스마트쉘터**: 옵션에 `bus_stop_code` 없음 ❌
-        - **검증**: `option_ids`의 옵션들이 `shelter_type`과 일치하는지 확인
+        - **type A (디지털쉘터)**: 옵션에 `bus_stop_code` 필수 ✅
+        - **type B (스마트쉘터)**: 옵션에 `bus_stop_code` 없음 ❌
+        - **검증**: `option_ids`의 옵션들이 `option_type`과 일치하는지 확인
       summary: ✏️ 버스 단일 광고 수정
       parameters:
       - in: path
@@ -3729,9 +3729,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         orientation:
           type: string
@@ -3920,9 +3921,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         type:
           type: string
@@ -4056,10 +4058,11 @@ components:
           type: integer
           nullable: true
           description: 픽셀 세로
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         locations:
           type: array
           items:
@@ -4167,7 +4170,7 @@ components:
           items:
             $ref: '#/components/schemas/SimpleOption'
           readOnly: true
-          description: 스마트 쉘터일 때 반환
+          description: type B(스마트쉘터)일 때 반환
         image_url:
           type: array
           items: {}
@@ -4187,7 +4190,7 @@ components:
         type:
           type: string
           readOnly: true
-        shelter_type:
+        option_type:
           type: string
           readOnly: true
         orientation:
@@ -4235,13 +4238,13 @@ components:
       - is_bookmarked
       - media_id
       - name
+      - option_type
       - options
       - orientation
       - period_type
       - period_value
       - placement
       - resolution
-      - shelter_type
       - spec
       - start_at
       - surface
@@ -4311,9 +4314,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         type:
           type: string
@@ -4336,8 +4340,8 @@ components:
         resolution:
           type: string
           maxLength: 50
-        shelter_type:
-          $ref: '#/components/schemas/ShelterTypeEnum'
+        option_type:
+          $ref: '#/components/schemas/OptionTypeEnum'
         location_addresses:
           type: array
           items:
@@ -4359,11 +4363,11 @@ components:
       - media_id
       - media_options
       - name
+      - option_type
       - orientation
       - period_type
       - period_value
       - placement
-      - shelter_type
       - start_at
       - surface
       - title
@@ -4389,10 +4393,11 @@ components:
           type: string
           format: time
           description: 종료 시간
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_value:
           type: integer
           description: 기간 값
@@ -4415,14 +4420,14 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
-        shelter_type:
+        option_type:
           allOf:
-          - $ref: '#/components/schemas/ShelterTypeEnum'
+          - $ref: '#/components/schemas/OptionTypeEnum'
           description: |-
-            버스 쉘터 타입
+            옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)
 
-            * `스마트쉘터` - 스마트쉘터
-            * `디지털쉘터` - 디지털쉘터
+            * `type A` - type A
+            * `type B` - type B
         type:
           type: string
           minLength: 1
@@ -4481,11 +4486,11 @@ components:
       - end_at
       - location_addresses
       - name
+      - option_type
       - orientation
       - period_type
       - period_value
       - placement
-      - shelter_type
       - start_at
       - surface
       - total_structure_count
@@ -4555,7 +4560,7 @@ components:
         type:
           type: string
           readOnly: true
-        shelter_type:
+        option_type:
           type: string
           readOnly: true
         orientation:
@@ -4584,11 +4589,11 @@ components:
       - location
       - media_id
       - name
+      - option_type
       - options
       - orientation
       - placement
       - resolution
-      - shelter_type
       - spec
       - start_at
       - surface
@@ -4646,12 +4651,13 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
-        shelter_type:
-          $ref: '#/components/schemas/ShelterTypeEnum'
+        option_type:
+          $ref: '#/components/schemas/OptionTypeEnum'
         orientation:
           type: string
         placement:
@@ -4697,12 +4703,12 @@ components:
       - end_at
       - media_id
       - name
+      - option_type
       - orientation
       - period_type
       - period_value
       - placement
       - response_options
-      - shelter_type
       - start_at
       - surface
       - title
@@ -4750,14 +4756,14 @@ components:
             format: binary
           description: 이미지 파일들 (최대 8개)
           maxItems: 8
-        shelter_type:
+        option_type:
           allOf:
-          - $ref: '#/components/schemas/ShelterTypeEnum'
+          - $ref: '#/components/schemas/OptionTypeEnum'
           description: |-
-            버스 쉘터 타입
+            옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)
 
-            * `스마트쉘터` - 스마트쉘터
-            * `디지털쉘터` - 디지털쉘터
+            * `type A` - type A
+            * `type B` - type B
         type:
           type: string
           minLength: 1
@@ -4783,10 +4789,11 @@ components:
         surface:
           type: integer
           description: 면 수
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         total_structure_count:
           type: integer
           description: 총 구조물 수
@@ -4808,18 +4815,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OptionInputRequest'
-          description: '새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code
-            없음'
+          description: '새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터):
+            bus_stop_code 없음'
       required:
       - bus_codes
       - device
       - end_at
       - name
+      - option_type
       - orientation
       - period_type
       - period_value
       - placement
-      - shelter_type
       - start_at
       - surface
       - total_structure_count
@@ -5538,9 +5545,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         complex_name:
           type: string
@@ -5836,10 +5844,11 @@ components:
           type: string
           minLength: 1
           maxLength: 20
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         placement:
           type: string
           minLength: 1
@@ -6117,9 +6126,10 @@ components:
         is_visible:
           type: boolean
           description: 노출 여부
-        keyword:
+        media_classification:
           type: string
           nullable: true
+          description: 매체 구분
           maxLength: 255
         location_addresses:
           type: array
@@ -6186,10 +6196,11 @@ components:
         period_value:
           type: integer
           description: 기간 값
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_type:
           allOf:
           - $ref: '#/components/schemas/PeriodTypeEnum'
@@ -6668,11 +6679,19 @@ components:
         bus_stop_code:
           type: string
           minLength: 1
-          description: 디지털쉘터용 - 버스 정류장 코드
+          description: type A(디지털쉘터)용 - 버스 정류장 코드
       required:
       - price
       - transmission_per_day
       - transmission_second
+    OptionTypeEnum:
+      enum:
+      - type A
+      - type B
+      type: string
+      description: |-
+        * `type A` - type A
+        * `type B` - type B
     PaginatedAdminUserList:
       type: object
       required:
@@ -7062,10 +7081,11 @@ components:
           type: integer
           nullable: true
           description: 픽셀 세로
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         locations:
           type: array
           items:
@@ -7101,10 +7121,11 @@ components:
           type: string
           format: time
           description: 종료 시간
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_value:
           type: integer
           description: 기간 값
@@ -7132,14 +7153,14 @@ components:
             type: string
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
-        shelter_type:
+        option_type:
           allOf:
-          - $ref: '#/components/schemas/ShelterTypeEnum'
+          - $ref: '#/components/schemas/OptionTypeEnum'
           description: |-
-            버스 쉘터 타입
+            옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)
 
-            * `스마트쉘터` - 스마트쉘터
-            * `디지털쉘터` - 디지털쉘터
+            * `type A` - type A
+            * `type B` - type B
         type:
           type: string
           minLength: 1
@@ -7212,10 +7233,11 @@ components:
           type: string
           format: time
           description: 종료 시간
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_value:
           type: integer
           description: 기간 값
@@ -7243,14 +7265,14 @@ components:
             type: string
             minLength: 1
           description: 유지할 기존 이미지 URL 목록
-        shelter_type:
+        option_type:
           allOf:
-          - $ref: '#/components/schemas/ShelterTypeEnum'
+          - $ref: '#/components/schemas/OptionTypeEnum'
           description: |-
-            버스 쉘터 타입
+            버스 옵션 타입
 
-            * `스마트쉘터` - 스마트쉘터
-            * `디지털쉘터` - 디지털쉘터
+            * `type A` - type A
+            * `type B` - type B
         type:
           type: string
           minLength: 1
@@ -7297,8 +7319,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OptionInputRequest'
-          description: '새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code
-            없음'
+          description: '새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터):
+            bus_stop_code 없음'
         option_ids:
           type: array
           items:
@@ -7344,10 +7366,11 @@ components:
           type: string
           format: time
           description: 종료 시간
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         period_value:
           type: integer
           description: 기간 값
@@ -7502,10 +7525,11 @@ components:
           type: string
           minLength: 1
           maxLength: 20
-        keyword:
+        media_classification:
           type: string
           minLength: 1
           description: 매체 특정 키워드
+          maxLength: 255
         placement:
           type: string
           minLength: 1
@@ -7649,14 +7673,6 @@ components:
       description: |-
         * `user` - User
         * `admin` - Admin
-    ShelterTypeEnum:
-      enum:
-      - 스마트쉘터
-      - 디지털쉘터
-      type: string
-      description: |-
-        * `스마트쉘터` - 스마트쉘터
-        * `디지털쉘터` - 디지털쉘터
     SimpleOption:
       type: object
       description: 옵션 정보만 포함하는 간단한 Serializer (bus_stop 필드 제외)

@@ -119,7 +119,7 @@ class BusSingleSerializer(MediaBaseSerializer):
     )
 
     # 버스 고유 필드
-    shelter_type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
+    option_type = serializers.ChoiceField(choices=[("type A", "type A"), ("type B", "type B")])
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True)
     device = serializers.IntegerField()
     placement = serializers.CharField()
@@ -139,7 +139,7 @@ class BusSingleSerializer(MediaBaseSerializer):
     class Meta(MediaBaseSerializer.Meta):
         model = BusAd
         fields = MediaBaseSerializer.Meta.fields + [
-            "shelter_type",
+            "option_type",
             "orientation",
             "placement",
             "type",
@@ -202,9 +202,9 @@ class BusSingleSerializer(MediaBaseSerializer):
         option_serializer.is_valid(raise_exception=True)
         validated_data = option_serializer.validated_data
 
-        # 디지털쉘터의 경우 bus_stop_code 검증
-        shelter_type = self.initial_data.get("shelter_type")
-        if shelter_type == "디지털쉘터":
+        # type A (디지털쉘터)의 경우 bus_stop_code 검증
+        option_type = self.initial_data.get("option_type")
+        if option_type == "type A":
             from apps.medias.models import BusStop
 
             for option_data in validated_data:
@@ -245,8 +245,8 @@ class BusSingleSerializer(MediaBaseSerializer):
         if missing_option_ids:
             raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(missing_option_ids)}")
 
-        # shelter_type에 따른 검증
-        shelter_type = self.initial_data.get("shelter_type")
+        # option_type에 따른 검증
+        option_type = self.initial_data.get("option_type")
         bus_codes_raw = self.initial_data.get("bus_codes", [])
 
         # bus_codes에서 실제 코드 추출 (object 형태 처리)
@@ -268,13 +268,13 @@ class BusSingleSerializer(MediaBaseSerializer):
                     elif isinstance(item, str):
                         bus_codes.append(item)
 
-        if shelter_type == "디지털쉘터":
+        if option_type == "type A":
             # 디지털쉘터: 모든 옵션이 bus_stop을 가져야 하고, bus_codes에 포함되어야 함
             options_without_bus_stop = existing_options.filter(bus_stop__isnull=True)
             if options_without_bus_stop.exists():
                 invalid_ids = list(options_without_bus_stop.values_list("option_id", flat=True))
                 raise serializers.ValidationError(
-                    f"디지털쉘터에서는 모든 옵션이 버스 정류장과 연결되어야 합니다. 연결되지 않은 옵션 ID: {invalid_ids}"
+                    f"type A (디지털쉘터)에서는 모든 옵션이 버스 정류장과 연결되어야 합니다. 연결되지 않은 옵션 ID: {invalid_ids}"
                 )
 
             # bus_codes에 있는 정류장과 매칭 검증
@@ -288,13 +288,13 @@ class BusSingleSerializer(MediaBaseSerializer):
                     f"옵션의 버스 정류장이 bus_codes에 포함되지 않음: {sorted(invalid_bus_codes)}"
                 )
 
-        elif shelter_type == "스마트쉘터":
+        elif option_type == "type B":
             # 스마트쉘터: 모든 옵션이 bus_stop을 가지면 안됨
             options_with_bus_stop = existing_options.filter(bus_stop__isnull=False)
             if options_with_bus_stop.exists():
                 invalid_ids = list(options_with_bus_stop.values_list("option_id", flat=True))
                 raise serializers.ValidationError(
-                    f"스마트쉘터에서는 모든 옵션이 버스 정류장과 연결되면 안됩니다. 연결된 옵션 ID: {invalid_ids}"
+                    f"type B (스마트쉘터)에서는 모든 옵션이 버스 정류장과 연결되면 안됩니다. 연결된 옵션 ID: {invalid_ids}"
                 )
 
         return option_ids
@@ -302,8 +302,8 @@ class BusSingleSerializer(MediaBaseSerializer):
     @extend_schema_field(BusStationWithOptionsSerializer(many=True))
     def get_bus_stop_items(self, obj):
         """버스 정류소 아이템 정보 반환 - 스마트쉘터와 일반 버스 다르게 처리"""
-        # 스마트쉘터: 단순 정류소 리스트만 반환 (옵션 없이)
-        if hasattr(obj, "shelter_type") and obj.shelter_type == "스마트쉘터":
+        # type B (스마트쉘터): 단순 정류소 리스트만 반환 (옵션 없이)
+        if hasattr(obj, "option_type") and obj.option_type == "type B":
             result = []
             for item in obj.ad_items.all():
                 if item.bus_stop:
@@ -324,8 +324,8 @@ class BusSingleSerializer(MediaBaseSerializer):
     @extend_schema_field(AdminOptionSerializer(many=True))
     def get_response_options(self, obj):
         """스마트쉘터일 때만 옵션 반환 (bus_stop 정보 없이)"""
-        # 스마트쉘터인 경우에만 옵션 반환
-        if hasattr(obj, "shelter_type") and obj.shelter_type == "스마트쉘터":
+        # type B (스마트쉘터)인 경우에만 옵션 반환
+        if hasattr(obj, "option_type") and obj.option_type == "type B":
             result = []
             for media_option in obj.options.all():
                 option = media_option.option
@@ -365,12 +365,12 @@ class BusSingleSerializer(MediaBaseSerializer):
             "period_type": validated_data.pop("period_type"),
             "is_visible": validated_data.pop("is_visible", True),
             "is_package": False,
-            "keyword": validated_data.pop("keyword", None),
+            "media_classification": validated_data.pop("media_classification", None),
             "media_category": "bus",
         }
 
-        # shelter_type 미리 저장 (validated_data에서 제거되기 전에)
-        shelter_type = validated_data.get("shelter_type")
+        # option_type 미리 저장 (validated_data에서 제거되기 전에)
+        option_type = validated_data.get("option_type")
 
         # BusAd 생성
         bus_ad = BusAd.objects.create(**media_fields, **validated_data)
@@ -394,8 +394,8 @@ class BusSingleSerializer(MediaBaseSerializer):
             option_data_copy = option_data.copy()
             option_bus_stop_code = option_data_copy.pop("bus_stop_code", None)
 
-            if shelter_type == "디지털쉘터" and option_bus_stop_code:
-                # 디지털쉘터: bus_stop과 연결된 옵션
+            if option_type == "type A" and option_bus_stop_code:
+                # type A (디지털쉘터): bus_stop과 연결된 옵션
                 option_bus_stop = BusStop.objects.get(code=option_bus_stop_code)
                 option = Option.objects.create(bus_stop=option_bus_stop, **option_data_copy)
             else:
@@ -449,13 +449,13 @@ class BusSingleSerializer(MediaBaseSerializer):
             if options_data:
                 from apps.medias.models import BusStop
 
-                shelter_type = instance.shelter_type
+                option_type = instance.option_type
                 for option_data in options_data:
                     option_data_copy = option_data.copy()
                     option_bus_stop_code = option_data_copy.pop("bus_stop_code", None)
 
-                    if shelter_type == "디지털쉘터" and option_bus_stop_code:
-                        # 디지털쉘터: bus_stop과 연결된 옵션
+                    if option_type == "type A" and option_bus_stop_code:
+                        # type A (디지털쉘터): bus_stop과 연결된 옵션
                         option_bus_stop = BusStop.objects.get(code=option_bus_stop_code)
                         option = Option.objects.create(bus_stop=option_bus_stop, **option_data_copy)
                     else:
@@ -523,7 +523,7 @@ class BusPackageSerializer(MediaBaseSerializer):
     bus_stop_items_info = serializers.SerializerMethodField(read_only=True)
 
     # 버스 고유 필드
-    shelter_type = serializers.ChoiceField(choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")])
+    option_type = serializers.ChoiceField(choices=[("type A", "type A"), ("type B", "type B")])
     type = serializers.CharField()
     placement = serializers.CharField()
     orientation = serializers.CharField()
@@ -547,7 +547,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "spec",
             "resolution",
             "bus_stop_items",
-            "shelter_type",
+            "option_type",
             "location_addresses",
             "options",
             "option_ids",
@@ -741,7 +741,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "period_value": validated_data.pop("period_value"),
             "period_type": validated_data.pop("period_type"),
             "is_visible": validated_data.pop("is_visible", True),
-            "keyword": validated_data.pop("keyword", None),
+            "media_classification": validated_data.pop("media_classification", None),
             "is_package": True,
             "media_category": "bus_pkg",
         }

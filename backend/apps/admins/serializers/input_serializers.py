@@ -22,7 +22,7 @@ class OptionInputSerializer(serializers.Serializer):
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
     description = serializers.CharField(max_length=50, required=False, allow_blank=True, allow_null=True)
-    bus_stop_code = serializers.CharField(required=False, help_text="디지털쉘터용 - 버스 정류장 코드")
+    bus_stop_code = serializers.CharField(required=False, help_text="type A(디지털쉘터)용 - 버스 정류장 코드")
 
 
 class LocationInputSerializer(serializers.Serializer):
