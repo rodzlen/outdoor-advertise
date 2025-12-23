@@ -19,16 +19,27 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
 
   // 데이터 정규화
   const normalizedData = useMemo(() => {
-    if (!queryResult.data?.results) return []
+    // 엘리베이터 API는 직접 배열을 반환하고, 다른 API는 { results: [] } 형태를 반환
+    const dataArray = Array.isArray(queryResult.data)
+      ? queryResult.data
+      : queryResult.data?.results || []
+
+    if (!dataArray || dataArray.length === 0) {
+      return []
+    }
 
     const normalizer = normalizers[type] || normalizers.billboard
-    return queryResult.data.results.map(normalizer)
+    return dataArray.map(normalizer)
   }, [queryResult.data, type])
 
   // 맵 데이터 형식으로 변환 (여러 좌표 지원)
   const mapData = useMemo(() => {
-    if (!queryResult.data?.results) return []
-    
+    const dataArray = Array.isArray(queryResult.data)
+      ? queryResult.data
+      : queryResult.data?.results || []
+
+    if (!dataArray || dataArray.length === 0) return []
+
     return normalizedData.flatMap((media, index) => {
       const mapFormatResults = normalizeToMapFormat(media)
       // normalizeToMapFormat이 이제 배열을 반환하므로 각 항목에 추가 정보 병합
@@ -38,9 +49,9 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
         images: media.imageUrl ? [{ image_url: media.imageUrl }] : [],
         isPackage: media.isPackage,
         // 원본 API 응답에서 period_type, period_value와 min_option 정보 추가
-        period_type: queryResult.data.results[index]?.period_type,
-        period_value: queryResult.data.results[index]?.period_value,
-        min_option: queryResult.data.results[index]?.min_option,
+        period_type: dataArray[index]?.period_type,
+        period_value: dataArray[index]?.period_value,
+        min_option: dataArray[index]?.min_option,
       }))
     })
   }, [normalizedData, queryResult.data])
@@ -50,9 +61,11 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
     data: normalizedData,
     mapData,
     pagination: {
-      totalCount: queryResult.data?.count || 0,
-      hasNextPage: !!queryResult.data?.next,
-      hasPreviousPage: !!queryResult.data?.previous,
+      totalCount: Array.isArray(queryResult.data)
+        ? queryResult.data.length
+        : queryResult.data?.count || 0,
+      hasNextPage: Array.isArray(queryResult.data) ? false : !!queryResult.data?.next,
+      hasPreviousPage: Array.isArray(queryResult.data) ? false : !!queryResult.data?.previous,
     },
   }
 }

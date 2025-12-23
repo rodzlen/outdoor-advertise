@@ -2014,18 +2014,6 @@ paths:
         schema:
           type: string
         description: 광고 이름
-      - name: page
-        required: false
-        in: query
-        description: 페이지네이션된 결과 집합 내의 페이지 번호.
-        schema:
-          type: integer
-      - name: size
-        required: false
-        in: query
-        description: 페이지당 반환할 결과 수.
-        schema:
-          type: integer
       - in: query
         name: town
         schema:
@@ -2045,7 +2033,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedBillBoardListList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/BillBoardList'
           description: ''
   /api/v1/medias/billboard/{media_id}/:
     get:
@@ -2174,18 +2164,6 @@ paths:
         schema:
           type: string
         description: 광고 이름
-      - name: page
-        required: false
-        in: query
-        description: 페이지네이션된 결과 집합 내의 페이지 번호.
-        schema:
-          type: integer
-      - name: size
-        required: false
-        in: query
-        description: 페이지당 반환할 결과 수.
-        schema:
-          type: integer
       - in: query
         name: town
         schema:
@@ -2205,7 +2183,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedBusUnifiedListList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/BusUnifiedList'
           description: ''
   /api/v1/medias/bus/package/{media_id}/:
     get:
@@ -2289,18 +2269,6 @@ paths:
         schema:
           type: string
         description: 광고 이름
-      - name: page
-        required: false
-        in: query
-        description: 페이지네이션된 결과 집합 내의 페이지 번호.
-        schema:
-          type: integer
-      - name: size
-        required: false
-        in: query
-        description: 페이지당 반환할 결과 수.
-        schema:
-          type: integer
       - in: query
         name: town
         schema:
@@ -2320,7 +2288,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedElevatorListList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/ElevatorList'
           description: ''
   /api/v1/medias/elevator/package/{media_id}/:
     get:
@@ -6715,29 +6685,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminUser'
-    PaginatedBillBoardListList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/BillBoardList'
     PaginatedBookmarkMediaListList:
       type: object
       required:
@@ -6784,29 +6731,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BusStopSearch'
-    PaginatedBusUnifiedListList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/BusUnifiedList'
     PaginatedCampaignListList:
       type: object
       required:
@@ -6830,29 +6754,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CampaignList'
-    PaginatedElevatorListList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/ElevatorList'
     PaginatedMediaListList:
       type: object
       required:

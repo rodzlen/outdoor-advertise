@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.db.models import BooleanField, Exists, OuterRef, Prefetch, Q, Value
 from django.db.models.aggregates import Min
 from drf_spectacular.utils import extend_schema
@@ -34,6 +35,120 @@ from apps.medias.serializers.bus_serializer import (
 class BusListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = BusUnifiedListSerializer
+    pagination_class = None
+
+    def list(self, request, *args, **kwargs):
+        """캐시를 활용한 페이지네이션 없는 데이터 반환"""
+        from rest_framework.response import Response
+
+        # 캐시 키 생성 (전체 데이터용)
+        cache_key = "bus_list_all_data_v1"
+
+        # 캐시에서 데이터 가져오기
+        cached_data = cache.get(cache_key)
+
+        if cached_data is None:
+            # 캐시 미스: DB에서 전체 데이터 가져오기
+            queryset = self.get_full_queryset()
+            serializer = self.get_serializer(queryset, many=True)
+            cached_data = serializer.data
+
+            # 캐시에 저장 (TTL: 2시간 = 7200초)
+            cache.set(cache_key, cached_data, 7200)
+
+        # Python에서 필터링 적용
+        filtered_data = self.apply_filters(cached_data, request)
+
+        # 사용자별 북마크 상태 업데이트
+        if request.user and not request.user.is_anonymous:
+            filtered_data = self.update_bookmark_status(filtered_data, request.user)
+
+        return Response(filtered_data)
+
+    def get_full_queryset(self):
+        """캐시용 전체 데이터 쿼리셋"""
+        return (
+            Media.objects.filter(busad__isnull=False, is_visible=True)
+            .select_related("busad")
+            .prefetch_related(
+                Prefetch("options", queryset=MediaOption.objects.select_related("option")),
+                Prefetch(
+                    "busad__ad_items", queryset=BusStopItem.objects.select_related("bus_stop", "bus_stop__location")
+                ),
+                Prefetch("media_locations__location"),
+            )
+            .annotate(is_bookmarked=Value(False, output_field=BooleanField()))
+            .order_by("-is_package", "created_at")
+        )
+
+    def apply_filters(self, data, request):
+        """Python에서 필터링 적용"""
+        query_params = request.query_params
+        filtered_data = data
+
+        # name 필터
+        if name := query_params.get("name"):
+            filtered_data = [item for item in filtered_data if name.lower() in item.get("name", "").lower()]
+
+        # is_package 필터
+        is_package = query_params.get("is_package")
+        if is_package is not None:
+            is_package_bool = is_package.lower() == "true"
+            filtered_data = [item for item in filtered_data if item.get("is_package") == is_package_bool]
+
+        # location 필터 (city, district, town)
+        city = query_params.get("city")
+        district = query_params.get("district")
+        town = query_params.get("town")
+
+        if city or district or town:
+            result = []
+            for item in filtered_data:
+                # 단일 광고의 경우 busad__ad_items의 location을 확인
+                # 패키지 광고의 경우 media_locations의 location을 확인
+                if item.get("is_package"):
+                    # 패키지: media_locations에서 확인
+                    locations = item.get("location", [])
+                else:
+                    # 단일: busad의 ad_items에서 location 확인 (serializer에서 처리됨)
+                    locations = item.get("location", [])
+
+                if not locations:
+                    continue
+
+                for loc in locations:
+                    # 전국은 항상 매칭
+                    if loc.get("city") == "전국":
+                        result.append(item)
+                        break
+
+                    # 지역 매칭
+                    match = True
+                    if city and loc.get("city", "").lower() != city.lower():
+                        match = False
+                    if district and match and loc.get("district", "").lower() != district.lower():
+                        match = False
+                    if town and match and loc.get("town", "").lower() != town.lower():
+                        match = False
+
+                    if match:
+                        result.append(item)
+                        break
+
+            filtered_data = result
+
+        return filtered_data
+
+    def update_bookmark_status(self, data, user):
+        """사용자별 북마크 상태 업데이트"""
+        # 사용자의 북마크된 media_id 목록 가져오기
+        bookmarked_ids = set(Bookmark.objects.filter(user=user).values_list("media_id", flat=True))
+
+        # 각 아이템의 is_bookmarked 필드 업데이트
+        for item in data:
+            item["is_bookmarked"] = item.get("media_id") in bookmarked_ids
+
+        return data
 
     def get_queryset(self):
         user = self.request.user
@@ -95,7 +210,7 @@ class BusListView(generics.ListAPIView):
                 ),
                 Prefetch("media_locations__location"),
             )
-            .order_by("created_at")
+            .order_by("-is_package", "created_at")
         )
 
         if user and not user.is_anonymous:
