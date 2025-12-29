@@ -455,14 +455,16 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
         # 2-1. 엘리베이터/버스 중복 검증 (업데이트 모드가 아닐 때만)
         if not data.get("update_mode"):
             # 현재 캠페인의 기존 매체들 조회
-            existing_medias = CampaignMedia.objects.filter(campaign=campaign).select_related(
-                "media", "media__elevatorad", "media__elevatorpkg", "media__busad"
-            ).prefetch_related("media__elevatorpkg__elevatorpkgitem_set__elevator_ad")
-            
+            existing_medias = (
+                CampaignMedia.objects.filter(campaign=campaign)
+                .select_related("media", "media__elevatorad", "media__elevatorpkg", "media__busad")
+                .prefetch_related("media__elevatorpkg__elevatorpkgitem_set__elevator_ad")
+            )
+
             # 추가하려는 매체 정보
             adding_media = media
             conflicting_medias = []
-            
+
             # 엘리베이터 중복 검증
             if adding_media.media_category in ["elevator", "elevator_pkg"]:
                 # 추가하려는 매체가 패키지인 경우 포함된 단일 매체 ID들 추출
@@ -472,7 +474,7 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
                     )
                 else:
                     adding_elevator_ids = {adding_media.media_id}
-                
+
                 # 기존 매체들 검사
                 for existing_cm in existing_medias:
                     existing_media = existing_cm.media
@@ -484,46 +486,44 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
                             )
                         else:
                             existing_elevator_ids = {existing_media.media_id}
-                        
+
                         # 중복 확인
                         if adding_elevator_ids & existing_elevator_ids:
                             conflicting_medias.append(existing_media.name)
-            
+
             # 버스 중복 검증 (정류장 기준)
             elif adding_media.media_category in ["bus", "bus_pkg"]:
                 # 추가하려는 매체의 정류장 코드들 추출
                 if hasattr(adding_media, "busad"):
                     from apps.medias.models import BusStopItem
+
                     adding_stop_codes = set(
-                        BusStopItem.objects.filter(bus_ad=adding_media.busad)
-                        .values_list("bus_stop__code", flat=True)
+                        BusStopItem.objects.filter(bus_ad=adding_media.busad).values_list("bus_stop__code", flat=True)
                     )
                 else:
                     adding_stop_codes = set()
-                
+
                 # 기존 매체들 검사
                 for existing_cm in existing_medias:
                     existing_media = existing_cm.media
                     if existing_media.media_category in ["bus", "bus_pkg"]:
                         if hasattr(existing_media, "busad"):
                             existing_stop_codes = set(
-                                BusStopItem.objects.filter(bus_ad=existing_media.busad)
-                                .values_list("bus_stop__code", flat=True)
+                                BusStopItem.objects.filter(bus_ad=existing_media.busad).values_list(
+                                    "bus_stop__code", flat=True
+                                )
                             )
                         else:
                             existing_stop_codes = set()
-                        
+
                         # 정류장 중복 확인
                         if adding_stop_codes & existing_stop_codes:
                             conflicting_medias.append(existing_media.name)
-            
+
             # 중복이 있으면 에러 메시지 반환
             if conflicting_medias:
                 error_message = f"{adding_media.name} - 중복되는 매체: {', '.join(conflicting_medias)}"
-                raise serializers.ValidationError(
-                    {"duplicate_media": error_message},
-                    code="duplicate_media"
-                )
+                raise serializers.ValidationError({"duplicate_media": error_message}, code="duplicate_media")
 
         # 3. Options 유효성 검사 및 가격 계산
         option_ids = data.get("options")

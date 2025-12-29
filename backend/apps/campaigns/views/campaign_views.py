@@ -398,37 +398,23 @@ class CampaignCreateAPIView(generics.CreateAPIView):
                     },
                 ),
                 OpenApiExample(
-                    "Invalid Status Error", 
-                    value={
-                        "campaign_status": "계획중인 캠페인에만 매체를 추가할 수 있습니다."
-                    }
+                    "Invalid Status Error", value={"campaign_status": "계획중인 캠페인에만 매체를 추가할 수 있습니다."}
                 ),
                 OpenApiExample(
-                    "Invalid Options Error",
-                    value={
-                        "options": "Options [123, 456] are not linked to media 789."
-                    }
+                    "Invalid Options Error", value={"options": "Options [123, 456] are not linked to media 789."}
                 ),
-            ]
+            ],
         ),
         404: OpenApiResponse(
             description="Not Found",
             examples=[
                 OpenApiExample(
-                    "Campaign Not Found",
-                    value={
-                        "campaign_id": "Campaign ID 123 not found or unauthorized."
-                    }
+                    "Campaign Not Found", value={"campaign_id": "Campaign ID 123 not found or unauthorized."}
                 ),
-                OpenApiExample(
-                    "Media Not Found", 
-                    value={
-                        "media_id": "Media ID 456 not found."
-                    }
-                ),
-            ]
+                OpenApiExample("Media Not Found", value={"media_id": "Media ID 456 not found."}),
+            ],
         ),
-    }
+    },
 )
 class CampaignMediaCreateView(generics.CreateAPIView):
     """
