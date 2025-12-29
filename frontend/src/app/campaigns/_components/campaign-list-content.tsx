@@ -86,6 +86,7 @@ export function CampaignListContent() {
         setShowCreateModal(false)
         // 캠페인 목록 새로고침
         refetch()
+        router.push(`/campaigns/${data.campaign_id}`)
         // 성공 알림 표시
         addNotification({
           type: 'success',
