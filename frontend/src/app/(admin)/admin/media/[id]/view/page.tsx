@@ -316,40 +316,6 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
                   </div>
                 </div>
               )}
-
-              {(media as any).media_options && (media as any).media_options.length > 0 && (
-                <div className="flex items-start gap-3">
-                  <DollarSign className="mt-0.5 h-5 w-5 text-gray-400" />
-                  <div className="flex-1">
-                    <p className="font-medium">
-                      {(media as any).bus_stop_items ? '가격 옵션' : '패키지 요금'}
-                    </p>
-                    <div className="space-y-2 text-sm text-gray-500">
-                      {(media as any).media_options.slice(0, 2).map((option: any, idx: number) => (
-                        <div
-                          key={idx}
-                          className={`rounded p-2 ${!(media as any).bus_stop_items ? 'border border-purple-200 bg-purple-50' : ''}`}
-                        >
-                          <p className="font-medium">
-                            {option.transmission_second}초 × {option.transmission_per_day}회/일
-                          </p>
-                          <p
-                            className={`font-bold ${!(media as any).bus_stop_items ? 'text-purple-700' : ''}`}
-                          >
-                            {option.price?.toLocaleString()}원
-                          </p>
-                          {option.bus_stop?.name && (
-                            <p className="text-xs">정류장: {option.bus_stop.name}</p>
-                          )}
-                        </div>
-                      ))}
-                      {(media as any).media_options.length > 2 && (
-                        <p>외 {(media as any).media_options.length - 2}개 옵션</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           </Card>
         </div>

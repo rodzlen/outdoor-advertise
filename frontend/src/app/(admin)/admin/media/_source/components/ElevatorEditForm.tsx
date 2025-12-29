@@ -261,6 +261,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         setTimeout(() => {
           setValue('brand', initialData.brand)
         }, 0)
+        // setValue('brand', initialData.brand)
       }
 
       // 기존 이미지 설정
