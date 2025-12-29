@@ -4,6 +4,17 @@
  * 스크립트가 실행될때, 파일을 항상 새로 쓰기 때문에 파일 수정시 작성내용이 제거 될 수 있습니다.
  */
 
+export interface AIUsageResponseType {
+  /** 현재 사용량 */
+  current_usage: number
+  /** 최대 사용량 */
+  max_usage: number
+  /** 남은 사용 가능 횟수 */
+  remaining: number
+  /** 초기화 시각 (자정) */
+  reset_time: string
+}
+
 /**
  * 주소 입력용 Serializer
  */
@@ -325,7 +336,7 @@ export interface BillBoardListType {
   readonly min_option: MinOptionType
   /** image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다. */
   readonly image: string | null
-  readonly location: LocationType
+  readonly location: LocationType[]
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -3173,6 +3184,11 @@ export interface UpdatedMediaItemType {
   media_id: number
   media_name: string
   updated_options: number[]
+}
+
+export interface UsageLimitErrorResponseType {
+  /** 사용량 초과 메시지 */
+  message: string
 }
 
 export interface UserDeleteRequestType {
