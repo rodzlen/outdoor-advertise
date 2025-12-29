@@ -18,11 +18,11 @@ export function useBusStopCreate() {
           message: '새로운 버스정류장이 성공적으로 등록되었습니다.',
         })
         // 강력한 캐시 무효화 - 모든 관련 쿼리 제거 후 재페치
-        queryClient.removeQueries({ 
-          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        queryClient.removeQueries({
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST',
         })
-        queryClient.refetchQueries({ 
-          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST' 
+        queryClient.refetchQueries({
+          predicate: (query) => query.queryKey[0] === 'V_1_ADMINS_MEDIAS_LIST',
         })
         // 캐시 무효화 완료 후 페이지 이동
         setTimeout(() => router.push('/admin/media'), 200)
@@ -38,7 +38,7 @@ export function useBusStopCreate() {
   })
 
   const createBusStop = async (
-    data: BusStopFormData, 
+    data: BusStopFormData,
     imageFiles: File[],
     addresses: Array<{
       id: string
@@ -68,7 +68,6 @@ export function useBusStopCreate() {
 
       // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
-      formData.append('title', data.title)
       formData.append('description', data.description || '')
 
       // 버스 필수 필드 추가
@@ -81,12 +80,11 @@ export function useBusStopCreate() {
       formData.append('total_structure_count', (data.total_structure_count ?? 0).toString())
       formData.append('spec', data.specifications.spec || '')
       formData.append('resolution', data.specifications.resolution || '')
-      
+
       // 선택 필드 추가
       if (data.address_description) {
         formData.append('address_description', data.address_description)
       }
-      formData.append('image_alt', `${data.name} 이미지`)
 
       // 운영 시간 (필수)
       formData.append('start_at', data.start_at)
@@ -109,47 +107,48 @@ export function useBusStopCreate() {
       })
 
       // 새로운 버스 스키마: bus_codes와 options 분리
-      
+
       // 1. bus_codes 배열 생성
-      const busCodesArray = addresses.map(addr => ({
-        bus_stop_code: addr.legalCode
+      const busCodesArray = addresses.map((addr) => ({
+        bus_stop_code: addr.legalCode,
       }))
-      
+
       if (busCodesArray.length > 0) {
         formData.append('bus_codes', JSON.stringify(busCodesArray))
       }
-      
+
       // 2. 옵션 배열 생성 (option_type에 따라 다름)
       const busOptionsArray: any[] = []
 
       if (data.option_type === 'type A') {
         // type A: 정류장별 개별 옵션
-        addresses.forEach(addr => {
+        addresses.forEach((addr) => {
           const addressOptions = busStopOptionsMapping[addr.id] || []
-          addressOptions.forEach(option => {
+          addressOptions.forEach((option) => {
             busOptionsArray.push({
               transmission_second: option.transmission_second,
               transmission_per_day: option.transmission_per_day,
               price: option.price,
               description: option.description || null,
-              bus_stop_code: addr.legalCode // type A는 정류장 코드 포함
+              bus_stop_code: addr.legalCode, // type A는 정류장 코드 포함
             })
           })
         })
       } else {
         // type B: 공통 옵션 (정류장 코드 없이)
-        const firstAddressOptions = addresses.length > 0 ? busStopOptionsMapping[addresses[0].id] || [] : []
-        firstAddressOptions.forEach(option => {
+        const firstAddressOptions =
+          addresses.length > 0 ? busStopOptionsMapping[addresses[0].id] || [] : []
+        firstAddressOptions.forEach((option) => {
           busOptionsArray.push({
             transmission_second: option.transmission_second,
             transmission_per_day: option.transmission_per_day,
             price: option.price,
-            description: option.description || null
+            description: option.description || null,
             // bus_stop_code 없음 (type B는 공통 옵션)
           })
         })
       }
-      
+
       if (busOptionsArray.length > 0) {
         formData.append('options', JSON.stringify(busOptionsArray))
       }

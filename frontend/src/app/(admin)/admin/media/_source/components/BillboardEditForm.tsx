@@ -28,7 +28,6 @@ import {
 // 전광판 수정 스키마 (생성폼과 일치하도록 수정)
 const billboardEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
-  title: z.string().min(1, 'SEO 타이틀을 입력해주세요'),
   type: z.string().min(1, '타입을 입력해주세요'),
   orientation: z.string().min(1, '방향을 입력해주세요'),
   placement: z.string().min(1, '설치위치를 입력해주세요'),
@@ -44,7 +43,6 @@ const billboardEditSchema = z.object({
   period_value: z.coerce.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
-  image_alt: z.string().optional(),
   locations: z
     .array(
       z.object({
@@ -119,7 +117,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     resolver: zodResolver(billboardEditSchema) as any,
     defaultValues: {
       name: '',
-      title: '',
       type: '',
       orientation: '',
       placement: '',
@@ -135,7 +132,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       period_value: '' as any,
       period_type: '개월',
       is_visible: true,
-      image_alt: '',
       locations: [],
       coordinates: [],
       option_ids: [],
@@ -300,7 +296,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     if (initialData) {
       reset({
         name: initialData.name || '',
-        title: initialData.title || '',
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
@@ -316,7 +311,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         period_value: initialData.period_value || ('' as any),
         period_type: initialData.period_type || '개월',
         is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
-        image_alt: initialData.image_alt || '',
         locations:
           initialData.media_locations?.map((loc: any) => ({
             location_code: loc.location_code,
@@ -470,16 +464,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       // 노출 설정
       formData.append('is_visible', data.is_visible.toString())
 
-      // 이미지 대체 텍스트
-      console.log('🏷️ 이미지 대체 텍스트:', {
-        입력값: data.image_alt,
-        전송여부: !!(data.image_alt && data.image_alt.trim()),
-      })
-
-      if (data.image_alt && data.image_alt.trim()) {
-        formData.append('image_alt', data.image_alt.trim())
-      }
-
       // 좌표 정보
       if (addresses.length > 0) {
         const coordinatesData = addresses.map((addr) => ({
@@ -557,16 +541,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
-              />
-
-              <TextField
-                label="SEO 타이틀"
-                name="title"
-                required
-                placeholder="예: 매체이름 | 애드로버 AI"
-                value={watch('title')}
-                onChange={(value) => setValue('title', value)}
-                error={errors.title?.message}
               />
 
               <TextField
@@ -1234,16 +1208,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 value={images}
                 onChange={setImages}
                 hint={`추가로 업로드할 이미지를 선택하세요. 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개 (최대 8개)`}
-              />
-
-              {/* 이미지 대체 텍스트 */}
-              <TextField
-                label="이미지 대체 텍스트"
-                name="image_alt"
-                placeholder="이미지 설명 (SEO용)"
-                value={watch('image_alt')}
-                onChange={(value) => setValue('image_alt', value)}
-                hint="이미지를 볼 수 없을 때 표시되는 텍스트입니다."
               />
             </FormGroup>
           </FormSection>

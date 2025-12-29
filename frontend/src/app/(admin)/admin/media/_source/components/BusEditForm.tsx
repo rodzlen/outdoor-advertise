@@ -26,7 +26,6 @@ import { Input } from '@/components/ui/input'
 // 버스 단일 수정 스키마
 const busEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
-  title: z.string().min(1, '제목을 입력해주세요'),
   description: z.string().optional(),
   option_type: z.enum(['type A', 'type B']),
   type: z.string().min(1, '타입을 입력해 주세요'),
@@ -46,7 +45,6 @@ const busEditSchema = z.object({
   period_value: z.coerce.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
-  image_alt: z.string().optional(),
   locations: z
     .array(
       z.object({
@@ -200,7 +198,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         if (!element) {
           const sectionMapping: { [key: string]: string } = {
             name: '#basic-info',
-            title: '#basic-info',
             description: '#basic-info',
             option_type: '#shelter-info',
             type: '#shelter-info',
@@ -288,7 +285,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     if (initialData) {
       reset({
         name: initialData.name || '',
-        title: initialData.title || '',
         description: initialData.description || '',
         option_type: initialData.option_type || 'type B',
         type: initialData.type || '',
@@ -305,7 +301,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         period_value: initialData.period_value || 1,
         period_type: initialData.period_type || '개월',
         is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
-        image_alt: initialData.image_alt || '',
         locations:
           initialData.media_locations?.map((loc: any) => ({
             location_code: loc.location_code,
@@ -519,7 +514,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       // FormData 생성 (multipart/form-data 지원)
       const formData = new FormData()
       formData.append('name', data.name)
-      formData.append('title', data.title)
       formData.append('description', data.description || '')
       formData.append('option_type', data.option_type)
       formData.append('type', data.type || '')
@@ -536,11 +530,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       formData.append('period_value', data.period_value.toString())
       formData.append('period_type', data.period_type)
       formData.append('is_visible', data.is_visible.toString())
-
-      // 선택적 필드들
-      if (data.image_alt) {
-        formData.append('image_alt', data.image_alt)
-      }
 
       // 위치 정보 (기존 값 유지)
       if (data.locations && data.locations.length > 0) {
@@ -653,16 +642,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
-              />
-
-              <TextField
-                label="SEO 타이틀"
-                name="title"
-                required
-                placeholder="SEO 메타 제목을 입력하세요"
-                value={watch('title')}
-                onChange={(value) => setValue('title', value)}
-                error={errors.title?.message}
               />
 
               <TextAreaField
@@ -1482,16 +1461,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                 value={images}
                 onChange={setImages}
                 hint={`추가로 업로드할 이미지를 선택하세요. 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개 (최대 8개)`}
-              />
-
-              {/* 이미지 대체 텍스트 */}
-              <TextField
-                label="이미지 대체 텍스트"
-                name="image_alt"
-                placeholder="이미지 설명 (SEO용)"
-                value={watch('image_alt')}
-                onChange={(value) => setValue('image_alt', value)}
-                hint="이미지를 볼 수 없을 때 표시되는 텍스트입니다."
               />
             </FormGroup>
           </FormSection>

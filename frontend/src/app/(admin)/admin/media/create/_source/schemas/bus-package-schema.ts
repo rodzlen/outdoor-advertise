@@ -2,7 +2,6 @@ import { z } from 'zod'
 
 export const busPackageSchema = z.object({
   name: z.string().min(1, '패키지명을 입력해주세요').max(100),
-  title: z.string().min(1, 'SEO 타이틀을 입력해주세요').max(100),
 
   // 패키지 전용 필드
   description: z.string().max(255).optional(),
@@ -29,7 +28,6 @@ export const busPackageSchema = z.object({
   total_structure_count: z.coerce.number().min(1, '총 구조물 수를 입력해주세요'),
 
   // 🆕 선택적 필드들
-  image_alt: z.string().max(100).optional(),
   spec: z.string().max(50).optional(),
   resolution: z.string().max(50).optional(),
 

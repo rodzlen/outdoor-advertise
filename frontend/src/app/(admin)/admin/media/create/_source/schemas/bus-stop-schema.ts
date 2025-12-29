@@ -3,7 +3,6 @@ import { z } from 'zod'
 export const busStopSchema = z
   .object({
     name: z.string().min(1, '매체명을 입력해주세요'),
-    title: z.string().min(1, 'SEO 타이틀을 입력해주세요'),
     category: z.literal('busStop'),
 
     // 버스 전용 필드

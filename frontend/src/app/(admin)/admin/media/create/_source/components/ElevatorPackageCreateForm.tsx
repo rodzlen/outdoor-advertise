@@ -284,15 +284,6 @@ export function ElevatorPackageCreateForm() {
               onChange={(value) => setValue('name', value)}
               error={errors.name?.message}
             />
-            <TextField
-              label="SEO 타이틀"
-              name="title"
-              required
-              placeholder="SEO 타이틀을 입력해주세요"
-              value={watch('title')}
-              onChange={(value) => setValue('title', value)}
-              error={errors.title?.message}
-            />
           </FormGroup>
           <TextAreaField
             label="상세 설명"
@@ -302,14 +293,6 @@ export function ElevatorPackageCreateForm() {
             onChange={(value) => setValue('description', value)}
             error={errors.description?.message}
             rows={3}
-          />
-          <TextField
-            label="이미지 Alt 텍스트"
-            name="image_alt"
-            placeholder="이미지 설명을 입력해주세요 (선택사항)"
-            value={(watch as any)('image_alt') || ''}
-            onChange={(value) => setValue('image_alt' as any, value)}
-            error={(errors as any).image_alt?.message}
           />
           <FileUploadField
             label="이미지 업로드"

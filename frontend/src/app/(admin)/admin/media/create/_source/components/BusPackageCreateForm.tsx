@@ -63,7 +63,6 @@ export function BusPackageCreateForm() {
     resolver: zodResolver(busPackageSchema) as any,
     defaultValues: {
       name: '',
-      title: '',
       description: '',
       address_description: '',
       start_at: '',
@@ -264,16 +263,6 @@ export function BusPackageCreateForm() {
               value={watch('name')}
               onChange={(value) => setValue('name', value)}
               error={errors.name?.message}
-            />
-
-            <TextField
-              label="제목"
-              name="title"
-              required
-              placeholder="SEO 메타 제목을 입력하세요"
-              value={watch('title')}
-              onChange={(value) => setValue('title', value)}
-              error={errors.title?.message}
             />
 
             <TextAreaField
@@ -714,16 +703,6 @@ export function BusPackageCreateForm() {
                 hint="최대 50자"
               />
             </div>
-
-            <TextField
-              label="이미지 대체 텍스트"
-              name="image_alt"
-              placeholder="이미지에 대한 설명을 입력하세요"
-              value={watch('image_alt')}
-              onChange={(value) => setValue('image_alt', value)}
-              error={errors.image_alt?.message}
-              hint="접근성을 위한 이미지 설명 (최대 100자)"
-            />
           </FormGroup>
         </FormSection>
       </Card>

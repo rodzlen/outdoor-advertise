@@ -233,13 +233,6 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
 
               <div>
                 <h3 className="mb-3 border-b border-gray-200 pb-1 text-lg font-bold text-gray-800">
-                  📌 SEO 타이틀
-                </h3>
-                <p className="text-gray-600">{(media as any).title || '제목 정보가 없습니다.'}</p>
-              </div>
-
-              <div>
-                <h3 className="mb-3 border-b border-gray-200 pb-1 text-lg font-bold text-gray-800">
                   ⏰ 운영 시간
                 </h3>
                 <p className="text-gray-600">
