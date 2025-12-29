@@ -364,11 +364,7 @@ export interface BillboardType {
    * @maxLength 255
    */
   name: string
-  /**
-   * SEO 메타 타이틀
-   * @maxLength 255
-   */
-  title: string
+  readonly title: string
   /** 매체 설명 */
   description?: string | null
   /** 유지할 기존 이미지 URL 목록 */
@@ -623,11 +619,7 @@ export interface BusPackageType {
    * @maxLength 255
    */
   name: string
-  /**
-   * SEO 메타 타이틀
-   * @maxLength 255
-   */
-  title: string
+  readonly title: string
   /** 매체 설명 */
   description?: string | null
   /**
@@ -845,11 +837,7 @@ export interface BusSingleType {
    * @maxLength 255
    */
   name: string
-  /**
-   * SEO 메타 타이틀
-   * @maxLength 255
-   */
-  title: string
+  readonly title: string
   /** 매체 설명 */
   description?: string | null
   /** 유지할 기존 이미지 URL 목록 */
@@ -1478,11 +1466,7 @@ export interface ElevatorType {
    * @maxLength 255
    */
   name: string
-  /**
-   * SEO 메타 타이틀
-   * @maxLength 255
-   */
-  title: string
+  readonly title: string
   /** 매체 설명 */
   description?: string | null
   /** 유지할 기존 이미지 URL 목록 */
@@ -1838,11 +1822,7 @@ export interface ElevatorPackageType {
    * @maxLength 255
    */
   name: string
-  /**
-   * SEO 메타 타이틀
-   * @maxLength 255
-   */
-  title: string
+  readonly title: string
   /** 매체 설명 */
   description?: string | null
   /** 유지할 기존 이미지 URL 목록 */
