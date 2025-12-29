@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card'
 import {
   TextField,
   TextAreaField,
+  SelectField,
   FileUploadField,
   FormSection,
   FormGroup,
@@ -255,6 +256,13 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
           })) || [],
       })
 
+      // SelectField 업데이트를 위해 명시적으로 setValue 호출
+      if (initialData.brand) {
+        setTimeout(() => {
+          setValue('brand', initialData.brand)
+        }, 0)
+      }
+
       // 기존 이미지 설정
       if (initialData.image_url && initialData.image_url.length > 0) {
         setExistingImages(
@@ -450,11 +458,15 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                 error={errors.complex_name?.message}
               />
 
-              <TextField
+              <SelectField
                 label="브랜드"
                 name="brand"
                 required
-                placeholder="예: 현대건설"
+                options={[
+                  { value: '포커스미디어', label: '포커스미디어' },
+                  { value: '미디어믿', label: '미디어믿' },
+                  { value: '타운보드S', label: '타운보드S' },
+                ]}
                 value={watch('brand')}
                 onChange={(value) => setValue('brand', value)}
                 error={errors.brand?.message}

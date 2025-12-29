@@ -313,11 +313,15 @@ export function ElevatorPackageCreateForm() {
       <Card className="p-6">
         <FormSection title="엘리베이터 매체 정보">
           <FormGroup>
-            <TextField
+            <SelectField
               label="브랜드"
               name="brand"
               required
-              placeholder="브랜드명을 입력해주세요"
+              options={[
+                { value: '포커스미디어', label: '포커스미디어' },
+                { value: '미디어믿', label: '미디어믿' },
+                { value: '타운보드S', label: '타운보드S' },
+              ]}
               value={watch('brand')}
               onChange={(value) => setValue('brand', value)}
               error={errors.brand?.message}

@@ -267,11 +267,15 @@ export function ApartmentCreateForm() {
       <Card className="p-6">
         <FormSection title="아파트 전용 정보" description="아파트의 특화된 정보를 입력해주세요.">
           <FormGroup>
-            <TextField
+            <SelectField
               label="브랜드"
               name="brand"
               required
-              placeholder="예: 포커스미디어, 미디어믿 등"
+              options={[
+                { value: '포커스미디어', label: '포커스미디어' },
+                { value: '미디어믿', label: '미디어믿' },
+                { value: '타운보드S', label: '타운보드S' },
+              ]}
               value={watch('brand')}
               onChange={(value) => setValue('brand', value)}
               error={errors.brand?.message}

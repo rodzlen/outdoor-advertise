@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card'
 import {
   TextField,
   TextAreaField,
+  SelectField,
   FileUploadField,
   FormSection,
   FormGroup,
@@ -304,6 +305,13 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         coordinates: initialData.coordinates || [],
       })
 
+      // SelectField 업데이트를 위해 명시적으로 setValue 호출
+      if (initialData.brand) {
+        setTimeout(() => {
+          setValue('brand', initialData.brand)
+        }, 0)
+      }
+
       // 기존 이미지 설정 (BillboardEditForm과 동일한 방식)
       if (initialData.image_url) {
         if (Array.isArray(initialData.image_url) && initialData.image_url.length > 0) {
@@ -558,11 +566,15 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         <Card className="p-6">
           <FormSection title="패키지 정보" description="엘리베이터 패키지의 특성을 입력해주세요.">
             <FormGroup>
-              <TextField
+              <SelectField
                 label="브랜드"
                 name="brand"
                 required
-                placeholder="예: 현대건설, 삼성물산"
+                options={[
+                  { value: '포커스미디어', label: '포커스미디어' },
+                  { value: '미디어믿', label: '미디어믿' },
+                  { value: '타운보드S', label: '타운보드S' },
+                ]}
                 value={watch('brand')}
                 onChange={(value) => setValue('brand', value)}
                 error={errors.brand?.message}
