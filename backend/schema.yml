@@ -3923,8 +3923,7 @@ components:
           maxLength: 255
         title:
           type: string
-          description: SEO 메타 타이틀
-          maxLength: 255
+          readOnly: true
         description:
           type: string
           nullable: true
@@ -4319,8 +4318,7 @@ components:
           maxLength: 255
         title:
           type: string
-          description: SEO 메타 타이틀
-          maxLength: 255
+          readOnly: true
         description:
           type: string
           nullable: true
@@ -4653,8 +4651,7 @@ components:
           maxLength: 255
         title:
           type: string
-          description: SEO 메타 타이틀
-          maxLength: 255
+          readOnly: true
         description:
           type: string
           nullable: true
@@ -5571,8 +5568,7 @@ components:
           maxLength: 255
         title:
           type: string
-          description: SEO 메타 타이틀
-          maxLength: 255
+          readOnly: true
         description:
           type: string
           nullable: true
@@ -6152,8 +6148,7 @@ components:
           maxLength: 255
         title:
           type: string
-          description: SEO 메타 타이틀
-          maxLength: 255
+          readOnly: true
         description:
           type: string
           nullable: true

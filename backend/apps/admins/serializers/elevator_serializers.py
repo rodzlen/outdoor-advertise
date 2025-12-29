@@ -83,6 +83,7 @@ class ElevatorSerializer(MediaBaseSerializer):
             self.fields.pop("delete_options", None)
             self.fields.pop("update_coordinates", None)
             self.fields.pop("delete_coordinates", None)
+            self.fields.pop("title", None)
             self.fields.pop("image_url", None)
         # 상세조회(GET)에는 수정 관련 필드들만 제거
         elif request and request.method == "GET":
