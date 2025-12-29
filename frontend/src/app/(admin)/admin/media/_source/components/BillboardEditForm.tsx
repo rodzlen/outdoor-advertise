@@ -28,7 +28,6 @@ import {
 // 전광판 수정 스키마 (생성폼과 일치하도록 수정)
 const billboardEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
-  title: z.string().min(1, 'SEO 타이틀을 입력해주세요'),
   type: z.string().min(1, '타입을 입력해주세요'),
   orientation: z.string().min(1, '방향을 입력해주세요'),
   placement: z.string().min(1, '설치위치를 입력해주세요'),
@@ -119,7 +118,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     resolver: zodResolver(billboardEditSchema) as any,
     defaultValues: {
       name: '',
-      title: '',
       type: '',
       orientation: '',
       placement: '',
@@ -300,7 +298,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     if (initialData) {
       reset({
         name: initialData.name || '',
-        title: initialData.title || '',
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
@@ -557,16 +554,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
-              />
-
-              <TextField
-                label="SEO 타이틀"
-                name="title"
-                required
-                placeholder="예: 매체이름 | 애드로버 AI"
-                value={watch('title')}
-                onChange={(value) => setValue('title', value)}
-                error={errors.title?.message}
               />
 
               <TextField

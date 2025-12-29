@@ -29,7 +29,6 @@ import { useQueryClient } from '@tanstack/react-query'
 // 엘리베이터 패키지 수정 스키마
 const elevatorPackageEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
-  title: z.string().min(1, '제목을 입력해주세요'),
   description: z.string().optional(),
   brand: z.string().min(1, '브랜드를 입력해주세요'),
   region_description: z.string().optional(),
@@ -286,7 +285,6 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
     if (initialData) {
       reset({
         name: initialData.name || '',
-        title: initialData.title || '',
         description: initialData.description || '',
         brand: initialData.brand || '',
         region_description: initialData.region_description || '',
@@ -452,7 +450,6 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
       const formData = new FormData()
       formData.append('name', data.name)
-      formData.append('title', data.title)
       formData.append('description', data.description || '')
       formData.append('brand', data.brand)
       formData.append('region_description', data.region_description || '')
@@ -548,16 +545,6 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
-              />
-
-              <TextField
-                label="SEO 타이틀"
-                name="title"
-                required
-                placeholder="SEO 메타 제목을 입력하세요"
-                value={watch('title')}
-                onChange={(value) => setValue('title', value)}
-                error={errors.title?.message}
               />
 
               <TextAreaField

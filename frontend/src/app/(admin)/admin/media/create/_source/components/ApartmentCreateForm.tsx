@@ -253,16 +253,6 @@ export function ApartmentCreateForm() {
               onChange={(value) => setValue('name', value)}
               error={errors.name?.message}
             />
-
-            <TextField
-              label="SEO 타이틀"
-              name="title"
-              required
-              placeholder="예: 매체이름 | 애드로버 AI"
-              value={watch('title')}
-              onChange={(value) => setValue('title', value)}
-              error={errors.title?.message}
-            />
           </FormGroup>
         </FormSection>
       </Card>

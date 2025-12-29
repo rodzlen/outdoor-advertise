@@ -284,15 +284,6 @@ export function ElevatorPackageCreateForm() {
               onChange={(value) => setValue('name', value)}
               error={errors.name?.message}
             />
-            <TextField
-              label="SEO 타이틀"
-              name="title"
-              required
-              placeholder="SEO 타이틀을 입력해주세요"
-              value={watch('title')}
-              onChange={(value) => setValue('title', value)}
-              error={errors.title?.message}
-            />
           </FormGroup>
           <TextAreaField
             label="상세 설명"

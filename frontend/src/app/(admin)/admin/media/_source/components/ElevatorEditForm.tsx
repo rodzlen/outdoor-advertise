@@ -28,7 +28,6 @@ import { useQueryClient } from '@tanstack/react-query'
 // 엘리베이터 수정 스키마
 const elevatorEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
-  title: z.string().min(1, '제목을 입력해주세요'),
   type: z.string().optional(),
   orientation: z.string().optional(),
   placement: z.string().optional(),
@@ -125,7 +124,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
     resolver: zodResolver(elevatorEditSchema),
     defaultValues: {
       name: '',
-      title: '',
       type: '',
       orientation: '',
       placement: '',
@@ -220,7 +218,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
     if (initialData) {
       reset({
         name: initialData.name || '',
-        title: initialData.title || '',
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
@@ -302,7 +299,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       // FormData 생성
       const formData = new FormData()
       formData.append('name', data.name)
-      formData.append('title', data.title)
       formData.append('type', data.type || '')
       formData.append('orientation', data.orientation || '')
       formData.append('placement', data.placement || '')
@@ -402,16 +398,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
-              />
-
-              <TextField
-                label="SEO 타이틀"
-                name="title"
-                required
-                placeholder="SEO 메타 제목을 입력하세요"
-                value={watch('title')}
-                onChange={(value) => setValue('title', value)}
-                error={errors.title?.message}
               />
 
               <TextField

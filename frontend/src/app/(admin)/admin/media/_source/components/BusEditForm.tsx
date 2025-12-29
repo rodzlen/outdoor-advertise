@@ -26,7 +26,6 @@ import { Input } from '@/components/ui/input'
 // 버스 단일 수정 스키마
 const busEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
-  title: z.string().min(1, '제목을 입력해주세요'),
   description: z.string().optional(),
   option_type: z.enum(['type A', 'type B']),
   type: z.string().min(1, '타입을 입력해 주세요'),
@@ -200,7 +199,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         if (!element) {
           const sectionMapping: { [key: string]: string } = {
             name: '#basic-info',
-            title: '#basic-info',
             description: '#basic-info',
             option_type: '#shelter-info',
             type: '#shelter-info',
@@ -288,7 +286,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     if (initialData) {
       reset({
         name: initialData.name || '',
-        title: initialData.title || '',
         description: initialData.description || '',
         option_type: initialData.option_type || 'type B',
         type: initialData.type || '',
@@ -519,7 +516,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       // FormData 생성 (multipart/form-data 지원)
       const formData = new FormData()
       formData.append('name', data.name)
-      formData.append('title', data.title)
       formData.append('description', data.description || '')
       formData.append('option_type', data.option_type)
       formData.append('type', data.type || '')
@@ -653,16 +649,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
-              />
-
-              <TextField
-                label="SEO 타이틀"
-                name="title"
-                required
-                placeholder="SEO 메타 제목을 입력하세요"
-                value={watch('title')}
-                onChange={(value) => setValue('title', value)}
-                error={errors.title?.message}
               />
 
               <TextAreaField

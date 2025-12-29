@@ -63,7 +63,6 @@ export function BusPackageCreateForm() {
     resolver: zodResolver(busPackageSchema) as any,
     defaultValues: {
       name: '',
-      title: '',
       description: '',
       address_description: '',
       start_at: '',
@@ -264,16 +263,6 @@ export function BusPackageCreateForm() {
               value={watch('name')}
               onChange={(value) => setValue('name', value)}
               error={errors.name?.message}
-            />
-
-            <TextField
-              label="제목"
-              name="title"
-              required
-              placeholder="SEO 메타 제목을 입력하세요"
-              value={watch('title')}
-              onChange={(value) => setValue('title', value)}
-              error={errors.title?.message}
             />
 
             <TextAreaField
