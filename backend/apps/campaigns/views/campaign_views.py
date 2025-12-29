@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import Prefetch
 from django.utils import timezone
 from drf_spectacular.utils import (
+    OpenApiExample,
     OpenApiParameter,
     OpenApiResponse,
     extend_schema,
@@ -376,8 +377,58 @@ class CampaignCreateAPIView(generics.CreateAPIView):
 @extend_schema(
     tags=["[Campaigns] Create CampaignMedia"],
     summary="캠페인 매체 생성.",
-    description=("캠페인에 매체와 옵션을 추가합니다."),
+    description=(
+        "캠페인에 매체와 옵션을 추가합니다.\n\n"
+        "**중복 검증 규칙:**\n"
+        "- 엘리베이터: 패키지와 단일 상품 간 중복 매체가 있으면 추가 불가\n"
+        "- 버스: 동일한 정류장이 있으면 추가 불가\n\n"
+        "**에러 메시지 형식:**\n"
+        "- duplicate_media: '{추가하려는 매체명} - 중복되는 매체: {기존 매체명1, 매체명2...}'"
+    ),
     request=CampaignMediaAddSerializer,
+    responses={
+        201: CampaignMediaAddSerializer,
+        400: OpenApiResponse(
+            description="Bad Request",
+            examples=[
+                OpenApiExample(
+                    "Duplicate Media Error",
+                    value={
+                        "duplicate_media": "엘리베이터 패키지A - 중복되는 매체: 엘리베이터 단일B, 엘리베이터 패키지C"
+                    },
+                ),
+                OpenApiExample(
+                    "Invalid Status Error", 
+                    value={
+                        "campaign_status": "계획중인 캠페인에만 매체를 추가할 수 있습니다."
+                    }
+                ),
+                OpenApiExample(
+                    "Invalid Options Error",
+                    value={
+                        "options": "Options [123, 456] are not linked to media 789."
+                    }
+                ),
+            ]
+        ),
+        404: OpenApiResponse(
+            description="Not Found",
+            examples=[
+                OpenApiExample(
+                    "Campaign Not Found",
+                    value={
+                        "campaign_id": "Campaign ID 123 not found or unauthorized."
+                    }
+                ),
+                OpenApiExample(
+                    "Media Not Found", 
+                    value={
+                        "media_id": "Media ID 456 not found."
+                    }
+                ),
+            ]
+        ),
+    }
 )
 class CampaignMediaCreateView(generics.CreateAPIView):
     """
