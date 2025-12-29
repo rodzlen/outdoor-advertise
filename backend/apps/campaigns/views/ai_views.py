@@ -1,10 +1,11 @@
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Dict, List, Tuple
 
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Case, IntegerField, Q, Value, When
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -201,9 +202,8 @@ class CreateAICampaignView(APIView):
                     CampaignOption.objects.bulk_create(campaign_option_to_create)
 
             # 사용량 업데이트
-            now = datetime.now()
-            tomorrow_midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
-            tomorrow_midnight = tomorrow_midnight.replace(day=tomorrow_midnight.day + 1)
+            now = timezone.now()
+            tomorrow_midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
             ttl = int((tomorrow_midnight - now).total_seconds())
 
             # 사용량 증가 (자정까지 TTL 설정)
@@ -247,9 +247,8 @@ class AIUsageView(APIView):
         max_usage = 10
 
         # 자정 시각 계산
-        now = datetime.now()
-        tomorrow_midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        tomorrow_midnight = tomorrow_midnight.replace(day=tomorrow_midnight.day + 1)
+        now = timezone.now()
+        tomorrow_midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
 
         return Response(
             {
