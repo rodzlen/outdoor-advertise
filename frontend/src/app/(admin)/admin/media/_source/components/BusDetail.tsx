@@ -9,7 +9,7 @@ interface BusDetailProps {
 export function BusDetail({ media }: BusDetailProps) {
   const specs = [
     { label: '타입', value: media.type, show: !!media.type },
-    { label: '스펙', value: media.spec, show: !!media.spec },
+    { label: '인치', value: media.spec, show: !!media.spec },
     { label: '해상도', value: media.resolution, show: !!media.resolution },
     { label: '기기 수', value: media.device ? `${media.device}개` : '', show: !!media.device },
     { label: '면 수', value: media.surface ? `${media.surface}개` : '', show: !!media.surface },

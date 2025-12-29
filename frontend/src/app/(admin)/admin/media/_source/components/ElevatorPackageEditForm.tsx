@@ -32,7 +32,7 @@ const elevatorPackageEditSchema = z.object({
   description: z.string().optional(),
   brand: z.string().min(1, '브랜드를 입력해주세요'),
   region_description: z.string().optional(),
-  spec: z.number().min(1, '스펙을 입력해주세요'),
+  spec: z.number().min(1, '인치를 입력해주세요'),
   resolution_width: z.number().min(1, '해상도(가로)를 입력해주세요'),
   resolution_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
   start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
@@ -260,7 +260,9 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATOR_PACKAGES_RETRIEVE'] })
         // 특정 매체의 상세 데이터 캐시 무효화
-        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATOR_PACKAGES_RETRIEVE_2', { mediaId: parseInt(mediaId) }] })
+        queryClient.invalidateQueries({
+          queryKey: ['V_1_ADMINS_ELEVATOR_PACKAGES_RETRIEVE_2', { mediaId: parseInt(mediaId) }],
+        })
         // 옵션 데이터 캐시도 무효화
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         addNotification({
@@ -576,7 +578,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
               />
 
               <TextField
-                label="스펙"
+                label="인치"
                 name="spec"
                 type="number"
                 required

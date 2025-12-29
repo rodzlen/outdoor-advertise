@@ -30,9 +30,7 @@ export function ElevatorPackageDetail({ media }: ElevatorPackageDetailProps) {
         {media.region_description && (
           <div className="space-y-2">
             <p className="font-medium">적용 지역:</p>
-            <p className="rounded bg-gray-50 p-2 text-sm">
-              {media.region_description}
-            </p>
+            <p className="rounded bg-gray-50 p-2 text-sm">{media.region_description}</p>
           </div>
         )}
 
@@ -40,7 +38,7 @@ export function ElevatorPackageDetail({ media }: ElevatorPackageDetailProps) {
           <div className="space-y-2">
             <p className="font-medium">패키지 스펙:</p>
             <div className="space-y-1 rounded bg-gray-50 p-3 text-sm">
-              <p>화면 크기: {media.spec}인치</p>
+              <p>인치: {media.spec}인치</p>
               <p>
                 해상도: {media.resolution_width} × {media.resolution_height}
               </p>
@@ -50,23 +48,16 @@ export function ElevatorPackageDetail({ media }: ElevatorPackageDetailProps) {
 
         {media.package_items && media.package_items.length > 0 && (
           <div className="space-y-2">
-            <p className="font-medium">
-              포함 매체 ({media.package_items.length}개):
-            </p>
+            <p className="font-medium">포함 매체 ({media.package_items.length}개):</p>
             <div className="max-h-40 space-y-1 overflow-y-auto">
-              {media.package_items
-                .slice(0, 10)
-                .map((item: any, idx: number) => (
-                  <div
-                    key={idx}
-                    className="flex justify-between rounded bg-gray-50 p-2 text-sm"
-                  >
-                    <span>{item.name}</span>
-                    <span className="text-gray-500">
-                      {item.location ? `${item.location.district} ${item.location.town}` : ''}
-                    </span>
-                  </div>
-                ))}
+              {media.package_items.slice(0, 10).map((item: any, idx: number) => (
+                <div key={idx} className="flex justify-between rounded bg-gray-50 p-2 text-sm">
+                  <span>{item.name}</span>
+                  <span className="text-gray-500">
+                    {item.location ? `${item.location.district} ${item.location.town}` : ''}
+                  </span>
+                </div>
+              ))}
               {media.package_items.length > 10 && (
                 <p className="p-2 text-sm text-gray-500">
                   외 {media.package_items.length - 10}개 매체

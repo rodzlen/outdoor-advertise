@@ -41,7 +41,7 @@ const elevatorEditSchema = z.object({
   waiting_area_monitor: z.number().min(0, '대기공간 모니터 수를 입력해주세요').optional(),
   total_structure: z.number().min(1, '총 구좌 수를 입력해주세요'),
   unit_price: z.number().min(0, '단가를 입력해주세요'),
-  spec: z.number().min(0, '스펙을 입력해주세요'),
+  spec: z.number().min(0, '인치를 입력해주세요'),
   resolution_width: z.number().min(1, '해상도(가로)를 입력해주세요'),
   resolution_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
   start_at: z.string().optional(),
@@ -570,7 +570,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="스펙"
+                  label="인치"
                   name="spec"
                   type="number"
                   required

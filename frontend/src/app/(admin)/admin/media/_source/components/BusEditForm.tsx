@@ -254,7 +254,9 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BUS_SINGLES_RETRIEVE'] })
         // 특정 매체의 상세 데이터 캐시 무효화
-        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BUS_SINGLES_RETRIEVE_2', { mediaId: parseInt(mediaId) }] })
+        queryClient.invalidateQueries({
+          queryKey: ['V_1_ADMINS_BUS_SINGLES_RETRIEVE_2', { mediaId: parseInt(mediaId) }],
+        })
         // 옵션 데이터 캐시도 무효화
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         addNotification({
@@ -667,9 +669,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                 <select
                   className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
                   value={watch('option_type')}
-                  onChange={(e) =>
-                    setValue('option_type', e.target.value as 'type A' | 'type B')
-                  }
+                  onChange={(e) => setValue('option_type', e.target.value as 'type A' | 'type B')}
                 >
                   <option value="type A">type A (정류장별 개별 옵션)</option>
                   <option value="type B">type B (공통 옵션)</option>
@@ -775,7 +775,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
             <FormGroup>
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="스펙"
+                  label="인치"
                   name="spec"
                   placeholder="예: 55인치 4K LED"
                   value={watch('spec')}
