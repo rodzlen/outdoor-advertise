@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import Prefetch
 from django.utils import timezone
 from drf_spectacular.utils import (
+    OpenApiExample,
     OpenApiParameter,
     OpenApiResponse,
     extend_schema,
@@ -68,52 +69,86 @@ class CampaignDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        from apps.medias.models import ElevatorPKGItem
+        from apps.medias.models import ElevatorPKGItem, MediaCoordinate
 
-        # --- 옵션 Prefetch (bus_stop 제거 - 불필요) ---
+        # --- 옵션 Prefetch - 필요한 필드만 조회 ---
         option_prefetch = Prefetch(
             "campaign_medias",
-            queryset=CampaignOption.objects.select_related("option"),
+            queryset=CampaignOption.objects.select_related("option").only(
+                "campaign_option_id",
+                "option__option_id",
+                "option__transmission_second",
+                "option__transmission_per_day",
+                "option__price",
+                "option__description",
+            ),
             to_attr="_prefetched_options_list",
         )
 
-        # --- BusAd용 정류소 Prefetch ---
-        bus_stop_prefetch = Prefetch(
-            "media__busad__ad_items",
-            queryset=BusStopItem.objects.select_related("bus_stop"),
-            to_attr="_prefetched_bus_stop_items",
-        )
-
-        # --- 좌표 Prefetch ---
+        # --- 좌표 Prefetch (billboard, elevator 단일용) - 필요한 필드만 ---
         coordinate_prefetch = Prefetch(
             "media__media_coordinates",
-            queryset=MediaCoordinate.objects.select_related("coordinate"),
+            queryset=MediaCoordinate.objects.select_related("coordinate").only(
+                "media_coordinate_id", "coordinate__lat", "coordinate__lon"
+            ),
             to_attr="_prefetched_coordinates",
         )
 
-        # --- 엘리베이터 패키지의 연결된 광고들과 좌표 Prefetch ---
+        # --- 버스 정류소 Prefetch - 좌표만 필요 ---
+        bus_stop_prefetch = Prefetch(
+            "media__busad__ad_items",
+            queryset=BusStopItem.objects.select_related("bus_stop").only(
+                "bus_stop_item_id", "bus_stop__lat", "bus_stop__lon"
+            ),
+            to_attr="_prefetched_bus_stop_items",
+        )
+
+        # --- 엘리베이터 패키지 전용 Prefetch - 좌표만 필요 ---
         elevator_pkg_prefetch = Prefetch(
             "media__elevatorpkg__elevatorpkgitem_set",
-            queryset=ElevatorPKGItem.objects.select_related("elevator_ad").prefetch_related(
+            queryset=ElevatorPKGItem.objects.select_related("elevator_ad")
+            .only("elevator_pkg_item_id", "elevator_ad__media_id")
+            .prefetch_related(
                 Prefetch(
                     "elevator_ad__media_coordinates",
-                    queryset=MediaCoordinate.objects.select_related("coordinate"),
+                    queryset=MediaCoordinate.objects.select_related("coordinate").only(
+                        "media_coordinate_id", "coordinate__lat", "coordinate__lon"
+                    ),
                     to_attr="_prefetched_coordinates",
                 )
             ),
         )
 
-        # CampaignMedia 쿼리셋 최적화 - campaign_media_id 순으로 정렬
+        # 조건부 select_related - 필요한 관계만
         campaign_media_queryset = (
-            CampaignMedia.objects.select_related(
-                "media", "media__busad", "media__billboardad", "media__elevatorad", "media__elevatorpkg"
+            CampaignMedia.objects.select_related("media")
+            .only(
+                # CampaignMedia 필드
+                "campaign_item_id",
+                "media_id",
+                "price",
+                "period_value",
+                "period_type",
+                # Media 필드 - serializer에서 필요한 것만
+                "media__media_id",
+                "media__media_category",
+                "media__name",
+                "media__is_package",
+                "media__image_url",
             )
-            .prefetch_related(option_prefetch, bus_stop_prefetch, coordinate_prefetch, elevator_pkg_prefetch)
+            .prefetch_related(
+                option_prefetch,
+                coordinate_prefetch,
+                bus_stop_prefetch,
+                elevator_pkg_prefetch,
+            )
             .order_by("campaign_item_id")
         )
 
-        # 공유 기능을 위해 모든 캠페인 조회 (사용자 필터링 제거)
-        queryset = Campaign.objects.all().prefetch_related(Prefetch("medias", queryset=campaign_media_queryset))
+        # 캠페인 쿼리셋 - 필요한 필드만
+        queryset = Campaign.objects.only(
+            "campaign_id", "title", "status", "ai_report", "budget", "hope_start_date", "user_id"
+        ).prefetch_related(Prefetch("medias", queryset=campaign_media_queryset))
 
         return queryset
 
@@ -342,8 +377,44 @@ class CampaignCreateAPIView(generics.CreateAPIView):
 @extend_schema(
     tags=["[Campaigns] Create CampaignMedia"],
     summary="캠페인 매체 생성.",
-    description=("캠페인에 매체와 옵션을 추가합니다."),
+    description=(
+        "캠페인에 매체와 옵션을 추가합니다.\n\n"
+        "**중복 검증 규칙:**\n"
+        "- 엘리베이터: 패키지와 단일 상품 간 중복 매체가 있으면 추가 불가\n"
+        "- 버스: 동일한 정류장이 있으면 추가 불가\n\n"
+        "**에러 메시지 형식:**\n"
+        "- duplicate_media: '{추가하려는 매체명} - 중복되는 매체: {기존 매체명1, 매체명2...}'"
+    ),
     request=CampaignMediaAddSerializer,
+    responses={
+        201: CampaignMediaAddSerializer,
+        400: OpenApiResponse(
+            description="Bad Request",
+            examples=[
+                OpenApiExample(
+                    "Duplicate Media Error",
+                    value={
+                        "duplicate_media": "엘리베이터 패키지A - 중복되는 매체: 엘리베이터 단일B, 엘리베이터 패키지C"
+                    },
+                ),
+                OpenApiExample(
+                    "Invalid Status Error", value={"campaign_status": "계획중인 캠페인에만 매체를 추가할 수 있습니다."}
+                ),
+                OpenApiExample(
+                    "Invalid Options Error", value={"options": "Options [123, 456] are not linked to media 789."}
+                ),
+            ],
+        ),
+        404: OpenApiResponse(
+            description="Not Found",
+            examples=[
+                OpenApiExample(
+                    "Campaign Not Found", value={"campaign_id": "Campaign ID 123 not found or unauthorized."}
+                ),
+                OpenApiExample("Media Not Found", value={"media_id": "Media ID 456 not found."}),
+            ],
+        ),
+    },
 )
 class CampaignMediaCreateView(generics.CreateAPIView):
     """

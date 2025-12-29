@@ -64,7 +64,7 @@ class CampaignListSerializer(serializers.ModelSerializer):
                     region_name=settings.AWS_S3_REGION_NAME,
                 )
                 bucket_name = settings.AWS_STORAGE_BUCKET_NAME
-                prefix = f"common/bus/digital-shelter/"
+                prefix = f"common/bus/"
 
                 response = s3_client.list_objects_v2(Bucket=bucket_name, Prefix=prefix)
 
@@ -238,35 +238,69 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
             media = media_obj.media
             media_id = media.media_id
 
-            # 패키지는 좌표 제외
+            # 패키지 여부에 따라 다른 로직 적용
             if media.is_package:
-                continue
+                # 엘리베이터 패키지: ElevatorPKGItem의 각 elevator_ad 좌표
+                if media.media_category == "elevator_pkg" and hasattr(media, "elevatorpkg"):
+                    for pkg_item in media.elevatorpkg.elevatorpkgitem_set.all():
+                        elevator_ad = pkg_item.elevator_ad
+                        for coord in elevator_ad.media_coordinates.all():
+                            if coord.coordinate and coord.coordinate.lat and coord.coordinate.lon:
+                                points_list.append(
+                                    {
+                                        "media_id": media_id,
+                                        "lat": Decimal(str(coord.coordinate.lat)),
+                                        "lon": Decimal(str(coord.coordinate.lon)),
+                                    }
+                                )
 
-            # BusAd의 경우 BusStop에서 좌표 가져오기
-            if media.media_category == "bus" and hasattr(media, "busad"):
-                bus_stop_items = getattr(media.busad, "_prefetched_bus_stop_items", [])
-                for item in bus_stop_items:
-                    if item.bus_stop and item.bus_stop.lat and item.bus_stop.lon:
-                        points_list.append(
-                            {
-                                "media_id": media_id,
-                                "lat": Decimal(str(item.bus_stop.lat)),
-                                "lon": Decimal(str(item.bus_stop.lon)),
-                            }
-                        )
+                # 버스 패키지: 기존 로직과 동일 (busad의 ad_items에서 좌표)
+                elif media.media_category == "bus_pkg" and hasattr(media, "busad"):
+                    bus_stop_items = getattr(media.busad, "_prefetched_bus_stop_items", [])
+                    if not bus_stop_items:  # prefetch되지 않았다면 직접 조회
+                        bus_stop_items = media.busad.ad_items.all()
 
-            # BillboardAD, ElevatorAD의 경우 MediaCoordinate에서 좌표 가져오기
+                    for item in bus_stop_items:
+                        if item.bus_stop and item.bus_stop.lat and item.bus_stop.lon:
+                            points_list.append(
+                                {
+                                    "media_id": media_id,
+                                    "lat": Decimal(str(item.bus_stop.lat)),
+                                    "lon": Decimal(str(item.bus_stop.lon)),
+                                }
+                            )
             else:
-                coordinates = getattr(media, "_prefetched_coordinates", [])
-                for coord in coordinates:
-                    if coord.coordinate and coord.coordinate.lat and coord.coordinate.lon:
-                        points_list.append(
-                            {
-                                "media_id": media_id,
-                                "lat": Decimal(str(coord.coordinate.lat)),
-                                "lon": Decimal(str(coord.coordinate.lon)),
-                            }
-                        )
+                # 단일 상품
+                if media.media_category == "bus" and hasattr(media, "busad"):
+                    # BusAd의 경우 BusStop에서 좌표 가져오기
+                    bus_stop_items = getattr(media.busad, "_prefetched_bus_stop_items", [])
+                    if not bus_stop_items:  # prefetch되지 않았다면 직접 조회
+                        bus_stop_items = media.busad.ad_items.all()
+
+                    for item in bus_stop_items:
+                        if item.bus_stop and item.bus_stop.lat and item.bus_stop.lon:
+                            points_list.append(
+                                {
+                                    "media_id": media_id,
+                                    "lat": Decimal(str(item.bus_stop.lat)),
+                                    "lon": Decimal(str(item.bus_stop.lon)),
+                                }
+                            )
+                else:
+                    # BillboardAD, ElevatorAD의 경우 MediaCoordinate에서 좌표 가져오기
+                    coordinates = getattr(media, "_prefetched_coordinates", [])
+                    if not coordinates:  # prefetch되지 않았다면 직접 조회
+                        coordinates = media.media_coordinates.all()
+
+                    for coord in coordinates:
+                        if coord.coordinate and coord.coordinate.lat and coord.coordinate.lon:
+                            points_list.append(
+                                {
+                                    "media_id": media_id,
+                                    "lat": Decimal(str(coord.coordinate.lat)),
+                                    "lon": Decimal(str(coord.coordinate.lon)),
+                                }
+                            )
 
         return points_list
 
@@ -417,6 +451,79 @@ class CampaignMediaAddSerializer(serializers.ModelSerializer):
             media = Media.objects.get(pk=media_id)
         except Media.DoesNotExist:
             raise serializers.ValidationError({"media_id": f"Media ID {media_id} not found."}, code="not_found")
+
+        # 2-1. 엘리베이터/버스 중복 검증 (업데이트 모드가 아닐 때만)
+        if not data.get("update_mode"):
+            # 현재 캠페인의 기존 매체들 조회
+            existing_medias = (
+                CampaignMedia.objects.filter(campaign=campaign)
+                .select_related("media", "media__elevatorad", "media__elevatorpkg", "media__busad")
+                .prefetch_related("media__elevatorpkg__elevatorpkgitem_set__elevator_ad")
+            )
+
+            # 추가하려는 매체 정보
+            adding_media = media
+            conflicting_medias = []
+
+            # 엘리베이터 중복 검증
+            if adding_media.media_category in ["elevator", "elevator_pkg"]:
+                # 추가하려는 매체가 패키지인 경우 포함된 단일 매체 ID들 추출
+                if adding_media.is_package and hasattr(adding_media, "elevatorpkg"):
+                    adding_elevator_ids = set(
+                        adding_media.elevatorpkg.elevatorpkgitem_set.values_list("elevator_ad_id", flat=True)
+                    )
+                else:
+                    adding_elevator_ids = {adding_media.media_id}
+
+                # 기존 매체들 검사
+                for existing_cm in existing_medias:
+                    existing_media = existing_cm.media
+                    if existing_media.media_category in ["elevator", "elevator_pkg"]:
+                        # 기존 매체가 패키지인 경우 포함된 단일 매체 ID들 추출
+                        if existing_media.is_package and hasattr(existing_media, "elevatorpkg"):
+                            existing_elevator_ids = set(
+                                existing_media.elevatorpkg.elevatorpkgitem_set.values_list("elevator_ad_id", flat=True)
+                            )
+                        else:
+                            existing_elevator_ids = {existing_media.media_id}
+
+                        # 중복 확인
+                        if adding_elevator_ids & existing_elevator_ids:
+                            conflicting_medias.append(existing_media.name)
+
+            # 버스 중복 검증 (정류장 기준)
+            elif adding_media.media_category in ["bus", "bus_pkg"]:
+                # 추가하려는 매체의 정류장 코드들 추출
+                if hasattr(adding_media, "busad"):
+                    from apps.medias.models import BusStopItem
+
+                    adding_stop_codes = set(
+                        BusStopItem.objects.filter(bus_ad=adding_media.busad).values_list("bus_stop__code", flat=True)
+                    )
+                else:
+                    adding_stop_codes = set()
+
+                # 기존 매체들 검사
+                for existing_cm in existing_medias:
+                    existing_media = existing_cm.media
+                    if existing_media.media_category in ["bus", "bus_pkg"]:
+                        if hasattr(existing_media, "busad"):
+                            existing_stop_codes = set(
+                                BusStopItem.objects.filter(bus_ad=existing_media.busad).values_list(
+                                    "bus_stop__code", flat=True
+                                )
+                            )
+                        else:
+                            existing_stop_codes = set()
+
+                        # 정류장 중복 확인
+                        if adding_stop_codes & existing_stop_codes:
+                            conflicting_medias.append(existing_media.name)
+
+            # 중복이 있으면 에러 메시지 반환
+            if conflicting_medias:
+                error_message = f"{adding_media.name} - 중복되는 매체: {', '.join(conflicting_medias)}"
+                raise serializers.ValidationError({"duplicate_media": error_message}, code="duplicate_media")
 
         # 3. Options 유효성 검사 및 가격 계산
         option_ids = data.get("options")
