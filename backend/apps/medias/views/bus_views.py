@@ -118,11 +118,15 @@ class BusListView(generics.ListAPIView):
 
                     # 지역 매칭
                     match = True
-                    if city and loc.get("city", "").lower() != city.lower():
+                    loc_city = loc.get("city")
+                    loc_district = loc.get("district")
+                    loc_town = loc.get("town")
+
+                    if city and (not loc_city or loc_city.lower() != city.lower()):
                         match = False
-                    if district and match and loc.get("district", "").lower() != district.lower():
+                    if district and match and (not loc_district or loc_district.lower() != district.lower()):
                         match = False
-                    if town and match and loc.get("town", "").lower() != town.lower():
+                    if town and match and (not loc_town or loc_town.lower() != town.lower()):
                         match = False
 
                     if match:
