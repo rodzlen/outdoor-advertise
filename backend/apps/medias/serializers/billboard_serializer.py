@@ -67,21 +67,21 @@ class BillBoardListSerializer(serializers.ModelSerializer):
                 return serializer.validated_data
         return None
 
-    @extend_schema_field(LocationSerializer)
-    def get_location(self, obj: Media) -> dict | None:
+    @extend_schema_field(LocationSerializer(many=True))
+    def get_location(self, obj: Media) -> list:
         """
-        city, district, town만 반환합니다.
+        모든 media_locations의 city, district, town을 리스트로 반환합니다.
         """
-        # media_locations에서 첫 번째 location 가져오기
-        media_location = obj.media_locations.first()
-        if media_location and media_location.location:
-            location_instance = media_location.location
-            return {
-                "city": location_instance.city,
-                "district": location_instance.district,
-                "town": location_instance.town,
-            }
-        return None
+        locations = []
+        for media_location in obj.media_locations.all():
+            if media_location and media_location.location:
+                location_instance = media_location.location
+                locations.append({
+                    "city": location_instance.city,
+                    "district": location_instance.district,
+                    "town": location_instance.town,
+                })
+        return locations
 
     @extend_schema_field(CoordinateSerializer(many=True))
     def get_coordinates(self, obj):

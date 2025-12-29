@@ -3875,8 +3875,9 @@ components:
           description: image_url (ArrayField)에서 첫 번째 URL(대표 이미지)만 반환합니다.
           readOnly: true
         location:
-          allOf:
-          - $ref: '#/components/schemas/Location'
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
           readOnly: true
         period_value:
           type: integer
