@@ -13,12 +13,12 @@ export class CampaignLocationApi<SecurityDataType = unknown> extends HttpClient<
    * @description 입력된 키워드로 주소를 검색합니다. 정확한 일치뿐만 아니라 부분 포함 검색도 지원합니다.
    *
    * @tags [Campaign] Location
-   * @name V1CampaignsLocaionSearchRetrieve
+   * @name V1CampaignsLocationSearchRetrieve
    * @summary 주소 검색 API
-   * @request GET:/api/v1/campaigns/locaion-search/
+   * @request GET:/api/v1/campaigns/location-search/
    * @secure
    */
-  v1CampaignsLocaionSearchRetrieve = (variables: {
+  v1CampaignsLocationSearchRetrieve = (variables: {
     query: {
       /** 검색할 주소 키워드 (예: 강남, 서울 강남구, 경기도 성남시) */
       keyword: string
@@ -26,7 +26,7 @@ export class CampaignLocationApi<SecurityDataType = unknown> extends HttpClient<
     params?: RequestParams
   }) =>
     this.request<LocationSearchResponseType, any>({
-      path: `/api/v1/campaigns/locaion-search/`,
+      path: `/api/v1/campaigns/location-search/`,
       method: 'GET',
       query: variables.query,
       secure: true,

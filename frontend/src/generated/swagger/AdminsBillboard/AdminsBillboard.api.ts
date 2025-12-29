@@ -56,7 +56,7 @@ export class AdminsBillboardApi<SecurityDataType = unknown> extends HttpClient<S
     })
 
   /**
-   * @description 특정 전광판의 정보를 수정합니다. 위치와 옵션도 함께 수정됩니다. **옵션 관리 방법:** - `option_ids`: 기존에 생성된 옵션의 ID 목록을 전달합니다. - 전달된 옵션 ID들로 기존 옵션 연결을 모두 대체합니다. - 새로운 옵션이 필요한 경우: 먼저 `/medias/{media_id}/options/create/` API로 옵션을 생성한 후, 생성된 옵션 ID를 포함하여 전달하세요. - 기존 옵션을 유지하려면: 유지할 옵션 ID들을 포함하여 전달하세요. - 모든 옵션을 제거하려면: 빈 배열 `[]`을 전달하세요.
+   * @description 특정 전광판의 정보를 수정합니다. 위치와 옵션도 함께 수정됩니다. **🔧 옵션 개별 관리 방법:** - `update_options`: 기존 옵션을 개별적으로 수정 - `[{"option_id": 1, "price": 60000}, {"option_id": 2, "transmission_second": 15}]` - 지정한 필드만 수정되며, 언급되지 않은 옵션은 그대로 유지 - `delete_options`: 특정 옵션들을 삭제 - `[1, 2, 3]` - 해당 option_id들만 삭제 - 언급되지 않은 옵션은 그대로 유지 **📍 좌표 개별 관리 방법:** - `update_coordinates`: 기존 좌표를 개별적으로 수정 - `[{"coordinate_id": 1, "lat": "37.123", "lon": "126.456"}]` - `delete_coordinates`: 특정 좌표들을 삭제 - `[1, 2, 3]` - 해당 coordinate_id들만 삭제 **✨ 장점:** 언급되지 않은 옵션/좌표는 변경되지 않아 안전하게 부분 수정 가능
    *
    * @tags [Admins] Billboard
    * @name V1AdminsBillboardsUpdatePartialUpdate
