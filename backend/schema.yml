@@ -1872,6 +1872,8 @@ paths:
       description: |-
         request를 사용하여 AI가 맞춤 항목을 추천합니다.
         추천받은 항목을 사용자 캠페인에 생성합니다.
+
+        **사용량 제한**: 사용자당 일일 최대 10회 생성 가능 (자정 초기화)
       summary: AI 캠페인 생성 API
       tags:
       - '[Campaigns] AI'
@@ -1894,11 +1896,39 @@ paths:
           scheme: bearer
           bearerFormat: JWT
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CampaignIdResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageLimitErrorResponse'
+          description: ''
+  /api/v1/campaigns/ai-usage/:
+    get:
+      operationId: v1_campaigns_ai_usage_retrieve
+      description: |-
+        현재 로그인한 사용자의 AI 캠페인 생성 사용량을 조회합니다.
+        reset_time의 형식은 2025-12-30 00:00:00입니다.
+      summary: AI 캠페인 사용량 조회 API
+      tags:
+      - '[Campaigns] AI'
+      security:
+      - jwtAuth: []
+      - BearerAuth:
+          type: http
+          scheme: bearer
+          bearerFormat: JWT
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIUsageResponse'
           description: ''
   /api/v1/campaigns/create/:
     post:
@@ -3311,6 +3341,26 @@ paths:
           description: ''
 components:
   schemas:
+    AIUsageResponse:
+      type: object
+      properties:
+        current_usage:
+          type: integer
+          description: 현재 사용량
+        max_usage:
+          type: integer
+          description: 최대 사용량
+        remaining:
+          type: integer
+          description: 남은 사용 가능 횟수
+        reset_time:
+          type: string
+          description: 초기화 시각 (자정)
+      required:
+      - current_usage
+      - max_usage
+      - remaining
+      - reset_time
     AddressInputRequest:
       type: object
       description: 주소 입력용 Serializer
@@ -7874,6 +7924,14 @@ components:
       - media_id
       - media_name
       - updated_options
+    UsageLimitErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: 사용량 초과 메시지
+      required:
+      - message
     UserDeleteRequest:
       type: object
       properties:

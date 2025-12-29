@@ -1,6 +1,8 @@
 import logging
+from datetime import datetime
 from typing import Dict, List, Tuple
 
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Case, IntegerField, Q, Value, When
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
@@ -25,15 +27,33 @@ logger = logging.getLogger(__name__)
 @extend_schema(
     tags=["[Campaigns] AI"],
     summary="AI 캠페인 생성 API",
-    description=("request를 사용하여 AI가 맞춤 항목을 추천합니다.\n" "추천받은 항목을 사용자 캠페인에 생성합니다."),
+    description=(
+        "request를 사용하여 AI가 맞춤 항목을 추천합니다.\n"
+        "추천받은 항목을 사용자 캠페인에 생성합니다.\n\n"
+        "**사용량 제한**: 사용자당 일일 최대 10회 생성 가능 (자정 초기화)"
+    ),
     request=RequestSerializer,
-    responses=CampaignIdResponseSerializer,
+    responses={
+        201: CampaignIdResponseSerializer,
+        429: inline_serializer(
+            name="UsageLimitErrorResponse", fields={"message": serializers.CharField(help_text="사용량 초과 메시지")}
+        ),
+    },
 )
 class CreateAICampaignView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
         user = request.user
+        cache_key = f"ai_usage:{user.id}"  # UUID 사용
+
+        # 사용량 체크
+        current_usage = cache.get(cache_key, 0)
+        if current_usage >= 10:
+            return Response(
+                {"message": "일 최대 10회만 생성 가능합니다. 자정에 초기화 됩니다."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
 
         try:
             request_data = request.data.copy()
@@ -180,12 +200,65 @@ class CreateAICampaignView(APIView):
                 if campaign_option_to_create:
                     CampaignOption.objects.bulk_create(campaign_option_to_create)
 
+            # 사용량 업데이트
+            now = datetime.now()
+            tomorrow_midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            tomorrow_midnight = tomorrow_midnight.replace(day=tomorrow_midnight.day + 1)
+            ttl = int((tomorrow_midnight - now).total_seconds())
+
+            # 사용량 증가 (자정까지 TTL 설정)
+            cache.set(cache_key, current_usage + 1, ttl)
+
             logger.info(f"AI campaign created: user_id={user.id}, campaign_id={new_campaign.campaign_id}")
             return Response({"campaign_id": new_campaign.campaign_id}, status=status.HTTP_201_CREATED)
 
         except Exception as e:
             logger.error(f"create AI campaign error: {e}", exc_info=True)
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@extend_schema(
+    tags=["[Campaigns] AI"],
+    summary="AI 캠페인 사용량 조회 API",
+    description="현재 로그인한 사용자의 AI 캠페인 생성 사용량을 조회합니다.\nreset_time의 형식은 2025-12-30 00:00:00입니다.",
+    responses={
+        200: inline_serializer(
+            name="AIUsageResponse",
+            fields={
+                "current_usage": serializers.IntegerField(help_text="현재 사용량"),
+                "max_usage": serializers.IntegerField(help_text="최대 사용량"),
+                "remaining": serializers.IntegerField(help_text="남은 사용 가능 횟수"),
+                "reset_time": serializers.CharField(help_text="초기화 시각 (자정)"),
+            },
+        )
+    },
+)
+class AIUsageView(APIView):
+    """AI 캠페인 사용량 조회"""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        cache_key = f"ai_usage:{user.id}"
+
+        # 현재 사용량 조회
+        current_usage = cache.get(cache_key, 0)
+        max_usage = 10
+
+        # 자정 시각 계산
+        now = datetime.now()
+        tomorrow_midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        tomorrow_midnight = tomorrow_midnight.replace(day=tomorrow_midnight.day + 1)
+
+        return Response(
+            {
+                "current_usage": current_usage,
+                "max_usage": max_usage,
+                "remaining": max_usage - current_usage,
+                "reset_time": tomorrow_midnight.strftime("%Y-%m-%d %H:%M:%S"),
+            }
+        )
 
 
 class LocationSearchView(APIView):
