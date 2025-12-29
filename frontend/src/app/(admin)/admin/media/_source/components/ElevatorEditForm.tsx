@@ -39,7 +39,7 @@ const elevatorEditSchema = z.object({
   households: z.number().min(1, '세대수를 입력해주세요'),
   ev_internal_monitor: z.number().min(0, '엘리베이터 내부 모니터 수를 입력해주세요').optional(),
   waiting_area_monitor: z.number().min(0, '대기공간 모니터 수를 입력해주세요').optional(),
-  total_structure: z.number().min(1, '총 동수를 입력해주세요'),
+  total_structure: z.number().min(1, '총 구좌 수를 입력해주세요'),
   unit_price: z.number().min(0, '단가를 입력해주세요'),
   spec: z.number().min(0, '스펙을 입력해주세요'),
   resolution_width: z.number().min(1, '해상도(가로)를 입력해주세요'),
@@ -192,7 +192,9 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATORS_RETRIEVE'] })
         // 특정 매체의 상세 데이터 캐시 무효화
-        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATORS_RETRIEVE_2', { mediaId: parseInt(mediaId) }] })
+        queryClient.invalidateQueries({
+          queryKey: ['V_1_ADMINS_ELEVATORS_RETRIEVE_2', { mediaId: parseInt(mediaId) }],
+        })
         // 옵션 데이터 캐시도 무효화
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         addNotification({
@@ -493,7 +495,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
               </div>
 
               <TextField
-                label="총 동수"
+                label="총 구좌 수"
                 name="total_structure"
                 type="number"
                 required

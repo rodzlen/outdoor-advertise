@@ -29,7 +29,7 @@ export function ElevatorDetail({ media }: ElevatorDetailProps) {
       show: media.waiting_area_monitor !== undefined,
     },
     {
-      label: '총 동 수',
+      label: '총 구좌 수',
       value: media.total_structure ? `${media.total_structure}개` : '',
       show: !!media.total_structure,
     },

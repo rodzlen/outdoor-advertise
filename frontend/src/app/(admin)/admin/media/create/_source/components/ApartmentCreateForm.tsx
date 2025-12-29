@@ -364,7 +364,7 @@ export function ApartmentCreateForm() {
               />
 
               <TextField
-                label="총 동 수"
+                label="총 구좌 수"
                 name="total_structure"
                 type="number"
                 required
