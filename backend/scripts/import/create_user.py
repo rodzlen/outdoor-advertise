@@ -18,7 +18,6 @@ def create_users():
     new_user = User.objects.create_superuser(
         email="rex@helloooh.co.kr",
         password="helloAdrover!",
-        company_name="테스트회사",
         is_staff=True,
         name="관리자",
         phone="11000000000",
@@ -36,6 +35,16 @@ def create_users():
         is_profile_completed=True,
     )
     print("관리자가 생성되었습니다.")
+    new_user = User.objects.create_superuser(
+        email="admin@admin.co.kr",
+        password="admin1234!",
+        company_name="테스트회사",
+        is_staff=True,
+        name="관리자",
+        phone="11000050000",
+        social_provider="local",
+        is_profile_completed=True,
+    )
 
     return new_user, new_admin_user
 
