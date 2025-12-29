@@ -52,7 +52,7 @@ class CampaignListSerializer(serializers.ModelSerializer):
         media = first_media.media
 
         # 버스 광고이고 디지털쉘터인 경우
-        if hasattr(media, "busad") and media.busad and media.busad.shelter_type == "디지털쉘터":
+        if hasattr(media, "busad") and media.busad and media.name.startswith("[디지털쉘터]"):
             import boto3
             from django.conf import settings
 
@@ -162,7 +162,7 @@ class CampaignMediaDetailSerializer(serializers.ModelSerializer):
 
         # 버스 공통 이미지 처리 (디지털쉘터만)
         elif media.media_category in ["bus", "bus_pkg"]:
-            if hasattr(media, "busad") and media.busad.shelter_type == "디지털쉘터":
+            if hasattr(media, "busad") and media.name.startswith("[디지털쉘터]"):
                 common_images = get_common_bus_images()
                 all_images.extend(common_images)
 

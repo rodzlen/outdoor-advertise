@@ -10,12 +10,15 @@ from apps.admins.serializers.input_serializers import (
     AddressInputSerializer,
     BusStopCodeInputSerializer,
     BusStopOptionSerializer,
+    BusUpdateOptionSerializer,
     CoordinateInputSerializer,
     ElevatorIdInputSerializer,
     LocationCodeInputSerializer,
     LocationInputSerializer,
     OptionIdInputSerializer,
     OptionInputSerializer,
+    UpdateCoordinateSerializer,
+    UpdateOptionSerializer,
 )
 
 # ============= Billboard Request Serializers =============
@@ -26,9 +29,7 @@ class BillboardCreateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드
     name = serializers.CharField(max_length=255, help_text="매체명")
-    title = serializers.CharField(max_length=255, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
@@ -48,6 +49,7 @@ class BillboardCreateRequestSerializer(serializers.Serializer):
     surface_amount = serializers.IntegerField(help_text="면 수")
     pixel_weight = serializers.IntegerField(required=False, allow_null=True, help_text="픽셀 가로")
     pixel_height = serializers.IntegerField(required=False, allow_null=True, help_text="픽셀 세로")
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
 
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, help_text="위치 코드 목록 (필수)")
@@ -60,9 +62,7 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=255, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=255, required=False, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
@@ -87,11 +87,22 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
     surface_amount = serializers.IntegerField(required=False, help_text="면 수")
     pixel_weight = serializers.IntegerField(required=False, allow_null=True, help_text="픽셀 가로")
     pixel_height = serializers.IntegerField(required=False, allow_null=True, help_text="픽셀 세로")
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
 
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
-    coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
+    update_options = UpdateOptionSerializer(
+        many=True, required=False, help_text="수정할 옵션 목록 - [{option_id(필수), price, ...}]"
+    )
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록 - [1, 2, 3]"
+    )
+    update_coordinates = UpdateCoordinateSerializer(
+        many=True, required=False, help_text="수정할 좌표 목록 - [{coordinate_id(필수), lat, lon, address}]"
+    )
+    delete_coordinates = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 좌표 ID 목록 - [1, 2, 3]"
+    )
 
 
 # ============= Elevator Request Serializers =============
@@ -102,9 +113,7 @@ class ElevatorCreateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드
     name = serializers.CharField(max_length=255, help_text="매체명")
-    title = serializers.CharField(max_length=255, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
@@ -129,6 +138,7 @@ class ElevatorCreateRequestSerializer(serializers.Serializer):
     spec = serializers.IntegerField(help_text="스펙")
     orientation = serializers.CharField(max_length=20)
     type = serializers.CharField(max_length=20)
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     placement = serializers.CharField(max_length=20)
     resolution_width = serializers.IntegerField(help_text="해상도 가로")
     resolution_height = serializers.IntegerField(help_text="해상도 세로")
@@ -144,9 +154,7 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=255, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=255, required=False, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
@@ -176,6 +184,7 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
     spec = serializers.IntegerField(required=False, help_text="스펙")
     orientation = serializers.CharField(max_length=20)
     type = serializers.CharField(max_length=20)
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     placement = serializers.CharField(max_length=20)
     resolution_width = serializers.IntegerField(required=False, help_text="해상도 가로")
     resolution_height = serializers.IntegerField(required=False, help_text="해상도 세로")
@@ -183,7 +192,16 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
     coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
+
+    # 개별 수정/삭제 필드
+    update_options = UpdateOptionSerializer(many=True, required=False, help_text="수정할 옵션 목록")
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록"
+    )
+    update_coordinates = UpdateCoordinateSerializer(many=True, required=False, help_text="수정할 좌표 목록")
+    delete_coordinates = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 좌표 ID 목록"
+    )
 
 
 # ============= Bus Request Serializers =============
@@ -194,9 +212,7 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드
     name = serializers.CharField(max_length=255, help_text="매체명")
-    title = serializers.CharField(max_length=255, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
@@ -207,8 +223,9 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+    option_type = serializers.ChoiceField(
+        choices=[("type A", "type A"), ("type B", "type B")],
+        help_text="옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)",
     )
     type = serializers.CharField(max_length=20, help_text="디지털 등")
     orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
@@ -216,6 +233,7 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     address_description = serializers.CharField(max_length=100, required=False, allow_blank=True, help_text="주소 설명")
     device = serializers.IntegerField(help_text="기기 수")
     surface = serializers.IntegerField(help_text="면 수")
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     total_structure_count = serializers.IntegerField(help_text="총 구조물 수")
     spec = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="스펙")
     resolution = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="해상도")
@@ -227,7 +245,7 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     options = OptionInputSerializer(
         many=True,
         required=False,
-        help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음",
+        help_text="새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음",
     )
 
 
@@ -236,11 +254,10 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=255, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=255, required=False, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
     period_type = serializers.ChoiceField(
         choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형"
@@ -254,8 +271,8 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드 (수정 시에도 모델 제약에 따라 required 유지)
-    shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], required=False, help_text="버스 쉘터 타입"
+    option_type = serializers.ChoiceField(
+        choices=[("type A", "type A"), ("type B", "type B")], required=False, help_text="버스 옵션 타입"
     )
     type = serializers.CharField(max_length=20, required=False, help_text="디지털 등")
     orientation = serializers.CharField(max_length=20, required=False, help_text="세로형, 가로형 등")
@@ -276,10 +293,25 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
     options = OptionInputSerializer(
         many=True,
         required=False,
-        help_text="새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음",
+        help_text="새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음",
     )
-    option_ids = OptionIdInputSerializer(
-        many=True, required=False, help_text="연결할 기존 옵션 ID 목록 - 예: [{'id': 9216}, {'id': 9217}]"
+
+    # 개별 수정/삭제 필드
+    update_options = BusUpdateOptionSerializer(
+        many=True,
+        required=False,
+        help_text="""옵션 수정/추가 목록:
+
+🔧 기존 옵션 수정: option_id 포함
+- type A: [{'option_id': 1, 'bus_stop_code': '14013', 'price': 60000}]
+- type B: [{'option_id': 2, 'price': 50000, 'transmission_second': 15}]
+
+➕ 새 옵션 추가: option_id 없음  
+- type A: [{'bus_stop_code': '14013', 'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}]
+- type B: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}]""",
+    )
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록 - 예: [1, 2, 3]"
     )
 
 
@@ -291,12 +323,11 @@ class ElevatorPackageCreateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드
     name = serializers.CharField(max_length=255, help_text="매체명")
-    title = serializers.CharField(max_length=255, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
     period_value = serializers.IntegerField(help_text="기간 값")
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], help_text="기간 유형")
     is_visible = serializers.BooleanField(default=True, help_text="노출 여부")
     images = serializers.ListField(
@@ -324,11 +355,10 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=255, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=255, required=False, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
     period_type = serializers.ChoiceField(
         choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형"
@@ -357,7 +387,12 @@ class ElevatorPackageUpdateRequestSerializer(serializers.Serializer):
         required=False,
         help_text="위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}]",
     )
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
+
+    # 개별 수정/삭제 필드
+    update_options = UpdateOptionSerializer(many=True, required=False, help_text="수정할 옵션 목록")
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록"
+    )
 
 
 # ============= BusPackage Request Serializers =============
@@ -368,11 +403,10 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드
     name = serializers.CharField(max_length=255, help_text="매체명")
-    title = serializers.CharField(max_length=255, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(help_text="시작 시간")
     end_at = serializers.TimeField(help_text="종료 시간")
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     period_value = serializers.IntegerField(help_text="기간 값")
     period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], help_text="기간 유형")
     is_visible = serializers.BooleanField(default=True, help_text="노출 여부")
@@ -381,8 +415,9 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+    option_type = serializers.ChoiceField(
+        choices=[("type A", "type A"), ("type B", "type B")],
+        help_text="옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)",
     )
     type = serializers.CharField(max_length=20, help_text="디지털 등")
     orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
@@ -408,11 +443,10 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
 
     # Media 공통 필드 (모두 선택사항)
     name = serializers.CharField(max_length=255, required=False, help_text="매체명")
-    title = serializers.CharField(max_length=255, required=False, help_text="제목")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    image_alt = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="이미지 alt 텍스트")
     start_at = serializers.TimeField(required=False, help_text="시작 시간")
     end_at = serializers.TimeField(required=False, help_text="종료 시간")
+    media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     period_value = serializers.IntegerField(required=False, help_text="기간 값")
     period_type = serializers.ChoiceField(
         choices=[("개월", "개월"), ("주", "주")], required=False, help_text="기간 유형"
@@ -426,8 +460,9 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
     )
 
     # 버스 고유 필드
-    shelter_type = serializers.ChoiceField(
-        choices=[("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "디지털쉘터")], help_text="버스 쉘터 타입"
+    option_type = serializers.ChoiceField(
+        choices=[("type A", "type A"), ("type B", "type B")],
+        help_text="옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)",
     )
     type = serializers.CharField(max_length=20, help_text="디지털 등")
     orientation = serializers.CharField(max_length=20, help_text="세로형, 가로형 등")
@@ -446,4 +481,9 @@ class BusPackageUpdateRequestSerializer(serializers.Serializer):
         required=False,
         help_text="위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}]",
     )
-    option_ids = OptionIdInputSerializer(many=True, required=False, help_text="연결할 기존 옵션 ID 목록")
+
+    # 개별 수정/삭제 필드
+    update_options = UpdateOptionSerializer(many=True, required=False, help_text="수정할 옵션 목록")
+    delete_options = serializers.ListField(
+        child=serializers.IntegerField(), required=False, help_text="삭제할 옵션 ID 목록"
+    )

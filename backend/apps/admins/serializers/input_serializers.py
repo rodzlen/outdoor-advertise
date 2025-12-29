@@ -22,7 +22,7 @@ class OptionInputSerializer(serializers.Serializer):
     transmission_per_day = serializers.IntegerField()
     price = serializers.IntegerField()
     description = serializers.CharField(max_length=50, required=False, allow_blank=True, allow_null=True)
-    bus_stop_code = serializers.CharField(required=False, help_text="디지털쉘터용 - 버스 정류장 코드")
+    bus_stop_code = serializers.CharField(required=False, help_text="type A(디지털쉘터)용 - 버스 정류장 코드")
 
 
 class LocationInputSerializer(serializers.Serializer):
@@ -73,27 +73,65 @@ class AddressInputSerializer(serializers.Serializer):
     )
 
 
-class BusStopOptionUpdateSerializer(serializers.Serializer):
-    """버스 정류소별 옵션 수정용 Serializer (기존 옵션 ID 연결)"""
+class UpdateOptionSerializer(serializers.Serializer):
+    """옵션 수정용 Serializer (전광판, 엘리베이터용)"""
 
-    bus_stop_code = serializers.CharField(help_text="버스 정류소 코드")
-    option_ids = serializers.ListField(child=serializers.IntegerField(), help_text="옵션 ID 목록")
+    option_id = serializers.IntegerField(required=True, help_text="수정할 옵션 ID (필수)")
+    transmission_second = serializers.IntegerField(required=False, help_text="송출 초")
+    transmission_per_day = serializers.IntegerField(required=False, help_text="일일 송출 횟수")
+    price = serializers.IntegerField(required=False, help_text="가격")
+    description = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="설명")
 
-    def to_internal_value(self, data):
-        """multipart로 들어온 문자열 데이터를 JSON으로 파싱"""
-        import json
 
-        # option_ids 처리
-        if "option_ids" in data and isinstance(data["option_ids"], str):
-            try:
-                option_ids_data = json.loads(data["option_ids"])
-                if not isinstance(option_ids_data, list):
-                    raise serializers.ValidationError({"option_ids": "배열이어야 합니다."})
-                if not all(isinstance(x, int) for x in option_ids_data):
-                    raise serializers.ValidationError({"option_ids": "모든 값은 정수여야 합니다."})
-                data = data.copy()
-                data["option_ids"] = option_ids_data
-            except json.JSONDecodeError:
-                raise serializers.ValidationError({"option_ids": "올바른 JSON 형식이 아닙니다."})
+class BusUpdateOptionSerializer(serializers.Serializer):
+    """버스 옵션 수정/생성용 Serializer"""
 
-        return super().to_internal_value(data)
+    option_id = serializers.IntegerField(
+        required=False, help_text="수정할 옵션 ID (수정 시 필수, 새 옵션 생성 시 생략)"
+    )
+    transmission_second = serializers.IntegerField(required=False, help_text="송출 초")
+    transmission_per_day = serializers.IntegerField(required=False, help_text="일일 송출 횟수")
+    price = serializers.IntegerField(required=False, help_text="가격")
+    description = serializers.CharField(max_length=50, required=False, allow_blank=True, help_text="설명")
+    bus_stop_code = serializers.CharField(required=False, help_text="버스 정류장 코드 (버스 단일 type A 전용)")
+
+
+class UpdateCoordinateSerializer(serializers.Serializer):
+    """좌표 수정용 Serializer"""
+
+    coordinate_id = serializers.IntegerField(required=True, help_text="수정할 좌표 ID (필수)")
+    lat = serializers.CharField(required=False, help_text="위도 (string으로 받아서 Decimal로 변환)")
+    lon = serializers.CharField(required=False, help_text="경도 (string으로 받아서 Decimal로 변환)")
+    address = serializers.CharField(max_length=255, required=False, allow_blank=True, help_text="주소")
+
+    def validate_lat(self, value):
+        """위도 값 유효성 검증 및 Decimal 변환 가능성 확인"""
+        if value is None:
+            return value
+
+        try:
+            from decimal import Decimal, InvalidOperation
+
+            decimal_value = Decimal(str(value))
+            # 위도 범위 검증 (-90 ~ 90)
+            if not (-90 <= decimal_value <= 90):
+                raise serializers.ValidationError("위도는 -90에서 90 사이의 값이어야 합니다.")
+            return value
+        except (InvalidOperation, ValueError, TypeError):
+            raise serializers.ValidationError("위도는 유효한 숫자 형태여야 합니다.")
+
+    def validate_lon(self, value):
+        """경도 값 유효성 검증 및 Decimal 변환 가능성 확인"""
+        if value is None:
+            return value
+
+        try:
+            from decimal import Decimal, InvalidOperation
+
+            decimal_value = Decimal(str(value))
+            # 경도 범위 검증 (-180 ~ 180)
+            if not (-180 <= decimal_value <= 180):
+                raise serializers.ValidationError("경도는 -180에서 180 사이의 값이어야 합니다.")
+            return value
+        except (InvalidOperation, ValueError, TypeError):
+            raise serializers.ValidationError("경도는 유효한 숫자 형태여야 합니다.")

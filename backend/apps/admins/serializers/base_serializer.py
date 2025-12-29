@@ -34,9 +34,10 @@ class LocationAddressSerializer(serializers.Serializer):
 class CoordinateOutputSerializer(serializers.Serializer):
     """좌표 응답용 시리얼라이저"""
 
-    lat = serializers.FloatField()
-    lon = serializers.FloatField()
-    address = serializers.CharField()
+    coordinate_id = serializers.IntegerField(help_text="좌표 ID")
+    lat = serializers.CharField(help_text="위도 (string 형태)")
+    lon = serializers.CharField(help_text="경도 (string 형태)")
+    address = serializers.CharField(help_text="상세주소")
 
 
 class MediaBaseSerializer(serializers.ModelSerializer):
@@ -105,6 +106,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
             "period_type",
             "is_visible",
             "images",
+            "media_classification",
         ]
 
     @property

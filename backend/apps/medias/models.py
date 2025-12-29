@@ -59,6 +59,7 @@ class Media(TimeStampedModel):
     )
     is_package = models.BooleanField(default=False, help_text="패키지 상품 여부", db_index=True)
     is_visible = models.BooleanField(default=True, help_text="노출 여부", db_index=True)
+    media_classification = models.CharField(max_length=255, null=True, blank=True, help_text="매체 구분")
 
     class Meta:
         db_table = "medias"
@@ -147,8 +148,8 @@ class BusAd(Media):
     미디어와 1대1로 media_id를 pk/fk 상속
     """
 
-    TYPE_CHOICES = [("스마트쉘터", "스마트쉘터"), ("디지털쉘터", "다지털쉘터")]
-    shelter_type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="쉘터 타입")
+    TYPE_CHOICES = [("type A", "type A"), ("type B", "type B")]
+    option_type = models.CharField(max_length=10, choices=TYPE_CHOICES, help_text="옵션 타입")
     orientation = models.CharField(max_length=20, help_text="가로형, 세로형 등")
     type = models.CharField(max_length=20, help_text="디지털 등")
     placement = models.CharField(max_length=20, help_text="실내, 실외 구분")

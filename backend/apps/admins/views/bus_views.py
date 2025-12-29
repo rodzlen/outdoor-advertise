@@ -22,14 +22,14 @@ from apps.medias.models import BusAd
     summary="🚌 버스 단일 광고 생성",
     description="""새로운 버스 단일 광고를 생성합니다.
 
-## 🔧 쉘터 타입별 동작 방식
+## 🔧 옵션 타입별 동작 방식
 
-### 🟦 디지털쉘터 (일반 버스 광고)
+### 🟦 type A (디지털쉘터 - 일반 버스 광고)
 - **특징**: 정류장마다 다른 광고 옵션을 설정할 수 있습니다
 - **Request 구조**:
   ```json
   {
-    "shelter_type": "디지털쉘터",
+    "option_type": "type A",
     "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
     "options": [
       {"transmission_second": 10, "price": 50000, "bus_stop_code": 14013},
@@ -39,12 +39,12 @@ from apps.medias.models import BusAd
   ```
 - **Response**: 정류소별로 옵션이 분리되어 나옴
 
-### 🟨 스마트쉘터 (통합 관리)
+### 🟨 type B (스마트쉘터 - 통합 관리)
 - **특징**: 모든 정류장이 동일한 광고 옵션을 공유합니다
 - **Request 구조**:
   ```json
   {
-    "shelter_type": "스마트쉘터",
+    "option_type": "type B",
     "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
     "options": [
       {"transmission_second": 10, "price": 50000}
@@ -54,8 +54,8 @@ from apps.medias.models import BusAd
 - **Response**: 정류소 목록과 공통 옵션이 분리되어 나옴
 
 ## 📝 주요 차이점
-- **디지털쉘터**: 옵션에 `bus_stop_code` 포함 ✅
-- **스마트쉘터**: 옵션에 `bus_stop_code` 없음 ❌""",
+- **type A (디지털쉘터)**: 옵션에 `bus_stop_code` 포함 ✅
+- **type B (스마트쉘터)**: 옵션에 `bus_stop_code` 없음 ❌""",
     request=BusSingleCreateRequestSerializer,
     responses={201: BusSingleSerializer},
 )
@@ -72,7 +72,7 @@ class BusSingleCreateView(generics.CreateAPIView):
 
 ## 📋 응답 데이터 구조
 
-### 🟦 디지털쉘터 응답 예시:
+### 🟦 type A (디지털쉘터) 응답 예시:
 ```json
 {
   "bus_stop_items": [
@@ -88,7 +88,7 @@ class BusSingleCreateView(generics.CreateAPIView):
 }
 ```
 
-### 🟨 스마트쉘터 응답 예시:
+### 🟨 type B (스마트쉘터) 응답 예시:
 ```json
 {
   "bus_stop_items": [
@@ -101,8 +101,8 @@ class BusSingleCreateView(generics.CreateAPIView):
 ```
 
 ## 🎯 핵심 차이점
-- **디지털쉘터**: 정류소별로 다른 옵션 → `bus_stop_items` 안에 `options` 포함
-- **스마트쉘터**: 모든 정류소가 동일한 옵션 → `response_options`에 공통 옵션 분리""",
+- **type A (디지털쉘터)**: 정류소별로 다른 옵션 → `bus_stop_items` 안에 `options` 포함
+- **type B (스마트쉘터)**: 모든 정류소가 동일한 옵션 → `response_options`에 공통 옵션 분리""",
     parameters=[
         OpenApiParameter(
             name="media_id",
@@ -135,7 +135,7 @@ class BusSingleDetailView(generics.RetrieveAPIView):
 ### 📝 새 옵션 추가 (`options` 사용)
 새로운 옵션을 생성하여 연결할 때 사용:
 
-**🟦 디지털쉘터:**
+**🟦 type A (디지털쉘터):**
 ```json
 {
   "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
@@ -146,7 +146,7 @@ class BusSingleDetailView(generics.RetrieveAPIView):
 }
 ```
 
-**🟨 스마트쉘터:**
+**🟨 type B (스마트쉘터):**
 ```json
 {
   "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
@@ -156,20 +156,31 @@ class BusSingleDetailView(generics.RetrieveAPIView):
 }
 ```
 
-### 🔗 기존 옵션 연결 (`option_ids` 사용)
-이미 생성된 옵션을 연결할 때 사용:
+### 🔧 기존 옵션 개별 관리
+기존 옵션을 개별적으로 수정하거나 삭제할 때 사용:
+
+**🔄 개별 수정 (`update_options`):**
 ```json
 {
-  "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
-  "option_ids": [1, 2, 3, 4]
+  "update_options": [
+    {"option_id": 1, "price": 60000, "bus_stop_code": "14013"},
+    {"option_id": 2, "transmission_second": 20}
+  ]
 }
 ```
 
-## ⚠️ 주의사항
-- **기존 연결 해제**: 수정 시 기존 옵션 연결이 모두 해제됩니다
-- **디지털쉘터**: 옵션에 `bus_stop_code` 필수 ✅
-- **스마트쉘터**: 옵션에 `bus_stop_code` 없음 ❌
-- **검증**: `option_ids`의 옵션들이 `shelter_type`과 일치하는지 확인""",
+**🗑️ 개별 삭제 (`delete_options`):**
+```json
+{
+  "delete_options": [3, 4, 5]
+}
+```
+
+## ⚠️ 주요 특징
+- **안전한 부분 수정**: 언급되지 않은 옵션은 변경되지 않음
+- **type A (디지털쉘터)**: 옵션 수정/생성 시 `bus_stop_code` 필수 ✅
+- **type B (스마트쉘터)**: 옵션에 `bus_stop_code` 없음 ❌
+- **소유권 검증**: 해당 매체가 소유한 옵션만 수정/삭제 가능""",
     parameters=[
         OpenApiParameter(
             name="media_id",

@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 def get_common_bus_images() -> list:
     """
-    S3에서 버스(디지털쉘터) 공통 이미지를 가져옴
+    S3에서 버스(type A 디지털쉘터) 공통 이미지를 가져옴
     """
     try:
         s3_client = boto3.client(
@@ -110,11 +110,11 @@ class BusADListSerializer(serializers.ModelSerializer):
         """
         공통 이미지 + 개별 이미지에서 첫 번째 URL(대표 이미지)만 반환
         """
-        # 버스 타입이 디지털쉘터인 경우 공통 이미지 포함
+        # 버스 타입이 type A(디지털쉘터)인 경우 공통 이미지 포함
         busad_instance = getattr(obj, "busad", None)
         all_images = []
 
-        if busad_instance and busad_instance.shelter_type == "디지털쉘터":
+        if busad_instance and busad_instance.name.startswith("[디지털쉘터]"):
             common_images = get_common_bus_images()
             all_images.extend(common_images)
 
@@ -249,12 +249,12 @@ class BusADDetailSerializer(serializers.ModelSerializer):
     is_bookmarked = serializers.BooleanField(read_only=True)
     bus_stop_items = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
-    options = serializers.SerializerMethodField(help_text="스마트 쉘터일 때 반환")  # 스마트쉘터일 때만 사용
+    options = serializers.SerializerMethodField(help_text="type B(스마트쉘터)일 때 반환")  # type B일 때만 사용
 
     # BusAd 정보
     address_description = serializers.CharField(source="busad.address_description", read_only=True)
     type = serializers.CharField(source="busad.type", read_only=True)
-    shelter_type = serializers.CharField(source="busad.shelter_type", read_only=True)
+    option_type = serializers.CharField(source="busad.option_type", read_only=True)
     orientation = serializers.CharField(source="busad.orientation", read_only=True)
     placement = serializers.CharField(source="busad.placement", read_only=True)
     device = serializers.IntegerField(source="busad.device", read_only=True)
@@ -273,13 +273,13 @@ class BusADDetailSerializer(serializers.ModelSerializer):
             "description",
             "is_bookmarked",
             "bus_stop_items",
-            "options",  # 스마트쉘터용 옵션 필드 추가
+            "options",  # type B(스마트쉘터)용 옵션 필드 추가
             "image_url",
             "image_alt",
             "device",
             "surface",
             "type",
-            "shelter_type",
+            "option_type",
             "orientation",
             "placement",
             "total_structure_count",
@@ -304,8 +304,8 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                 return OptionDetailSerializer(options, many=True).data
             return []
 
-        # 스마트쉘터: 단순 정류소 리스트만 반환
-        if busad_instance.shelter_type == "스마트쉘터":
+        # type B(스마트쉘터): 단순 정류소 리스트만 반환
+        if busad_instance.option_type == "type B":
             result = []
             for item in busad_instance.ad_items.all():
                 if item.bus_stop:
@@ -356,13 +356,13 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(SimpleOptionSerializer(many=True))
     def get_options(self, obj: Media) -> list | None:
-        """스마트쉘터일 때만 옵션 반환 (bus_stop 필드 없이)"""
+        """type B(스마트쉘터)일 때만 옵션 반환 (bus_stop 필드 없이)"""
         busad_instance = getattr(obj, "busad", None)
         if not busad_instance:
             return None
 
-        # 스마트쉘터인 경우에만 옵션 반환
-        if busad_instance.shelter_type == "스마트쉘터":
+        # type B(스마트쉘터)인 경우에만 옵션 반환
+        if busad_instance.option_type == "type B":
             result = []
             for media_option in obj.options.all():
                 option = media_option.option
@@ -382,11 +382,11 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 
     def get_image_url(self, obj: Media) -> list:
         """공통 이미지 + 개별 이미지 반환"""
-        # 버스 타입이 디지털쉘터인 경우 공통 이미지 포함
+        # 버스 타입이 type A(디지털쉘터)인 경우 공통 이미지 포함
         busad_instance = getattr(obj, "busad", None)
         common_images = []
 
-        if busad_instance and busad_instance.shelter_type == "디지털쉘터":
+        if busad_instance and busad_instance.name.startswith("[디지털쉘터]"):
             common_images = get_common_bus_images()
 
         # 기존 이미지
@@ -442,7 +442,7 @@ class BusPackageDetailSerializer(BusADDetailSerializer):
             "start_at",
             "end_at",
             "type",
-            "shelter_type",
+            "option_type",
             "orientation",
             "placement",
             # 패키지용 필드
