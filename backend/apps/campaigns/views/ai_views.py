@@ -202,12 +202,15 @@ class CreateAICampaignView(APIView):
                     CampaignOption.objects.bulk_create(campaign_option_to_create)
 
             # 사용량 업데이트
-            now = timezone.now()
-            tomorrow_midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
-            ttl = int((tomorrow_midnight - now).total_seconds())
+            try:
+                now = timezone.now()
+                tomorrow_midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+                ttl = int((tomorrow_midnight - now).total_seconds())
 
-            # 사용량 증가 (자정까지 TTL 설정)
-            cache.set(cache_key, current_usage + 1, ttl)
+                # 사용량 증가 (자정까지 TTL 설정)
+                cache.set(cache_key, current_usage + 1, ttl)
+            except Exception as e:
+                logger.error(str(e))
 
             logger.info(f"AI campaign created: user_id={user.id}, campaign_id={new_campaign.campaign_id}")
             return Response({"campaign_id": new_campaign.campaign_id}, status=status.HTTP_201_CREATED)
