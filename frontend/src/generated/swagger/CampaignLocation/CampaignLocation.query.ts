@@ -27,35 +27,35 @@ const isDefined = (v: unknown) => typeof v !== 'undefined'
  * query-keys
  */
 export const QUERY_KEY_CAMPAIGN_LOCATION_API = {
-  V_1_CAMPAIGNS_LOCAION_SEARCH_RETRIEVE: (
-    variables?: Parameter<typeof campaignLocationApi.v1CampaignsLocaionSearchRetrieve>
-  ) => ['V_1_CAMPAIGNS_LOCAION_SEARCH_RETRIEVE', variables].filter(isDefined),
+  V_1_CAMPAIGNS_LOCATION_SEARCH_RETRIEVE: (
+    variables?: Parameter<typeof campaignLocationApi.v1CampaignsLocationSearchRetrieve>
+  ) => ['V_1_CAMPAIGNS_LOCATION_SEARCH_RETRIEVE', variables].filter(isDefined),
 }
 
 /**
  * @description 입력된 키워드로 주소를 검색합니다. 정확한 일치뿐만 아니라 부분 포함 검색도 지원합니다.
  *
  * @tags [Campaign] Location
- * @name V1CampaignsLocaionSearchRetrieve
+ * @name V1CampaignsLocationSearchRetrieve
  * @summary 주소 검색 API
- * @request GET:/api/v1/campaigns/locaion-search/
+ * @request GET:/api/v1/campaigns/location-search/
  * @secure    */
 
-export const useV1CampaignsLocaionSearchRetrieveQuery = <
-  TData = RequestFnReturn<typeof campaignLocationApi.v1CampaignsLocaionSearchRetrieve>,
+export const useV1CampaignsLocationSearchRetrieveQuery = <
+  TData = RequestFnReturn<typeof campaignLocationApi.v1CampaignsLocationSearchRetrieve>,
 >(
   params: QueryHookParams<
-    typeof campaignLocationApi.v1CampaignsLocaionSearchRetrieve,
+    typeof campaignLocationApi.v1CampaignsLocationSearchRetrieve,
     AxiosError<any>,
     TData
   >
 ) => {
-  const queryKey = QUERY_KEY_CAMPAIGN_LOCATION_API.V_1_CAMPAIGNS_LOCAION_SEARCH_RETRIEVE(
+  const queryKey = QUERY_KEY_CAMPAIGN_LOCATION_API.V_1_CAMPAIGNS_LOCATION_SEARCH_RETRIEVE(
     params.variables
   )
   return useQuery({
     queryKey,
-    queryFn: () => campaignLocationApi.v1CampaignsLocaionSearchRetrieve(params.variables),
+    queryFn: () => campaignLocationApi.v1CampaignsLocationSearchRetrieve(params.variables),
     ...params?.options,
   })
 }

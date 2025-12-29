@@ -251,6 +251,11 @@ export interface BillBoardType {
   /** 노출 여부 */
   is_visible?: boolean
   /**
+   * 매체 구분
+   * @maxLength 255
+   */
+  media_classification?: string | null
+  /**
    * 가로형, 세로형 등
    * @maxLength 20
    */
@@ -387,6 +392,11 @@ export interface BillboardType {
   period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
+  /**
+   * 매체 구분
+   * @maxLength 255
+   */
+  media_classification?: string | null
   /** @maxLength 20 */
   type: string
   /** @maxLength 20 */
@@ -417,19 +427,8 @@ export interface BillboardCreateRequestRequestType {
    * @maxLength 255
    */
   name: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -493,6 +492,12 @@ export interface BillboardCreateRequestRequestType {
   pixel_weight?: number | null
   /** 픽셀 세로 */
   pixel_height?: number | null
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /** 위치 코드 목록 (필수) */
   locations: LocationCodeInputRequestType[]
   /** 좌표 정보 목록 */
@@ -538,7 +543,7 @@ export interface BusADDetailType {
   description?: string | null
   readonly is_bookmarked: boolean
   readonly bus_stop_items: BusStopOptionType[]
-  /** 스마트 쉘터일 때 반환 */
+  /** type B(스마트쉘터)일 때 반환 */
   readonly options: SimpleOptionType[]
   /** 공통 이미지 + 개별 이미지 반환 */
   readonly image_url: any[]
@@ -550,7 +555,7 @@ export interface BusADDetailType {
   readonly device: number
   readonly surface: number
   readonly type: string
-  readonly shelter_type: string
+  readonly option_type: string
   readonly orientation: string
   readonly placement: string
   readonly total_structure_count: number
@@ -644,6 +649,11 @@ export interface BusPackageType {
   period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
+  /**
+   * 매체 구분
+   * @maxLength 255
+   */
+  media_classification?: string | null
   type: string
   orientation: string
   placement: string
@@ -657,10 +667,10 @@ export interface BusPackageType {
   /** @maxLength 50 */
   resolution?: string
   /**
-   * * `스마트쉘터` - 스마트쉘터
-   * * `디지털쉘터` - 디지털쉘터
+   * * `type A` - type A
+   * * `type B` - type B
    */
-  shelter_type: ShelterTypeEnumType
+  option_type: OptionTypeEnumType
   readonly location_addresses: LocationAddressType[]
   readonly media_options: OptionDetailType[]
   readonly bus_stop_items_info: string
@@ -676,19 +686,8 @@ export interface BusPackageCreateRequestRequestType {
    * @maxLength 255
    */
   name: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -699,6 +698,12 @@ export interface BusPackageCreateRequestRequestType {
    * @format time
    */
   end_at: string
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /** 기간 값 */
   period_value: number
   /**
@@ -719,12 +724,12 @@ export interface BusPackageCreateRequestRequestType {
    */
   images?: File[]
   /**
-   * 버스 쉘터 타입
+   * 옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)
    *
-   * * `스마트쉘터` - 스마트쉘터
-   * * `디지털쉘터` - 디지털쉘터
+   * * `type A` - type A
+   * * `type B` - type B
    */
-  shelter_type: ShelterTypeEnumType
+  option_type: OptionTypeEnumType
   /**
    * 디지털 등
    * @minLength 1
@@ -812,7 +817,7 @@ export interface BusPackageDetailType {
    */
   end_at: string
   readonly type: string
-  readonly shelter_type: string
+  readonly option_type: string
   readonly orientation: string
   readonly placement: string
   readonly bus_station_info: BusStationInfoType[]
@@ -869,10 +874,15 @@ export interface BusSingleType {
   /** 노출 여부 */
   is_visible?: boolean
   /**
-   * * `스마트쉘터` - 스마트쉘터
-   * * `디지털쉘터` - 디지털쉘터
+   * 매체 구분
+   * @maxLength 255
    */
-  shelter_type: ShelterTypeEnumType
+  media_classification?: string | null
+  /**
+   * * `type A` - type A
+   * * `type B` - type B
+   */
+  option_type: OptionTypeEnumType
   orientation: string
   placement: string
   type: string
@@ -916,19 +926,8 @@ export interface BusSingleCreateRequestRequestType {
    * @maxLength 255
    */
   name: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -959,12 +958,12 @@ export interface BusSingleCreateRequestRequestType {
    */
   images?: File[]
   /**
-   * 버스 쉘터 타입
+   * 옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)
    *
-   * * `스마트쉘터` - 스마트쉘터
-   * * `디지털쉘터` - 디지털쉘터
+   * * `type A` - type A
+   * * `type B` - type B
    */
-  shelter_type: ShelterTypeEnumType
+  option_type: OptionTypeEnumType
   /**
    * 디지털 등
    * @minLength 1
@@ -992,6 +991,12 @@ export interface BusSingleCreateRequestRequestType {
   device: number
   /** 면 수 */
   surface: number
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /** 총 구조물 수 */
   total_structure_count: number
   /**
@@ -1006,7 +1011,7 @@ export interface BusSingleCreateRequestRequestType {
   resolution?: string
   /** 버스 정류소 코드 목록 (필수) - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}] */
   bus_codes: BusStopCodeInputRequestType[]
-  /** 새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음 */
+  /** 새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음 */
   options?: OptionInputRequestType[]
 }
 
@@ -1132,6 +1137,30 @@ export interface BusUnifiedListType {
   readonly bus_stop_locations: BusStopLocationType[]
   readonly is_bookmarked: boolean
   readonly coordinates: BusCoordinateType[]
+}
+
+/**
+ * 버스 옵션 수정/생성용 Serializer
+ */
+export interface BusUpdateOptionRequestType {
+  /** 수정할 옵션 ID (수정 시 필수, 새 옵션 생성 시 생략) */
+  option_id?: number
+  /** 송출 초 */
+  transmission_second?: number
+  /** 일일 송출 횟수 */
+  transmission_per_day?: number
+  /** 가격 */
+  price?: number
+  /**
+   * 설명
+   * @maxLength 50
+   */
+  description?: string
+  /**
+   * 버스 정류장 코드 (버스 단일 type A 전용)
+   * @minLength 1
+   */
+  bus_stop_code?: string
 }
 
 export interface CampaignCountResponseType {
@@ -1477,6 +1506,11 @@ export interface ElevatorType {
   period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
+  /**
+   * 매체 구분
+   * @maxLength 255
+   */
+  media_classification?: string | null
   /** @maxLength 30 */
   complex_name: string
   /** @maxLength 20 */
@@ -1581,19 +1615,8 @@ export interface ElevatorCreateRequestRequestType {
    * @maxLength 255
    */
   name: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -1665,6 +1688,12 @@ export interface ElevatorCreateRequestRequestType {
    * @maxLength 20
    */
   type: string
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /**
    * @minLength 1
    * @maxLength 20
@@ -1837,6 +1866,11 @@ export interface ElevatorPackageType {
   period_type: PeriodTypeEnumType
   /** 노출 여부 */
   is_visible?: boolean
+  /**
+   * 매체 구분
+   * @maxLength 255
+   */
+  media_classification?: string | null
   readonly location_addresses: LocationAddressType[]
   readonly package_items: MediaListType[]
   readonly media_options: OptionDetailType[]
@@ -1859,19 +1893,8 @@ export interface ElevatorPackageCreateRequestRequestType {
    * @maxLength 255
    */
   name: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -1884,6 +1907,12 @@ export interface ElevatorPackageCreateRequestRequestType {
   end_at: string
   /** 기간 값 */
   period_value: number
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /**
    * 기간 유형
    *
@@ -2193,14 +2222,6 @@ export interface OptionDetailType {
 }
 
 /**
- * 옵션 ID 입력용 Serializer
- */
-export interface OptionIdInputRequestType {
-  /** 옵션 ID */
-  id: number
-}
-
-/**
  * 옵션 입력용 Serializer
  */
 export interface OptionInputRequestType {
@@ -2210,11 +2231,17 @@ export interface OptionInputRequestType {
   /** @maxLength 50 */
   description?: string | null
   /**
-   * 디지털쉘터용 - 버스 정류장 코드
+   * type A(디지털쉘터)용 - 버스 정류장 코드
    * @minLength 1
    */
   bus_stop_code?: string
 }
+
+/**
+ * * `type A` - type A
+ * `type B` - type B
+ */
+export type OptionTypeEnumType = 'type A' | 'type B' // X-enumName Values Missing
 
 export interface PaginatedAdminUserListType {
   /** @example 123 */
@@ -2230,22 +2257,6 @@ export interface PaginatedAdminUserListType {
    */
   previous?: string | null
   results: AdminUserType[]
-}
-
-export interface PaginatedBillBoardListListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: BillBoardListType[]
 }
 
 export interface PaginatedBookmarkMediaListListType {
@@ -2280,22 +2291,6 @@ export interface PaginatedBusStopSearchListType {
   results: BusStopSearchType[]
 }
 
-export interface PaginatedBusUnifiedListListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: BusUnifiedListType[]
-}
-
 export interface PaginatedCampaignListListType {
   /** @example 123 */
   count: number
@@ -2310,22 +2305,6 @@ export interface PaginatedCampaignListListType {
    */
   previous?: string | null
   results: CampaignListType[]
-}
-
-export interface PaginatedElevatorListListType {
-  /** @example 123 */
-  count: number
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=4"
-   */
-  next?: string | null
-  /**
-   * @format uri
-   * @example "http://api.example.org/accounts/?page=2"
-   */
-  previous?: string | null
-  results: ElevatorListType[]
 }
 
 export interface PaginatedMediaListListType {
@@ -2451,19 +2430,8 @@ export interface PatchedBillboardUpdateRequestRequestType {
    * @maxLength 255
    */
   name?: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title?: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -2526,12 +2494,22 @@ export interface PatchedBillboardUpdateRequestRequestType {
   pixel_weight?: number | null
   /** 픽셀 세로 */
   pixel_height?: number | null
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /** 위치 코드 목록 */
   locations?: LocationCodeInputRequestType[]
-  /** 좌표 정보 목록 */
-  coordinates?: CoordinateInputRequestType[]
-  /** 연결할 기존 옵션 ID 목록 */
-  option_ids?: OptionIdInputRequestType[]
+  /** 수정할 옵션 목록 - [{option_id(필수), price, ...}] */
+  update_options?: UpdateOptionRequestType[]
+  /** 삭제할 옵션 ID 목록 - [1, 2, 3] */
+  delete_options?: number[]
+  /** 수정할 좌표 목록 - [{coordinate_id(필수), lat, lon, address}] */
+  update_coordinates?: UpdateCoordinateRequestType[]
+  /** 삭제할 좌표 ID 목록 - [1, 2, 3] */
+  delete_coordinates?: number[]
 }
 
 /**
@@ -2544,19 +2522,8 @@ export interface PatchedBusPackageUpdateRequestRequestType {
    * @maxLength 255
    */
   name?: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title?: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -2567,6 +2534,12 @@ export interface PatchedBusPackageUpdateRequestRequestType {
    * @format time
    */
   end_at?: string
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /** 기간 값 */
   period_value?: number
   /**
@@ -2586,12 +2559,12 @@ export interface PatchedBusPackageUpdateRequestRequestType {
   /** 유지할 기존 이미지 URL 목록 */
   image_url?: string[]
   /**
-   * 버스 쉘터 타입
+   * 옵션 타입 (type A: 디지털쉘터, type B: 스마트쉘터)
    *
-   * * `스마트쉘터` - 스마트쉘터
-   * * `디지털쉘터` - 디지털쉘터
+   * * `type A` - type A
+   * * `type B` - type B
    */
-  shelter_type?: ShelterTypeEnumType
+  option_type?: OptionTypeEnumType
   /**
    * 디지털 등
    * @minLength 1
@@ -2635,8 +2608,10 @@ export interface PatchedBusPackageUpdateRequestRequestType {
   bus_stop_items?: BusStopCodeInputRequestType[]
   /** 위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}] */
   location_addresses?: AddressInputRequestType[]
-  /** 연결할 기존 옵션 ID 목록 */
-  option_ids?: OptionIdInputRequestType[]
+  /** 수정할 옵션 목록 */
+  update_options?: UpdateOptionRequestType[]
+  /** 삭제할 옵션 ID 목록 */
+  delete_options?: number[]
 }
 
 /**
@@ -2649,19 +2624,8 @@ export interface PatchedBusSingleUpdateRequestRequestType {
    * @maxLength 255
    */
   name?: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title?: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -2672,6 +2636,12 @@ export interface PatchedBusSingleUpdateRequestRequestType {
    * @format time
    */
   end_at?: string
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /** 기간 값 */
   period_value?: number
   /**
@@ -2691,12 +2661,12 @@ export interface PatchedBusSingleUpdateRequestRequestType {
   /** 유지할 기존 이미지 URL 목록 */
   image_url?: string[]
   /**
-   * 버스 쉘터 타입
+   * 버스 옵션 타입
    *
-   * * `스마트쉘터` - 스마트쉘터
-   * * `디지털쉘터` - 디지털쉘터
+   * * `type A` - type A
+   * * `type B` - type B
    */
-  shelter_type?: ShelterTypeEnumType
+  option_type?: OptionTypeEnumType
   /**
    * 디지털 등
    * @minLength 1
@@ -2738,10 +2708,22 @@ export interface PatchedBusSingleUpdateRequestRequestType {
   resolution?: string
   /** 버스 정류소 코드 목록 - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}] */
   bus_codes?: BusStopCodeInputRequestType[]
-  /** 새 옵션 데이터 목록 - 디지털쉘터: bus_stop_code 포함, 스마트쉘터: bus_stop_code 없음 */
+  /** 새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음 */
   options?: OptionInputRequestType[]
-  /** 연결할 기존 옵션 ID 목록 - 예: [{'id': 9216}, {'id': 9217}] */
-  option_ids?: OptionIdInputRequestType[]
+  /**
+   * 옵션 수정/추가 목록:
+   *
+   * 🔧 기존 옵션 수정: option_id 포함
+   * - type A: [{'option_id': 1, 'bus_stop_code': '14013', 'price': 60000}]
+   * - type B: [{'option_id': 2, 'price': 50000, 'transmission_second': 15}]
+   *
+   * ➕ 새 옵션 추가: option_id 없음
+   * - type A: [{'bus_stop_code': '14013', 'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}]
+   * - type B: [{'transmission_second': 10, 'transmission_per_day': 100, 'price': 50000}]
+   */
+  update_options?: BusUpdateOptionRequestType[]
+  /** 삭제할 옵션 ID 목록 - 예: [1, 2, 3] */
+  delete_options?: number[]
 }
 
 export interface PatchedCampaignMediaUpdateRequestType {
@@ -2770,19 +2752,8 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
    * @maxLength 255
    */
   name?: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title?: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -2793,6 +2764,12 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
    * @format time
    */
   end_at?: string
+  /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
   /** 기간 값 */
   period_value?: number
   /**
@@ -2832,8 +2809,10 @@ export interface PatchedElevatorPackageUpdateRequestRequestType {
   elevator_items?: ElevatorIdInputRequestType[]
   /** 위치 주소 목록 - 예: [{'address': '경기도 성남시 이매동'}, {'address': '서울특별시 종로구'}] */
   location_addresses?: AddressInputRequestType[]
-  /** 연결할 기존 옵션 ID 목록 */
-  option_ids?: OptionIdInputRequestType[]
+  /** 수정할 옵션 목록 */
+  update_options?: UpdateOptionRequestType[]
+  /** 삭제할 옵션 ID 목록 */
+  delete_options?: number[]
 }
 
 /**
@@ -2846,19 +2825,8 @@ export interface PatchedElevatorUpdateRequestRequestType {
    * @maxLength 255
    */
   name?: string
-  /**
-   * 제목
-   * @minLength 1
-   * @maxLength 255
-   */
-  title?: string
   /** 설명 */
   description?: string
-  /**
-   * 이미지 alt 텍스트
-   * @maxLength 255
-   */
-  image_alt?: string
   /**
    * 시작 시간
    * @format time
@@ -2930,6 +2898,12 @@ export interface PatchedElevatorUpdateRequestRequestType {
    */
   type?: string
   /**
+   * 매체 특정 키워드
+   * @minLength 1
+   * @maxLength 255
+   */
+  media_classification?: string
+  /**
    * @minLength 1
    * @maxLength 20
    */
@@ -2942,8 +2916,14 @@ export interface PatchedElevatorUpdateRequestRequestType {
   locations?: LocationCodeInputRequestType[]
   /** 좌표 정보 목록 */
   coordinates?: CoordinateInputRequestType[]
-  /** 연결할 기존 옵션 ID 목록 */
-  option_ids?: OptionIdInputRequestType[]
+  /** 수정할 옵션 목록 */
+  update_options?: UpdateOptionRequestType[]
+  /** 삭제할 옵션 ID 목록 */
+  delete_options?: number[]
+  /** 수정할 좌표 목록 */
+  update_coordinates?: UpdateCoordinateRequestType[]
+  /** 삭제할 좌표 ID 목록 */
+  delete_coordinates?: number[]
 }
 
 /**
@@ -3040,12 +3020,6 @@ export interface RequestRequestType {
  * `admin` - Admin
  */
 export type RoleEnumType = 'user' | 'admin' // X-enumName Values Missing
-
-/**
- * * `스마트쉘터` - 스마트쉘터
- * `디지털쉘터` - 디지털쉘터
- */
-export type ShelterTypeEnumType = '스마트쉘터' | '디지털쉘터' // X-enumName Values Missing
 
 /**
  * 옵션 정보만 포함하는 간단한 Serializer (bus_stop 필드 제외)
@@ -3151,6 +3125,48 @@ export interface UnitAdInPackageType {
   readonly media_id: number
   readonly name: string
   readonly coordinates: CoordinateType[]
+}
+
+/**
+ * 좌표 수정용 Serializer
+ */
+export interface UpdateCoordinateRequestType {
+  /** 수정할 좌표 ID (필수) */
+  coordinate_id: number
+  /**
+   * 위도 (string으로 받아서 Decimal로 변환)
+   * @minLength 1
+   */
+  lat?: string
+  /**
+   * 경도 (string으로 받아서 Decimal로 변환)
+   * @minLength 1
+   */
+  lon?: string
+  /**
+   * 주소
+   * @maxLength 255
+   */
+  address?: string
+}
+
+/**
+ * 옵션 수정용 Serializer (전광판, 엘리베이터용)
+ */
+export interface UpdateOptionRequestType {
+  /** 수정할 옵션 ID (필수) */
+  option_id: number
+  /** 송출 초 */
+  transmission_second?: number
+  /** 일일 송출 횟수 */
+  transmission_per_day?: number
+  /** 가격 */
+  price?: number
+  /**
+   * 설명
+   * @maxLength 50
+   */
+  description?: string
 }
 
 export interface UpdatedMediaItemType {
