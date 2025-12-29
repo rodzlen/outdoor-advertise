@@ -24,16 +24,14 @@ interface Address {
 interface AddressInputProps {
   value: Address[]
   onChange: (addresses: Address[]) => void
-  maxAddresses?: number
   error?: string
   mode?: 'address' | 'busStop'  // 모드 추가
   name?: string  // auto-scroll을 위한 name 속성
 }
 
-export function AddressInput({ 
-  value = [], 
-  onChange, 
-  maxAddresses = 5,
+export function AddressInput({
+  value = [],
+  onChange,
   error,
   mode = 'address',
   name
@@ -63,11 +61,6 @@ export function AddressInput({
   const handleSearch = async () => {
     if (!inputValue.trim()) {
       setValidationError(mode as string === 'busStop' ? '정류장명을 입력해주세요' : '주소를 입력해주세요')
-      return
-    }
-
-    if (value.length >= maxAddresses) {
-      setValidationError(`최대 ${maxAddresses}개의 ${mode as string === 'busStop' ? '정류장' : '주소'}만 추가할 수 있습니다`)
       return
     }
 
@@ -155,11 +148,6 @@ export function AddressInput({
       return
     }
 
-    if (value.length >= maxAddresses) {
-      setValidationError(`최대 ${maxAddresses}개의 주소만 추가할 수 있습니다`)
-      return
-    }
-
     // 새 주소 추가
     const newAddress: Address = {
       ...selectedAddress,
@@ -222,7 +210,7 @@ export function AddressInput({
                   ? 'border-red-300 focus:ring-red-500 focus:border-red-500' 
                   : 'border-gray-300 focus:ring-purple-500 focus:border-purple-500'
               }`}
-              disabled={isLoading || value.length >= maxAddresses}
+              disabled={isLoading}
             />
             
             {/* 주소 검색 결과 드롭다운 */}
@@ -255,7 +243,7 @@ export function AddressInput({
           <Button
             type="button"
             onClick={handleSearch}
-            disabled={isLoading || !inputValue.trim() || value.length >= maxAddresses}
+            disabled={isLoading || !inputValue.trim()}
             className="px-4"
           >
             {isLoading ? (
@@ -274,16 +262,14 @@ export function AddressInput({
         )}
         
         {/* 안내 텍스트 */}
-        {value.length < maxAddresses && (
-          <p className="mt-1 text-sm text-gray-500">
-            {value.length === 0 
-              ? mode as string === 'busStop' 
-                ? '버스정류장을 검색하여 추가해주세요.'
-                : '매체가 설치될 정확한 주소를 입력해주세요.'
-              : `${value.length}/${maxAddresses}개 ${mode as string === 'busStop' ? '정류장' : '주소'} 추가됨`
-            }
-          </p>
-        )}
+        <p className="mt-1 text-sm text-gray-500">
+          {value.length === 0
+            ? mode as string === 'busStop'
+              ? '버스정류장을 검색하여 추가해주세요.'
+              : '매체가 설치될 정확한 주소를 입력해주세요.'
+            : `${value.length}개 ${mode as string === 'busStop' ? '정류장' : '주소'} 추가됨`
+          }
+        </p>
       </div>
 
       {/* 버스정류장 검색 결과 */}
@@ -358,12 +344,6 @@ export function AddressInput({
         </div>
       )}
 
-      {/* 최대 개수 도달 안내 */}
-      {value.length >= maxAddresses && (
-        <p className="text-sm text-amber-600 bg-amber-50 p-2 rounded">
-          최대 {maxAddresses}개의 주소를 모두 추가했습니다.
-        </p>
-      )}
     </div>
   )
 }
