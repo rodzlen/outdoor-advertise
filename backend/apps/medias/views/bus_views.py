@@ -104,14 +104,8 @@ class BusListView(generics.ListAPIView):
         if city or district or town:
             result = []
             for item in filtered_data:
-                # 단일 광고의 경우 busad__ad_items의 location을 확인
-                # 패키지 광고의 경우 media_locations의 location을 확인
-                if item.get("is_package"):
-                    # 패키지: media_locations에서 확인
-                    locations = item.get("location", [])
-                else:
-                    # 단일: busad의 ad_items에서 location 확인 (serializer에서 처리됨)
-                    locations = item.get("location", [])
+                # 단일 광고와 패키지 광고 모두 bus_stop_locations 필드 사용
+                locations = item.get("bus_stop_locations", [])
 
                 if not locations:
                     continue
