@@ -418,7 +418,6 @@ export function BillboardCreateForm() {
                   }))
                   setValue('coordinates', newCoordinates)
                 }}
-                maxAddresses={5}
                 error={errors.locations?.message}
               />
             </div>
