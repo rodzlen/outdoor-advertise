@@ -93,7 +93,6 @@ export function getBillboardDetails(media: any): DetailModalData {
 // 버스정류장 상세 정보
 export function getBusStopDetails(media: any): DetailModalData {
   const items = [
-    ...(media.shelter_type ? [{ label: '쉘터 타입', value: media.shelter_type }] : []),
     { label: '타입', value: media.type || '디지털' },
     ...(media.orientation ? [{ label: '방향', value: media.orientation }] : []),
     ...(media.placement ? [{ label: '설치위치', value: media.placement }] : []),
@@ -181,7 +180,6 @@ export function getPackageDetails(media: any, category: MediaCategory): DetailMo
   // 버스 패키지인 경우 매체 사양 섹션 추가
   if (category === 'busStop' && media) {
     const items = [
-      ...(media.shelter_type ? [{ label: '쉘터 타입', value: media.shelter_type }] : []),
       { label: '타입', value: media.type || '디지털' },
       ...(media.orientation ? [{ label: '방향', value: media.orientation }] : []),
       ...(media.placement ? [{ label: '설치위치', value: media.placement }] : []),

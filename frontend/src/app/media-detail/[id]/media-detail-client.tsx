@@ -315,34 +315,34 @@ export default function MediaDetailClient({
 
   // 옵션 타입 결정 (버스정류장 단일 매체인지 확인)
   const isBusStopSingle = category === 'busStop' && productType === 'single'
-  const isSmartShelter = media?.shelterType === '스마트쉘터'
-  const isDigitalShelter = media?.shelterType === '디지털쉘터'
+  const isTypeA = media?.optionType === 'type A' // 다중 옵션 선택 (이전 디지털쉘터)
+  const isTypeB = media?.optionType === 'type B' // 단일 옵션 선택 (이전 스마트쉘터)
 
-  // 옵션 타입: 스마트쉘터는 delivery 방식, 디지털쉘터는 busStop 방식
-  const optionType = isBusStopSingle && isDigitalShelter ? 'busStop' : 'delivery'
+  // 옵션 타입: type B는 delivery 방식, type A는 busStop 방식
+  const optionType = isBusStopSingle && isTypeA ? 'busStop' : 'delivery'
 
   // 버스정류장 데이터 변환
-  const busStopGroups = isBusStopSingle && isDigitalShelter && media?.options ? media.options : []
+  const busStopGroups = isBusStopSingle && isTypeA && media?.options ? media.options : []
 
   // 디버깅: 버스정류장 데이터 확인
   console.log('버스정류장 디버깅:', {
     isBusStopSingle,
-    isSmartShelter,
-    isDigitalShelter,
-    shelterType: media?.shelterType,
+    isTypeA,
+    isTypeB,
+    optionType: media?.optionType,
     category,
     productType,
-    optionType,
+    uiOptionType: optionType,
     mediaOptions: (media as any).options,
     busStopGroups,
     mediaData: media,
   })
 
   // 총 가격 계산 - 반올림 오차 방지
-  // 디지털쉘터: 정류장별 선택된 옵션들의 정확한 가격 합계
-  // 스마트쉘터/기타: 선택된 단일 옵션의 정확한 가격
+  // type A: 정류장별 선택된 옵션들의 정확한 가격 합계
+  // type B/기타: 선택된 단일 옵션의 정확한 가격
   const totalPrice =
-    isBusStopSingle && isDigitalShelter
+    isBusStopSingle && isTypeA
       ? selectedBusStopOptionsList.reduce((sum: number, opt: any) => {
           return sum + calculateMediaPrice(opt.price, media?.periodValue ?? 1, duration)
         }, 0)
@@ -433,8 +433,8 @@ export default function MediaDetailClient({
   }
 
   const handleAddToCampaign = () => {
-    // 디지털쉘터 매체 체크 (정류장별 옵션 선택 필요)
-    if (isBusStopSingle && isDigitalShelter && Object.keys(selectedBusStopOptions).length === 0) {
+    // type A 매체 체크 (정류장별 옵션 선택 필요)
+    if (isBusStopSingle && isTypeA && Object.keys(selectedBusStopOptions).length === 0) {
       addNotification({
         type: 'warning',
         title: '옵션 선택 필요',
@@ -443,8 +443,8 @@ export default function MediaDetailClient({
       return
     }
 
-    // 스마트쉘터/일반 매체 체크 (단일 옵션 선택 필요)
-    if ((isBusStopSingle && isSmartShelter) || !isBusStopSingle) {
+    // type B/일반 매체 체크 (단일 옵션 선택 필요)
+    if ((isBusStopSingle && isTypeB) || !isBusStopSingle) {
       if (!currentOption) {
         addNotification({
           type: 'warning',
@@ -521,14 +521,14 @@ export default function MediaDetailClient({
                 onShare={handleShare}
                 onShowDetail={() => openModal('detail')}
                 category={category}
-                busStopItems={isSmartShelter ? rawMediaData?.bus_stop_items || [] : []}
+                busStopItems={isTypeB ? rawMediaData?.bus_stop_items || [] : []}
               />
 
               <DeliveryOptions
                 optionType={optionType}
                 deliveryOptions={deliveryOptions}
                 busStopGroups={busStopGroups}
-                busStopItems={isSmartShelter ? rawMediaData?.bus_stop_items || [] : []}
+                busStopItems={isTypeB ? rawMediaData?.bus_stop_items || [] : []}
                 selectedOption={selectedOption}
                 selectedBusStopOptions={selectedBusStopOptions}
                 onSelectOption={setSelectedOption}
@@ -656,13 +656,13 @@ export default function MediaDetailClient({
           mediaId: media?.id ?? '',
           mediaName: media?.name ?? '',
           optionIds:
-            isBusStopSingle && isDigitalShelter
+            isBusStopSingle && isTypeA
               ? selectedBusStopOptionsList.map((o) => o.id)
               : currentOption
                 ? [currentOption.id]
                 : [],
           options:
-            isBusStopSingle && isDigitalShelter
+            isBusStopSingle && isTypeA
               ? selectedBusStopOptionsList
               : currentOption
                 ? [currentOption]

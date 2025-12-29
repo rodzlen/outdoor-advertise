@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import { Search, X } from 'lucide-react'
-import { useV1CampaignsLocaionSearchRetrieveQuery } from '@/generated/swagger/CampaignLocation/CampaignLocation.query'
+import { useV1CampaignsLocationSearchRetrieveQuery } from '@/generated/swagger/CampaignLocation/CampaignLocation.query'
 
 interface Address {
   id: string
@@ -17,20 +17,30 @@ interface AddressInputProps {
   onChange: (addresses: Address[]) => void
   maxAddresses?: number
   error?: string
-  name?: string  // auto-scroll을 위한 name 속성
+  name?: string
 }
 
-export function AddressInput({ value = [], onChange, maxAddresses = 5, error, name }: AddressInputProps) {
+export function AddressInput({
+  value = [],
+  onChange,
+  maxAddresses = 5,
+  error,
+  name,
+}: AddressInputProps) {
   const [inputValue, setInputValue] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
   const [isFocused, setIsFocused] = useState(false)
+
+  // 실제 API 호출에 사용될 검색 키워드 (클로저 문제 해결용)
+  const [searchKeyword, setSearchKeyword] = useState('')
 
   // 주소 검색 결과 관련 상태
   const [searchResults, setSearchResults] = useState<Address[]>([])
   const [showSearchResults, setShowSearchResults] = useState(false)
 
-  // 드롭다운 ref
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const isMaxSelectionsReached = value.length >= maxAddresses
 
@@ -38,7 +48,10 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowSearchResults(false)
+        const isInputClick = (event.target as Element)?.closest('input')
+        if (!isInputClick) {
+          setShowSearchResults(false)
+        }
       }
     }
 
@@ -48,31 +61,71 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
         document.removeEventListener('mousedown', handleClickOutside)
       }
     }
-  }, [showSearchResults])
+  }, [showSearchResults, inputValue])
 
-  // 백엔드 지역 검색 API 사용
+  // 컴포넌트 언마운트 시 타이머 클리어
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+    }
+  }, [])
+
+  // 백엔드 지역 검색 API - searchKeyword를 사용
   const {
     data: locationData,
     isLoading,
-    refetch,
-  } = useV1CampaignsLocaionSearchRetrieveQuery({
+    isFetching,
+  } = useV1CampaignsLocationSearchRetrieveQuery({
     variables: {
       query: {
-        keyword: inputValue.trim(), // searchTerm 대신 inputValue 직접 사용
+        keyword: searchKeyword,
       },
     },
     options: {
-      enabled: false, // 수동으로 검색 실행
+      enabled: searchKeyword.length >= 2, // 2글자 이상일 때만 자동 실행
     },
   })
 
-  const handleSearch = async () => {
-    if (!inputValue.trim()) {
+  // API 응답 처리
+  useEffect(() => {
+    if (!searchKeyword || searchKeyword.length < 2) return
+
+    if (locationData?.results) {
+      if (locationData.results.length === 0) {
+        setValidationError('검색 결과가 없습니다. 띄어쓰기 및 오타에 유의해 주세요.')
+        setSearchResults([])
+        setShowSearchResults(false)
+      } else {
+        const addressResults: Address[] = locationData.results.map((item, index) => ({
+          id: `location-${Date.now()}-${index}`,
+          address: item.address,
+          city: item.location?.city || null,
+          district: item.location?.district || null,
+          town: item.location?.town || null,
+        }))
+
+        setSearchResults(addressResults)
+        setShowSearchResults(true)
+        setValidationError(null)
+      }
+
+      // 검색 완료 후 포커스 유지 추가
+      setTimeout(() => {
+        inputRef.current?.focus()
+      }, 0)
+    }
+  }, [locationData, searchKeyword])
+
+  // 검색 실행 함수 - keyword를 파라미터로 받음
+  const handleSearch = (keyword: string) => {
+    if (!keyword) {
       setValidationError('지역명을 입력해주세요')
       return
     }
 
-    if (inputValue.trim().length < 2) {
+    if (keyword.length < 2) {
       setValidationError('최소 2자 이상 입력해주세요')
       return
     }
@@ -84,39 +137,34 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
 
     setValidationError(null)
 
-    try {
-      // 백엔드 API 호출
-      const result = await refetch()
-
-      if (!result.data || !result.data.results || result.data.results.length === 0) {
+    // 같은 키워드로 다시 검색하는 경우 - 캐시된 데이터 활용
+    if (keyword === searchKeyword && locationData?.results) {
+      if (locationData.results.length === 0) {
         setValidationError('검색 결과가 없습니다. 띄어쓰기 및 오타에 유의해 주세요.')
         setSearchResults([])
         setShowSearchResults(false)
-        return
+      } else {
+        const addressResults: Address[] = locationData.results.map((item, index) => ({
+          id: `location-${Date.now()}-${index}`,
+          address: item.address,
+          city: item.location?.city || null,
+          district: item.location?.district || null,
+          town: item.location?.town || null,
+        }))
+        setSearchResults(addressResults)
+        setShowSearchResults(true)
       }
-
-      // API 응답의 results 배열을 Address 형식으로 변환
-      const addressResults: Address[] = result.data.results.map((item, index) => ({
-        id: `location-${Date.now()}-${index}`,
-        address: item.address,
-        city: item.location?.city || null,
-        district: item.location?.district || null,
-        town: item.location?.town || null,
-      }))
-
-      // 검색 결과 배열 설정
-      setSearchResults(addressResults)
-      setShowSearchResults(true)
-      setValidationError(null)
-    } catch (error) {
-      console.error('검색 실패:', error)
-      setValidationError('검색 중 오류가 발생했습니다.')
+      setTimeout(() => {
+        inputRef.current?.focus()
+      }, 0)
+      return
     }
+
+    setSearchKeyword(keyword)
   }
 
   // 지역 선택
   const handleSelectLocation = (selectedAddress: Address) => {
-    // 중복 체크 (주소 문자열로 체크)
     const isDuplicate = value.some(
       (existingAddress) => existingAddress.address === selectedAddress.address
     )
@@ -131,17 +179,17 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
       return
     }
 
-    // 새 주소 추가
     const newAddress: Address = {
       ...selectedAddress,
       id: Date.now().toString(),
     }
 
     onChange([...value, newAddress])
-    setInputValue('') // 입력 필드 초기화
-    setShowSearchResults(false) // 검색 결과 닫기
-    setSearchResults([]) // 검색 결과 초기화
-    setValidationError(null) // 에러 메시지 클리어
+    setInputValue('')
+    setSearchKeyword('') // 검색 키워드도 초기화
+    setShowSearchResults(false)
+    setSearchResults([])
+    setValidationError(null)
   }
 
   const handleRemove = (id: string) => {
@@ -152,9 +200,12 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault()
-      handleSearch()
+      handleSearch(inputValue.trim())
     }
   }
+
+  // 로딩 상태는 isLoading 또는 isFetching 둘 다 체크
+  const isSearching = isLoading || isFetching
 
   return (
     <div className="space-y-8">
@@ -171,25 +222,39 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
               }`}
             />
             <input
+              ref={inputRef}
               type="text"
               name={name}
               value={inputValue}
               onChange={(e) => {
-                setInputValue(e.target.value)
+                const newValue = e.target.value
+                setInputValue(newValue)
                 setValidationError(null)
-                // 검색 결과를 초기화하지 않고 드롭다운만 닫음
                 setShowSearchResults(false)
+
+                // 입력이 2글자 미만이면 searchKeyword 초기화
+                if (newValue.trim().length < 2) {
+                  setSearchKeyword('')
+                  setSearchResults([])
+                }
+
+                if (debounceTimerRef.current) {
+                  clearTimeout(debounceTimerRef.current)
+                }
+
+                if (newValue.trim().length >= 2) {
+                  debounceTimerRef.current = setTimeout(() => {
+                    handleSearch(newValue.trim())
+                  }, 300)
+                }
               }}
               onFocus={() => {
                 setIsFocused(true)
-                // 입력창 클릭 시 기존 검색 결과가 있으면 다시 표시
                 if (searchResults.length > 0) {
                   setShowSearchResults(true)
                 }
               }}
-              onBlur={() => {
-                setIsFocused(false)
-              }}
+              onBlur={() => setIsFocused(false)}
               onKeyPress={handleKeyPress}
               placeholder={
                 isMaxSelectionsReached
@@ -203,11 +268,11 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
                     ? 'border-neutral-900'
                     : 'border-neutral-200'
               }`}
-              disabled={isLoading || isMaxSelectionsReached}
+              disabled={isSearching || isMaxSelectionsReached}
             />
 
             {/* Loading Spinner */}
-            {isLoading && (
+            {isSearching && (
               <div className="absolute top-1/2 right-4 -translate-y-1/2">
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-neutral-300 border-t-black" />
               </div>
@@ -215,7 +280,7 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
           </div>
 
           {/* 지역 검색 결과 드롭다운 */}
-          {showSearchResults && searchResults.length > 0 && !isLoading && (
+          {showSearchResults && searchResults.length > 0 && !isSearching && (
             <div className="absolute right-0 left-0 z-10 mt-2 max-h-[320px] overflow-hidden overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-lg">
               <div className="border-b border-neutral-100 bg-neutral-50 px-6 py-2">
                 <p className="text-sm text-neutral-600">
@@ -231,7 +296,15 @@ export function AddressInput({ value = [], onChange, maxAddresses = 5, error, na
                 <button
                   key={`${result.id}-${index}`}
                   type="button"
-                  onClick={() => handleSelectLocation(result)}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                  }}
+                  onClick={() => {
+                    handleSelectLocation(result)
+                    setTimeout(() => {
+                      inputRef.current?.focus()
+                    }, 0)
+                  }}
                   className="w-full border-b border-neutral-100 px-6 py-3 text-left transition-colors duration-150 last:border-b-0 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
                 >
                   <div className="text-[16px] font-medium tracking-[-0.4px] text-neutral-800">

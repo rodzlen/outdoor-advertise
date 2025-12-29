@@ -28,7 +28,7 @@ const busEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
   title: z.string().min(1, '제목을 입력해주세요'),
   description: z.string().optional(),
-  shelter_type: z.enum(['스마트쉘터', '디지털쉘터']),
+  option_type: z.enum(['type A', 'type B']),
   type: z.string().min(1, '타입을 입력해 주세요'),
   orientation: z.string().max(20, '방향은 20자 이내로 입력해주세요').min(1, '방향을 입력해주세요'),
   placement: z
@@ -202,7 +202,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
             name: '#basic-info',
             title: '#basic-info',
             description: '#basic-info',
-            shelter_type: '#shelter-info',
+            option_type: '#shelter-info',
             type: '#shelter-info',
             orientation: '#shelter-info',
             placement: '#shelter-info',
@@ -290,7 +290,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         name: initialData.name || '',
         title: initialData.title || '',
         description: initialData.description || '',
-        shelter_type: initialData.shelter_type || initialData.type || '스마트쉘터',
+        option_type: initialData.option_type || 'type B',
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
@@ -521,7 +521,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       formData.append('name', data.name)
       formData.append('title', data.title)
       formData.append('description', data.description || '')
-      formData.append('shelter_type', data.shelter_type)
+      formData.append('option_type', data.option_type)
       formData.append('type', data.type || '')
       formData.append('orientation', data.orientation || '')
       formData.append('placement', data.placement || '')
@@ -579,11 +579,11 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         formData.append('bus_codes', JSON.stringify(busCodesArray))
       }
 
-      // 2. 옵션 배열 생성 (shelter_type에 따라 다름)
+      // 2. 옵션 배열 생성 (option_type에 따라 다름)
       const busOptionsArray: any[] = []
 
-      if (data.shelter_type === '디지털쉘터') {
-        // 디지털쉘터: 정류장별 개별 옵션 (bus_stop_code 포함)
+      if (data.option_type === 'type A') {
+        // type A: 정류장별 개별 옵션 (bus_stop_code 포함)
         Object.entries(busStopOptionsMapping).forEach(([busStopCode, options]) => {
           options.forEach((option) => {
             busOptionsArray.push({
@@ -591,12 +591,12 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               transmission_per_day: option.transmission_per_day,
               price: option.price,
               description: option.description || null,
-              bus_stop_code: busStopCode, // 디지털쉘터는 정류장 코드 포함
+              bus_stop_code: busStopCode, // type A는 정류장 코드 포함
             })
           })
         })
       } else {
-        // 스마트쉘터: 공통 옵션 (정류장 코드 없이)
+        // type B: 공통 옵션 (정류장 코드 없이)
         const firstBusStopCode = Object.keys(busStopOptionsMapping)[0]
         if (firstBusStopCode && busStopOptionsMapping[firstBusStopCode]) {
           busStopOptionsMapping[firstBusStopCode].forEach((option) => {
@@ -605,7 +605,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
               transmission_per_day: option.transmission_per_day,
               price: option.price,
               description: option.description || null,
-              // bus_stop_code 없음 (스마트쉘터는 공통 옵션)
+              // bus_stop_code 없음 (type B는 공통 옵션)
             })
           })
         }
@@ -618,7 +618,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       console.log('=== 새로운 API 스키마 데이터 ===')
       console.log('bus_codes:', busCodesArray)
       console.log('options:', busOptionsArray)
-      console.log('shelter_type:', data.shelter_type)
+      console.log('option_type:', data.option_type)
 
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -683,20 +683,20 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
             <FormGroup>
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
-                  쉘터 타입 <span className="text-red-500">*</span>
+                  옵션 방식 <span className="text-red-500">*</span>
                 </label>
                 <select
                   className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                  value={watch('shelter_type')}
+                  value={watch('option_type')}
                   onChange={(e) =>
-                    setValue('shelter_type', e.target.value as '스마트쉘터' | '디지털쉘터')
+                    setValue('option_type', e.target.value as 'type A' | 'type B')
                   }
                 >
-                  <option value="스마트쉘터">스마트쉘터</option>
-                  <option value="디지털쉘터">디지털쉘터</option>
+                  <option value="type A">type A (정류장별 개별 옵션)</option>
+                  <option value="type B">type B (공통 옵션)</option>
                 </select>
-                {errors.shelter_type && (
-                  <p className="mt-1 text-sm text-red-600">{errors.shelter_type.message}</p>
+                {errors.option_type && (
+                  <p className="mt-1 text-sm text-red-600">{errors.option_type.message}</p>
                 )}
               </div>
 
@@ -1098,28 +1098,28 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
             <FormSection
               title="버스 정류장별 옵션"
               description={
-                watch('shelter_type') === '디지털쉘터'
-                  ? '디지털쉘터: 각 정류장별로 서로 다른 옵션을 설정할 수 있습니다.'
-                  : watch('shelter_type') === '스마트쉘터'
-                    ? '스마트쉘터: 모든 정류장이 동일한 옵션을 공유합니다. (첫 번째 정류장에만 옵션 설정)'
+                watch('option_type') === 'type A'
+                  ? 'type A: 각 정류장별로 서로 다른 옵션을 설정할 수 있습니다.'
+                  : watch('option_type') === 'type B'
+                    ? 'type B: 모든 정류장이 동일한 옵션을 공유합니다. (첫 번째 정류장에만 옵션 설정)'
                     : '각 정류장별로 송출 및 가격 옵션을 설정해주세요.'
               }
             >
               <FormGroup>
-                {/* 쉘터 타입별 안내 */}
+                {/* 옵션 방식별 안내 */}
                 <div
                   className="mb-6 rounded-lg border p-4"
                   style={{
                     backgroundColor:
-                      watch('shelter_type') === '디지털쉘터'
+                      watch('option_type') === 'type A'
                         ? '#f0f9ff'
-                        : watch('shelter_type') === '스마트쉘터'
+                        : watch('option_type') === 'type B'
                           ? '#f0fdf4'
                           : '#f3f4f6',
                     borderColor:
-                      watch('shelter_type') === '디지털쉘터'
+                      watch('option_type') === 'type A'
                         ? '#0284c7'
-                        : watch('shelter_type') === '스마트쉘터'
+                        : watch('option_type') === 'type B'
                           ? '#059669'
                           : '#9ca3af',
                   }}
@@ -1129,39 +1129,39 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                       className="h-3 w-3 rounded-full"
                       style={{
                         backgroundColor:
-                          watch('shelter_type') === '디지털쉘터'
+                          watch('option_type') === 'type A'
                             ? '#0284c7'
-                            : watch('shelter_type') === '스마트쉘터'
+                            : watch('option_type') === 'type B'
                               ? '#059669'
                               : '#9ca3af',
                       }}
                     ></div>
                     <span className="font-medium">
-                      {watch('shelter_type') ? `${watch('shelter_type')} 모드` : '쉘터 타입 미선택'}
+                      {watch('option_type') ? `${watch('option_type')} 모드` : '옵션 방식 미선택'}
                     </span>
                   </div>
                   <p className="text-sm text-gray-600">
-                    {watch('shelter_type') === '디지털쉘터'
+                    {watch('option_type') === 'type A'
                       ? '각 정류장마다 개별 옵션 설정이 가능하며, API에서 옵션에 bus_stop_code가 포함됩니다.'
-                      : watch('shelter_type') === '스마트쉘터'
+                      : watch('option_type') === 'type B'
                         ? '모든 정류장이 동일한 옵션을 공유하며, API에서 옵션에 bus_stop_code가 없습니다.'
-                        : '쉘터 타입을 먼저 선택해주세요.'}
+                        : '옵션 방식을 먼저 선택해주세요.'}
                   </p>
                 </div>
 
-                {watch('shelter_type') === '스마트쉘터' && (
+                {watch('option_type') === 'type B' && (
                   <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3">
                     <p className="text-sm text-amber-700">
-                      <strong>스마트쉘터</strong>: 첫 번째 정류장의 옵션이 모든 정류장에 자동으로
+                      <strong>type B</strong>: 첫 번째 정류장의 옵션이 모든 정류장에 자동으로
                       적용됩니다.
                     </p>
                   </div>
                 )}
 
                 {selectedBusStops.map((busStop, busStopIndex) => {
-                  // 스마트쉘터는 첫 번째 정류장만 옵션 설정
-                  const isSmartShelter = watch('shelter_type') === '스마트쉘터'
-                  const shouldShowOptions = !isSmartShelter || busStopIndex === 0
+                  // type B는 첫 번째 정류장만 옵션 설정
+                  const isTypeB = watch('option_type') === 'type B'
+                  const shouldShowOptions = !isTypeB || busStopIndex === 0
                   const busStopCode = busStop.code.toString()
 
                   return (
@@ -1175,12 +1175,12 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                         <div className="flex-1">
                           <h4 className="font-medium text-gray-900">
                             {busStop.name}
-                            {isSmartShelter && busStopIndex === 0 && (
+                            {isTypeB && busStopIndex === 0 && (
                               <span className="ml-2 rounded bg-green-100 px-2 py-1 text-xs text-green-700">
                                 공통 옵션 설정
                               </span>
                             )}
-                            {isSmartShelter && busStopIndex > 0 && (
+                            {isTypeB && busStopIndex > 0 && (
                               <span className="ml-2 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">
                                 첫 번째 옵션 적용
                               </span>
@@ -1193,12 +1193,12 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                       {!shouldShowOptions && (
                         <div className="rounded-md border border-gray-200 bg-gray-50 p-3">
                           <p className="text-center text-sm text-gray-600">
-                            스마트쉘터 모드: 첫 번째 정류장의 옵션이 이 정류장에도 적용됩니다.
+                            type B 모드: 첫 번째 정류장의 옵션이 이 정류장에도 적용됩니다.
                           </p>
                         </div>
                       )}
 
-                      {/* 해당 정류소의 옵션 목록 (스마트쉘터는 첫 번째만) */}
+                      {/* 해당 정류소의 옵션 목록 (type B는 첫 번째만) */}
                       {shouldShowOptions &&
                         busStopOptionsMapping[busStopCode]?.map((option, optionIndex) => (
                           <div
@@ -1340,7 +1340,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                           </div>
                         ))}
 
-                      {/* 옵션 추가 버튼 (스마트쉘터는 첫 번째만) */}
+                      {/* 옵션 추가 버튼 (type B는 첫 번째만) */}
                       {shouldShowOptions && (
                         <div className="mt-4">
                           <Button

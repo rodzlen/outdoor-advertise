@@ -19,12 +19,10 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
 
   // 데이터 정규화
   const normalizedData = useMemo(() => {
-    // 엘리베이터 API는 직접 배열을 반환하고, 다른 API는 { results: [] } 형태를 반환
-    const dataArray = Array.isArray(queryResult.data)
-      ? queryResult.data
-      : queryResult.data?.results || []
+    // 모든 API가 배열을 직접 반환
+    const dataArray = queryResult.data || []
 
-    if (!dataArray || dataArray.length === 0) {
+    if (dataArray.length === 0) {
       return []
     }
 
@@ -34,11 +32,10 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
 
   // 맵 데이터 형식으로 변환 (여러 좌표 지원)
   const mapData = useMemo(() => {
-    const dataArray = Array.isArray(queryResult.data)
-      ? queryResult.data
-      : queryResult.data?.results || []
+    // 모든 API가 배열을 직접 반환
+    const dataArray = queryResult.data || []
 
-    if (!dataArray || dataArray.length === 0) return []
+    if (dataArray.length === 0) return []
 
     return normalizedData.flatMap((media, index) => {
       const mapFormatResults = normalizeToMapFormat(media)
@@ -61,11 +58,9 @@ export const useMediaList = (type: MediaCategory, queryParams: any) => {
     data: normalizedData,
     mapData,
     pagination: {
-      totalCount: Array.isArray(queryResult.data)
-        ? queryResult.data.length
-        : queryResult.data?.count || 0,
-      hasNextPage: Array.isArray(queryResult.data) ? false : !!queryResult.data?.next,
-      hasPreviousPage: Array.isArray(queryResult.data) ? false : !!queryResult.data?.previous,
+      totalCount: queryResult.data?.length || 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
     },
   }
 }

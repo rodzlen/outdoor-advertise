@@ -259,8 +259,8 @@ export function useMediaData(
   if (category === 'busStop' && busData) {
     const busDetail = busData as any // 타입 캐스팅
 
-    // 스마트쉘터 vs 디지털쉘터 구분
-    const isSmartShelter = busDetail.shelter_type === '스마트쉘터'
+    // type A(디지털쉘터) vs type B(스마트쉘터) 구분
+    const isTypeB = busDetail.option_type === 'type B'
 
     // 위치 정보 추출 (bus_stop_items에서 첫 번째 정류장 기준)
     const firstBusStop = busDetail.bus_stop_items?.[0]
@@ -283,8 +283,8 @@ export function useMediaData(
         district: busDetail.bus_stop_location?.district || undefined,
         dong: busDetail.bus_stop_location?.town || undefined,
       },
-      // 가격: 스마트쉘터는 options[0].price, 디지털쉘터는 bus_stop_items[0].options[0].price
-      price: isSmartShelter
+      // 가격: type B는 options[0].price, type A는 bus_stop_items[0].options[0].price
+      price: isTypeB
         ? busDetail.options?.[0]?.price || 0
         : busDetail.bus_stop_items?.[0]?.options?.[0]?.price || 0,
       priceUnit: busDetail.period_type
@@ -296,7 +296,7 @@ export function useMediaData(
       imageUrl: busDetail.image_url?.find((url: any) => url !== null) || undefined,
       imageAlt: busDetail.image_alt || undefined,
       // 노출 정보
-      exposureInfo: isSmartShelter
+      exposureInfo: isTypeB
         ? `1일 ${busDetail.options?.[0]?.transmission_per_day || 0}회`
         : `1일 ${busDetail.bus_stop_items?.[0]?.options?.[0]?.transmission_per_day || 0}회`,
       availability: 'available' as const,
@@ -359,9 +359,9 @@ export function useMediaData(
             }))
           : undefined,
       isBookmarked: busDetail.is_bookmarked || false,
-      // 원본 데이터 추가 (UI에서 쉘터 타입에 따라 다르게 처리)
-      options: isSmartShelter ? busDetail.options || [] : busDetail.bus_stop_items || [],
-      shelterType: busDetail.shelter_type, // 쉘터 타입 추가
+      // 원본 데이터 추가 (UI에서 옵션 타입에 따라 다르게 처리)
+      options: isTypeB ? busDetail.options || [] : busDetail.bus_stop_items || [],
+      optionType: busDetail.option_type, // 옵션 타입 추가 (type A / type B)
     }
 
     return { media, rawMediaData: busData, isLoading, error: error as Error | null }

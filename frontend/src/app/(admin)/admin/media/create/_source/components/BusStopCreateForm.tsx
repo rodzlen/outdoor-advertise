@@ -147,9 +147,9 @@ export function BusStopCreateForm() {
       } else if (firstErrorField === 'bus_codes') {
         // 위치 정보 필드는 AddressInput 내부 input 찾기
         selector = 'form [name="bus_codes"]'
-      } else if (firstErrorField === 'shelter_type') {
+      } else if (firstErrorField === 'option_type') {
         // SelectField는 select 태그로 렌더링됨
-        selector = 'form select[name="shelter_type"]'
+        selector = 'form select[name="option_type"]'
       } else if (firstErrorField.includes('.')) {
         // 중첩 객체: specifications.width -> name="specifications.width"
         selector = `form [name="${firstErrorField}"]`
@@ -161,19 +161,19 @@ export function BusStopCreateForm() {
       let element = document.querySelector(selector) as HTMLElement
       
       // 요소를 찾지 못한 경우 다른 선택자들도 시도
-      if (!element && firstErrorField === 'shelter_type') {
+      if (!element && firstErrorField === 'option_type') {
         const alternativeSelectors = [
-          'form select[name="shelter_type"]',
-          'select[name="shelter_type"]',
-          'form [id*="shelter_type"]',
-          'form [data-name="shelter_type"]',
+          'form select[name="option_type"]',
+          'select[name="option_type"]',
+          'form [id*="option_type"]',
+          'form [data-name="option_type"]',
           'button[role="combobox"]'
         ]
-        
+
         for (const altSelector of alternativeSelectors) {
           element = document.querySelector(altSelector) as HTMLElement
           if (element) {
-            console.log('Found shelter_type field with selector:', altSelector)
+            console.log('Found option_type field with selector:', altSelector)
             break
           }
         }
@@ -195,7 +195,7 @@ export function BusStopCreateForm() {
       } else {
         console.log('Element not found for selector:', selector, 'firstErrorField:', firstErrorField)
         console.log('Available select elements:', document.querySelectorAll('select'))
-        console.log('Available elements with shelter_type:', document.querySelectorAll('[*|*="shelter_type" i]'))
+        console.log('Available elements with option_type:', document.querySelectorAll('[*|*="option_type" i]'))
       }
     }
   }, [errors, getFirstErrorField])
@@ -310,16 +310,16 @@ export function BusStopCreateForm() {
         >
           <FormGroup>
             <SelectField
-              label="쉘터 타입"
-              name="shelter_type"
-              value={watch('shelter_type')}
-              onChange={(value) => setValue('shelter_type', value as any)}
+              label="옵션 방식"
+              name="option_type"
+              value={watch('option_type')}
+              onChange={(value) => setValue('option_type', value as any)}
               options={[
-                { value: '스마트쉘터', label: '스마트쉘터' },
-                { value: '디지털쉘터', label: '디지털쉘터' },
+                { value: 'type A', label: 'type A (정류장별 개별 옵션)' },
+                { value: 'type B', label: 'type B (공통 옵션)' },
               ]}
-              placeholder="쉘터 타입을 선택하세요"
-              error={errors.shelter_type?.message}
+              placeholder="옵션 방식을 선택하세요"
+              error={errors.option_type?.message}
               required
             />
 
@@ -549,28 +549,28 @@ export function BusStopCreateForm() {
           <FormSection
             title="버스 정류장별 옵션"
             description={
-              watch('shelter_type') === '디지털쉘터'
-                ? '디지털쉘터: 각 정류장별로 서로 다른 옵션을 설정할 수 있습니다.'
-                : watch('shelter_type') === '스마트쉘터'
-                  ? '스마트쉘터: 모든 정류장이 동일한 옵션을 공유합니다. (첫 번째 정류장에만 옵션 설정)'
+              watch('option_type') === 'type A'
+                ? 'type A: 각 정류장별로 서로 다른 옵션을 설정할 수 있습니다.'
+                : watch('option_type') === 'type B'
+                  ? 'type B: 모든 정류장이 동일한 옵션을 공유합니다. (첫 번째 정류장에만 옵션 설정)'
                   : '각 정류장별로 송출 및 가격 옵션을 설정해주세요.'
             }
           >
             <FormGroup>
-              {/* 쉘터 타입별 안내 */}
+              {/* 옵션 방식별 안내 */}
               <div
                 className="mb-6 rounded-lg border p-4"
                 style={{
                   backgroundColor:
-                    watch('shelter_type') === '디지털쉘터'
+                    watch('option_type') === 'type A'
                       ? '#f0f9ff'
-                      : watch('shelter_type') === '스마트쉘터'
+                      : watch('option_type') === 'type B'
                         ? '#f0fdf4'
                         : '#f3f4f6',
                   borderColor:
-                    watch('shelter_type') === '디지털쉘터'
+                    watch('option_type') === 'type A'
                       ? '#0284c7'
-                      : watch('shelter_type') === '스마트쉘터'
+                      : watch('option_type') === 'type B'
                         ? '#059669'
                         : '#9ca3af',
                 }}
@@ -580,39 +580,39 @@ export function BusStopCreateForm() {
                     className="h-3 w-3 rounded-full"
                     style={{
                       backgroundColor:
-                        watch('shelter_type') === '디지털쉘터'
+                        watch('option_type') === 'type A'
                           ? '#0284c7'
-                          : watch('shelter_type') === '스마트쉘터'
+                          : watch('option_type') === 'type B'
                             ? '#059669'
                             : '#9ca3af',
                     }}
                   ></div>
                   <span className="font-medium">
-                    {watch('shelter_type') ? `${watch('shelter_type')} 모드` : '쉘터 타입 미선택'}
+                    {watch('option_type') ? `${watch('option_type')} 모드` : '옵션 방식 미선택'}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">
-                  {watch('shelter_type') === '디지털쉘터'
+                  {watch('option_type') === 'type A'
                     ? '각 정류장마다 개별 옵션 설정이 가능하며, API에서 옵션에 bus_stop_code가 포함됩니다.'
-                    : watch('shelter_type') === '스마트쉘터'
+                    : watch('option_type') === 'type B'
                       ? '모든 정류장이 동일한 옵션을 공유하며, API에서 옵션에 bus_stop_code가 없습니다.'
-                      : '쉘터 타입을 먼저 선택해주세요.'}
+                      : '옵션 방식을 먼저 선택해주세요.'}
                 </p>
               </div>
 
-              {watch('shelter_type') === '스마트쉘터' && (
+              {watch('option_type') === 'type B' && (
                 <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3">
                   <p className="text-sm text-amber-700">
-                    <strong>스마트쉘터</strong>: 첫 번째 정류장의 옵션이 모든 정류장에 자동으로
+                    <strong>type B</strong>: 첫 번째 정류장의 옵션이 모든 정류장에 자동으로
                     적용됩니다.
                   </p>
                 </div>
               )}
 
               {addresses.map((address, addressIndex) => {
-                // 스마트쉘터는 첫 번째 정류장만 옵션 설정
-                const isSmartShelter = watch('shelter_type') === '스마트쉘터'
-                const shouldShowOptions = !isSmartShelter || addressIndex === 0
+                // type B는 첫 번째 정류장만 옵션 설정
+                const isTypeB = watch('option_type') === 'type B'
+                const shouldShowOptions = !isTypeB || addressIndex === 0
 
                 return (
                   <div
@@ -625,12 +625,12 @@ export function BusStopCreateForm() {
                       <div className="flex-1">
                         <h4 className="font-medium text-gray-900">
                           {address.address}
-                          {isSmartShelter && addressIndex === 0 && (
+                          {isTypeB && addressIndex === 0 && (
                             <span className="ml-2 rounded bg-green-100 px-2 py-1 text-xs text-green-700">
                               공통 옵션 설정
                             </span>
                           )}
-                          {isSmartShelter && addressIndex > 0 && (
+                          {isTypeB && addressIndex > 0 && (
                             <span className="ml-2 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">
                               첫 번째 옵션 적용
                             </span>
@@ -645,12 +645,12 @@ export function BusStopCreateForm() {
                     {!shouldShowOptions && (
                       <div className="rounded-md border border-gray-200 bg-gray-50 p-3">
                         <p className="text-center text-sm text-gray-600">
-                          스마트쉘터 모드: 첫 번째 정류장의 옵션이 이 정류장에도 적용됩니다.
+                          type B 모드: 첫 번째 정류장의 옵션이 이 정류장에도 적용됩니다.
                         </p>
                       </div>
                     )}
 
-                    {/* 해당 정류장의 옵션 목록 (스마트쉘터는 첫 번째만) */}
+                    {/* 해당 정류장의 옵션 목록 (type B는 첫 번째만) */}
                     {shouldShowOptions &&
                       busStopOptionsMapping[address.id]?.map((option, optionIndex) => (
                         <div
@@ -750,7 +750,7 @@ export function BusStopCreateForm() {
                         </div>
                       ))}
 
-                    {/* 옵션 추가 버튼 (스마트쉘터는 첫 번째만) */}
+                    {/* 옵션 추가 버튼 (type B는 첫 번째만) */}
                     {shouldShowOptions && (
                       <div className="mt-4">
                         <Button

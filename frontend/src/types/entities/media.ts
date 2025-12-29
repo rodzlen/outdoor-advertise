@@ -65,7 +65,7 @@ export interface Media {
   isBookmarked?: boolean  // 북마크 여부
   isPackage?: boolean     // 패키지 매체 여부
   options?: any[]         // 원본 API 옵션 데이터 (버스정류장용)
-  shelterType?: string    // 버스 쉘터 타입 (스마트쉘터/디지털쉘터)
+  optionType?: string     // 버스 옵션 타입 (type A / type B)
 }
 
 export interface MediaType {
