@@ -76,11 +76,13 @@ class BillBoardListSerializer(serializers.ModelSerializer):
         for media_location in obj.media_locations.all():
             if media_location and media_location.location:
                 location_instance = media_location.location
-                locations.append({
-                    "city": location_instance.city,
-                    "district": location_instance.district,
-                    "town": location_instance.town,
-                })
+                locations.append(
+                    {
+                        "city": location_instance.city,
+                        "district": location_instance.district,
+                        "town": location_instance.town,
+                    }
+                )
         return locations
 
     @extend_schema_field(CoordinateSerializer(many=True))
