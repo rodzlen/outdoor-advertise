@@ -44,7 +44,6 @@ export function useBusPackageCreate() {
 
       // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
-      formData.append('title', data.title)
       if (data.description) {
         formData.append('description', data.description)
       }
@@ -71,9 +70,6 @@ export function useBusPackageCreate() {
       formData.append('total_structure_count', data.total_structure_count.toString())
 
       // 선택적 필드들
-      if (data.image_alt) {
-        formData.append('image_alt', data.image_alt)
-      }
       if (data.spec) {
         formData.append('spec', data.spec)
       }

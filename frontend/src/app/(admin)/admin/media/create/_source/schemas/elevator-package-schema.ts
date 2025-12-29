@@ -23,9 +23,6 @@ export const elevatorPackageSchema = z.object({
   // 노출 설정
   is_visible: z.boolean().default(true),
 
-  // 선택적 필드들
-  image_alt: z.string().max(100).optional(),
-
   // 위치 정보
   location_address: z.string().min(1, '위치 주소를 입력해주세요').max(50),
 

@@ -44,7 +44,6 @@ export function useBillboardCreate() {
 
       // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
-      formData.append('title', data.title)
       formData.append('description', data.description || '')
 
       // 전광판 특화 필드들

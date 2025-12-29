@@ -85,7 +85,6 @@ export function useBusStopCreate() {
       if (data.address_description) {
         formData.append('address_description', data.address_description)
       }
-      formData.append('image_alt', `${data.name} 이미지`)
 
       // 운영 시간 (필수)
       formData.append('start_at', data.start_at)

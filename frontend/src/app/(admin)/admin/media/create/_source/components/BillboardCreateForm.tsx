@@ -52,7 +52,6 @@ export function BillboardCreateForm() {
     resolver: zodResolver(billboardSchema) as any,
     defaultValues: {
       name: '',
-      title: '',
       category: 'billboard',
       type: '',
       orientation: '',

@@ -55,7 +55,6 @@ export function ApartmentCreateForm() {
       priceUnit: 'month',
       periodValue: '' as any,
       name: '',
-      title: '',
       brand: '',
       type: '',
       orientation: '',

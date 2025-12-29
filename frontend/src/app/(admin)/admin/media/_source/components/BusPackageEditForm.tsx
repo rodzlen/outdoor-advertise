@@ -36,7 +36,6 @@ const busPackageEditSchema = z.object({
   period_value: z.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
-  image_alt: z.string().optional(),
   type: z.string().min(1, '타입을 입력해주세요'),
   orientation: z.string().min(1, '방향을 입력해주세요'),
   placement: z.string().min(1, '설치 위치를 입력해주세요'),
@@ -137,7 +136,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       period_value: 1,
       period_type: '개월',
       is_visible: true,
-      image_alt: '',
       type: '',
       orientation: '',
       placement: '',
@@ -345,7 +343,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         period_value: initialData.period_value || 1,
         period_type: initialData.period_type || '개월',
         is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
-        image_alt: initialData.image_alt || '',
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
@@ -585,11 +582,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       }
       if (data.option_type) {
         formData.append('option_type', data.option_type)
-      }
-
-      // 선택적 필드들
-      if (data.image_alt) {
-        formData.append('image_alt', data.image_alt)
       }
 
       // 서비스 지역 정보 (패키지용)
@@ -1528,16 +1520,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                 value={images}
                 onChange={setImages}
                 hint={`추가로 업로드할 이미지를 선택하세요. 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개 (최대 8개)`}
-              />
-
-              {/* 이미지 대체 텍스트 */}
-              <TextField
-                label="이미지 대체 텍스트"
-                name="image_alt"
-                placeholder="이미지 설명 (SEO용)"
-                value={watch('image_alt')}
-                onChange={(value) => setValue('image_alt', value)}
-                hint="이미지를 볼 수 없을 때 표시되는 텍스트입니다."
               />
             </FormGroup>
           </FormSection>

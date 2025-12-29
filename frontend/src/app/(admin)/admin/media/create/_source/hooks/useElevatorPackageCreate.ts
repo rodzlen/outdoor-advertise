@@ -44,7 +44,6 @@ export function useElevatorPackageCreate() {
 
       // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
-      formData.append('title', data.title)
       if (data.description) {
         formData.append('description', data.description)
       }
@@ -59,10 +58,6 @@ export function useElevatorPackageCreate() {
       if (data.region_description) {
         formData.append('region_description', data.region_description)
       }
-      if (data.image_alt) {
-        formData.append('image_alt', data.image_alt)
-      }
-
       // 운영 시간
       formData.append('start_at', data.start_at)
       formData.append('end_at', data.end_at)

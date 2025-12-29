@@ -49,7 +49,6 @@ const elevatorEditSchema = z.object({
   period_value: z.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
-  image_alt: z.string().optional(),
   locations: z
     .array(
       z.object({
@@ -145,7 +144,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       period_value: 1,
       period_type: '개월',
       is_visible: true,
-      image_alt: '',
       locations: [],
       coordinates: [],
       option_ids: [],
@@ -239,7 +237,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         period_value: initialData.period_value || 1,
         period_type: initialData.period_type || '개월',
         is_visible: initialData.is_visible !== undefined ? initialData.is_visible : true,
-        image_alt: initialData.image_alt || '',
         locations:
           initialData.media_locations?.map((loc: any) => ({
             location_code: loc.location_code,
@@ -320,11 +317,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       formData.append('period_value', data.period_value.toString())
       formData.append('period_type', data.period_type)
       formData.append('is_visible', data.is_visible.toString())
-
-      // 선택적 필드들
-      if (data.image_alt) {
-        formData.append('image_alt', data.image_alt)
-      }
 
       // 좌표 정보 (coordinates 배열)
       if (addresses.length > 0) {
@@ -912,16 +904,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                 value={images}
                 onChange={setImages}
                 hint={`추가로 업로드할 이미지를 선택하세요. 기존 ${existingImages.length}개 + 새로운 ${images.length}개 = 총 ${existingImages.length + images.length}개 (최대 8개)`}
-              />
-
-              {/* 이미지 대체 텍스트 */}
-              <TextField
-                label="이미지 대체 텍스트"
-                name="image_alt"
-                placeholder="이미지 설명 (SEO용)"
-                value={watch('image_alt')}
-                onChange={(value) => setValue('image_alt', value)}
-                hint="이미지를 볼 수 없을 때 표시되는 텍스트입니다."
               />
             </FormGroup>
           </FormSection>
