@@ -162,7 +162,7 @@ class ElevatorListView(generics.ListAPIView):
                     loc_city = loc.get("city")
                     loc_district = loc.get("district")
                     loc_town = loc.get("town")
-                    
+
                     if city and (not loc_city or loc_city.lower() != city.lower()):
                         match = False
                     if district and match and (not loc_district or loc_district.lower() != district.lower()):
