@@ -90,6 +90,7 @@ class BillboardSerializer(MediaBaseSerializer):
             self.fields.pop("update_coordinates", None)
             self.fields.pop("delete_coordinates", None)
             self.fields.pop("title", None)
+            self.fields.pop("image_alt", None)
             self.fields.pop("image_url", None)
         # 상세조회(GET)에는 수정 관련 필드들만 제거
         elif request and request.method == "GET":
@@ -97,6 +98,9 @@ class BillboardSerializer(MediaBaseSerializer):
             self.fields.pop("delete_options", None)
             self.fields.pop("update_coordinates", None)
             self.fields.pop("delete_coordinates", None)
+        elif request and request.method == "PATCH":
+            self.fields.pop("title", None)
+            self.fields.pop("image_alt", None)
 
         # coordinates 필드에 스키마 정보 추가 (출력용)
         if hasattr(self, "instance") and self.instance:

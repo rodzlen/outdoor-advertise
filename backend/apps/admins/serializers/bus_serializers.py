@@ -150,11 +150,15 @@ class BusSingleSerializer(MediaBaseSerializer):
             self.fields.pop("update_options", None)
             self.fields.pop("delete_options", None)
             self.fields.pop("title", None)
+            self.fields.pop("image_alt", None)
             self.fields.pop("image_url", None)
         # 상세조회(GET)에는 수정 관련 필드들만 제거
         elif request and request.method == "GET":
             self.fields.pop("update_options", None)
             self.fields.pop("delete_options", None)
+        elif request and request.method == "PATCH":
+            self.fields.pop("title", None)
+            self.fields.pop("image_alt", None)
 
     class Meta(MediaBaseSerializer.Meta):
         model = BusAd

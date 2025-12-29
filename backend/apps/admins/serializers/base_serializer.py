@@ -46,7 +46,7 @@ class MediaBaseSerializer(serializers.ModelSerializer):
     # 읽기 전용 필드
     media_id = serializers.IntegerField(read_only=True)
     title = serializers.CharField(read_only=True)
-    image_url = serializers.CharField(read_only=True)
+    image_alt = serializers.CharField(read_only=True)
 
     # 이미지 업로드용 필드
     images = serializers.ListField(
