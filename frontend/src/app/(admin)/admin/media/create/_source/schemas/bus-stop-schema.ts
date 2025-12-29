@@ -7,7 +7,7 @@ export const busStopSchema = z
     category: z.literal('busStop'),
 
     // 버스 전용 필드
-    shelter_type: z.enum(['스마트쉘터', '디지털쉘터'], '쉘터 타입을 입력해 주세요'),
+    option_type: z.enum(['type A', 'type B'], '옵션 타입을 입력해 주세요'),
     type: z.string().min(1, '타입을 입력해주세요'),
     orientation: z.string().min(1, '방향을 입력해주세요'),
     placement: z.string().min(1, '설치위치를 입력해주세요'),
@@ -63,15 +63,15 @@ export const busStopSchema = z
   })
   .refine(
     (data) => {
-      // 버스 카테고리일 때 shelter_type 필수
-      if (data.category === 'busStop' && !data.shelter_type) {
+      // 버스 카테고리일 때 option_type 필수
+      if (data.category === 'busStop' && !data.option_type) {
         return false
       }
       return true
     },
     {
-      message: '버스정류장은 쉘터 타입이 필요합니다',
-      path: ['shelter_type'],
+      message: '버스정류장은 옵션 타입이 필요합니다',
+      path: ['option_type'],
     }
   )
   .refine(

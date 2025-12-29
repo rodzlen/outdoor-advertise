@@ -46,7 +46,7 @@ const busPackageEditSchema = z.object({
   total_structure_count: z.number().min(1, '총 구조물 수를 입력해주세요'),
   spec: z.string().optional(),
   resolution: z.string().optional(),
-  shelter_type: z.string().optional(),
+  option_type: z.string().optional(),
   locations: z
     .array(
       z.object({
@@ -148,7 +148,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       total_structure_count: '' as any,
       spec: '',
       resolution: '',
-      shelter_type: '',
+      option_type: '',
       locations: [],
       coordinates: [],
       option_ids: [],
@@ -357,7 +357,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         total_structure_count: initialData.total_structure_count || ('' as any),
         spec: initialData.spec || '',
         resolution: initialData.resolution || '',
-        shelter_type: initialData.shelter_type || '',
+        option_type: initialData.option_type || '',
         locations:
           initialData.media_locations?.map((loc: any) => ({
             location_code: loc.location_code,
@@ -587,8 +587,8 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       if (data.resolution) {
         formData.append('resolution', data.resolution)
       }
-      if (data.shelter_type) {
-        formData.append('shelter_type', data.shelter_type)
+      if (data.option_type) {
+        formData.append('option_type', data.option_type)
       }
 
       // 선택적 필드들
@@ -734,18 +734,18 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                 />
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">쉘터 타입</label>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">옵션 방식</label>
                   <select
                     className="block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                    value={watch('shelter_type') || ''}
-                    onChange={(e) => setValue('shelter_type', e.target.value)}
+                    value={watch('option_type') || ''}
+                    onChange={(e) => setValue('option_type', e.target.value)}
                   >
                     <option value="">선택하세요</option>
-                    <option value="디지털쉘터">디지털쉘터</option>
-                    <option value="스마트쉘터">스마트쉘터</option>
+                    <option value="type A">type A (정류장별 개별 옵션)</option>
+                    <option value="type B">type B (공통 옵션)</option>
                   </select>
-                  {errors.shelter_type && (
-                    <p className="mt-1 text-sm text-red-600">{errors.shelter_type.message}</p>
+                  {errors.option_type && (
+                    <p className="mt-1 text-sm text-red-600">{errors.option_type.message}</p>
                   )}
                 </div>
               </div>

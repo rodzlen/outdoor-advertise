@@ -75,7 +75,7 @@ export function useBusStopCreate() {
       formData.append('type', data.type)
       formData.append('orientation', data.orientation)
       formData.append('placement', data.placement)
-      formData.append('shelter_type', data.shelter_type)
+      formData.append('option_type', data.option_type)
       formData.append('device', (data.device ?? 0).toString())
       formData.append('surface', (data.surface ?? 0).toString())
       formData.append('total_structure_count', (data.total_structure_count ?? 0).toString())
@@ -119,11 +119,11 @@ export function useBusStopCreate() {
         formData.append('bus_codes', JSON.stringify(busCodesArray))
       }
       
-      // 2. 옵션 배열 생성 (shelter_type에 따라 다름)
+      // 2. 옵션 배열 생성 (option_type에 따라 다름)
       const busOptionsArray: any[] = []
-      
-      if (data.shelter_type === '디지털쉘터') {
-        // 디지털쉘터: 정류장별 개별 옵션
+
+      if (data.option_type === 'type A') {
+        // type A: 정류장별 개별 옵션
         addresses.forEach(addr => {
           const addressOptions = busStopOptionsMapping[addr.id] || []
           addressOptions.forEach(option => {
@@ -132,12 +132,12 @@ export function useBusStopCreate() {
               transmission_per_day: option.transmission_per_day,
               price: option.price,
               description: option.description || null,
-              bus_stop_code: addr.legalCode // 디지털쉘터는 정류장 코드 포함
+              bus_stop_code: addr.legalCode // type A는 정류장 코드 포함
             })
           })
         })
       } else {
-        // 스마트쉘터: 공통 옵션 (정류장 코드 없이)
+        // type B: 공통 옵션 (정류장 코드 없이)
         const firstAddressOptions = addresses.length > 0 ? busStopOptionsMapping[addresses[0].id] || [] : []
         firstAddressOptions.forEach(option => {
           busOptionsArray.push({
@@ -145,7 +145,7 @@ export function useBusStopCreate() {
             transmission_per_day: option.transmission_per_day,
             price: option.price,
             description: option.description || null
-            // bus_stop_code 없음 (스마트쉘터는 공통 옵션)
+            // bus_stop_code 없음 (type B는 공통 옵션)
           })
         })
       }

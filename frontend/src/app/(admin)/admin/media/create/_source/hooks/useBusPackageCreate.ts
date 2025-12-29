@@ -62,7 +62,7 @@ export function useBusPackageCreate() {
       formData.append('is_visible', data.is_visible.toString())
 
       // 버스 패키지 특화 필드들 (필수)
-      formData.append('shelter_type', data.shelter_type)
+      formData.append('option_type', data.option_type)
       formData.append('type', data.type)
       formData.append('orientation', data.orientation)
       formData.append('placement', data.placement)

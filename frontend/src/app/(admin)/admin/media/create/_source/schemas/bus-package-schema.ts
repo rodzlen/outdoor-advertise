@@ -20,7 +20,7 @@ export const busPackageSchema = z.object({
   is_visible: z.boolean(),
 
   // 🆕 버스 패키지 필수 필드들
-  shelter_type: z.enum(['스마트쉘터', '디지털쉘터'], '쉘터 타입을 선택해 주세요'),
+  option_type: z.enum(['type A', 'type B'], '옵션 타입을 선택해 주세요'),
   type: z.string().min(1, '매체 타입을 입력해주세요').max(20),
   orientation: z.string().min(1, '방향을 선택해주세요').max(20),
   placement: z.string().min(1, '위치를 선택해주세요').max(20),

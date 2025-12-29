@@ -71,7 +71,7 @@ export function BusPackageCreateForm() {
       period_value: '' as any,
       period_type: '개월',
       is_visible: true,
-      shelter_type: '디지털쉘터',
+      option_type: 'type A',
       type: '',
       orientation: '',
       placement: '',
@@ -315,16 +315,16 @@ export function BusPackageCreateForm() {
           <FormGroup>
             <div className="grid grid-cols-2 gap-4">
               <SelectField
-                label="쉘터 타입"
-                name="shelter_type"
+                label="옵션 방식"
+                name="option_type"
                 required
                 options={[
-                  { value: '스마트쉘터', label: '스마트쉘터' },
-                  { value: '디지털쉘터', label: '디지털쉘터' },
+                  { value: 'type A', label: 'type A (정류장별 개별 옵션)' },
+                  { value: 'type B', label: 'type B (공통 옵션)' },
                 ]}
-                value={watch('shelter_type')}
-                onChange={(value) => setValue('shelter_type', value as '스마트쉘터' | '디지털쉘터')}
-                error={errors.shelter_type?.message}
+                value={watch('option_type')}
+                onChange={(value) => setValue('option_type', value as 'type A' | 'type B')}
+                error={errors.option_type?.message}
               />
 
               <TextField
