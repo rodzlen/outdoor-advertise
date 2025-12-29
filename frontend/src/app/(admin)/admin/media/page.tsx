@@ -65,6 +65,7 @@ export default function MediaListPage() {
     variables: {
       query: {
         page: currentPage,
+        size: 100,
         ...(searchTerm && { name: searchTerm }),
         ...(isPackageFilter !== 'all' && { is_package: isPackageFilter === 'true' }),
         ...(categoryFilter !== 'all' && { media_category: categoryFilter as any }),
@@ -353,7 +354,7 @@ export default function MediaListPage() {
           }}
           exportable
           customizable
-          pageSize={10}
+          pageSize={100}
           totalCount={data?.count || 0}
           currentPage={currentPage}
           onPageChange={setCurrentPage}
