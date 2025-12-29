@@ -10,18 +10,15 @@ import { QUERY_KEY_MEDIA_ELEVATOR_API } from '@/generated/swagger/MediaElevator/
 import { QUERY_KEY_MEDIA_BUS_API } from '@/generated/swagger/MediaBus/MediaBus.query'
 import { QUERY_KEY_MEDIA_BOOKMARK_API } from '@/generated/swagger/MediaBookmark/MediaBookmark.query'
 import type {
-  PaginatedBillBoardListListType,
-  PaginatedElevatorListListType,
-  PaginatedBusUnifiedListListType,
+  BillBoardListType,
+  ElevatorListType,
+  BusUnifiedListType,
 } from '@/generated/swagger/@types/data-contracts'
 
 interface BookmarkContext {
   previousDataList: Array<{
     queryKey: any
-    data:
-      | PaginatedBillBoardListListType
-      | PaginatedElevatorListListType
-      | PaginatedBusUnifiedListListType
+    data: BillBoardListType[] | ElevatorListType[] | BusUnifiedListType[]
   }>
 }
 
@@ -71,39 +68,33 @@ export function useBookmarks() {
 
         const previousDataList: Array<{
           queryKey: any
-          data:
-            | PaginatedBillBoardListListType
-            | PaginatedElevatorListListType
-            | PaginatedBusUnifiedListListType
+          data: BillBoardListType[] | ElevatorListType[] | BusUnifiedListType[]
         }> = []
 
         // 3. 전광판 리스트에서 해당 미디어 아이템 찾아서 업데이트
         billboardQueries.forEach((query) => {
           const queryKey = query.queryKey
-          const data = queryClient.getQueryData<PaginatedBillBoardListListType>(queryKey)
+          const data = queryClient.getQueryData<BillBoardListType[]>(queryKey)
 
           if (data) {
             // 백업 저장
             previousDataList.push({ queryKey, data })
 
             // 해당 미디어가 있는지 확인하고 업데이트
-            const hasMedia = data.results.some((item) => item.media_id === mediaId)
+            const hasMedia = data.some((item) => item.media_id === mediaId)
             if (hasMedia) {
-              queryClient.setQueryData<PaginatedBillBoardListListType>(queryKey, (oldData) => {
+              queryClient.setQueryData<BillBoardListType[]>(queryKey, (oldData) => {
                 if (!oldData) return oldData
 
-                return {
-                  ...oldData,
-                  results: oldData.results.map((item) => {
-                    if (item.media_id === mediaId) {
-                      return {
-                        ...item,
-                        is_bookmarked: !item.is_bookmarked,
-                      }
+                return oldData.map((item) => {
+                  if (item.media_id === mediaId) {
+                    return {
+                      ...item,
+                      is_bookmarked: !item.is_bookmarked,
                     }
-                    return item
-                  }),
-                }
+                  }
+                  return item
+                })
               })
             }
           }
@@ -112,30 +103,27 @@ export function useBookmarks() {
         // 4. 엘리베이터 통합 리스트에서 해당 미디어 아이템 찾아서 업데이트
         elevatorQueries.forEach((query) => {
           const queryKey = query.queryKey
-          const data = queryClient.getQueryData<PaginatedElevatorListListType>(queryKey)
+          const data = queryClient.getQueryData<ElevatorListType[]>(queryKey)
 
           if (data) {
             // 백업 저장
             previousDataList.push({ queryKey, data })
 
             // 해당 미디어가 있는지 확인하고 업데이트
-            const hasMedia = data.results.some((item) => item.media_id === mediaId)
+            const hasMedia = data.some((item) => item.media_id === mediaId)
             if (hasMedia) {
-              queryClient.setQueryData<PaginatedElevatorListListType>(queryKey, (oldData) => {
+              queryClient.setQueryData<ElevatorListType[]>(queryKey, (oldData) => {
                 if (!oldData) return oldData
 
-                return {
-                  ...oldData,
-                  results: oldData.results.map((item) => {
-                    if (item.media_id === mediaId) {
-                      return {
-                        ...item,
-                        is_bookmarked: !item.is_bookmarked,
-                      }
+                return oldData.map((item) => {
+                  if (item.media_id === mediaId) {
+                    return {
+                      ...item,
+                      is_bookmarked: !item.is_bookmarked,
                     }
-                    return item
-                  }),
-                }
+                  }
+                  return item
+                })
               })
             }
           }
@@ -144,30 +132,27 @@ export function useBookmarks() {
         // 5. 버스 통합 리스트에서 해당 미디어 아이템 찾아서 업데이트
         busQueries.forEach((query) => {
           const queryKey = query.queryKey
-          const data = queryClient.getQueryData<PaginatedBusUnifiedListListType>(queryKey)
+          const data = queryClient.getQueryData<BusUnifiedListType[]>(queryKey)
 
           if (data) {
             // 백업 저장
             previousDataList.push({ queryKey, data })
 
             // 해당 미디어가 있는지 확인하고 업데이트
-            const hasMedia = data.results.some((item) => item.media_id === mediaId)
+            const hasMedia = data.some((item) => item.media_id === mediaId)
             if (hasMedia) {
-              queryClient.setQueryData<PaginatedBusUnifiedListListType>(queryKey, (oldData) => {
+              queryClient.setQueryData<BusUnifiedListType[]>(queryKey, (oldData) => {
                 if (!oldData) return oldData
 
-                return {
-                  ...oldData,
-                  results: oldData.results.map((item) => {
-                    if (item.media_id === mediaId) {
-                      return {
-                        ...item,
-                        is_bookmarked: !item.is_bookmarked,
-                      }
+                return oldData.map((item) => {
+                  if (item.media_id === mediaId) {
+                    return {
+                      ...item,
+                      is_bookmarked: !item.is_bookmarked,
                     }
-                    return item
-                  }),
-                }
+                  }
+                  return item
+                })
               })
             }
           }

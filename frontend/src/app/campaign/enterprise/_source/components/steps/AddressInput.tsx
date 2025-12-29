@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import { Search, X } from 'lucide-react'
-import { useV1CampaignsLocaionSearchRetrieveQuery } from '@/generated/swagger/CampaignLocation/CampaignLocation.query'
+import { useV1CampaignsLocationSearchRetrieveQuery } from '@/generated/swagger/CampaignLocation/CampaignLocation.query'
 
 interface Address {
   id: string
@@ -77,7 +77,7 @@ export function AddressInput({
     data: locationData,
     isLoading,
     isFetching,
-  } = useV1CampaignsLocaionSearchRetrieveQuery({
+  } = useV1CampaignsLocationSearchRetrieveQuery({
     variables: {
       query: {
         keyword: searchKeyword,
