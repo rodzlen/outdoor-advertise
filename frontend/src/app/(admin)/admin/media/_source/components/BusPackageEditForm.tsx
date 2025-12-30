@@ -318,7 +318,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BUS_PACKAGES_RETRIEVE'] })
         // 특정 매체의 상세 데이터 캐시 무효화
-        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BUS_PACKAGES_RETRIEVE_2', { mediaId: parseInt(mediaId) }] })
+        queryClient.invalidateQueries({
+          queryKey: ['V_1_ADMINS_BUS_PACKAGES_RETRIEVE_2', { mediaId: parseInt(mediaId) }],
+        })
         // 옵션 데이터 캐시도 무효화
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         addNotification({
@@ -637,7 +639,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       const modifiedOptions = editableOptions
         .filter((opt) => opt.original && isOptionModified(opt))
         .map((opt) => ({
-          id: opt.option_id,
+          option_id: opt.option_id,
           transmission_second: opt.transmission_second,
           transmission_per_day: opt.transmission_per_day,
           price: opt.price,
@@ -1265,7 +1267,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                               <div>
-                                <label className="mb-1 block text-xs text-gray-500">송출 시간 (초)</label>
+                                <label className="mb-1 block text-xs text-gray-500">
+                                  송출 시간 (초)
+                                </label>
                                 <input
                                   type="number"
                                   min="1"
@@ -1281,7 +1285,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                                 />
                               </div>
                               <div>
-                                <label className="mb-1 block text-xs text-gray-500">일일 송출 횟수</label>
+                                <label className="mb-1 block text-xs text-gray-500">
+                                  일일 송출 횟수
+                                </label>
                                 <input
                                   type="number"
                                   min="1"
@@ -1297,13 +1303,19 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                                 />
                               </div>
                               <div>
-                                <label className="mb-1 block text-xs text-gray-500">가격 (원)</label>
+                                <label className="mb-1 block text-xs text-gray-500">
+                                  가격 (원)
+                                </label>
                                 <input
                                   type="number"
                                   min="0"
                                   value={option.price}
                                   onChange={(e) =>
-                                    handleOptionChange(option.option_id, 'price', Number(e.target.value))
+                                    handleOptionChange(
+                                      option.option_id,
+                                      'price',
+                                      Number(e.target.value)
+                                    )
                                   }
                                   className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
                                 />
@@ -1314,7 +1326,11 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                                   type="text"
                                   value={option.description || ''}
                                   onChange={(e) =>
-                                    handleOptionChange(option.option_id, 'description', e.target.value)
+                                    handleOptionChange(
+                                      option.option_id,
+                                      'description',
+                                      e.target.value
+                                    )
                                   }
                                   className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
                                   placeholder="옵션 설명"
@@ -1340,7 +1356,8 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                   {editableOptions.some((opt) => isOptionModified(opt)) && (
                     <div className="rounded-md border border-yellow-200 bg-yellow-50 p-3">
                       <p className="text-sm text-yellow-700">
-                        {editableOptions.filter((opt) => isOptionModified(opt)).length}개의 옵션이 수정되었습니다. 저장 시 반영됩니다.
+                        {editableOptions.filter((opt) => isOptionModified(opt)).length}개의 옵션이
+                        수정되었습니다. 저장 시 반영됩니다.
                       </p>
                     </div>
                   )}
@@ -1498,8 +1515,8 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                       <strong>현재 옵션:</strong> {editableOptions.length}개
                     </p>
                     <p className="mt-1 text-xs">
-                      • 패키지 전체에 적용될 옵션을 관리합니다
-                      • 각 옵션의 값을 직접 수정하거나 삭제할 수 있습니다
+                      • 패키지 전체에 적용될 옵션을 관리합니다 • 각 옵션의 값을 직접 수정하거나
+                      삭제할 수 있습니다
                     </p>
                   </div>
                 </div>
