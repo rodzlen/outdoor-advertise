@@ -520,122 +520,47 @@ export function NaverMap({
             clusterInfoWindowRef.current = null
           }
 
-          // 클러스터 InfoWindow HTML 생성
+          // 클러스터 InfoWindow HTML 생성 (컴팩트 버전)
           const clusterContent = `
             <div style="
               background: white;
-              border-radius: 12px;
-              padding: 0;
+              border-radius: 8px;
               overflow: hidden;
               width: 320px;
-              max-height: 400px;
+              max-height: 260px;
               font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+              box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
             ">
-              <!-- 헤더 -->
-              <div style="padding: 16px; border-bottom: 1px solid #f0f0f0; background: #fafafa;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="
-                    width: 32px; 
-                    height: 32px; 
-                    background: #2563eb; 
-                    border-radius: 50%; 
-                    display: flex; 
-                    align-items: center; 
-                    justify-content: center;
-                  ">
-                    <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
+              <div style="padding: 10px 12px; border-bottom: 1px solid #f0f0f0; background: #fafafa;">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <div style="width: 24px; height: 24px; background: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                    <svg width="12" height="12" fill="white" viewBox="0 0 24 24">
                       <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
                     </svg>
                   </div>
-                  <div>
-                    <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #111;">
-                      매체 ${clusterData.count}개
-                    </h3>
-                    <p style="margin: 0; font-size: 14px; color: #666;">
-                      이 지역의 매체 목록
-                    </p>
-                  </div>
+                  <span style="font-size: 13px; font-weight: 600; color: #111;">매체 ${clusterData.count}개</span>
                 </div>
               </div>
-
-              <!-- 매체 리스트 -->
-              <div style="max-height: 280px; overflow-y: auto;">
+              <div style="max-height: 200px; overflow-y: auto;">
                 ${clusterData.markers
                   .map(
-                    (marker, index) => `
-                  <div style="
-                    padding: 12px;
-                    border-bottom: 1px solid #f5f5f5;
-                    cursor: pointer;
-                    transition: background 0.2s;
-                  " onclick="window.selectClusterMarker && window.selectClusterMarker('${marker.id}')">
-                    <div style="display: flex; gap: 12px;">
+                    (marker) => `
+                  <div style="padding: 8px 12px; border-bottom: 1px solid #f5f5f5; cursor: pointer;" onclick="window.selectClusterMarker && window.selectClusterMarker('${marker.id}')">
+                    <div style="display: flex; gap: 8px; align-items: center;">
                       ${
                         marker.imageUrl
-                          ? `<img src="${marker.imageUrl}" alt="${marker.title || '매체'}" style="
-                            width: 48px; 
-                            height: 48px; 
-                            border-radius: 6px; 
-                            object-fit: cover; 
-                            flex-shrink: 0;
-                          " />`
-                          : `<div style="
-                            width: 48px; 
-                            height: 48px; 
-                            background: #f0f0f0; 
-                            border-radius: 6px; 
-                            display: flex; 
-                            align-items: center; 
-                            justify-content: center;
-                            flex-shrink: 0;
-                          ">
-                            <svg width="20" height="20" fill="#999" viewBox="0 0 24 24">
-                              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
-                            </svg>
-                          </div>`
+                          ? `<img src="${marker.imageUrl}" alt="${marker.title || '매체'}" style="width: 36px; height: 36px; border-radius: 4px; object-fit: cover; flex-shrink: 0;" />`
+                          : `<div style="width: 36px; height: 36px; background: #f0f0f0; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                              <svg width="16" height="16" fill="#999" viewBox="0 0 24 24">
+                                <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                              </svg>
+                            </div>`
                       }
                       <div style="flex: 1; min-width: 0;">
-                        <h4 style="
-                          margin: 0 0 4px 0; 
-                          font-size: 14px; 
-                          font-weight: 500; 
-                          color: #111; 
-                          line-height: 1.4;
-                          overflow: hidden;
-                          text-overflow: ellipsis;
-                          white-space: nowrap;
-                        ">
+                        <div style="font-size: 13px; font-weight: 500; color: #111; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                           ${marker.title || '매체명 없음'}
-                        </h4>
-                        ${
-                          marker.exposureInfo
-                            ? `<p style="
-                              margin: 0 0 4px 0; 
-                              font-size: 12px; 
-                              color: #666; 
-                              line-height: 1.3;
-                            ">
-                              ${marker.exposureInfo}
-                            </p>`
-                            : ''
-                        }
-                      
-                        ${
-                          marker.address || marker.content
-                            ? `<p style="
-                              margin: 0; 
-                              font-size: 11px; 
-                              color: #999; 
-                              line-height: 1.3;
-                              overflow: hidden;
-                              text-overflow: ellipsis;
-                              white-space: nowrap;
-                            ">
-                              ${marker.address || marker.content}
-                            </p>`
-                            : ''
-                        }
+                        </div>
+                        ${marker.exposureInfo ? `<div style="font-size: 11px; color: #666; margin-top: 2px;">${marker.exposureInfo}</div>` : ''}
                       </div>
                     </div>
                   </div>
