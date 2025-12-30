@@ -393,6 +393,10 @@ class ElevatorSerializer(MediaBaseSerializer):
             instance.media_locations.all().delete()
             self.create_locations_by_codes(instance, location_codes)
 
+        # 새 좌표 추가 (coordinates 필드 활용)
+        if coordinates_data:
+            self.create_coordinates(instance, coordinates_data)
+
         # 좌표 개별 수정/삭제
         if delete_coordinate_ids:
             from apps.medias.models import Coordinate

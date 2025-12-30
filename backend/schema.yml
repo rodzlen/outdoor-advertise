@@ -7079,6 +7079,11 @@ components:
           items:
             $ref: '#/components/schemas/LocationCodeInputRequest'
           description: 위치 코드 목록
+        coordinates:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoordinateInputRequest'
+          description: 추가할 좌표 정보 목록
         update_options:
           type: array
           items:
@@ -7567,7 +7572,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CoordinateInputRequest'
-          description: 좌표 정보 목록
+          description: 추가할 좌표 정보 목록
         update_options:
           type: array
           items:
