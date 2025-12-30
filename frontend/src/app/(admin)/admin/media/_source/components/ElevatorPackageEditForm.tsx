@@ -510,7 +510,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         .filter((item) => item?.media_id != null)
         .map((item) => item.media_id)
 
-      formData.append('elevator_ids', JSON.stringify(elevatorIds))
+      formData.append('elevator_items', JSON.stringify(elevatorIds))
 
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
