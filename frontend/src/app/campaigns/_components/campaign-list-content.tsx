@@ -215,7 +215,7 @@ export function CampaignListContent() {
                       {/* 이미지 영역 */}
                       <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-gray-100 sm:rounded-2xl md:rounded-3xl">
                         <img
-                          src={campaign.imageUrl || '/api/placeholder/333/333'}
+                          src={campaign.imageUrl || '/image/campaign-thumbnail.png'}
                           alt={campaign.name}
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
