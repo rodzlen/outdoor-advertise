@@ -81,28 +81,31 @@ export function BusStopCreateForm() {
   })
 
   // busStopOptionsMapping 변경 시 폼 데이터 동기화
-  const updateBusStopOptions = useCallback((newMapping: typeof busStopOptionsMapping) => {
-    setBusStopOptionsMapping(newMapping)
-    
-    // bus_options 폼 데이터 업데이트
-    const allOptions: any[] = []
-    Object.values(newMapping).forEach(options => {
-      options.forEach(option => {
-        allOptions.push(option)
+  const updateBusStopOptions = useCallback(
+    (newMapping: typeof busStopOptionsMapping) => {
+      setBusStopOptionsMapping(newMapping)
+
+      // bus_options 폼 데이터 업데이트
+      const allOptions: any[] = []
+      Object.values(newMapping).forEach((options) => {
+        options.forEach((option) => {
+          allOptions.push(option)
+        })
       })
-    })
-    setValue('bus_options', allOptions)
-  }, [setValue])
+      setValue('bus_options', allOptions)
+    },
+    [setValue]
+  )
 
   // 첫 번째 에러 필드 찾기 (중첩 객체 지원)
   const getFirstErrorField = useCallback((errors: any, parentPath = ''): string | null => {
     for (const key in errors) {
       const currentPath = parentPath ? `${parentPath}.${key}` : key
-      
+
       if (errors[key]?.message) {
         return currentPath
       }
-      
+
       // 배열이나 객체인 경우 재귀 탐색
       if (typeof errors[key] === 'object' && errors[key] !== null) {
         if (Array.isArray(errors[key])) {
@@ -130,7 +133,7 @@ export function BusStopCreateForm() {
     console.log('First error field found:', firstErrorField) // 디버깅
     if (firstErrorField) {
       let selector: string = `form [name="${firstErrorField}"]`
-      
+
       // 다양한 필드 패턴 처리
       if (firstErrorField.includes('options.')) {
         // 배열 필드: options.0.transmission_second -> transmission_second_0
@@ -156,9 +159,9 @@ export function BusStopCreateForm() {
         // 기본 필드는 form 내부에서 찾기
         selector = `form [name="${firstErrorField}"]`
       }
-      
+
       let element = document.querySelector(selector) as HTMLElement
-      
+
       // 요소를 찾지 못한 경우 다른 선택자들도 시도
       if (!element && firstErrorField === 'option_type') {
         const alternativeSelectors = [
@@ -166,7 +169,7 @@ export function BusStopCreateForm() {
           'select[name="option_type"]',
           'form [id*="option_type"]',
           'form [data-name="option_type"]',
-          'button[role="combobox"]'
+          'button[role="combobox"]',
         ]
 
         for (const altSelector of alternativeSelectors) {
@@ -177,24 +180,32 @@ export function BusStopCreateForm() {
           }
         }
       }
-      
+
       if (element) {
         console.log('Scrolling to element:', element, 'with selector:', selector) // 디버깅
         // 부드러운 스크롤
-        element.scrollIntoView({ 
-          behavior: 'smooth', 
+        element.scrollIntoView({
+          behavior: 'smooth',
           block: 'center',
-          inline: 'nearest'
+          inline: 'nearest',
         })
-        
+
         // 포커스 (약간의 딜레이 후)
         setTimeout(() => {
           element.focus()
         }, 300)
       } else {
-        console.log('Element not found for selector:', selector, 'firstErrorField:', firstErrorField)
+        console.log(
+          'Element not found for selector:',
+          selector,
+          'firstErrorField:',
+          firstErrorField
+        )
         console.log('Available select elements:', document.querySelectorAll('select'))
-        console.log('Available elements with option_type:', document.querySelectorAll('[*|*="option_type" i]'))
+        console.log(
+          'Available elements with option_type:',
+          document.querySelectorAll('[*|*="option_type" i]')
+        )
       }
     }
   }, [errors, getFirstErrorField])
@@ -272,7 +283,9 @@ export function BusStopCreateForm() {
                   value={watch('start_at') || ''}
                   onChange={(e) => setValue('start_at', e.target.value)}
                 />
-                {errors.start_at && <p className="text-sm text-red-500">{errors.start_at.message}</p>}
+                {errors.start_at && (
+                  <p className="text-sm text-red-500">{errors.start_at.message}</p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -359,7 +372,7 @@ export function BusStopCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('device')?.toString() || ''}
-                onChange={(value) => setValue('device', value === '' ? '' as any : Number(value))}
+                onChange={(value) => setValue('device', value === '' ? ('' as any) : Number(value))}
                 error={errors.device?.message}
               />
 
@@ -370,7 +383,9 @@ export function BusStopCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('surface')?.toString() || ''}
-                onChange={(value) => setValue('surface', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('surface', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.surface?.message}
               />
 
@@ -381,7 +396,9 @@ export function BusStopCreateForm() {
                 required
                 placeholder="예: 1"
                 value={watch('total_structure_count')?.toString() || ''}
-                onChange={(value) => setValue('total_structure_count', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('total_structure_count', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.total_structure_count?.message}
               />
             </div>
@@ -459,7 +476,6 @@ export function BusStopCreateForm() {
                     setValue('location.lng', undefined)
                   }
                 }}
-                maxAddresses={5}
                 error={errors.bus_codes?.message || errors.location?.address?.message}
               />
             </div>
@@ -523,7 +539,9 @@ export function BusStopCreateForm() {
                 required
                 placeholder="1"
                 value={watch('periodValue')?.toString() || ''}
-                onChange={(value) => setValue('periodValue', value === '' ? '' as any : Number(value))}
+                onChange={(value) =>
+                  setValue('periodValue', value === '' ? ('' as any) : Number(value))
+                }
                 error={errors.periodValue?.message}
                 hint={`${watch('priceUnit') === 'week' ? '주' : '개월'} 단위`}
               />
@@ -678,7 +696,8 @@ export function BusStopCreateForm() {
                               value={option.transmission_second.toString()}
                               onChange={(value) => {
                                 const newOptions = [...busStopOptionsMapping[address.id]]
-                                newOptions[optionIndex].transmission_second = value === '' ? '' as any : Number(value)
+                                newOptions[optionIndex].transmission_second =
+                                  value === '' ? ('' as any) : Number(value)
                                 updateBusStopOptions({
                                   ...busStopOptionsMapping,
                                   [address.id]: newOptions,
@@ -695,7 +714,8 @@ export function BusStopCreateForm() {
                               value={option.transmission_per_day.toString()}
                               onChange={(value) => {
                                 const newOptions = [...busStopOptionsMapping[address.id]]
-                                newOptions[optionIndex].transmission_per_day = value === '' ? '' as any : Number(value)
+                                newOptions[optionIndex].transmission_per_day =
+                                  value === '' ? ('' as any) : Number(value)
                                 updateBusStopOptions({
                                   ...busStopOptionsMapping,
                                   [address.id]: newOptions,
@@ -714,7 +734,8 @@ export function BusStopCreateForm() {
                               value={option.price.toString()}
                               onChange={(value) => {
                                 const newOptions = [...busStopOptionsMapping[address.id]]
-                                newOptions[optionIndex].price = value === '' ? '' as any : Number(value)
+                                newOptions[optionIndex].price =
+                                  value === '' ? ('' as any) : Number(value)
                                 updateBusStopOptions({
                                   ...busStopOptionsMapping,
                                   [address.id]: newOptions,
@@ -802,7 +823,6 @@ export function BusStopCreateForm() {
               onChange={(value) => setValue('description', value)}
               rows={4}
             />
-
           </FormGroup>
         </FormSection>
       </Card>
@@ -837,11 +857,7 @@ export function BusStopCreateForm() {
         {isLoading ? (
           <LoadingButton>등록 중...</LoadingButton>
         ) : (
-          <Button 
-            type="submit" 
-            className="bg-purple-600 hover:bg-purple-700"
-            disabled={isLoading}
-          >
+          <Button type="submit" className="bg-purple-600 hover:bg-purple-700" disabled={isLoading}>
             <Save className="mr-2 h-4 w-4" />
             버스정류장 등록
           </Button>

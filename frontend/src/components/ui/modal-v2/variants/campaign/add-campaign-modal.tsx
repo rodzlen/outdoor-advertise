@@ -217,20 +217,13 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
                         className="group flex flex-col items-center gap-4 transition-all disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <div className="relative h-[160px] w-[160px] overflow-hidden rounded-3xl bg-gray-100">
-                          {campaign.thumbnail ? (
-                            <Image
-                              src={campaign.thumbnail}
-                              alt={campaign.name}
-                              fill
-                              className="object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300">
-                              <span className="text-2xl font-medium text-gray-500">
-                                {campaign.name.charAt(0).toUpperCase()}
-                              </span>
-                            </div>
-                          )}
+                          <Image
+                            src={campaign.thumbnail || '/image/campaign-thumbnail.png'}
+                            alt={campaign.name}
+                            fill
+                            className="object-cover"
+                          />
+
                           {addingToCampaign === campaign.id && (
                             <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                               <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-white"></div>

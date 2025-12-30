@@ -1667,7 +1667,7 @@ export interface ElevatorCreateRequestRequestType {
   ev_internal_monitor?: number | null
   /** 대기공간 모니터 수 */
   waiting_area_monitor?: number | null
-  /** 총 동수 */
+  /** 총 구좌수 */
   total_structure: number
   /** 단가 */
   unit_price: number
@@ -2872,7 +2872,7 @@ export interface PatchedElevatorUpdateRequestRequestType {
   ev_internal_monitor?: number | null
   /** 대기공간 모니터 수 */
   waiting_area_monitor?: number | null
-  /** 총 동수 */
+  /** 총 구좌 수 */
   total_structure?: number
   /** 단가 */
   unit_price?: number

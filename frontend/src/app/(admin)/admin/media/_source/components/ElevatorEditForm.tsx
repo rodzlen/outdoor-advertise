@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card'
 import {
   TextField,
   TextAreaField,
+  SelectField,
   FileUploadField,
   FormSection,
   FormGroup,
@@ -39,9 +40,9 @@ const elevatorEditSchema = z.object({
   households: z.number().min(1, '세대수를 입력해주세요'),
   ev_internal_monitor: z.number().min(0, '엘리베이터 내부 모니터 수를 입력해주세요').optional(),
   waiting_area_monitor: z.number().min(0, '대기공간 모니터 수를 입력해주세요').optional(),
-  total_structure: z.number().min(1, '총 동수를 입력해주세요'),
+  total_structure: z.number().min(1, '총 구좌 수를 입력해주세요'),
   unit_price: z.number().min(0, '단가를 입력해주세요'),
-  spec: z.number().min(0, '스펙을 입력해주세요'),
+  spec: z.number().min(0, '인치를 입력해주세요'),
   resolution_width: z.number().min(1, '해상도(가로)를 입력해주세요'),
   resolution_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
   start_at: z.string().optional(),
@@ -192,7 +193,9 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATORS_RETRIEVE'] })
         // 특정 매체의 상세 데이터 캐시 무효화
-        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATORS_RETRIEVE_2', { mediaId: parseInt(mediaId) }] })
+        queryClient.invalidateQueries({
+          queryKey: ['V_1_ADMINS_ELEVATORS_RETRIEVE_2', { mediaId: parseInt(mediaId) }],
+        })
         // 옵션 데이터 캐시도 무효화
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         addNotification({
@@ -252,6 +255,14 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
             id: opt.option_id,
           })) || [],
       })
+
+      // SelectField 업데이트를 위해 명시적으로 setValue 호출
+      if (initialData.brand) {
+        setTimeout(() => {
+          setValue('brand', initialData.brand)
+        }, 0)
+        // setValue('brand', initialData.brand)
+      }
 
       // 기존 이미지 설정
       if (initialData.image_url && initialData.image_url.length > 0) {
@@ -448,11 +459,15 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                 error={errors.complex_name?.message}
               />
 
-              <TextField
+              <SelectField
                 label="브랜드"
                 name="brand"
                 required
-                placeholder="예: 현대건설"
+                options={[
+                  { value: '포커스미디어', label: '포커스미디어' },
+                  { value: '미디어믿', label: '미디어믿' },
+                  { value: '타운보드S', label: '타운보드S' },
+                ]}
                 value={watch('brand')}
                 onChange={(value) => setValue('brand', value)}
                 error={errors.brand?.message}
@@ -493,7 +508,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
               </div>
 
               <TextField
-                label="총 동수"
+                label="총 구좌 수"
                 name="total_structure"
                 type="number"
                 required
@@ -568,7 +583,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
 
               <div className="grid grid-cols-2 gap-4">
                 <TextField
-                  label="스펙"
+                  label="인치"
                   name="spec"
                   type="number"
                   required

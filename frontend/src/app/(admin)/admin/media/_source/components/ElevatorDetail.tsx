@@ -29,7 +29,7 @@ export function ElevatorDetail({ media }: ElevatorDetailProps) {
       show: media.waiting_area_monitor !== undefined,
     },
     {
-      label: '총 동 수',
+      label: '총 구좌 수',
       value: media.total_structure ? `${media.total_structure}개` : '',
       show: !!media.total_structure,
     },
@@ -67,7 +67,7 @@ export function ElevatorDetail({ media }: ElevatorDetailProps) {
           <div className="space-y-2">
             <p className="font-medium">화면 사양:</p>
             <div className="space-y-1 rounded bg-gray-50 p-3 text-sm">
-              <p>화면 크기: {media.spec}인치</p>
+              <p>인치: {media.spec}인치</p>
               <p>
                 해상도: {media.resolution_width} × {media.resolution_height}
               </p>

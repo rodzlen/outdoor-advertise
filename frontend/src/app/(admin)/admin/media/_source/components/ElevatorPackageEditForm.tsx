@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card'
 import {
   TextField,
   TextAreaField,
+  SelectField,
   FileUploadField,
   FormSection,
   FormGroup,
@@ -32,7 +33,7 @@ const elevatorPackageEditSchema = z.object({
   description: z.string().optional(),
   brand: z.string().min(1, '브랜드를 입력해주세요'),
   region_description: z.string().optional(),
-  spec: z.number().min(1, '스펙을 입력해주세요'),
+  spec: z.number().min(1, '인치를 입력해주세요'),
   resolution_width: z.number().min(1, '해상도(가로)를 입력해주세요'),
   resolution_height: z.number().min(1, '해상도(세로)를 입력해주세요'),
   start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
@@ -260,7 +261,9 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATOR_PACKAGES_RETRIEVE'] })
         // 특정 매체의 상세 데이터 캐시 무효화
-        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_ELEVATOR_PACKAGES_RETRIEVE_2', { mediaId: parseInt(mediaId) }] })
+        queryClient.invalidateQueries({
+          queryKey: ['V_1_ADMINS_ELEVATOR_PACKAGES_RETRIEVE_2', { mediaId: parseInt(mediaId) }],
+        })
         // 옵션 데이터 캐시도 무효화
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         addNotification({
@@ -301,6 +304,13 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
           })) || [],
         coordinates: initialData.coordinates || [],
       })
+
+      // SelectField 업데이트를 위해 명시적으로 setValue 호출
+      if (initialData.brand) {
+        setTimeout(() => {
+          setValue('brand', initialData.brand)
+        }, 0)
+      }
 
       // 기존 이미지 설정 (BillboardEditForm과 동일한 방식)
       if (initialData.image_url) {
@@ -556,11 +566,15 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         <Card className="p-6">
           <FormSection title="패키지 정보" description="엘리베이터 패키지의 특성을 입력해주세요.">
             <FormGroup>
-              <TextField
+              <SelectField
                 label="브랜드"
                 name="brand"
                 required
-                placeholder="예: 현대건설, 삼성물산"
+                options={[
+                  { value: '포커스미디어', label: '포커스미디어' },
+                  { value: '미디어믿', label: '미디어믿' },
+                  { value: '타운보드S', label: '타운보드S' },
+                ]}
                 value={watch('brand')}
                 onChange={(value) => setValue('brand', value)}
                 error={errors.brand?.message}
@@ -576,7 +590,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
               />
 
               <TextField
-                label="스펙"
+                label="인치"
                 name="spec"
                 type="number"
                 required
