@@ -426,7 +426,7 @@ export function BillboardCreateForm() {
               <p className="text-sm text-gray-600">
                 <strong>대표 주소 정보</strong> (첫 번째 입력 주소 기준)
               </p>
-              <div className="mt-2 grid grid-cols-2 gap-4">
+              <div className="mt-2 grid grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500">전체 주소</p>
                   <p className="text-sm font-medium">{watch('location.address') || '-'}</p>
@@ -439,15 +439,10 @@ export function BillboardCreateForm() {
                   <p className="text-xs text-gray-500">구/군</p>
                   <p className="text-sm font-medium">{watch('location.district') || '-'}</p>
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500">좌표</p>
-                  <p className="text-sm font-medium">
-                    {watch('location.lat') && watch('location.lng')
-                      ? `${watch('location.lat')}, ${watch('location.lng')}`
-                      : '-'}
-                  </p>
-                </div>
               </div>
+              <p className="mt-2 text-xs text-gray-400">
+                * 좌표는 각 주소 항목에서 직접 수정할 수 있습니다.
+              </p>
             </div>
           </FormGroup>
         </FormSection>

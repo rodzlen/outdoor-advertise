@@ -167,6 +167,13 @@ export function AddressInput({
     setValidationError(null)
   }
 
+  // 좌표 변경 핸들러
+  const handleCoordinateChange = (index: number, field: 'lat' | 'lon', newValue: string) => {
+    const updated = [...value]
+    updated[index] = { ...updated[index], [field]: newValue }
+    onChange(updated)
+  }
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault()
@@ -326,18 +333,44 @@ export function AddressInput({
             {value.map((address, index) => (
               <div
                 key={`${address.id}-${index}`}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-md border border-gray-200"
+                className="p-3 bg-gray-50 rounded-md border border-gray-200"
               >
-                <div className="flex-1">
+                <div className="flex items-center justify-between">
                   <p className="text-sm font-medium">{address.address}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(address.id)}
+                    className="ml-2 p-1 text-gray-400 hover:text-red-600 transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(address.id)}
-                  className="ml-2 p-1 text-gray-400 hover:text-red-600 transition-colors"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+
+                {/* 좌표 수정 (address 모드일 때만) */}
+                {mode === 'address' && (
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-xs text-gray-500">위도</label>
+                      <input
+                        type="number"
+                        step="any"
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-purple-500 focus:border-purple-500"
+                        value={address.lat}
+                        onChange={(e) => handleCoordinateChange(index, 'lat', e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs text-gray-500">경도</label>
+                      <input
+                        type="number"
+                        step="any"
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-purple-500 focus:border-purple-500"
+                        value={address.lon}
+                        onChange={(e) => handleCoordinateChange(index, 'lon', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
