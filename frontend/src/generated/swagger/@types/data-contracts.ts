@@ -2473,6 +2473,8 @@ export interface PatchedBillboardUpdateRequestRequestType {
   media_classification?: string
   /** 위치 코드 목록 */
   locations?: LocationCodeInputRequestType[]
+  /** 추가할 좌표 정보 목록 */
+  coordinates?: CoordinateInputRequestType[]
   /** 수정할 옵션 목록 - [{option_id(필수), price, ...}] */
   update_options?: UpdateOptionRequestType[]
   /** 삭제할 옵션 ID 목록 - [1, 2, 3] */
@@ -2885,7 +2887,7 @@ export interface PatchedElevatorUpdateRequestRequestType {
   resolution_height?: number
   /** 위치 코드 목록 */
   locations?: LocationCodeInputRequestType[]
-  /** 좌표 정보 목록 */
+  /** 추가할 좌표 정보 목록 */
   coordinates?: CoordinateInputRequestType[]
   /** 수정할 옵션 목록 */
   update_options?: UpdateOptionRequestType[]
