@@ -369,11 +369,7 @@ export interface BillboardType {
   description?: string | null
   /** 유지할 기존 이미지 URL 목록 */
   image_url?: any
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
+  readonly image_alt: string
   /**
    * 가동 시작 시간
    * @format time
@@ -622,11 +618,7 @@ export interface BusPackageType {
   readonly title: string
   /** 매체 설명 */
   description?: string | null
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
+  readonly image_alt: string
   /**
    * 가동 시작 시간
    * @format time
@@ -842,11 +834,7 @@ export interface BusSingleType {
   description?: string | null
   /** 유지할 기존 이미지 URL 목록 */
   image_url?: any
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
+  readonly image_alt: string
   /**
    * 가동 시작 시간
    * @format time
@@ -1471,11 +1459,7 @@ export interface ElevatorType {
   description?: string | null
   /** 유지할 기존 이미지 URL 목록 */
   image_url?: any
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
+  readonly image_alt: string
   /**
    * 가동 시작 시간
    * @format time
@@ -1667,7 +1651,7 @@ export interface ElevatorCreateRequestRequestType {
   ev_internal_monitor?: number | null
   /** 대기공간 모니터 수 */
   waiting_area_monitor?: number | null
-  /** 총 구좌수 */
+  /** 총 동수 */
   total_structure: number
   /** 단가 */
   unit_price: number
@@ -1827,11 +1811,7 @@ export interface ElevatorPackageType {
   description?: string | null
   /** 유지할 기존 이미지 URL 목록 */
   image_url?: any
-  /**
-   * 이미지 설명
-   * @maxLength 255
-   */
-  image_alt?: string | null
+  readonly image_alt: string
   /**
    * 가동 시작 시간
    * @format time
@@ -2872,7 +2852,7 @@ export interface PatchedElevatorUpdateRequestRequestType {
   ev_internal_monitor?: number | null
   /** 대기공간 모니터 수 */
   waiting_area_monitor?: number | null
-  /** 총 구좌 수 */
+  /** 총 동수 */
   total_structure?: number
   /** 단가 */
   unit_price?: number

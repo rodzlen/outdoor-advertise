@@ -31,7 +31,7 @@ export const QUERY_KEY_CAMPAIGNS_CREATE_CAMPAIGN_MEDIA_API = {
 }
 
 /**
- * @description 캠페인에 매체와 옵션을 추가합니다.
+ * @description 캠페인에 매체와 옵션을 추가합니다. **중복 검증 규칙:** - 엘리베이터: 패키지와 단일 상품 간 중복 매체가 있으면 추가 불가 - 버스: 동일한 정류장이 있으면 추가 불가 **에러 메시지 형식:** - duplicate_media: '{추가하려는 매체명} - 중복되는 매체: {기존 매체명1, 매체명2...}'
  *
  * @tags [Campaigns] Create CampaignMedia
  * @name V1CampaignsMediaCreate
@@ -42,7 +42,7 @@ export const QUERY_KEY_CAMPAIGNS_CREATE_CAMPAIGN_MEDIA_API = {
 export const useV1CampaignsMediaCreateMutation = (
   params: MutationHookParams<
     typeof campaignsCreateCampaignMediaApi.v1CampaignsMediaCreate,
-    AxiosError<any>
+    AxiosError<void>
   >
 ) => {
   const mutationKey = QUERY_KEY_CAMPAIGNS_CREATE_CAMPAIGN_MEDIA_API.V_1_CAMPAIGNS_MEDIA_CREATE()
