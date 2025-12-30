@@ -379,6 +379,7 @@ class BillboardSerializer(MediaBaseSerializer):
         # pop()으로 제거하지 않으면 하단의 `for attr, value in validated_data.items():`에서
         # instance.options = value 형태로 잘못 설정될 위험이 있음
         options_data = validated_data.pop("options", None)  # 사용하지 않지만 제거 필요
+        coordinates_data = validated_data.pop("coordinates", None)  # 새 좌표 추가용
         update_options = validated_data.pop("update_options", None)
         delete_option_ids = validated_data.pop("delete_options", None)
         update_coordinates = validated_data.pop("update_coordinates", None)
@@ -404,6 +405,10 @@ class BillboardSerializer(MediaBaseSerializer):
         if location_codes is not None:
             instance.media_locations.all().delete()
             self.create_locations_by_codes(instance, location_codes)
+
+        # 새 좌표 추가 (coordinates 필드 활용)
+        if coordinates_data:
+            self.create_coordinates(instance, coordinates_data)
 
         # 좌표 개별 수정/삭제
         if delete_coordinate_ids:

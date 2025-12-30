@@ -91,6 +91,7 @@ class BillboardUpdateRequestSerializer(serializers.Serializer):
 
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
+    coordinates = CoordinateInputSerializer(many=True, required=False, help_text="추가할 좌표 정보 목록")
     update_options = UpdateOptionSerializer(
         many=True, required=False, help_text="수정할 옵션 목록 - [{option_id(필수), price, ...}]"
     )
@@ -191,7 +192,7 @@ class ElevatorUpdateRequestSerializer(serializers.Serializer):
 
     # JSON 구조 표시용 필드
     locations = LocationCodeInputSerializer(many=True, required=False, help_text="위치 코드 목록")
-    coordinates = CoordinateInputSerializer(many=True, required=False, help_text="좌표 정보 목록")
+    coordinates = CoordinateInputSerializer(many=True, required=False, help_text="추가할 좌표 정보 목록")
 
     # 개별 수정/삭제 필드
     update_options = UpdateOptionSerializer(many=True, required=False, help_text="수정할 옵션 목록")
