@@ -529,6 +529,82 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     )
   }
 
+  // 좌표 수정 여부 확인
+  const isCoordinateModified = (coord: (typeof editableCoordinates)[0]) => {
+    if (!coord.original || !coord.coordinate_id) return false
+    return (
+      coord.lat !== coord.original.lat ||
+      coord.lon !== coord.original.lon ||
+      coord.address !== coord.original.address
+    )
+  }
+
+  // AddressInput용 데이터 변환
+  const addressInputValue = editableCoordinates.map((coord, index) => ({
+    id: coord.coordinate_id?.toString() || `new-${index}`,
+    address: coord.address,
+    lat: coord.lat,
+    lon: coord.lon,
+    legalCode: coord.legalCode,
+    adminCode: '',
+    region: { sido: '', sigungu: '', dong: '' },
+  }))
+
+  // AddressInput onChange 핸들러
+  const handleAddressInputChange = (
+    newAddresses: Array<{
+      id: string
+      address: string
+      lat: string
+      lon: string
+      legalCode: string
+      adminCode: string
+      region: { sido: string; sigungu: string; dong: string }
+    }>
+  ) => {
+    // 삭제된 좌표 추적
+    const currentIds = newAddresses.map((a) => a.id)
+    editableCoordinates.forEach((coord) => {
+      if (coord.coordinate_id && !currentIds.includes(coord.coordinate_id.toString())) {
+        if (!deletedCoordinateIds.includes(coord.coordinate_id)) {
+          setDeletedCoordinateIds((prev) => [...prev, coord.coordinate_id!])
+        }
+      }
+    })
+
+    // editableCoordinates 업데이트
+    const updatedCoords = newAddresses.map((addr) => {
+      const existingCoord = editableCoordinates.find(
+        (c) => c.coordinate_id?.toString() === addr.id
+      )
+      return {
+        coordinate_id: existingCoord?.coordinate_id,
+        lat: addr.lat,
+        lon: addr.lon,
+        address: addr.address,
+        legalCode: addr.legalCode || '',
+        original: existingCoord?.original,
+      }
+    })
+    setEditableCoordinates(updatedCoords)
+
+    // addresses 상태도 동기화
+    setAddresses(newAddresses)
+
+    // 폼 데이터 업데이트
+    const formCoordinates = newAddresses.map((addr) => ({
+      lat: addr.lat,
+      lon: addr.lon,
+      address: addr.address,
+    }))
+    setValue('coordinates', formCoordinates)
+
+    const newLocations = newAddresses
+      .filter((addr) => addr.legalCode)
+      .map((addr) => ({ location_code: addr.legalCode }))
+    setValue('locations', newLocations)
+  }
+
   const onSubmit = async (data: BillboardEditFormData) => {
     console.log('=== 전광판 수정 폼 제출 시작 ===')
     console.log('📝 폼 데이터:', data)
@@ -606,7 +682,21 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         console.log('🗑️ 삭제할 좌표 ID:', deletedCoordinateIds)
       }
 
-      // 3. 위치 정보 (locations)
+      // 3. 수정된 기존 좌표 (coordinate_id 필수)
+      const modifiedCoordinates = editableCoordinates
+        .filter((c) => c.coordinate_id && isCoordinateModified(c))
+        .map((c) => ({
+          coordinate_id: c.coordinate_id,
+          lat: c.lat,
+          lon: c.lon,
+          address: c.address,
+        }))
+      if (modifiedCoordinates.length > 0) {
+        formData.append('update_coordinates', JSON.stringify(modifiedCoordinates))
+        console.log('✏️ 수정된 좌표:', modifiedCoordinates)
+      }
+
+      // 4. 위치 정보 (locations)
       const locationsData = editableCoordinates
         .filter((c) => c.legalCode)
         .map((c) => ({ location_code: c.legalCode }))
@@ -1214,128 +1304,33 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 </div>
               )}
               <div className="space-y-4">
-                {/* 현재 주소 목록 - editableCoordinates 사용 */}
-                <div>
-                  <p className="mb-3 text-sm font-medium text-gray-700">
-                    설정된 위치 ({editableCoordinates.length}개)
-                    {deletedCoordinateIds.length > 0 && (
-                      <span className="ml-2 text-red-500">
-                        ({deletedCoordinateIds.length}개 삭제 예정)
-                      </span>
-                    )}
-                  </p>
+                {/* AddressInput으로 통합 - 기존 좌표 표시 + 새 주소 추가 + 좌표 수정 */}
+                <AddressInput
+                  value={addressInputValue}
+                  error={errors.locations?.message}
+                  onChange={handleAddressInputChange}
+                />
 
-                  {editableCoordinates.length > 0 ? (
-                    <div className="mb-4 space-y-2">
-                      {editableCoordinates.map((coord, index) => (
-                        <div
-                          key={coord.coordinate_id || `new-${index}`}
-                          className={`flex items-start justify-between rounded-lg border p-3 ${
-                            coord.coordinate_id
-                              ? 'border-gray-200 bg-gray-50'
-                              : 'border-green-200 bg-green-50'
-                          }`}
-                        >
-                          <div className="flex-1">
-                            <p className="font-medium text-gray-900">
-                              {coord.address}
-                              {!coord.coordinate_id && (
-                                <span className="ml-2 text-xs text-green-600">(새로 추가)</span>
-                              )}
-                            </p>
-                            <p className="mt-1 text-sm text-gray-500">
-                              위도: {coord.lat}, 경도: {coord.lon}
-                            </p>
-                            {coord.coordinate_id && (
-                              <p className="mt-1 text-xs text-gray-400">
-                                좌표 ID: {coord.coordinate_id}
-                              </p>
-                            )}
-                          </div>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              // 기존 좌표인 경우 deletedCoordinateIds에 추가
-                              if (coord.coordinate_id) {
-                                setDeletedCoordinateIds((prev) => [...prev, coord.coordinate_id!])
-                              }
-                              // editableCoordinates에서 제거
-                              const newCoords = editableCoordinates.filter((_, i) => i !== index)
-                              setEditableCoordinates(newCoords)
+                {/* 삭제 예정 좌표 안내 */}
+                {deletedCoordinateIds.length > 0 && (
+                  <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                    <p>
+                      <strong>삭제 예정:</strong> {deletedCoordinateIds.length}개 좌표가 저장 시
+                      삭제됩니다.
+                    </p>
+                  </div>
+                )}
 
-                              // addresses도 동기화
-                              const newAddresses = addresses.filter((_, i) => i !== index)
-                              setAddresses(newAddresses)
-
-                              // 폼 데이터도 업데이트
-                              const formCoordinates = newCoords.map((c) => ({
-                                lat: String(c.lat),
-                                lon: String(c.lon),
-                                address: c.address,
-                              }))
-                              setValue('coordinates', formCoordinates)
-
-                              // locations 필드도 업데이트
-                              const newLocations = newCoords
-                                .filter((c) => c.legalCode)
-                                .map((c) => ({ location_code: c.legalCode }))
-                              setValue('locations', newLocations)
-                            }}
-                            className="border-red-200 text-red-600 hover:bg-red-50"
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 py-8 text-center text-gray-500">
-                      <p>설정된 위치가 없습니다.</p>
-                      <p className="mt-1 text-sm">아래에서 새 주소를 추가해주세요.</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* 새 주소 추가 */}
-                <div className="border-t border-gray-200 pt-4">
-                  <AddressInput
-                    value={[]}
-                    error={errors.locations?.message}
-                    onChange={(newAddresses) => {
-                      if (newAddresses.length > 0) {
-                        const latestAddress = newAddresses[newAddresses.length - 1]
-                        const allAddresses = [...addresses, latestAddress]
-                        setAddresses(allAddresses)
-
-                        // editableCoordinates에도 추가 (coordinate_id 없이 - 새 좌표)
-                        const newCoord = {
-                          // coordinate_id 없음 - 새로 추가되는 좌표
-                          lat: String(latestAddress.lat),
-                          lon: String(latestAddress.lon),
-                          address: latestAddress.address,
-                          legalCode: latestAddress.legalCode || '',
-                        }
-                        setEditableCoordinates((prev) => [...prev, newCoord])
-
-                        // 폼 데이터도 업데이트
-                        const formCoordinates = allAddresses.map((addr) => ({
-                          lat: String(addr.lat),
-                          lon: String(addr.lon),
-                          address: addr.address,
-                        }))
-                        setValue('coordinates', formCoordinates)
-
-                        const newLocations = allAddresses
-                          .filter((addr) => addr.legalCode)
-                          .map((addr) => ({ location_code: addr.legalCode }))
-                        setValue('locations', newLocations)
-                      }
-                    }}
-                  />
-                  <p className="mt-1 text-sm text-gray-500">새 주소를 검색하여 추가하세요</p>
-                </div>
+                {/* 수정된 좌표 안내 */}
+                {editableCoordinates.some((c) => isCoordinateModified(c)) && (
+                  <div className="rounded border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-700">
+                    <p>
+                      <strong>수정됨:</strong>{' '}
+                      {editableCoordinates.filter((c) => isCoordinateModified(c)).length}개 좌표가
+                      수정되었습니다.
+                    </p>
+                  </div>
+                )}
 
                 <div className="rounded border bg-blue-50 p-3 text-sm text-gray-600">
                   <p>
@@ -1343,8 +1338,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   </p>
                   <ul className="mt-1 space-y-1 text-xs">
                     <li>• 주소를 검색하면 자동으로 위도/경도가 설정됩니다</li>
-                    <li>• 기존 위치를 삭제하려면 X 버튼을 클릭하세요</li>
-                    <li>• 수정 시 좌표 정보와 지역 코드가 함께 저장됩니다</li>
+                    <li>• 위도/경도를 직접 수정할 수 있습니다</li>
+                    <li>• X 버튼을 클릭하여 위치를 삭제할 수 있습니다</li>
                   </ul>
                 </div>
               </div>
