@@ -165,6 +165,11 @@ def refresh_media_cache_on_change(media_instance):
     """
     매체 인스턴스 변경 시 관련 캐시들을 갱신하는 헬퍼 함수
     create/update 시 serializer에서 호출
+
+    캐시 갱신 전략:
+    1. 생성 시: 캐시 무효화만 (다음 조회 시 재생성)
+    2. 수정 시: 캐시 무효화만 (다음 조회 시 재생성)
+    3. 삭제 시: 캐시 무효화만 (다음 조회 시 재생성)
     """
     try:
         # 매체 타입 결정
@@ -178,16 +183,20 @@ def refresh_media_cache_on_change(media_instance):
             logger.warning(f"알 수 없는 매체 타입: {type(media_instance)}")
             return
 
-        # 해당 매체 캐시 갱신
-        MediaCacheManager.refresh_media_cache(media_type)
+        # 캐시 무효화만 수행 (재생성은 다음 조회 시)
+        cache_key = MediaCacheManager.get_cache_key(media_type)
+        cache.delete(cache_key)
+        logger.info(f"캐시 무효화 완료: {cache_key}")
 
-        # 위치 관련 캐시도 갱신 (매체 추가/수정으로 위치 정보가 변경될 수 있음)
-        MediaCacheManager.invalidate_all_location_caches()
+        # 해당 매체 타입의 위치 캐시도 무효화
+        location_cache_key = MediaCacheManager.get_cache_key("location", media_category=media_type)
+        cache.delete(location_cache_key)
+        logger.info(f"위치 캐시 무효화: {location_cache_key}")
 
-        logger.info(f"매체 변경으로 인한 캐시 갱신 완료: {media_type}, ID: {media_instance.media_id}")
+        logger.info(f"매체 변경으로 인한 캐시 무효화 완료: {media_type}, ID: {media_instance.media_id}")
 
     except Exception as e:
-        logger.error(f"캐시 갱신 중 오류 발생: {str(e)}")
+        logger.error(f"캐시 무효화 중 오류 발생: {str(e)}")
         # 에러가 발생해도 메인 로직은 계속 진행되도록 예외를 삼킴
 
 
