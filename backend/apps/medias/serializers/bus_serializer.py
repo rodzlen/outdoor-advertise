@@ -321,7 +321,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
 
         # Type A (디지털쉘터): BusStopItem에서 정류소 정보를 가져오고, 해당 정류소의 옵션을 매칭
         result = []
-        
+
         # 먼저 옵션을 정류소별로 그룹화
         stop_options = {}
         for media_option in obj.options.all():
@@ -331,7 +331,7 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                 if stop_code not in stop_options:
                     stop_options[stop_code] = []
                 stop_options[stop_code].append(option)
-        
+
         # BusStopItem에서 실제 정류소 정보 가져오기
         for item in busad_instance.ad_items.all():
             if item.bus_stop:
@@ -341,13 +341,13 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                     "bus_stop_name": bus_stop.name,
                     "lon": Decimal(str(bus_stop.lon)) if bus_stop.lon else None,
                     "lat": Decimal(str(bus_stop.lat)) if bus_stop.lat else None,
-                    "options": []
+                    "options": [],
                 }
-                
+
                 # 해당 정류소의 옵션 추가
                 if bus_stop.code in stop_options:
                     stop_data["options"] = OptionDetailSerializer(stop_options[bus_stop.code], many=True).data
-                
+
                 result.append(stop_data)
 
         return result
