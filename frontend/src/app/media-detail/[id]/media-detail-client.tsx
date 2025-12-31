@@ -482,7 +482,7 @@ export default function MediaDetailClient({
         ) : (
           <div className="flex flex-col gap-6 lg:flex-row lg:gap-8 xl:gap-12">
             {/* Left Column - Image Gallery & Map - 50% on desktop */}
-            <div className="w-full lg:w-1/2">
+            <div className="w-full lg:w-2/3">
               {/* Image Gallery */}
               <ImageGallery
                 images={displayImages}
@@ -513,7 +513,7 @@ export default function MediaDetailClient({
             </div>
 
             {/* Right Column - Media Info - 50% on desktop */}
-            <div className="mb-10 w-full lg:w-1/2 lg:pl-8 xl:pl-12">
+            <div className="mb-10 w-full lg:w-1/3 lg:pl-8 xl:pl-12">
               <MediaInfo
                 media={media}
                 isBookmarked={isBookmarked}
