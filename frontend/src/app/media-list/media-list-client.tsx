@@ -589,8 +589,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
               )}
             </div>
 
-            {/* Pagination */}
-            {pagination.totalCount > 0 &&
+            {/* Pagination - 지도 확장 시 숨김 */}
+            {!showMap &&
+              pagination.totalCount > 0 &&
               Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) >= 1 && (
                 <div className="flex items-center justify-center gap-2 py-20">
                   <button
