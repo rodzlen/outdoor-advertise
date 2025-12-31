@@ -538,6 +538,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                           price: item.price,
                           priceUnit: item.priceUnit,
                           location: item.location,
+                          isPackage: item.isPackage,
                         }}
                         showQuantity={false}
                         showActions={false}

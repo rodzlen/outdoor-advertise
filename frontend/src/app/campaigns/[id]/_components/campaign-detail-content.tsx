@@ -235,7 +235,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   useEffect(() => {
     if (isEditMode && mediaList.length > 0) {
       const newQuantities: Record<string, number> = {}
-      
+
       mediaList.forEach((media) => {
         // 현재 mediaQuantities에 값이 없으면 매체의 periodValue로 초기화
         if (mediaQuantities[media.id] === undefined) {
@@ -615,7 +615,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
                         // 변경된 옵션이 있는지 확인
                         const changedOption = changedOptions[media.id]
-                        
+
                         // MediaCard가 자체적으로 계산하도록 원본 가격만 전달
                         let displayPrice = media.price
                         let displayExposureInfo = media.exposureInfo
@@ -663,6 +663,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               periodType: media.periodType, // 기간 타입 추가
                               periodValue: media.periodValue, // 사용자 설정 계약기간
                               originPeriodValue: media.originPeriodValue, // 매체 원래 최소 계약기간
+                              isPackage: media.isPackage,
                             }}
                             isEditMode={isEditMode}
                             canDelete={isEditMode && canDeleteMedia()}
