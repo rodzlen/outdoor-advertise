@@ -157,6 +157,7 @@ class BusSingleSerializer(MediaBaseSerializer):
             self.fields.pop("update_options", None)
             self.fields.pop("delete_options", None)
         elif request and request.method == "PATCH":
+            self.fields.pop("options", None)  # 수정 시에는 options 필드 제거
             self.fields.pop("title", None)
             self.fields.pop("image_alt", None)
 
@@ -437,7 +438,7 @@ class BusSingleSerializer(MediaBaseSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         bus_codes = validated_data.pop("bus_codes", None)
-        options_data = validated_data.pop("options", None)
+        validated_data.pop("options", None)  # 수정 시에는 사용하지 않음
         update_options = validated_data.pop("update_options", None)
         delete_option_ids = validated_data.pop("delete_options", None)
         images = validated_data.pop("images", None)
@@ -457,7 +458,35 @@ class BusSingleSerializer(MediaBaseSerializer):
 
         # 버스 정류소 업데이트
         if bus_codes is not None:
+            # Type A의 경우: 제거되는 정류장의 옵션도 함께 삭제
+            if instance.option_type == "type A":
+                from apps.medias.models import BusStop
+                
+                # 현재 정류장 코드들
+                current_stop_codes = set(instance.ad_items.values_list('bus_stop__code', flat=True))
+                # 새로운 정류장 코드들
+                new_stop_codes = set(bus_codes)
+                # 제거되는 정류장 코드들
+                removed_stop_codes = current_stop_codes - new_stop_codes
+                
+                if removed_stop_codes:
+                    # 제거되는 정류장과 연결된 옵션 삭제 (이 매체와 연결된 옵션만)
+                    removed_stops = BusStop.objects.filter(code__in=removed_stop_codes)
+                    for stop in removed_stops:
+                        # 이 매체와 연결되어 있고, 해당 정류장과 연결된 옵션 찾기
+                        options_to_delete = instance.options.filter(option__bus_stop=stop)
+                        option_ids_to_delete = list(options_to_delete.values_list('option_id', flat=True))
+                        
+                        if option_ids_to_delete:
+                            # MediaOption 연결 삭제
+                            options_to_delete.delete()
+                            # Option 자체도 삭제 (이미 이 매체와만 연결된 옵션들)
+                            Option.objects.filter(option_id__in=option_ids_to_delete).delete()
+            
+            # 기존 정류소 연결 모두 삭제
             instance.ad_items.all().delete()
+            
+            # 새로운 정류소 연결 생성
             if bus_codes:
                 from apps.medias.models import BusStop
 
