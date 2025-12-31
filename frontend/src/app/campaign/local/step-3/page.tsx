@@ -250,7 +250,7 @@ export default function LocalCampaignStep3Page() {
                           onChange(newValue)
                         }
                       }}
-                      placeholder={`e.g.) \n신제품 런칭을 위한 브랜드 인지도 향상이 목적입니다. 30대 직장인을 타겟으로 하며, 지하철역이나 버스정류장 등 대중교통 이용객이 많은 곳에 광고를 집행하고 싶습니다.`}
+                      placeholder={`e.g.)\n신제품 런칭을 위한 브랜드 인지도 향상이 목적입니다. 30대 직장인을 타겟으로 하며, 지하철역이나 버스정류장 등 대중교통 이용객이 많은 곳에 광고를 집행하고 싶습니다.`}
                       className={`h-[200px] w-full resize-none rounded-xl border bg-white px-3 py-3 text-sm leading-relaxed tracking-[-0.2px] text-neutral-800 placeholder-[#999999] transition-colors sm:h-[250px] sm:rounded-2xl sm:px-4 sm:py-4 sm:text-base sm:tracking-[-0.3px] md:h-[280px] lg:h-[300px] lg:rounded-[20px] lg:tracking-[-0.4px] ${
                         errors.aiPrompt
                           ? 'border-red-500'
