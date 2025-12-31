@@ -21,12 +21,12 @@ const aiPromptSchema = z.object({
   aiPrompt: z
     .string()
     .min(1, 'AI 프롬프트를 입력해주세요')
-    .refine(val => val.trim().length >= 10, {
-      message: '최소 10자 이상 입력해주세요'
+    .refine((val) => val.trim().length >= 10, {
+      message: '최소 10자 이상 입력해주세요',
     })
-    .refine(val => val.length <= 500, {
-      message: '최대 500자까지 입력 가능합니다'
-    })
+    .refine((val) => val.length <= 500, {
+      message: '최대 500자까지 입력 가능합니다',
+    }),
 })
 
 type FormData = z.infer<typeof aiPromptSchema>
@@ -35,7 +35,8 @@ export default function LocalCampaignStep3Page() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const { addNotification } = useNotification()
-  const { step1, step2, step3, updateStep3, setCurrentStep, setStepCompleted } = useLocalCampaignStore()
+  const { step1, step2, step3, updateStep3, setCurrentStep, setStepCompleted } =
+    useLocalCampaignStore()
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
   const [isPasswordResetModalOpen, setIsPasswordResetModalOpen] = useState(false)
@@ -55,37 +56,43 @@ export default function LocalCampaignStep3Page() {
         console.error('error.data:', error?.data)
         console.error('error.response:', error?.response)
         console.error('error.response.data:', error?.response?.data)
-        
+
         // 400 에러의 경우 백엔드에서 온 에러 메시지 사용
-        const errorMessage = error?.data?.detail || 
-                           error?.response?.data?.detail || 
-                           error?.detail ||
-                           "캠페인 생성 중 오류가 발생했습니다. 다시 시도해주세요."
-        
+        const errorMessage =
+          error?.data?.detail ||
+          error?.response?.data?.detail ||
+          error?.detail ||
+          '캠페인 생성 중 오류가 발생했습니다. 다시 시도해주세요.'
+
         if (error?.status === 400 || error?.response?.status === 400) {
           addNotification({
-            type: "error",
-            title: "캠페인 생성 실패",
-            message: errorMessage
+            type: 'error',
+            title: '캠페인 생성 실패',
+            message: errorMessage,
           })
         } else {
           // 기타 에러의 경우 일반적인 에러 메시지
           addNotification({
-            type: "error",
-            title: "캠페인 생성 실패",
-            message: "캠페인 생성 중 오류가 발생했습니다. 다시 시도해주세요."
+            type: 'error',
+            title: '캠페인 생성 실패',
+            message: '캠페인 생성 중 오류가 발생했습니다. 다시 시도해주세요.',
           })
         }
-      }
-    }
+      },
+    },
   })
 
-  const { control, setValue, watch, formState: { errors, isValid } } = useForm<FormData>({
+  const {
+    control,
+    setValue,
+    watch,
+    formState: { errors, isValid },
+  } = useForm<FormData>({
     resolver: zodResolver(aiPromptSchema),
     defaultValues: {
-      aiPrompt: step3.aiPrompt || ''
+      aiPrompt: step3.aiPrompt || '',
     },
-    mode: 'onChange'
+    mode: 'onChange',
   })
 
   const watchedAiPrompt = watch('aiPrompt')
@@ -123,34 +130,32 @@ export default function LocalCampaignStep3Page() {
   // 실제 API 호출 로직 (인증 체크 없음)
   const submitCampaign = async () => {
     // addresses에서 법정동코드 수집 (로컬은 1개)
-    const location_codes = step1.addresses?.length > 0 
-      ? [step1.addresses[0].legalCode]
-      : []
-    
+    const location_codes = step1.addresses?.length > 0 ? [step1.addresses[0].legalCode] : []
+
     // 하위 호환성: addresses가 없으면 기존 방식 사용
     if (location_codes.length === 0) {
       // locationDetails에서 모든 legalCode 수집
       if (step1.locationDetails) {
-        step1.locationDetails.forEach(detail => {
+        step1.locationDetails.forEach((detail) => {
           if (detail.legalCode) {
             location_codes.push(detail.legalCode)
           }
         })
       }
-      
+
       // 기존 단일 locationDetail도 확인
       if (location_codes.length === 0 && step1.locationDetail?.legalCode) {
         location_codes.push(step1.locationDetail.legalCode)
       }
     }
-    
+
     // RequestRequestType 형식으로 데이터 구성 (로컬 캠페인)
     const requestData = {
       location_codes: location_codes,
       month: 1, // 로컬은 일반적으로 1개월
       budget: step2.monthlyBudget || 1000000,
       purpose: watchedAiPrompt,
-      advertiser_type: 'local' as const // Local이므로 'local'
+      advertiser_type: 'local' as const, // Local이므로 'local'
     }
 
     console.log('로컬 캠페인 API 요청 데이터:', requestData)
@@ -175,7 +180,7 @@ export default function LocalCampaignStep3Page() {
   const handleLoginSuccess = () => {
     setIsAuthenticated(true)
     setIsLoginModalOpen(false)
-    
+
     // 로그인 성공 후 바로 캠페인 제출 (인증 체크 건너뛰기)
     setTimeout(() => {
       submitCampaign()
@@ -222,10 +227,10 @@ export default function LocalCampaignStep3Page() {
       <main className="flex min-h-[calc(100vh-80px-120px)] flex-col items-center justify-center py-8 sm:py-12 md:py-16">
         <div className="w-full max-w-[950px] px-2 sm:px-4 lg:px-8">
           {/* 타이틀 */}
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-semibold text-neutral-800 text-center mb-2 sm:mb-3 leading-tight sm:leading-snug lg:leading-[1.3] tracking-tight sm:tracking-[-0.5px] lg:tracking-[-1px]">
+          <h1 className="mb-2 text-center text-2xl leading-tight font-semibold tracking-tight text-neutral-800 sm:mb-3 sm:text-3xl sm:leading-snug sm:tracking-[-0.5px] md:text-4xl lg:text-[40px] lg:leading-[1.3] lg:tracking-[-1px]">
             광고 목적에 대해 알려주세요
           </h1>
-          <p className="text-base sm:text-lg md:text-xl lg:text-[20px] text-neutral-600 text-center mb-6 sm:mb-8 md:mb-10 lg:mb-12 tracking-normal sm:tracking-[-0.25px] lg:tracking-[-0.5px]">
+          <p className="mb-6 text-center text-base tracking-normal text-neutral-600 sm:mb-8 sm:text-lg sm:tracking-[-0.25px] md:mb-10 md:text-xl lg:mb-12 lg:text-[20px] lg:tracking-[-0.5px]">
             AI가 캠페인 플래닝을 도와드립니다
           </p>
 
@@ -245,18 +250,22 @@ export default function LocalCampaignStep3Page() {
                           onChange(newValue)
                         }
                       }}
-                      placeholder="e.g.) 회신제품 런칭을 위한 브랜드 인지도 향상이 목적입니다. 20-30대 직장인을 타겟으로 하며, 지하철역이나 버스정류장 등 대중교통 이용객이 많은 곳에 광고를 집행하고 싶습니다. 깔끔하고 모던한 디자인을 선호합니다."
-                      className={`w-full h-[200px] sm:h-[250px] md:h-[280px] lg:h-[300px] px-3 sm:px-4 py-3 sm:py-4 bg-white border rounded-xl sm:rounded-2xl lg:rounded-[20px] text-sm sm:text-base text-neutral-800 placeholder-[#999999] resize-none transition-colors leading-relaxed tracking-[-0.2px] sm:tracking-[-0.3px] lg:tracking-[-0.4px] ${
-                        errors.aiPrompt ? 'border-red-500' : value ? 'border-neutral-200' : 'border-neutral-200 hover:bg-neutral-50 focus:border-neutral-800 focus:hover:bg-white'
+                      placeholder={`e.g.) \n신제품 런칭을 위한 브랜드 인지도 향상이 목적입니다. 30대 직장인을 타겟으로 하며, 지하철역이나 버스정류장 등 대중교통 이용객이 많은 곳에 광고를 집행하고 싶습니다.`}
+                      className={`h-[200px] w-full resize-none rounded-xl border bg-white px-3 py-3 text-sm leading-relaxed tracking-[-0.2px] text-neutral-800 placeholder-[#999999] transition-colors sm:h-[250px] sm:rounded-2xl sm:px-4 sm:py-4 sm:text-base sm:tracking-[-0.3px] md:h-[280px] lg:h-[300px] lg:rounded-[20px] lg:tracking-[-0.4px] ${
+                        errors.aiPrompt
+                          ? 'border-red-500'
+                          : value
+                            ? 'border-neutral-200'
+                            : 'border-neutral-200 hover:bg-neutral-50 focus:border-neutral-800 focus:hover:bg-white'
                       }`}
                       style={{ outline: 'none' }}
                     />
                     {/* 글자 수 카운터 및 에러 메시지 */}
-                    <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 lg:bottom-4 lg:right-4 text-xs sm:text-sm text-neutral-400">
+                    <div className="absolute right-2 bottom-2 text-xs text-neutral-400 sm:right-3 sm:bottom-3 sm:text-sm lg:right-4 lg:bottom-4">
                       {value.length}/500
                     </div>
                     {errors.aiPrompt && (
-                      <div className="absolute -bottom-5 sm:-bottom-6 left-0 text-xs sm:text-sm text-red-500 px-2">
+                      <div className="absolute -bottom-5 left-0 px-2 text-xs text-red-500 sm:-bottom-6 sm:text-sm">
                         {errors.aiPrompt.message}
                       </div>
                     )}
@@ -265,13 +274,9 @@ export default function LocalCampaignStep3Page() {
               />
             </div>
           </div>
-
         </div>
       </main>
-      <WizardNavigation 
-        onSubmit={handleSubmit} 
-        isSubmitting={createCampaignMutation.isPending}
-      />
+      <WizardNavigation onSubmit={handleSubmit} isSubmitting={createCampaignMutation.isPending} />
 
       {/* Login Modal */}
       <LoginModal
@@ -298,9 +303,7 @@ export default function LocalCampaignStep3Page() {
       />
 
       {/* AI 캠페인 생성 로딩 오버레이 */}
-      {createCampaignMutation.isPending && (
-        <LoadingOverlay message="AI 분석 중입니다..." />
-      )}
+      {createCampaignMutation.isPending && <LoadingOverlay message="AI 분석 중입니다..." />}
     </div>
   )
 }
