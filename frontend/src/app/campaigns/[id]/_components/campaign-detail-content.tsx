@@ -22,6 +22,7 @@ import { QUERY_KEY_CAMPAIGNS_DETAIL_API } from '@/generated/swagger/CampaignsDet
 import { useQueryClient } from '@tanstack/react-query'
 import { ConfirmModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
+import Link from 'next/link'
 
 interface CampaignWithMedias {
   id: string
@@ -605,8 +606,20 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               <CampaignLayout.MediaSection title="">
                 <div className="relative">
                   {filteredMedia.length === 0 ? (
-                    <div className="py-12 text-center text-gray-500">
-                      선택된 카테고리에 해당하는 매체가 없습니다.
+                    <div className="flex justify-center py-12 text-gray-500">
+                      <div className="flex flex-col items-center gap-10">
+                        <div className="text-gray-500, pt-12 text-center">
+                          선택된 카테고리에 해당하는 매체가 없습니다.
+                        </div>
+                        <Link
+                          href="/media-search"
+                          className="hover:text-primary text-gray-700 underline underline-offset-4 transition-colors duration-300"
+                        >
+                          <button className="cursor-pointer rounded-lg bg-gray-900 px-6 py-3 text-white transition-colors hover:bg-gray-800">
+                            매체 찾기
+                          </button>
+                        </Link>
+                      </div>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-4 transition-all duration-300 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
