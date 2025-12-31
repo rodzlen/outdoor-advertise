@@ -106,6 +106,41 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     description: '',
   })
 
+  // 옵션 개별 관리를 위한 상태
+  const [editableOptions, setEditableOptions] = useState<
+    Array<{
+      option_id: number
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description: string
+      original: {
+        transmission_second: number
+        transmission_per_day: number
+        price: number
+        description: string
+      }
+    }>
+  >([])
+  const [deletedOptionIds, setDeletedOptionIds] = useState<number[]>([])
+
+  // 좌표 개별 관리를 위한 상태
+  const [editableCoordinates, setEditableCoordinates] = useState<
+    Array<{
+      coordinate_id?: number
+      lat: string
+      lon: string
+      address: string
+      legalCode: string
+      original?: {
+        lat: string
+        lon: string
+        address: string
+      }
+    }>
+  >([])
+  const [deletedCoordinateIds, setDeletedCoordinateIds] = useState<number[]>([])
+
   const {
     register,
     handleSubmit,
@@ -225,11 +260,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   }, [errors, scrollToError])
 
   // 매체 옵션 조회
-  const {
-    data: mediaOptionsResponse,
-    isLoading: optionsLoading,
-    refetch: refetchOptions,
-  } = useV1AdminsMediasOptionsListQuery({
+  const { data: mediaOptionsResponse, isLoading: optionsLoading } = useV1AdminsMediasOptionsListQuery({
     variables: { mediaId: parseInt(mediaId) },
     options: {
       enabled: !!mediaId,
@@ -239,8 +270,36 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   // 새 옵션 생성
   const createOptionMutation = useV1AdminsMediasOptionsCreateCreateMutation({
     options: {
-      onSuccess: () => {
-        refetchOptions()
+      onSuccess: (response) => {
+        // refetchOptions() 대신 응답 데이터를 직접 editableOptions에 추가
+        // 이렇게 하면 기존에 수정 중이던 옵션 값이 유지됨
+        const newOption = response as any
+        if (newOption?.option_id) {
+          setEditableOptions((prev) => [
+            ...prev,
+            {
+              option_id: newOption.option_id,
+              transmission_second: newOption.transmission_second || 0,
+              transmission_per_day: newOption.transmission_per_day || 0,
+              price: newOption.price || 0,
+              description: newOption.description || '',
+              original: {
+                transmission_second: newOption.transmission_second || 0,
+                transmission_per_day: newOption.transmission_per_day || 0,
+                price: newOption.price || 0,
+                description: newOption.description || '',
+              },
+            },
+          ])
+
+          // selectedOptions와 option_ids도 동기화
+          setSelectedOptions((prev) => [...prev, newOption.option_id])
+          setValue('option_ids', [
+            ...selectedOptions.map((id) => ({ option_id: id })),
+            { option_id: newOption.option_id },
+          ])
+        }
+
         setShowNewOptionForm(false)
         setNewOptionForm({
           transmission_second: '' as any,
@@ -271,7 +330,9 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         queryClient.invalidateQueries({ queryKey: ['useAdminMediaData'] })
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BILLBOARDS_RETRIEVE'] })
         // 특정 매체의 상세 데이터 캐시 무효화
-        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_BILLBOARDS_RETRIEVE_2', { mediaId: parseInt(mediaId) }] })
+        queryClient.invalidateQueries({
+          queryKey: ['V_1_ADMINS_BILLBOARDS_RETRIEVE_2', { mediaId: parseInt(mediaId) }],
+        })
         // 옵션 데이터 캐시도 무효화
         queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
 
@@ -342,7 +403,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         }
       }
 
-      // 기존 주소 데이터로 addresses 초기화
+      // 기존 주소 데이터로 addresses 및 editableCoordinates 초기화
       if (initialData.coordinates && initialData.coordinates.length > 0) {
         const initialAddresses = initialData.coordinates.map((coord: any, index: number) => ({
           id: `existing-${index}`,
@@ -358,25 +419,59 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
           },
         }))
         setAddresses(initialAddresses)
+
+        // editableCoordinates 설정 (coordinate_id 포함)
+        const editableCoords = initialData.coordinates.map((coord: any, index: number) => ({
+          coordinate_id: coord.id || coord.coordinate_id, // 기존 좌표 ID
+          lat: String(coord.lat || ''),
+          lon: String(coord.lon || ''),
+          address: coord.address || '',
+          legalCode: initialData.media_locations?.[index]?.location_code || '',
+          original: {
+            lat: String(coord.lat || ''),
+            lon: String(coord.lon || ''),
+            address: coord.address || '',
+          },
+        }))
+        setEditableCoordinates(editableCoords)
       }
     }
   }, [initialData, reset])
 
-  // 기존 옵션 설정
+  // 기존 옵션 설정 - editableOptions로 변환
   useEffect(() => {
     if (mediaOptionsResponse?.results) {
-      // 여러 가능한 ID 필드 시도
-      const existingOptionIds = mediaOptionsResponse.results
-        .map((option: any) => option.id || option.option_id || option.pk || option.mediaOptionId)
-        .filter(Boolean) // undefined 제거
+      // editableOptions 상태로 변환
+      const allOptions = mediaOptionsResponse.results.map((option: any) => {
+        const optionId = option.id || option.option_id || option.pk || option.mediaOptionId
+        return {
+          option_id: optionId,
+          transmission_second: option.transmission_second || 0,
+          transmission_per_day: option.transmission_per_day || 0,
+          price: option.price || 0,
+          description: option.description || '',
+          original: {
+            transmission_second: option.transmission_second || 0,
+            transmission_per_day: option.transmission_per_day || 0,
+            price: option.price || 0,
+            description: option.description || '',
+          },
+        }
+      })
 
+      // 로컬에서 삭제 표시된 옵션 제외
+      const filteredOptions = allOptions.filter((opt) => !deletedOptionIds.includes(opt.option_id))
+      setEditableOptions(filteredOptions)
+
+      // 기존 selectedOptions도 유지 (하위 호환) - 삭제된 옵션 제외
+      const existingOptionIds = filteredOptions.map((opt: any) => opt.option_id).filter(Boolean)
       setSelectedOptions(existingOptionIds)
 
       // option_ids 필드도 동기화
       const optionIds = existingOptionIds.map((id: number) => ({ option_id: id }))
       setValue('option_ids', optionIds)
     }
-  }, [mediaOptionsResponse, setValue])
+  }, [mediaOptionsResponse, setValue, deletedOptionIds])
 
   const handleCreateNewOption = async () => {
     if (createOptionMutation.isPending) return
@@ -392,18 +487,122 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     })
   }
 
-  const handleOptionToggle = (optionId: number) => {
+  // 옵션 필드 수정 핸들러
+  const handleOptionChange = (
+    optionId: number,
+    field: 'transmission_second' | 'transmission_per_day' | 'price' | 'description',
+    value: string | number
+  ) => {
+    setEditableOptions((prev) =>
+      prev.map((opt) =>
+        opt.option_id === optionId
+          ? {
+              ...opt,
+              [field]: typeof value === 'string' && field !== 'description' ? Number(value) : value,
+            }
+          : opt
+      )
+    )
+  }
+
+  // 옵션 삭제 핸들러
+  const handleDeleteOption = (optionId: number) => {
+    // editableOptions에서 제거
+    setEditableOptions((prev) => prev.filter((opt) => opt.option_id !== optionId))
+    // 삭제할 옵션 ID 목록에 추가
+    setDeletedOptionIds((prev) => [...prev, optionId])
+    // selectedOptions에서도 제거하고 option_ids도 함께 업데이트 (stale closure 방지)
     setSelectedOptions((prev) => {
-      const newSelection = prev.includes(optionId)
-        ? prev.filter((id) => id !== optionId)
-        : [...prev, optionId]
-
-      // option_ids 필드도 업데이트 (중요!)
-      const newOptionIds = newSelection.map((id) => ({ option_id: id }))
-      setValue('option_ids', newOptionIds)
-
+      const newSelection = prev.filter((id) => id !== optionId)
+      setValue('option_ids', newSelection.map((id) => ({ option_id: id })))
       return newSelection
     })
+  }
+
+  // 옵션 수정 여부 확인
+  const isOptionModified = (option: (typeof editableOptions)[0]) => {
+    return (
+      option.transmission_second !== option.original.transmission_second ||
+      option.transmission_per_day !== option.original.transmission_per_day ||
+      option.price !== option.original.price ||
+      option.description !== option.original.description
+    )
+  }
+
+  // 좌표 수정 여부 확인
+  const isCoordinateModified = (coord: (typeof editableCoordinates)[0]) => {
+    if (!coord.original || !coord.coordinate_id) return false
+    return (
+      coord.lat !== coord.original.lat ||
+      coord.lon !== coord.original.lon ||
+      coord.address !== coord.original.address
+    )
+  }
+
+  // AddressInput용 데이터 변환
+  const addressInputValue = editableCoordinates.map((coord, index) => ({
+    id: coord.coordinate_id?.toString() || `new-${index}`,
+    address: coord.address,
+    lat: coord.lat,
+    lon: coord.lon,
+    legalCode: coord.legalCode,
+    adminCode: '',
+    region: { sido: '', sigungu: '', dong: '' },
+  }))
+
+  // AddressInput onChange 핸들러
+  const handleAddressInputChange = (
+    newAddresses: Array<{
+      id: string
+      address: string
+      lat: string
+      lon: string
+      legalCode: string
+      adminCode: string
+      region: { sido: string; sigungu: string; dong: string }
+    }>
+  ) => {
+    // 삭제된 좌표 추적
+    const currentIds = newAddresses.map((a) => a.id)
+    editableCoordinates.forEach((coord) => {
+      if (coord.coordinate_id && !currentIds.includes(coord.coordinate_id.toString())) {
+        if (!deletedCoordinateIds.includes(coord.coordinate_id)) {
+          setDeletedCoordinateIds((prev) => [...prev, coord.coordinate_id!])
+        }
+      }
+    })
+
+    // editableCoordinates 업데이트
+    const updatedCoords = newAddresses.map((addr) => {
+      const existingCoord = editableCoordinates.find(
+        (c) => c.coordinate_id?.toString() === addr.id
+      )
+      return {
+        coordinate_id: existingCoord?.coordinate_id,
+        lat: addr.lat,
+        lon: addr.lon,
+        address: addr.address,
+        legalCode: addr.legalCode || '',
+        original: existingCoord?.original,
+      }
+    })
+    setEditableCoordinates(updatedCoords)
+
+    // addresses 상태도 동기화
+    setAddresses(newAddresses)
+
+    // 폼 데이터 업데이트
+    const formCoordinates = newAddresses.map((addr) => ({
+      lat: addr.lat,
+      lon: addr.lon,
+      address: addr.address,
+    }))
+    setValue('coordinates', formCoordinates)
+
+    const newLocations = newAddresses
+      .filter((addr) => addr.legalCode)
+      .map((addr) => ({ location_code: addr.legalCode }))
+    setValue('locations', newLocations)
   }
 
   const onSubmit = async (data: BillboardEditFormData) => {
@@ -424,12 +623,12 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       return
     }
 
-    // 옵션 정보 확인 (생성폼과 동일)
-    if (!data.option_ids || data.option_ids.length === 0) {
+    // 옵션 정보 확인 - editableOptions 사용
+    if (editableOptions.length === 0) {
       addNotification({
         type: 'error',
         title: '옵션 정보 필요',
-        message: '최소 1개의 옵션을 선택해주세요.',
+        message: '최소 1개의 옵션이 필요합니다.',
       })
       return
     }
@@ -464,29 +663,68 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       // 노출 설정
       formData.append('is_visible', data.is_visible.toString())
 
-      // 좌표 정보
-      if (addresses.length > 0) {
-        const coordinatesData = addresses.map((addr) => ({
-          lat: String(addr.lat),
-          lon: String(addr.lon),
-          address: addr.address,
+      // === 좌표 개별 관리 ===
+      // 1. 새 좌표 추가 (coordinate_id가 없는 것들)
+      const newCoordinates = editableCoordinates.filter((c) => !c.coordinate_id)
+      if (newCoordinates.length > 0) {
+        const coordsData = newCoordinates.map((c) => ({
+          lat: c.lat,
+          lon: c.lon,
+          address: c.address,
         }))
-        formData.append('coordinates', JSON.stringify(coordinatesData))
-
-        // 위치 정보
-        const locationsData = addresses
-          .filter((addr) => addr.legalCode)
-          .map((addr) => ({ location_code: addr.legalCode }))
-        if (locationsData.length > 0) {
-          formData.append('locations', JSON.stringify(locationsData))
-        }
+        formData.append('coordinates', JSON.stringify(coordsData))
+        console.log('📍 새 좌표:', coordsData)
       }
 
-      // 선택된 옵션 ID
-      const optionIdsData = selectedOptions
-        .filter((optionId) => optionId != null)
-        .map((optionId) => ({ id: optionId }))
-      formData.append('option_ids', JSON.stringify(optionIdsData))
+      // 2. 삭제된 좌표
+      if (deletedCoordinateIds.length > 0) {
+        formData.append('delete_coordinates', JSON.stringify(deletedCoordinateIds))
+        console.log('🗑️ 삭제할 좌표 ID:', deletedCoordinateIds)
+      }
+
+      // 3. 수정된 기존 좌표 (coordinate_id 필수)
+      const modifiedCoordinates = editableCoordinates
+        .filter((c) => c.coordinate_id && isCoordinateModified(c))
+        .map((c) => ({
+          coordinate_id: c.coordinate_id,
+          lat: c.lat,
+          lon: c.lon,
+          address: c.address,
+        }))
+      if (modifiedCoordinates.length > 0) {
+        formData.append('update_coordinates', JSON.stringify(modifiedCoordinates))
+        console.log('✏️ 수정된 좌표:', modifiedCoordinates)
+      }
+
+      // 4. 위치 정보 (locations)
+      const locationsData = editableCoordinates
+        .filter((c) => c.legalCode)
+        .map((c) => ({ location_code: c.legalCode }))
+      if (locationsData.length > 0) {
+        formData.append('locations', JSON.stringify(locationsData))
+      }
+
+      // === 옵션 개별 관리 ===
+      // 1. 수정된 기존 옵션 (option_id 필수)
+      const modifiedOptions = editableOptions
+        .filter((opt) => isOptionModified(opt))
+        .map((opt) => ({
+          option_id: opt.option_id,
+          transmission_second: opt.transmission_second,
+          transmission_per_day: opt.transmission_per_day,
+          price: opt.price,
+          description: opt.description,
+        }))
+      if (modifiedOptions.length > 0) {
+        formData.append('update_options', JSON.stringify(modifiedOptions))
+        console.log('✏️ 수정된 옵션:', modifiedOptions)
+      }
+
+      // 2. 삭제된 옵션
+      if (deletedOptionIds.length > 0) {
+        formData.append('delete_options', JSON.stringify(deletedOptionIds))
+        console.log('🗑️ 삭제할 옵션 ID:', deletedOptionIds)
+      }
 
       // 기존 이미지 처리 - JSON으로 변환하여 전송
       const validImages = existingImages.filter(
@@ -797,44 +1035,116 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {/* 기존 옵션 목록 */}
-                  {mediaOptionsResponse?.results && mediaOptionsResponse.results.length > 0 && (
+                  {/* 기존 옵션 목록 - 인라인 수정 가능 */}
+                  {editableOptions.length > 0 && (
                     <div>
                       <p className="mb-3 text-sm font-medium text-gray-700">
-                        기존 옵션 ({mediaOptionsResponse.results.length}개)
+                        기존 옵션 ({editableOptions.length}개)
+                        {deletedOptionIds.length > 0 && (
+                          <span className="ml-2 text-red-500">
+                            ({deletedOptionIds.length}개 삭제 예정)
+                          </span>
+                        )}
                       </p>
                       <div className="grid gap-3">
-                        {mediaOptionsResponse.results.map((option: any, index: number) => {
-                          const optionId =
-                            option.id || option.option_id || option.pk || option.mediaOptionId
-                          const isChecked = selectedOptions.includes(optionId)
+                        {editableOptions.map((option, index) => {
+                          const isModified = isOptionModified(option)
 
                           return (
                             <div
-                              key={`option-${optionId || index}`}
-                              className="flex items-center justify-between rounded-lg border border-gray-200 p-4"
+                              key={`option-${option.option_id || index}`}
+                              className={`rounded-lg border p-4 ${
+                                isModified
+                                  ? 'border-yellow-300 bg-yellow-50'
+                                  : 'border-gray-200 bg-white'
+                              }`}
                             >
-                              <div className="flex items-center space-x-3">
-                                <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={() => handleOptionToggle(optionId)}
-                                  className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                                />
-                                <div>
-                                  <p className="text-sm font-medium text-gray-900">
-                                    {option.transmission_second}초 / {option.transmission_per_day}
-                                    회/일
-                                  </p>
-                                  <p className="text-sm text-gray-500">
-                                    {new Intl.NumberFormat('ko-KR').format(option.price)}원
-                                  </p>
-                                  {option.description && (
-                                    <p className="mt-1 text-sm text-gray-600">
-                                      {option.description}
-                                    </p>
+                              <div className="mb-3 flex items-center justify-between">
+                                <span className="text-sm font-medium text-gray-700">
+                                  옵션 #{option.option_id}
+                                  {isModified && (
+                                    <span className="ml-2 text-xs text-yellow-600">(수정됨)</span>
                                   )}
+                                </span>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleDeleteOption(option.option_id)}
+                                  className="border-red-200 text-red-600 hover:bg-red-50"
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <label className="mb-1 block text-xs text-gray-500">
+                                    송출 시간 (초)
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    value={option.transmission_second}
+                                    onChange={(e) =>
+                                      handleOptionChange(
+                                        option.option_id,
+                                        'transmission_second',
+                                        e.target.value
+                                      )
+                                    }
+                                    className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                                  />
                                 </div>
+                                <div>
+                                  <label className="mb-1 block text-xs text-gray-500">
+                                    일일 송출 횟수
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    value={option.transmission_per_day}
+                                    onChange={(e) =>
+                                      handleOptionChange(
+                                        option.option_id,
+                                        'transmission_per_day',
+                                        e.target.value
+                                      )
+                                    }
+                                    className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                                  />
+                                </div>
+                              </div>
+                              <div className="mt-3">
+                                <label className="mb-1 block text-xs text-gray-500">
+                                  가격 (원)
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  value={option.price}
+                                  onChange={(e) =>
+                                    handleOptionChange(option.option_id, 'price', e.target.value)
+                                  }
+                                  className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                                />
+                              </div>
+                              <div className="mt-3">
+                                <label className="mb-1 block text-xs text-gray-500">
+                                  설명 (선택)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={option.description}
+                                  onChange={(e) =>
+                                    handleOptionChange(
+                                      option.option_id,
+                                      'description',
+                                      e.target.value
+                                    )
+                                  }
+                                  placeholder="옵션에 대한 설명"
+                                  className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                                />
                               </div>
                             </div>
                           )
@@ -994,95 +1304,33 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 </div>
               )}
               <div className="space-y-4">
-                {/* 현재 주소 목록 */}
-                <div>
-                  <p className="mb-3 text-sm font-medium text-gray-700">
-                    설정된 위치 ({addresses.length}개)
-                  </p>
+                {/* AddressInput으로 통합 - 기존 좌표 표시 + 새 주소 추가 + 좌표 수정 */}
+                <AddressInput
+                  value={addressInputValue}
+                  error={errors.locations?.message}
+                  onChange={handleAddressInputChange}
+                />
 
-                  {addresses.length > 0 ? (
-                    <div className="mb-4 space-y-2">
-                      {addresses.map((addressItem, index) => (
-                        <div
-                          key={addressItem.id}
-                          className="flex items-start justify-between rounded-lg border border-gray-200 bg-gray-50 p-3"
-                        >
-                          <div className="flex-1">
-                            <p className="font-medium text-gray-900">{addressItem.address}</p>
-                            <p className="mt-1 text-sm text-gray-500">
-                              위도: {addressItem.lat}, 경도: {addressItem.lon}
-                            </p>
-                            {addressItem.region && (
-                              <p className="mt-1 text-xs text-gray-400">
-                                {addressItem.region.sido} {addressItem.region.sigungu}{' '}
-                                {addressItem.region.dong}
-                              </p>
-                            )}
-                          </div>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              const newAddresses = addresses.filter((_, i) => i !== index)
-                              setAddresses(newAddresses)
-                              // 폼 데이터도 업데이트
-                              const newCoordinates = newAddresses.map((addr) => ({
-                                lat: String(addr.lat),
-                                lon: String(addr.lon),
-                                address: addr.address,
-                              }))
-                              setValue('coordinates', newCoordinates)
+                {/* 삭제 예정 좌표 안내 */}
+                {deletedCoordinateIds.length > 0 && (
+                  <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                    <p>
+                      <strong>삭제 예정:</strong> {deletedCoordinateIds.length}개 좌표가 저장 시
+                      삭제됩니다.
+                    </p>
+                  </div>
+                )}
 
-                              // locations 필드도 업데이트 (중요!)
-                              const newLocations = newAddresses
-                                .filter((addr) => addr.legalCode)
-                                .map((addr) => ({ location_code: addr.legalCode }))
-                              setValue('locations', newLocations)
-                            }}
-                            className="border-red-200 text-red-600 hover:bg-red-50"
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 py-8 text-center text-gray-500">
-                      <p>설정된 위치가 없습니다.</p>
-                      <p className="mt-1 text-sm">아래에서 새 주소를 추가해주세요.</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* 새 주소 추가 */}
-                <div className="border-t border-gray-200 pt-4">
-                  <AddressInput
-                    value={[]}
-                    error={errors.locations?.message}
-                    onChange={(newAddresses) => {
-                      if (newAddresses.length > 0) {
-                        const latestAddress = newAddresses[newAddresses.length - 1]
-                        const allAddresses = [...addresses, latestAddress]
-                        setAddresses(allAddresses)
-
-                        // 폼 데이터도 업데이트
-                        const newCoordinates = allAddresses.map((addr) => ({
-                          lat: String(addr.lat),
-                          lon: String(addr.lon),
-                          address: addr.address,
-                        }))
-                        setValue('coordinates', newCoordinates)
-
-                        const newLocations = allAddresses
-                          .filter((addr) => addr.legalCode)
-                          .map((addr) => ({ location_code: addr.legalCode }))
-                        setValue('locations', newLocations)
-                      }
-                    }}
-                  />
-                  <p className="mt-1 text-sm text-gray-500">새 주소를 검색하여 추가하세요</p>
-                </div>
+                {/* 수정된 좌표 안내 */}
+                {editableCoordinates.some((c) => isCoordinateModified(c)) && (
+                  <div className="rounded border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-700">
+                    <p>
+                      <strong>수정됨:</strong>{' '}
+                      {editableCoordinates.filter((c) => isCoordinateModified(c)).length}개 좌표가
+                      수정되었습니다.
+                    </p>
+                  </div>
+                )}
 
                 <div className="rounded border bg-blue-50 p-3 text-sm text-gray-600">
                   <p>
@@ -1090,8 +1338,8 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                   </p>
                   <ul className="mt-1 space-y-1 text-xs">
                     <li>• 주소를 검색하면 자동으로 위도/경도가 설정됩니다</li>
-                    <li>• 기존 위치를 삭제하려면 X 버튼을 클릭하세요</li>
-                    <li>• 수정 시 좌표 정보와 지역 코드가 함께 저장됩니다</li>
+                    <li>• 위도/경도를 직접 수정할 수 있습니다</li>
+                    <li>• X 버튼을 클릭하여 위치를 삭제할 수 있습니다</li>
                   </ul>
                 </div>
               </div>

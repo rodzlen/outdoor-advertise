@@ -97,6 +97,41 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
     price: 50000,
     description: '',
   })
+
+  // 기존 옵션 인라인 수정을 위한 상태
+  const [editableOptions, setEditableOptions] = useState<
+    Array<{
+      option_id: number
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description?: string
+      original?: {
+        transmission_second: number
+        transmission_per_day: number
+        price: number
+        description?: string
+      }
+    }>
+  >([])
+  const [deletedOptionIds, setDeletedOptionIds] = useState<number[]>([])
+
+  // 기존 좌표 수정을 위한 상태
+  const [editableCoordinates, setEditableCoordinates] = useState<
+    Array<{
+      coordinate_id?: number
+      lat: string
+      lon: string
+      address: string
+      legalCode: string
+      original?: {
+        lat: string
+        lon: string
+        address: string
+      }
+    }>
+  >([])
+  const [deletedCoordinateIds, setDeletedCoordinateIds] = useState<number[]>([])
   const [addresses, setAddresses] = useState<
     Array<{
       id: string
@@ -158,24 +193,56 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
     },
   })
 
-  // 옵션 데이터 로드 확인
+  // 옵션 데이터 로드 시 editableOptions 초기화 (초기 로딩 시에만)
   useEffect(() => {
-    if (optionsData) {
+    if (optionsData?.results) {
       console.log('조회된 옵션 데이터:', optionsData)
-      console.log('현재 선택된 옵션들:', selectedOptions)
+      // 초기 로딩 시 editableOptions 설정
+      // Note: 삭제는 handleDeleteOption에서 setEditableOptions로 처리하므로
+      //       deletedOptionIds를 의존성에 넣으면 안됨 (로컬 추가된 옵션이 사라짐)
+      const filteredOptions = optionsData.results
+        .filter((opt: any) => !deletedOptionIds.includes(opt.option_id))
+        .map((opt: any) => ({
+          option_id: opt.option_id,
+          transmission_second: opt.transmission_second,
+          transmission_per_day: opt.transmission_per_day,
+          price: opt.price,
+          description: opt.description || '',
+          original: {
+            transmission_second: opt.transmission_second,
+            transmission_per_day: opt.transmission_per_day,
+            price: opt.price,
+            description: opt.description || '',
+          },
+        }))
+      setEditableOptions(filteredOptions)
     }
-  }, [optionsData, selectedOptions])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [optionsData])
 
   // 새 옵션 생성 mutation
   const createOptionMutation = useV1AdminsMediasOptionsCreateCreateMutation({
     options: {
       onSuccess: (response) => {
-        // 새로 생성된 옵션을 selectedOptions에 자동 추가
+        // 새로 생성된 옵션을 editableOptions에 직접 추가 (refetch 대신)
         if (response && response.option_id) {
+          const newOption = {
+            option_id: response.option_id,
+            transmission_second: response.transmission_second,
+            transmission_per_day: response.transmission_per_day,
+            price: response.price,
+            description: response.description || '',
+            original: {
+              transmission_second: response.transmission_second,
+              transmission_per_day: response.transmission_per_day,
+              price: response.price,
+              description: response.description || '',
+            },
+          }
+          setEditableOptions((prev) => [...prev, newOption])
           setSelectedOptions((prev) => [...prev, response.option_id])
         }
 
-        queryClient.invalidateQueries({ queryKey: ['V_1_ADMINS_MEDIAS_OPTIONS_LIST'] })
         setShowNewOptionForm(false)
         setNewOptionForm({
           transmission_second: 10,
@@ -271,22 +338,21 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         )
       }
 
-      // 기존 주소 데이터로 addresses 초기화
+      // 기존 좌표 데이터로 editableCoordinates 초기화 (coordinate_id 포함)
       if (initialData.coordinates && initialData.coordinates.length > 0) {
-        const initialAddresses = initialData.coordinates.map((coord: any, index: number) => ({
-          id: `existing-${index}`,
-          address: coord.address || '',
+        const initialCoords = initialData.coordinates.map((coord: any, index: number) => ({
+          coordinate_id: coord.coordinate_id,
           lat: String(coord.lat || ''),
           lon: String(coord.lon || ''),
+          address: coord.address || '',
           legalCode: initialData.media_locations?.[index]?.location_code || '',
-          adminCode: '',
-          region: {
-            sido: initialData.location?.city || '',
-            sigungu: initialData.location?.district || '',
-            dong: '',
+          original: {
+            lat: String(coord.lat || ''),
+            lon: String(coord.lon || ''),
+            address: coord.address || '',
           },
         }))
-        setAddresses(initialAddresses)
+        setEditableCoordinates(initialCoords)
       }
 
       // 기존 옵션 설정
@@ -298,6 +364,125 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       }
     }
   }, [initialData, reset])
+
+  // 옵션 수정 여부 확인 함수
+  const isOptionModified = (option: (typeof editableOptions)[0]) => {
+    if (!option.original) return false
+    return (
+      option.transmission_second !== option.original.transmission_second ||
+      option.transmission_per_day !== option.original.transmission_per_day ||
+      option.price !== option.original.price ||
+      option.description !== option.original.description
+    )
+  }
+
+  // 좌표 수정 여부 확인 함수
+  const isCoordinateModified = (coord: (typeof editableCoordinates)[0]) => {
+    if (!coord.original || !coord.coordinate_id) return false
+    return (
+      coord.lat !== coord.original.lat ||
+      coord.lon !== coord.original.lon ||
+      coord.address !== coord.original.address
+    )
+  }
+
+  // AddressInput용 데이터 변환
+  const addressInputValue = editableCoordinates.map((coord, index) => ({
+    id: coord.coordinate_id?.toString() || `new-${index}`,
+    address: coord.address,
+    lat: coord.lat,
+    lon: coord.lon,
+    legalCode: coord.legalCode,
+    adminCode: '',
+    region: { sido: '', sigungu: '', dong: '' },
+  }))
+
+  // AddressInput onChange 핸들러
+  const handleAddressInputChange = (
+    newAddresses: Array<{
+      id: string
+      address: string
+      lat: string
+      lon: string
+      legalCode: string
+      adminCode: string
+      region: { sido: string; sigungu: string; dong: string }
+    }>
+  ) => {
+    // 삭제된 좌표 추적
+    const currentIds = newAddresses.map((a) => a.id)
+    editableCoordinates.forEach((coord) => {
+      if (coord.coordinate_id && !currentIds.includes(coord.coordinate_id.toString())) {
+        if (!deletedCoordinateIds.includes(coord.coordinate_id)) {
+          setDeletedCoordinateIds((prev) => [...prev, coord.coordinate_id!])
+        }
+      }
+    })
+
+    // editableCoordinates 업데이트
+    const updatedCoords = newAddresses.map((addr) => {
+      const existingCoord = editableCoordinates.find(
+        (c) => c.coordinate_id?.toString() === addr.id
+      )
+      return {
+        coordinate_id: existingCoord?.coordinate_id,
+        lat: addr.lat,
+        lon: addr.lon,
+        address: addr.address,
+        legalCode: addr.legalCode || '',
+        original: existingCoord?.original,
+      }
+    })
+    setEditableCoordinates(updatedCoords)
+
+    // addresses 상태도 동기화
+    setAddresses(newAddresses)
+
+    // 폼 데이터 업데이트
+    const formCoordinates = newAddresses.map((addr) => ({
+      lat: addr.lat,
+      lon: addr.lon,
+      address: addr.address,
+    }))
+    setValue('coordinates', formCoordinates)
+
+    const newLocations = newAddresses
+      .filter((addr) => addr.legalCode)
+      .map((addr) => ({ location_code: addr.legalCode }))
+    setValue('locations', newLocations)
+  }
+
+  // 옵션 삭제 핸들러
+  const handleDeleteOption = (optionId: number) => {
+    setEditableOptions((prev) => prev.filter((opt) => opt.option_id !== optionId))
+    setDeletedOptionIds((prev) => [...prev, optionId])
+    setSelectedOptions((prev) => {
+      const updated = prev.filter((id) => id !== optionId)
+      setValue(
+        'option_ids',
+        updated.map((id) => ({ id }))
+      )
+      return updated
+    })
+  }
+
+  // 옵션 필드 변경 핸들러
+  const handleOptionChange = (
+    optionId: number,
+    field: 'transmission_second' | 'transmission_per_day' | 'price' | 'description',
+    value: string | number
+  ) => {
+    setEditableOptions((prev) =>
+      prev.map((opt) =>
+        opt.option_id === optionId
+          ? {
+              ...opt,
+              [field]: field === 'description' ? value : Number(value),
+            }
+          : opt
+      )
+    )
+  }
 
   const onSubmit = async (data: ElevatorEditFormData) => {
     try {
@@ -329,25 +514,74 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       formData.append('period_type', data.period_type)
       formData.append('is_visible', data.is_visible.toString())
 
-      // 좌표 정보 (coordinates 배열)
-      if (addresses.length > 0) {
-        const coordinatesData = addresses.map((addr) => ({
-          lat: String(addr.lat),
-          lon: String(addr.lon),
-          address: addr.address,
-        }))
-        formData.append('coordinates', JSON.stringify(coordinatesData))
-
-        // 위치 정보 (location_code 배열)
-        const locationsData = addresses
-          .filter((addr) => addr.legalCode)
-          .map((addr) => ({ location_code: addr.legalCode }))
-        if (locationsData.length > 0) {
-          formData.append('locations', JSON.stringify(locationsData))
-        }
+      // === 좌표 처리 ===
+      // 1. 새 좌표 추가 (coordinate_id 없음)
+      const newCoordinates = editableCoordinates.filter((c) => !c.coordinate_id)
+      if (newCoordinates.length > 0) {
+        formData.append(
+          'coordinates',
+          JSON.stringify(
+            newCoordinates.map((c) => ({
+              lat: c.lat,
+              lon: c.lon,
+              address: c.address,
+            }))
+          )
+        )
+        console.log('➕ 새 좌표:', newCoordinates)
       }
 
-      // 옵션 ID 정보 (선택된 옵션들)
+      // 2. 위치 정보 (location_code 배열)
+      const locationsData = editableCoordinates
+        .filter((c) => c.legalCode)
+        .map((c) => ({ location_code: c.legalCode }))
+      if (locationsData.length > 0) {
+        formData.append('locations', JSON.stringify(locationsData))
+      }
+
+      // 3. 수정된 기존 좌표 (coordinate_id 필수)
+      const modifiedCoordinates = editableCoordinates
+        .filter((c) => c.coordinate_id && isCoordinateModified(c))
+        .map((c) => ({
+          coordinate_id: c.coordinate_id,
+          lat: c.lat,
+          lon: c.lon,
+          address: c.address,
+        }))
+      if (modifiedCoordinates.length > 0) {
+        formData.append('update_coordinates', JSON.stringify(modifiedCoordinates))
+        console.log('✏️ 수정된 좌표:', modifiedCoordinates)
+      }
+
+      // 4. 삭제된 좌표
+      if (deletedCoordinateIds.length > 0) {
+        formData.append('delete_coordinates', JSON.stringify(deletedCoordinateIds))
+        console.log('🗑️ 삭제된 좌표 IDs:', deletedCoordinateIds)
+      }
+
+      // === 옵션 처리 ===
+      // 5. 수정된 기존 옵션 (option_id 필수)
+      const modifiedOptions = editableOptions
+        .filter((opt) => isOptionModified(opt))
+        .map((opt) => ({
+          option_id: opt.option_id,
+          transmission_second: opt.transmission_second,
+          transmission_per_day: opt.transmission_per_day,
+          price: opt.price,
+          description: opt.description,
+        }))
+      if (modifiedOptions.length > 0) {
+        formData.append('update_options', JSON.stringify(modifiedOptions))
+        console.log('✏️ 수정된 옵션:', modifiedOptions)
+      }
+
+      // 6. 삭제된 옵션
+      if (deletedOptionIds.length > 0) {
+        formData.append('delete_options', JSON.stringify(deletedOptionIds))
+        console.log('🗑️ 삭제된 옵션 IDs:', deletedOptionIds)
+      }
+
+      // 7. 선택된 옵션 ID (여전히 필요할 수 있음)
       if (selectedOptions.length > 0) {
         const optionIds = selectedOptions.map((id) => ({ id: id }))
         console.log('📋 엘리베이터 option_ids 전송:', optionIds)
@@ -730,88 +964,33 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
           >
             <FormGroup>
               <div className="space-y-4">
-                {/* 현재 주소 목록 */}
-                <div>
-                  <p className="mb-3 text-sm font-medium text-gray-700">
-                    설정된 위치 ({addresses.length}개)
-                  </p>
+                {/* AddressInput으로 통합 - 기존 좌표 표시 + 새 주소 추가 + 좌표 수정 */}
+                <AddressInput
+                  value={addressInputValue}
+                  error={errors.locations?.message}
+                  onChange={handleAddressInputChange}
+                />
 
-                  {addresses.length > 0 ? (
-                    <div className="mb-4 space-y-2">
-                      {addresses.map((addressItem, index) => (
-                        <div
-                          key={addressItem.id}
-                          className="flex items-start justify-between rounded-lg border border-gray-200 bg-gray-50 p-3"
-                        >
-                          <div className="flex-1">
-                            <p className="font-medium text-gray-900">{addressItem.address}</p>
-                            <p className="mt-1 text-sm text-gray-500">
-                              위도: {addressItem.lat}, 경도: {addressItem.lon}
-                            </p>
-                            {addressItem.region && (
-                              <p className="mt-1 text-xs text-gray-400">
-                                {addressItem.region.sido} {addressItem.region.sigungu}{' '}
-                                {addressItem.region.dong}
-                              </p>
-                            )}
-                          </div>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              const newAddresses = addresses.filter((_, i) => i !== index)
-                              setAddresses(newAddresses)
-                              // 폼 데이터도 업데이트
-                              const newCoordinates = newAddresses.map((addr) => ({
-                                lat: String(addr.lat),
-                                lon: String(addr.lon),
-                                address: addr.address,
-                              }))
-                              setValue('coordinates', newCoordinates)
-                            }}
-                            className="border-red-200 text-red-600 hover:bg-red-50"
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 py-8 text-center text-gray-500">
-                      <p>설정된 위치가 없습니다.</p>
-                      <p className="mt-1 text-sm">아래에서 새 주소를 추가해주세요.</p>
-                    </div>
-                  )}
-                </div>
+                {/* 삭제 예정 좌표 안내 */}
+                {deletedCoordinateIds.length > 0 && (
+                  <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                    <p>
+                      <strong>삭제 예정:</strong> {deletedCoordinateIds.length}개 좌표가 저장 시
+                      삭제됩니다.
+                    </p>
+                  </div>
+                )}
 
-                {/* 새 주소 추가 */}
-                <div className="border-t border-gray-200 pt-4">
-                  <AddressInput
-                    value={[]}
-                    onChange={(newAddresses) => {
-                      if (newAddresses.length > 0) {
-                        const latestAddress = newAddresses[newAddresses.length - 1]
-                        const allAddresses = [...addresses, latestAddress]
-                        setAddresses(allAddresses)
-
-                        // 폼 데이터도 업데이트
-                        const newCoordinates = allAddresses.map((addr) => ({
-                          lat: String(addr.lat),
-                          lon: String(addr.lon),
-                          address: addr.address,
-                        }))
-                        setValue('coordinates', newCoordinates)
-
-                        const newLocations = allAddresses
-                          .filter((addr) => addr.legalCode)
-                          .map((addr) => ({ location_code: addr.legalCode }))
-                        setValue('locations', newLocations)
-                      }
-                    }}
-                  />
-                  <p className="mt-1 text-sm text-gray-500">새 주소를 검색하여 추가하세요</p>
-                </div>
+                {/* 수정된 좌표 안내 */}
+                {editableCoordinates.some((c) => isCoordinateModified(c)) && (
+                  <div className="rounded border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-700">
+                    <p>
+                      <strong>수정됨:</strong>{' '}
+                      {editableCoordinates.filter((c) => isCoordinateModified(c)).length}개 좌표가
+                      수정되었습니다.
+                    </p>
+                  </div>
+                )}
 
                 <div className="rounded border bg-blue-50 p-3 text-sm text-gray-600">
                   <p>
@@ -819,8 +998,8 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                   </p>
                   <ul className="mt-1 space-y-1 text-xs">
                     <li>• 주소를 검색하면 자동으로 위도/경도가 설정됩니다</li>
-                    <li>• 기존 위치를 삭제하려면 X 버튼을 클릭하세요</li>
-                    <li>• 수정 시 좌표 정보와 지역 코드가 함께 저장됩니다</li>
+                    <li>• 기존 좌표의 위도/경도를 직접 수정할 수 있습니다</li>
+                    <li>• X 버튼으로 좌표를 삭제할 수 있습니다</li>
                   </ul>
                 </div>
               </div>
@@ -928,181 +1107,250 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         <Card className="p-6">
           <FormSection title="옵션 관리" description="엘리베이터 광고 옵션을 설정할 수 있습니다.">
             <FormGroup>
-              {/* 기존 옵션 목록 */}
-              {optionsData && optionsData.results && optionsData.results.length > 0 ? (
-                <div className="space-y-4">
+              <div className="space-y-4">
+                {/* 기존 옵션 목록 (인라인 수정 가능) */}
+                {editableOptions.length > 0 && (
                   <div>
                     <p className="mb-3 text-sm font-medium text-gray-700">
-                      기존 옵션 ({optionsData.results.length}개)
+                      기존 옵션 ({editableOptions.length}개)
                     </p>
                     <div className="grid gap-3">
-                      {optionsData.results.map((option: any, index: number) => (
+                      {editableOptions.map((option, index) => (
                         <div
                           key={`option-${option.option_id || index}`}
-                          className="flex items-center justify-between rounded-lg border border-gray-200 p-4"
+                          className={`rounded-lg border p-4 ${
+                            isOptionModified(option)
+                              ? 'border-yellow-300 bg-yellow-50'
+                              : 'border-gray-200'
+                          }`}
                         >
-                          <div className="flex items-center space-x-3">
-                            <input
-                              type="checkbox"
-                              checked={selectedOptions.includes(option.option_id)}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setSelectedOptions([...selectedOptions, option.option_id])
-                                } else {
-                                  setSelectedOptions(
-                                    selectedOptions.filter((id) => id !== option.option_id)
+                          <div className="mb-3 flex items-center justify-between">
+                            <span className="text-sm font-medium text-gray-700">
+                              옵션 #{option.option_id}
+                              {isOptionModified(option) && (
+                                <span className="ml-2 text-xs text-yellow-600">(수정됨)</span>
+                              )}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDeleteOption(option.option_id)}
+                              className="border-red-200 text-red-600 hover:bg-red-50"
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-gray-700">
+                                송출 시간 (초)
+                              </label>
+                              <input
+                                type="number"
+                                min="1"
+                                value={option.transmission_second}
+                                onChange={(e) =>
+                                  handleOptionChange(
+                                    option.option_id,
+                                    'transmission_second',
+                                    e.target.value
                                   )
                                 }
-                              }}
-                              className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                            />
+                                className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                              />
+                            </div>
                             <div>
-                              <p className="text-sm font-medium text-gray-900">
-                                {option.transmission_second}초 / {option.transmission_per_day}회/일
-                              </p>
-                              <p className="text-sm text-gray-500">
-                                {new Intl.NumberFormat('ko-KR').format(option.price)}원
-                              </p>
-                              {option.description && (
-                                <p className="mt-1 text-sm text-gray-600">{option.description}</p>
-                              )}
+                              <label className="mb-1 block text-xs font-medium text-gray-700">
+                                일 송출 횟수
+                              </label>
+                              <input
+                                type="number"
+                                min="1"
+                                value={option.transmission_per_day}
+                                onChange={(e) =>
+                                  handleOptionChange(
+                                    option.option_id,
+                                    'transmission_per_day',
+                                    e.target.value
+                                  )
+                                }
+                                className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-gray-700">
+                                가격 (원)
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={option.price}
+                                onChange={(e) =>
+                                  handleOptionChange(option.option_id, 'price', e.target.value)
+                                }
+                                className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-gray-700">
+                                설명
+                              </label>
+                              <input
+                                type="text"
+                                value={option.description || ''}
+                                onChange={(e) =>
+                                  handleOptionChange(option.option_id, 'description', e.target.value)
+                                }
+                                className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                                placeholder="옵션 설명 (선택사항)"
+                              />
                             </div>
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
+                )}
 
-                  {/* 새 옵션 추가 버튼 */}
-                  <div className="border-t border-gray-200 pt-4">
-                    {!showNewOptionForm ? (
-                      <Button
-                        variant="outline"
-                        type="button"
-                        onClick={() => setShowNewOptionForm(true)}
-                        className="w-full border-green-200 text-green-700 hover:bg-green-100"
-                      >
-                        + 새 옵션 추가
-                      </Button>
-                    ) : (
-                      <div className="space-y-4 rounded-lg border border-green-200 bg-green-50 p-4">
-                        <h4 className="font-medium text-green-800">새 옵션 추가</h4>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <label className="mb-1 block text-xs font-medium text-gray-700">
-                              송출 시간 (초)
-                            </label>
-                            <input
-                              type="number"
-                              min="1"
-                              value={newOptionForm.transmission_second}
-                              onChange={(e) =>
-                                setNewOptionForm({
-                                  ...newOptionForm,
-                                  transmission_second: Number(e.target.value),
-                                })
-                              }
-                              className="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                            />
-                          </div>
-                          <div>
-                            <label className="mb-1 block text-xs font-medium text-gray-700">
-                              일 송출 횟수
-                            </label>
-                            <input
-                              type="number"
-                              min="1"
-                              value={newOptionForm.transmission_per_day}
-                              onChange={(e) =>
-                                setNewOptionForm({
-                                  ...newOptionForm,
-                                  transmission_per_day: Number(e.target.value),
-                                })
-                              }
-                              className="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                            />
-                          </div>
-                          <div>
-                            <label className="mb-1 block text-xs font-medium text-gray-700">
-                              가격 (원)
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              value={newOptionForm.price}
-                              onChange={(e) =>
-                                setNewOptionForm({
-                                  ...newOptionForm,
-                                  price: Number(e.target.value),
-                                })
-                              }
-                              className="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                            />
-                          </div>
-                          <div>
-                            <label className="mb-1 block text-xs font-medium text-gray-700">
-                              설명
-                            </label>
-                            <input
-                              type="text"
-                              value={newOptionForm.description}
-                              onChange={(e) =>
-                                setNewOptionForm({
-                                  ...newOptionForm,
-                                  description: e.target.value,
-                                })
-                              }
-                              className="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                              placeholder="옵션 설명 (선택사항)"
-                            />
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              createOptionMutation.mutate({
-                                mediaId: parseInt(mediaId),
-                                data: {
-                                  transmission_second: newOptionForm.transmission_second,
-                                  transmission_per_day: newOptionForm.transmission_per_day,
-                                  price: newOptionForm.price,
-                                  description: newOptionForm.description || undefined,
-                                },
+                {/* 삭제 예정 옵션 안내 */}
+                {deletedOptionIds.length > 0 && (
+                  <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                    <p>
+                      <strong>삭제 예정:</strong> {deletedOptionIds.length}개 옵션이 저장 시
+                      삭제됩니다.
+                    </p>
+                  </div>
+                )}
+
+                {/* 수정된 옵션 안내 */}
+                {editableOptions.some((opt) => isOptionModified(opt)) && (
+                  <div className="rounded border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-700">
+                    <p>
+                      <strong>수정됨:</strong>{' '}
+                      {editableOptions.filter((opt) => isOptionModified(opt)).length}개 옵션이
+                      수정되었습니다.
+                    </p>
+                  </div>
+                )}
+
+                {/* 새 옵션 추가 버튼/폼 - 항상 렌더링 */}
+                <div className="border-t border-gray-200 pt-4">
+                  {!showNewOptionForm ? (
+                    <Button
+                      variant="outline"
+                      type="button"
+                      onClick={() => setShowNewOptionForm(true)}
+                      className="w-full border-green-200 text-green-700 hover:bg-green-100"
+                    >
+                      + 새 옵션 추가
+                    </Button>
+                  ) : (
+                    <div className="space-y-4 rounded-lg border border-green-200 bg-green-50 p-4">
+                      <h4 className="font-medium text-green-800">새 옵션 추가</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-gray-700">
+                            송출 시간 (초)
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            value={newOptionForm.transmission_second}
+                            onChange={(e) =>
+                              setNewOptionForm({
+                                ...newOptionForm,
+                                transmission_second: Number(e.target.value),
                               })
-                            }}
-                            disabled={createOptionMutation.isPending}
-                          >
-                            {createOptionMutation.isPending ? '생성 중...' : '옵션 생성'}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setShowNewOptionForm(false)}
-                          >
-                            취소
-                          </Button>
+                            }
+                            className="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-gray-700">
+                            일 송출 횟수
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            value={newOptionForm.transmission_per_day}
+                            onChange={(e) =>
+                              setNewOptionForm({
+                                ...newOptionForm,
+                                transmission_per_day: Number(e.target.value),
+                              })
+                            }
+                            className="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-gray-700">
+                            가격 (원)
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={newOptionForm.price}
+                            onChange={(e) =>
+                              setNewOptionForm({
+                                ...newOptionForm,
+                                price: Number(e.target.value),
+                              })
+                            }
+                            className="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-gray-700">
+                            설명
+                          </label>
+                          <input
+                            type="text"
+                            value={newOptionForm.description}
+                            onChange={(e) =>
+                              setNewOptionForm({
+                                ...newOptionForm,
+                                description: e.target.value,
+                              })
+                            }
+                            className="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                            placeholder="옵션 설명 (선택사항)"
+                          />
                         </div>
                       </div>
-                    )}
-                  </div>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            createOptionMutation.mutate({
+                              mediaId: parseInt(mediaId),
+                              data: {
+                                transmission_second: newOptionForm.transmission_second,
+                                transmission_per_day: newOptionForm.transmission_per_day,
+                                price: newOptionForm.price,
+                                description: newOptionForm.description || undefined,
+                              },
+                            })
+                          }}
+                          disabled={createOptionMutation.isPending}
+                        >
+                          {createOptionMutation.isPending ? '생성 중...' : '옵션 생성'}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowNewOptionForm(false)}
+                        >
+                          취소
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="py-8 text-center">
-                  <p className="mb-4 text-sm text-gray-500">사용 가능한 옵션이 없습니다.</p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setShowNewOptionForm(true)}
-                    className="border-green-200 bg-green-50 text-green-700 hover:bg-green-100"
-                  >
-                    + 첫 번째 옵션 추가
-                  </Button>
-                </div>
-              )}
+              </div>
             </FormGroup>
           </FormSection>
         </Card>

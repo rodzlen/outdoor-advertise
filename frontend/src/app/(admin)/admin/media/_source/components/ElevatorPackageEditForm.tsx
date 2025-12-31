@@ -73,7 +73,23 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
   const queryClient = useQueryClient()
   const [images, setImages] = useState<File[]>([])
   const [existingImages, setExistingImages] = useState<string[]>([])
-  const [selectedOptions, setSelectedOptions] = useState<number[]>([])
+  // 기존 옵션 인라인 수정을 위한 상태
+  const [editableOptions, setEditableOptions] = useState<
+    Array<{
+      option_id: number
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description?: string
+      original?: {
+        transmission_second: number
+        transmission_per_day: number
+        price: number
+        description?: string
+      }
+    }>
+  >([])
+  const [deletedOptionIds, setDeletedOptionIds] = useState<number[]>([])
   const [showNewOptionForm, setShowNewOptionForm] = useState(false)
   const [newOptionForm, setNewOptionForm] = useState({
     transmission_second: '' as any,
@@ -347,15 +363,31 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
     }
   }, [initialData, reset])
 
-  // 기존 옵션 설정
+  // 기존 옵션 설정 - 인라인 수정을 위한 editableOptions 초기화
   useEffect(() => {
     if (mediaOptionsResponse?.results) {
-      const existingOptionIds = mediaOptionsResponse.results
-        .map((option: any) => option.id || option.option_id || option.pk || option.mediaOptionId)
-        .filter(Boolean)
-
-      setSelectedOptions(existingOptionIds)
+      console.log('조회된 옵션 데이터:', mediaOptionsResponse)
+      // 초기 로딩 시 editableOptions 설정
+      // Note: 삭제는 handleDeleteOption에서 setEditableOptions로 처리하므로
+      //       deletedOptionIds를 의존성에 넣으면 안됨 (로컬 추가된 옵션이 사라짐)
+      const filteredOptions = mediaOptionsResponse.results
+        .filter((opt: any) => !deletedOptionIds.includes(opt.option_id))
+        .map((opt: any) => ({
+          option_id: opt.option_id,
+          transmission_second: opt.transmission_second,
+          transmission_per_day: opt.transmission_per_day,
+          price: opt.price,
+          description: opt.description || '',
+          original: {
+            transmission_second: opt.transmission_second,
+            transmission_per_day: opt.transmission_per_day,
+            price: opt.price,
+            description: opt.description || '',
+          },
+        }))
+      setEditableOptions(filteredOptions)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mediaOptionsResponse])
 
   const handleCreateNewOption = async () => {
@@ -403,19 +435,37 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
     })
   }
 
-  const handleOptionToggle = (optionId: number) => {
-    setSelectedOptions((prev) => {
-      const newSelection = prev.includes(optionId)
-        ? prev.filter((id) => id !== optionId)
-        : [...prev, optionId]
+  // 옵션 수정 여부 확인
+  const isOptionModified = (option: (typeof editableOptions)[0]) => {
+    if (!option.original) return false
+    return (
+      option.transmission_second !== option.original.transmission_second ||
+      option.transmission_per_day !== option.original.transmission_per_day ||
+      option.price !== option.original.price ||
+      option.description !== option.original.description
+    )
+  }
 
-      // 옵션 선택 시 에러 클리어
-      if (newSelection.length > 0) {
-        setOptionError('')
-      }
+  // 옵션 삭제 핸들러
+  const handleDeleteOption = (optionId: number) => {
+    setDeletedOptionIds((prev) => [...prev, optionId])
+    setEditableOptions((prev) => prev.filter((opt) => opt.option_id !== optionId))
 
-      return newSelection
-    })
+    // 옵션이 남아있으면 에러 클리어
+    if (editableOptions.length > 1) {
+      setOptionError('')
+    }
+  }
+
+  // 옵션 값 변경 핸들러
+  const handleOptionChange = (
+    optionId: number,
+    field: 'transmission_second' | 'transmission_per_day' | 'price' | 'description',
+    value: number | string
+  ) => {
+    setEditableOptions((prev) =>
+      prev.map((opt) => (opt.option_id === optionId ? { ...opt, [field]: value } : opt))
+    )
   }
 
   const onSubmit = async (data: ElevatorPackageEditFormData) => {
@@ -439,7 +489,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         setAddressError('')
       }
 
-      if (selectedOptions.length === 0) {
+      if (editableOptions.length === 0) {
         setOptionError('최소 1개의 옵션을 선택해주세요.')
         hasValidationError = true
       } else {
@@ -482,19 +532,31 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         formData.append('location_addresses', JSON.stringify(addressesData))
       }
 
-      // 선택된 옵션 ID 디버깅 및 추가
+      // 옵션 수정/삭제 처리
       console.log('🔧 엘리베이터 패키지 옵션 상태 확인:')
-      console.log('- selectedOptions:', selectedOptions)
-      console.log('- mediaOptionsResponse:', mediaOptionsResponse?.results)
+      console.log('- editableOptions:', editableOptions)
+      console.log('- deletedOptionIds:', deletedOptionIds)
 
-      const optionIdsData = selectedOptions
-        .filter((optionId) => optionId != null)
-        .map((optionId) => ({ id: optionId }))
+      // 수정된 옵션만 update_options에 포함
+      const modifiedOptions = editableOptions
+        .filter((opt) => opt.original && isOptionModified(opt))
+        .map((opt) => ({
+          option_id: opt.option_id,
+          transmission_second: opt.transmission_second,
+          transmission_per_day: opt.transmission_per_day,
+          price: opt.price,
+          description: opt.description || '',
+        }))
 
-      console.log('- 전송할 optionIdsData:', optionIdsData)
+      if (modifiedOptions.length > 0) {
+        console.log('- 수정된 옵션 (update_options):', modifiedOptions)
+        formData.append('update_options', JSON.stringify(modifiedOptions))
+      }
 
-      if (optionIdsData.length > 0) {
-        formData.append('option_ids', JSON.stringify(optionIdsData))
+      // 삭제할 옵션 ID
+      if (deletedOptionIds.length > 0) {
+        console.log('- 삭제할 옵션 (delete_options):', deletedOptionIds)
+        formData.append('delete_options', JSON.stringify(deletedOptionIds))
       }
 
       // 기존 이미지 처리
@@ -510,7 +572,7 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
         .filter((item) => item?.media_id != null)
         .map((item) => item.media_id)
 
-      formData.append('elevator_ids', JSON.stringify(elevatorIds))
+      formData.append('elevator_items', JSON.stringify(elevatorIds))
 
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -870,49 +932,131 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {/* 기존 옵션 목록 */}
-                  {mediaOptionsResponse?.results && mediaOptionsResponse.results.length > 0 && (
+                  {/* 기존 옵션 목록 (인라인 수정 가능) */}
+                  {editableOptions.length > 0 && (
                     <div>
                       <p className="mb-3 text-sm font-medium text-gray-700">
-                        기존 옵션 ({mediaOptionsResponse.results.length}개)
+                        기존 옵션 ({editableOptions.length}개)
                       </p>
-                      <div className="grid gap-3">
-                        {mediaOptionsResponse.results.map((option: any, index: number) => {
-                          const optionId =
-                            option.id || option.option_id || option.pk || option.mediaOptionId
-                          const isChecked = selectedOptions.includes(optionId)
-
-                          return (
-                            <div
-                              key={`option-${optionId || index}`}
-                              className="flex items-center justify-between rounded-lg border border-gray-200 p-4"
-                            >
-                              <div className="flex items-center space-x-3">
+                      <div className="space-y-3">
+                        {editableOptions.map((option, index) => (
+                          <div
+                            key={`option-${option.option_id}`}
+                            className={`rounded-lg border p-4 ${
+                              isOptionModified(option)
+                                ? 'border-yellow-400 bg-yellow-50'
+                                : 'border-gray-200 bg-white'
+                            }`}
+                          >
+                            <div className="mb-3 flex items-center justify-between">
+                              <span className="text-sm font-medium text-gray-700">
+                                옵션 #{index + 1}
+                                {isOptionModified(option) && (
+                                  <span className="ml-2 text-xs text-yellow-600">(수정됨)</span>
+                                )}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDeleteOption(option.option_id)}
+                                className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                              >
+                                <X className="h-3 w-3" />
+                              </Button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <label className="mb-1 block text-xs text-gray-500">
+                                  송출 시간 (초)
+                                </label>
                                 <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={() => handleOptionToggle(optionId)}
-                                  className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                                  type="number"
+                                  min="1"
+                                  value={option.transmission_second}
+                                  onChange={(e) =>
+                                    handleOptionChange(
+                                      option.option_id,
+                                      'transmission_second',
+                                      Number(e.target.value)
+                                    )
+                                  }
+                                  className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
                                 />
-                                <div>
-                                  <p className="text-sm font-medium text-gray-900">
-                                    {option.transmission_second}초 / {option.transmission_per_day}
-                                    회/일
-                                  </p>
-                                  <p className="text-sm text-gray-500">
-                                    {new Intl.NumberFormat('ko-KR').format(option.price)}원
-                                  </p>
-                                  {option.description && (
-                                    <p className="mt-1 text-sm text-gray-600">
-                                      {option.description}
-                                    </p>
-                                  )}
-                                </div>
+                              </div>
+                              <div>
+                                <label className="mb-1 block text-xs text-gray-500">
+                                  일일 송출 횟수
+                                </label>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  value={option.transmission_per_day}
+                                  onChange={(e) =>
+                                    handleOptionChange(
+                                      option.option_id,
+                                      'transmission_per_day',
+                                      Number(e.target.value)
+                                    )
+                                  }
+                                  className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                                />
+                              </div>
+                              <div>
+                                <label className="mb-1 block text-xs text-gray-500">가격 (원)</label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  value={option.price}
+                                  onChange={(e) =>
+                                    handleOptionChange(
+                                      option.option_id,
+                                      'price',
+                                      Number(e.target.value)
+                                    )
+                                  }
+                                  className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                                />
+                              </div>
+                              <div>
+                                <label className="mb-1 block text-xs text-gray-500">설명</label>
+                                <input
+                                  type="text"
+                                  value={option.description || ''}
+                                  onChange={(e) =>
+                                    handleOptionChange(
+                                      option.option_id,
+                                      'description',
+                                      e.target.value
+                                    )
+                                  }
+                                  className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500"
+                                  placeholder="옵션 설명"
+                                />
                               </div>
                             </div>
-                          )
-                        })}
+                          </div>
+                        ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* 삭제 예정 옵션 안내 */}
+                  {deletedOptionIds.length > 0 && (
+                    <div className="rounded-md border border-red-200 bg-red-50 p-3">
+                      <p className="text-sm text-red-700">
+                        {deletedOptionIds.length}개의 옵션이 저장 시 삭제됩니다.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* 수정된 옵션 안내 */}
+                  {editableOptions.some((opt) => isOptionModified(opt)) && (
+                    <div className="rounded-md border border-yellow-200 bg-yellow-50 p-3">
+                      <p className="text-sm text-yellow-700">
+                        {editableOptions.filter((opt) => isOptionModified(opt)).length}개의 옵션이
+                        수정되었습니다. 저장 시 반영됩니다.
+                      </p>
                     </div>
                   )}
 
@@ -1071,11 +1215,11 @@ export function ElevatorPackageEditForm({ mediaId, initialData }: ElevatorPackag
 
                   <div className="rounded bg-gray-50 p-3 text-sm text-gray-600">
                     <p>
-                      <strong>선택된 옵션:</strong> {selectedOptions.length}개
+                      <strong>현재 옵션:</strong> {editableOptions.length}개
                     </p>
                     <p className="mt-1 text-xs">
-                      • 패키지 전체에 적용될 옵션들을 선택하세요 • 기존 옵션은 자동으로 선택되며,
-                      체크를 해제하면 연결이 해제됩니다
+                      • 패키지 전체에 적용될 옵션을 관리합니다
+                      • 각 옵션의 값을 직접 수정하거나 삭제할 수 있습니다
                     </p>
                   </div>
                 </div>

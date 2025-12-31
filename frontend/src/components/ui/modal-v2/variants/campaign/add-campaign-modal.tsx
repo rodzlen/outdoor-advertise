@@ -74,13 +74,24 @@ export function AddCampaignModal({ open, onClose, mediaData }: AddCampaignModalP
         setShowSuccessModal(true)
         onClose()
       },
-      onError: (error) => {
+      onError: (error: any) => {
         console.error('Failed to add media to campaign:', error)
-        addNotification({
-          type: 'error',
-          title: '매체 추가 실패',
-          message: '매체 추가에 실패했습니다. 다시 시도해주세요.',
-        })
+
+        // 중복 매체 에러 처리
+        const duplicateMedia = error.response?.data?.duplicate_media
+        if (duplicateMedia && Array.isArray(duplicateMedia) && duplicateMedia.length > 0) {
+          addNotification({
+            type: 'error',
+            title: '해당 캠페인 내에 중복 매체가 담겨져 있습니다.',
+            message: duplicateMedia.join('\n'),
+          })
+        } else {
+          addNotification({
+            type: 'error',
+            title: '매체 추가 실패',
+            message: '매체 추가에 실패했습니다. 다시 시도해주세요.',
+          })
+        }
       },
       onSettled: () => {
         setAddingToCampaign(null)

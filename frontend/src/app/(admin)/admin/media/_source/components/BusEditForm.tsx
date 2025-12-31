@@ -90,12 +90,22 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
   const [busStopCodes, setBusStopCodes] = useState<number[]>([])
   const [busStopOptionsMapping, setBusStopOptionsMapping] = useState<{
     [busStopCode: string]: Array<{
+      option_id?: number // 서버에서 온 옵션만 가짐
       transmission_second: number
       transmission_per_day: number
       price: number
       description?: string
+      original?: {
+        // 수정 감지용
+        transmission_second: number
+        transmission_per_day: number
+        price: number
+        description?: string
+      }
     }>
   }>({})
+  // 삭제된 옵션 ID 추적
+  const [deletedOptionIds, setDeletedOptionIds] = useState<number[]>([])
   // 정류소 관리 상태 추가
   const [selectedBusStops, setSelectedBusStops] = useState<
     { bus_stop_id: number; code: number; name: string }[]
@@ -365,10 +375,17 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     if (mediaOptionsResponse?.results && initialData?.bus_stop_items) {
       const optionsMappingForUI: {
         [busStopCode: string]: Array<{
+          option_id?: number
           transmission_second: number
           transmission_per_day: number
           price: number
           description?: string
+          original?: {
+            transmission_second: number
+            transmission_per_day: number
+            price: number
+            description?: string
+          }
         }>
       } = {}
 
@@ -376,35 +393,38 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       initialData.bus_stop_items.forEach((busStop: any) => {
         const busStopCode = busStop.bus_stop_code.toString()
 
-        // 이 정류소와 연결된 옵션들 필터링 (타입 변환 후 비교)
+        // 이 정류소와 연결된 옵션들 필터링 (삭제된 옵션 제외)
         const relatedOptions = mediaOptionsResponse.results.filter(
-          (option: any) => option.bus_stop_info?.code === busStop.bus_stop_code
+          (option: any) =>
+            option.bus_stop_info?.code === busStop.bus_stop_code &&
+            !deletedOptionIds.includes(option.option_id)
         )
 
-        // UI용 옵션 매핑 생성 (기존 옵션을 새 옵션 형태로 변환)
+        // UI용 옵션 매핑 생성 (option_id와 original 포함)
         if (relatedOptions.length > 0) {
           optionsMappingForUI[busStopCode] = relatedOptions.map((option: any) => ({
+            option_id: option.option_id,
             transmission_second: option.transmission_second,
             transmission_per_day: option.transmission_per_day,
             price: option.price,
             description: option.description || '',
+            original: {
+              transmission_second: option.transmission_second,
+              transmission_per_day: option.transmission_per_day,
+              price: option.price,
+              description: option.description || '',
+            },
           }))
         } else {
-          // 기존 옵션이 없으면 기본 옵션 하나 추가
-          optionsMappingForUI[busStopCode] = [
-            {
-              transmission_second: 10,
-              transmission_per_day: 100,
-              price: 0,
-              description: '',
-            },
-          ]
+          // 기존 옵션이 없으면 빈 배열 (새 옵션은 사용자가 추가)
+          optionsMappingForUI[busStopCode] = []
         }
       })
 
       setBusStopOptionsMapping(optionsMappingForUI)
     }
-  }, [mediaOptionsResponse, initialData?.bus_stop_items])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mediaOptionsResponse, initialData?.bus_stop_items]) // deletedOptionIds 제외!
 
   // 새 옵션 생성 함수 (새로운 스키마에서는 직접 옵션 배열에 추가)
   const handleCreateOption = async (
@@ -430,6 +450,47 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       type: 'success',
       title: '새 옵션이 추가되었습니다.',
       message: '폼 제출 시 서버에 저장됩니다.',
+    })
+  }
+
+  // 옵션 수정 감지 함수
+  const isOptionModified = (option: {
+    option_id?: number
+    transmission_second: number
+    transmission_per_day: number
+    price: number
+    description?: string
+    original?: {
+      transmission_second: number
+      transmission_per_day: number
+      price: number
+      description?: string
+    }
+  }) => {
+    if (!option.original) return false
+    return (
+      option.transmission_second !== option.original.transmission_second ||
+      option.transmission_per_day !== option.original.transmission_per_day ||
+      option.price !== option.original.price ||
+      option.description !== option.original.description
+    )
+  }
+
+  // 옵션 삭제 핸들러
+  const handleDeleteOption = (busStopCode: string, optionIndex: number) => {
+    const option = busStopOptionsMapping[busStopCode][optionIndex]
+
+    // 기존 옵션이면 deletedOptionIds에 추가
+    if (option.option_id) {
+      setDeletedOptionIds((prev) => [...prev, option.option_id!])
+    }
+
+    // 로컬 상태에서 제거
+    const newOptions = [...busStopOptionsMapping[busStopCode]]
+    newOptions.splice(optionIndex, 1)
+    setBusStopOptionsMapping({
+      ...busStopOptionsMapping,
+      [busStopCode]: newOptions,
     })
   }
 
@@ -570,18 +631,15 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         formData.append('bus_codes', JSON.stringify(busCodesArray))
       }
 
-      // 2. 옵션 배열 생성 (option_type에 따라 다름)
-      const busOptionsArray: any[] = []
+      // 2. 옵션 처리 (option_type에 따라 다름)
+      const allOptionsArray: any[] = []
 
       if (data.option_type === 'type A') {
         // type A: 정류장별 개별 옵션 (bus_stop_code 포함)
         Object.entries(busStopOptionsMapping).forEach(([busStopCode, options]) => {
           options.forEach((option) => {
-            busOptionsArray.push({
-              transmission_second: option.transmission_second,
-              transmission_per_day: option.transmission_per_day,
-              price: option.price,
-              description: option.description || null,
+            allOptionsArray.push({
+              ...option,
               bus_stop_code: busStopCode, // type A는 정류장 코드 포함
             })
           })
@@ -591,24 +649,54 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         const firstBusStopCode = Object.keys(busStopOptionsMapping)[0]
         if (firstBusStopCode && busStopOptionsMapping[firstBusStopCode]) {
           busStopOptionsMapping[firstBusStopCode].forEach((option) => {
-            busOptionsArray.push({
-              transmission_second: option.transmission_second,
-              transmission_per_day: option.transmission_per_day,
-              price: option.price,
-              description: option.description || null,
+            allOptionsArray.push({
+              ...option,
               // bus_stop_code 없음 (type B는 공통 옵션)
             })
           })
         }
       }
 
-      if (busOptionsArray.length > 0) {
-        formData.append('options', JSON.stringify(busOptionsArray))
+      // 2-1. 수정된 기존 옵션 (option_id 포함)
+      const modifiedOptions = allOptionsArray
+        .filter((opt) => opt.option_id && isOptionModified(opt))
+        .map((opt) => ({
+          option_id: opt.option_id,
+          transmission_second: opt.transmission_second,
+          transmission_per_day: opt.transmission_per_day,
+          price: opt.price,
+          description: opt.description || null,
+          ...(data.option_type === 'type A' ? { bus_stop_code: opt.bus_stop_code } : {}),
+        }))
+
+      // 2-2. 새로 추가된 옵션 (option_id 없음)
+      const newOptions = allOptionsArray
+        .filter((opt) => !opt.option_id)
+        .map((opt) => ({
+          transmission_second: opt.transmission_second,
+          transmission_per_day: opt.transmission_per_day,
+          price: opt.price,
+          description: opt.description || null,
+          ...(data.option_type === 'type A' ? { bus_stop_code: opt.bus_stop_code } : {}),
+        }))
+
+      // 2-3. update_options: 수정된 옵션 + 새 옵션 합쳐서 전송
+      const allUpdates = [...modifiedOptions, ...newOptions]
+      if (allUpdates.length > 0) {
+        formData.append('update_options', JSON.stringify(allUpdates))
       }
 
-      console.log('=== 새로운 API 스키마 데이터 ===')
+      // 2-4. delete_options: 삭제된 옵션 ID
+      if (deletedOptionIds.length > 0) {
+        formData.append('delete_options', JSON.stringify(deletedOptionIds))
+      }
+
+      console.log('=== 버스 단일 수정 API 데이터 ===')
       console.log('bus_codes:', busCodesArray)
-      console.log('options:', busOptionsArray)
+      console.log('update_options (수정+새옵션):', allUpdates)
+      console.log('  - 수정된 옵션:', modifiedOptions)
+      console.log('  - 새 옵션:', newOptions)
+      console.log('delete_options:', deletedOptionIds)
       console.log('option_type:', data.option_type)
 
       updateMutation.mutate({
@@ -1181,29 +1269,39 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                       {shouldShowOptions &&
                         busStopOptionsMapping[busStopCode]?.map((option, optionIndex) => (
                           <div
-                            key={optionIndex}
-                            className="mb-4 rounded-lg border border-gray-200 bg-white p-4"
+                            key={option.option_id || `new-${optionIndex}`}
+                            className={`mb-4 rounded-lg border p-4 ${
+                              isOptionModified(option)
+                                ? 'border-2 border-yellow-400 bg-yellow-50'
+                                : option.option_id
+                                  ? 'border-gray-200 bg-white'
+                                  : 'border-2 border-dashed border-green-300 bg-green-50'
+                            }`}
                           >
                             <div className="mb-3 flex items-center justify-between">
-                              <h5 className="font-medium">옵션 {optionIndex + 1}</h5>
-                              {busStopOptionsMapping[busStopCode].length > 1 && (
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    const newOptions = [...busStopOptionsMapping[busStopCode]]
-                                    newOptions.splice(optionIndex, 1)
-                                    setBusStopOptionsMapping({
-                                      ...busStopOptionsMapping,
-                                      [busStopCode]: newOptions,
-                                    })
-                                  }}
-                                  className="text-red-600"
-                                >
-                                  삭제
-                                </Button>
-                              )}
+                              <div className="flex items-center gap-2">
+                                <h5 className="font-medium">옵션 {optionIndex + 1}</h5>
+                                {option.option_id ? (
+                                  isOptionModified(option) && (
+                                    <span className="rounded bg-yellow-200 px-2 py-0.5 text-xs text-yellow-800">
+                                      수정됨
+                                    </span>
+                                  )
+                                ) : (
+                                  <span className="rounded bg-green-200 px-2 py-0.5 text-xs text-green-800">
+                                    새 옵션
+                                  </span>
+                                )}
+                              </div>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDeleteOption(busStopCode, optionIndex)}
+                                className="text-red-600 hover:bg-red-50"
+                              >
+                                삭제
+                              </Button>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
