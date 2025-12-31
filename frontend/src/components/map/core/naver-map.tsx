@@ -574,8 +574,15 @@ export function NaverMap({
           // 개별 마커 선택 함수를 window에 임시 등록
           ;(window as any).selectClusterMarker = (markerId: string) => {
             const selectedMarker = clusterData.markers.find((m) => m.id === markerId)
-            if (selectedMarker && onMarkerClick) {
-              onMarkerClick(selectedMarker)
+            if (selectedMarker) {
+              // detailUrl이 있으면 새 탭에서 상세 페이지 열기
+              if (selectedMarker.detailUrl) {
+                window.open(selectedMarker.detailUrl, '_blank')
+              }
+              // onMarkerClick 콜백도 실행
+              if (onMarkerClick) {
+                onMarkerClick(selectedMarker)
+              }
             }
             if (clusterInfoWindowRef.current) {
               clusterInfoWindowRef.current.close()
