@@ -2681,8 +2681,6 @@ export interface PatchedBusSingleUpdateRequestRequestType {
   resolution?: string
   /** 버스 정류소 코드 목록 - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}] */
   bus_codes?: BusStopCodeInputRequestType[]
-  /** 새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음 */
-  options?: OptionInputRequestType[]
   /**
    * 옵션 수정/추가 목록:
    *
