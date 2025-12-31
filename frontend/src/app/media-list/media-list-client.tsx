@@ -450,7 +450,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
       {/* Main Content */}
       <main
-        className="relative container mx-auto max-w-full overflow-hidden py-8"
+        className={`relative container mx-auto max-w-full overflow-hidden ${showMap ? 'py-2' : 'py-8'}`}
         role="main"
         aria-label="매체 리스트"
       >
@@ -502,7 +502,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             )}
 
             {/* Map and Media Grid Container */}
-            <div className={`${showMap ? 'h-[calc(100vh-200px)]' : ''}`}>
+            <div className={`${showMap ? 'h-[calc(100vh-250px)]' : ''}`}>
               {/* Map Section - Show when expanded */}
               {showMap && (
                 <div className="relative h-full w-full overflow-hidden rounded-[24px]">
