@@ -490,7 +490,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             {!showMap && (
               <div className="mb-6">
                 <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">
-                  {getMediaTitle()} 광고
+                  {[selectedCity, selectedDistrict, selectedDong, getMediaTitle()]
+                    .filter(Boolean)
+                    .join(' ')}{' '}
+                  목록
                 </h1>
                 <p className="mt-2 text-sm text-gray-600">
                   총 {pagination.totalCount || 0}개의 매체
