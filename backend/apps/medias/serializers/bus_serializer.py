@@ -319,38 +319,36 @@ class BusADDetailSerializer(serializers.ModelSerializer):
                     )
             return result
 
-        # 일반 버스 광고: 정류소별로 옵션 그룹화
-        bus_stop_options = {}
+        # Type A (디지털쉘터): BusStopItem에서 정류소 정보를 가져오고, 해당 정류소의 옵션을 매칭
+        result = []
 
+        # 먼저 옵션을 정류소별로 그룹화
+        stop_options = {}
         for media_option in obj.options.all():
             option = media_option.option
             if option and option.bus_stop:
-                bus_stop = option.bus_stop
-                stop_code = bus_stop.code
+                stop_code = option.bus_stop.code
+                if stop_code not in stop_options:
+                    stop_options[stop_code] = []
+                stop_options[stop_code].append(option)
 
-                if stop_code not in bus_stop_options:
-                    bus_stop_options[stop_code] = {
-                        "bus_stop_code": stop_code,
-                        "bus_stop_name": bus_stop.name,
-                        "lon": Decimal(str(bus_stop.lon)) if bus_stop.lon else None,
-                        "lat": Decimal(str(bus_stop.lat)) if bus_stop.lat else None,
-                        "options": [],
-                    }
-
-                bus_stop_options[stop_code]["options"].append(option)
-
-        # 각 정류소의 옵션들을 직렬화
-        result = []
-        for stop_data in bus_stop_options.values():
-            result.append(
-                {
-                    "bus_stop_code": stop_data["bus_stop_code"],
-                    "bus_stop_name": stop_data["bus_stop_name"],
-                    "lon": stop_data["lon"],
-                    "lat": stop_data["lat"],
-                    "options": OptionDetailSerializer(stop_data["options"], many=True).data,
+        # BusStopItem에서 실제 정류소 정보 가져오기
+        for item in busad_instance.ad_items.all():
+            if item.bus_stop:
+                bus_stop = item.bus_stop
+                stop_data = {
+                    "bus_stop_code": bus_stop.code,
+                    "bus_stop_name": bus_stop.name,
+                    "lon": Decimal(str(bus_stop.lon)) if bus_stop.lon else None,
+                    "lat": Decimal(str(bus_stop.lat)) if bus_stop.lat else None,
+                    "options": [],
                 }
-            )
+
+                # 해당 정류소의 옵션 추가
+                if bus_stop.code in stop_options:
+                    stop_data["options"] = OptionDetailSerializer(stop_options[bus_stop.code], many=True).data
+
+                result.append(stop_data)
 
         return result
 

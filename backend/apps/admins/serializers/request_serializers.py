@@ -291,11 +291,6 @@ class BusSingleUpdateRequestSerializer(serializers.Serializer):
         required=False,
         help_text="버스 정류소 코드 목록 - 예: [{'bus_stop_code': 14013}, {'bus_stop_code': 14014}]",
     )
-    options = OptionInputSerializer(
-        many=True,
-        required=False,
-        help_text="새 옵션 데이터 목록 - type A(디지털쉘터): bus_stop_code 포함, type B(스마트쉘터): bus_stop_code 없음",
-    )
 
     # 개별 수정/삭제 필드
     update_options = BusUpdateOptionSerializer(

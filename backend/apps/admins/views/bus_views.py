@@ -132,34 +132,20 @@ class BusSingleDetailView(generics.RetrieveAPIView):
 
 ## 🔧 수정 방식
 
-### 📝 새 옵션 추가 (`options` 사용)
-새로운 옵션을 생성하여 연결할 때 사용:
-
-**🟦 type A (디지털쉘터):**
+### 🚏 정류장 수정 (`bus_codes`)
+정류장을 변경하면 제거된 정류장의 옵션들이 자동으로 삭제됩니다:
 ```json
 {
-  "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
-  "options": [
-    {"transmission_second": 10, "price": 50000, "bus_stop_code": 14013},
-    {"transmission_second": 15, "price": 60000, "bus_stop_code": 14014}
-  ]
+  "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}]
 }
 ```
 
-**🟨 type B (스마트쉘터):**
-```json
-{
-  "bus_codes": [{"bus_stop_code": 14013}, {"bus_stop_code": 14014}],
-  "options": [
-    {"transmission_second": 10, "price": 50000}
-  ]
-}
-```
-
-### 🔧 기존 옵션 개별 관리
+### 🔧 옵션 개별 관리
 기존 옵션을 개별적으로 수정하거나 삭제할 때 사용:
 
-**🔄 개별 수정 (`update_options`):**
+**🔄 옵션 수정/추가 (`update_options`):**
+
+기존 옵션 수정 (option_id 포함):
 ```json
 {
   "update_options": [
@@ -169,7 +155,11 @@ class BusSingleDetailView(generics.RetrieveAPIView):
 }
 ```
 
-**🗑️ 개별 삭제 (`delete_options`):**
+새 옵션 추가 (option_id 없음):
+- **type A**: `{"bus_stop_code": "14013", "transmission_second": 10, "price": 50000}`
+- **type B**: `{"transmission_second": 10, "price": 50000}`
+
+**🗑️ 옵션 삭제 (`delete_options`):**
 ```json
 {
   "delete_options": [3, 4, 5]
@@ -177,6 +167,7 @@ class BusSingleDetailView(generics.RetrieveAPIView):
 ```
 
 ## ⚠️ 주요 특징
+- **정류장 변경 시 자동 정리**: 제거된 정류장의 옵션들이 자동 삭제됨 🧹
 - **안전한 부분 수정**: 언급되지 않은 옵션은 변경되지 않음
 - **type A (디지털쉘터)**: 옵션 수정/생성 시 `bus_stop_code` 필수 ✅
 - **type B (스마트쉘터)**: 옵션에 `bus_stop_code` 없음 ❌
