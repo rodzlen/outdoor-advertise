@@ -157,7 +157,6 @@ class BusSingleSerializer(MediaBaseSerializer):
             self.fields.pop("update_options", None)
             self.fields.pop("delete_options", None)
         elif request and request.method == "PATCH":
-            self.fields.pop("options", None)  # 수정 시에는 options 필드 제거
             self.fields.pop("title", None)
             self.fields.pop("image_alt", None)
 
@@ -272,8 +271,12 @@ class BusSingleSerializer(MediaBaseSerializer):
                 if invalid_ids:
                     raise serializers.ValidationError(f"존재하지 않는 옵션 ID: {sorted(invalid_ids)}")
 
+        # 새로운 option_type 확인 (변경되는 경우 고려)
+        current_option_type = self.instance.option_type if self.instance else None
+        new_option_type = self.initial_data.get("option_type", current_option_type)
+
         # Type A인 경우 bus_stop_code 검증
-        if self.instance and self.instance.option_type == "type A":
+        if self.instance and new_option_type == "type A":
             from apps.medias.models import BusStop
 
             for item in value:
@@ -283,8 +286,8 @@ class BusSingleSerializer(MediaBaseSerializer):
                 if not bus_stop_code:
                     raise serializers.ValidationError(f"type A에서는 bus_stop_code가 필수입니다.")
 
-                # 기존 옵션 수정인 경우 bus_stop과 일치하는지 확인
-                if option_id:
+                # 기존 옵션 수정인 경우 bus_stop과 일치하는지 확인 (option_type 변경되지 않은 경우만)
+                if option_id and new_option_type == current_option_type:
                     try:
                         existing_option = Option.objects.get(option_id=option_id)
                         if existing_option.bus_stop and existing_option.bus_stop.code != bus_stop_code:
@@ -438,7 +441,7 @@ class BusSingleSerializer(MediaBaseSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         bus_codes = validated_data.pop("bus_codes", None)
-        validated_data.pop("options", None)  # 수정 시에는 사용하지 않음
+        options_data = validated_data.pop("options", None)  # option_type 변경 시 사용
         update_options = validated_data.pop("update_options", None)
         delete_option_ids = validated_data.pop("delete_options", None)
         images = validated_data.pop("images", None)
@@ -456,10 +459,25 @@ class BusSingleSerializer(MediaBaseSerializer):
             final_image_urls = self.update_images_selectively(instance, existing_image_urls or [], images or [], "bus")
             validated_data["image_url"] = final_image_urls
 
+        # option_type 변경 시 모든 기존 옵션 삭제
+        if "option_type" in validated_data and validated_data["option_type"] != instance.option_type:
+            # 기존 옵션 모두 삭제
+            option_ids_to_delete = list(instance.options.values_list("option_id", flat=True))
+            if option_ids_to_delete:
+                # MediaOption 연결 삭제
+                instance.options.all().delete()
+                # Option 자체도 삭제
+                Option.objects.filter(option_id__in=option_ids_to_delete).delete()
+                self.logger.info(f"option_type 변경으로 기존 옵션 {len(option_ids_to_delete)}개 삭제")
+
+        # 새로운 option_type 확인
+        new_option_type = validated_data.get("option_type", instance.option_type)
+        option_type_changed = "option_type" in validated_data and validated_data["option_type"] != instance.option_type
+
         # 버스 정류소 업데이트
         if bus_codes is not None:
-            # Type A의 경우: 제거되는 정류장의 옵션도 함께 삭제
-            if instance.option_type == "type A":
+            # Type A의 경우: 제거되는 정류장의 옵션도 함께 삭제 (option_type이 변경되지 않은 경우만)
+            if new_option_type == "type A" and not option_type_changed:
                 from apps.medias.models import BusStop
 
                 # 현재 정류장 코드들
@@ -522,7 +540,7 @@ class BusSingleSerializer(MediaBaseSerializer):
                     # 새 옵션 생성
                     bus_stop_code = option_data.pop("bus_stop_code", None)
 
-                    if instance.option_type == "type A" and bus_stop_code:
+                    if new_option_type == "type A" and bus_stop_code:
                         # Type A: bus_stop과 연결된 옵션 생성
                         bus_stop = BusStop.objects.get(code=bus_stop_code)
                         new_option = Option.objects.create(bus_stop=bus_stop, **option_data)
@@ -532,6 +550,25 @@ class BusSingleSerializer(MediaBaseSerializer):
 
                     # 매체와 연결
                     MediaOption.objects.create(media=instance, option=new_option)
+
+        # option_type 변경 시 새 옵션 생성
+        if option_type_changed and options_data:
+            from apps.medias.models import BusStop
+
+            for option_data in options_data:
+                option_data_copy = option_data.copy()
+                option_bus_stop_code = option_data_copy.pop("bus_stop_code", None)
+
+                if new_option_type == "type A" and option_bus_stop_code:
+                    # Type A: bus_stop과 연결된 옵션 생성
+                    option_bus_stop = BusStop.objects.get(code=option_bus_stop_code)
+                    new_option = Option.objects.create(bus_stop=option_bus_stop, **option_data_copy)
+                else:
+                    # Type B: bus_stop 없는 옵션 생성
+                    new_option = Option.objects.create(**option_data_copy)
+
+                # 매체와 연결
+                MediaOption.objects.create(media=instance, option=new_option)
 
         # 나머지 필드 업데이트
         for attr, value in validated_data.items():
