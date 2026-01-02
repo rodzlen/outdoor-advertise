@@ -156,8 +156,6 @@ export function CampaignMap({
           bottom: 80,
           left: 80,
         })
-
-        console.log('[CampaignMap] fitBounds 적용 - 마커 수:', validMarkers.length)
       }
     }
   }, [filteredMarkers, mapInstance])

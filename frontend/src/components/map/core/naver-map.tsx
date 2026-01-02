@@ -89,7 +89,6 @@ export function NaverMap({
   // 줌 변경 처리를 위한 디바운스된 함수
   const handleZoomChange = useCallback(
     (newZoom: number) => {
-      console.log('🔄 줌 변경 처리:', newZoom)
       setCurrentZoom(newZoom)
       setIsZooming(false) // 줌 완료
       // 줌 변경 후 뷰포트도 업데이트
@@ -110,7 +109,6 @@ export function NaverMap({
 
   // 스크립트 로드 완료 시
   const handleScriptLoad = () => {
-    console.log('[NaverMap] Script loaded, setting isScriptLoaded to true')
     setIsScriptLoaded(true)
   }
 
@@ -146,7 +144,6 @@ export function NaverMap({
       mapTypeControl: false,
     }
 
-    console.log('[NaverMap] Creating new map instance')
     const map = new naver.maps.Map(mapRef.current, mapOptions)
     setLocalMapInstance(map)
     setContextMapInstance(map)
@@ -154,7 +151,6 @@ export function NaverMap({
     // 줌 변경 감지 이벤트 추가
     naver.maps.Event.addListener(map, 'zoom_changed', () => {
       const newZoom = map.getZoom()
-      console.log('⚡ 줌 변경 감지:', { 이전: currentZoom, 새로운: newZoom })
 
       // 줌 변경 시작 - 즉시 마커 숨김
       setIsZooming(true)
@@ -170,7 +166,6 @@ export function NaverMap({
         (clusterInfoWindowRef.current && clusterInfoWindowRef.current.getMap()) ||
         (overlayRef.current && overlayRef.current.getMap())
       ) {
-        console.log('🔒 InfoWindow 열림 - 뷰포트 업데이트 건너뛰기')
         return
       }
       debouncedUpdateViewport()
@@ -201,7 +196,6 @@ export function NaverMap({
     }
 
     return () => {
-      console.log('[NaverMap] Cleanup - removing markers and overlays')
       // 기존 마커 정리
       markersRef.current.forEach((marker) => marker.setMap(null))
       markersRef.current = []
@@ -252,7 +246,6 @@ export function NaverMap({
 
     // 줌 변경 중이면 렌더링하지 않음
     if (isZooming) {
-      console.log('⏳ 줌 변경 중 - 마커 렌더링 대기')
       return
     }
 
@@ -273,23 +266,10 @@ export function NaverMap({
     if (viewportBounds && markers.length > 500) {
       // 500개 이상일 때만 뷰포트 필터링 적용
       filteredMarkers = filterMarkersInViewport(markers, viewportBounds, 0.2)
-      console.log('📍 뷰포트 필터링:', {
-        원본마커수: markers.length,
-        뷰포트내마커: filteredMarkers.length,
-        필터링비율: `${Math.round((1 - filteredMarkers.length / markers.length) * 100)}% 제외`,
-      })
     }
 
     // 2단계: 클러스터링 적용 (필터링된 마커에 대해)
     const shouldCluster = filteredMarkers.length >= 20 // 20개 이상일 때 클러스터링
-
-    console.log('🗺️ 마커 렌더링 시작:', {
-      원본마커수: markers.length,
-      뷰포트필터링후: filteredMarkers.length,
-      줌레벨: currentZoom,
-      클러스터링적용: shouldCluster,
-      줌변경중: isZooming,
-    })
 
     const processedMarkers = shouldCluster
       ? clusterMarkers(filteredMarkers, currentZoom, {
@@ -299,14 +279,6 @@ export function NaverMap({
       : filteredMarkers
 
     const processingTime = performance.now() - startTime
-
-    console.log('📊 처리 완료:', {
-      최종마커수: processedMarkers.length,
-      전체성능개선: `${Math.round((1 - processedMarkers.length / markers.length) * 100)}% 감소`,
-      처리시간: `${processingTime.toFixed(1)}ms`,
-      뷰포트필터링: viewportBounds && markers.length > 500 ? '적용' : '미적용',
-      클러스터링: shouldCluster ? '적용' : '미적용',
-    })
 
     // 처리된 마커들 렌더링
     processedMarkers.forEach((markerData) => {
@@ -502,11 +474,6 @@ export function NaverMap({
       if (isCluster) {
         naver.maps.Event.addListener(marker, 'click', () => {
           const clusterData = markerData as ClusterMarker
-          console.log('🔍 클러스터 클릭 - InfoWindow 표시:', {
-            클러스터ID: clusterData.id,
-            포함마커수: clusterData.count,
-            현재줌: localMapInstance.getZoom(),
-          })
 
           // 기존 일반 마커 오버레이 닫기
           if (overlayRef.current) {
