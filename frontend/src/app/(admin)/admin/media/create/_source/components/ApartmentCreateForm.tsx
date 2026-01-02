@@ -55,6 +55,7 @@ export function ApartmentCreateForm() {
       priceUnit: 'month',
       periodValue: '' as any,
       name: '',
+      media_classification: '',
       brand: '',
       type: '',
       orientation: '',
@@ -258,6 +259,15 @@ export function ApartmentCreateForm() {
               value={watch('name')}
               onChange={(value) => setValue('name', value)}
               error={errors.name?.message}
+            />
+            <TextField
+              label="매체 구분"
+              name="media_classification"
+              placeholder="예: 강남역, 대형전광판, 프리미엄 등"
+              value={watch('media_classification') || ''}
+              onChange={(value) => setValue('media_classification', value)}
+              error={errors.media_classification?.message}
+              hint="매체의 특정 키워드나 구분을 입력하세요 (선택사항)"
             />
           </FormGroup>
         </FormSection>

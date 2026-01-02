@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input'
 // 버스 단일 수정 스키마
 const busEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
+  media_classification: z.string().max(255).optional(),
   description: z.string().optional(),
   option_type: z.enum(['type A', 'type B']),
   type: z.string().min(1, '타입을 입력해 주세요'),
@@ -297,6 +298,7 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     if (initialData) {
       reset({
         name: initialData.name || '',
+        media_classification: initialData.media_classification || '',
         description: initialData.description || '',
         option_type: initialData.option_type || 'type B',
         type: initialData.type || '',
@@ -577,6 +579,9 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       // FormData 생성 (multipart/form-data 지원)
       const formData = new FormData()
       formData.append('name', data.name)
+      if (data.media_classification) {
+        formData.append('media_classification', data.media_classification)
+      }
       formData.append('description', data.description || '')
       formData.append('option_type', data.option_type)
       formData.append('type', data.type || '')
@@ -732,6 +737,15 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
+              />
+              <TextField
+                label="매체 구분"
+                name="media_classification"
+                placeholder="예: 강남역, 대형전광판, 프리미엄 등"
+                value={watch('media_classification') || ''}
+                onChange={(value) => setValue('media_classification', value)}
+                error={errors.media_classification?.message}
+                hint="매체의 특정 키워드나 구분을 입력하세요 (선택사항)"
               />
 
               <TextAreaField

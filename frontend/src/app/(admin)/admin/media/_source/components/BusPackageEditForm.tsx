@@ -29,6 +29,7 @@ import { useQueryClient } from '@tanstack/react-query'
 // 버스 패키지 수정 스키마
 const busPackageEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
+  media_classification: z.string().max(255).optional(),
   description: z.string().optional(),
   address_description: z.string().optional(),
   start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
@@ -344,6 +345,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
     if (initialData) {
       reset({
         name: initialData.name || '',
+        media_classification: initialData.media_classification || '',
         description: initialData.description || '',
         address_description: initialData.address_description || '',
         start_at: initialData.start_at || '',
@@ -581,6 +583,9 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       // FormData 생성 (multipart/form-data 지원)
       const formData = new FormData()
       formData.append('name', data.name)
+      if (data.media_classification) {
+        formData.append('media_classification', data.media_classification)
+      }
       formData.append('description', data.description || '')
       formData.append('address_description', data.address_description || '')
       formData.append('start_at', data.start_at || '')
@@ -712,6 +717,15 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
+              />
+              <TextField
+                label="매체 구분"
+                name="media_classification"
+                placeholder="예: 강남역, 대형전광판, 프리미엄 등"
+                value={watch('media_classification') || ''}
+                onChange={(value) => setValue('media_classification', value)}
+                error={errors.media_classification?.message}
+                hint="매체의 특정 키워드나 구분을 입력하세요 (선택사항)"
               />
 
               <TextAreaField

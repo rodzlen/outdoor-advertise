@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 export const busPackageSchema = z.object({
   name: z.string().min(1, '패키지명을 입력해주세요').max(100),
+  media_classification: z.string().max(255).optional(),
 
   // 패키지 전용 필드
   description: z.string().max(255).optional(),

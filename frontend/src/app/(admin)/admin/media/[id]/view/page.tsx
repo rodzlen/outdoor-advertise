@@ -224,6 +224,13 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
 
               <div>
                 <h3 className="mb-3 border-b border-gray-200 pb-1 text-lg font-bold text-gray-800">
+                  🗂️ 매체 구분
+                </h3>
+                <p className="text-gray-600">{media.media_classification}</p>
+              </div>
+
+              <div>
+                <h3 className="mb-3 border-b border-gray-200 pb-1 text-lg font-bold text-gray-800">
                   📝 설명
                 </h3>
                 <p className="text-gray-600">

@@ -28,6 +28,7 @@ import {
 // 전광판 수정 스키마 (생성폼과 일치하도록 수정)
 const billboardEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
+  media_classification: z.string().max(255).optional(),
   type: z.string().min(1, '타입을 입력해주세요'),
   orientation: z.string().min(1, '방향을 입력해주세요'),
   placement: z.string().min(1, '설치위치를 입력해주세요'),
@@ -152,6 +153,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     resolver: zodResolver(billboardEditSchema) as any,
     defaultValues: {
       name: '',
+      media_classification: '',
       type: '',
       orientation: '',
       placement: '',
@@ -357,6 +359,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
     if (initialData) {
       reset({
         name: initialData.name || '',
+        media_classification: initialData.media_classification || '',
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
@@ -641,6 +644,9 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
 
       // 기본 정보
       formData.append('name', data.name)
+      if (data.media_classification) {
+        formData.append('media_classification', data.media_classification)
+      }
       formData.append('type', data.type)
       formData.append('orientation', data.orientation || '')
       formData.append('placement', data.placement || '')
@@ -779,6 +785,15 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
+              />
+              <TextField
+                label="매체 구분"
+                name="media_classification"
+                placeholder="예: 강남역, 대형전광판, 프리미엄 등"
+                value={watch('media_classification') || ''}
+                onChange={(value) => setValue('media_classification', value)}
+                error={errors.media_classification?.message}
+                hint="매체의 특정 키워드나 구분을 입력하세요 (선택사항)"
               />
 
               <TextField

@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 export const billboardSchema = z.object({
   name: z.string().min(1, '매체명을 입력해 주세요'),
+  media_classification: z.string().max(255).optional(),
   category: z.literal('billboard'),
 
   // 전광판 전용 필드
