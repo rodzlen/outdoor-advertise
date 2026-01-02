@@ -29,6 +29,7 @@ import { useQueryClient } from '@tanstack/react-query'
 // 엘리베이터 수정 스키마
 const elevatorEditSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
+  media_classification: z.string().max(255).optional(),
   type: z.string().optional(),
   orientation: z.string().optional(),
   placement: z.string().optional(),
@@ -286,6 +287,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
     if (initialData) {
       reset({
         name: initialData.name || '',
+        media_classification: initialData.media_classification || '',
         type: initialData.type || '',
         orientation: initialData.orientation || '',
         placement: initialData.placement || '',
@@ -492,6 +494,9 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       // FormData 생성
       const formData = new FormData()
       formData.append('name', data.name)
+      if (data.media_classification) {
+        formData.append('media_classification', data.media_classification)
+      }
       formData.append('type', data.type || '')
       formData.append('orientation', data.orientation || '')
       formData.append('placement', data.placement || '')
@@ -635,6 +640,15 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
                 value={watch('name')}
                 onChange={(value) => setValue('name', value)}
                 error={errors.name?.message}
+              />
+              <TextField
+                label="매체 구분"
+                name="media_classification"
+                placeholder="예: 강남역, 대형전광판, 프리미엄 등"
+                value={watch('media_classification') || ''}
+                onChange={(value) => setValue('media_classification', value)}
+                error={errors.media_classification?.message}
+                hint="매체의 특정 키워드나 구분을 입력하세요 (선택사항)"
               />
 
               <TextField

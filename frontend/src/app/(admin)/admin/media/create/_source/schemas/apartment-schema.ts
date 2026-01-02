@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 export const apartmentSchema = z.object({
   name: z.string().min(1, '매체명을 입력해주세요'),
+  media_classification: z.string().max(255).optional(),
   category: z.literal('apartment'),
 
   // 아파트/엘리베이터 전용 필드

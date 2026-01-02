@@ -44,6 +44,9 @@ export function useApartmentCreate() {
 
       // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
+      if (data.media_classification) {
+        formData.append('media_classification', data.media_classification)
+      }
       formData.append('description', data.description || '')
 
       // 엘리베이터 전용 필드 추가

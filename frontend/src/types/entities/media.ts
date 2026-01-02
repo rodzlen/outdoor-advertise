@@ -8,10 +8,9 @@ export interface DeliveryOption {
   priceUnit: 'day' | 'week' | 'month'
 }
 
-
 export interface PackageMediaOption {
   id: string
-  name: string  // "정류장", "건물" 등
+  name: string // "정류장", "건물" 등
   location: {
     address: string
     lat: number
@@ -37,7 +36,7 @@ export interface Media {
   priceUnit: 'day' | 'week' | 'month'
   availability: 'available' | 'booked' | 'maintenance'
   imageUrl?: string
-  imageAlt?: string  // 이미지 대체 텍스트
+  imageAlt?: string // 이미지 대체 텍스트
   // 기간 정보 추가
   periodType?: '개월' | '주'
   periodValue?: number
@@ -47,25 +46,25 @@ export interface Media {
     height?: number
     resolution?: string
     format?: string
-    device?: string      // 장치 개수 (버스/엘리베이터)
-    surface?: string     // 면 수 (버스)
-    totalCount?: string  // 전체 구조물 수
-    spec?: string        // 상세 사양
+    device?: string // 장치 개수 (버스/엘리베이터)
+    surface?: string // 면 수 (버스)
+    totalCount?: string // 전체 구조물 수
+    spec?: string // 상세 사양
   }
-  exposureInfo?: string  // e.g., "20초 (1일 100회)"
+  exposureInfo?: string // e.g., "20초 (1일 100회)"
   rating?: number
   tags?: string[]
-  description?: string  // 매체 설명
-  detailInfo?: string  // 상세 정보
-  images?: string[]  // 이미지 갤러리
-  deliveryOptions?: DeliveryOption[]  // 일반 매체용 송출 옵션
-  mediaOptions?: PackageMediaOption[]  // 패키지용 매체 옵션
-  createdAt?: string  // 생성일
-  updatedAt?: string  // 수정일
-  isBookmarked?: boolean  // 북마크 여부
-  isPackage?: boolean     // 패키지 매체 여부
-  options?: any[]         // 원본 API 옵션 데이터 (버스정류장용)
-  optionType?: string     // 버스 옵션 타입 (type A / type B)
+  description?: string // 매체 설명
+  detailInfo?: string // 상세 정보
+  images?: string[] // 이미지 갤러리
+  deliveryOptions?: DeliveryOption[] // 일반 매체용 송출 옵션
+  mediaOptions?: PackageMediaOption[] // 패키지용 매체 옵션
+  createdAt?: string // 생성일
+  updatedAt?: string // 수정일
+  isBookmarked?: boolean // 북마크 여부
+  isPackage?: boolean // 패키지 매체 여부
+  options?: any[] // 원본 API 옵션 데이터 (버스정류장용)
+  optionType?: string // 버스 옵션 타입 (type A / type B)
 }
 
 export interface MediaType {
@@ -74,4 +73,5 @@ export interface MediaType {
   description?: string
   imageUrl: string
   displayOrder: number
+  isPackage?: boolean
 }

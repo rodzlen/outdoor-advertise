@@ -70,7 +70,7 @@ export function MediaListMap({
       const getDetailUrl = (media: Media) => {
         const mediaType = media.media_types?.[0]?.name
         const params = new URLSearchParams()
-        
+
         // 매체 타입에 따른 type 파라미터 설정
         switch (mediaType) {
           case 'billboard':
@@ -87,7 +87,7 @@ export function MediaListMap({
           default:
             params.set('type', 'billboard')
         }
-        
+
         return `/media-detail/${media.media_id}?${params.toString()}`
       }
 
@@ -97,29 +97,22 @@ export function MediaListMap({
         lng: item.longitude,
         title: item.name,
         category: item.media_types?.[0]?.name,
-        exposureInfo: item.min_option ? 
-          `${item.min_option.transmission_second}초 (1일 ${item.min_option.transmission_per_day}회)` : undefined,
-        price: item.min_option ? 
-          (() => {
-            const unitPrice = calculateUnitPrice(item.min_option.price, item.period_value ?? 1)
-            console.log('[MediaListMap] min_option 가격 계산:', {
-              originalPrice: item.min_option.price,
-              periodValue: item.period_value,
-              unitPrice,
-              periodType: item.period_type
-            })
-            return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
-          })() : 
-          item.price ? (() => {
-            const unitPrice = calculateUnitPrice(item.price, item.period_value ?? 1)
-            console.log('[MediaListMap] item.price 가격 계산:', {
-              originalPrice: item.price,
-              periodValue: item.period_value,
-              unitPrice,
-              periodType: item.period_type
-            })
-            return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
-          })() : undefined,
+        exposureInfo: item.min_option
+          ? `${item.min_option.transmission_second}초 (1일 ${item.min_option.transmission_per_day}회)`
+          : undefined,
+        price: item.min_option
+          ? (() => {
+              const unitPrice = calculateUnitPrice(item.min_option.price, item.period_value ?? 1)
+
+              return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
+            })()
+          : item.price
+            ? (() => {
+                const unitPrice = calculateUnitPrice(item.price, item.period_value ?? 1)
+
+                return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
+              })()
+            : undefined,
         imageUrl: item.images?.[0]?.image_url,
         detailUrl: getDetailUrl(item),
         metadata: {
@@ -128,15 +121,7 @@ export function MediaListMap({
           isPackage: item.isPackage,
         },
       }
-      
-      // 디버그 로그 추가
-      console.log('마커 데이터 변환:', {
-        name: item.name,
-        min_option: item.min_option,
-        exposureInfo: marker.exposureInfo,
-        price: marker.price
-      })
-      
+
       return marker
     }
   }, [])
@@ -171,24 +156,22 @@ export function MediaListMap({
   useEffect(() => {
     if (mapInstance && markers.length > 0) {
       const validMarkers = markers.filter((m) => m.lat !== 0 && m.lng !== 0)
-      
+
       if (validMarkers.length > 0) {
         // 모든 마커를 포함하는 영역 계산
         const bounds = new (window as any).naver.maps.LatLngBounds()
-        
+
         validMarkers.forEach((marker) => {
           bounds.extend(new (window as any).naver.maps.LatLng(marker.lat, marker.lng))
         })
-        
+
         // 지도를 해당 영역에 맞춤 (즉시 실행)
         mapInstance.fitBounds(bounds, {
           top: 80,
           right: 80,
           bottom: 80,
-          left: 80
+          left: 80,
         })
-        
-        console.log('[MediaListMap] fitBounds 적용 - 마커 수:', validMarkers.length)
       }
     }
   }, [markers, mapInstance])

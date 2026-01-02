@@ -22,6 +22,7 @@ import { QUERY_KEY_CAMPAIGNS_DETAIL_API } from '@/generated/swagger/CampaignsDet
 import { useQueryClient } from '@tanstack/react-query'
 import { ConfirmModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
+import Link from 'next/link'
 
 interface CampaignWithMedias {
   id: string
@@ -235,7 +236,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
   useEffect(() => {
     if (isEditMode && mediaList.length > 0) {
       const newQuantities: Record<string, number> = {}
-      
+
       mediaList.forEach((media) => {
         // 현재 mediaQuantities에 값이 없으면 매체의 periodValue로 초기화
         if (mediaQuantities[media.id] === undefined) {
@@ -605,8 +606,20 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
               <CampaignLayout.MediaSection title="">
                 <div className="relative">
                   {filteredMedia.length === 0 ? (
-                    <div className="py-12 text-center text-gray-500">
-                      선택된 카테고리에 해당하는 매체가 없습니다.
+                    <div className="flex justify-center py-12 text-gray-500">
+                      <div className="flex flex-col items-center gap-10">
+                        <div className="text-gray-500, pt-12 text-center">
+                          선택된 카테고리에 해당하는 매체가 없습니다.
+                        </div>
+                        <Link
+                          href="/media-search"
+                          className="hover:text-primary text-gray-700 underline underline-offset-4 transition-colors duration-300"
+                        >
+                          <button className="cursor-pointer rounded-lg bg-gray-900 px-6 py-3 text-white transition-colors hover:bg-gray-800">
+                            매체 찾기
+                          </button>
+                        </Link>
+                      </div>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-4 transition-all duration-300 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
@@ -615,7 +628,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
 
                         // 변경된 옵션이 있는지 확인
                         const changedOption = changedOptions[media.id]
-                        
+
                         // MediaCard가 자체적으로 계산하도록 원본 가격만 전달
                         let displayPrice = media.price
                         let displayExposureInfo = media.exposureInfo
@@ -663,6 +676,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                               periodType: media.periodType, // 기간 타입 추가
                               periodValue: media.periodValue, // 사용자 설정 계약기간
                               originPeriodValue: media.originPeriodValue, // 매체 원래 최소 계약기간
+                              isPackage: media.isPackage,
                             }}
                             isEditMode={isEditMode}
                             canDelete={isEditMode && canDeleteMedia()}

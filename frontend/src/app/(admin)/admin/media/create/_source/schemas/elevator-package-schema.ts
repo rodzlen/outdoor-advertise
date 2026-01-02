@@ -3,6 +3,7 @@ import { z } from 'zod'
 export const elevatorPackageSchema = z.object({
   // 기본 매체 정보
   name: z.string().min(1, '패키지명을 입력해주세요').max(100),
+  media_classification: z.string().max(255).optional(),
   description: z.string().optional(),
 
   // 엘리베이터 패키지 전용 필드들

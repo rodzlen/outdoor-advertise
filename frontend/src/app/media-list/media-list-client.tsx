@@ -450,7 +450,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
 
       {/* Main Content */}
       <main
-        className="relative container mx-auto max-w-full overflow-hidden py-8"
+        className={`relative container mx-auto max-w-full overflow-hidden ${showMap ? 'py-2' : 'py-8'}`}
         role="main"
         aria-label="매체 리스트"
       >
@@ -490,7 +490,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             {!showMap && (
               <div className="mb-6">
                 <h1 className="text-2xl font-bold text-gray-900 lg:text-3xl">
-                  {getMediaTitle()} 광고
+                  {[selectedCity, selectedDistrict, selectedDong, getMediaTitle()]
+                    .filter(Boolean)
+                    .join(' ')}{' '}
+                  목록
                 </h1>
                 <p className="mt-2 text-sm text-gray-600">
                   총 {pagination.totalCount || 0}개의 매체
@@ -499,7 +502,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
             )}
 
             {/* Map and Media Grid Container */}
-            <div className={`${showMap ? 'h-[calc(100vh-200px)]' : ''}`}>
+            <div className={`${showMap ? 'h-[calc(100vh-250px)]' : ''}`}>
               {/* Map Section - Show when expanded */}
               {showMap && (
                 <div className="relative h-full w-full overflow-hidden rounded-[24px]">
@@ -535,6 +538,7 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                           price: item.price,
                           priceUnit: item.priceUnit,
                           location: item.location,
+                          isPackage: item.isPackage,
                         }}
                         showQuantity={false}
                         showActions={false}
@@ -585,8 +589,9 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
               )}
             </div>
 
-            {/* Pagination */}
-            {pagination.totalCount > 0 &&
+            {/* Pagination - 지도 확장 시 숨김 */}
+            {!showMap &&
+              pagination.totalCount > 0 &&
               Math.ceil(pagination.totalCount / ITEMS_PER_PAGE) >= 1 && (
                 <div className="flex items-center justify-center gap-2 py-20">
                   <button

@@ -82,21 +82,22 @@ export function CampaignMap({
       content: item.location.address,
       category: item.category,
       // 캠페인 상세에서 제공하는 노출 정보 활용
-      exposureInfo: item.transmission_second && item.transmission_per_day 
-        ? `${item.transmission_second}초 (1일 ${item.transmission_per_day}회)`
-        : item.impressions 
-          ? `1일 ${item.impressions.daily}회`
-          : undefined,
-      price: item.monthlyPrice 
+      exposureInfo:
+        item.transmission_second && item.transmission_per_day
+          ? `${item.transmission_second}초 (1일 ${item.transmission_per_day}회)`
+          : item.impressions
+            ? `1일 ${item.impressions.daily}회`
+            : undefined,
+      price: item.monthlyPrice
         ? (() => {
             const unitPrice = calculateUnitPrice(item.monthlyPrice, item.period_value ?? 1)
             return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
           })()
         : item.pricing?.monthly
           ? (() => {
-            const unitPrice = calculateUnitPrice(item.pricing.monthly, item.period_value ?? 1)
-            return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
-          })()
+              const unitPrice = calculateUnitPrice(item.pricing.monthly, item.period_value ?? 1)
+              return `${unitPrice.toLocaleString()}원/${item.period_type === '주' ? '주' : '월'}`
+            })()
           : undefined,
       imageUrl: item.images?.[0],
       detailUrl: item.detailUrl,
@@ -137,7 +138,7 @@ export function CampaignMap({
 
   // 마커에 맞춰 지도 영역 자동 조정 (MediaListMap과 동일한 로직)
   useEffect(() => {
-    if (mapInstance && filteredMarkers.length > 0) {
+    if (mapInstance && filteredMarkers.length > 1) {
       const validMarkers = filteredMarkers.filter((m) => m.lat !== 0 && m.lng !== 0)
 
       if (validMarkers.length > 0) {
@@ -155,8 +156,6 @@ export function CampaignMap({
           bottom: 80,
           left: 80,
         })
-
-        console.log('[CampaignMap] fitBounds 적용 - 마커 수:', validMarkers.length)
       }
     }
   }, [filteredMarkers, mapInstance])
@@ -173,7 +172,7 @@ export function CampaignMap({
       <NaverMap
         markers={filteredMarkers}
         center={mapCenter}
-        zoom={14}
+        zoom={16}
         onMarkerClick={handleMarkerClick}
         showControls // NaverMap 자체 컨트롤 사용 (확장 버튼 포함)
         onExpand={expandable && !isEditMode ? handleExpand : undefined}

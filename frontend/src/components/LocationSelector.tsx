@@ -104,7 +104,9 @@ export function LocationSelector({
   useEffect(() => {
     if (!allowMultiple && selectedLocation) {
       // Don't auto-fill search input for quick select options
-      const isQuickSelectOption = ['대한민국 전 지역', '서울특별시', '부산광역시'].includes(selectedLocation)
+      const isQuickSelectOption = ['대한민국 전 지역', '서울특별시', '부산광역시'].includes(
+        selectedLocation
+      )
       if (!isQuickSelectOption) {
         setSearchQuery(selectedLocation)
       }
@@ -136,7 +138,7 @@ export function LocationSelector({
     if (allowMultiple && selectedAreas.length >= 5 && !selectedAreas.includes(value)) {
       return
     }
-    
+
     if (onLocationSelect) {
       onLocationSelect(value) // Send region name for UI display
     }
@@ -148,7 +150,11 @@ export function LocationSelector({
   const handleSearchSelect = async (preview: LocationPreview) => {
     try {
       // 다중 선택 모드에서 최대 제한 체크
-      if (allowMultiple && selectedAreas.length >= 5 && !selectedAreas.includes(preview.displayName)) {
+      if (
+        allowMultiple &&
+        selectedAreas.length >= 5 &&
+        !selectedAreas.includes(preview.displayName)
+      ) {
         return
       }
 
@@ -175,13 +181,11 @@ export function LocationSelector({
       // Call onLocationSelect with display name for store save
       if (onLocationSelect) {
         onLocationSelect(detail.displayName)
-        console.log('✅ [Store Save] onLocationSelect called with:', detail.displayName)
       }
 
       // Call onLocationDetailSelect with full detail for store save
       if (onLocationDetailSelect) {
         onLocationDetailSelect(detail)
-        console.log('✅ [Store Save] onLocationDetailSelect called with full detail:', detail)
       }
 
       if (!allowMultiple) {
@@ -232,12 +236,10 @@ export function LocationSelector({
 
   // IME composition 이벤트 핸들러
   const handleCompositionStart = () => {
-    console.log('🎤 [IME] Composition started')
     _setIsComposing(true)
   }
 
   const handleCompositionEnd = () => {
-    console.log('✅ [IME] Composition ended')
     // compositionEnd와 onChange 이벤트 타이밍 이슈 해결
     // onChange가 먼저 처리되도록 약간의 지연 추가
     setTimeout(() => {
@@ -306,7 +308,9 @@ export function LocationSelector({
               onCompositionStart={handleCompositionStart}
               onCompositionEnd={handleCompositionEnd}
               onFocus={hookHandleSearchFocus}
-              placeholder={isMaxSelectionsReached ? "최대 5개 지역까지 선택 가능합니다" : searchPlaceholder}
+              placeholder={
+                isMaxSelectionsReached ? '최대 5개 지역까지 선택 가능합니다' : searchPlaceholder
+              }
               className="w-full rounded-[100px] border border-neutral-200 py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 focus:border-transparent focus:ring-2 focus:ring-[#111111] sm:py-4 sm:pr-12 sm:pl-12 sm:text-base"
               disabled={isLoading || isDetailLoading || isMaxSelectionsReached}
             />
@@ -359,10 +363,7 @@ export function LocationSelector({
               key={index}
               className="inline-flex items-center gap-2 rounded-[100px] bg-neutral-50 px-5 py-3 text-[14px] tracking-[-0.35px] text-neutral-800"
             >
-              <span>
-                {area === '서울특별시' ? '서울' : 
-                 area === '부산광역시' ? '부산' : area}
-              </span>
+              <span>{area === '서울특별시' ? '서울' : area === '부산광역시' ? '부산' : area}</span>
               <button
                 onClick={() => handleRemoveLocation(area)}
                 className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-gray-200 hover:text-neutral-800"

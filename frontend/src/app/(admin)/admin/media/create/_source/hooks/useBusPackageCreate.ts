@@ -44,6 +44,9 @@ export function useBusPackageCreate() {
 
       // 기본 정보 (필수 필드들)
       formData.append('name', data.name)
+      if (data.media_classification) {
+        formData.append('media_classification', data.media_classification)
+      }
       if (data.description) {
         formData.append('description', data.description)
       }
