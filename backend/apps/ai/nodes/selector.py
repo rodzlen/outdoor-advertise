@@ -57,8 +57,19 @@ class SelectorNode(BaseNode):
         # 1. LLM으로 모든 매체에 점수 부여
         scoring = self._score_medias_with_llm(media_results, user_data, state_messages)
 
-        # 2. 점수 + 가격 기반 최적 조합 선택
-        recommendations, _ = self._select_optimal_combination(scoring, media_results, user_data, budget_multiplier)
+        # 2. 지역 개수에 따라 분기 처리
+        campaign_locations = user_data.get("campaign_locations", [])
+
+        if len(campaign_locations) <= 1:
+            # 단일 지역: 기존 로직 (DP 알고리즘)
+            self.logger.info("단일 지역 모드: 기존 DP 알고리즘 사용")
+            recommendations, _ = self._select_optimal_combination(scoring, media_results, user_data, budget_multiplier)
+        else:
+            # 다중 지역: 각 지역 최소 1개 보장 로직
+            self.logger.info(f"다중 지역 모드: {len(campaign_locations)}개 지역, 각 지역 최소 1개 보장")
+            recommendations, _ = self._select_with_location_coverage(
+                scoring, media_results, user_data, budget_multiplier
+            )
 
         return {"recommendations": recommendations}
 
@@ -416,3 +427,157 @@ class SelectorNode(BaseNode):
         }
 
         return quality_score, metadata
+
+    def _select_with_location_coverage(
+        self, scoring: List[MediaScore], media_results: List[Dict], user_data: Dict, budget_multiplier: float = 1.0
+    ) -> tuple[List[Dict], int]:
+        """다중 지역일 때 각 지역 최소 1개 매체 보장
+
+        우선순위:
+        1. 각 지역에 최소 1개 매체 (retriever에서 매체가 있는 지역만)
+        2. 예산 내에서 선택
+        3. 남은 예산으로 추가 매체 선택 (점수 높은 순)
+
+        Args:
+            scoring: LLM이 평가한 매체 점수 리스트
+            media_results: 원본 매체 데이터
+            user_data: 사용자 데이터
+            budget_multiplier: 예산 배수
+
+        Returns:
+            (recommendations, total_cost)
+        """
+        user_budget = int(user_data["budget"] * budget_multiplier)
+        campaign_duration = user_data["campaign_duration"]
+
+        # 1. 점수를 매체 데이터와 결합
+        scored_candidates = self._merge_scores_with_media(scoring, media_results, campaign_duration)
+
+        if not scored_candidates:
+            return [], 0
+
+        # 2. location_str 기준으로 그룹화
+        location_groups: Dict[str, List[Dict]] = {}
+        for candidate in scored_candidates:
+            loc_str = candidate.get("location_str", "unknown")
+            if loc_str not in location_groups:
+                location_groups[loc_str] = []
+            location_groups[loc_str].append(candidate)
+
+        # 각 지역별로 점수 내림차순 정렬
+        for loc_str in location_groups:
+            location_groups[loc_str].sort(key=lambda x: -x["score"])
+
+        self.logger.info(f"지역별 그룹화 완료: {len(location_groups)}개 지역")
+        for loc_str, medias in location_groups.items():
+            self.logger.info(f"  - {loc_str}: {len(medias)}개 매체")
+
+        # 3. 각 지역의 최소 비용 계산
+        min_cost_per_location = {}
+        for loc_str, medias in location_groups.items():
+            min_cost_per_location[loc_str] = min(m["total_cost"] for m in medias)
+
+        total_min_cost = sum(min_cost_per_location.values())
+        self.logger.info(f"전체 지역 커버 최소 비용: {total_min_cost:,}원 (예산: {user_budget:,}원)")
+
+        # 4. 지역별 필수 매체 선택
+        selected: List[Dict] = []
+        remaining_budget = user_budget
+
+        if total_min_cost <= user_budget:
+            # 모든 지역 커버 가능
+            self.logger.info("✅ 모든 지역 커버 가능")
+            locations = list(location_groups.keys())
+
+            for i, loc_str in enumerate(locations):
+                # 남은 지역들의 최소 비용 예약
+                reserved = sum(min_cost_per_location[loc] for loc in locations[i + 1 :])
+                available = remaining_budget - reserved
+
+                # 해당 지역에서 available 예산 내 최고 점수 매체 선택
+                medias = location_groups[loc_str]
+                for media in medias:  # 점수 높은 순 정렬됨
+                    if media["total_cost"] <= available:
+                        selected.append(media)
+                        remaining_budget -= media["total_cost"]
+                        self.logger.info(
+                            f"  ✅ {loc_str}: {media['name'][:20]}... "
+                            f"(점수: {media['score']}, 비용: {media['total_cost']:,}원)"
+                        )
+                        break
+        else:
+            # 모든 지역 커버 불가 → 저렴한 지역부터 최대한 커버
+            self.logger.warning("⚠️ 예산 부족으로 일부 지역만 커버")
+            sorted_locations = sorted(location_groups.keys(), key=lambda loc: min_cost_per_location[loc])
+
+            for loc_str in sorted_locations:
+                cheapest = min(location_groups[loc_str], key=lambda x: x["total_cost"])
+                if cheapest["total_cost"] <= remaining_budget:
+                    selected.append(cheapest)
+                    remaining_budget -= cheapest["total_cost"]
+                    self.logger.info(
+                        f"  ✅ {loc_str}: {cheapest['name'][:20]}... "
+                        f"(점수: {cheapest['score']}, 비용: {cheapest['total_cost']:,}원)"
+                    )
+                else:
+                    self.logger.warning(f"  ❌ {loc_str}: 예산 부족으로 선택 불가")
+
+        self.logger.info(
+            f"지역별 필수 선택 완료: {len(selected)}개 매체, "
+            f"사용: {user_budget - remaining_budget:,}원, 남은 예산: {remaining_budget:,}원"
+        )
+
+        # 5. 남은 예산으로 추가 매체 선택 (점수 높은 순)
+        selected_ids = {s["media_id"] for s in selected}
+        remaining_candidates = [c for c in scored_candidates if c["media_id"] not in selected_ids]
+        remaining_candidates.sort(key=lambda x: -x["score"])
+
+        for candidate in remaining_candidates:
+            if candidate["total_cost"] <= remaining_budget:
+                selected.append(candidate)
+                remaining_budget -= candidate["total_cost"]
+                self.logger.info(
+                    f"  ➕ 추가: {candidate['name'][:20]}... "
+                    f"(점수: {candidate['score']}, 비용: {candidate['total_cost']:,}원)"
+                )
+
+        # 6. 최종 결과 생성
+        total_cost = sum(c["total_cost"] for c in selected)
+
+        recommendations = []
+        for candidate in selected:
+            period_type = candidate.get("period_type", "개월")
+            if period_type == "주":
+                period_value = campaign_duration * 4
+            else:
+                period_value = campaign_duration
+                period_type = "개월"
+
+            recommendations.append(
+                {
+                    "media_id": candidate["media_id"],
+                    "category": candidate["category"],
+                    "option": {
+                        "option_id": candidate["option_id"],
+                        "price": candidate["monthly_cost"],
+                    },
+                    "period_type": period_type,
+                    "period_value": period_value,
+                    "name": candidate["name"],
+                    "description": candidate["description"],
+                    "monthly_cost": candidate["monthly_cost"],
+                    "total_cost": candidate["total_cost"],
+                    "score": candidate["score"],
+                    "location_str": candidate["location_str"],
+                }
+            )
+
+        # 가격 내림차순 정렬
+        recommendations = sorted(recommendations, key=lambda x: -x["total_cost"])
+
+        self.logger.info(
+            f"다중 지역 선택 완료: {len(recommendations)}개 매체, "
+            f"총 비용: {total_cost:,}원 (예산 활용률: {total_cost / user_budget * 100:.1f}%)"
+        )
+
+        return recommendations, total_cost
