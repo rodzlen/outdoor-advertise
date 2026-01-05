@@ -70,7 +70,7 @@ export default function ProfilePage() {
     register: registerProfile,
     handleSubmit: handleSubmitProfile,
     reset: resetProfile,
-    formState: { errors: profileErrors, isSubmitting: isSaving },
+    formState: { errors: profileErrors, isSubmitting: isSaving, dirtyFields },
   } = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
     mode: 'onChange', // 실시간 유효성 검사 활성화
@@ -157,13 +157,31 @@ export default function ProfilePage() {
   // 프로필 저장 처리
   const onSubmitProfile = async (data: ProfileFormData) => {
     try {
-      // 전화번호는 숫자만 전송
-      const updateData = {
-        ...data,
-        phone: data.phone ? extractPhoneNumbers(data.phone) : '',
+      // dirtyFields를 기반으로 변경된 필드만 추출
+      const changedFields: Partial<{ company: string; name: string; phone: string }> = {}
+
+      if (dirtyFields.company) {
+        changedFields.company = data.company
+      }
+      if (dirtyFields.name) {
+        changedFields.name = data.name
+      }
+      if (dirtyFields.phone) {
+        changedFields.phone = data.phone ? extractPhoneNumbers(data.phone) : ''
       }
 
-      const result = await updateUser(updateData)
+      // 변경된 필드가 없으면 편집 모드만 종료
+      if (Object.keys(changedFields).length === 0) {
+        setIsEditing(false)
+        addNotification({
+          type: 'info',
+          title: '변경 사항 없음',
+          message: '수정된 내용이 없습니다.',
+        })
+        return
+      }
+
+      const result = await updateUser(changedFields)
       if (result?.success) {
         setIsEditing(false)
         // 성공 알림

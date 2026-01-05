@@ -95,13 +95,13 @@ export function useAuth() {
     if (!user) return { success: false, error: '사용자 정보가 없습니다.' }
 
     try {
-      await updateProfileMutation({
-        data: {
-          company_name: updates.company,
-          name: updates.name,
-          phone: updates.phone,
-        },
-      })
+      // undefined가 아닌 필드만 포함 (변경된 필드만 전송)
+      const data: Record<string, string> = {}
+      if (updates.company !== undefined) data.company_name = updates.company
+      if (updates.name !== undefined) data.name = updates.name
+      if (updates.phone !== undefined) data.phone = updates.phone
+
+      await updateProfileMutation({ data })
       return { success: true }
     } catch (err: any) {
       console.error('Failed to update user:', err)
