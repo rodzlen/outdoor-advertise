@@ -6,6 +6,7 @@ import { AuthModalProvider } from '@/components/ui/modal-v2/variants/auth/auth-m
 import { MSWProvider } from '@/components/providers/msw-provider'
 import { QueryProvider } from '@/providers/query-provider'
 import { NotificationProvider } from '@/app/(admin)/admin/_components/notification'
+import { DevToolsBlocker } from '@/components/DevToolsBlocker'
 
 export const metadata: Metadata = {
   title: 'Adrover - AI 기반 옥외광고 캠페인 플랫폼',
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko">
       <body className="flex min-h-screen flex-col font-sans">
+        <DevToolsBlocker />
         <MSWProvider>
           <QueryProvider>
             <NotificationProvider>
