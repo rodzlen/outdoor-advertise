@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useLocalCampaignStore } from '@/stores/local-campaign-store'
 import { useRouter } from 'next/navigation'
 
@@ -18,6 +19,7 @@ export function WizardNavigation({
 }: WizardNavigationProps) {
   const router = useRouter()
   const { currentStep, step1, step2, step3 } = useLocalCampaignStore()
+  const [isNavigating, setIsNavigating] = useState(false)
 
   const isLastStep = currentStep === 3 // Step 3 is the final step for local
 
@@ -38,12 +40,13 @@ export function WizardNavigation({
     if (isLastStep && allStepsCompleted && onSubmit) {
       onSubmit()
     } else if (!isLastStep) {
-      // Navigate to the next step page
+      setIsNavigating(true)
       router.push(`/campaign/local/step-${currentStep + 1}`)
     }
   }
 
   const handlePrevious = () => {
+    setIsNavigating(true)
     if (currentStep === 1) {
       router.push('/')
     } else {
@@ -59,9 +62,9 @@ export function WizardNavigation({
           <button
             type="button"
             onClick={handlePrevious}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isNavigating}
             className={`min-w-[121px] cursor-pointer rounded-[100px] px-5 py-3.5 text-[14px] font-normal tracking-[-0.35px] transition-all duration-200 disabled:font-normal ${
-              isSubmitting
+              isSubmitting || isNavigating
                 ? 'cursor-not-allowed border border-neutral-100 bg-white text-neutral-400'
                 : 'border border-neutral-100 bg-white text-neutral-600 hover:border-neutral-200'
             }`}
@@ -77,12 +80,14 @@ export function WizardNavigation({
               (!isCurrentStepCompleted && !isLastStep) ||
               (isLastStep && !allStepsCompleted) ||
               isSubmitting ||
+              isNavigating ||
               disabled
             }
             className={`min-w-[121px] rounded-[100px] px-5 py-3.5 text-[14px] font-semibold tracking-[-0.35px] transition-all duration-200 ${
               (!isCurrentStepCompleted && !isLastStep) ||
               (isLastStep && !allStepsCompleted) ||
               isSubmitting ||
+              isNavigating ||
               disabled
                 ? 'cursor-not-allowed bg-neutral-200 text-neutral-400'
                 : 'cursor-pointer bg-neutral-800 text-white hover:bg-gray-800'
