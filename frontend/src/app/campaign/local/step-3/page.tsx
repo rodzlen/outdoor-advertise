@@ -10,7 +10,10 @@ import { WizardNavigation } from '@/app/campaign/local/_source/components/Wizard
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal'
 import { PasswordResetModal } from '@/components/ui/modal-v2/variants/auth/password-reset-modal'
-import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
+import {
+  useV1CampaignsAiCreateCreateMutation,
+  useV1CampaignsAiUsageRetrieveQuery,
+} from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
 import { LoadingOverlay } from '@/app/(admin)/admin/_components/loading'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
@@ -41,6 +44,14 @@ export default function LocalCampaignStep3Page() {
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
   const [isPasswordResetModalOpen, setIsPasswordResetModalOpen] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+
+  // AI 사용량 조회 (로그인 상태에서만 호출)
+  const { data: usageData } = useV1CampaignsAiUsageRetrieveQuery({
+    options: {
+      enabled: isAuthenticated,
+    },
+  })
+  const isUsageLimitReached = usageData?.remaining === 0
 
   // AI 캠페인 생성 뮤테이션
   const createCampaignMutation = useV1CampaignsAiCreateCreateMutation({
@@ -274,9 +285,25 @@ export default function LocalCampaignStep3Page() {
               />
             </div>
           </div>
+
+          {/* AI 사용량 정보 */}
+          {usageData && (
+            <p className="mt-4 text-center text-sm text-neutral-500">
+              오늘 남은 AI 캠페인 생성: {usageData.remaining}/{usageData.max_usage}회
+            </p>
+          )}
+          {isUsageLimitReached && (
+            <p className="mt-2 text-center text-sm text-red-500">
+              오늘 사용량을 모두 소진했습니다. 매일 자정에 초기화됩니다.
+            </p>
+          )}
         </div>
       </main>
-      <WizardNavigation onSubmit={handleSubmit} isSubmitting={createCampaignMutation.isPending} />
+      <WizardNavigation
+        onSubmit={handleSubmit}
+        isSubmitting={createCampaignMutation.isPending}
+        disabled={isUsageLimitReached}
+      />
 
       {/* Login Modal */}
       <LoginModal

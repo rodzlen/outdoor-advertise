@@ -7,12 +7,14 @@ interface WizardNavigationProps {
   className?: string
   onSubmit?: () => void
   isSubmitting?: boolean
+  disabled?: boolean
 }
 
 export function WizardNavigation({
   className,
   onSubmit,
   isSubmitting = false,
+  disabled = false,
 }: WizardNavigationProps) {
   const router = useRouter()
   const { currentStep, step1, step2, step3 } = useLocalCampaignStore()
@@ -74,12 +76,14 @@ export function WizardNavigation({
             disabled={
               (!isCurrentStepCompleted && !isLastStep) ||
               (isLastStep && !allStepsCompleted) ||
-              isSubmitting
+              isSubmitting ||
+              disabled
             }
             className={`min-w-[121px] rounded-[100px] px-5 py-3.5 text-[14px] font-semibold tracking-[-0.35px] transition-all duration-200 ${
               (!isCurrentStepCompleted && !isLastStep) ||
               (isLastStep && !allStepsCompleted) ||
-              isSubmitting
+              isSubmitting ||
+              disabled
                 ? 'cursor-not-allowed bg-neutral-200 text-neutral-400'
                 : 'cursor-pointer bg-neutral-800 text-white hover:bg-gray-800'
             }`}
