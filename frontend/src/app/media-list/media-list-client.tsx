@@ -6,7 +6,6 @@ import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location, Media } from '@/types/entities'
 import { MediaListMap } from './_source/components/MediaListMap'
-import { MediaListJsonLd } from './_source/components/MediaListJsonLd'
 import { MediaCard } from '@/components/MediaCard'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
@@ -304,24 +303,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     return unsubscribe
   }, [subscribe])
 
-  // JSON-LD를 위한 데이터 준비
-  const jsonLdItems = transformedData.map((item) => ({
-    id: String(item.id),
-    name: item.name,
-    price: item.price,
-    location: item.location,
-    imageUrl: item.imageUrl || undefined,
-  }))
-
   return (
     <div className="min-h-screen bg-white">
-      {/* 구조화된 데이터 */}
-      <MediaListJsonLd
-        mediaType={mediaType}
-        totalCount={pagination.totalCount}
-        items={jsonLdItems}
-      />
-
       {/* Header - Sticky (모바일에서 메뉴 열림 시 완전 숨김) */}
       {!mobileMenuState && (
         <div className="sticky top-20 isolate z-50 bg-white pt-5 transition-all duration-300 ease-out">

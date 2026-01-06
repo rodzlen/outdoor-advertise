@@ -1,5 +1,3 @@
-import Script from 'next/script'
-
 interface MediaListJsonLdProps {
   mediaType: string
   totalCount?: number
@@ -49,8 +47,7 @@ export function MediaListJsonLd({ mediaType, totalCount = 0, items = [] }: Media
   }
   
   return (
-    <Script
-      id="media-list-jsonld"
+    <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
         __html: JSON.stringify(jsonLd)

@@ -1,10 +1,10 @@
-import { Suspense } from 'react'
 import { cookies } from 'next/headers'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { MediaCategory } from '@/types/entities'
 import type { Metadata } from 'next'
 import MediaListClient from './media-list-client'
 import { KOREA_LOCATIONS } from '@/constants/locations-data'
+import { MediaListJsonLd } from './_source/components/MediaListJsonLd'
 import {
   mediaBillboardAdApi,
   QUERY_KEY_MEDIA_BILLBOARD_AD_API,
@@ -97,78 +97,80 @@ export default async function MediaListPage({ searchParams }: PageProps) {
   const cookieStore = await cookies()
   const token = cookieStore.get('access_token')?.value
 
-  // 서버에서 타입별 React Query로 prefetch
+  // JSON-LD용 데이터 저장 변수
+  let jsonLdData: Array<{
+    id: string
+    name: string
+    price: number
+    location?: string
+    imageUrl?: string
+  }> = []
+  let totalCount = 0
+
+  // 토큰이 있을 때만 Authorization 헤더 추가
+  const headers = token ? { Authorization: `Bearer ${token}` } : {}
+
+  // 서버에서 타입별 React Query로 fetch
   if (mediaType === 'apartment') {
-    // 엘리베이터 통합 데이터 prefetch
-    await queryClient.prefetchQuery({
+    const response = await queryClient.fetchQuery({
       queryKey: QUERY_KEY_MEDIA_ELEVATOR_API.V_1_MEDIAS_ELEVATOR_LIST({}),
-      queryFn: async () => {
-        const response = await mediaElevatorApi.v1MediasElevatorList({
-          params: {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        })
-
-        console.log('🏢 Server Prefetch Elevator Response:', {
-          count: response.length,
-          hasToken: !!token,
-          firstItem: response[0],
-        })
-
-        return response
-      },
+      queryFn: () => mediaElevatorApi.v1MediasElevatorList({
+        params: { headers },
+      }),
     })
+
+    totalCount = response.length
+    jsonLdData = response.slice(0, 10).map((item) => ({
+      id: String(item.media_id),
+      name: item.name || '',
+      price: item.min_option?.price || 0,
+      location: item.location?.[0] ? `${item.location[0].city || ''} ${item.location[0].district || ''}`.trim() : undefined,
+      imageUrl: item.image || undefined,
+    }))
   } else if (mediaType === 'busStop') {
-    // 버스 통합 데이터 prefetch
-    await queryClient.prefetchQuery({
+    const response = await queryClient.fetchQuery({
       queryKey: QUERY_KEY_MEDIA_BUS_API.V_1_MEDIAS_BUS_LIST({}),
-      queryFn: async () => {
-        const response = await mediaBusApi.v1MediasBusList({
-          params: {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        })
-
-        console.log('🚌 Server Prefetch Bus Response:', {
-          count: response.length,
-          hasToken: !!token,
-          firstItem: response[0],
-        })
-
-        return response
-      },
+      queryFn: () => mediaBusApi.v1MediasBusList({
+        params: { headers },
+      }),
     })
+
+    totalCount = response.length
+    jsonLdData = response.slice(0, 10).map((item) => ({
+      id: String(item.media_id),
+      name: item.name || '',
+      price: item.min_option?.price || 0,
+      location: item.bus_stop_locations?.[0] ? `${item.bus_stop_locations[0].city || ''} ${item.bus_stop_locations[0].district || ''}`.trim() : undefined,
+      imageUrl: item.image || undefined,
+    }))
   } else {
-    // 전광판 데이터 prefetch (기본값)
-    await queryClient.prefetchQuery({
+    const response = await queryClient.fetchQuery({
       queryKey: QUERY_KEY_MEDIA_BILLBOARD_AD_API.V_1_MEDIAS_BILLBOARD_LIST({}),
-      queryFn: async () => {
-        const response = await mediaBillboardAdApi.v1MediasBillboardList({
-          params: {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        })
-
-        console.log('📊 Server Prefetch Billboard Response:', {
-          count: response.length,
-          hasToken: !!token,
-          firstItem: response[0],
-        })
-
-        return response
-      },
+      queryFn: () => mediaBillboardAdApi.v1MediasBillboardList({
+        params: { headers },
+      }),
     })
+
+    totalCount = response.length
+    jsonLdData = response.slice(0, 10).map((item) => ({
+      id: String(item.media_id),
+      name: item.name || '',
+      price: item.min_option?.price || 0,
+      location: item.location?.[0] ? `${item.location[0].city || ''} ${item.location[0].district || ''}`.trim() : undefined,
+      imageUrl: item.image || undefined,
+    }))
   }
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <MediaListClient searchParams={params} locations={KOREA_LOCATIONS} />
-    </HydrationBoundary>
+    <>
+      <MediaListJsonLd
+        mediaType={mediaType}
+        totalCount={totalCount}
+        items={jsonLdData}
+      />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <MediaListClient searchParams={params} locations={KOREA_LOCATIONS} />
+      </HydrationBoundary>
+    </>
   )
 }
