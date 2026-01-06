@@ -9,9 +9,12 @@ import { NotificationProvider } from '@/app/(admin)/admin/_components/notificati
 import { DevToolsBlocker } from '@/components/DevToolsBlocker'
 
 export const metadata: Metadata = {
-  title: 'Adrover - AI 기반 옥외광고 캠페인 플랫폼',
+  title: 'AI 기반 옥외광고 캠페인 플랫폼 | 애드로버AI',
   description:
-    'AI 기술을 활용하여 광고주에게 최적화된 옥외광고 캠페인을 추천하고, 효과적인 광고 집행을 지원하는 플랫폼',
+    '애드로버AI는 전국 전광판 광고·버스정류장 광고·지하철 광고·엘리베이터 광고 등 옥외광고 매체의 위치와 가격을 편리하게 확인하고 비교하세요. AI 기술로 최적의 광고 매체를 추천받고, 효과적인 캠페인을 시작하세요.',
+  alternates: {
+    canonical: 'https://adrover.ai/',
+  },
   openGraph: {
     images: ['image/og-image.png'],
     siteName: 'Adrover',
@@ -29,9 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <QueryProvider>
             <NotificationProvider>
               <ConditionalHeader />
-              <main className="flex-1 px-5 sm:px-20">
-                {children}
-              </main>
+              <main className="flex-1 px-5 sm:px-20">{children}</main>
               <Footer />
               <AuthModalProvider />
             </NotificationProvider>
