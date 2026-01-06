@@ -439,6 +439,14 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                   placeholder={`${getMediaTitle()} 광고 검색`}
                   className="flex-1 text-gray-700 placeholder-gray-400 outline-none"
                 />
+                {searchInput && (
+                  <button
+                    onClick={() => setSearchInput('')}
+                    className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+                  >
+                    <X className="h-3 w-3 text-gray-600" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
