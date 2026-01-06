@@ -123,12 +123,15 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="mb-6">
-        <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+      {/* 상단 고정 뒤로가기 버튼 */}
+      <div className="sticky top-16 z-10 -mx-6 mb-6 border-b border-gray-100 bg-white px-6 py-3">
+        <Button variant="ghost" onClick={() => router.back()}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           뒤로 가기
         </Button>
+      </div>
 
+      <div className="mb-6">
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-3xl font-bold">{media.name}</h1>

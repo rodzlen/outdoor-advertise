@@ -11,7 +11,10 @@ import { useEnterpriseCampaignWizardStore } from '@/stores/campaign/enterprise-w
 import { LoginModal } from '@/components/ui/modal-v2/variants/auth/login-modal'
 import { SignupModal } from '@/components/ui/modal-v2/variants/auth/signup-modal'
 import { PasswordResetModal } from '@/components/ui/modal-v2/variants/auth/password-reset-modal'
-import { useV1CampaignsAiCreateCreateMutation } from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
+import {
+  useV1CampaignsAiCreateCreateMutation,
+  useV1CampaignsAiUsageRetrieveQuery,
+} from '@/generated/swagger/CampaignsAi/CampaignsAi.query'
 import { LoadingOverlay } from '@/app/(admin)/admin/_components/loading'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
@@ -98,6 +101,14 @@ export default function Step4Page() {
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
   const [isPasswordResetModalOpen, setIsPasswordResetModalOpen] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+
+  // AI 사용량 조회 (로그인 상태에서만 호출)
+  const { data: usageData } = useV1CampaignsAiUsageRetrieveQuery({
+    options: {
+      enabled: isAuthenticated,
+    },
+  })
+  const isUsageLimitReached = usageData?.remaining === 0
 
   // 페이지 마운트 시 currentStep을 4로 설정 및 인증 상태 확인
   useEffect(() => {
@@ -234,11 +245,24 @@ export default function Step4Page() {
               />
             )}
           />
+
+          {/* AI 사용량 정보 */}
+          {usageData && (
+            <p className="mt-4 text-center text-sm text-neutral-500">
+              오늘 남은 AI 캠페인 생성: {usageData.remaining}/{usageData.max_usage}회
+            </p>
+          )}
+          {isUsageLimitReached && (
+            <p className="mt-2 text-center text-sm text-red-500">
+              오늘 사용량을 모두 소진했습니다. 매일 자정에 초기화됩니다.
+            </p>
+          )}
         </div>
       </main>
-      <WizardNavigation 
-        onSubmit={handleSubmit} 
+      <WizardNavigation
+        onSubmit={handleSubmit}
         isSubmitting={createCampaignMutation.isPending}
+        disabled={isUsageLimitReached}
       />
 
       {/* Login Modal */}

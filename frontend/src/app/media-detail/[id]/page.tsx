@@ -81,7 +81,6 @@ export async function generateMetadata({
       title,
       description,
       images: [imageUrl],
-      type: 'website',
       siteName: 'Adrover',
       locale: 'ko_KR',
     },
@@ -93,6 +92,9 @@ export async function generateMetadata({
     },
     alternates: {
       canonical: `/media-detail/${id}${type ? `?type=${type}` : ''}${productType === 'package' ? '&productType=package' : ''}`,
+    },
+    other: {
+      'og:type': 'product',
     },
   }
 }

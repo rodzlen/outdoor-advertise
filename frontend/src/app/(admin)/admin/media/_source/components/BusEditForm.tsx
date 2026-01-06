@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -392,15 +392,24 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       } = {}
 
       // 각 정류소별로 연결된 옵션들 찾기 (새로운 API 스키마용)
-      initialData.bus_stop_items.forEach((busStop: any) => {
+      const isTypeB = initialData.option_type === 'type B'
+
+      initialData.bus_stop_items.forEach((busStop: any, index: number) => {
         const busStopCode = busStop.bus_stop_code.toString()
+        const isFirstBusStop = index === 0
 
         // 이 정류소와 연결된 옵션들 필터링 (삭제된 옵션 제외)
-        const relatedOptions = mediaOptionsResponse.results.filter(
-          (option: any) =>
-            option.bus_stop_info?.code === busStop.bus_stop_code &&
-            !deletedOptionIds.includes(option.option_id)
-        )
+        const relatedOptions = mediaOptionsResponse.results.filter((option: any) => {
+          if (deletedOptionIds.includes(option.option_id)) return false
+
+          // Type B: bus_stop_info가 없는 옵션은 첫 번째 정류장에만 할당
+          if (isTypeB && !option.bus_stop_info) {
+            return isFirstBusStop
+          }
+
+          // Type A 또는 bus_stop_info가 있는 경우: 정류장 코드로 매칭
+          return option.bus_stop_info?.code === busStop.bus_stop_code
+        })
 
         // UI용 옵션 매핑 생성 (option_id와 original 포함)
         if (relatedOptions.length > 0) {
@@ -427,6 +436,27 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mediaOptionsResponse, initialData?.bus_stop_items]) // deletedOptionIds 제외!
+
+  // option_type 변경 시 옵션 초기화 (백엔드에서 타입 변경 시 기존 옵션이 삭제되므로 프론트도 동기화)
+  const currentOptionType = watch('option_type')
+  const prevOptionTypeRef = useRef<string | undefined>(undefined)
+
+  useEffect(() => {
+    // 이전 값이 있고, 현재 값과 다른 경우에만 초기화
+    if (prevOptionTypeRef.current !== undefined && prevOptionTypeRef.current !== currentOptionType) {
+      // 모든 정류장의 옵션을 빈 배열로 초기화
+      setBusStopOptionsMapping((prev) => {
+        const newMapping: typeof prev = {}
+        Object.keys(prev).forEach((code) => {
+          newMapping[code] = []
+        })
+        return newMapping
+      })
+      // 삭제된 옵션 ID도 초기화
+      setDeletedOptionIds([])
+    }
+    prevOptionTypeRef.current = currentOptionType
+  }, [currentOptionType])
 
   // 새 옵션 생성 함수 (새로운 스키마에서는 직접 옵션 배열에 추가)
   const handleCreateOption = async (
@@ -651,7 +681,8 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         })
       } else {
         // type B: 공통 옵션 (정류장 코드 없이)
-        const firstBusStopCode = Object.keys(busStopOptionsMapping)[0]
+        // selectedBusStops 기준으로 첫 번째 정류장 코드 사용 (UI와 일치)
+        const firstBusStopCode = selectedBusStops[0]?.code?.toString()
         if (firstBusStopCode && busStopOptionsMapping[firstBusStopCode]) {
           busStopOptionsMapping[firstBusStopCode].forEach((option) => {
             allOptionsArray.push({

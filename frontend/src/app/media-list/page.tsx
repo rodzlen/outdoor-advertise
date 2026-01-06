@@ -30,80 +30,58 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const params = await searchParams
   const mediaType = params.type || 'billboard'
   const city = params.city
-  const searchQuery = params.q
+  const district = params.district
+  const dong = params.dong
 
-  // 매체 타입별 제목
-  const mediaTypeNames: Record<string, string> = {
-    billboard: '전광판',
-    busStop: '버스정류장',
-    apartment: '아파트 엘리베이터',
-    all: '전체',
+  // 지역명 생성
+  const locationParts = [city, district, dong].filter(Boolean)
+  const location = locationParts.length > 0 ? locationParts.join(' ') : '전국'
+
+  // 카테고리별 타이틀/설명 설정
+  const metaConfig: Record<string, { title: string; description: string }> = {
+    billboard: {
+      title: `${location} 전광판 광고 목록 | 애드로버AI`,
+      description: `${location} 전광판 광고 매체의 위치와 가격을 편리하게 확인하고 비교하세요. AI 기술로 최적의 광고 매체를 추천받고, 효과적인 캠페인을 시작하세요.`,
+    },
+    busStop: {
+      title: `${location} 버스정류장·버스쉘터 광고 목록 | 애드로버AI`,
+      description: `${location} 버스정류장 광고 매체의 위치와 가격을 편리하게 확인하고 비교하세요. AI 기술로 최적의 광고 매체를 추천받고, 효과적인 캠페인을 시작하세요.`,
+    },
+    apartment: {
+      title: `${location} 아파트 엘리베이터 광고 목록 – 포커스미디어·타운보드·미디어믿 | 애드로버AI`,
+      description: `${location} 아파트 엘리베이터 광고 매체의 위치와 가격을 편리하게 확인하고 비교하세요. AI 기술로 최적의 광고 매체를 추천받고, 효과적인 캠페인을 시작하세요. 포커스미디어, 타운보드, 미디어믿 등 다양한 브랜드의 엘리베이터 광고를 하실 수 있습니다.`,
+    },
   }
 
-  const mediaTypeName = mediaTypeNames[mediaType] || '전광판'
+  const { title, description } = metaConfig[mediaType] || metaConfig.billboard
 
-  // 동적 제목 생성
-  let title = `${mediaTypeName} 광고 매체`
-  if (city) {
-    title = `${city} ${title}`
-  }
-  if (searchQuery) {
-    title = `"${searchQuery}" 검색 결과 - ${title}`
-  }
-  title += ' | Adrover'
-
-  // 동적 설명 생성
-  let description = `전국 ${mediaTypeName} 광고 매체를 한눈에 확인하고 비교하세요.`
-  if (city) {
-    description = `${city} 지역의 ${mediaTypeName} 광고 매체를 찾아보세요.`
-  }
-  description += ' AI 기술로 최적의 광고 매체를 추천받고, 효과적인 캠페인을 시작하세요.'
-
-  // 키워드 생성
-  const keywords = [
-    '옥외광고',
-    `${mediaTypeName} 광고`,
-    '디지털 사이니지',
-    'OOH 광고',
-    '광고 매체',
-    '옥외광고 플랫폼',
-  ]
-  if (city) {
-    keywords.push(`${city} 옥외광고`, `${city} ${mediaTypeName}`)
-  }
+  // Canonical URL 생성 (page, q 제외)
+  const canonicalParams = new URLSearchParams()
+  canonicalParams.set('type', mediaType)
+  if (city) canonicalParams.set('city', city)
+  if (district) canonicalParams.set('district', district)
+  if (dong) canonicalParams.set('dong', dong)
+  const canonical = `/media-list?${canonicalParams.toString()}`
 
   return {
     title,
     description,
-    keywords: keywords.join(', '),
     openGraph: {
       title,
       description,
       type: 'website',
       siteName: 'Adrover',
       locale: 'ko_KR',
-      images: [
-        {
-          url: '/image/og-media-list.png',
-          width: 1200,
-          height: 630,
-          alt: `${mediaTypeName} 광고 매체 리스트`,
-        },
-      ],
+      images: ['/image/og-image.png'],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/image/og-media-list.png'],
+      images: ['/image/og-image.png'],
     },
     alternates: {
-      canonical: `/media-list${mediaType !== 'billboard' ? `?type=${mediaType}` : ''}`,
-    },
-    other: {
-      'application-name': 'Adrover',
-      'msapplication-tooltip': 'AI 기반 옥외광고 플랫폼',
-      'format-detection': 'telephone=no',
+      canonical,
     },
   }
 }
