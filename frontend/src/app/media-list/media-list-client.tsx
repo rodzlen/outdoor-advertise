@@ -43,10 +43,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   // 탭이 변경되면 페이지를 1로 리셋, 같으면 URL의 페이지 사용
   const isTabChanged = mediaType !== (searchParams.type || 'billboard')
   const currentPage = isTabChanged ? 1 : Number(searchParams.page || '1')
-  // 탭이 변경되면 지역 필터도 초기화
-  const selectedCity = isTabChanged ? undefined : searchParams.city
-  const selectedDistrict = isTabChanged ? undefined : searchParams.district
-  const selectedDong = isTabChanged ? undefined : searchParams.dong
+  // 탭이 변경되어도 지역 필터는 유지
+  const selectedCity = searchParams.city
+  const selectedDistrict = searchParams.district
+  const selectedDong = searchParams.dong
   const searchQuery = isTabChanged ? '' : searchParams.q || ''
 
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
@@ -340,6 +340,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                     params.set('type', category.key)
                     // 탭 변경시 페이지는 1로 리셋
                     params.set('page', '1')
+                    // 지역 필터는 유지
+                    if (selectedCity) params.set('city', selectedCity)
+                    if (selectedDistrict) params.set('district', selectedDistrict)
+                    if (selectedDong) params.set('dong', selectedDong)
                     // 검색어는 URL에서 제거 (q 파라미터 제거)
                     router.replace(`/media-list?${params.toString()}`)
                   }}
