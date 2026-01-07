@@ -197,7 +197,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
   // 옵션 데이터 로드 시 editableOptions 초기화 (초기 로딩 시에만)
   useEffect(() => {
     if (optionsData?.results) {
-      console.log('조회된 옵션 데이터:', optionsData)
       // 초기 로딩 시 editableOptions 설정
       // Note: 삭제는 handleDeleteOption에서 setEditableOptions로 처리하므로
       //       deletedOptionIds를 의존성에 넣으면 안됨 (로컬 추가된 옵션이 사라짐)
@@ -360,8 +359,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       // 기존 옵션 설정
       if (initialData.media_options && initialData.media_options.length > 0) {
         const optionIds = initialData.media_options.map((opt: any) => opt.option_id)
-        console.log('기존 옵션 IDs:', optionIds)
-        console.log('기존 옵션 데이터:', initialData.media_options)
         setSelectedOptions(optionIds)
       }
     }
@@ -488,7 +485,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
 
   const onSubmit = async (data: ElevatorEditFormData) => {
     try {
-      console.log('수정 폼 제출 시작:', data)
       setLoading(true)
 
       // FormData 생성
@@ -533,7 +529,6 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
             }))
           )
         )
-        console.log('➕ 새 좌표:', newCoordinates)
       }
 
       // 2. 위치 정보 (location_code 배열)
@@ -555,13 +550,11 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         }))
       if (modifiedCoordinates.length > 0) {
         formData.append('update_coordinates', JSON.stringify(modifiedCoordinates))
-        console.log('✏️ 수정된 좌표:', modifiedCoordinates)
       }
 
       // 4. 삭제된 좌표
       if (deletedCoordinateIds.length > 0) {
         formData.append('delete_coordinates', JSON.stringify(deletedCoordinateIds))
-        console.log('🗑️ 삭제된 좌표 IDs:', deletedCoordinateIds)
       }
 
       // === 옵션 처리 ===
@@ -577,19 +570,16 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
         }))
       if (modifiedOptions.length > 0) {
         formData.append('update_options', JSON.stringify(modifiedOptions))
-        console.log('✏️ 수정된 옵션:', modifiedOptions)
       }
 
       // 6. 삭제된 옵션
       if (deletedOptionIds.length > 0) {
         formData.append('delete_options', JSON.stringify(deletedOptionIds))
-        console.log('🗑️ 삭제된 옵션 IDs:', deletedOptionIds)
       }
 
       // 7. 선택된 옵션 ID (여전히 필요할 수 있음)
       if (selectedOptions.length > 0) {
         const optionIds = selectedOptions.map((id) => ({ id: id }))
-        console.log('📋 엘리베이터 option_ids 전송:', optionIds)
         formData.append('option_ids', JSON.stringify(optionIds))
       }
 
@@ -623,9 +613,7 @@ export function ElevatorEditForm({ mediaId, initialData }: ElevatorEditFormProps
       </div>
 
       <form
-        onSubmit={handleSubmit(onSubmit, (errors) => {
-          console.log('폼 유효성 검사 에러:', errors)
-        })}
+        onSubmit={handleSubmit(onSubmit)}
         className="space-y-6"
       >
         {/* 기본 정보 */}

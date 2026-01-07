@@ -278,8 +278,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         router.push(`/admin/media/${mediaId}/view?category=bus`)
       },
       onError: (error: any) => {
-        console.log('에러 응답:', error.response?.data)
-
         // 서버 에러를 상태에 저장
         if (error.response?.data) {
           setServerErrors(error.response.data)
@@ -345,7 +343,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
           name: item.bus_stop_name,
         }))
 
-        console.log('기존 정류소 초기화:', mappedBusStops)
         setSelectedBusStops(mappedBusStops)
 
         // 새로운 API 스키마: bus_codes 배열 초기화
@@ -639,11 +636,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
         formData.append('coordinates', JSON.stringify(data.coordinates))
       }
 
-      // 기존 이미지 URL 유지 (삭제되지 않은 것들)
-      console.log('=== 이미지 디버깅 ===')
-      console.log('existingImages:', existingImages)
-      console.log('new images:', images)
-
       // 기존 이미지 처리 - JSON으로 변환하여 전송
       const validImages = existingImages.filter(
         (url) => url && typeof url === 'string' && url.trim() !== ''
@@ -726,14 +718,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
       if (deletedOptionIds.length > 0) {
         formData.append('delete_options', JSON.stringify(deletedOptionIds))
       }
-
-      console.log('=== 버스 단일 수정 API 데이터 ===')
-      console.log('bus_codes:', busCodesArray)
-      console.log('update_options (수정+새옵션):', allUpdates)
-      console.log('  - 수정된 옵션:', modifiedOptions)
-      console.log('  - 새 옵션:', newOptions)
-      console.log('delete_options:', deletedOptionIds)
-      console.log('option_type:', data.option_type)
 
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
@@ -1152,10 +1136,6 @@ export function BusEditForm({ mediaId, initialData }: BusEditFormProps) {
                         busStopsSearchResponse.results.map((busStop: any) => {
                           const isAlreadyAdded = selectedBusStops.some(
                             (selected) => selected.code.toString() === busStop.bus_stop_code
-                          )
-
-                          console.log(
-                            `정류소 중복 체크 - ${busStop.bus_stop_name}: ${isAlreadyAdded}`
                           )
 
                           return (

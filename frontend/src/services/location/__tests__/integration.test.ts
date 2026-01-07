@@ -14,9 +14,9 @@ import { searchLocationPreview, getLocationDetail } from '../naver-search.servic
 // 환경 변수 체크
 const hasApiKeys =
   process.env.NEXT_PUBLIC_NAVER_CLIENT_ID &&
-  process.env.NEXT_PUBLIC_NAVER_CLIENT_SECRET &&
+  process.env.NAVER_CLIENT_SECRET &&
   process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID &&
-  process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_SECRET
+  process.env.NAVER_MAP_CLIENT_SECRET
 
 describe.skipIf(!hasApiKeys)('Location Search Integration Tests (Real API)', () => {
   it('should search for "강남" and return results', async () => {
@@ -122,8 +122,8 @@ describe.skipIf(hasApiKeys)('Location Search Integration Tests (Skipped)', () =>
     console.log('\n⚠️ Integration tests skipped: API keys not configured')
     console.log('To run integration tests, set the following environment variables:')
     console.log('  - NEXT_PUBLIC_NAVER_CLIENT_ID')
-    console.log('  - NEXT_PUBLIC_NAVER_CLIENT_SECRET')
+    console.log('  - NAVER_CLIENT_SECRET')
     console.log('  - NEXT_PUBLIC_NAVER_MAP_CLIENT_ID')
-    console.log('  - NEXT_PUBLIC_NAVER_MAP_CLIENT_SECRET')
+    console.log('  - NAVER_MAP_CLIENT_SECRET')
   })
 })

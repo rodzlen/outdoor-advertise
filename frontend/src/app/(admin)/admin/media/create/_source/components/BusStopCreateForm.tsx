@@ -129,9 +129,7 @@ export function BusStopCreateForm() {
 
   // 에러 필드로 스크롤
   const scrollToError = useCallback(() => {
-    console.log('Current errors:', errors) // 디버깅
     const firstErrorField = getFirstErrorField(errors)
-    console.log('First error field found:', firstErrorField) // 디버깅
     if (firstErrorField) {
       let selector: string = `form [name="${firstErrorField}"]`
 
@@ -176,14 +174,12 @@ export function BusStopCreateForm() {
         for (const altSelector of alternativeSelectors) {
           element = document.querySelector(altSelector) as HTMLElement
           if (element) {
-            console.log('Found option_type field with selector:', altSelector)
             break
           }
         }
       }
 
       if (element) {
-        console.log('Scrolling to element:', element, 'with selector:', selector) // 디버깅
         // 부드러운 스크롤
         element.scrollIntoView({
           behavior: 'smooth',
@@ -195,18 +191,6 @@ export function BusStopCreateForm() {
         setTimeout(() => {
           element.focus()
         }, 300)
-      } else {
-        console.log(
-          'Element not found for selector:',
-          selector,
-          'firstErrorField:',
-          firstErrorField
-        )
-        console.log('Available select elements:', document.querySelectorAll('select'))
-        console.log(
-          'Available elements with option_type:',
-          document.querySelectorAll('[*|*="option_type" i]')
-        )
       }
     }
   }, [errors, getFirstErrorField])

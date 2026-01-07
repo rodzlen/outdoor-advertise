@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   }
 
   const CLIENT_ID = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID
-  const CLIENT_SECRET = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_SECRET
+  const CLIENT_SECRET = process.env.NAVER_MAP_CLIENT_SECRET
 
   if (!CLIENT_ID || !CLIENT_SECRET) {
     return NextResponse.json(

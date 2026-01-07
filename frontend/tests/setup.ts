@@ -82,6 +82,6 @@ process.env.NEXT_PUBLIC_API_URL = 'http://localhost:3000/api'
 // Load Naver API credentials from .env.local for integration tests
 // These values are loaded from .env.local file in the project root
 process.env.NEXT_PUBLIC_NAVER_CLIENT_ID = process.env.NEXT_PUBLIC_NAVER_CLIENT_ID
-process.env.NEXT_PUBLIC_NAVER_CLIENT_SECRET = process.env.NEXT_PUBLIC_NAVER_CLIENT_SECRET
+process.env.NAVER_CLIENT_SECRET = process.env.NAVER_CLIENT_SECRET
 process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID
-process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_SECRET = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_SECRET
+process.env.NAVER_MAP_CLIENT_SECRET = process.env.NAVER_MAP_CLIENT_SECRET

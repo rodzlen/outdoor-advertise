@@ -324,20 +324,6 @@ export default function MediaDetailClient({
   // 버스정류장 데이터 변환
   const busStopGroups = isBusStopSingle && isTypeA && media?.options ? media.options : []
 
-  // 디버깅: 버스정류장 데이터 확인
-  console.log('버스정류장 디버깅:', {
-    isBusStopSingle,
-    isTypeA,
-    isTypeB,
-    optionType: media?.optionType,
-    category,
-    productType,
-    uiOptionType: optionType,
-    mediaOptions: (media as any).options,
-    busStopGroups,
-    mediaData: media,
-  })
-
   // 총 가격 계산 - 반올림 오차 방지
   // type A: 정류장별 선택된 옵션들의 정확한 가격 합계
   // type B/기타: 선택된 단일 옵션의 정확한 가격
@@ -396,12 +382,6 @@ export default function MediaDetailClient({
       if (currentSelected.includes(optionId)) {
         // 이미 선택된 옵션 → 선택 해제
         const newSelected = currentSelected.filter((id) => id !== optionId)
-        console.log('버스정류장 옵션 해제:', {
-          busStopCode: groupInfo.code,
-          optionId,
-          groupInfo,
-          remainingOptions: newSelected,
-        })
 
         if (newSelected.length === 0) {
           // 해당 정류장의 모든 옵션이 해제되면 키 자체를 삭제
@@ -417,13 +397,6 @@ export default function MediaDetailClient({
       } else {
         // 새 옵션 추가 → 기존 선택에 추가
         const newSelected = [...currentSelected, optionId]
-        console.log('버스정류장 옵션 선택:', {
-          busStopCode: groupInfo.code,
-          optionId,
-          option,
-          groupInfo,
-          allSelectedOptions: newSelected,
-        })
         return {
           ...prev,
           [groupInfo.code]: newSelected,

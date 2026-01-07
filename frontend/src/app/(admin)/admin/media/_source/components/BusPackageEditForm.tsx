@@ -392,7 +392,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
           name: item.name,
         }))
 
-        console.log('BusPackageEditForm - 기존 버스 정류소:', mappedBusStops)
         setSelectedBusStops(mappedBusStops)
       }
 
@@ -405,7 +404,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
           district: addr.district || null,
           town: addr.town || null,
         }))
-        console.log('BusPackageEditForm - 기존 서비스 지역:', initialAddresses)
         setAddresses(initialAddresses)
       }
     }
@@ -414,7 +412,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
   // 기존 옵션 설정 - 인라인 수정을 위한 editableOptions 초기화
   useEffect(() => {
     if (mediaOptionsResponse?.results) {
-      console.log('조회된 옵션 데이터:', mediaOptionsResponse)
       // 초기 로딩 시 editableOptions 설정
       // Note: 삭제는 handleDeleteOption에서 setEditableOptions로 처리하므로
       //       deletedOptionIds를 의존성에 넣으면 안됨 (로컬 추가된 옵션이 사라짐)
@@ -631,14 +628,8 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
           district: addr.district,
           town: addr.town,
         }))
-        console.log('📍 버스 패키지 서비스 지역 전송:', addressesData)
         formData.append('location_addresses', JSON.stringify(addressesData))
       }
-
-      // 옵션 수정/삭제 처리
-      console.log('🔧 버스 패키지 옵션 상태 확인:')
-      console.log('- editableOptions:', editableOptions)
-      console.log('- deletedOptionIds:', deletedOptionIds)
 
       // 수정된 옵션만 update_options에 포함
       const modifiedOptions = editableOptions
@@ -652,13 +643,11 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
         }))
 
       if (modifiedOptions.length > 0) {
-        console.log('- 수정된 옵션 (update_options):', modifiedOptions)
         formData.append('update_options', JSON.stringify(modifiedOptions))
       }
 
       // 삭제할 옵션 ID
       if (deletedOptionIds.length > 0) {
-        console.log('- 삭제할 옵션 (delete_options):', deletedOptionIds)
         formData.append('delete_options', JSON.stringify(deletedOptionIds))
       }
 
@@ -666,8 +655,6 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
       const busStopItems = selectedBusStops
         .filter((busStop) => busStop && busStop.code != null)
         .map((busStop) => ({ code: busStop.code }))
-
-      console.log('🚌 버스 정류소:', busStopItems)
 
       if (busStopItems.length > 0) {
         formData.append('bus_stop_items', JSON.stringify(busStopItems))

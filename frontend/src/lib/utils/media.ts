@@ -46,15 +46,7 @@ export function transformMediaToDetailData(media: Media): MediaDetailData {
     period_value: media.periodValue,
     images: media.imageUrl ? [{ image_url: media.imageUrl }] : [],
   }
-  
-  console.log('[transformMediaToDetailData] 변환 결과:', {
-    name: media.name,
-    price: media.price,
-    periodType: media.periodType,
-    periodValue: media.periodValue,
-    transformed: result
-  })
-  
+
   return result
 }
 
