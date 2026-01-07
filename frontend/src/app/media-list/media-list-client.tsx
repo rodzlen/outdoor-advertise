@@ -6,7 +6,6 @@ import { ChevronLeft, Search, Bookmark, X, Map } from 'lucide-react'
 import { LocationFilter } from '@/components/LocationFilter'
 import type { MediaCategory, Location, Media } from '@/types/entities'
 import { MediaListMap } from './_source/components/MediaListMap'
-import { MediaListJsonLd } from './_source/components/MediaListJsonLd'
 import { MediaCard } from '@/components/MediaCard'
 import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useAuth } from '@/hooks/use-auth'
@@ -43,10 +42,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
   // 탭이 변경되면 페이지를 1로 리셋, 같으면 URL의 페이지 사용
   const isTabChanged = mediaType !== (searchParams.type || 'billboard')
   const currentPage = isTabChanged ? 1 : Number(searchParams.page || '1')
-  // 탭이 변경되면 지역 필터도 초기화
-  const selectedCity = isTabChanged ? undefined : searchParams.city
-  const selectedDistrict = isTabChanged ? undefined : searchParams.district
-  const selectedDong = isTabChanged ? undefined : searchParams.dong
+  // 탭이 변경되어도 지역 필터는 유지
+  const selectedCity = searchParams.city
+  const selectedDistrict = searchParams.district
+  const selectedDong = searchParams.dong
   const searchQuery = isTabChanged ? '' : searchParams.q || ''
 
   const [currentDistricts, setCurrentDistricts] = useState<Location[]>([])
@@ -304,24 +303,8 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
     return unsubscribe
   }, [subscribe])
 
-  // JSON-LD를 위한 데이터 준비
-  const jsonLdItems = transformedData.map((item) => ({
-    id: String(item.id),
-    name: item.name,
-    price: item.price,
-    location: item.location,
-    imageUrl: item.imageUrl || undefined,
-  }))
-
   return (
     <div className="min-h-screen bg-white">
-      {/* 구조화된 데이터 */}
-      <MediaListJsonLd
-        mediaType={mediaType}
-        totalCount={pagination.totalCount}
-        items={jsonLdItems}
-      />
-
       {/* Header - Sticky (모바일에서 메뉴 열림 시 완전 숨김) */}
       {!mobileMenuState && (
         <div className="sticky top-20 isolate z-50 bg-white pt-5 transition-all duration-300 ease-out">
@@ -340,6 +323,10 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                     params.set('type', category.key)
                     // 탭 변경시 페이지는 1로 리셋
                     params.set('page', '1')
+                    // 지역 필터는 유지
+                    if (selectedCity) params.set('city', selectedCity)
+                    if (selectedDistrict) params.set('district', selectedDistrict)
+                    if (selectedDong) params.set('dong', selectedDong)
                     // 검색어는 URL에서 제거 (q 파라미터 제거)
                     router.replace(`/media-list?${params.toString()}`)
                   }}
@@ -439,6 +426,14 @@ export default function MediaListClient({ searchParams, locations }: MediaListCl
                   placeholder={`${getMediaTitle()} 광고 검색`}
                   className="flex-1 text-gray-700 placeholder-gray-400 outline-none"
                 />
+                {searchInput && (
+                  <button
+                    onClick={() => setSearchInput('')}
+                    className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+                  >
+                    <X className="h-3 w-3 text-gray-600" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
