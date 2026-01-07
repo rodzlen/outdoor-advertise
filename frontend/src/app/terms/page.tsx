@@ -42,11 +42,6 @@ export default function TermsPage() {
     ? termsVersions.find((t) => t.version === selectedVersion)
     : termsVersions.find((t) => t.isActive) || termsVersions[0]
 
-  // 🐞 디버깅 로그
-  console.log('🔍 [selectedVersion]:', selectedVersion)
-  console.log('🔍 [activeTerms]:', activeTerms)
-  console.log('🔍 [termsVersions]:', termsVersions)
-
   // 첫 로딩 시 기본 버전 설정
   React.useEffect(() => {
     if (!selectedVersion && termsVersions.length > 0) {
@@ -75,16 +70,10 @@ export default function TermsPage() {
 
   // Terms 객체 구성 (API 응답에서 content 추출)
   const terms: Terms | null = React.useMemo(() => {
-    console.log('🔍 [useMemo] activeTerms changed:', activeTerms)
-
     if (!activeTerms || !apiResponse?.terms?.length) return null
 
     const versionToFind = activeTerms.version.replace('v', '')
     const selectedTermData = apiResponse.terms.find((t) => t.version === versionToFind)
-
-    console.log('🔍 [useMemo] versionToFind:', versionToFind)
-    console.log('🔍 [useMemo] selectedTermData:', selectedTermData)
-    console.log('🔍 [useMemo] selectedTermData content:', selectedTermData?.content)
 
     return {
       id: activeTerms.id,

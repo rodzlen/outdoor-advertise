@@ -85,11 +85,7 @@ export function useSearchDebounce<T>({
       setIsLoading(true)
 
       try {
-        console.log('🔍 [Search Debounce] Searching for:', query)
-
         const searchResults = await searchFn(query)
-
-        console.log('✅ [Search Debounce] Results:', searchResults.length, 'items')
 
         // 최대 결과 수 제한
         const limitedResults = maxResults
@@ -118,7 +114,6 @@ export function useSearchDebounce<T>({
 
     // IME 조합 중이면 검색하지 않음
     if (isComposing) {
-      console.log('⏸️ [Search Debounce] IME composition in progress, skipping search')
       return
     }
 

@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dialog'
 // import { toast } from 'sonner' // sonner가 설치되지 않은 경우
 import type { TermsFormData } from '@/types/entities/terms'
-import { useV1AdminsTermsCreateMutation, useV1AdminsTermsRetrieveQuery, QUERY_KEY_ADMINS_TERMS_API } from '@/generated/swagger/AdminsTerms/AdminsTerms.query'
+import { useV1AdminsTermsCreateMutation, useV1AdminsTermsRetrieveQuery } from '@/generated/swagger/AdminsTerms/AdminsTerms.query'
 import { mapTermsFormDataToApiRequest, mapApiTermsToVersions, TERMS_TYPES, getTermsTypeName } from '@/utils/terms-mapper'
 import { parseTermsContent, stringifyTermsContent } from '@/utils/terms-content'
 import { useQueryClient } from '@tanstack/react-query'
@@ -42,7 +42,6 @@ export default function CreateTermsPage() {
 
   // termType이 변경될 때 formData 초기화
   useEffect(() => {
-    console.log('🔍 [termType changed] Resetting formData for:', termType)
     setFormData({
       title: getTermsTypeName(termType),
       content: '',
@@ -57,10 +56,6 @@ export default function CreateTermsPage() {
     variables: { termType }
   })
 
-  // 🐞 디버깅 로그
-  console.log('🔍 [DEBUG] termType:', termType)
-  console.log('🔍 [DEBUG] existingTermsResponse:', existingTermsResponse)
-
   // 최신 버전 추출
   const latestVersion = existingTermsResponse?.terms && existingTermsResponse.terms.length > 0
     ? mapApiTermsToVersions(existingTermsResponse, termType)[0]?.version.replace('v', '')
@@ -71,11 +66,6 @@ export default function CreateTermsPage() {
     ? existingTermsResponse.terms
         .sort((a, b) => new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime())[0]?.content
     : null
-
-  // 🐞 디버깅 로그
-  console.log('🔍 [DEBUG] latestVersion:', latestVersion)
-  console.log('🔍 [DEBUG] latestTermsContent:', latestTermsContent)
-  console.log('🔍 [DEBUG] formData.content:', formData.content)
 
   // API mutation 훅
   const createTermsMutation = useV1AdminsTermsCreateMutation({
@@ -101,21 +91,12 @@ export default function CreateTermsPage() {
 
   // 해당 약관 타입의 최신 content 자동 설정 (해당 타입에 데이터가 있을 때만)
   useEffect(() => {
-    // 🐞 디버깅 로그
-    console.log('🔍 [useEffect] isContentInitialized:', isContentInitialized)
-    console.log('🔍 [useEffect] existingTermsResponse?.terms?.length:', existingTermsResponse?.terms?.length)
-    
     if (!isContentInitialized) {
       // 해당 약관 타입에 실제 데이터가 있는지 확인
       const hasExistingTerms = existingTermsResponse?.terms && existingTermsResponse.terms.length > 0
-      
-      console.log('🔍 [useEffect] hasExistingTerms:', hasExistingTerms)
-      console.log('🔍 [useEffect] latestTermsContent exists:', !!latestTermsContent)
-      console.log('🔍 [useEffect] formData.content empty:', !formData.content)
-      
+
       if (hasExistingTerms && latestTermsContent && !formData.content) {
         // 해당 약관 타입에 기존 데이터가 있으면 최신 content 로드
-        console.log('🔍 [useEffect] 📝 Loading content for', termType)
         const parsedContent = parseTermsContent(latestTermsContent)
         if (parsedContent) {
           setFormData((prev) => ({
@@ -123,8 +104,6 @@ export default function CreateTermsPage() {
             content: parsedContent,
           }))
         }
-      } else {
-        console.log('🔍 [useEffect] 🚫 NOT loading content for', termType)
       }
       // 해당 약관 타입에 데이터가 없으면 빈 상태로 유지
       setIsContentInitialized(true)

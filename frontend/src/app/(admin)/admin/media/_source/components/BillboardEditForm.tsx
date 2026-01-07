@@ -207,8 +207,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   // 에러 필드로 스크롤
   const scrollToError = useCallback(() => {
     const firstErrorField = getFirstErrorField(errors)
-    console.log('🔍 첫 번째 에러 필드:', firstErrorField)
-    console.log('📋 전체 에러 객체:', errors)
 
     if (firstErrorField) {
       let selector: string = `form [name="${firstErrorField}"]`
@@ -231,9 +229,7 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         selector = `form [name="${firstErrorField}"]`
       }
 
-      console.log('🎯 사용할 selector:', selector)
       const element = document.querySelector(selector) as HTMLElement
-      console.log('📌 찾은 element:', element)
 
       if (element) {
         // 부드러운 스크롤
@@ -609,13 +605,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
   }
 
   const onSubmit = async (data: BillboardEditFormData) => {
-    console.log('=== 전광판 수정 폼 제출 시작 ===')
-    console.log('📝 폼 데이터:', data)
-    console.log('📍 주소 배열:', addresses)
-    console.log('🖼️ 기존 이미지:', existingImages)
-    console.log('📷 새 이미지:', images)
-    console.log('⚙️ 선택된 옵션:', selectedOptions)
-
     // 위치 정보 확인 (생성폼과 동일)
     if (!data.locations || data.locations.length === 0) {
       addNotification({
@@ -679,13 +668,11 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
           address: c.address,
         }))
         formData.append('coordinates', JSON.stringify(coordsData))
-        console.log('📍 새 좌표:', coordsData)
       }
 
       // 2. 삭제된 좌표
       if (deletedCoordinateIds.length > 0) {
         formData.append('delete_coordinates', JSON.stringify(deletedCoordinateIds))
-        console.log('🗑️ 삭제할 좌표 ID:', deletedCoordinateIds)
       }
 
       // 3. 수정된 기존 좌표 (coordinate_id 필수)
@@ -699,7 +686,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         }))
       if (modifiedCoordinates.length > 0) {
         formData.append('update_coordinates', JSON.stringify(modifiedCoordinates))
-        console.log('✏️ 수정된 좌표:', modifiedCoordinates)
       }
 
       // 4. 위치 정보 (locations)
@@ -723,13 +709,11 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
         }))
       if (modifiedOptions.length > 0) {
         formData.append('update_options', JSON.stringify(modifiedOptions))
-        console.log('✏️ 수정된 옵션:', modifiedOptions)
       }
 
       // 2. 삭제된 옵션
       if (deletedOptionIds.length > 0) {
         formData.append('delete_options', JSON.stringify(deletedOptionIds))
-        console.log('🗑️ 삭제할 옵션 ID:', deletedOptionIds)
       }
 
       // 기존 이미지 처리 - JSON으로 변환하여 전송
@@ -742,15 +726,6 @@ export function BillboardEditForm({ mediaId, initialData }: BillboardEditFormPro
       images.forEach((file) => {
         formData.append('images', file)
       })
-
-      console.log('📤 최종 전송 데이터:')
-      for (const [key, value] of formData.entries()) {
-        if (value instanceof File) {
-          console.log(`  ${key}: [File] ${value.name} (${value.size} bytes)`)
-        } else {
-          console.log(`  ${key}: ${value}`)
-        }
-      }
 
       updateMutation.mutate({
         mediaId: parseInt(mediaId),
