@@ -638,6 +638,6 @@ class CampaignUpdateSerializer(serializers.ModelSerializer):
     def validate_hope_start_date(self, value):
         from django.utils import timezone
 
-        if value and value < timezone.now().date():
+        if value and value.date() < timezone.now().date():
             raise serializers.ValidationError("현재 날짜 이전일 수 없습니다.")
         return value
