@@ -10,7 +10,7 @@ import { CampaignDetailType } from '../@types/data-contracts'
 
 export class CampaignsDetailApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description 유저의 캠페인 상세 (매체 리스트) 조회
+   * @description 유저의 캠페인 상세 (매체 리스트) 조회 **elements 필드 설명:** - 버스 패키지: element_name에 정류장 이름이 들어갑니다 - 엘리베이터 패키지: element_name에 하위 엘리베이터 단일 매체의 name이 들어갑니다 - 단일 매체: element_name에 해당 매체의 name이 들어갑니다
    *
    * @tags [Campaigns] Detail
    * @name V1CampaignsRetrieve

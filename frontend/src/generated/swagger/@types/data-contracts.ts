@@ -1184,7 +1184,7 @@ export interface CampaignCreateRequestType {
 }
 
 /**
- * 캠페인 상세 + 매체 좌표 (points 필드)
+ * 캠페인 상세 + 매체 좌표 (elements 필드)
  */
 export interface CampaignDetailType {
   readonly campaign_id: number
@@ -1200,7 +1200,7 @@ export interface CampaignDetailType {
    */
   status?: StatusEnumType
   readonly medias: CampaignMediaDetailType[]
-  readonly points: PointType[]
+  readonly elements: ElementType[]
   /** ai 생성 시 리포트 */
   ai_report?: string | null
   /**
@@ -1442,6 +1442,24 @@ export interface DeletedMediaItemType {
 export interface DistrictLocationDataType {
   district: string | null
   towns: string[]
+}
+
+/**
+ * 캠페인 매체 요소 (좌표 포함)
+ */
+export interface ElementType {
+  media_id: number
+  element_name: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lat: string
+  /**
+   * @format decimal
+   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
+   */
+  lon: string
 }
 
 /**
@@ -2943,20 +2961,6 @@ export interface PatchedUserUpdateRequestType {
  * `주` - 주
  */
 export type PeriodTypeEnumType = '개월' | '주' // X-enumName Values Missing
-
-export interface PointType {
-  media_id: number
-  /**
-   * @format decimal
-   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
-   */
-  lat: string
-  /**
-   * @format decimal
-   * @pattern ^-?\d{0,3}(?:\.\d{0,7})?$
-   */
-  lon: string
-}
 
 /**
  * * `변경` - 변경
