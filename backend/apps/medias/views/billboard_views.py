@@ -31,18 +31,31 @@ class BillboardListView(generics.ListAPIView):
 
         # 캐시 키 생성 (전체 데이터용)
         cache_key = "billboard_list_all_data_v1"
+        lock_key = f"{cache_key}:lock"
 
         # 캐시에서 데이터 가져오기
         cached_data = cache.get(cache_key)
 
         if cached_data is None:
-            # 캐시 미스: DB에서 전체 데이터 가져오기
-            queryset = self.get_full_queryset()
-            serializer = self.get_serializer(queryset, many=True)
-            cached_data = serializer.data
+            # 캐시 미스: 락을 시도
+            if cache.add(lock_key, "locked", 30):  # 30초 TTL (락에만 적용)
+                try:
+                    # 락 획득 성공: DB에서 데이터 가져와서 캐시에 저장
+                    queryset = self.get_full_queryset()
+                    serializer = self.get_serializer(queryset, many=True)
+                    cached_data = serializer.data
 
-            # 캐시에 저장 (TTL: 2시간 = 7200초)
-            cache.set(cache_key, cached_data, 7200)
+                    # 캐시에 저장 (TTL 없음 - 영구 저장)
+                    cache.set(cache_key, cached_data, None)
+                finally:
+                    # 락 해제
+                    cache.delete(lock_key)
+            else:
+                # 락 획득 실패: 다른 프로세스가 캐시 빌드 중
+                # 바로 DB에서 조회 (캐시 업데이트는 하지 않음)
+                queryset = self.get_full_queryset()
+                serializer = self.get_serializer(queryset, many=True)
+                cached_data = serializer.data
 
         # Python에서 필터링 적용
         filtered_data = self.apply_filters(cached_data, request)

@@ -94,20 +94,20 @@ class CampaignDetailView(generics.RetrieveAPIView):
             to_attr="_prefetched_coordinates",
         )
 
-        # --- 버스 정류소 Prefetch - 좌표만 필요 ---
+        # --- 버스 정류소 Prefetch - 좌표 + 이름 필요 ---
         bus_stop_prefetch = Prefetch(
             "media__busad__ad_items",
             queryset=BusStopItem.objects.select_related("bus_stop").only(
-                "bus_stop_item_id", "bus_stop__lat", "bus_stop__lon"
+                "bus_stop_item_id", "bus_stop__lat", "bus_stop__lon", "bus_stop__name"
             ),
             to_attr="_prefetched_bus_stop_items",
         )
 
-        # --- 엘리베이터 패키지 전용 Prefetch - 좌표만 필요 ---
+        # --- 엘리베이터 패키지 전용 Prefetch - 좌표 + 엘리베이터 이름 필요 ---
         elevator_pkg_prefetch = Prefetch(
             "media__elevatorpkg__elevatorpkgitem_set",
             queryset=ElevatorPKGItem.objects.select_related("elevator_ad")
-            .only("elevator_pkg_item_id", "elevator_ad__media_id")
+            .only("elevator_pkg_item_id", "elevator_ad__media_id", "elevator_ad__name")
             .prefetch_related(
                 Prefetch(
                     "elevator_ad__media_coordinates",
@@ -155,7 +155,13 @@ class CampaignDetailView(generics.RetrieveAPIView):
     @extend_schema(
         tags=["[Campaigns] Detail"],
         summary="캠페인 상세 조회",
-        description="유저의 캠페인 상세 (매체 리스트) 조회",
+        description=(
+            "유저의 캠페인 상세 (매체 리스트) 조회\n\n"
+            "**elements 필드 설명:**\n"
+            "- 버스 패키지: element_name에 정류장 이름이 들어갑니다\n"
+            "- 엘리베이터 패키지: element_name에 하위 엘리베이터 단일 매체의 name이 들어갑니다\n"
+            "- 단일 매체: element_name에 해당 매체의 name이 들어갑니다"
+        ),
         responses=CampaignDetailSerializer,
     )
     def get(self, request, *args, **kwargs):

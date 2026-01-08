@@ -11,6 +11,15 @@ from apps.medias.serializers.common_serializer import OptionDetailSerializer
 from apps.medias.serializers.elevator_serializer import get_common_elevator_images
 
 
+class ElementSerializer(serializers.Serializer):
+    """캠페인 매체 요소 (좌표 포함)"""
+
+    media_id = serializers.IntegerField()
+    element_name = serializers.CharField()
+    lat = serializers.DecimalField(max_digits=10, decimal_places=7)
+    lon = serializers.DecimalField(max_digits=10, decimal_places=7)
+
+
 class CampaignListSerializer(serializers.ModelSerializer):
     total_price = serializers.SerializerMethodField()
     image = serializers.SerializerMethodField()
@@ -209,11 +218,11 @@ class PointSerializer(serializers.Serializer):
 
 class CampaignDetailSerializer(serializers.ModelSerializer):
     """
-    캠페인 상세 + 매체 좌표 (points 필드)
+    캠페인 상세 + 매체 좌표 (elements 필드)
     """
 
     medias = CampaignMediaDetailSerializer(many=True, read_only=True)
-    points = serializers.SerializerMethodField()
+    elements = serializers.SerializerMethodField()
     is_owner = serializers.SerializerMethodField()
 
     class Meta:
@@ -223,16 +232,16 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
             "title",
             "status",
             "medias",
-            "points",
+            "elements",
             "ai_report",
             "budget",
             "hope_start_date",
             "is_owner",
         ]
 
-    @extend_schema_field(PointSerializer(many=True))
-    def get_points(self, obj: Campaign):
-        points_list = []
+    @extend_schema_field(ElementSerializer(many=True))
+    def get_elements(self, obj: Campaign):
+        elements_list = []
 
         for media_obj in obj.medias.all():
             media = media_obj.media
@@ -246,15 +255,16 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
                         elevator_ad = pkg_item.elevator_ad
                         for coord in elevator_ad.media_coordinates.all():
                             if coord.coordinate and coord.coordinate.lat and coord.coordinate.lon:
-                                points_list.append(
+                                elements_list.append(
                                     {
                                         "media_id": media_id,
+                                        "element_name": elevator_ad.name,  # 엘리베이터 단일 매체 이름
                                         "lat": Decimal(str(coord.coordinate.lat)),
                                         "lon": Decimal(str(coord.coordinate.lon)),
                                     }
                                 )
 
-                # 버스 패키지: 기존 로직과 동일 (busad의 ad_items에서 좌표)
+                # 버스 패키지: busad의 ad_items에서 정류장 이름과 좌표
                 elif media.media_category == "bus_pkg" and hasattr(media, "busad"):
                     bus_stop_items = getattr(media.busad, "_prefetched_bus_stop_items", [])
                     if not bus_stop_items:  # prefetch되지 않았다면 직접 조회
@@ -262,9 +272,10 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
 
                     for item in bus_stop_items:
                         if item.bus_stop and item.bus_stop.lat and item.bus_stop.lon:
-                            points_list.append(
+                            elements_list.append(
                                 {
                                     "media_id": media_id,
+                                    "element_name": item.bus_stop.name,  # 버스 정류장 이름
                                     "lat": Decimal(str(item.bus_stop.lat)),
                                     "lon": Decimal(str(item.bus_stop.lon)),
                                 }
@@ -279,9 +290,10 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
 
                     for item in bus_stop_items:
                         if item.bus_stop and item.bus_stop.lat and item.bus_stop.lon:
-                            points_list.append(
+                            elements_list.append(
                                 {
                                     "media_id": media_id,
+                                    "element_name": media.name,  # 단일 매체 자신의 이름
                                     "lat": Decimal(str(item.bus_stop.lat)),
                                     "lon": Decimal(str(item.bus_stop.lon)),
                                 }
@@ -294,15 +306,16 @@ class CampaignDetailSerializer(serializers.ModelSerializer):
 
                     for coord in coordinates:
                         if coord.coordinate and coord.coordinate.lat and coord.coordinate.lon:
-                            points_list.append(
+                            elements_list.append(
                                 {
                                     "media_id": media_id,
+                                    "element_name": media.name,  # 단일 매체 자신의 이름
                                     "lat": Decimal(str(coord.coordinate.lat)),
                                     "lon": Decimal(str(coord.coordinate.lon)),
                                 }
                             )
 
-        return points_list
+        return elements_list
 
     def get_is_owner(self, obj: Campaign) -> bool:
         """
@@ -625,6 +638,6 @@ class CampaignUpdateSerializer(serializers.ModelSerializer):
     def validate_hope_start_date(self, value):
         from django.utils import timezone
 
-        if value and value < timezone.now():
-            raise serializers.ValidationError("희망 시작일자는 현재 시간보다 이후여야 합니다.")
+        if value and value.date() < timezone.now().date():
+            raise serializers.ValidationError("현재 날짜 이전일 수 없습니다.")
         return value
