@@ -94,20 +94,20 @@ class CampaignDetailView(generics.RetrieveAPIView):
             to_attr="_prefetched_coordinates",
         )
 
-        # --- 버스 정류소 Prefetch - 좌표만 필요 ---
+        # --- 버스 정류소 Prefetch - 좌표 + 이름 필요 ---
         bus_stop_prefetch = Prefetch(
             "media__busad__ad_items",
             queryset=BusStopItem.objects.select_related("bus_stop").only(
-                "bus_stop_item_id", "bus_stop__lat", "bus_stop__lon"
+                "bus_stop_item_id", "bus_stop__lat", "bus_stop__lon", "bus_stop__name"
             ),
             to_attr="_prefetched_bus_stop_items",
         )
 
-        # --- 엘리베이터 패키지 전용 Prefetch - 좌표만 필요 ---
+        # --- 엘리베이터 패키지 전용 Prefetch - 좌표 + 엘리베이터 이름 필요 ---
         elevator_pkg_prefetch = Prefetch(
             "media__elevatorpkg__elevatorpkgitem_set",
             queryset=ElevatorPKGItem.objects.select_related("elevator_ad")
-            .only("elevator_pkg_item_id", "elevator_ad__media_id")
+            .only("elevator_pkg_item_id", "elevator_ad__media_id", "elevator_ad__name")
             .prefetch_related(
                 Prefetch(
                     "elevator_ad__media_coordinates",

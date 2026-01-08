@@ -5124,7 +5124,7 @@ components:
       - title
     CampaignDetail:
       type: object
-      description: 캠페인 상세 + 매체 좌표 (points 필드)
+      description: 캠페인 상세 + 매체 좌표 (elements 필드)
       properties:
         campaign_id:
           type: integer
@@ -5147,10 +5147,10 @@ components:
           items:
             $ref: '#/components/schemas/CampaignMediaDetail'
           readOnly: true
-        points:
+        elements:
           type: array
           items:
-            $ref: '#/components/schemas/Point'
+            $ref: '#/components/schemas/Element'
           readOnly: true
         ai_report:
           type: string
@@ -5174,9 +5174,9 @@ components:
           readOnly: true
       required:
       - campaign_id
+      - elements
       - is_owner
       - medias
-      - points
       - title
     CampaignHistory:
       type: object
@@ -5555,6 +5555,27 @@ components:
       required:
       - district
       - towns
+    Element:
+      type: object
+      description: 캠페인 매체 요소 (좌표 포함)
+      properties:
+        media_id:
+          type: integer
+        element_name:
+          type: string
+        lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+        lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+      required:
+      - element_name
+      - lat
+      - lon
+      - media_id
     Elevator:
       type: object
       description: 엘리베이터 개별 CRUD Serializer
@@ -7634,23 +7655,6 @@ components:
       description: |-
         * `개월` - 개월
         * `주` - 주
-    Point:
-      type: object
-      properties:
-        media_id:
-          type: integer
-        lat:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-        lon:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
-      required:
-      - lat
-      - lon
-      - media_id
     PredicateEnum:
       enum:
       - 변경
