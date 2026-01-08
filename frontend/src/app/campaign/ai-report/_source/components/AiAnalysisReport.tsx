@@ -9,7 +9,7 @@ interface AIAnalysisReportProps {
 }
 
 export function AIAnalysisReport({ report }: AIAnalysisReportProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
+  const [isExpanded, setIsExpanded] = useState(true)
 
   const fullText = report.aiAnalysis?.summary || ''
 
