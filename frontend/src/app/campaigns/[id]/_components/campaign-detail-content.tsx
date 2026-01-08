@@ -31,11 +31,12 @@ interface CampaignWithMedias {
   budget?: number | null
   ai_report?: string // AI 리포트 텍스트 (있으면 AI 생성 캠페인)
   is_owner: boolean // 소유자 여부
-  allPoints?: Array<{
+  allElements?: Array<{
     media_id: number
+    element_name: string
     lat: number
     lon: number
-  }> // 모든 좌표 데이터
+  }> // 모든 요소 데이터 (개별 매체 이름 포함)
   medias: Array<{
     id: string
     campaignItemId: number
@@ -313,27 +314,27 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
         }
       })
 
-    // 모든 좌표를 개별 마커로 변환
-    const allPointsMarkers = (campaign.allPoints || [])
-      .filter((point) => {
+    // 모든 요소를 개별 마커로 변환
+    const allPointsMarkers = (campaign.allElements || [])
+      .filter((element) => {
         // 해당 매체가 삭제되지 않았고, 카테고리 필터에 맞는지 확인
-        const media = mediaList.find((m) => parseInt(m.id) === point.media_id)
+        const media = mediaList.find((m) => parseInt(m.id) === element.media_id)
         if (!media || deletedMediaIds.has(media.id)) return false
         if (selectedCategory === 'all') return true
         return media.category === selectedCategory
       })
-      .map((point, index) => {
-        const media = mediaList.find((m) => parseInt(m.id) === point.media_id)
+      .map((element, index) => {
+        const media = mediaList.find((m) => parseInt(m.id) === element.media_id)
         if (!media) return null
 
-        const originalMedia = campaign.medias.find((m) => parseInt(m.id) === point.media_id)
+        const originalMedia = campaign.medias.find((m) => parseInt(m.id) === element.media_id)
 
         return {
           id: `${media.id}_${index}`, // 고유 ID 생성 (media_id + index)
-          name: media.name,
+          name: element.element_name, // 개별 매체 이름 사용
           location: {
-            latitude: point.lat,
-            longitude: point.lon,
+            latitude: element.lat,
+            longitude: element.lon,
             address: media.location.address || '',
           },
           category: media.category,
@@ -365,7 +366,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       media: allPointsMarkers, // 모든 좌표 기반 마커 사용
       categories: Array.from(new Set(transformedMedia.map((m) => m.category))),
     }
-  }, [mediaList, deletedMediaIds, selectedCategory, campaign.id, campaign.name, campaign.allPoints])
+  }, [mediaList, deletedMediaIds, selectedCategory, campaign.id, campaign.name, campaign.allElements])
 
   // 캠페인 기능 설정
   const campaignFeatures: CampaignFeatures = {
