@@ -3,11 +3,11 @@
 import { useState, useEffect, useMemo } from 'react'
 import { CampaignLayout } from '@/app/campaign/_source/components/campaign-layout/CampaignLayout'
 import { MediaFilters } from '@/app/campaign/_source/components/media-showcase/MediaFilters'
-import { FloatingActionBar } from '@/app/campaign/ai-report/_source/components/FloatingActionBar'
-import { CampaignMap } from '@/app/campaign/ai-report/_source/components/CampaignMap'
+import { FloatingActionBar } from '@/app/campaigns/[id]/_components/floating-action-bar'
+import { CampaignMap } from '@/app/campaigns/[id]/_components/campaign-map'
 import { MediaCard } from '@/components/MediaCard'
 import { MediaEditControls } from '@/components/@campaign/MediaEditControls'
-import { AIAnalysisReport } from '@/app/campaign/ai-report/_source/components/AiAnalysisReport'
+import { AIAnalysisReport } from '@/app/campaigns/[id]/_components/ai-analysis-report'
 import { LoadingState } from '@/components/ui/loading-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { ChangeOptionModal } from '@/components/ui/modal-v2/variants/campaign/change-option-modal'
@@ -366,7 +366,14 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
       media: allPointsMarkers, // 모든 좌표 기반 마커 사용
       categories: Array.from(new Set(transformedMedia.map((m) => m.category))),
     }
-  }, [mediaList, deletedMediaIds, selectedCategory, campaign.id, campaign.name, campaign.allElements])
+  }, [
+    mediaList,
+    deletedMediaIds,
+    selectedCategory,
+    campaign.id,
+    campaign.name,
+    campaign.allElements,
+  ])
 
   // 캠페인 기능 설정
   const campaignFeatures: CampaignFeatures = {

@@ -46,7 +46,6 @@ export interface MediaLike {
 }
 
 export type MediaCardVariant =
-  | 'ai-report'
   | 'grid-item'
   | 'search-tile'
   | 'bookmark-grid'
@@ -88,7 +87,6 @@ export interface MediaCardProps {
 function getVariantClasses(variant: MediaCardVariant) {
   // 컨테이너/이미지 래퍼/텍스트 패딩 등 핵심 클래스 맵핑
   switch (variant) {
-    case 'ai-report':
     case 'campaign-detail':
       return {
         container: 'flex flex-col gap-2 sm:gap-3 lg:gap-4 w-full transition-all duration-300',
@@ -298,14 +296,14 @@ export function MediaCard({
               handleDelete()
             }}
             className={
-              variant === 'ai-report' || variant === 'campaign-detail'
+              variant === 'campaign-detail'
                 ? 'duration-fast absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 transition-colors hover:bg-black/80 sm:top-3 sm:right-3 sm:h-7 sm:w-7 lg:top-4 lg:right-4 lg:h-8 lg:w-8 xl:top-5 xl:right-5'
                 : 'absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-neutral-800 text-white transition-colors hover:bg-gray-800'
             }
             aria-label={ariaLabels.delete || `${media.name} 삭제`}
             disabled={!canDelete}
           >
-            {variant === 'ai-report' || variant === 'campaign-detail' ? (
+            {variant === 'campaign-detail' ? (
               <svg
                 className="h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4"
                 viewBox="0 0 16 16"
@@ -335,7 +333,7 @@ export function MediaCard({
         {media.isPackage && (
           <span
             className={
-              variant === 'ai-report' || variant === 'campaign-detail'
+              variant === 'campaign-detail'
                 ? 'bg-brand-primary absolute top-4 left-4 z-10 rounded-full px-4 py-1 text-[10px] font-medium text-white sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-xs lg:top-4 lg:left-4'
                 : 'bg-brand-primary absolute top-4 left-4 z-10 rounded-full px-4 py-1 text-xs font-medium text-white'
             }
@@ -392,7 +390,7 @@ export function MediaCard({
         ) : null}
 
         {/* 가격/수량 표현: variant별 분기 */}
-        {variant === 'ai-report' || variant === 'campaign-detail' ? (
+        {variant === 'campaign-detail' ? (
           <>
             {showPrice &&
               (() => {

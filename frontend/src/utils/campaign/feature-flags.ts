@@ -21,16 +21,6 @@ export const DEFAULT_FEATURES: CampaignFeatures = {
 
 // View Mode별 기본 설정
 export const VIEW_MODE_FEATURES: Record<CampaignViewMode, Partial<CampaignFeatures>> = {
-  'ai-report': {
-    enableEdit: true,
-    enableInquiry: true,
-    enableAnalysis: true,
-    enableMap: true,
-    enableMediaManagement: true,
-    enableExport: true,
-    enableComments: false,
-    enableHistory: false,
-  },
   'detail': {
     enableEdit: false,
     enableInquiry: false,

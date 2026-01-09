@@ -11,7 +11,7 @@ export type CampaignStatus = 'planning' | 'inquiring' | 'active' | 'completed'
 export type UserRole = 'owner' | 'viewer' | 'admin'
 
 // 캠페인 뷰 모드
-export type CampaignViewMode = 'ai-report' | 'detail' | 'edit' | 'preview'
+export type CampaignViewMode = 'detail' | 'edit' | 'preview'
 
 // 기능 플래그
 export interface CampaignFeatures {
