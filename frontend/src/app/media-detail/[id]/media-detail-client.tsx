@@ -122,7 +122,7 @@ export default function MediaDetailClient({
       ) {
         return rawMediaData.billboardad.coordinates.map((coord: any, index: number) => ({
           id: `coord-${index}`,
-          name: coord.address || `위치 ${index + 1}`,
+          name: media?.name || `위치 ${index + 1}`,
           lat: coord.lat,
           lng: coord.lon,
           address: coord.address,
@@ -133,7 +133,7 @@ export default function MediaDetailClient({
       if (rawMediaData.coordinates && Array.isArray(rawMediaData.coordinates)) {
         return rawMediaData.coordinates.map((coord: any, index: number) => ({
           id: `coord-${index}`,
-          name: coord.address || `위치 ${index + 1}`,
+          name: media?.name || `위치 ${index + 1}`,
           lat: coord.lat,
           lng: coord.lon,
           address: coord.address,
