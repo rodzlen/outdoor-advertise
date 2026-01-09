@@ -48,32 +48,33 @@ const mapMediaCategory = (category: string): MediaCategory => {
 
 // 백엔드 응답을 컴포넌트 데이터 구조로 변환
 const transformCampaignData = (data: CampaignDetailType) => {
-  // points 파싱 (JSON string → array)
-  let pointsArray: Array<{ media_id: number; lat: string; lon: string }> = []
+  // elements 파싱 (JSON string → array)
+  let elementsArray: Array<{ media_id: number; element_name: string; lat: string; lon: string }> = []
   try {
-    if (typeof data.points === 'string') {
-      pointsArray = JSON.parse(data.points)
-    } else if (Array.isArray(data.points)) {
-      pointsArray = data.points as any
+    if (typeof (data as any).elements === 'string') {
+      elementsArray = JSON.parse((data as any).elements)
+    } else if (Array.isArray((data as any).elements)) {
+      elementsArray = (data as any).elements as any
     }
   } catch (error) {
-    console.error('Failed to parse points:', error)
+    console.error('Failed to parse elements:', error)
   }
 
-  // 모든 좌표를 개별 마커로 표시하기 위해 points 배열 그대로 보존
-  const allPoints = pointsArray.map((point) => ({
-    media_id: point.media_id,
-    lat: parseFloat(point.lat),
-    lon: parseFloat(point.lon),
+  // 모든 좌표를 개별 마커로 표시하기 위해 elements 배열 그대로 보존
+  const allElements = elementsArray.map((element) => ({
+    media_id: element.media_id,
+    element_name: element.element_name,
+    lat: parseFloat(String(element.lat)),
+    lon: parseFloat(String(element.lon)),
   }))
 
   // media_id별 첫 번째 좌표 (기존 로직과의 호환성을 위해 유지)
   const mediaCoordinates = new Map<number, { lat: number; lon: number }>()
-  pointsArray.forEach((point) => {
-    if (!mediaCoordinates.has(point.media_id)) {
-      mediaCoordinates.set(point.media_id, {
-        lat: parseFloat(point.lat),
-        lon: parseFloat(point.lon),
+  elementsArray.forEach((element) => {
+    if (!mediaCoordinates.has(element.media_id)) {
+      mediaCoordinates.set(element.media_id, {
+        lat: parseFloat(String(element.lat)),
+        lon: parseFloat(String(element.lon)),
       })
     }
   })
@@ -85,7 +86,7 @@ const transformCampaignData = (data: CampaignDetailType) => {
     budget: data.budget,
     ai_report: data.ai_report || undefined, // AI 리포트 데이터 (없으면 undefined)
     is_owner: data.is_owner, // 소유자 여부 추가
-    allPoints, // 모든 좌표 데이터 추가
+    allElements, // 모든 요소 데이터 추가 (개별 매체 이름 포함)
     medias: data.medias.map((media) => {
       const coords = mediaCoordinates.get(media.media_id)
       return {

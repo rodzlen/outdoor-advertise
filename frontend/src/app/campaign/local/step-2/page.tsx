@@ -44,8 +44,20 @@ export default function LocalCampaignStep2Page() {
     if (value >= 10000000) {
       // 천만 이상
       const tenMillion = Math.floor(value / 10000000)
+      const remainder = value % 10000000
+
       parts.push({ type: 'number', value: tenMillion.toString() })
-      parts.push({ type: 'unit', value: '천만원' })
+      parts.push({ type: 'unit', value: '천' })
+
+      if (remainder >= 1000000) {
+        // 백만원 단위가 있으면 추가
+        const million = Math.floor(remainder / 1000000)
+        parts.push({ type: 'number', value: million.toString() })
+        parts.push({ type: 'unit', value: '백만원' })
+      } else {
+        parts.push({ type: 'unit', value: '만원' })
+      }
+
       return { parts }
     }
 
