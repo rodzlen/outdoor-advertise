@@ -195,7 +195,7 @@ export default function Header({ isAuthenticated = false, userName }: HeaderProp
 
         {/* 모바일 메뉴 */}
         {isMobileMenuOpen && (
-          <div className="border-t border-neutral-200 px-6 py-4 md:hidden">
+          <div className="border-t border-neutral-200 px-6 py-4 shadow-lg md:hidden">
             <nav className="flex flex-col space-y-4">
               <Link
                 href="/"

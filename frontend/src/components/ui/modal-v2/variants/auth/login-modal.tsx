@@ -149,7 +149,7 @@ export function LoginModal({
       closeOnOverlayClick={!isSubmitting}
       closeOnEsc={!isSubmitting}
     >
-      <Modal.Header>옥외광고</Modal.Header>
+      <Modal.Header>로그인</Modal.Header>
 
       <Modal.Body>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { GoogleTagManager } from '@next/third-parties/google'
 import '@/styles/globals.css'
 import ConditionalHeader from '@/components/@layout/ConditionalHeader'
 import Footer from '@/components/@layout/Footer'
@@ -9,6 +10,7 @@ import { NotificationProvider } from '@/app/(admin)/admin/_components/notificati
 import { DevToolsBlocker } from '@/components/DevToolsBlocker'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://adrover.ai'),
   title: 'AI 기반 옥외광고 캠페인 플랫폼 | 애드로버AI',
   description:
     '애드로버AI는 전국 전광판 광고·버스정류장 광고·지하철 광고·엘리베이터 광고 등 옥외광고 매체의 위치와 가격을 편리하게 확인하고 비교하세요. AI 기술로 최적의 광고 매체를 추천받고, 효과적인 캠페인을 시작하세요.',
@@ -21,11 +23,15 @@ export const metadata: Metadata = {
     locale: 'ko_KR',
     type: 'website',
   },
+  other: {
+    'naver-site-verification': '7c99f656e99d4b23351874790176a4cabb3fd6f8',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
+      <GoogleTagManager gtmId="GTM-547WXRQJ" />
       <body className="flex min-h-screen flex-col font-sans">
         <DevToolsBlocker />
         <MSWProvider>

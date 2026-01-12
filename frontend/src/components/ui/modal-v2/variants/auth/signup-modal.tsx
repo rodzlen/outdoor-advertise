@@ -176,7 +176,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
       closeOnOverlayClick={!isSubmitting}
       closeOnEsc={!isSubmitting}
     >
-      <Modal.Header>옥외광고</Modal.Header>
+      <Modal.Header>회원가입</Modal.Header>
 
       <Modal.Body>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -186,7 +186,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
               htmlFor="company"
               className="mb-2 block text-base font-semibold text-neutral-800"
             >
-              회사명
+              회사명<span className="text-error">*</span>
             </Label>
             <Input
               id="company"
@@ -207,7 +207,7 @@ export function SignupModal({ isOpen, onClose, onSwitchToLogin, onSuccess }: Sig
           {/* 이름 */}
           <div>
             <Label htmlFor="name" className="mb-2 block text-base font-semibold text-neutral-800">
-              이름
+              이름<span className="text-error">*</span>
             </Label>
             <Input
               id="name"

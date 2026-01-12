@@ -420,50 +420,54 @@ export function MediaCard({
               )}
             </div>
             {showQuantity && (
-              <div className="mt-1 flex items-center gap-1 sm:mt-1.5 sm:gap-1.5 lg:mt-2 lg:gap-2">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    changeQuantity(-1)
-                  }}
-                  disabled={!!quantityDisabled || localQuantity <= adjustedMinQuantity}
-                  aria-label={ariaLabels.decrease || `${media.name} ${periodLabel} 수 감소`}
-                  aria-disabled={!!quantityDisabled || localQuantity <= adjustedMinQuantity}
-                  className={`flex h-6 w-6 items-center justify-center rounded-full border bg-white transition-all hover:scale-105 sm:h-7 sm:w-7 sm:border-2 lg:h-8 lg:w-8 ${
-                    !!quantityDisabled || localQuantity <= adjustedMinQuantity
-                      ? 'cursor-not-allowed border-gray-300 text-gray-400'
-                      : 'border-gray-300 text-gray-900 hover:border-gray-400 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="h-0.5 w-2 rounded-full bg-gray-900 sm:w-2.5 lg:w-3" />
-                </button>
+              <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2">
+                {isEditMode && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      changeQuantity(-1)
+                    }}
+                    disabled={!!quantityDisabled || localQuantity <= adjustedMinQuantity}
+                    aria-label={ariaLabels.decrease || `${media.name} ${periodLabel} 수 감소`}
+                    aria-disabled={!!quantityDisabled || localQuantity <= adjustedMinQuantity}
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border bg-white transition-all hover:scale-105 sm:h-7 sm:w-7 sm:border-2 lg:h-8 lg:w-8 ${
+                      !!quantityDisabled || localQuantity <= adjustedMinQuantity
+                        ? 'cursor-not-allowed border-gray-300 text-gray-400'
+                        : 'border-gray-300 text-gray-900 hover:border-gray-400 hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className="h-0.5 w-2 rounded-full bg-gray-900 sm:w-2.5 lg:w-3" />
+                  </button>
+                )}
                 <span
                   aria-live="polite"
                   aria-atomic="true"
-                  className="min-w-[45px] text-center text-xs font-medium tracking-tight text-gray-900 sm:min-w-[50px] sm:text-sm lg:min-w-[60px]"
+                  className="text-center text-xs font-medium tracking-tight text-gray-900 sm:text-sm"
                 >
                   {localQuantity}
                   {periodLabel}
                 </span>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    changeQuantity(1)
-                  }}
-                  disabled={!!quantityDisabled || localQuantity >= adjustedMaxQuantity}
-                  aria-label={ariaLabels.increase || `${media.name} ${periodLabel} 수 증가`}
-                  aria-disabled={!!quantityDisabled || localQuantity >= adjustedMaxQuantity}
-                  className={`flex h-6 w-6 items-center justify-center rounded-full border bg-white transition-all hover:scale-105 sm:h-7 sm:w-7 sm:border-2 lg:h-8 lg:w-8 ${
-                    !!quantityDisabled || localQuantity >= adjustedMaxQuantity
-                      ? 'cursor-not-allowed border-gray-300 text-gray-400'
-                      : 'border-gray-300 text-gray-900 hover:border-gray-400 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="relative h-2 w-2 sm:h-2.5 sm:w-2.5 lg:h-3 lg:w-3">
-                    <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-gray-900" />
-                    <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-gray-900" />
-                  </div>
-                </button>
+                {isEditMode && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      changeQuantity(1)
+                    }}
+                    disabled={!!quantityDisabled || localQuantity >= adjustedMaxQuantity}
+                    aria-label={ariaLabels.increase || `${media.name} ${periodLabel} 수 증가`}
+                    aria-disabled={!!quantityDisabled || localQuantity >= adjustedMaxQuantity}
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border bg-white transition-all hover:scale-105 sm:h-7 sm:w-7 sm:border-2 lg:h-8 lg:w-8 ${
+                      !!quantityDisabled || localQuantity >= adjustedMaxQuantity
+                        ? 'cursor-not-allowed border-gray-300 text-gray-400'
+                        : 'border-gray-300 text-gray-900 hover:border-gray-400 hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className="relative h-2 w-2 sm:h-2.5 sm:w-2.5 lg:h-3 lg:w-3">
+                      <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-gray-900" />
+                      <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-gray-900" />
+                    </div>
+                  </button>
+                )}
               </div>
             )}
           </>

@@ -200,9 +200,10 @@ export default function LocalCampaignStep3Page() {
 
   // 회원가입 성공 시 호출되는 함수
   const handleSignupSuccess = () => {
-    setIsAuthenticated(true)
+    // 회원가입만 완료된 상태이므로 isAuthenticated를 true로 설정하지 않음
+    // (토큰이 없으므로 ai-usage API 호출 시 401 에러 발생)
     setIsSignupModalOpen(false)
-    // 회원가입 성공 후에는 다시 로그인 모달로 이동하므로 별도 제출 로직 없음
+    // 회원가입 성공 후에는 다시 로그인 모달로 이동
   }
 
   // 로그인 모달에서 회원가입으로 전환
