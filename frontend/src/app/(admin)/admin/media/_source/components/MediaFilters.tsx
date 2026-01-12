@@ -109,7 +109,7 @@ export function MediaFilters({
           <SelectContent>
             <SelectItem value="all">전체</SelectItem>
             <SelectItem value="billboard">전광판</SelectItem>
-            <SelectItem value="bus">버스</SelectItem>
+            <SelectItem value="bus">버스정류장</SelectItem>
             <SelectItem value="elevator">엘리베이터</SelectItem>
           </SelectContent>
         </Select>
