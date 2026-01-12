@@ -18,6 +18,6 @@ export const ADVERTISER_DATA: Record<AdvertiserType, AdvertiserData> = {
     title: '로컬 광고주',
     description: '우리 매장 주변 고객들에게 효과적으로 홍보하고 싶어요',
     tags: ['병원', '학원', '음식점', '카페'],
-    href: '/campaign/local/step-1'
+    href: '/campaign/local'
   }
 }

@@ -7,13 +7,12 @@ import { WizardNavigation } from '@/app/campaign/enterprise/_source/components/W
 import { LocationSelector } from '@/app/campaign/enterprise/_source/components/steps/LocationSelector'
 
 export default function Step1Page() {
-  const { setCurrentStep, reset } = useEnterpriseCampaignWizardStore()
+  const { setCurrentStep } = useEnterpriseCampaignWizardStore()
 
-  // 페이지 마운트 시 스토어 초기화 및 currentStep을 1로 설정
+  // 페이지 마운트 시 currentStep을 1로 설정
   useEffect(() => {
-    reset() // 스토어 데이터 초기화
     setCurrentStep(1)
-  }, [setCurrentStep, reset])
+  }, [setCurrentStep])
 
   return (
     <div className="min-h-screen bg-white">

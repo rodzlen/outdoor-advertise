@@ -7,13 +7,13 @@ import { WizardHeader } from '@/app/campaign/local/_source/components/WizardHead
 import { WizardNavigation } from '@/app/campaign/local/_source/components/WizardNavigation'
 
 export default function LocalCampaignStep1Page() {
-  const { step1, updateStep1, setCurrentStep, resetCampaign, setStepCompleted } =
+  const { step1, updateStep1, setCurrentStep, setStepCompleted } =
     useLocalCampaignStore()
 
+  // 페이지 마운트 시 currentStep을 1로 설정
   useEffect(() => {
-    resetCampaign() // 스토어 데이터 초기화
     setCurrentStep(1)
-  }, [setCurrentStep, resetCampaign])
+  }, [setCurrentStep])
 
   // 단계 완료 여부 체크
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function LocalCampaignStep1Page() {
           {/* Step Title */}
           <div className="mb-8 text-center sm:mb-10 md:mb-12">
             <h1 className="text-2xl leading-[1.3] font-semibold tracking-tight text-neutral-800 sm:text-xl sm:tracking-[-0.5px] md:text-3xl md:tracking-[-1px]">
-              광고할 주소를 알려주세요
+              광고할 사업장 주소를 알려주세요
             </h1>
           </div>
 
