@@ -21,14 +21,22 @@ async function fetchAllFromEndpoint(
       if (!res.ok) break
 
       const data = await res.json()
-      const items = data?.results || data?.items || []
+      // API가 배열을 직접 반환하거나 results/items로 감싸서 반환하는 경우 모두 처리
+      const items = Array.isArray(data) ? data : (data?.results || data?.items || [])
 
-      items.forEach((item: { id: number; updated_at?: string }) => {
-        results.push({ id: item.id, type, updatedAt: item.updated_at })
+      items.forEach((item: { id?: number; media_id?: number; updated_at?: string }) => {
+        const itemId = item.media_id ?? item.id
+        if (itemId) {
+          results.push({ id: itemId, type, updatedAt: item.updated_at })
+        }
       })
 
-      // 다음 페이지 확인
-      hasMore = !!data?.next || items.length === 100
+      // 다음 페이지 확인 (배열이 직접 오면 페이지네이션 없음)
+      if (Array.isArray(data)) {
+        hasMore = false // 배열이 직접 오면 한 번에 다 온 것으로 간주
+      } else {
+        hasMore = !!data?.next || items.length === 100
+      }
       page++
     } catch {
       break
@@ -42,8 +50,8 @@ async function fetchMediaIds(): Promise<{ id: number; type: string; updatedAt?: 
   try {
     const [billboards, buses, elevators] = await Promise.all([
       fetchAllFromEndpoint('/api/v1/medias/billboard/', 'billboard'),
-      fetchAllFromEndpoint('/api/v1/medias/bus-stop/', 'bus'),
-      fetchAllFromEndpoint('/api/v1/medias/elevator-package/', 'elevator'),
+      fetchAllFromEndpoint('/api/v1/medias/bus/', 'bus'),
+      fetchAllFromEndpoint('/api/v1/medias/elevator/', 'elevator'),
     ])
 
     return [...billboards, ...buses, ...elevators]
@@ -102,12 +110,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 동적 매체 상세 페이지
   const mediaIds = await fetchMediaIds()
-  const mediaPages: MetadataRoute.Sitemap = mediaIds.map((media) => ({
-    url: `${BASE_URL}/media-detail/${media.id}`,
-    lastModified: media.updatedAt ? new Date(media.updatedAt) : new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }))
+
+  // API type을 media-detail 페이지의 type 파라미터로 매핑
+  const typeMapping: Record<string, string> = {
+    billboard: 'billboard',
+    bus: 'busStop',
+    elevator: 'apartment',
+  }
+
+  const mediaPages: MetadataRoute.Sitemap = mediaIds.map((media) => {
+    const mediaType = typeMapping[media.type] || media.type
+    return {
+      url: `${BASE_URL}/media-detail/${media.id}?type=${mediaType}`,
+      lastModified: media.updatedAt ? new Date(media.updatedAt) : new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }
+  })
 
   return [...staticPages, ...mediaPages]
 }
