@@ -690,7 +690,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                             canDelete={isEditMode && canDeleteMedia()}
                             onDelete={handleDeleteMedia}
                             showPrice={true}
-                            showQuantity={isEditMode}
+                            showQuantity={true}
                             minQuantity={1}
                             maxQuantity={media.periodType === '주' ? 52 : 12}
                             onQuantityChange={updateMediaQuantity}
