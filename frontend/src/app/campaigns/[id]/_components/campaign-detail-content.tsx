@@ -610,7 +610,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
           className={`flex flex-col ${isMapExpanded ? '' : 'lg:flex-row xl:flex-row'} mt-4 gap-4 sm:mt-6 sm:gap-5 lg:gap-6 xl:gap-[30px] ${isMapExpanded ? 'h-[calc(100vh-250px)] sm:h-[calc(100vh-300px)] lg:h-[calc(100vh-350px)]' : ''}`}
         >
           {!isMapExpanded && (
-            <div className="order-2 flex-1 lg:order-1 lg:h-[500px] lg:flex-[1] lg:overflow-y-auto xl:order-1 xl:h-[550px] xl:flex-[1]">
+            <div className="order-1 flex-1 lg:order-1 lg:h-[500px] lg:flex-[1] lg:overflow-y-auto xl:order-1 xl:h-[550px] xl:flex-[1]">
               <CampaignLayout.MediaSection title="">
                 <div className="relative">
                   {filteredMedia.length === 0 ? (
@@ -630,7 +630,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
                       </div>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 gap-4 transition-all duration-300 md:grid-cols-2 md:gap-5 xl:gap-6 2xl:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-3 transition-all duration-300 sm:gap-4 md:gap-5 xl:gap-6 2xl:grid-cols-3">
                       {filteredMedia.map((media) => {
                         const quantity = mediaQuantities[media.id] || media.periodValue || 1
 
@@ -724,7 +724,7 @@ export function CampaignDetailContent({ campaign }: CampaignDetailContentProps) 
             </div>
           )}
           <div
-            className={`${isMapExpanded ? 'h-full w-full' : 'order-1 lg:order-2 lg:flex-[1] xl:order-2 xl:flex-[1]'}`}
+            className={`${isMapExpanded ? 'h-full w-full' : 'order-2 lg:order-2 lg:flex-[1] xl:order-2 xl:flex-[1]'}`}
           >
             {isMapExpanded ? (
               // 지도 확장 시 MapSection 래퍼 없이 직접 렌더링
