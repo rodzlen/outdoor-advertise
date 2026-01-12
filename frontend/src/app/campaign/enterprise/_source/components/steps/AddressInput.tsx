@@ -84,13 +84,13 @@ export function AddressInput({
       },
     },
     options: {
-      enabled: searchKeyword.length >= 2, // 2글자 이상일 때만 자동 실행
+      enabled: searchKeyword.length >= 1, // 1글자 이상일 때만 자동 실행
     },
   })
 
   // API 응답 처리
   useEffect(() => {
-    if (!searchKeyword || searchKeyword.length < 2) return
+    if (!searchKeyword || searchKeyword.length < 1) return
 
     if (locationData?.results) {
       if (locationData.results.length === 0) {
@@ -125,8 +125,8 @@ export function AddressInput({
       return
     }
 
-    if (keyword.length < 2) {
-      setValidationError('최소 2자 이상 입력해주세요')
+    if (keyword.length < 1) {
+      setValidationError('최소 1자 이상 입력해주세요')
       return
     }
 
@@ -232,8 +232,8 @@ export function AddressInput({
                 setValidationError(null)
                 setShowSearchResults(false)
 
-                // 입력이 2글자 미만이면 searchKeyword 초기화
-                if (newValue.trim().length < 2) {
+                // 입력이 1글자 미만이면 searchKeyword 초기화
+                if (newValue.trim().length < 1) {
                   setSearchKeyword('')
                   setSearchResults([])
                 }
@@ -242,7 +242,7 @@ export function AddressInput({
                   clearTimeout(debounceTimerRef.current)
                 }
 
-                if (newValue.trim().length >= 2) {
+                if (newValue.trim().length >= 1) {
                   debounceTimerRef.current = setTimeout(() => {
                     handleSearch(newValue.trim())
                   }, 300)
