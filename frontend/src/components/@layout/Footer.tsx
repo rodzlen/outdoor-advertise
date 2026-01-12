@@ -7,6 +7,7 @@ export default function Footer() {
         <div className="flex flex-col items-start justify-between gap-4 text-sm text-gray-600 sm:flex-row sm:items-center">
           {/* 좌측: 저작권 및 이용약관 */}
           <div className="flex items-center gap-2">
+            <span>© 2026 Hello Lab Inc.</span>
             <Link href="/terms" className="transition-colors hover:text-gray-900 hover:underline">
               이용약관
             </Link>
