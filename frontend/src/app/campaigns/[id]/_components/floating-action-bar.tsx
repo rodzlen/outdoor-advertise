@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { format, parse } from 'date-fns'
 import type { AICampaignReport, Media } from '@/types/entities'
 import { calculateUnitPrice, calculateMediaPrice } from '@/lib/utils/price'
 import { useAICampaignReportStore } from '@/stores/ai-campaign-report-store'
@@ -11,6 +12,7 @@ import {
 import { useV1CampaignsPartialUpdateMutation } from '@/generated/swagger/CampaignsUpdate/CampaignsUpdate.query'
 import { ConfirmModal, AlertModal } from '@/components/ui/modal-v2'
 import { useModal } from '@/components/ui/modal-v2/hooks/use-modal'
+import { DatePicker } from '@/components/ui/date-picker'
 
 interface FloatingActionBarProps {
   report: AICampaignReport
@@ -43,10 +45,10 @@ export function FloatingActionBar({
   // 문의 정보 상태
   const [inquiryData, setInquiryData] = useState<{
     budget: string
-    hopeStartDate: string
+    hopeStartDate: Date | undefined
   }>({
     budget: '',
-    hopeStartDate: '',
+    hopeStartDate: undefined,
   })
 
   // campaignBudget이 변경될 때 inquiryData 업데이트
@@ -179,7 +181,9 @@ export function FloatingActionBar({
           campaignId: parseInt(report.id),
           data: {
             budget: budgetNumber > 0 ? budgetNumber : undefined,
-            hope_start_date: inquiryData.hopeStartDate || undefined,
+            hope_start_date: inquiryData.hopeStartDate
+              ? format(inquiryData.hopeStartDate, 'yyyy-MM-dd')
+              : undefined,
           },
         })
       }
@@ -341,14 +345,12 @@ export function FloatingActionBar({
               {/* 희망 시작일 입력 */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">희망 시작일</label>
-                <input
-                  type="date"
+                <DatePicker
                   value={inquiryData.hopeStartDate}
-                  onChange={(e) =>
-                    setInquiryData((prev) => ({ ...prev, hopeStartDate: e.target.value }))
-                  }
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-gray-500 focus:outline-none"
-                  min={new Date().toISOString().split('T')[0]}
+                  onChange={(date) => setInquiryData((prev) => ({ ...prev, hopeStartDate: date }))}
+                  placeholder="날짜를 선택하세요"
+                  minDate={new Date()}
+                  className="rounded-lg border-gray-300"
                 />
               </div>
             </div>
