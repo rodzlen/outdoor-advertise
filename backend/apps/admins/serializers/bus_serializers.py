@@ -381,9 +381,9 @@ class BusSingleSerializer(MediaBaseSerializer):
         name = validated_data.pop("name")
         media_fields = {
             "name": name,
-            "title": name + " 애드로버|AI",
+            "title": name + " | 애드로버AI",
             "description": validated_data.pop("description"),
-            "image_alt": "버스정류장 광고",
+            "image_alt": name + "&버스정류장 광고",
             "start_at": validated_data.pop("start_at"),
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
@@ -850,9 +850,9 @@ class BusPackageSerializer(MediaBaseSerializer):
         name = validated_data.pop("name")
         media_fields = {
             "name": name,
-            "title": name + " 애드로버|AI",
+            "title": name + " | 애드로버AI",
             "description": validated_data.pop("description"),
-            "image_alt": "버스정류장 광고",
+            "image_alt": name + "&버스정류장 광고",
             "start_at": validated_data.pop("start_at"),
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
