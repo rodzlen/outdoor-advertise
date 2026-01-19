@@ -383,7 +383,7 @@ class BusSingleSerializer(MediaBaseSerializer):
             "name": name,
             "title": name + " | 애드로버AI",
             "description": validated_data.pop("description"),
-            "image_alt": name + "&버스정류장 광고",
+            "image_alt": name + " 버스정류장 광고",
             "start_at": validated_data.pop("start_at"),
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
@@ -447,12 +447,14 @@ class BusSingleSerializer(MediaBaseSerializer):
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
 
-        # name이 있으면 title 자동 생성
+        # name이 있으면 title, image_alt 자동 생성
         if "name" in validated_data:
-            validated_data["title"] = validated_data["name"] + " 애드로버|AI"
-
-        # image_alt는 항상 고정값
-        validated_data["image_alt"] = "버스정류장 광고"
+            name = validated_data["name"]
+            validated_data["title"] = name + " | 애드로버AI"
+            validated_data["image_alt"] = name + " 버스정류장 광고"
+        else:
+            # name이 없어도 기존 name으로 image_alt 생성
+            validated_data["image_alt"] = instance.name + " 버스정류장 광고"
 
         # 이미지 처리 (selective update)
         if images is not None or existing_image_urls is not None:
@@ -852,7 +854,7 @@ class BusPackageSerializer(MediaBaseSerializer):
             "name": name,
             "title": name + " | 애드로버AI",
             "description": validated_data.pop("description"),
-            "image_alt": name + "&버스정류장 광고",
+            "image_alt": name + " 버스정류장 광고",
             "start_at": validated_data.pop("start_at"),
             "end_at": validated_data.pop("end_at"),
             "period_value": validated_data.pop("period_value"),
@@ -920,12 +922,14 @@ class BusPackageSerializer(MediaBaseSerializer):
         images = validated_data.pop("images", None)
         existing_image_urls = validated_data.pop("image_url", None)
 
-        # name이 있으면 title 자동 생성
+        # name이 있으면 title, image_alt 자동 생성
         if "name" in validated_data:
-            validated_data["title"] = validated_data["name"] + " 애드로버|AI"
-
-        # image_alt는 항상 고정값
-        validated_data["image_alt"] = "버스정류장 광고"
+            name = validated_data["name"]
+            validated_data["title"] = name + " | 애드로버AI"
+            validated_data["image_alt"] = name + " 버스정류장 광고"
+        else:
+            # name이 없어도 기존 name으로 image_alt 생성
+            validated_data["image_alt"] = instance.name + " 버스정류장 광고"
 
         # 이미지 처리 (selective update)
         if images is not None or existing_image_urls is not None:
