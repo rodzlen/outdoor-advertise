@@ -120,11 +120,6 @@ export function AddressInput({ value = [], onChange, error }: AddressInputProps)
       <div>
         <div className="relative">
           <div className="relative">
-            <Search
-              className={`absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 transition-colors sm:left-4 sm:h-6 sm:w-6 ${
-                isFocused ? 'text-neutral-900' : 'text-neutral-400'
-              }`}
-            />
             <input
               type="text"
               value={inputValue}
@@ -146,7 +141,7 @@ export function AddressInput({ value = [], onChange, error }: AddressInputProps)
                   ? '이미 주소가 선택되었습니다'
                   : '정확한 주소를 입력하세요 (예: 서울시 강남구 테헤란로 152)'
               }
-              className={`w-full rounded-[100px] border py-3 pr-14 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 hover:bg-neutral-50 sm:py-4 sm:pr-16 sm:pl-12 sm:text-base ${
+              className={`w-full rounded-[100px] border py-3 pr-14 pl-4 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 hover:bg-neutral-50 sm:py-4 sm:pr-16 sm:pl-5 sm:text-base ${
                 validationError || error
                   ? 'border-red-300 focus:border-red-500'
                   : isFocused
