@@ -146,7 +146,7 @@ export function AddressInput({ value = [], onChange, error }: AddressInputProps)
                   ? '이미 주소가 선택되었습니다'
                   : '정확한 주소를 입력하세요 (예: 서울시 강남구 테헤란로 152)'
               }
-              className={`w-full rounded-[100px] border py-3 pr-10 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 hover:bg-neutral-50 sm:py-4 sm:pr-12 sm:pl-12 sm:text-base ${
+              className={`w-full rounded-[100px] border py-3 pr-14 pl-10 text-sm tracking-[-0.4px] transition-all duration-200 outline-none placeholder:text-neutral-400 hover:bg-neutral-50 sm:py-4 sm:pr-16 sm:pl-12 sm:text-base ${
                 validationError || error
                   ? 'border-red-300 focus:border-red-500'
                   : isFocused
@@ -156,12 +156,22 @@ export function AddressInput({ value = [], onChange, error }: AddressInputProps)
               disabled={isLoading || hasAddress}
             />
 
-            {/* Loading Spinner */}
-            {isLoading && (
-              <div className="absolute top-1/2 right-4 -translate-y-1/2">
+            {/* 검색 버튼 또는 Loading Spinner */}
+            <div className="absolute top-1/2 right-3 -translate-y-1/2 sm:right-4">
+              {isLoading ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-neutral-300 border-t-black" />
-              </div>
-            )}
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSearch}
+                  disabled={hasAddress || !inputValue.trim()}
+                  className="cursor-pointer  flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 text-white transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 sm:h-9 sm:w-9"
+                  aria-label="주소 검색"
+                >
+                  <Search className="h-4 w-4 sm:h-5 sm:w-5" />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* 주소 검색 결과 드롭다운 */}
