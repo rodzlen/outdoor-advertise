@@ -26,7 +26,7 @@ export default function ConditionalHeader() {
     return (
       <div className="fixed top-6 left-8 lg:left-20 z-50">
         <Link
-          href={isAdmin ? "/admin" : "/"}
+          href={"/"}
           className="flex items-center"
         >
           <span className="text-2xl font-bold text-neutral-800">adrover</span>

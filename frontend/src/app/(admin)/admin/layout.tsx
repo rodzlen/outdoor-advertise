@@ -152,7 +152,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             >
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-            <Link href="/admin/media" className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-2">
               <span className="text-xl font-bold text-purple-600">Adrover</span>
               <span className="text-sm text-gray-500">Admin</span>
             </Link>
