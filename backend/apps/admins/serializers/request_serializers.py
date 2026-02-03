@@ -214,8 +214,8 @@ class BusSingleCreateRequestSerializer(serializers.Serializer):
     # Media 공통 필드
     name = serializers.CharField(max_length=255, help_text="매체명")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    start_at = serializers.TimeField(help_text="시작 시간")
-    end_at = serializers.TimeField(help_text="종료 시간")
+    start_at = serializers.TimeField(help_text="시작 시간", required=False, allow_null=True)
+    end_at = serializers.TimeField(help_text="종료 시간", required=False, allow_null=True)
     period_value = serializers.IntegerField(help_text="기간 값")
     period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], help_text="기간 유형")
     is_visible = serializers.BooleanField(default=True, help_text="노출 여부")
@@ -400,8 +400,8 @@ class BusPackageCreateRequestSerializer(serializers.Serializer):
     # Media 공통 필드
     name = serializers.CharField(max_length=255, help_text="매체명")
     description = serializers.CharField(required=False, allow_blank=True, help_text="설명")
-    start_at = serializers.TimeField(help_text="시작 시간")
-    end_at = serializers.TimeField(help_text="종료 시간")
+    start_at = serializers.TimeField(help_text="시작 시간", required=False, allow_null=True)
+    end_at = serializers.TimeField(help_text="종료 시간", required=False, allow_null=True)
     media_classification = serializers.CharField(max_length=255, required=False, help_text="매체 특정 키워드")
     period_value = serializers.IntegerField(help_text="기간 값")
     period_type = serializers.ChoiceField(choices=[("개월", "개월"), ("주", "주")], help_text="기간 유형")

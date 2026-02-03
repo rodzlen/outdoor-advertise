@@ -51,8 +51,8 @@ class Media(TimeStampedModel):
         db_index=True,
     )
     image_alt = models.CharField(max_length=255, blank=True, null=True, help_text="이미지 설명", db_index=True)
-    start_at = models.TimeField(help_text="가동 시작 시간")
-    end_at = models.TimeField(help_text="가동 종료 시간")
+    start_at = models.TimeField(help_text="가동 시작 시간", null=True, blank=True)
+    end_at = models.TimeField(help_text="가동 종료 시간", null=True, blank=True)
     period_value = models.IntegerField(help_text="최소 계약 단위 값", db_index=True)
     period_type = models.CharField(
         max_length=10, choices=PERIOD_TYPE_CHOICES, help_text="계약 단위 타입", db_index=True
