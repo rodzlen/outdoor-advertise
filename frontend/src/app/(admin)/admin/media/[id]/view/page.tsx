@@ -15,6 +15,7 @@ import {
   DollarSign,
   Info,
   Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react'
 import { LoadingPage } from '../../../_components/loading'
 import { ErrorPage } from '../../../_components/error'
@@ -121,6 +122,25 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
     }
   }
 
+  // 유저 페이지 URL 생성
+  const getUserMediaUrl = (mediaId: string, adminCategory: string | null) => {
+    const mapping: Record<string, { type: string; productType?: string }> = {
+      billboard: { type: 'billboard' },
+      elevator: { type: 'apartment', productType: 'single' },
+      elevator_pkg: { type: 'apartment', productType: 'package' },
+      bus: { type: 'busStop', productType: 'single' },
+      bus_pkg: { type: 'busStop', productType: 'package' },
+    }
+
+    const config = mapping[adminCategory || ''] || { type: 'billboard' }
+    const params = new URLSearchParams({ type: config.type })
+    if (config.productType) {
+      params.append('productType', config.productType)
+    }
+
+    return `/media-detail/${mediaId}?${params.toString()}`
+  }
+
   return (
     <div className="mx-auto max-w-6xl">
       {/* 상단 고정 뒤로가기 버튼 */}
@@ -148,6 +168,13 @@ export default function MediaDetailPage({ params }: { params: Promise<{ id: stri
           </div>
 
           <div className="flex gap-2">
+            <Button
+              onClick={() => window.open(getUserMediaUrl(id, mediaCategory), '_blank')}
+              variant="outline"
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />
+              유저 페이지에서 보기
+            </Button>
             <Button
               onClick={() => router.push(`/admin/media/${id}/edit?category=${mediaCategory}`)}
               variant="outline"

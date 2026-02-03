@@ -8,9 +8,9 @@ export const busPackageSchema = z.object({
   description: z.string().max(255).optional(),
   address_description: z.string().max(100).optional(),
 
-  // 운영 시간 (필수로 변경)
-  start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
-  end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
+  // 운영 시간
+  start_at: z.string().optional(),
+  end_at: z.string().optional(),
 
   // 계약 정보
   period_value: z.coerce.number().min(1, '계약 기간을 입력해주세요'),

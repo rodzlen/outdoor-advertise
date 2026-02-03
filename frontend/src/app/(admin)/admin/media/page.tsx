@@ -271,7 +271,7 @@ export default function MediaListPage() {
       label: '보기',
       onClick: (row: Record<string, unknown>) => {
         const media = row as unknown as Media & { apiCategory: string }
-        router.push(`/admin/media/${row.id}/view?category=${media.apiCategory}`)
+        window.open(`/admin/media/${row.id}/view?category=${media.apiCategory}`, '_blank')
       },
       icon: <Eye className="h-4 w-4" />,
       variant: 'ghost' as const,
@@ -350,7 +350,7 @@ export default function MediaListPage() {
           bulkActions={bulkActions}
           onRowClick={(row) => {
             const media = row as unknown as Media & { apiCategory: string }
-            router.push(`/admin/media/${row.id}/view?category=${media.apiCategory}`)
+            window.open(`/admin/media/${row.id}/view?category=${media.apiCategory}`, '_blank')
           }}
           exportable
           customizable

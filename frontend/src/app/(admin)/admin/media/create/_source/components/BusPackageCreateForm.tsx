@@ -463,7 +463,7 @@ export function BusPackageCreateForm() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">
-                  운영 시작 시간 <span className="text-red-500">*</span>
+                  운영 시작 시간
                 </label>
                 <input
                   type="time"
@@ -479,7 +479,7 @@ export function BusPackageCreateForm() {
 
               <div className="space-y-2">
                 <label className="text-sm font-medium">
-                  운영 종료 시간 <span className="text-red-500">*</span>
+                  운영 종료 시간
                 </label>
                 <input
                   type="time"

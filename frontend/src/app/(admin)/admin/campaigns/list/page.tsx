@@ -19,7 +19,7 @@ import { DataTable, type ColumnDef, type TableAction } from '../../_components/d
 import { LoadingTable } from '../../_components/loading'
 import { ErrorMessage } from '../../_components/error'
 import { useV1AdminsCampaignsRetrieveQuery } from '@/generated/swagger/AdminsCampaign/AdminsCampaign.query'
-import type { AdminCampaignItemType, StatusEnumType } from '@/generated/swagger/@types/data-contracts'
+import type { AdminCampaignItemType, StatusEnumType, V1AdminsCampaignsRetrieveParamsOrderEnumType } from '@/generated/swagger/@types/data-contracts'
 import { CampaignFilters } from './_source/components/CampaignFilters'
 
 
@@ -32,6 +32,8 @@ export default function CampaignsListPage() {
 
   // 검색 상태 추가
   const [searchTerm, setSearchTerm] = useState('')
+  // 정렬 상태 추가
+  const [order, setOrder] = useState<V1AdminsCampaignsRetrieveParamsOrderEnumType>('desc')
 
   // 탭에 따른 상태 매핑
   const getStatusParam = (tab: string) => {
@@ -44,12 +46,13 @@ export default function CampaignsListPage() {
     }
   }
 
-  // API 호출 - 검색 및 상태 파라미터 추가
+  // API 호출 - 검색, 상태, 정렬 파라미터 추가
   const { data, isLoading, error, refetch } = useV1AdminsCampaignsRetrieveQuery({
     variables: {
       query: {
-        ...(searchTerm && { title: searchTerm }),
+        ...(searchTerm && { keyword: searchTerm }),
         ...(getStatusParam(selectedTab) && { status: getStatusParam(selectedTab) as any }),
+        order,
         page: currentPage,
         size: 25,
       }
@@ -203,6 +206,8 @@ export default function CampaignsListPage() {
       <CampaignFilters
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
+        order={order}
+        setOrder={setOrder}
         onFilterChange={() => setCurrentPage(1)}
       />
 

@@ -32,8 +32,8 @@ const busPackageEditSchema = z.object({
   media_classification: z.string().max(255).optional(),
   description: z.string().optional(),
   address_description: z.string().optional(),
-  start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
-  end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
+  start_at: z.string().optional(),
+  end_at: z.string().optional(),
   period_value: z.number().min(1, '최소 계약 기간을 입력해주세요'),
   period_type: z.enum(['개월', '주']),
   is_visible: z.boolean(),
@@ -871,7 +871,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 시작 시간 <span className="text-red-500">*</span>
+                    운영 시작 시간
                   </label>
                   <input
                     type="time"
@@ -894,7 +894,7 @@ export function BusPackageEditForm({ mediaId, initialData }: BusPackageEditFormP
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    운영 종료 시간 <span className="text-red-500">*</span>
+                    운영 종료 시간
                   </label>
                   <input
                     type="time"
