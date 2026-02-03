@@ -480,7 +480,7 @@ paths:
         캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다
         keyword 파라미터로 캠페인명 및 회사명 검색이 가능합니다 (부분 일치)
         status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료)
-        order 파라미터로 등록일 정렬이 가능합니다 (desc: 최신순-기본값, asc: 오래된순)
+        order 파라미터로 수정일 정렬이 가능합니다 (desc: 최신순-기본값, asc: 오래된순)
         응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
       summary: 캠페인 리스트 조회
       parameters:
@@ -496,7 +496,7 @@ paths:
           enum:
           - asc
           - desc
-        description: '등록일 정렬 순서 (desc: 최신순-기본값, asc: 오래된순)'
+        description: '수정일 정렬 순서 (desc: 최신순-기본값, asc: 오래된순)'
       - in: query
         name: page
         schema:
