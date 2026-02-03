@@ -480,6 +480,7 @@ paths:
         캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다
         keyword 파라미터로 캠페인명 및 회사명 검색이 가능합니다 (부분 일치)
         status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료)
+        order 파라미터로 등록일 정렬이 가능합니다 (desc: 최신순-기본값, asc: 오래된순)
         응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
       summary: 캠페인 리스트 조회
       parameters:
@@ -488,6 +489,14 @@ paths:
         schema:
           type: string
         description: 캠페인명 및 회사명으로 검색 (부분 일치)
+      - in: query
+        name: order
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+        description: '등록일 정렬 순서 (desc: 최신순-기본값, asc: 오래된순)'
       - in: query
         name: page
         schema:
@@ -3753,10 +3762,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_value:
           type: integer
@@ -3828,7 +3839,6 @@ components:
       - coordinates
       - created_at
       - device_amount
-      - end_at
       - height
       - location
       - media_category
@@ -3838,7 +3848,6 @@ components:
       - period_type
       - period_value
       - placement
-      - start_at
       - surface_amount
       - title
       - type
@@ -3946,10 +3955,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_value:
           type: integer
@@ -4012,7 +4023,6 @@ components:
           readOnly: true
       required:
       - device_amount
-      - end_at
       - height
       - image_alt
       - media_id
@@ -4023,7 +4033,6 @@ components:
       - period_type
       - period_value
       - placement
-      - start_at
       - surface_amount
       - title
       - type
@@ -4258,10 +4267,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_type:
           allOf:
@@ -4280,7 +4291,6 @@ components:
       - address_description
       - bus_stop_items
       - device
-      - end_at
       - image_url
       - is_bookmarked
       - media_id
@@ -4293,7 +4303,6 @@ components:
       - placement
       - resolution
       - spec
-      - start_at
       - surface
       - title
       - total_structure_count
@@ -4337,10 +4346,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_value:
           type: integer
@@ -4402,7 +4413,6 @@ components:
       required:
       - bus_stop_items_info
       - device
-      - end_at
       - image_alt
       - location_addresses
       - media_id
@@ -4413,7 +4423,6 @@ components:
       - period_type
       - period_value
       - placement
-      - start_at
       - surface
       - title
       - total_structure_count
@@ -4433,10 +4442,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 종료 시간
         media_classification:
           type: string
@@ -4528,7 +4539,6 @@ components:
       required:
       - bus_stop_items
       - device
-      - end_at
       - location_addresses
       - name
       - option_type
@@ -4536,7 +4546,6 @@ components:
       - period_type
       - period_value
       - placement
-      - start_at
       - surface
       - total_structure_count
       - type
@@ -4597,10 +4606,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         type:
           type: string
@@ -4628,7 +4639,6 @@ components:
       - address_description
       - bus_station_info
       - device
-      - end_at
       - image_url
       - is_bookmarked
       - location
@@ -4640,7 +4650,6 @@ components:
       - placement
       - resolution
       - spec
-      - start_at
       - surface
       - title
       - total_structure_count
@@ -4672,10 +4681,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_value:
           type: integer
@@ -4742,7 +4753,6 @@ components:
       required:
       - bus_stop_items
       - device
-      - end_at
       - image_alt
       - media_id
       - name
@@ -4752,7 +4762,6 @@ components:
       - period_value
       - placement
       - response_options
-      - start_at
       - surface
       - title
       - total_structure_count
@@ -4772,10 +4781,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 종료 시간
         period_value:
           type: integer
@@ -4863,14 +4874,12 @@ components:
       required:
       - bus_codes
       - device
-      - end_at
       - name
       - option_type
       - orientation
       - period_type
       - period_value
       - placement
-      - start_at
       - surface
       - total_structure_count
       - type
@@ -5609,10 +5618,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_value:
           type: integer
@@ -5687,7 +5698,6 @@ components:
       - brand
       - building_type
       - complex_name
-      - end_at
       - households
       - image_alt
       - media_id
@@ -5702,7 +5712,6 @@ components:
       - resolution_height
       - resolution_width
       - spec
-      - start_at
       - title
       - total_structure
       - type
@@ -5742,10 +5751,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_value:
           type: integer
@@ -5822,7 +5833,6 @@ components:
       - building_type
       - complex_name
       - coordinates
-      - end_at
       - ev_internal_monitor
       - households
       - image_url
@@ -5837,7 +5847,6 @@ components:
       - resolution_height
       - resolution_width
       - spec
-      - start_at
       - title
       - total_structure
       - unit_price
@@ -6084,10 +6093,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_value:
           type: integer
@@ -6144,7 +6155,6 @@ components:
           readOnly: true
       required:
       - brand
-      - end_at
       - image_url
       - is_bookmarked
       - linked_unit_ads
@@ -6158,7 +6168,6 @@ components:
       - resolution_height
       - resolution_width
       - spec
-      - start_at
       - title
       - total_monitor_count
     ElevatorPackage:
@@ -6188,10 +6197,12 @@ components:
         start_at:
           type: string
           format: time
+          nullable: true
           description: 가동 시작 시간
         end_at:
           type: string
           format: time
+          nullable: true
           description: 가동 종료 시간
         period_value:
           type: integer
@@ -6243,7 +6254,6 @@ components:
           type: integer
       required:
       - brand
-      - end_at
       - image_alt
       - location_addresses
       - media_id
@@ -6255,7 +6265,6 @@ components:
       - resolution_height
       - resolution_width
       - spec
-      - start_at
       - title
     ElevatorPackageCreateRequestRequest:
       type: object
