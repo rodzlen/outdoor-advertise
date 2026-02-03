@@ -232,9 +232,8 @@ class AdminCampaignDetailView(APIView):
     def get(self, request, campaign_id):
         try:
             campaign = Campaign.objects.select_related("user").get(campaign_id=campaign_id)
-            # 확인된 캠페인 갱신
-            campaign.is_viewed = True
-            campaign.save()
+            # 확인된 캠페인 갱신 (updated_at 필드 업데이트 방지)
+            Campaign.objects.filter(campaign_id=campaign_id).update(is_viewed=True)
         except Campaign.DoesNotExist:
             return Response({"error": "Campaign not found"}, status=status.HTTP_404_NOT_FOUND)
 
