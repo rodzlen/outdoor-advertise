@@ -2,17 +2,29 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Search } from 'lucide-react'
+import type { V1AdminsCampaignsRetrieveParamsOrderEnumType } from '@/generated/swagger/@types/data-contracts'
 
 interface CampaignFiltersProps {
   searchTerm: string
   setSearchTerm: (value: string) => void
+  order: V1AdminsCampaignsRetrieveParamsOrderEnumType
+  setOrder: (value: V1AdminsCampaignsRetrieveParamsOrderEnumType) => void
   onFilterChange: () => void
 }
 
 export function CampaignFilters({
   searchTerm,
   setSearchTerm,
+  order,
+  setOrder,
   onFilterChange,
 }: CampaignFiltersProps) {
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm)
@@ -52,6 +64,26 @@ export function CampaignFilters({
             className="pl-9"
           />
         </div>
+      </div>
+
+      {/* 정렬 */}
+      <div className="flex items-center gap-2">
+        <label className="text-sm font-medium text-gray-700">정렬</label>
+        <Select
+          value={order}
+          onValueChange={(value: V1AdminsCampaignsRetrieveParamsOrderEnumType) => {
+            setOrder(value)
+            onFilterChange()
+          }}
+        >
+          <SelectTrigger className="w-[140px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="desc">최신순</SelectItem>
+            <SelectItem value="asc">오래된순</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
     </div>
   )
