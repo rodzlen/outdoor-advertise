@@ -17,8 +17,8 @@ export const busStopSchema = z
     total_structure_count: z.coerce.number().min(1, '총 구좌 수를 입력해주세요'),
 
     // 운영 시간
-    start_at: z.string().min(1, '운영 시작 시간을 입력해주세요'),
-    end_at: z.string().min(1, '운영 종료 시간을 입력해주세요'),
+    start_at: z.string().optional(),
+    end_at: z.string().optional(),
 
     // 위치 정보
     location: z.object({

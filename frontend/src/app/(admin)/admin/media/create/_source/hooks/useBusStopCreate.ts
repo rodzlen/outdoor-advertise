@@ -89,9 +89,9 @@ export function useBusStopCreate() {
         formData.append('address_description', data.address_description)
       }
 
-      // 운영 시간 (필수)
-      formData.append('start_at', data.start_at)
-      formData.append('end_at', data.end_at)
+      // 운영 시간 (선택 - 빈 문자열 허용)
+      formData.append('start_at', data.start_at || '')
+      formData.append('end_at', data.end_at || '')
 
       // 기간 정보 (필수)
       formData.append('period_value', data.periodValue?.toString() || '1')
