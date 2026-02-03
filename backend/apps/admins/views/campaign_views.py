@@ -51,6 +51,7 @@ class AdminCampaignNotificationView(APIView):
         "캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다\n"
         "keyword 파라미터로 캠페인명 및 회사명 검색이 가능합니다 (부분 일치)\n"
         "status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료)\n"
+        "order 파라미터로 등록일 정렬이 가능합니다 (desc: 최신순-기본값, asc: 오래된순)\n"
         "응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)"
     ),
     parameters=[
@@ -78,6 +79,13 @@ class AdminCampaignNotificationView(APIView):
             description="페이지 크기 (기본값: 25, 최대: 100)",
             required=False,
             type=int,
+        ),
+        OpenApiParameter(
+            name="order",
+            description="등록일 정렬 순서 (desc: 최신순-기본값, asc: 오래된순)",
+            required=False,
+            type=str,
+            enum=["desc", "asc"],
         ),
     ],
     responses={
@@ -150,6 +158,13 @@ class AdminCampaignListView(APIView):
         status_param = request.GET.get("status")
         if status_param and status_param in ["계획중", "문의중", "진행중", "종료"]:
             qs = qs.filter(status=status_param)
+
+        # order 파라미터 처리 (기본값: desc - 최신순)
+        order_param = request.GET.get("order", "desc")
+        if order_param == "asc":
+            qs = qs.order_by("registered_at")
+        else:
+            qs = qs.order_by("-registered_at")
 
         # 전체 개수 계산 (페이지네이션 전)
         total_count = qs.count()
