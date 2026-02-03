@@ -17,6 +17,7 @@ import {
   PatchedAdminCampaignInfoUpdateRequestType,
   PatchedAdminCampaignMediaBulkUpdateRequestType,
   PatchedMemoRequestType,
+  V1AdminsCampaignsRetrieveParamsOrderEnumType,
   V1AdminsCampaignsRetrieveParamsStatusEnumType,
 } from '../@types/data-contracts'
 
@@ -28,7 +29,7 @@ import {
 
 export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<SecurityDataType> {
   /**
-   * @description 유저들이 생성한 캠페인 목록을 조회합니다 캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다 keyword 파라미터로 캠페인명 및 회사명 검색이 가능합니다 (부분 일치) status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료) 응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
+   * @description 유저들이 생성한 캠페인 목록을 조회합니다 캠페인명, 상태, 광고주명, 매체 수, 예산, 등록일을 반환합니다 keyword 파라미터로 캠페인명 및 회사명 검색이 가능합니다 (부분 일치) status 파라미터로 캠페인 상태 필터링이 가능합니다 (계획중, 문의중, 진행중, 종료) order 파라미터로 등록일 정렬이 가능합니다 (desc: 최신순-기본값, asc: 오래된순) 응답에 상태별 캠페인 카운트를 포함합니다 (전체, 계획중, 문의중, 진행중, 종료)
    *
    * @tags [Admins] Campaign
    * @name V1AdminsCampaignsRetrieve
@@ -40,6 +41,8 @@ export class AdminsCampaignApi<SecurityDataType = unknown> extends HttpClient<Se
     query?: {
       /** 캠페인명 및 회사명으로 검색 (부분 일치) */
       keyword?: string
+      /** 등록일 정렬 순서 (desc: 최신순-기본값, asc: 오래된순) */
+      order?: V1AdminsCampaignsRetrieveParamsOrderEnumType
       /** 페이지 번호 (기본값: 1) */
       page?: number
       /** 페이지 크기 (기본값: 25, 최대: 100) */

@@ -238,12 +238,12 @@ export interface BillBoardType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -374,12 +374,12 @@ export interface BillboardType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -568,12 +568,12 @@ export interface BusADDetailType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 계약 단위 타입
    *
@@ -623,12 +623,12 @@ export interface BusPackageType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -687,12 +687,12 @@ export interface BusPackageCreateRequestRequestType {
    * 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 매체 특정 키워드
    * @minLength 1
@@ -805,12 +805,12 @@ export interface BusPackageDetailType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   readonly type: string
   readonly option_type: string
   readonly orientation: string
@@ -839,12 +839,12 @@ export interface BusSingleType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -919,12 +919,12 @@ export interface BusSingleCreateRequestRequestType {
    * 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /** 기간 값 */
   period_value: number
   /**
@@ -1482,12 +1482,12 @@ export interface ElevatorType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -1562,12 +1562,12 @@ export interface ElevatorADDetailType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -1780,12 +1780,12 @@ export interface ElevatorPKGDetailType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -1834,12 +1834,12 @@ export interface ElevatorPackageType {
    * 가동 시작 시간
    * @format time
    */
-  start_at: string
+  start_at?: string | null
   /**
    * 가동 종료 시간
    * @format time
    */
-  end_at: string
+  end_at?: string | null
   /**
    * 최소 계약 단위 값
    * @min -2147483648
@@ -3247,6 +3247,11 @@ export interface VerifyCodeRequestType {
    */
   code: string
 }
+
+/**
+ * 등록일 정렬 순서 (desc: 최신순-기본값, asc: 오래된순)
+ */
+export type V1AdminsCampaignsRetrieveParamsOrderEnumType = 'asc' | 'desc' // X-enumName Values Missing
 
 /**
  * 캠페인 상태로 필터링 (계획중, 문의중, 진행중, 종료)
